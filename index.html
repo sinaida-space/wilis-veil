@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wilis’ Veil</title>
+<meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050505">
+<link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<canvas id="scene" tabindex="-1" aria-label="The forest at night. Arrow keys or the mouse wheel walk the path, number keys 1 to 4 jump between stations, O orbits around the station, Escape returns."></canvas>
+
+<header class="bar bar-top">
+  <nav aria-label="Main">
+    <ul>
+      <li><button type="button" data-nav="act1" aria-disabled="true">Act I · The village</button></li>
+      <li><button type="button" data-nav="act2" aria-current="page">Act II · The forest</button></li>
+      <li><button type="button" data-nav="versions" aria-disabled="true">Versions</button></li>
+      <li><button type="button" data-nav="sources" aria-disabled="true">Sources</button></li>
+    </ul>
+  </nav>
+</header>
+
+<div id="overlay" class="overlay">
+  <main class="welcome">
+    <h1 class="title"><span>Wilis’</span> <span>Veil</span></h1>
+    <div class="side">
+      <p class="lede">Walk through a&nbsp;village and a&nbsp;moonlit forest, make the choices every production of&nbsp;Giselle has to&nbsp;make, and find the Giselle that is&nbsp;yours.</p>
+      <button id="enter" class="enter" type="button"><span class="enter-text">Enter the forest</span><span class="enter-arrow" aria-hidden="true">→</span></button>
+      <p id="nogl" class="nogl" hidden>This forest needs WebGL2. A&nbsp;recent browser will open&nbsp;it.</p>
+    </div>
+  </main>
+</div>
+
+<footer class="bar bar-bottom">
+  <p class="credit">Created by Sinaida Krivchenko</p>
+  <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
+</footer>
+
+<div id="hud" class="hud" hidden aria-hidden="true"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->
