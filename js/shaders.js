@@ -68,7 +68,7 @@ float shadow1(vec3 wp) {
 // Fog colour: deep ink, lifted toward the moon (in-scattering).
 vec3 fogCol(vec3 rd) {
   float m = max(dot(rd, uMoonDir), 0.0);
-  return vec3(0.006, 0.012, 0.023) + vec3(0.05, 0.08, 0.12) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m;
+  return vec3(0.004, 0.008, 0.016) + vec3(0.035, 0.055, 0.085) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m + vec3(0.008, 0.012, 0.02) * pow(m, 5.0);
 }
 
 // Exponential height fog, broken up by slowly drifting 3D noise.
@@ -80,8 +80,26 @@ vec3 fog(vec3 col, vec3 wp) {
   float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
   float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
   vec3 mid = uCam + rd * min(dist, 40.0) * 0.5;
-  amt *= 0.5 + vn3(mid * 0.16 + vec3(uTime * 0.07, 0.0, uTime * 0.045));
+  amt *= 0.5 + vn3(mid * 0.16 + vec3(uTime * 0.015, 0.0, 0.0));
   return mix(col, fogCol(rd), 1.0 - exp(-amt));
+}
+
+// Transmittance only, for light added on top of the scene (the projected Wilis).
+float fogT(vec3 wp) {
+  vec3 d = wp - uCam;
+  float dist = length(d);
+  vec3 rd = d / dist;
+  float a = 0.045, b = 0.3;
+  float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
+  float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
+  return exp(-amt * 0.6);
+}
+
+// A large, smooth wind field that rolls slowly across the meadow along WIND_DIR.
+const vec2 WIND_DIR = vec2(0.94, 0.34);
+float windField(vec2 xz) {
+  vec2 q = xz * 0.045 - WIND_DIR * uTime * 0.045;
+  return vn(q) * 0.65 + vn(q * 2.3 + 7.0) * 0.35;
 }
 
 // Faint light the Wilis and the pointer cast on nearby surfaces.
@@ -142,13 +160,21 @@ in vec2 vUv;
 layout(location = 0) out vec4 o;
 uniform vec3 uRight, uUp, uFwd;
 uniform vec2 uTan;
+uniform float uShift;   // off-axis view: the poster sets the scene in the right two thirds
 void main() {
   vec2 ndc = vUv * 2.0 - 1.0;
+  ndc.x -= uShift;
   vec3 rd = normalize(uFwd + ndc.x * uTan.x * uRight + ndc.y * uTan.y * uUp);
   float y = rd.y;
   vec3 col = mix(vec3(0.008, 0.016, 0.03), vec3(0.0012, 0.0025, 0.005), smoothstep(-0.05, 0.7, y));
   float ang = acos(clamp(dot(rd, uMoonDir), -1.0, 1.0));
 
+  // A thin, still veil of cloud: it never drifts, it only thins and thickens across the sky.
+  vec2 cp = rd.xz / (y + 0.18) * 0.9;
+  float veilD = smoothstep(0.3, 0.8, fbm2(cp * vec2(0.6, 1.5) + 2.0)) * smoothstep(0.0, 0.3, y);
+  float thin = 0.45 + 0.4 * fbm2(cp * 2.5 + 5.0);
+
+  // Stars, dimmed by the veil, with a slow breath well under 1 Hz.
   vec2 sp = vec2(atan(rd.x, rd.z), asin(clamp(y, -1.0, 1.0))) * 120.0;
   vec2 ci = floor(sp), cf = fract(sp) - 0.5;
   float h = h21(ci);
@@ -156,27 +182,27 @@ void main() {
     vec2 off = vec2(h21(ci + 7.1), h21(ci + 3.3)) - 0.5;
     vec2 q = cf - off * 0.6;
     float s = exp(-dot(q, q) * 110.0);
-    col += vec3(0.7, 0.85, 1.0) * s * (h - 0.972) * 40.0 * (0.6 + 0.4 * sin(uTime * 2.3 + h * 90.0)) * smoothstep(0.02, 0.3, y);
+    col += vec3(0.7, 0.85, 1.0) * s * (h - 0.972) * 30.0 * (0.8 + 0.2 * sin(uTime * 0.5 + h * 90.0)) * smoothstep(0.02, 0.3, y) * (1.0 - veilD * 0.8);
   }
 
-  vec2 cp = rd.xz / (y + 0.18) * 0.9 + vec2(uTime * 0.012, 0.0);
-  float cl = smoothstep(0.42, 0.8, fbm2(cp * vec2(0.7, 1.8))) * smoothstep(0.0, 0.25, y);
-
-  // Moon: an exposed disk (never a blown-out flare) with maria and limb darkening.
-  float R = 0.06;
+  // Moon: a soft disk seen through the veil, the maria barely there.
+  float R = 0.055;
   vec3 mcol = vec3(0.0);
-  if (ang < R * 1.1) {
+  if (ang < R * 1.4) {
     vec3 mx = normalize(cross(vec3(0, 1, 0), uMoonDir));
     vec3 my = cross(uMoonDir, mx);
     vec2 mp = vec2(dot(rd, mx), dot(rd, my)) / R;
-    float maria = smoothstep(0.42, 0.68, fbm2(mp * 2.0 + 3.0)) * 0.55 + smoothstep(0.55, 0.75, vn(mp * 7.0)) * 0.15;
+    float maria = smoothstep(0.42, 0.68, fbm2(mp * 2.0 + 3.0)) * 0.4;
     float limb = sqrt(max(1.0 - dot(mp, mp), 0.0));
-    mcol = vec3(0.9, 0.94, 1.0) * (0.7 + 0.3 * limb) * (1.0 - maria) * 0.3 * smoothstep(R, R * 0.97, ang);
+    mcol = vec3(0.86, 0.92, 1.0) * (0.75 + 0.25 * limb) * (1.0 - maria) * 0.07 * smoothstep(R * 1.04, R * 0.9, ang) * (1.0 - 0.5 * thin);
   }
-  // Halo: a tight corona and a faint wide aureole.
-  col += vec3(0.5, 0.65, 0.9) * (exp(-ang * 45.0) * 0.05 + exp(-ang * 9.0) * 0.008) * step(R, ang);
-  col = col * (1.0 - cl * 0.6) + cl * vec3(0.2, 0.3, 0.45) * (0.03 + exp(-ang * 6.0) * 0.3);
-  col += mcol * (1.0 - cl * 0.6);
+  // Cold halo from the veil: a corona, a wide aureole and a faint 22-degree ring.
+  vec3 cold = vec3(0.45, 0.62, 0.95);
+  float halo = exp(-ang * 28.0) * 0.04 + exp(-ang * 5.0) * 0.016 + exp(-pow((ang - 0.384) / 0.035, 2.0)) * 0.004;
+  col += cold * halo * (0.6 + thin);
+  // The veil itself catches the moonlight near the disk.
+  col = col * (1.0 - veilD * 0.5) + veilD * cold * (0.012 + exp(-ang * 4.0) * 0.12);
+  col += mcol;
 
   col = mix(col, fogCol(rd), exp(-max(y, 0.0) * 7.0) * 0.95);
   o = vec4(col, 0.0);
@@ -227,7 +253,7 @@ void main() {
 
   float wet = smoothstep(0.56, 0.64, fbm2(vWP.xz * 0.17 + 3.1));
   wet = max(wet, path * smoothstep(0.42, 0.55, vn(vWP.xz * vec2(0.5, 0.2))));
-  alb *= 1.0 - 0.7 * wet;
+  alb *= 1.0 - 0.85 * wet;
 
   float hgt = fbm2(vWP.xz * 3.0) * 0.7 + vn(vWP.xz * 14.0) * 0.3;
   vec3 n = bumpN(n0, vWP, hgt * (1.0 - wet), 0.06);
@@ -237,13 +263,13 @@ void main() {
   col += min(MOON * ggx(n, V, uMoonDir, rough, vec3(0.03)) * 0.12, vec3(0.012)) * (1.0 - wet) * sh;
   col += alb * wiliLight(vWP, n) * 4.0;
 
-  // Puddles: the moon's glint stays analytic; the scene in them comes from SSR.
-  vec2 rip = vec2(vn(vWP.xz * 5.0 + uTime * 0.3), vn(vWP.zx * 5.0 - uTime * 0.25)) - 0.5;
-  vec3 nr = normalize(vec3(rip.x * 0.03, 1.0, rip.y * 0.03));
+  // Puddles: still black water. A small, soft moon in them; the scene comes from SSR.
+  vec2 rip = vec2(vn(vWP.xz * 5.0), vn(vWP.zx * 5.0)) - 0.5;
+  vec3 nr = normalize(vec3(rip.x * 0.01, 1.0, rip.y * 0.01));
   vec3 R = reflect(-V, nr);
   float fres = 0.05 + 0.95 * pow(1.0 - max(dot(nr, V), 0.0), 5.0);
   float m = max(dot(R, uMoonDir), 0.0);
-  vec3 refl = MOON * (pow(m, 900.0) * 0.3 + pow(m, 160.0) * 0.03 + pow(m, 8.0) * 0.003) + vec3(0.004, 0.008, 0.014);
+  vec3 refl = MOON * (pow(m, 1500.0) * 0.06 + pow(m, 300.0) * 0.003) + vec3(0.003, 0.006, 0.011);
   refl += uMirror * wiliRefl(vWP, R);
   col += wet * fres * refl;
 
@@ -253,46 +279,100 @@ void main() {
 }`;
 
 // ---------- Grass and ferns (instanced, lit per vertex) ----------
-export const GRASS_VERT = V + COMMON + `
+export const BLADE_VERT = V + COMMON + `
+in vec3 aPos;    // x across (-0.5..0.5), y along (0..1), z: 0 blade, 1 and 2 the crossed head quads
+in vec4 aInst;   // xyz root, w facing (the way the blade leans)
+in vec4 aInst2;  // height, width, lean, kind + tone (kind 0 blade, 1 seed head, 2 flower)
+uniform mat4 uVP;
+out vec3 vWP; out vec3 vCol; out vec3 vN; out float vDew; out float vT;
+void main() {
+  float h = aInst2.x, w = aInst2.y, lean = aInst2.z;
+  float kind = floor(aInst2.w), tone = fract(aInst2.w);
+  float t = aPos.y;
+  float fc = cos(aInst.w), fs = sin(aInst.w);
+  vec3 face = vec3(fs, 0.0, fc), side = vec3(fc, 0.0, -fs);
+  vec3 root = aInst.xyz;
+  float seed = h21(root.xz * 7.31);
+
+  // Wind: the large field rolling over the meadow, a slow sway per blade, the pointer parting it.
+  float gust = windField(root.xz);
+  vec2 wv = WIND_DIR * (0.12 + 0.5 * gust) + 0.035 * sin(uTime * 0.9 + seed * 6.2831) * vec2(fs, fc);
+  vec2 dp = root.xz - uPtr.xz;
+  wv += normalize(dp + 1e-4) * exp(-dot(dp, dp) * 0.5) * uPtr.w * 0.7;
+
+  // Quadratic Bezier spine: the root, a control point, a tip pulled by lean and wind.
+  vec3 tipOff = face * lean * h + vec3(wv.x, 0.0, wv.y) * h * 0.8;
+  float reach = min(length(tipOff.xz), h * 0.85);
+  tipOff.xz = reach > 0.0 ? normalize(tipOff.xz) * reach : vec2(0.0);
+  vec3 P1 = vec3(0.0, h * 0.62, 0.0) + face * lean * h * 0.12;
+  vec3 P2 = vec3(tipOff.x, sqrt(max(h * h - reach * reach, 0.0)) * 0.95 + h * 0.05, tipOff.z);
+  vec3 spine = mix(mix(vec3(0.0), P1, t), mix(P1, P2, t), t);
+  vec3 tang = normalize(mix(P1, P2 - P1, t) + 1e-5);
+  vec3 n = normalize(cross(tang, side));
+  vec3 lp;
+  if (aPos.z < 0.5) {
+    lp = spine + side * aPos.x * w * (1.0 - pow(t, 1.5) * 0.9);
+    n = normalize(n + side * aPos.x * 1.4);           // rounded across the blade
+  } else {
+    // A slim seed plume or a small flower at the tip; plain blades collapse it.
+    float L = kind > 1.5 ? 0.035 : (kind > 0.5 ? 0.13 : 0.0);
+    float Wd = kind > 1.5 ? 0.05 : (kind > 0.5 ? 0.028 : 0.0);
+    vec3 ax = aPos.z < 1.5 ? side : normalize(cross(tang, side));
+    lp = P2 + tang * t * L + ax * aPos.x * Wd * 2.0;
+    n = normalize(cross(tang, ax) + vec3(0.0, 0.3, 0.0));
+  }
+  vec3 wp = root + lp;
+  vWP = wp; vT = t; vDew = seed;
+
+  vec3 alb = mix(vec3(0.006, 0.012, 0.012), vec3(0.06, 0.085, 0.08), t) * (0.6 + 0.8 * tone);
+  alb = mix(alb, vec3(0.07, 0.065, 0.055) * (0.4 + 0.6 * t), step(0.88, tone) * 0.85);   // a few dry blades
+  if (aPos.z > 0.5) alb = kind > 1.5 ? vec3(0.42, 0.41, 0.44) : vec3(0.1, 0.095, 0.08);   // pale flowers, straw plumes
+  vec3 V = normalize(uCam - wp);
+  float sh = shadow1(wp);
+  float wrap = max((dot(n, uMoonDir) * sign(dot(n, V) + 1e-4) + 0.6) / 1.6, 0.0);
+  float trans = pow(max(dot(-V, uMoonDir), 0.0), 3.0);     // moonlight through the blade
+  vN = n;
+  vCol = alb * MOON * (0.12 + (0.6 * wrap + 0.6 * trans) * sh * mix(0.3, 1.0, t)) + alb * wiliLight(wp, n) * 5.0;
+  gl_Position = uVP * vec4(wp, 1.0);
+}`;
+
+export const GRASS_FRAG = V + COMMON + FRAG_LIB + `
+in vec3 vWP; in vec3 vCol; in vec3 vN; in float vDew; in float vT;
+layout(location = 0) out vec4 o;
+void main() {
+  vec3 V = normalize(uCam - vWP);
+  vec3 n = normalize(vN);
+  if (dot(n, V) < 0.0) n = -n;
+  // Dew: beads at fixed places along some blades, lit only near the mirror angle to the moon.
+  float bead = step(0.55, vDew) * smoothstep(0.08, 0.02, abs(fract(vT * 4.0 + vDew * 7.0) - 0.5)) * smoothstep(0.3, 0.8, vT);
+  float spec = pow(max(dot(reflect(-V, n), uMoonDir), 0.0), 40.0);
+  vec3 col = vCol + MOON * spec * bead * 0.12;
+  o = vec4(fog(col, vWP), 0.0);
+  oG = vec4(n, length(uCam - vWP));
+}`;
+
+export const FERN_VERT = V + COMMON + `
 in vec3 aPos; in float aT;
 in vec4 aInst;   // xyz base, w rotation
-in vec2 aInst2;  // height, lean
+in vec2 aInst2;  // height
 uniform mat4 uVP;
-uniform float uFern;
 out vec3 vWP; out vec3 vCol; out vec3 vNg;
 void main() {
   float t = aT, h = aInst2.x;
   vec3 lp = aPos * h;
-  float ang = aInst.w, bi = 0.0;
-  if (uFern < 0.5) {
-    bi = aPos.z;
-    ang += bi * 2.1;
-    h *= 1.0 - 0.22 * bi;
-    lp = vec3(aPos.x * 0.06 * (1.0 - t * 0.9), aPos.y * h, t * t * h * 0.3 * (0.4 + bi));
-  }
-  float c = cos(ang), s = sin(ang);
-  vec3 rp = vec3(c * lp.x + s * lp.z, lp.y, -s * lp.x + c * lp.z) + vec3(c, 0.0, s) * 0.05 * bi;
+  float c = cos(aInst.w), s = sin(aInst.w);
+  vec3 rp = vec3(c * lp.x + s * lp.z, lp.y, -s * lp.x + c * lp.z);
   vec3 base = aInst.xyz;
-
-  float g = vn(base.xz * 0.12 + vec2(uTime * 0.35, uTime * 0.1));
-  vec2 wind = vec2(0.55, 0.25) * (0.2 + 0.9 * g) + 0.07 * vec2(sin(uTime * 2.1 + base.x * 1.7), cos(uTime * 1.7 + base.z));
+  vec2 wind = WIND_DIR * (0.1 + 0.4 * windField(base.xz));
   vec2 dp = base.xz - uPtr.xz;
-  wind += normalize(dp + 1e-4) * exp(-dot(dp, dp) * 0.5) * uPtr.w * 1.4;
-  float bend = t * t * (uFern < 0.5 ? h : 0.35);
-  rp.xz += wind * bend * 0.6 + aInst2.y * bend * vec2(c, s) * 0.5;
-  rp.y -= dot(wind, wind) * bend * 0.12;
+  wind += normalize(dp + 1e-4) * exp(-dot(dp, dp) * 0.5) * uPtr.w;
+  rp.xz += wind * t * t * 0.2;
   vec3 wp = base + rp;
   vWP = wp;
-
-  vec3 alb = uFern < 0.5 ? mix(vec3(0.004, 0.009, 0.010), vec3(0.03, 0.05, 0.055), t)
-                         : mix(vec3(0.005, 0.012, 0.011), vec3(0.025, 0.05, 0.045), t);
-  float var = h21(floor(base.xz * 3.0));
-  alb *= 0.55 + 0.9 * var;
-  alb = mix(alb, vec3(0.05, 0.05, 0.045) * t, step(0.86, var) * 0.8);
+  vec3 alb = mix(vec3(0.005, 0.012, 0.011), vec3(0.025, 0.05, 0.045), t) * (0.55 + 0.9 * h21(floor(base.xz * 3.0)));
   vec3 n = normalize(vec3(0.0, 1.0, 0.0) + vec3(s, 0.0, c) * 0.4);
   vNg = n;
-  float sh = shadow1(wp);
-  vCol = alb * MOON * (0.12 + 0.88 * t * sh) + alb * wiliLight(wp, n) * 5.0;
+  vCol = alb * MOON * (0.12 + 0.88 * t * shadow1(wp)) + alb * wiliLight(wp, n) * 5.0;
   gl_Position = uVP * vec4(wp, 1.0);
 }`;
 
@@ -391,142 +471,145 @@ void main() {
   oG = vec4(n0, dist);
 }`;
 
-// ---------- The Wilis: Romantic tutus, bodices, arms in port de bras, veils ----------
-// aA.x = part: 0 skirt, 1 bodice and head, 2 arm, 3 veil, 4 legs.
-export const WILI_VERT = V + COMMON + `
-in vec3 aPos; in vec4 aA;
-uniform mat4 uVP;
-out vec3 vWP; out vec4 vA; out float vB; out float vNear; out vec3 vNrm;
-mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+// ---------- The Wilis: a phantasmagoria ----------
+// Each Wili is a lantern slide: a Romantic-tutu silhouette drawn as a 2D SDF into an atlas
+// (4 x 4 cells, one per dancer, each cell 2 m x 2 m), then projected onto drifting fog sheets.
+export const DANCER_FRAG = V + `
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform vec4 uPose[16];   // x = arabesque (0 port de bras .. 1 arabesque), y = arm breath phase, z = facing (-1..1)
+uniform int uN;
+float seg(vec2 p, vec2 a, vec2 b, float ra, float rb) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - mix(ra, rb, h);
+}
+vec2 dirA(float a) { return vec2(sin(a), -cos(a)); }   // angle from straight down, positive = forward
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 void main() {
-  vec4 W = uWili[gl_InstanceID];
-  vec4 B = uWiliB[gl_InstanceID];
-  float ph = B.x, spd = B.w;
-  float t = uTime + ph * 20.0;
-  float kind = aA.x;
-  vec3 p = aPos;
-  vec3 nrm = normalize(vec3(aPos.x, 0.0, aPos.z) + 1e-5);
-  bool arab = h11(ph * 91.7) > 0.5;
-  if (kind > 3.5 && arab && aA.w > 0.0) {
-    // Working leg lifted behind, hinged at the hip.
-    float a = 1.35, hy = 0.95;
-    p.z = -(hy - aPos.y) * sin(a);
-    p.y = hy - (hy - aPos.y) * cos(a);
-  }
+  vec2 cell = floor(vUv * 4.0);
+  int i = int(cell.y * 4.0 + cell.x);
+  if (i >= uN) { o = vec4(0.0); return; }
+  vec2 lu = fract(vUv * 4.0);
+  vec4 P = uPose[i];
+  float A = P.x, breath = 0.5 + 0.5 * sin(P.y);
+  float f = P.z;
+  vec2 p = vec2((lu.x - 0.5) * 2.0, lu.y * 2.0 - 0.03);
+  p.x /= sign(f + 1e-4) * max(abs(f), 0.45);             // turning narrows her, then mirrors
+  p.x -= 0.08;
+  float px = 0.014;
 
-  if (kind < 0.5) {
-    // Tulle: travelling ripples, a swirl that lags the body, a hem that trails behind.
-    float u = aA.y, v = aA.z, ang = u * 6.2831853;
-    float ripple = sin(ang * 5.0 + t * 1.4 + v * 4.0) * 0.035 + sin(ang * 3.0 - t * 0.9 + aA.w * 2.0) * 0.03;
-    p.xz += normalize(p.xz + 1e-5) * (ripple + 0.04 * sin(t * 0.8)) * v * v;
-    p.xz = rot(sin(t * 0.55) * 0.35 * v * v) * p.xz;
-    if (arab) { p.z += v * v * 0.1; p.y += v * 0.1 * (p.z > 0.0 ? 0.6 : -0.3); }
-    p.z -= spd * v * v * 0.45;
-    p.y += sin(ang * 2.0 + t * 1.1) * 0.03 * v;
-    nrm = normalize(vec3(p.x, 0.35 * v, p.z) + 1e-5);
-  } else if (kind < 2.5 && kind > 1.5) {
-    // Arm built from a shoulder, a rounded elbow and a soft wrist.
-    float side = aA.y, ta = aA.z, ring = aA.w;
-    float e = mix(0.5, 2.6, 0.5 + 0.5 * sin(t * 0.42 + side * 1.1));
-    vec3 sh = vec3(side * 0.13, 1.42, 0.0);
-    vec3 d1 = normalize(vec3(side * sin(e) * 0.85, -cos(e), 0.4 * sin(e) + 0.12));
-    if (arab) {
-      // Arabesque: front arm reaching forward and up, back arm long behind.
-      e = side > 0.0 ? 1.95 + 0.1 * sin(t * 0.5) : 1.5;
-      d1 = normalize(vec3(side * 0.3 * sin(e), -cos(e), (side > 0.0 ? 0.9 : -0.9) * sin(e)));
-    }
-    vec3 d2 = normalize(d1 + normalize(vec3(-side, 0.2, 0.75)) * 0.65);
-    vec3 c, T;
-    if (ta < 0.5) { c = sh + d1 * ta * 0.56; T = d1; }
-    else { c = sh + d1 * 0.28 + d2 * (ta - 0.5) * 0.54; T = normalize(mix(d1, d2, smoothstep(0.5, 0.62, ta))); }
-    vec3 b1 = normalize(cross(T, vec3(0.3, 0.5, 1.0)));
-    vec3 b2 = cross(T, b1);
-    float rad = mix(0.03, 0.015, ta) * (ta > 0.96 ? 0.6 : 1.0);
-    nrm = cos(ring) * b1 + sin(ring) * b2;
-    p = c + nrm * rad;
-  } else if (kind > 2.5 && kind < 3.5) {
-    // Veil falling from the crown, streaming behind.
-    float u = aA.y, v = aA.z;
-    p = vec3((u - 0.5) * 0.3 * (1.0 + v * 2.0), 1.66 - v * 1.2, -0.07 - v * 0.3);
-    p.z -= v * v * (0.3 + spd * 0.7);
-    p.x += sin(v * 4.0 - t * 1.1 + ph) * 0.09 * v;
-    p.z += sin(v * 6.0 - t * 1.7 + u * 3.0) * 0.06 * v;
-    p.y += sin(u * 9.0 + t * 1.3) * 0.025 * v;
-    nrm = vec3(0.0, 0.3, -1.0);
-  }
+  float tilt = A * 0.32;                                 // the torso tips forward in arabesque
+  vec2 up = vec2(sin(tilt), cos(tilt));
+  vec2 hip = vec2(0.0, 0.93);
+  vec2 sh = hip + up * 0.46;
+  vec2 head = hip + up * 0.65 + vec2(0.02, 0.0);
 
-  // Whole body: bourree bob, a lean into the drift.
-  p.y += sin(t * 1.7) * 0.025;
-  p.z += p.y * (0.05 + spd * 0.12);
-  p *= B.y;
-  p.xz = rot(W.w) * p.xz;
-  nrm.xz = rot(W.w) * nrm.xz;
-  vNrm = nrm;
-  vec3 wp = W.xyz + p;
+  // Supporting leg en pointe.
+  float d = seg(p, hip, vec2(0.015, 0.48), 0.055, 0.04);
+  d = min(d, seg(p, vec2(0.015, 0.48), vec2(0.0, 0.0), 0.04, 0.014));
+  // Working leg: a low tendu forward in port de bras, lifted long behind in arabesque.
+  float la = mix(0.2, -1.5, A);
+  vec2 kn = hip + dirA(la) * 0.46, ft = kn + dirA(la - 0.04 * A) * 0.45;
+  d = min(d, seg(p, hip, kn, 0.05, 0.038));
+  d = min(d, seg(p, kn, ft, 0.036, 0.012));
+  // Torso, neck, head with a bun at the nape.
+  d = smin(d, seg(p, hip + up * 0.05, sh - up * 0.03, 0.068, 0.092), 0.04);
+  d = min(d, seg(p, sh, sh + up * 0.12, 0.03, 0.027));
+  d = min(d, length((p - head) * vec2(1.0, 0.9)) - 0.082);
+  d = min(d, length(p - head + vec2(0.075, 0.0)) - 0.038);
+  // Arms: rounded overhead in fifth for port de bras, long and open in arabesque. They breathe slowly.
+  float b = breath * 0.16;
+  float aF = mix(2.7 - b, 1.95 + b * 0.4, A) + tilt, eF = mix(0.6 + b, -0.1, A);
+  float aB = mix(-2.7 + b, -1.55 - b * 0.3, A) + tilt, eB = mix(-0.6 - b, 0.1, A);
+  vec2 s1 = sh - up * 0.02;
+  vec2 e1 = s1 + dirA(aF) * 0.27, w1 = e1 + dirA(aF + eF) * 0.25;
+  vec2 e2 = s1 + dirA(aB) * 0.27, w2 = e2 + dirA(aB + eB) * 0.25;
+  d = min(d, min(seg(p, s1, e1, 0.03, 0.024), seg(p, e1, w1, 0.023, 0.012)));
+  d = min(d, min(seg(p, s1, e2, 0.03, 0.024), seg(p, e2, w2, 0.023, 0.012)));
+  float body = smoothstep(px, -px, d);
 
-  vec2 dp = wp.xz - uPtr.xz;
-  float near = exp(-dot(dp, dp) * 0.3) * uPtr.w;
-  if (kind < 0.5 || (kind > 2.5 && kind < 3.5)) {
-    float flex = kind < 0.5 ? aA.z * aA.z : aA.z;
-    wp.xz += normalize(dp + 1e-4) * near * 0.3 * flex;
-    wp.y += near * 0.06 * flex * sin(uTime * 3.0 + aA.y * 12.0);
-  }
-  vNear = near; vWP = wp; vA = aA; vB = B.z;
+  // Romantic tutu: a bell of tulle from the waist to mid-calf with a scalloped hem.
+  vec2 q = p - (hip + up * 0.08);
+  float ct = cos(tilt * 0.5), st = sin(tilt * 0.5);
+  q = vec2(ct * q.x - st * q.y, st * q.x + ct * q.y);
+  float v = clamp(-q.y / 0.55, 0.0, 1.0);
+  float flare = A * 0.09 * v;
+  float half_ = 0.07 + 0.42 * pow(v, 0.6) + flare * 0.5;
+  float cx = -flare * 0.6 + sin(P.y * 0.7 + v * 3.0) * 0.015 * v;
+  float hem = 0.014 * sin(q.x * 55.0) * v * v;
+  float dsk = max(abs(q.x - cx) - half_, max(q.y, -q.y - 0.55 - hem));
+  float tulle = smoothstep(px * 2.0, -px * 3.0, dsk) * (0.5 + 0.2 * (1.0 - v));
+
+  float lum = clamp(max(body, tulle) + body * tulle * 0.25, 0.0, 1.0);
+  o = vec4(lum, lum, lum, 1.0);
+}`;
+
+// Fog sheets: instance = dancer * 4 + k. k 0..2 are sheets at different depths
+// (the image doubles slightly), k 3 is the scattering halo lit by the moon.
+export const SHEET_VERT = V + COMMON + `
+uniform mat4 uVP;
+out vec2 vQ; out vec3 vWP; out float vNear;
+flat out int vI; flat out int vK;
+void main() {
+  int i = gl_InstanceID / 4, k = gl_InstanceID - i * 4;
+  vec2 c = vec2[6](vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 0), vec2(1, 1), vec2(0, 1))[gl_VertexID];
+  vec4 W = uWili[i], B = uWiliB[i];
+  vec3 toC = normalize(vec3(uCam.x - W.x, 0.0, uCam.z - W.z));
+  vec3 R = vec3(toC.z, 0.0, -toC.x);
+  float s = B.y * 2.0, fk = float(k);
+  float depth = 0.0, grow = 1.0;
+  vec2 ofs = vec2(0.0);
+  if (k == 1) { depth = 0.35; grow = 1.04; ofs = vec2(0.05, 0.02); }
+  else if (k == 2) { depth = -0.4; grow = 1.08; ofs = vec2(-0.06, -0.01); }
+  else if (k == 3) { grow = 2.4; }
+  // The sheets breathe a little against each other, so the doubling shifts with the mist.
+  ofs += 0.025 * vec2(sin(uTime * 0.23 + fk * 2.0 + B.x * 6.0), sin(uTime * 0.17 + fk + B.x * 4.0)) * step(0.5, fk) * step(fk, 2.5);
+  vec2 q = (c - 0.5) * grow;
+  vec3 wp = W.xyz + toC * depth + R * (q.x * s + ofs.x) + vec3(0.0, s * 0.5 + q.y * s + ofs.y, 0.0);
+  vec2 dp = W.xz - uPtr.xz;
+  vNear = exp(-dot(dp, dp) * 0.3) * uPtr.w;
+  vQ = q + 0.5; vWP = wp; vI = i; vK = k;
   gl_Position = uVP * vec4(wp, 1.0);
 }`;
 
-// uMode: 0 = opaque body into the scene, 1 = sheer tulle and veil (blended),
-// 2 = faint glow for the long-exposure trail.
-export const WILI_FRAG = V + COMMON + FRAG_LIB + `
-in vec3 vWP; in vec4 vA; in float vB; in float vNear; in vec3 vNrm;
-layout(location = 0) out vec4 o;
-uniform float uMode;
+export const SHEET_FRAG = V + COMMON + `
+in vec2 vQ; in vec3 vWP; in float vNear;
+flat in int vI; flat in int vK;
+out vec4 o;
+uniform sampler2D uAtlas, uG;
 void main() {
-  float k = vA.x;
-  bool fabric = k < 0.5 || (k > 2.5 && k < 3.5);
-  if (uMode < 0.5 && fabric) discard;
-  if (uMode > 0.5 && uMode < 1.5 && !fabric) discard;
-  vec3 facet = normalize(cross(dFdx(vWP), dFdy(vWP)));
-  vec3 N = normalize(vNrm);
-  N = normalize(mix(N, facet * sign(dot(facet, N) + 1e-4), k > 0.5 && k < 1.5 ? 0.55 : 0.25));
-  vec3 V = normalize(uCam - vWP);
-  if (dot(N, V) < 0.0) N = -N;                       // two-sided cloth
-  vec3 L = uMoonDir;
-  float rim = pow(1.0 - abs(dot(N, V)), 3.0);
-  float back = pow(max(dot(-V, L), 0.0), 2.0);       // moon behind her: light through the tulle
+  // Soft intersection with the scene (G-buffer distance), so no hard lines on the ground.
+  float sd = texture(uG, gl_FragCoord.xy / vec2(textureSize(uG, 0))).w;
   float dist = length(uCam - vWP);
-
-  if (uMode > 1.5) {
-    // Long-exposure ghost: only the edges glow, never a solid blob.
-    float I = (0.012 + rim * 0.05) * vB * (1.0 + vNear);
-    o = vec4(GLOW * I * exp(-dist * 0.03) * smoothstep(0.5, 2.0, dist), 1.0);
-    return;
-  }
-  float sh = shadowAt(vWP, N);
-  float ndl = max(dot(N, L), 0.0);
-  float wrap = max((dot(N, L) + 0.5) / 1.5, 0.0);
+  float soft = clamp((sd - dist) / 0.6, 0.0, 1.0);
+  if (soft <= 0.0) discard;
+  vec4 B = uWiliB[vI];
+  float fk = float(vK);
+  // The drifting fog the light lands on: slowly rising, different on every sheet.
+  vec2 fp = vec2(vWP.x + vWP.z * 0.7, vWP.y) * 1.6 + vec2(fk * 3.7, -uTime * 0.06);
+  float mist = fbm2(fp);
+  float flick = 0.94 + 0.06 * sin(uTime * 1.3 + float(vI) * 2.1 + fk);   // a lantern's soft unsteadiness, well under 3 Hz
   vec3 col;
-  float a = 1.0;
-  if (fabric) {
-    // Sheer layered tulle: wrapped moonlight, translucency, denser at grazing angles.
-    float v = k < 0.5 ? vA.z : vA.z * 0.8;
-    float hem = k < 0.5 ? smoothstep(0.88, 1.0, v) : 0.0;
-    vec3 alb = vec3(0.86, 0.87, 0.88);
-    col = alb * MOON * (0.16 + 0.5 * wrap * sh + 0.45 * back * (0.4 + 0.6 * sh));
-    col += MOON * rim * 0.12;
-    a = clamp(0.22 + rim * 0.5 + hem * 0.25, 0.0, 0.85) * (k < 0.5 ? 1.0 - vA.w * 0.12 : 0.55 * (1.0 - v * 0.7));
+  if (vK < 3) {
+    if (any(lessThan(vQ, vec2(0.0))) || any(greaterThan(vQ, vec2(1.0)))) discard;
+    vec2 warp = (vec2(vn(fp * 2.5), vn(fp * 2.5 + 9.0)) - 0.5) * 0.03;
+    vec2 cell = vec2(float(vI % 4), float(vI / 4));
+    vec2 auv = (cell + clamp(vQ + warp, 0.004, 0.996)) / 4.0;
+    float lod = 0.5 + fk * 0.9 + (1.0 - mist) * 0.9;            // softer where the mist is thin
+    float a = textureLod(uAtlas, auv, lod).r;
+    float dens = smoothstep(0.2, 0.75, mist);
+    col = mix(MOON, GLOW, 0.35) * a * (vK == 0 ? 1.0 : 0.4) * (0.3 + 0.9 * dens) * 0.1;
   } else {
-    // Body: matte skin and bodice lit by the moon, a cool rim from behind.
-    vec3 alb = k < 1.5 ? vec3(0.78) : vec3(0.68);
-    col = alb * MOON * (0.2 + 0.7 * ndl * sh + 0.25 * wrap);
-    col += MOON * rim * 0.45 * (0.4 + back);
+    vec2 hq = (vQ - vec2(0.5, 0.47)) * vec2(1.0, 0.8);
+    float r2 = dot(hq, hq);
+    vec3 V = normalize(uCam - vWP);
+    float fwd = pow(max(dot(-V, uMoonDir), 0.0), 3.0);           // brighter when she stands against the moon
+    col = mix(GLOW, MOON, 0.5) * (exp(-r2 * 8.0) * 0.012 + exp(-r2 * 40.0) * 0.008) * (0.5 + mist) * (1.0 + 2.0 * fwd);
   }
-  col *= 0.34 * vB * (1.0 + vNear * 0.5);
-  col += GLOW * 0.012 * vB;                          // a breath of their own light
-  col = min(col, vec3(0.32));                        // never clip to a flat white shape
-  o = vec4(fog(col, vWP), a);
-  oG = vec4(N, dist);
+  o = vec4(col * B.z * flick * fogT(vWP) * soft * (1.0 + vNear * 0.6), 1.0);
 }`;
+
 
 // ---------- Motes: sparse mist specks drifting in the moonlight ----------
 export const MOTE_VERT = V + COMMON + `
@@ -536,7 +619,7 @@ void main() {
   float id = float(gl_VertexID);
   vec3 h = vec3(h11(id * 1.31), h11(id * 7.17 + 1.0), h11(id * 3.73 + 2.0));
   vec3 box = vec3(36.0, 3.5, 36.0);
-  vec3 p = h * box + vec3(sin(uTime * 0.05 + id), 0.0, cos(uTime * 0.04 + id * 0.5)) * 1.5 + vec3(uTime * 0.03, 0.0, 0.0);
+  vec3 p = h * box + vec3(sin(uTime * 0.05 + id), 0.0, cos(uTime * 0.04 + id * 0.5)) * 1.5 + vec3(uTime * 0.008, 0.0, 0.0);
   p.xz = mod(p.xz - uCam.xz + box.xz * 0.5, box.xz) - box.xz * 0.5 + uCam.xz;
   p.y = uCam.y - 1.4 + mod(h.y * box.y + uTime * 0.01 * (h.x - 0.5), box.y);
   vec4 c = uVP * vec4(p, 1.0);
@@ -558,7 +641,8 @@ uniform sampler2D uG;
 uniform mat4 uVP;
 uniform vec3 uCam, uRight, uUp, uFwd;
 uniform vec2 uTan;
-vec3 rayAt(vec2 uv) { vec2 n = uv * 2.0 - 1.0; return normalize(uFwd + n.x * uTan.x * uRight + n.y * uTan.y * uUp); }
+uniform float uShift;
+vec3 rayAt(vec2 uv) { vec2 n = uv * 2.0 - 1.0; n.x -= uShift; return normalize(uFwd + n.x * uTan.x * uRight + n.y * uTan.y * uUp); }
 vec3 posAt(vec2 uv, float d) { return uCam + rayAt(uv) * d; }
 vec3 toUv(vec3 p) { vec4 c = uVP * vec4(p, 1.0); return vec3(c.xy / c.w * 0.5 + 0.5, c.w); }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -652,15 +736,15 @@ void main() {
 }`;
 
 // ---------- Post ----------
-// Long exposure: the glow layer is accumulated and decays with a slight rising drift.
+// Long exposure: the glow layer is accumulated and decays in place (no drift).
 export const TRAIL_FRAG = V + `
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uPrev, uGlow;
-uniform float uDecay; uniform vec2 uDrift;
+uniform float uDecay;
 void main() {
   vec3 g = texture(uGlow, vUv).rgb;
-  vec2 uv = vUv - uDrift;
+  vec2 uv = vUv;
   vec2 px = 1.0 / vec2(textureSize(uPrev, 0));
   vec3 p = (texture(uPrev, uv + px * vec2(0.7, 0.4)).rgb + texture(uPrev, uv - px * vec2(0.7, 0.4)).rgb
           + texture(uPrev, uv + px * vec2(-0.4, 0.7)).rgb + texture(uPrev, uv - px * vec2(-0.4, 0.7)).rgb) * 0.25;
@@ -701,37 +785,19 @@ void main() {
   o = vec4(s / 16.0, 1.0);
 }`;
 
-// Moon shafts: a short radial blur of the moon's corona only.
-export const SHAFT_FRAG = V + `
-precision highp float;
-in vec2 vUv; out vec4 o;
-uniform sampler2D uSrc; uniform vec2 uMoonUv; uniform float uVis;
-void main() {
-  vec2 delta = (vUv - uMoonUv) / 24.0 * 0.6;
-  vec2 uv = vUv;
-  float w = 1.0;
-  vec3 acc = vec3(0.0);
-  for (int i = 0; i < 24; i++) {
-    uv -= delta;
-    acc += max(texture(uSrc, uv).rgb - 0.12, 0.0) * w;
-    w *= 0.93;
-  }
-  o = vec4(acc / 24.0 * uVis, 1.0);
-}`;
 
 // Gelatin silver print: hard contrast without clipping, paper-white highlights,
-// heavy grain, a slight darkroom edge burn and a thin paper border.
+// heavy static grain and a slight darkroom edge burn. No border.
 export const COMPOSITE_FRAG = V + `
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uScene, uTrail, uBloom, uShafts, uAO, uSSR;
-uniform float uBloomNorm, uVeil, uTime, uAspect, uExposure, uBorder, uUseAO, uUseSSR;
+uniform sampler2D uScene, uTrail, uBloom, uAO, uSSR;
+uniform float uBloomNorm, uVeil, uAspect, uExposure, uUseAO, uUseSSR, uPosterW;
 uniform vec2 uRes;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec3 aces(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
-float rbox(vec2 p, vec2 b) { vec2 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0); }
 
 void main() {
   vec2 uv = vUv;
@@ -741,10 +807,11 @@ void main() {
   if (uUseSSR > 0.5) c += texture(uSSR, uv).rgb;
   c += texture(uTrail, uv).rgb;
   vec3 bl = texture(uBloom, uv).rgb * uBloomNorm;
-  c = mix(c, bl, 0.06) + bl * 0.05;
-  c += texture(uShafts, uv).rgb * 0.12;
+  c = mix(c, bl, 0.06) + bl * 0.07;
   c *= uExposure;
-  c = mix(c, bl * uExposure * 0.9, uVeil * 0.88) * (1.0 - uVeil * 0.45);
+  // Poster: the scene softens, and the band under the title falls to black ground.
+  c = mix(c, bl * uExposure, uVeil * 0.25);
+  c *= 1.0 - uVeil * 0.94 * smoothstep(uPosterW, uPosterW * 0.3, vUv.x);
   c = pow(aces(c), vec3(1.0 / 2.2));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 
@@ -753,17 +820,10 @@ void main() {
   l = mix(l, l * l * (3.0 - 2.0 * l), 0.65);
   l *= 1.0 - 0.28 * smoothstep(0.25, 0.85, length(q / vec2(uAspect, 1.0)));
 
-  // Heavy grain, clumped, strongest in the mid-tones.
+  // Grain fixed to the print: it never crawls and never flickers.
   float px = max(uRes.y / 900.0, 1.0);
   vec2 gp = floor(vUv * uRes / (1.5 * px));
-  float g = (hash(gp + fract(uTime * 7.0) * 61.0) - 0.5) * 0.7 + (vnz(vUv * uRes / (3.5 * px) + uTime * 17.0) - 0.5) * 0.6;
-  l = clamp(l + g * 0.17 * (0.35 + 0.65 * (1.0 - abs(l - 0.45) * 1.6)), 0.0, 1.0);
-  vec3 col = vec3(l) * vec3(0.965, 0.958, 0.94);
-
-  // Thin paper border with a faint inner edge.
-  float bw = uBorder / uRes.y;
-  float d = rbox(q, vec2(uAspect * 0.5, 0.5) - bw);
-  col = mix(col, vec3(0.93, 0.925, 0.9), step(0.0, d));
-  col *= 1.0 - (step(-1.5 / uRes.y, d) - step(0.0, d)) * 0.5;
-  o = vec4(col, 1.0);
+  float g = (hash(gp) - 0.5) * 0.7 + (vnz(vUv * uRes / (3.5 * px)) - 0.5) * 0.6;
+  l = clamp(l + g * 0.15 * (0.35 + 0.65 * (1.0 - abs(l - 0.45) * 1.6)), 0.0, 1.0);
+  o = vec4(vec3(l) * vec3(0.965, 0.958, 0.94), 1.0);
 }`;

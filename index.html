@@ -6,28 +6,52 @@
 <title>Wilis’ Veil</title>
 <meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
+<!-- "Printed in": grain inside the strokes, a soft halation under them, slightly soft optics. Static. -->
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -1.5 0 0 0 1.6" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.6" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.3"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+  <filter id="print-s" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="5" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.6 0 0 0 1.28" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.25" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.22"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+
 <canvas id="scene" tabindex="-1" aria-label="The forest at night. Arrow keys or the mouse wheel walk the path, number keys 1 to 4 jump between stations, O orbits around the station, Escape returns."></canvas>
 
-<header class="bar bar-top">
+<header class="bar bar-top print-s" inert>
   <nav aria-label="Main">
     <ul>
-      <li><button type="button" data-nav="act1" aria-disabled="true">Act I · The village</button></li>
-      <li><button type="button" data-nav="act2" aria-current="page">Act II · The forest</button></li>
+      <li><button type="button" data-nav="act1" aria-disabled="true">Act I<span class="sub"> · The village</span></button></li>
+      <li><button type="button" data-nav="act2" aria-current="page">Act II<span class="sub"> · The forest</span></button></li>
       <li><button type="button" data-nav="versions" aria-disabled="true">Versions</button></li>
       <li><button type="button" data-nav="sources" aria-disabled="true">Sources</button></li>
     </ul>
   </nav>
 </header>
 
-<div id="overlay" class="overlay">
-  <main class="welcome">
-    <h1 class="title"><span>Wilis’</span> <span>Veil</span></h1>
-    <div class="side">
+<div id="overlay" class="overlay wait" inert>
+  <main class="poster">
+    <h1 class="title print">Wilis’ Veil</h1>
+    <div class="details print-s">
       <p class="lede">Walk through a&nbsp;village and a&nbsp;moonlit forest, make the choices every production of&nbsp;Giselle has to&nbsp;make, and find the Giselle that is&nbsp;yours.</p>
       <button id="enter" class="enter" type="button"><span class="enter-text">Enter the forest</span><span class="enter-arrow" aria-hidden="true">→</span></button>
       <p id="nogl" class="nogl" hidden>This forest needs WebGL2. A&nbsp;recent browser will open&nbsp;it.</p>
@@ -35,13 +59,26 @@
   </main>
 </div>
 
-<footer class="bar bar-bottom">
+<footer class="bar bar-bottom print-s" inert>
   <p class="credit">Created by Sinaida Krivchenko</p>
   <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
 </footer>
 
+<!-- Entry gate. DRAFT copy, awaiting approval. -->
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
+  <div class="gate-in print-s">
+    <p id="gate-title" class="gate-title">Wilis’ Veil</p>
+    <p id="gate-line" class="gate-line">No cookies, no tracking. Sound stays off until you turn it&nbsp;on.</p>
+    <div class="gate-actions">
+      <button id="go" type="button" autofocus>Enter</button>
+      <button id="go-sound" type="button">Enter with sound</button>
+    </div>
+    <div class="gate-progress" aria-hidden="true"><span id="gate-bar"></span></div>
+  </div>
+</div>
+
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

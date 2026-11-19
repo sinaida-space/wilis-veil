@@ -24,17 +24,18 @@ export function buildTerrain() {
 }
 
 // ---------- Grass blade and fern ----------
+// A blade: a strip of six rows; the shader bends it along a quadratic curve and tapers it.
+// Two crossed diamonds at the tip become a seed plume or a flower, or collapse to nothing.
 export function buildBlade() {
-  const P = [], T = [], I = [];
-  const rows = 4;
-  for (let k = 0; k < 3; k++) {
-    const o = P.length / 3;
-    for (let r = 0; r < rows; r++) { const t = r / rows; P.push(-0.5, t, k, 0.5, t, k); T.push(t, t); }
-    P.push(0, 1, k); T.push(1);
-    for (let r = 0; r < rows - 1; r++) { const a = o + r * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    const a = o + (rows - 1) * 2; I.push(a, a + 1, o + rows * 2);
+  const P = [], I = [], rows = 6;
+  for (let r = 0; r <= rows; r++) { const t = r / rows; P.push(-0.5, t, 0, 0.5, t, 0); }
+  for (let r = 0; r < rows; r++) { const a = r * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (const z of [1, 2]) {
+    const b = P.length / 3;
+    P.push(0, 0, z, -0.5, 0.5, z, 0.5, 0.5, z, 0, 1, z);
+    I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
   }
-  return { pos: f32(P), t: f32(T), idx: u32(I) };
+  return { pos: f32(P), idx: u32(I) };
 }
 
 export function buildFern() {
@@ -60,20 +61,31 @@ export function buildFern() {
   return { pos: f32(P), t: f32(T), idx: u32(I) };
 }
 
-export function scatterGrass(count, seed) {
-  const r = rng(seed), A = [], B = [];
-  let n = 0, guard = 0;
-  while (n < count && guard++ < count * 20) {
-    const z = 16 - r() * 100, px = pathX(z), x = px + (r() < 0.5 ? -1 : 1) * Math.pow(r(), 1.7) * 22;
-    const d = Math.abs(x - px);
-    if (d < 1.0 && r() > 0.08) continue;
-    const clump = fbm(x * 0.12, z * 0.12, 3);
-    if (clump < r() * 0.75) continue;
-    A.push(x, terrainH(x, z) - 0.02, z, r() * TAU);
-    B.push(0.18 + r() * 0.35 + clump * 0.35, r() * 0.6);
-    n++;
+// The meadow grows in clumps of varied height, width, lean and tone, with a few seed heads and flowers.
+// Async: it yields to the browser every few hundred clumps so the page never stalls.
+export async function scatterMeadow(count, seed, tick) {
+  const r = rng(seed), A = new Float32Array(count * 4), B = new Float32Array(count * 4);
+  let n = 0, guard = 0, clumps = 0;
+  while (n < count && guard++ < count * 4) {
+    const z = 16 - r() * 100, px = pathX(z), x = px + (r() < 0.5 ? -1 : 1) * (0.7 + Math.pow(r(), 1.6) * 22);
+    const dens = fbm(x * 0.12, z * 0.12, 3);
+    if (dens < r() * 0.7) continue;
+    const blades = 5 + Math.floor(r() * 16 * dens), rad = 0.1 + r() * 0.22;
+    const hBase = 0.22 + dens * 0.5 + r() * 0.18, cy = terrainH(x, z);
+    for (let j = 0; j < blades && n < count; j++) {
+      const a = r() * TAU, d = Math.sqrt(r()) * rad, bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d;
+      if (Math.abs(bx - pathX(bz)) < 0.75 && r() > 0.05) continue;
+      const edge = d / rad, kr = r();
+      const kind = kr < 0.025 ? 1 : kr < 0.04 ? 2 : 0;
+      const h = hBase * (0.55 + r() * 0.6) * (1 - 0.35 * edge) * (kind === 1 ? 1.55 : kind === 2 ? 1.2 : 1);
+      const face = Math.atan2(Math.cos(a), Math.sin(a)) + (r() - 0.5) * 0.9;   // outer blades lean outward
+      A.set([bx, cy - 0.03, bz, face], n * 4);
+      B.set([h, (0.011 + r() * 0.013) * (kind ? 0.6 : 1), 0.12 + edge * 0.4 + r() * 0.15, kind + Math.min(r(), 0.999)], n * 4);
+      n++;
+    }
+    if (++clumps % 500 === 0 && tick) await tick(n / count);
   }
-  return { a: f32(A), b: f32(B), n };
+  return { a: A, b: B, n };
 }
 
 export function scatterFerns(count, seed) {
@@ -227,67 +239,10 @@ export function scatterGraves(seed) {
   return { cross: pack(cross), stone: pack(stone), giselle: g };
 }
 
-// ---------- A Wili: tulle skirt layers, bodice, head, arms, veil, legs ----------
-export function buildWili() {
-  const P = [], A = [], I = [];
-  const grid = (nu, nv, closed, fn) => {
-    const b = P.length / 3, cols = closed ? nu : nu + 1;
-    for (let j = 0; j <= nv; j++) for (let i = 0; i < cols; i++) {
-      const [p, a] = fn(i / nu, j / nv);
-      P.push(...p); A.push(...a);
-    }
-    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-      const i1 = closed ? (i + 1) % nu : i + 1;
-      const a = b + j * cols + i, bb = b + j * cols + i1, c = b + (j + 1) * cols + i, d = b + (j + 1) * cols + i1;
-      I.push(a, c, bb, bb, c, d);
-    }
-  };
-  // Three layers of tulle: a Romantic bell from the waist to mid-calf.
-  for (let k = 0; k < 3; k++) {
-    const hemR = 0.5 - k * 0.07, len = 0.66 - k * 0.07;
-    grid(64, 16, true, (u, v) => {
-      const ang = u * TAU;
-      const bell = Math.pow(Math.sin(v * Math.PI * 0.5), 0.75);
-      const pleat = 1 + 0.07 * v * Math.sin(ang * 13 + k * 1.7) + 0.04 * v * Math.sin(ang * 5 + k);
-      const rad = (0.08 + (hemR - 0.08) * bell) * pleat;
-      return [[Math.sin(ang) * rad, 1.02 - v * len, Math.cos(ang) * rad], [0, u, v, k]];
-    });
-  }
-  // Bodice, neck and head as one lathe with an oval torso section.
-  const prof = [[0.98, 0.075], [1.06, 0.072], [1.18, 0.088], [1.3, 0.105], [1.4, 0.118], [1.45, 0.085], [1.49, 0.032], [1.53, 0.034], [1.56, 0.062], [1.61, 0.08], [1.66, 0.078], [1.71, 0.055], [1.74, 0.02]];
-  grid(28, prof.length - 1, true, (u, v) => {
-    const f = v * (prof.length - 1), i = Math.min(Math.floor(f), prof.length - 2), t = f - i;
-    const y = prof[i][0] + (prof[i + 1][0] - prof[i][0]) * t, rr = prof[i][1] + (prof[i + 1][1] - prof[i][1]) * t;
-    const ang = u * TAU, torso = smoothstep(1.5, 1.45, y);
-    const sx = 1 + 0.35 * torso, sz = 1 - 0.2 * torso;
-    return [[Math.sin(ang) * rr * sx, y, Math.cos(ang) * rr * sz + (y > 1.52 ? 0.015 : 0)], [1, u, v, 0]];
-  });
-  // Hair bun at the nape and a small wreath of flowers around the crown.
-  grid(10, 8, true, (u, v) => {
-    const a = u * TAU, b = v * Math.PI, rr = 0.042;
-    return [[Math.sin(a) * Math.sin(b) * rr, 1.66 + Math.cos(b) * rr * 0.9, -0.07 + Math.cos(a) * Math.sin(b) * rr], [1, u, v, 0]];
-  });
-  grid(40, 6, true, (u, v) => {
-    const a = u * TAU, b = v * TAU, R = 0.088, rr = 0.011 * (1 + 0.6 * Math.max(0, Math.sin(a * 11)));
-    const c = R + Math.cos(b) * rr;
-    return [[Math.sin(a) * c, 1.675 + Math.sin(b) * rr + 0.012 * Math.cos(a), 0.012 + Math.cos(a) * c], [1, u, v, 0]];
-  });
-  // Arms: shape comes from the vertex shader (side, along, ring angle).
-  for (const side of [-1, 1]) grid(6, 16, true, (u, v) => [[0, 0, 0], [2, side, v, u * TAU]]);
-  // Veil from the crown.
-  grid(10, 18, false, (u, v) => [[0, 0, 0], [3, u, v, 0]]);
-  // Legs en pointe, visible below the hem.
-  for (const side of [-1, 1]) grid(6, 8, true, (u, v) => {
-    const ang = u * TAU, y = 0.95 - v * 0.93, x = side * (0.06 - v * 0.035), rr = 0.05 - v * 0.035;
-    return [[x + Math.sin(ang) * rr, y, Math.cos(ang) * rr], [4, u, v, side]];
-  });
-  return { pos: f32(P), a: f32(A), idx: u32(I) };
-}
-
 // Where the Wilis gather: near the path at each station and around the grave.
 export function wiliAnchors(seed) {
   const r = rng(seed);
-  const spots = [[-2, 3, 2.5], [-21, 4, 3.0], [-41, 4, 3.0], [-62, 4, 2.6]];
+  const spots = [[3, 3, 2.0], [-21, 4, 3.0], [-41, 4, 3.0], [-62, 4, 2.6]];
   const list = [];
   for (const [z, n, spread] of spots) for (let i = 0; i < n; i++) {
     const side = i % 2 ? 1 : -1;

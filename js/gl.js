@@ -1,24 +1,37 @@
 // Thin WebGL2 helpers: programs with reflected uniforms, VAOs, render targets.
 
-function compile(gl, type, src) {
-  const s = gl.createShader(type);
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(s);
-    const line = +(/0:(\d+)/.exec(log) || [])[1];
-    const near = line ? src.split('\n').slice(line - 3, line + 2).join('\n') : '';
-    throw new Error('Shader: ' + log + '\n' + near);
-  }
-  return s;
+function shaderLog(gl, s, src) {
+  const log = gl.getShaderInfoLog(s);
+  const line = +(/0:(\d+)/.exec(log) || [])[1];
+  const near = line ? src.split('\n').slice(line - 3, line + 2).join('\n') : '';
+  return 'Shader: ' + log + '\n' + near;
 }
 
-export function program(gl, vs, fs) {
+// Starts compiling and linking without waiting; with KHR_parallel_shader_compile the driver
+// works in the background until programDone() says so.
+export function startProgram(gl, vs, fs) {
   const p = gl.createProgram();
-  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+  const sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    gl.attachShader(p, s);
+    return { s, src };
+  });
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Link: ' + gl.getProgramInfoLog(p));
+  return { p, sh };
+}
+
+export function programDone(gl, ext, pending) {
+  return !ext || gl.getProgramParameter(pending.p, ext.COMPLETION_STATUS_KHR);
+}
+
+// Checks the result and reflects the uniforms.
+export function finishProgram(gl, { p, sh }) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    for (const { s, src } of sh) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(shaderLog(gl, s, src));
+    throw new Error('Link: ' + gl.getProgramInfoLog(p));
+  }
   const u = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) {
@@ -27,6 +40,8 @@ export function program(gl, vs, fs) {
   }
   return { p, u };
 }
+
+export const program = (gl, vs, fs) => finishProgram(gl, startProgram(gl, vs, fs));
 
 // Sets uniforms by name; textures are bound to consecutive units.
 export function use(gl, prog, vals) {

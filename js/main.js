@@ -1,20 +1,23 @@
 // Wilis' Veil: Act II, the forest cemetery at night.
-import { program, use, vao, target, freeTarget } from './gl.js';
+import { startProgram, finishProgram, programDone, use, vao, target, freeTarget } from './gl.js';
 import * as S from './shaders.js';
 import * as W from './world.js';
-import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, project, spline, pathX, terrainH, GRAVE } from './math.js';
+import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, spline, pathX, terrainH, GRAVE } from './math.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
+const gate = $('gate'), gateBar = $('gate-bar');
+const furniture = [overlay, document.querySelector('.bar-top'), document.querySelector('.bar-bottom')];
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let reduced = motionQuery.matches;
 motionQuery.addEventListener('change', (e) => { reduced = e.matches; });
+const TAU = Math.PI * 2;
 
 // ---------- Quality tiers ----------
 const TIERS = [
-  { name: 'low', dpr: 1.5, scale: 0.5, grass: 9000, ferns: 260, bloom: 4, motes: 30, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
-  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 22000, ferns: 520, bloom: 5, motes: 50, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
-  { name: 'high', dpr: 2, scale: 0.85, grass: 42000, ferns: 900, bloom: 6, motes: 70, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
+  { name: 'low', dpr: 1.5, scale: 0.5, grass: 14000, ferns: 90, bloom: 4, motes: 30, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
+  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 32000, ferns: 180, bloom: 5, motes: 50, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
+  { name: 'high', dpr: 2, scale: 0.85, grass: 60000, ferns: 300, bloom: 6, motes: 70, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
 ];
 const coarse = matchMedia('(pointer: coarse)').matches;
 let tierIdx = coarse ? 0 : 1, tier = TIERS[tierIdx], resScale = tier.scale, mayUpgrade = !coarse;
@@ -25,8 +28,9 @@ const STATIONS = [0, 0.33, 0.66, 1];
 const camPts = [];
 for (let z = 8; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
 
-let entered = false, veil = 1, time = 0, last = performance.now();
-let prog = 0, progTarget = 0;
+let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
+let prog = 0, progTarget = 0, shift = 0.3;
+let ready = false, gateDone = false, wantIn = false, readyMs = 0;
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -34,12 +38,39 @@ const touches = new Set();
 const orbit = { on: false, center: [0, 0, 0], yaw: 0, pitch: 0.2, dist: 6, distT: 6 };
 const orbitBtn = $('orbit');
 
-// Restore position after a context-loss reload.
+// Restore position after a context-loss reload (the gate was already answered).
+let restore = null;
 try {
-  const saved = JSON.parse(sessionStorage.getItem('wv-state') || 'null');
+  restore = JSON.parse(sessionStorage.getItem('wv-state') || 'null');
   sessionStorage.removeItem('wv-state');
-  if (saved) { progTarget = prog = saved.p; if (saved.e) queueMicrotask(enter); }
+  if (restore) progTarget = prog = restore.p;
 } catch (e) { /* storage unavailable */ }
+
+// ---------- Entry: one consent step on black, the scene loads behind it ----------
+function setProgress(f) { gateBar.style.transform = `scaleX(${clamp(f, 0, 1)})`; }
+function openPoster() {
+  if (gateDone) return;
+  gateDone = true;
+  gate.classList.add('gone');
+  furniture.forEach((el) => { el.inert = false; });
+  overlay.classList.remove('wait');
+  enterBtn.focus({ preventScroll: true });
+  if (restore && restore.e) enter();
+}
+function choose(sound) {
+  // Sound is not built yet: the choice is only remembered.
+  try { localStorage.setItem('wv-sound', sound ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  wantIn = true;
+  if (ready) openPoster(); else gate.classList.add('waiting');
+}
+$('go').addEventListener('click', () => choose(false));
+$('go-sound').addEventListener('click', () => choose(true));
+function becomeReady() {
+  ready = true;
+  readyMs = Math.round(performance.now());
+  setProgress(1);
+  if (wantIn || restore) openPoster();
+}
 
 function setOrbit(on) {
   orbit.on = on && entered;
@@ -49,6 +80,7 @@ function setOrbit(on) {
 orbitBtn.addEventListener('click', () => setOrbit(!orbit.on));
 
 function enter() {
+  if (!gateDone) return;
   if (entered) { progTarget = STATIONS[0]; return; }
   entered = true;
   document.body.classList.add('in-forest');
@@ -73,66 +105,83 @@ function fallback() {
   $('nogl').hidden = false;
   enterBtn.hidden = true;
   document.body.classList.add('no-gl');
+  becomeReady();
 }
 if (!gl) fallback();
-else {
-  try { init(); } catch (err) { console.error(err); fallback(); }
-}
+else init().catch((err) => { console.error(err); fallback(); });
 
-function init() {
+// Yield to the browser between loading steps (rAF while visible, a task when hidden).
+function nextFrame() { return new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 34); }); }
+
+async function init() {
+  const par = gl.getExtension('KHR_parallel_shader_compile');
   const hdr = gl.getExtension('EXT_color_buffer_float') ? gl.RGBA16F : gl.RGBA8;
   let fmt = hdr;
 
-  const P = {
-    sky: program(gl, S.FS_VERT, S.SKY_FRAG),
-    terrain: program(gl, S.TERRAIN_VERT, S.TERRAIN_FRAG),
-    grass: program(gl, S.GRASS_VERT, S.FLAT_FRAG),
-    tree: program(gl, S.TREE_VERT, S.TREE_FRAG),
-    stone: program(gl, S.STONE_VERT, S.STONE_FRAG),
-    wili: program(gl, S.WILI_VERT, S.WILI_FRAG),
-    ssao: program(gl, S.FS_VERT, S.SSAO_FRAG),
-    blur: program(gl, S.FS_VERT, S.BLUR_FRAG),
-    ssr: program(gl, S.FS_VERT, S.SSR_FRAG),
-    mote: program(gl, S.MOTE_VERT, S.MOTE_FRAG),
-    trail: program(gl, S.FS_VERT, S.TRAIL_FRAG),
-    down: program(gl, S.FS_VERT, S.DOWN_FRAG),
-    up: program(gl, S.FS_VERT, S.UP_FRAG),
-    shaft: program(gl, S.FS_VERT, S.SHAFT_FRAG),
-    comp: program(gl, S.FS_VERT, S.COMPOSITE_FRAG),
+  // Every program starts compiling at once; the geometry is built while the driver works.
+  const SRC = {
+    sky: [S.FS_VERT, S.SKY_FRAG], terrain: [S.TERRAIN_VERT, S.TERRAIN_FRAG],
+    blade: [S.BLADE_VERT, S.GRASS_FRAG], fern: [S.FERN_VERT, S.FLAT_FRAG],
+    tree: [S.TREE_VERT, S.TREE_FRAG], stone: [S.STONE_VERT, S.STONE_FRAG],
+    dancer: [S.FS_VERT, S.DANCER_FRAG], sheet: [S.SHEET_VERT, S.SHEET_FRAG],
+    ssao: [S.FS_VERT, S.SSAO_FRAG], blur: [S.FS_VERT, S.BLUR_FRAG], ssr: [S.FS_VERT, S.SSR_FRAG],
+    mote: [S.MOTE_VERT, S.MOTE_FRAG], trail: [S.FS_VERT, S.TRAIL_FRAG],
+    down: [S.FS_VERT, S.DOWN_FRAG], up: [S.FS_VERT, S.UP_FRAG], comp: [S.FS_VERT, S.COMPOSITE_FRAG],
+    treeD: [S.TREE_VERT, S.DEPTH_FRAG], stoneD: [S.STONE_VERT, S.DEPTH_FRAG],
   };
+  const pending = {};
+  for (const k in SRC) pending[k] = startProgram(gl, ...SRC[k]);
 
-  // ---------- Geometry ----------
-  const terr = W.buildTerrain();
-  const terrain = vao(gl, P.terrain, { aPos: { data: terr.pos, size: 3 }, aNor: { data: terr.nor, size: 3 } }, terr.idx);
+  const STEPS = 7;
+  let step = 0;
+  const tick = async (f = 0) => { setProgress((step + f) / STEPS); await nextFrame(); };
 
+  // ---------- Geometry, in chunks across frames ----------
+  await tick();
+  const terr = W.buildTerrain(); step++; await tick();
   const blade = W.buildBlade(), fern = W.buildFern();
-  const gI = W.scatterGrass(TIERS[2].grass, 7), fI = W.scatterFerns(TIERS[2].ferns, 9);
-  const grass = vao(gl, P.grass, { aPos: { data: blade.pos, size: 3 }, aT: { data: blade.t, size: 1 }, aInst: { data: gI.a, size: 4, div: 1 }, aInst2: { data: gI.b, size: 2, div: 1 } }, blade.idx);
-  const ferns = vao(gl, P.grass, { aPos: { data: fern.pos, size: 3 }, aT: { data: fern.t, size: 1 }, aInst: { data: fI.a, size: 4, div: 1 }, aInst2: { data: fI.b, size: 2, div: 1 } }, fern.idx);
-
+  const gI = await W.scatterMeadow(TIERS[2].grass, 7, tick); step++;
+  const fI = W.scatterFerns(TIERS[2].ferns, 9);
   const treeInst = W.scatterTrees(4, 21);
-  const trees = treeInst.map((inst, i) => {
-    const t = W.buildTree(101 + i * 17);
-    return { ...vao(gl, P.tree, { aPos: { data: t.pos, size: 3 }, aNor: { data: t.nor, size: 3 }, aT: { data: t.t, size: 1 }, aInst: { data: inst.a, size: 4, div: 1 }, aScale: { data: inst.s, size: 1, div: 1 } }, t.idx), n: inst.n };
-  });
-
+  const treeMesh = treeInst.map((_, i) => W.buildTree(101 + i * 17)); step++; await tick();
   const graves = W.scatterGraves(33);
-  const stoneVao = (mesh, inst) => ({ ...vao(gl, P.stone, { aPos: { data: mesh.pos, size: 3 }, aNor: { data: mesh.nor, size: 3 }, aInst: { data: inst.a, size: 4, div: 1 }, aInst2: { data: inst.b, size: 4, div: 1 } }, mesh.idx), n: inst.n });
-  const stones = [stoneVao(W.buildCross(), graves.cross), stoneVao(W.buildHeadstone(), graves.stone), stoneVao(W.buildGiselle(), graves.giselle)];
-
-  // Depth-only twins of the casters for the moon's shadow map.
-  const PS = {
-    tree: program(gl, S.TREE_VERT, S.DEPTH_FRAG),
-    stone: program(gl, S.STONE_VERT, S.DEPTH_FRAG),
-    wili: program(gl, S.WILI_VERT, S.DEPTH_FRAG),
-  };
-  const wm = W.buildWili();
-  const wiliVao = vao(gl, P.wili, { aPos: { data: wm.pos, size: 3 }, aA: { data: wm.a, size: 4 } }, wm.idx);
+  const stoneMesh = [W.buildCross(), W.buildHeadstone(), W.buildGiselle()];
   const anchors = W.wiliAnchors(5);
   const NW = anchors.length;
-  const wiliA = new Float32Array(64), wiliB = new Float32Array(64);
+  step++; await tick();
 
+  // ---------- Programs ----------
+  if (par) while (!Object.values(pending).every((p) => programDone(gl, par, p))) await tick();
+  const P = {};
+  for (const k in pending) P[k] = finishProgram(gl, pending[k]);
+  step++; await tick();
+
+  // ---------- Buffers ----------
+  const terrain = vao(gl, P.terrain, { aPos: { data: terr.pos, size: 3 }, aNor: { data: terr.nor, size: 3 } }, terr.idx);
+  const grass = vao(gl, P.blade, { aPos: { data: blade.pos, size: 3 }, aInst: { data: gI.a, size: 4, div: 1 }, aInst2: { data: gI.b, size: 4, div: 1 } }, blade.idx);
+  const ferns = vao(gl, P.fern, { aPos: { data: fern.pos, size: 3 }, aT: { data: fern.t, size: 1 }, aInst: { data: fI.a, size: 4, div: 1 }, aInst2: { data: fI.b, size: 2, div: 1 } }, fern.idx);
+  const trees = treeInst.map((inst, i) => {
+    const t = treeMesh[i];
+    return { ...vao(gl, P.tree, { aPos: { data: t.pos, size: 3 }, aNor: { data: t.nor, size: 3 }, aT: { data: t.t, size: 1 }, aInst: { data: inst.a, size: 4, div: 1 }, aScale: { data: inst.s, size: 1, div: 1 } }, t.idx), n: inst.n };
+  });
+  const stoneVao = (mesh, inst) => ({ ...vao(gl, P.stone, { aPos: { data: mesh.pos, size: 3 }, aNor: { data: mesh.nor, size: 3 }, aInst: { data: inst.a, size: 4, div: 1 }, aInst2: { data: inst.b, size: 4, div: 1 } }, mesh.idx), n: inst.n });
+  const stones = [stoneVao(stoneMesh[0], graves.cross), stoneVao(stoneMesh[1], graves.stone), stoneVao(stoneMesh[2], graves.giselle)];
+  const wiliA = new Float32Array(64), wiliB = new Float32Array(64), pose = new Float32Array(64);
+  const facing = anchors.map(() => 1);
   const empty = gl.createVertexArray();
+
+  // ---------- Dancer atlas: 4 x 4 lantern slides, mipmapped for the soft focus ----------
+  const ATLAS = 640;
+  const atlasT = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, atlasT);
+  gl.texStorage2D(gl.TEXTURE_2D, 6, gl.RGBA8, ATLAS, ATLAS);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const atlasF = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, atlasF);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, atlasT, 0);
 
   // ---------- Shadow map (moon, orthographic, follows the camera) ----------
   let SM = null;
@@ -174,7 +223,7 @@ function init() {
     const cw = Math.max(1, Math.round(innerWidth * dpr)), ch = Math.max(1, Math.round(innerHeight * dpr));
     canvas.width = cw; canvas.height = ch;
     if (T) {
-      [T.scene, T.glow, T.trail[0], T.trail[1], T.shaft, T.aoA, T.aoB, T.ssr, ...T.bloom].forEach((x) => freeTarget(gl, x));
+      [T.scene, T.glow, T.trail[0], T.trail[1], T.aoA, T.aoB, T.ssr, ...T.bloom].forEach((x) => freeTarget(gl, x));
       gl.deleteRenderbuffer(T.depth);
       gl.deleteTexture(T.gbuf);
     }
@@ -206,7 +255,6 @@ function init() {
       cw, ch, sw, sh, depth, scene, bloom,
       glow: target(gl, sw, sh, fmt, depth),
       trail: [target(gl, sw, sh, fmt), target(gl, sw, sh, fmt)],
-      shaft: target(gl, bloom[1].w, bloom[1].h, fmt),
       gbuf, aoA: target(gl, hw, hh, fmt), aoB: target(gl, hw, hh, fmt), ssr: target(gl, hw, hh, fmt),
       cur: 0,
     };
@@ -301,7 +349,7 @@ function init() {
       if (resScale < tier.scale - 0.01) { resScale = Math.min(tier.scale, resScale + 0.04); alloc(); }
       else if (mayUpgrade && ++perf.fast >= 4 && tierIdx < TIERS.length - 1) { mayUpgrade = false; setTier(++tierIdx); }
     }
-    if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${tier.name} · ${T.sw}×${T.sh} of ${T.cw}×${T.ch}`;
+    if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${tier.name} · ${T.sw}×${T.sh} of ${T.cw}×${T.ch} · ready ${readyMs} ms`;
   }
 
   // ---------- Frame ----------
@@ -329,12 +377,15 @@ function init() {
       look.dragPitch -= look.dragPitch * spring;
     }
     const idle = reduced ? 0 : 1;
-    look.yaw = look.hx * 0.16 + look.dragYaw + look.keyYaw + Math.sin(time * 0.13) * 0.035 * idle;
     const portrait = T.cw / T.ch < 0.8;
-    look.pitch = (portrait ? 0.19 : -0.05) + look.hy * 0.08 + look.dragPitch + Math.sin(time * 0.21) * 0.012 * idle;
+    // The poster sets the vanishing point in the right two thirds; walking recentres it.
+    const shiftT = entered ? 0 : portrait ? 0.24 : 0.3;
+    shift += (shiftT - shift) * (reduced ? 1 : 1 - Math.exp(-dt * 1.5));
+    look.yaw = look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
+    look.pitch = (portrait ? 0.19 : -0.05) + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
 
     let pos = spline(camPts, prog);
-    pos[1] += Math.sin(time * 0.5) * 0.025 * idle;
+    pos[1] += Math.sin(time * 0.4) * 0.015 * idle;
     let fwd = norm(sub(spline(camPts, Math.min(prog + 0.01, 1)), spline(camPts, Math.max(prog - 0.01, 0))));
     fwd = norm([fwd[0], 0, fwd[2]]);
     const toGrave = norm([GRAVE.x - pos[0], 0, GRAVE.z - pos[2]]);
@@ -367,11 +418,12 @@ function init() {
     // Portrait phones: a narrower view with the horizon low, so the dancers and the moon fill it.
     const tanV = asp < 0.8 ? 0.78 : Math.max(0.47, Math.min(0.68 / asp, 0.95));
     const proj = perspective(2 * Math.atan(tanV), asp, 0.1, 260);
+    proj[8] = -shift;   // off-axis: NDC x moves by +shift
     const view = lookAt(pos, add(pos, fwd), [0, 1, 0]);
     Object.assign(cam, { pos, fwd, right, up, vp: mul(proj, view), tan: [tanV * asp, tanV] });
 
     // The pointer in the world: where its ray meets a plane at dancer height.
-    const rd = norm(add(fwd, add(scale(right, ptr.x * tanV * asp), scale(up, ptr.y * tanV))));
+    const rd = norm(add(fwd, add(scale(right, (ptr.x - shift) * tanV * asp), scale(up, ptr.y * tanV))));
     const planeY = terrainH(pos[0], pos[2]) + 0.9;
     let t = rd[1] < -0.02 ? (planeY - pos[1]) / rd[1] : 12;
     t = clamp(t, 2, 22);
@@ -380,14 +432,19 @@ function init() {
     ptr.w += ((active ? 1 : 0.15) - ptr.w) * (1 - Math.exp(-dt * (active ? 4 : 0.6)));
   }
 
-  function updateWilis() {
-    const tt = time * (reduced ? 0.4 : 1);
+  // Dancers drift slowly; each holds a pose (port de bras or arabesque) and eases between them.
+  function updateWilis(dt) {
+    const tt = mtime;
     anchors.forEach((a, i) => {
-      const ang = tt * a.sp + a.ph * Math.PI * 2;
+      const sp = a.sp * 0.6, ang = tt * sp + a.ph * TAU;
       const x = a.ax + Math.cos(ang) * a.rad, z = a.az + Math.sin(2 * ang) * a.rad * 0.45;
-      const vx = -Math.sin(ang) * a.rad * a.sp, vz = Math.cos(2 * ang) * a.rad * 0.9 * a.sp;
+      const vx = -Math.sin(ang) * a.rad * sp, vz = Math.cos(2 * ang) * a.rad * 0.9 * sp;
       wiliA.set([x, terrainH(x, z) + 0.03, z, Math.atan2(vx, vz)], i * 4);
       wiliB.set([a.ph, a.sc, a.br, Math.min(1, Math.hypot(vx, vz) * 2.2)], i * 4);
+      const side = Math.sign(vx * cam.right[0] + vz * cam.right[2]) || 1;
+      facing[i] += (side - facing[i]) * (reduced ? 1 : 1 - Math.exp(-dt * 0.8));
+      const arab = smoothstep(0.25, 0.75, 0.5 + 0.5 * Math.sin(tt * 0.09 + a.ph * 9));
+      pose.set([arab, tt * 0.5 + a.ph * 10, facing[i], 0], i * 4);
     });
   }
 
@@ -400,11 +457,11 @@ function init() {
     const hdrOk = fmt !== gl.RGBA8;
     const useAO = hdrOk && tier.ao > 0, useSSR = hdrOk && tier.ssr;
     const C = {
-      uCam: cam.pos, uMoonDir: MOON, uTime: time, uWili: wiliA, uWiliB: wiliB, uWiliN: NW, uPtr: [...ptr.world, ptr.w], uVP: cam.vp,
+      uCam: cam.pos, uMoonDir: MOON, uTime: mtime, uWili: wiliA, uWiliB: wiliB, uWiliN: NW, uPtr: [...ptr.world, ptr.w], uVP: cam.vp,
       uShadow: SM.t, uLVP: SM.lvp, uShadowK: [1 / SM.size, tier.soft], uMirror: useSSR ? 0 : 1,
     };
 
-    // Moon shadow map: stones, trees and the dancers.
+    // Moon shadow map: stones and trees. The Wilis are light, they cast none.
     gl.bindFramebuffer(gl.FRAMEBUFFER, SM.f);
     gl.viewport(0, 0, SM.size, SM.size);
     gl.enable(gl.DEPTH_TEST);
@@ -414,20 +471,17 @@ function init() {
     gl.enable(gl.POLYGON_OFFSET_FILL);
     gl.polygonOffset(1.5, 3);
     const LC = { ...C, uVP: SM.lvp };
-    use(gl, PS.stone, LC);
+    use(gl, P.stoneD, LC);
     stones.forEach((s) => drawI(s, s.n));
-    use(gl, PS.tree, LC);
+    use(gl, P.treeD, LC);
     trees.forEach((t) => drawI(t, t.n));
-    use(gl, PS.wili, LC);
-    gl.bindVertexArray(wiliVao.v);
-    gl.drawElementsInstanced(gl.TRIANGLES, wiliVao.count, gl.UNSIGNED_INT, 0, NW);
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
     // Scene (colour + G-buffer)
     bind(T.scene);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
-    const camU = { uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan };
+    const camU = { uRight: cam.right, uUp: cam.up, uFwd: cam.fwd, uTan: cam.tan, uShift: shift };
     use(gl, P.sky, { ...C, ...camU });
     fsDraw();
     gl.enable(gl.DEPTH_TEST);
@@ -438,29 +492,31 @@ function init() {
     stones.forEach((s) => drawI(s, s.n));
     use(gl, P.tree, C);
     trees.forEach((t) => drawI(t, t.n));
-    use(gl, P.grass, { ...C, uFern: 0 });
+    use(gl, P.blade, C);
     drawI(grass, Math.min(tier.grass, gI.n));
-    use(gl, P.grass, { uFern: 1 });
+    use(gl, P.fern, C);
     drawI(ferns, Math.min(tier.ferns, fI.n));
-    // Dancers: opaque body first, then the sheer tulle blended over it.
-    const drawWili = () => { gl.bindVertexArray(wiliVao.v); gl.drawElementsInstanced(gl.TRIANGLES, wiliVao.count, gl.UNSIGNED_INT, 0, NW); };
-    use(gl, P.wili, { ...C, uMode: 0 });
-    drawWili();
-    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
-    gl.depthMask(false);
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-    use(gl, P.wili, { uMode: 1 });
-    drawWili();
-    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.disable(gl.DEPTH_TEST);
 
-    // Glow layer: faint edges of the dancers and motes, for the long exposure.
+    // Lantern slides: one silhouette per dancer into the atlas, then mipmaps for the soft focus.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, atlasF);
+    gl.viewport(0, 0, ATLAS, ATLAS);
+    use(gl, P.dancer, { uPose: pose, uN: NW });
+    fsDraw();
+    gl.bindTexture(gl.TEXTURE_2D, atlasT);
+    gl.generateMipmap(gl.TEXTURE_2D);
+
+    // Glow layer: the dancers projected on fog sheets with their halos, and the motes.
     bind(T.glow);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    use(gl, P.wili, { uMode: 2 });
-    drawWili();
+    gl.depthMask(false);
+    use(gl, P.sheet, { ...C, uAtlas: atlasT, uG: T.gbuf });
+    gl.bindVertexArray(empty);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, NW * 4);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
     use(gl, P.mote, { ...C, uPx: T.sh });
     gl.bindVertexArray(empty);
     gl.drawArrays(gl.POINTS, 0, tier.motes);
@@ -468,10 +524,11 @@ function init() {
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(true);
 
+    // Long exposure: the glow persists briefly and softens in place.
     const prev = T.trail[T.cur], next = T.trail[1 - T.cur];
     bind(next);
     const decay = reduced ? 0 : Math.pow(0.9, dtFrame * 60);
-    use(gl, P.trail, { uPrev: prev.t, uGlow: T.glow.t, uDecay: decay, uDrift: [Math.sin(time * 0.3) * 0.0004, 0.0012 * dtFrame * 60] });
+    use(gl, P.trail, { uPrev: prev.t, uGlow: T.glow.t, uDecay: decay });
     fsDraw();
     T.cur = 1 - T.cur;
 
@@ -501,14 +558,6 @@ function init() {
       use(gl, P.down, { uSrc: src.t, uSrc2: next.t, uUse2: i === 0 ? 1 : 0, uTexel: [1 / src.w, 1 / src.h] });
       fsDraw();
     });
-
-    const m = project(cam.vp, add(cam.pos, scale(MOON, 100)));
-    const mUv = [m[0] * 0.5 + 0.5, m[1] * 0.5 + 0.5];
-    const vis = m[2] > 0 ? smoothstep(0.9, 0.3, Math.max(Math.abs(m[0]), Math.abs(m[1])) - 0.6) : 0;
-    bind(T.shaft);
-    use(gl, P.shaft, { uSrc: T.bloom[0].t, uMoonUv: mUv, uVis: vis });
-    fsDraw();
-
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     for (let i = T.bloom.length - 1; i > 0; i--) {
@@ -519,11 +568,11 @@ function init() {
     gl.disable(gl.BLEND);
 
     bind(null);
-    const dpr = T.cw / innerWidth;
+    const portrait = T.cw / T.ch < 0.8;
     use(gl, P.comp, {
-      uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uShafts: T.shaft.t, uAO: T.aoA.t, uSSR: T.ssr.t,
+      uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uAO: T.aoA.t, uSSR: T.ssr.t,
       uUseAO: useAO ? 1 : 0, uUseSSR: useSSR ? 1 : 0, uBloomNorm: 1 / T.bloom.length, uVeil: veil,
-      uExposure: 3.0, uBorder: Math.round(6 * dpr), uTime: time, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch],
+      uExposure: 3.0, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.42 : 0.36,
     });
     fsDraw();
   }
@@ -536,9 +585,10 @@ function init() {
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
     time += dt;
+    if (!reduced) mtime += dt;   // the motion clock: reduced motion freezes fog, grass and dancers
     veil += ((entered ? 0 : 1) - veil) * (1 - Math.exp(-dt * (reduced ? 20 : 1.6)));
     updateCamera(dt);
-    updateWilis();
+    updateWilis(dt);
     render();
     adapt(dt);
   }
@@ -548,7 +598,17 @@ function init() {
     try { sessionStorage.setItem('wv-state', JSON.stringify({ p: progTarget, e: entered })); } catch (err) { /* ignore */ }
     location.reload();
   });
-  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; } };
+  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, parallel: !!par };
+
+  // ---------- Warm-up: draw every program once while the gate still covers the canvas ----------
+  mtime = 4;
+  updateCamera(1 / 60);
+  updateWilis(1 / 60);
+  render();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  step++;
+  becomeReady();
+  last = performance.now();
   raf = requestAnimationFrame(frame);
 }
 
