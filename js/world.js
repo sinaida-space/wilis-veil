@@ -23,7 +23,7 @@ export function buildTerrain() {
   return { pos: f32(P), nor: f32(N), idx: u32(I) };
 }
 
-// ---------- Grass blade and fern ----------
+// ---------- Grass ----------
 // A blade: a strip of six rows; the shader bends it along a quadratic curve and tapers it.
 // Two crossed diamonds at the tip become a seed plume or a flower, or collapse to nothing.
 export function buildBlade() {
@@ -36,29 +36,6 @@ export function buildBlade() {
     I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
   }
   return { pos: f32(P), idx: u32(I) };
-}
-
-export function buildFern() {
-  const P = [], T = [], I = [];
-  const fronds = 8, steps = 12;
-  for (let f = 0; f < fronds; f++) {
-    const a = f / fronds * TAU + (f % 2) * 0.3;
-    const dir = [Math.cos(a), 0, Math.sin(a)], side = [-Math.sin(a), 0, Math.cos(a)];
-    const len = 0.8 + (f % 3) * 0.15;
-    const rib = (t) => add(scale(dir, t * len), [0, Math.sin(t * Math.PI * 0.85) * 0.5 * len, 0]);
-    for (let s = 0; s < steps; s++) {
-      const t0 = s / steps, t1 = (s + 1) / steps, w = 0.16 * Math.sin((1 - t0) * Math.PI * 0.6 + 0.3) * (1 - t0 * 0.6);
-      const p0 = rib(t0), p1 = rib(t1);
-      for (const sg of [-1, 1]) {
-        const tip = add(add(p0, scale(side, sg * w)), add(scale(sub(p1, p0), 0.9), [0, -0.03, 0]));
-        const b = P.length / 3;
-        P.push(...p0, ...p1, ...tip);
-        T.push(t0, t1, t0 + 0.08);
-        I.push(b, b + 1, b + 2);
-      }
-    }
-  }
-  return { pos: f32(P), t: f32(T), idx: u32(I) };
 }
 
 // The meadow grows in clumps of varied height, width, lean and tone, with a few seed heads and flowers.
@@ -86,16 +63,6 @@ export async function scatterMeadow(count, seed, tick) {
     if (++clumps % 500 === 0 && tick) await tick(n / count);
   }
   return { a: A, b: B, n };
-}
-
-export function scatterFerns(count, seed) {
-  const r = rng(seed), A = [], B = [];
-  for (let i = 0; i < count; i++) {
-    const z = 14 - r() * 95, px = pathX(z), side = r() < 0.5 ? -1 : 1, x = px + side * (1.6 + r() * 20);
-    A.push(x, terrainH(x, z) - 0.03, z, r() * TAU);
-    B.push(0.45 + r() * 0.5, 0);
-  }
-  return { a: f32(A), b: f32(B), n: count };
 }
 
 // ---------- Bare trees: recursive branching into tubes ----------

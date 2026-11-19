@@ -15,9 +15,9 @@ const TAU = Math.PI * 2;
 
 // ---------- Quality tiers ----------
 const TIERS = [
-  { name: 'low', dpr: 1.5, scale: 0.5, grass: 14000, ferns: 90, bloom: 4, motes: 30, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
-  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 32000, ferns: 180, bloom: 5, motes: 50, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
-  { name: 'high', dpr: 2, scale: 0.85, grass: 60000, ferns: 300, bloom: 6, motes: 70, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
+  { name: 'low', dpr: 1.5, scale: 0.5, grass: 14000, bloom: 4, motes: 30, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
+  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 32000, bloom: 5, motes: 50, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
+  { name: 'high', dpr: 2, scale: 0.85, grass: 60000, bloom: 6, motes: 70, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
 ];
 const coarse = matchMedia('(pointer: coarse)').matches;
 let tierIdx = coarse ? 0 : 1, tier = TIERS[tierIdx], resScale = tier.scale, mayUpgrade = !coarse;
@@ -30,7 +30,8 @@ for (let z = 8; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) +
 
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3;
-let ready = false, gateDone = false, wantIn = false, readyMs = 0;
+let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
+const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -43,7 +44,7 @@ let restore = null;
 try {
   restore = JSON.parse(sessionStorage.getItem('wv-state') || 'null');
   sessionStorage.removeItem('wv-state');
-  if (restore) progTarget = prog = restore.p;
+  if (restore) { progTarget = prog = restore.p; light = localStorage.getItem('wv-graphics') === 'light'; }
 } catch (e) { /* storage unavailable */ }
 
 // ---------- Entry: one consent step on black, the scene loads behind it ----------
@@ -57,14 +58,31 @@ function openPoster() {
   enterBtn.focus({ preventScroll: true });
   if (restore && restore.e) enter();
 }
-function choose(sound) {
-  // Sound is not built yet: the choice is only remembered.
-  try { localStorage.setItem('wv-sound', sound ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+// Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
+// Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.
+const choice = { sound: null, graphics: null };
+const goBtn = $('go'), goHint = $('go-hint');
+const HINTS = { both: 'Choose sound and graphics to enter.', sound: 'Choose sound to enter.', graphics: 'Choose graphics to enter.' };
+const missing = () => (!choice.sound && !choice.graphics ? 'both' : !choice.sound ? 'sound' : !choice.graphics ? 'graphics' : null);
+function refreshGate() {
+  const m = missing();
+  goBtn.setAttribute('aria-disabled', String(!!m));
+  goHint.textContent = m ? HINTS[m] : '';
+}
+gate.addEventListener('change', (e) => {
+  if (e.target.name in choice) { choice[e.target.name] = e.target.value; refreshGate(); }
+});
+refreshGate();
+let onLight = null;
+goBtn.addEventListener('click', () => {
+  const m = missing();
+  if (m) { gate.querySelector(`input[name="${m === 'graphics' ? 'graphics' : 'sound'}"]`).focus(); return; }
+  try { localStorage.setItem('wv-sound', choice.sound); localStorage.setItem('wv-graphics', choice.graphics); } catch (e) { /* storage unavailable */ }
+  light = choice.graphics === 'light';
+  if (light && onLight) onLight();
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
-}
-$('go').addEventListener('click', () => choose(false));
-$('go-sound').addEventListener('click', () => choose(true));
+});
 function becomeReady() {
   ready = true;
   readyMs = Math.round(performance.now());
@@ -121,7 +139,7 @@ async function init() {
   // Every program starts compiling at once; the geometry is built while the driver works.
   const SRC = {
     sky: [S.FS_VERT, S.SKY_FRAG], terrain: [S.TERRAIN_VERT, S.TERRAIN_FRAG],
-    blade: [S.BLADE_VERT, S.GRASS_FRAG], fern: [S.FERN_VERT, S.FLAT_FRAG],
+    blade: [S.BLADE_VERT, S.GRASS_FRAG],
     tree: [S.TREE_VERT, S.TREE_FRAG], stone: [S.STONE_VERT, S.STONE_FRAG],
     dancer: [S.FS_VERT, S.DANCER_FRAG], sheet: [S.SHEET_VERT, S.SHEET_FRAG],
     ssao: [S.FS_VERT, S.SSAO_FRAG], blur: [S.FS_VERT, S.BLUR_FRAG], ssr: [S.FS_VERT, S.SSR_FRAG],
@@ -139,9 +157,8 @@ async function init() {
   // ---------- Geometry, in chunks across frames ----------
   await tick();
   const terr = W.buildTerrain(); step++; await tick();
-  const blade = W.buildBlade(), fern = W.buildFern();
+  const blade = W.buildBlade();
   const gI = await W.scatterMeadow(TIERS[2].grass, 7, tick); step++;
-  const fI = W.scatterFerns(TIERS[2].ferns, 9);
   const treeInst = W.scatterTrees(4, 21);
   const treeMesh = treeInst.map((_, i) => W.buildTree(101 + i * 17)); step++; await tick();
   const graves = W.scatterGraves(33);
@@ -159,7 +176,6 @@ async function init() {
   // ---------- Buffers ----------
   const terrain = vao(gl, P.terrain, { aPos: { data: terr.pos, size: 3 }, aNor: { data: terr.nor, size: 3 } }, terr.idx);
   const grass = vao(gl, P.blade, { aPos: { data: blade.pos, size: 3 }, aInst: { data: gI.a, size: 4, div: 1 }, aInst2: { data: gI.b, size: 4, div: 1 } }, blade.idx);
-  const ferns = vao(gl, P.fern, { aPos: { data: fern.pos, size: 3 }, aT: { data: fern.t, size: 1 }, aInst: { data: fI.a, size: 4, div: 1 }, aInst2: { data: fI.b, size: 2, div: 1 } }, fern.idx);
   const trees = treeInst.map((inst, i) => {
     const t = treeMesh[i];
     return { ...vao(gl, P.tree, { aPos: { data: t.pos, size: 3 }, aNor: { data: t.nor, size: 3 }, aT: { data: t.t, size: 1 }, aInst: { data: inst.a, size: 4, div: 1 }, aScale: { data: inst.s, size: 1, div: 1 } }, t.idx), n: inst.n };
@@ -329,8 +345,10 @@ async function init() {
   addEventListener('blur', () => keys.clear());
 
   function setTier(i) {
-    tier = TIERS[i]; resScale = tier.scale; alloc();
+    tier = light ? LIGHT : TIERS[i]; resScale = tier.scale; alloc();
   }
+  const LIGHT = { ...TIERS[0], name: 'light', bloom: 3, motes: 20 };
+  onLight = () => { tierIdx = 0; mayUpgrade = false; setTier(0); };
 
   // ---------- Performance: dynamic resolution, then tier ----------
   const perf = { acc: 0, frames: 0, fps: 60, slow: 0, fast: 0 };
@@ -376,13 +394,13 @@ async function init() {
       look.dragYaw -= look.dragYaw * spring;
       look.dragPitch -= look.dragPitch * spring;
     }
-    const idle = reduced ? 0 : 1;
+    const idle = calm() ? 0 : 1;
     const portrait = T.cw / T.ch < 0.8;
     // The poster sets the vanishing point in the right two thirds; walking recentres it.
-    const shiftT = entered ? 0 : portrait ? 0.24 : 0.3;
-    shift += (shiftT - shift) * (reduced ? 1 : 1 - Math.exp(-dt * 1.5));
+    const shiftT = entered ? 0 : portrait ? 0.3 : 0.36;
+    shift += (shiftT - shift) * (calm() ? 1 : 1 - Math.exp(-dt * 1.5));
     look.yaw = look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
-    look.pitch = (portrait ? 0.19 : -0.05) + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
+    look.pitch = (portrait ? 0.19 - 0.17 * veil : -0.05) + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
 
     let pos = spline(camPts, prog);
     pos[1] += Math.sin(time * 0.4) * 0.015 * idle;
@@ -416,7 +434,8 @@ async function init() {
 
     const asp = T.cw / T.ch;
     // Portrait phones: a narrower view with the horizon low, so the dancers and the moon fill it.
-    const tanV = asp < 0.8 ? 0.78 : Math.max(0.47, Math.min(0.68 / asp, 0.95));
+    // On the phone poster the view narrows so the Wilis read larger beside the title.
+    const tanV = asp < 0.8 ? 0.78 * (1 - 0.6 * veil) : Math.max(0.47, Math.min(0.68 / asp, 0.95));
     const proj = perspective(2 * Math.atan(tanV), asp, 0.1, 260);
     proj[8] = -shift;   // off-axis: NDC x moves by +shift
     const view = lookAt(pos, add(pos, fwd), [0, 1, 0]);
@@ -442,7 +461,7 @@ async function init() {
       wiliA.set([x, terrainH(x, z) + 0.03, z, Math.atan2(vx, vz)], i * 4);
       wiliB.set([a.ph, a.sc, a.br, Math.min(1, Math.hypot(vx, vz) * 2.2)], i * 4);
       const side = Math.sign(vx * cam.right[0] + vz * cam.right[2]) || 1;
-      facing[i] += (side - facing[i]) * (reduced ? 1 : 1 - Math.exp(-dt * 0.8));
+      facing[i] += (side - facing[i]) * (calm() ? 1 : 1 - Math.exp(-dt * 0.8));
       const arab = smoothstep(0.25, 0.75, 0.5 + 0.5 * Math.sin(tt * 0.09 + a.ph * 9));
       pose.set([arab, tt * 0.5 + a.ph * 10, facing[i], 0], i * 4);
     });
@@ -494,8 +513,6 @@ async function init() {
     trees.forEach((t) => drawI(t, t.n));
     use(gl, P.blade, C);
     drawI(grass, Math.min(tier.grass, gI.n));
-    use(gl, P.fern, C);
-    drawI(ferns, Math.min(tier.ferns, fI.n));
     gl.disable(gl.DEPTH_TEST);
 
     // Lantern slides: one silhouette per dancer into the atlas, then mipmaps for the soft focus.
@@ -527,7 +544,7 @@ async function init() {
     // Long exposure: the glow persists briefly and softens in place.
     const prev = T.trail[T.cur], next = T.trail[1 - T.cur];
     bind(next);
-    const decay = reduced ? 0 : Math.pow(0.9, dtFrame * 60);
+    const decay = calm() ? 0 : Math.pow(0.9, dtFrame * 60);   // Light and reduced motion: no trails
     use(gl, P.trail, { uPrev: prev.t, uGlow: T.glow.t, uDecay: decay });
     fsDraw();
     T.cur = 1 - T.cur;
@@ -572,7 +589,7 @@ async function init() {
     use(gl, P.comp, {
       uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uAO: T.aoA.t, uSSR: T.ssr.t,
       uUseAO: useAO ? 1 : 0, uUseSSR: useSSR ? 1 : 0, uBloomNorm: 1 / T.bloom.length, uVeil: veil,
-      uExposure: 3.0, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.42 : 0.36,
+      uExposure: 3.0, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.4 : 0.42,
     });
     fsDraw();
   }
@@ -585,8 +602,8 @@ async function init() {
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
     time += dt;
-    if (!reduced) mtime += dt;   // the motion clock: reduced motion freezes fog, grass and dancers
-    veil += ((entered ? 0 : 1) - veil) * (1 - Math.exp(-dt * (reduced ? 20 : 1.6)));
+    if (!calm()) mtime += dt;   // the motion clock: calm freezes fog, grass and dancers
+    veil += ((entered ? 0 : 1) - veil) * (1 - Math.exp(-dt * (calm() ? 20 : 1.6)));
     updateCamera(dt);
     updateWilis(dt);
     render();
@@ -598,10 +615,11 @@ async function init() {
     try { sessionStorage.setItem('wv-state', JSON.stringify({ p: progTarget, e: entered })); } catch (err) { /* ignore */ }
     location.reload();
   });
-  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, parallel: !!par };
+  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, get light() { return light; }, get bloom() { return T.bloom.length; }, parallel: !!par };
 
   // ---------- Warm-up: draw every program once while the gate still covers the canvas ----------
   mtime = 4;
+  if (light) onLight();
   updateCamera(1 / 60);
   updateWilis(1 / 60);
   render();

@@ -8,30 +8,34 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/main.css?v=8">
 </head>
 <body>
-<!-- "Printed in": grain inside the strokes, a soft halation under them, slightly soft optics. Static. -->
+<!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
-  <filter id="print" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+  <filter id="print" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
-    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -1.5 0 0 0 1.6" result="grain"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.8 0 0 0 1.32" result="grain"/>
     <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
-    <feGaussianBlur in="grained" stdDeviation="0.6" result="soft"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="spread"/>
-    <feFlood flood-color="#dce4ee" flood-opacity="0.3"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.18"/>
     <feComposite in2="spread" operator="in" result="halo"/>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
   </filter>
   <filter id="print-s" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="5" result="noise"/>
-    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.6 0 0 0 1.28" result="grain"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.35 0 0 0 1.15" result="grain"/>
     <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
-    <feGaussianBlur in="grained" stdDeviation="0.25" result="soft"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="spread"/>
-    <feFlood flood-color="#dce4ee" flood-opacity="0.22"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.12"/>
     <feComposite in2="spread" operator="in" result="halo"/>
-    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="grained"/></feMerge>
+  </filter>
+  <filter id="print-g" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2 0 0 0 1.1" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in"/>
   </filter>
 </svg>
 
@@ -50,7 +54,7 @@
 
 <div id="overlay" class="overlay wait" inert>
   <main class="poster">
-    <h1 class="title print">Wilis’ Veil</h1>
+    <h1 class="title print"><span>Wilis’</span> <span>Veil</span></h1>
     <div class="details print-s">
       <p class="lede">Walk through a&nbsp;village and a&nbsp;moonlit forest, make the choices every production of&nbsp;Giselle has to&nbsp;make, and find the Giselle that is&nbsp;yours.</p>
       <button id="enter" class="enter" type="button"><span class="enter-text">Enter the forest</span><span class="enter-arrow" aria-hidden="true">→</span></button>
@@ -66,19 +70,35 @@
 
 <!-- Entry gate. DRAFT copy, awaiting approval. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
-  <div class="gate-in print-s">
+  <div class="gate-in print-g">
     <p id="gate-title" class="gate-title">Wilis’ Veil</p>
-    <p id="gate-line" class="gate-line">No cookies, no tracking. Sound stays off until you turn it&nbsp;on.</p>
-    <div class="gate-actions">
-      <button id="go" type="button" autofocus>Enter</button>
-      <button id="go-sound" type="button">Enter with sound</button>
+    <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
+    <fieldset class="choice">
+      <legend>Sound</legend>
+      <div class="seg">
+        <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on">With sound</label>
+        <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off">Without sound</label>
+      </div>
+    </fieldset>
+    <fieldset class="choice" aria-describedby="graphics-note">
+      <legend>Graphics</legend>
+      <div class="seg">
+        <input type="radio" name="graphics" id="gfx-full" value="full"><label for="gfx-full">Full</label>
+        <input type="radio" name="graphics" id="gfx-light" value="light"><label for="gfx-light">Light</label>
+      </div>
+      <p id="graphics-note" class="choice-note">Light skips the heavier effects and keeps motion&nbsp;calm.</p>
+    </fieldset>
+    <p class="gate-privacy">No cookies, no tracking. Your choices stay on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a></p>
+    <div class="gate-go">
+      <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
+      <p id="go-hint" class="go-hint" aria-live="polite"></p>
     </div>
     <div class="gate-progress" aria-hidden="true"><span id="gate-bar"></span></div>
   </div>
 </div>
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

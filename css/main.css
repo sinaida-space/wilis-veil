@@ -5,19 +5,20 @@
   font-display: swap;
 }
 
-/* After Hofmann's Giselle poster (1959): black ground, the title running up the left edge,
-   small details upper left, the soft image to the right. */
+/* After the idea of Hofmann's Giselle poster (1959): black ground, the title as the main event,
+   small details beside it, the soft image of the Wilis glowing to the right. */
 :root {
   --font: "Inter", system-ui, sans-serif;   /* the one font switch */
   --ink: #000;
   --paper: #f2f0ec;
-  --silver: #bcb9b3;
-  --grey: #8e8b86;
+  --silver: #c4c1bb;
+  --grey: #95928d;
   --bl: 8px;
   --gutter: clamp(16px, 2.2vw, 36px);
-  --small: 11px;
-  --T: min(16vh, 25vw);                      /* the vertical title's size */
-  --col: calc(var(--T) * 0.8);               /* the width of its column */
+  --small: 13px;
+  --T: min(40vh, 21vw);                      /* the title's size */
+  --col: calc(var(--T) * 0.8);               /* the width of one title column */
+  --cols: 2;                                 /* desktop: one column per word */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,18 +37,20 @@ html, body {
 .fx { position: absolute; width: 0; height: 0; overflow: hidden; }
 .print { filter: url(#print); }
 .print-s { filter: url(#print-s); }
+.print-g { filter: url(#print-g); }
 
 canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+a { color: inherit; }
 :focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
 
-/* Furniture: tiny, right-aligned, out of the title's way */
+/* Furniture: small, right-aligned, out of the title's way */
 .bar {
   position: fixed; left: 0; right: 0; z-index: 3;
   display: flex; justify-content: flex-end; align-items: baseline; gap: calc(var(--bl) * 3);
   padding: 0 var(--gutter);
-  font-size: var(--small); line-height: 16px; font-weight: 500; letter-spacing: 0.02em;
+  font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em;
   color: var(--silver);
   pointer-events: none;
 }
@@ -69,64 +72,93 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .overlay.wait { opacity: 0; }
 .overlay.gone { opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 0s 1.4s; }
 
-/* "Wilis’ Veil" runs up the left edge, bottom to top, as tall as the screen; the edge may crop it. */
+/* The title runs up the left edge, bottom to top, one huge column per word; the edges may crop it. */
 .title {
-  position: absolute; top: 0; bottom: 0; left: calc(var(--gutter) * 0.4);
+  position: absolute; top: 0; bottom: 0; left: calc(var(--T) * -0.03);
   writing-mode: vertical-rl; transform: rotate(180deg);
   white-space: nowrap; text-align: start;
-  padding-top: calc(var(--gutter) * 0.6);   /* after the rotation: the gap at the bottom */
+  padding-top: calc(var(--gutter) * 0.5);   /* after the rotation: the gap at the bottom */
   font-size: var(--T); line-height: 0.8; font-weight: 900; letter-spacing: -0.05em;
   color: var(--paper);
 }
+.title span { display: block; }
 
-/* Small details, upper left, beside the title column */
+/* Details, upper left, beside the title */
 .details {
   position: absolute;
   top: calc(var(--bl) * 7 + env(safe-area-inset-top));
-  left: calc(var(--gutter) * 1.4 + var(--col));
-  width: min(29ch, 100% - var(--col) - var(--gutter) * 2.4);
-  display: grid; justify-items: start; gap: calc(var(--bl) * 2.5);
+  left: calc(var(--col) * var(--cols) + var(--gutter) * 0.8);
+  width: min(32ch, 100% - var(--col) * var(--cols) - var(--gutter) * 1.8);
+  display: grid; justify-items: start; gap: calc(var(--bl) * 3);
 }
-.lede { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--paper); text-wrap: pretty; }
+.lede { font-size: 20px; line-height: 28px; font-weight: 500; color: var(--paper); text-wrap: pretty; }
 .enter {
   position: relative; display: inline-flex; align-items: baseline; gap: 0.35em;
-  font-size: 15px; line-height: 22px; font-weight: 700; color: var(--paper); padding-bottom: 3px;
+  font-size: 22px; line-height: 28px; font-weight: 700; color: var(--paper); padding-bottom: 4px;
 }
 .enter::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor;
   transform: scaleX(0.3); transform-origin: left; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 .enter-arrow { display: inline-block; font-weight: 400; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
 .enter:hover::after, .enter:focus-visible::after { transform: scaleX(1); }
 .enter:hover .enter-arrow, .enter:focus-visible .enter-arrow { transform: translateX(0.3em); }
 .enter:focus-visible { outline: none; }
-.nogl { color: var(--silver); font-size: 15px; line-height: 22px; }
+.nogl { color: var(--silver); font-size: 18px; line-height: 26px; }
 
-/* Entry gate: one consent step on black, nothing behind it is visible */
+/* Entry gate: two choices on black, nothing behind it is visible */
 .gate {
-  position: fixed; inset: 0; z-index: 10; background: #000;
-  padding: calc(var(--bl) * 7 + env(safe-area-inset-top)) var(--gutter);
+  position: fixed; inset: 0; z-index: 10; background: #000; overflow-y: auto;
+  padding: calc(var(--bl) * 7 + env(safe-area-inset-top)) var(--gutter) calc(var(--bl) * 5);
   opacity: 1; transition: opacity 1.2s ease, visibility 0s;
 }
 .gate.gone { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
-.gate-in { width: min(29ch, 100%); display: grid; gap: calc(var(--bl) * 2); font-size: 15px; line-height: 22px; }
-.gate-title { font-weight: 800; letter-spacing: -0.01em; }
-.gate-line { color: var(--silver); font-weight: 500; }
-.gate-actions { display: flex; flex-wrap: wrap; gap: var(--bl) calc(var(--bl) * 3); margin-top: var(--bl); }
-.gate-actions button { font-weight: 700; padding: 4px 0; border-bottom: 1px solid currentColor; }
-.gate-actions button + button { color: var(--silver); }
-.gate-actions button:hover { color: var(--paper); }
-.gate-progress { height: 1px; margin-top: var(--bl); background: rgba(242, 240, 236, 0.16); visibility: hidden; }
+.gate-in { width: min(34ch, 100%); display: grid; gap: calc(var(--bl) * 3); font-size: 18px; line-height: 26px; font-weight: 500; }
+.gate-title { font-size: 34px; line-height: 36px; font-weight: 900; letter-spacing: -0.03em; }
+.gate-line { color: var(--paper); }
+.choice { border: 0; display: grid; gap: var(--bl); }
+.choice legend { font-size: var(--small); line-height: 18px; color: var(--silver); letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: var(--bl); }
+.seg { display: flex; border: 1px solid var(--grey); width: fit-content; max-width: 100%; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { padding: 10px 18px; cursor: pointer; color: var(--silver); font-weight: 600; transition: background 0.2s, color 0.2s; }
+.seg label + input + label { border-left: 1px solid var(--grey); }
+.seg label:hover { color: var(--paper); }
+.seg input:checked + label { background: var(--paper); color: var(--ink); }
+.seg input:focus-visible + label { outline: 1px solid var(--paper); outline-offset: 3px; }
+.choice-note { font-size: 15px; line-height: 22px; color: var(--silver); }
+.gate-privacy { font-size: 15px; line-height: 22px; color: var(--silver); }
+.gate-privacy a { color: var(--paper); text-underline-offset: 3px; }
+.gate-go { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--bl) calc(var(--bl) * 2); }
+#go { font-size: 22px; line-height: 28px; font-weight: 800; padding-bottom: 3px; border-bottom: 2px solid currentColor; }
+#go[aria-disabled="true"] { color: var(--grey); cursor: not-allowed; }
+.go-hint { font-size: 15px; line-height: 22px; color: var(--silver); }
+.gate-progress { height: 1px; background: rgba(242, 240, 236, 0.16); visibility: hidden; }
 .gate.waiting .gate-progress { visibility: visible; }
 .gate-progress span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(0); transition: transform 0.3s linear; }
 
 .hud { position: fixed; right: 12px; top: 56px; z-index: 4; font: 500 11px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--paper); background: rgba(0, 0, 0, 0.75); padding: 6px 9px; pointer-events: none; }
 
-/* Phones: a narrower title, the details beside it, the nav short enough for one line */
+/* Privacy and other reading pages */
+html:has(body.doc), body.doc { height: auto; overflow: auto; }
+.doc-main { max-width: 40rem; padding: calc(var(--bl) * 10) var(--gutter) calc(var(--bl) * 12); margin: 0 auto 0 calc(var(--gutter) + 6vw); }
+.doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
+.doc h1 { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
+.doc h2 { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; margin: calc(var(--bl) * 6) 0 calc(var(--bl) * 1.5); }
+.doc p { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
+.doc p.updated { color: var(--silver); font-size: 15px; }
+.doc p a { text-underline-offset: 3px; }
+
+/* Phones: one title column, the details beside it, the nav short enough for one line */
 @media (max-width: 700px) {
-  :root { --T: min(16vh, 28vw); }
-  .lede, .enter { font-size: 13px; line-height: 19px; }
-  .details { gap: calc(var(--bl) * 2); }
+  :root { --T: min(18.5vh, 40vw); --cols: 1; --small: 12px; }
+  .title span { display: inline; }
+  .lede { font-size: 17px; line-height: 24px; }
+  .enter { font-size: 19px; line-height: 26px; }
+  .details { gap: calc(var(--bl) * 2.5); }
+  .gate-in { font-size: 17px; line-height: 24px; }
+  .gate-title { font-size: 30px; line-height: 32px; }
+  .seg label { padding: 10px 14px; }
+  .doc-main { margin: 0; }
 }
 @media (max-width: 520px) {
   .sub { display: none; }
@@ -134,5 +166,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 @media (prefers-reduced-motion: reduce) {
   .overlay, .overlay.gone, .gate, .gate.gone { transition-duration: 0.01s; }
-  .enter::after, .enter-arrow, .gate-progress span { transition: none; }
+  .enter::after, .enter-arrow, .gate-progress span, .seg label { transition: none; }
 }

@@ -186,7 +186,7 @@ void main() {
   }
 
   // Moon: a soft disk seen through the veil, the maria barely there.
-  float R = 0.055;
+  float R = 0.036;
   vec3 mcol = vec3(0.0);
   if (ang < R * 1.4) {
     vec3 mx = normalize(cross(vec3(0, 1, 0), uMoonDir));
@@ -194,11 +194,11 @@ void main() {
     vec2 mp = vec2(dot(rd, mx), dot(rd, my)) / R;
     float maria = smoothstep(0.42, 0.68, fbm2(mp * 2.0 + 3.0)) * 0.4;
     float limb = sqrt(max(1.0 - dot(mp, mp), 0.0));
-    mcol = vec3(0.86, 0.92, 1.0) * (0.75 + 0.25 * limb) * (1.0 - maria) * 0.07 * smoothstep(R * 1.04, R * 0.9, ang) * (1.0 - 0.5 * thin);
+    mcol = vec3(0.86, 0.92, 1.0) * (0.75 + 0.25 * limb) * (1.0 - maria) * 0.05 * smoothstep(R * 1.15, R * 0.75, ang) * (1.0 - 0.65 * thin);
   }
   // Cold halo from the veil: a corona, a wide aureole and a faint 22-degree ring.
   vec3 cold = vec3(0.45, 0.62, 0.95);
-  float halo = exp(-ang * 28.0) * 0.04 + exp(-ang * 5.0) * 0.016 + exp(-pow((ang - 0.384) / 0.035, 2.0)) * 0.004;
+  float halo = exp(-ang * 36.0) * 0.028 + exp(-ang * 6.0) * 0.014 + exp(-pow((ang - 0.384) / 0.035, 2.0)) * 0.004;
   col += cold * halo * (0.6 + thin);
   // The veil itself catches the moonlight near the disk.
   col = col * (1.0 - veilD * 0.5) + veilD * cold * (0.012 + exp(-ang * 4.0) * 0.12);
@@ -349,31 +349,6 @@ void main() {
   vec3 col = vCol + MOON * spec * bead * 0.12;
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
-}`;
-
-export const FERN_VERT = V + COMMON + `
-in vec3 aPos; in float aT;
-in vec4 aInst;   // xyz base, w rotation
-in vec2 aInst2;  // height
-uniform mat4 uVP;
-out vec3 vWP; out vec3 vCol; out vec3 vNg;
-void main() {
-  float t = aT, h = aInst2.x;
-  vec3 lp = aPos * h;
-  float c = cos(aInst.w), s = sin(aInst.w);
-  vec3 rp = vec3(c * lp.x + s * lp.z, lp.y, -s * lp.x + c * lp.z);
-  vec3 base = aInst.xyz;
-  vec2 wind = WIND_DIR * (0.1 + 0.4 * windField(base.xz));
-  vec2 dp = base.xz - uPtr.xz;
-  wind += normalize(dp + 1e-4) * exp(-dot(dp, dp) * 0.5) * uPtr.w;
-  rp.xz += wind * t * t * 0.2;
-  vec3 wp = base + rp;
-  vWP = wp;
-  vec3 alb = mix(vec3(0.005, 0.012, 0.011), vec3(0.025, 0.05, 0.045), t) * (0.55 + 0.9 * h21(floor(base.xz * 3.0)));
-  vec3 n = normalize(vec3(0.0, 1.0, 0.0) + vec3(s, 0.0, c) * 0.4);
-  vNg = n;
-  vCol = alb * MOON * (0.12 + 0.88 * t * shadow1(wp)) + alb * wiliLight(wp, n) * 5.0;
-  gl_Position = uVP * vec4(wp, 1.0);
 }`;
 
 export const FLAT_FRAG = V + COMMON + `
