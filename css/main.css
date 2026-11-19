@@ -57,8 +57,9 @@ a { color: inherit; }
 .bar-top { top: 0; padding-top: calc(var(--bl) * 1.5 + env(safe-area-inset-top)); }
 .bar-bottom { bottom: 0; padding-bottom: calc(var(--bl) * 1.5 + env(safe-area-inset-bottom)); }
 .bar ul { list-style: none; display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 calc(var(--bl) * 2.5); }
-.bar button { pointer-events: auto; padding: var(--bl) 0; transition: color 0.25s; white-space: nowrap; }
-.bar button:hover { color: var(--paper); }
+.bar a { text-decoration: none; display: inline-block; }
+.bar button, .bar a { pointer-events: auto; padding: var(--bl) 0; transition: color 0.25s; white-space: nowrap; }
+.bar button:hover, .bar a:hover { color: var(--paper); }
 .bar button[aria-current="page"] { color: var(--paper); }
 .bar button[aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
 .bar button[aria-disabled="true"] { color: var(--grey); cursor: default; }
@@ -106,33 +107,74 @@ a { color: inherit; }
 .enter:focus-visible { outline: none; }
 .nogl { color: var(--silver); font-size: 18px; line-height: 26px; }
 
-/* Entry gate: two choices on black, nothing behind it is visible */
+/* Entry gate: an old terminal window lit by the moon. A double silver frame with the title set
+   into its top rule, a block cursor, scanlines and grain over black, a veiled moon glowing beyond.
+   The scene stays hidden while it loads. */
 .gate {
   position: fixed; inset: 0; z-index: 10; background: #000; overflow-y: auto;
-  padding: calc(var(--bl) * 7 + env(safe-area-inset-top)) var(--gutter) calc(var(--bl) * 5);
+  display: flex; align-items: safe center; justify-content: flex-start;
+  padding: calc(var(--bl) * 8 + env(safe-area-inset-top)) var(--gutter) calc(var(--bl) * 6) clamp(16px, 9vw, 160px);
   opacity: 1; transition: opacity 1.2s ease, visibility 0s;
 }
 .gate.gone { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
-.gate-in { width: min(34ch, 100%); display: grid; gap: calc(var(--bl) * 3); font-size: 18px; line-height: 26px; font-weight: 500; }
-.gate-title { font-size: 34px; line-height: 36px; font-weight: 900; letter-spacing: -0.03em; }
+/* Static grain (an inline SVG noise, no request) and fine scanlines over the whole screen */
+.gate::before, .gate::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+.gate::before {
+  opacity: 0.16; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.5'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.gate::after { background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.32) 2px 3px); }
+/* The veiled moon beyond the window */
+.gate-moon {
+  position: fixed; top: 9vh; right: 12vw; width: 30vmin; height: 30vmin; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(236, 240, 246, 0.5) 0 12%, rgba(206, 218, 234, 0.16) 24%, rgba(190, 204, 226, 0.05) 46%, transparent 70%);
+  filter: blur(3px);
+}
+.gate-in {
+  position: relative; z-index: 1; width: min(40ch, 100%);
+  display: grid; gap: calc(var(--bl) * 3); font-size: 18px; line-height: 26px; font-weight: 500;
+  padding: calc(var(--bl) * 6) calc(var(--bl) * 4) calc(var(--bl) * 4);
+  border: 1px solid rgba(242, 240, 236, 0.7);
+  outline: 1px solid rgba(242, 240, 236, 0.28); outline-offset: 5px;
+  background: rgba(0, 0, 0, 0.82);
+  box-shadow: 0 0 36px rgba(220, 228, 238, 0.1), inset 0 0 48px rgba(220, 228, 238, 0.05);
+  animation: gate-on 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+/* Power on: the frame opens from a thin horizontal line, like a tube warming up. No flash. */
+@keyframes gate-on { 0% { clip-path: inset(49.5% 0 49.5% 0); opacity: 0.4; } 45% { clip-path: inset(49.5% 0 49.5% 0); opacity: 1; } 100% { clip-path: inset(-12px -12px -12px -12px); opacity: 1; } }
+.gate-title {
+  position: absolute; top: 0; left: calc(var(--bl) * 3); transform: translateY(-55%);
+  padding: 0 calc(var(--bl) * 1.5); background: #000;
+  font-size: 30px; line-height: 34px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap;
+}
+.gate-title::after { content: ""; display: inline-block; width: 0.42em; height: 0.78em; margin-left: 0.12em; background: var(--paper); vertical-align: -0.04em; animation: cursor 1.1s steps(1) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }   /* under 1 Hz, well below any flash threshold */
 .gate-line { color: var(--paper); }
-.choice { border: 0; display: grid; gap: var(--bl); }
-.choice legend { font-size: var(--small); line-height: 18px; color: var(--silver); letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: var(--bl); }
-.seg { display: flex; border: 1px solid var(--grey); width: fit-content; max-width: 100%; }
+.choice { border: 0; display: grid; gap: var(--bl); min-width: 0; }
+.choice legend { font-size: var(--small); line-height: 18px; color: var(--silver); letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: var(--bl); }
+.seg { display: flex; flex-wrap: wrap; gap: var(--bl); }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.seg label { padding: 10px 18px; cursor: pointer; color: var(--silver); font-weight: 600; transition: background 0.2s, color 0.2s; }
-.seg label + input + label { border-left: 1px solid var(--grey); }
-.seg label:hover { color: var(--paper); }
-.seg input:checked + label { background: var(--paper); color: var(--ink); }
-.seg input:focus-visible + label { outline: 1px solid var(--paper); outline-offset: 3px; }
+/* Each option is a terminal toggle: a box marker and a frame. ON = filled marker and inverted, black on paper. */
+.seg label {
+  display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; cursor: pointer;
+  border: 1px solid rgba(242, 240, 236, 0.5); color: var(--paper); font-weight: 600;
+}
+.seg label::before { content: ""; flex: none; width: 11px; height: 11px; border: 1px solid currentColor; }
+.seg label:hover { border-color: var(--paper); }
+.seg input:checked + label { background: var(--paper); color: var(--ink); border-color: var(--paper); box-shadow: 0 0 18px rgba(220, 228, 238, 0.28); }
+.seg input:checked + label::before { background: var(--ink); box-shadow: inset 0 0 0 2px var(--paper); }
+.seg input:focus-visible + label { outline: 2px solid var(--paper); outline-offset: 3px; }
 .choice-note { font-size: 15px; line-height: 22px; color: var(--silver); }
-.gate-privacy { font-size: 15px; line-height: 22px; color: var(--silver); }
+.gate-privacy { font-size: 15px; line-height: 22px; color: var(--silver); border-top: 1px dashed rgba(242, 240, 236, 0.3); padding-top: calc(var(--bl) * 2); }
 .gate-privacy a { color: var(--paper); text-underline-offset: 3px; }
-.gate-go { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--bl) calc(var(--bl) * 2); }
-#go { font-size: 22px; line-height: 28px; font-weight: 800; padding-bottom: 3px; border-bottom: 2px solid currentColor; }
-#go[aria-disabled="true"] { color: var(--grey); cursor: not-allowed; }
+.gate-go { display: flex; align-items: center; flex-wrap: wrap; gap: var(--bl) calc(var(--bl) * 2); }
+#go { font-size: 20px; line-height: 26px; font-weight: 800; padding: 9px 26px; border: 1px solid var(--paper); color: var(--paper); }
+#go:hover, #go:focus-visible { background: var(--paper); color: var(--ink); }
+#go:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+#go[aria-disabled="true"] { color: var(--grey); border-style: dashed; border-color: var(--grey); cursor: not-allowed; background: none; }
+#go[aria-disabled="true"]:focus-visible { color: var(--paper); }
 .go-hint { font-size: 15px; line-height: 22px; color: var(--silver); }
-.gate-progress { height: 1px; background: rgba(242, 240, 236, 0.16); visibility: hidden; }
+.gate-progress { height: 2px; background: rgba(242, 240, 236, 0.16); visibility: hidden; }
 .gate.waiting .gate-progress { visibility: visible; }
 .gate-progress span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(0); transition: transform 0.3s linear; }
 
@@ -162,9 +204,15 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 }
 @media (max-width: 520px) {
   .sub { display: none; }
-  .bar ul { gap: 0 calc(var(--bl) * 1.75); }
+  .bar { padding-right: calc(var(--gutter) + env(safe-area-inset-right)); }
+  .bar-top { filter: none; }   /* no filter region at the screen edge: nothing can clip the last item */
+  .bar ul { gap: 0 calc(var(--bl) * 1.5); }
+  .gate { padding-left: var(--gutter); align-items: flex-start; }
+  .gate-in { padding: calc(var(--bl) * 5) calc(var(--bl) * 2.5) calc(var(--bl) * 3); font-size: 17px; line-height: 24px; }
+  .gate-moon { top: 4vh; right: -6vw; width: 46vmin; height: 46vmin; }
 }
 @media (prefers-reduced-motion: reduce) {
   .overlay, .overlay.gone, .gate, .gate.gone { transition-duration: 0.01s; }
   .enter::after, .enter-arrow, .gate-progress span, .seg label { transition: none; }
+  .gate-in, .gate-title::after { animation: none; }
 }

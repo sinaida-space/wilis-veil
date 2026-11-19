@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=8">
+<link rel="stylesheet" href="css/main.css?v=11">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -47,7 +47,7 @@
       <li><button type="button" data-nav="act1" aria-disabled="true">Act I<span class="sub"> · The village</span></button></li>
       <li><button type="button" data-nav="act2" aria-current="page">Act II<span class="sub"> · The forest</span></button></li>
       <li><button type="button" data-nav="versions" aria-disabled="true">Versions</button></li>
-      <li><button type="button" data-nav="sources" aria-disabled="true">Sources</button></li>
+      <li><a href="sources.html" data-nav="sources">Sources</a></li>
     </ul>
   </nav>
 </header>
@@ -68,10 +68,11 @@
   <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
 </footer>
 
-<!-- Entry gate. DRAFT copy, awaiting approval. -->
+<!-- Entry gate: a moonlit terminal frame. Copy approved. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
-  <div class="gate-in print-g">
-    <p id="gate-title" class="gate-title">Wilis’ Veil</p>
+  <div class="gate-moon" aria-hidden="true"></div>
+  <div class="gate-in">
+    <p id="gate-title" class="gate-title print-g">Wilis’ Veil</p>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
     <fieldset class="choice">
       <legend>Sound</legend>
@@ -98,7 +99,7 @@
 </div>
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=9"></script>
+<script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

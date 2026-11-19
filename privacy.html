@@ -7,8 +7,16 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="css/main.css?v=8">
+<style>
+.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+</style>
 </head>
-<!-- DRAFT, awaiting approval. -->
 <body class="doc">
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
@@ -24,37 +32,72 @@
 </svg>
 <main class="doc-main">
   <a class="doc-back" href="index.html">← Wilis’ Veil</a>
+
   <h1 class="print">Privacy</h1>
-  <p class="updated">Last updated November&nbsp;19, 2026</p>
+  <p class="updated">Last updated November&nbsp;19,&nbsp;2026</p>
 
-  <h2 class="print">Who runs this</h2>
-  <p>Wilis’ Veil is made and run by Sinaida Krivchenko, a&nbsp;new media artist and experience designer based in&nbsp;Prague.</p>
+  <p>This page explains what happens to&nbsp;personal data when you visit Wilis’ Veil. In&nbsp;short: the site sets no&nbsp;cookies, runs no&nbsp;analytics, and sends your choices nowhere. The only data that reaches a&nbsp;server is&nbsp;the technical request every website receives, and that server belongs to&nbsp;the host,&nbsp;GitHub.</p>
 
-  <h2 class="print">Hosting</h2>
-  <p>The site is hosted on&nbsp;GitHub Pages (GitHub Inc., USA), which delivers pages through the Fastly network. When you open a&nbsp;page, the server receives a&nbsp;technical request: your IP address, the time, the address you asked for and your browser type. GitHub processes this to&nbsp;deliver the site and keep it&nbsp;secure. I&nbsp;do&nbsp;not collect or&nbsp;keep these logs. Legal basis: legitimate interest in&nbsp;running and securing a&nbsp;public website (GDPR Article&nbsp;6(1)(f)). GitHub is&nbsp;a&nbsp;US company; it&nbsp;states that it&nbsp;relies on&nbsp;standard contractual clauses and takes part in&nbsp;the EU-U.S. Data Privacy Framework.</p>
-  <p>See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement ↗</a></p>
+  <h2 class="print">Who&nbsp;is&nbsp;responsible</h2>
+  <p>Wilis’ Veil is&nbsp;made and run by&nbsp;Sinaida Krivchenko, a&nbsp;new media artist and experience designer based in&nbsp;Prague, Czech Republic. She is&nbsp;the controller of&nbsp;this website in&nbsp;the sense of&nbsp;Article&nbsp;4(7) GDPR. Contact is&nbsp;available only through <a href="https://sinaida.eu/privacy/#contact-me" rel="noopener">sinaida.eu/privacy ↗</a>. No&nbsp;data protection officer is&nbsp;appointed, because none is&nbsp;required for a&nbsp;site of&nbsp;this&nbsp;kind.</p>
 
-  <h2 class="print">Third parties</h2>
-  <p>The site contacts no third-party server. Fonts and scripts are served from this same site.</p>
-  <p>Later, some pages may offer YouTube clips. A&nbsp;clip loads only after you click&nbsp;it, and from that moment YouTube’s own terms and privacy policy apply. The clips are hosted by&nbsp;YouTube and stay off this site’s servers.</p>
+  <h2 class="print">Hosting and server&nbsp;logs</h2>
+  <p>The site is&nbsp;hosted on&nbsp;GitHub Pages, a&nbsp;service of&nbsp;GitHub Inc., USA. When you open a&nbsp;page, your browser sends a&nbsp;request, and the server receives your IP&nbsp;address, the time of&nbsp;the request, the address you asked for and your browser type. GitHub uses this to&nbsp;deliver the pages and to&nbsp;keep the service secure. You are not required to&nbsp;provide this data by&nbsp;law or&nbsp;by&nbsp;contract, but without it&nbsp;the page cannot&nbsp;be&nbsp;delivered.</p>
+  <p>Purpose: delivering and securing a&nbsp;public website. Legal basis: legitimate interest, Article&nbsp;6(1)(f) GDPR. I&nbsp;weighed this interest against your rights: the data is&nbsp;limited to&nbsp;what a&nbsp;connection needs, and I&nbsp;add no&nbsp;profile or&nbsp;identifier to&nbsp;it. I&nbsp;do&nbsp;not receive, read or&nbsp;store these logs&nbsp;myself.</p>
+  <p>Recipient and transfer: GitHub Inc. is&nbsp;established in&nbsp;the United States. It&nbsp;states that it&nbsp;relies on&nbsp;the EU-U.S. Data Privacy Framework and on&nbsp;standard contractual clauses for transfers from the EU. GitHub keeps the logs under its own retention rules, which its privacy statement describes&nbsp;below.</p>
+  <ul>
+    <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement&nbsp;↗</a></li>
+  </ul>
 
-  <h2 class="print">What is stored</h2>
-  <p>Your sound and graphics choices from the entry screen. Later, the answers you give along the way will be&nbsp;kept the same way. All of&nbsp;it&nbsp;stays in&nbsp;your browser’s localStorage on&nbsp;this device. It&nbsp;is&nbsp;never sent anywhere, so&nbsp;I&nbsp;never receive or&nbsp;see&nbsp;it.</p>
-  <p>To clear&nbsp;it, delete this site’s data in&nbsp;your browser settings. The entry screen then asks you again.</p>
+  <h2 class="print">What the site stores in&nbsp;your&nbsp;browser</h2>
+  <p>The site writes a&nbsp;few small values into your browser’s web storage. They stay on&nbsp;your device. The site never sends them to&nbsp;a&nbsp;server, so&nbsp;I&nbsp;never receive or&nbsp;see&nbsp;them.</p>
+  <ul>
+    <li><code>wv-sound</code> and <code>wv-graphics</code> (localStorage): your sound and graphics choices from the entry screen. They are saved when you confirm the choice and stay until you delete them, so&nbsp;the site can restore your settings when you&nbsp;return.</li>
+    <li><code>wv-state</code> (sessionStorage): your position in&nbsp;the story, saved when the page reloads so&nbsp;you return to&nbsp;the same place. The site removes it&nbsp;as&nbsp;soon as&nbsp;it&nbsp;has been read, and the browser discards it&nbsp;when you close the&nbsp;tab.</li>
+  </ul>
+  <p>This storage is&nbsp;requested by&nbsp;you through the entry screen or&nbsp;strictly needed to&nbsp;deliver the experience you asked for. Under Article&nbsp;5(3) of&nbsp;the ePrivacy Directive (2002/58/EC) it&nbsp;needs no&nbsp;consent, which is&nbsp;why the site shows no&nbsp;cookie&nbsp;banner.</p>
+  <p>To&nbsp;clear it, delete this site’s data in&nbsp;your browser settings, or&nbsp;use your browser’s developer tools to&nbsp;remove the keys listed above. The entry screen then asks you&nbsp;again.</p>
 
-  <h2 class="print">Cookies and analytics</h2>
-  <p>None. The site sets no cookies and runs no analytics.</p>
+  <h2 class="print">Fonts</h2>
+  <p>The typeface, Inter, is&nbsp;stored on&nbsp;this site and delivered with the pages. The site makes no&nbsp;requests to&nbsp;any font&nbsp;service.</p>
 
-  <h2 class="print">Your rights</h2>
-  <p>Under the GDPR you have the right to&nbsp;access, correct, erase, restrict, or&nbsp;object to&nbsp;the processing of&nbsp;your personal data, and the right to&nbsp;data portability. What you stored lives only in&nbsp;your own browser, so&nbsp;there is&nbsp;nothing on&nbsp;my&nbsp;side to&nbsp;produce, change, or&nbsp;delete; clearing your browser’s site data does it&nbsp;at&nbsp;once. For connection data held by&nbsp;GitHub, write to&nbsp;me&nbsp;through the contact link below and I&nbsp;pass your request on&nbsp;to&nbsp;GitHub where needed.</p>
-  <p>You may also complain at&nbsp;any time to&nbsp;the Czech data protection authority, <a href="https://uoou.gov.cz" rel="noopener">Úřad pro ochranu osobních údajů ↗</a>, or&nbsp;to&nbsp;the authority in&nbsp;your own country.</p>
+  <h2 class="print">YouTube clips&nbsp;(planned)</h2>
+  <p>Some pages may later offer video clips from YouTube. Nothing from YouTube loads when a&nbsp;page opens. A&nbsp;privacy notice appears in&nbsp;place of&nbsp;the video, and the clip loads only after you click to&nbsp;accept it. From that moment the clip runs on&nbsp;Google’s servers under Google’s terms, and Google can process your IP&nbsp;address and other usage data for its own purposes. Google LLC is&nbsp;established in&nbsp;the United&nbsp;States.</p>
+  <p>Purpose: showing a&nbsp;video you chose to&nbsp;watch. Legal basis: your consent, Article&nbsp;6(1)(a) GDPR. You can withdraw it&nbsp;at&nbsp;any time with effect for the future under Article&nbsp;7(3), for example by&nbsp;closing the page. The rest of&nbsp;the site works without the&nbsp;clips.</p>
+  <ul>
+    <li><a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy&nbsp;↗</a></li>
+  </ul>
+
+  <h2 class="print">Cookies, analytics and&nbsp;tracking</h2>
+  <p>The site sets no&nbsp;cookies. It&nbsp;runs no&nbsp;analytics, advertising or&nbsp;tracking tools, and it&nbsp;loads no&nbsp;scripts from other servers. It&nbsp;makes no&nbsp;automated decisions and builds no&nbsp;profiles of&nbsp;visitors within the meaning of&nbsp;Article&nbsp;22&nbsp;GDPR.</p>
+
+  <h2 class="print">Recipients and third&nbsp;countries</h2>
+  <p>The only recipient of&nbsp;connection data is&nbsp;GitHub Inc., the host, in&nbsp;the United States, on&nbsp;the basis described above. After a&nbsp;click on&nbsp;a&nbsp;video, Google receives the data described in&nbsp;that section. I&nbsp;pass no&nbsp;data to&nbsp;anyone else, and I&nbsp;sell&nbsp;none.</p>
+
+  <h2 class="print">Retention</h2>
+  <p>I&nbsp;store no&nbsp;personal data about visitors. Server logs are kept by&nbsp;GitHub for the period set out in&nbsp;its privacy statement. The values in&nbsp;your browser stay on&nbsp;your device until you delete them, except <code>wv-state</code>, which ends with the&nbsp;tab.</p>
+
+  <h2 class="print">Your&nbsp;rights</h2>
+  <p>Under the GDPR you have the right&nbsp;to:</p>
+  <ul>
+    <li>information and access to&nbsp;your data (Articles&nbsp;13 and&nbsp;15);</li>
+    <li>rectification of&nbsp;inaccurate data (Article&nbsp;16);</li>
+    <li>erasure (Article&nbsp;17);</li>
+    <li>restriction of&nbsp;processing (Article&nbsp;18);</li>
+    <li>data portability (Article&nbsp;20);</li>
+    <li>objection to&nbsp;processing based on&nbsp;legitimate interest (Article&nbsp;21);</li>
+    <li>withdrawal of&nbsp;consent at&nbsp;any time (Article&nbsp;7(3)), without affecting what happened&nbsp;before;</li>
+    <li>lodging a&nbsp;complaint with a&nbsp;supervisory authority (Article&nbsp;77).</li>
+  </ul>
+  <p>What you stored in&nbsp;your browser exists only on&nbsp;your device, so&nbsp;you can inspect or&nbsp;delete it&nbsp;yourself at&nbsp;once. For connection data held by&nbsp;GitHub or&nbsp;Google, write to&nbsp;me&nbsp;through the contact link below. I&nbsp;will answer within one month, and where the host holds the data, I&nbsp;will pass your request&nbsp;on&nbsp;to&nbsp;it.</p>
+  <p>The competent authority in&nbsp;the Czech Republic is&nbsp;the <a href="https://uoou.gov.cz" rel="noopener">Úřad pro ochranu osobních údajů ↗</a>. You may also complain to&nbsp;the authority in&nbsp;the country where you live&nbsp;or&nbsp;work.</p>
 
   <h2 class="print">Changes</h2>
-  <p>If this policy changes, the new version replaces this page.</p>
+  <p>If&nbsp;the site changes in&nbsp;a&nbsp;way that affects this page, for example when the YouTube clips go&nbsp;live, I&nbsp;update this text first. The date at&nbsp;the top shows the current&nbsp;version.</p>
 
   <h2 class="print">Contact</h2>
-  <p>Contact: <a href="https://sinaida.eu/privacy/#contact-me" rel="noopener">sinaida.eu/privacy ↗</a></p>
+  <p>Contact: <a href="https://sinaida.eu/privacy/#contact-me" rel="noopener">sinaida.eu/privacy&nbsp;↗</a></p>
 </main>
 </body>
 </html>
-<!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->
