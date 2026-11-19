@@ -13,6 +13,20 @@
 .doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 </style>
@@ -30,8 +44,18 @@
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
   </filter>
 </svg>
+<header class="site-top">
+  <a class="home" href="index.html">Wilis’ Veil</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><span class="off">Act I<span class="sub"> · The village</span></span></li>
+      <li><a href="index.html">Act II<span class="sub"> · The forest</span></a></li>
+      <li><span class="off">Versions</span></li>
+      <li><a href="sources.html">Sources</a></li>
+    </ul>
+  </nav>
+</header>
 <main class="doc-main">
-  <a class="doc-back" href="index.html">← Wilis’ Veil</a>
 
   <h1 class="print">Privacy</h1>
   <p class="updated">Last updated November&nbsp;19,&nbsp;2026</p>
@@ -98,6 +122,12 @@
   <h2 class="print">Contact</h2>
   <p>Contact: <a href="https://sinaida.eu/privacy/#contact-me" rel="noopener">sinaida.eu/privacy&nbsp;↗</a></p>
 </main>
+<footer class="site-foot">
+  <div><p>Created by&nbsp;Sinaida&nbsp;Krivchenko</p><p><a href="https://sinaida.eu" rel="noopener">sinaida.eu&nbsp;↗</a></p></div>
+  <p><a href="privacy.html" aria-current="page">Privacy</a> · <a href="sources.html">Sources</a></p>
+  <div><p>No&nbsp;cookies,&nbsp;no&nbsp;tracking</p>
+    <p>Last updated November&nbsp;19,&nbsp;2026</p></div>
+</footer>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

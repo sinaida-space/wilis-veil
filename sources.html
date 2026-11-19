@@ -13,6 +13,20 @@
 .doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 </style>
@@ -30,12 +44,22 @@
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
   </filter>
 </svg>
+<header class="site-top">
+  <a class="home" href="index.html">Wilis’ Veil</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><span class="off">Act I<span class="sub"> · The village</span></span></li>
+      <li><a href="index.html">Act II<span class="sub"> · The forest</span></a></li>
+      <li><span class="off">Versions</span></li>
+      <li><a href="sources.html" aria-current="page">Sources</a></li>
+    </ul>
+  </nav>
+</header>
 <main class="doc-main">
-  <a class="doc-back" href="index.html">← Wilis’ Veil</a>
 
   <h1 class="print">Sources</h1>
   <p class="updated">Last updated November&nbsp;19,&nbsp;2026</p>
-  <p>The texts, dates and claims on&nbsp;this site rest on&nbsp;the sources below. Where my&nbsp;notes give no&nbsp;title, author or&nbsp;year for a&nbsp;source, the entry marks the&nbsp;gap.</p>
+  <p>The texts, dates and claims on&nbsp;this site rest on&nbsp;the sources&nbsp;below.</p>
 
   <h2 class="print">Original&nbsp;research</h2>
   <p><a href="https://docs.google.com/document/d/1uANE6IPB2sHY_zw_7IL1Z9PuzoVK9M5Idn4JTPUDQkE/edit?usp=sharing" rel="noopener">“Giselle”, research document by&nbsp;Sinaida Krivchenko&nbsp;↗</a></p>
@@ -44,25 +68,25 @@
     <li>Dance and madness (Wainwright and Williams, “Giselle, madness &amp; death”), Medical Humanities 30(2), 2004. <a href="https://mh.bmj.com/content/30/2/79" rel="noopener">mh.bmj.com&nbsp;↗</a></li>
     <li>What killed Giselle? Dance Chronicle, Taylor &amp; Francis. <a href="https://www.tandfonline.com/doi/abs/10.1080/01472529008569025" rel="noopener">tandfonline.com&nbsp;↗</a></li>
     <li>Marian Smith, Ballet and Opera in&nbsp;the Age of&nbsp;Giselle, Columbia Academic Commons. <a href="https://academiccommons.columbia.edu/doi/10.7916/bq0h-v806/download" rel="noopener">academiccommons.columbia.edu&nbsp;↗</a></li>
-    <li>Dawn Urista, MFA thesis, University of&nbsp;Oregon, 2011 (cited for the mad scene comparisons). <a href="https://scholarsbank.uoregon.edu/xmlui/handle/1794/11502" rel="noopener">scholarsbank.uoregon.edu&nbsp;↗</a></li>
+    <li>Dawn Urista, “Giselle’s Mad Scene: A&nbsp;Demonstration and Comparison of&nbsp;21st Century and 19th Century Paris Opéra Stagings”, MFA thesis, University of&nbsp;Oregon, 2011. <a href="https://scholarsbank.uoregon.edu/xmlui/handle/1794/11502" rel="noopener">scholarsbank.uoregon.edu&nbsp;↗</a></li>
     <li>Felicia McCarren, Dance Pathologies: Performance, Poetics, Medicine, Stanford University Press, 1998. <a href="https://books.google.nl/books?id=7_GZs9P2HF4C" rel="noopener">books.google.nl&nbsp;↗</a></li>
     <li>Rethinking Dance History (romantic ideals of&nbsp;women, gothic tropes), Google Books. <a href="https://books.google.com/books/about/Rethinking_Dance_History.html?id=AAYqDwAAQBAJ" rel="noopener">books.google.com&nbsp;↗</a></li>
     <li>Mad scene comparisons, JSTOR, article 40837168. <a href="https://www.jstor.org/stable/40837168" rel="noopener">jstor.org&nbsp;↗</a></li>
     <li>Giselle, Mariinsky Theatre, exhibition “Petipa 200”. <a href="https://www.mariinsky.ru/about/exhibitions/petipa200/giselle/" rel="noopener">mariinsky.ru&nbsp;↗</a></li>
     <li>Giselle, Petipa Society. <a href="https://petipasociety.com/giselle" rel="noopener">petipasociety.com&nbsp;↗</a></li>
-    <li>Creation of&nbsp;romantic ballet Giselle, Google Books. Entry listed without&nbsp;a&nbsp;link.</li>
-    <li>Comparison of&nbsp;Blade Runner and Giselle (page 111), Warwick Research Archive Portal. Entry listed without&nbsp;a&nbsp;link.</li>
-    <li>Symbolism, Pageplace. Entry listed without&nbsp;a&nbsp;link.</li>
-    <li>Giselle and gothic, Google Books. Entry listed without&nbsp;a&nbsp;link.</li>
-    <li>Architectural Space in&nbsp;Dance as&nbsp;an&nbsp;Art (title cut off in&nbsp;the document), hosted on&nbsp;CloudFront. The saved link has&nbsp;expired.</li>
+    <li>Creation of&nbsp;romantic ballet&nbsp;Giselle</li>
+    <li>Comparison of&nbsp;Blade Runner and Giselle (page&nbsp;111)</li>
+    <li>Symbolism</li>
+    <li>Giselle and&nbsp;gothic</li>
+    <li>Dance and&nbsp;architecture</li>
   </ul>
 
   <h2 class="print">Serge Lifar, Giselle, apothéose du&nbsp;ballet&nbsp;romantique</h2>
   <p>Serge Lifar, <em>Giselle, apothéose du&nbsp;ballet romantique</em>, Albin Michel, Paris, 1942. The edition read is&nbsp;the 1982 reprint by&nbsp;Éditions d’Aujourd’hui, whose text follows the 1942 edition and leaves out the original&nbsp;illustrations.</p>
   <h3>Summary</h3>
-  <p>Lifar’s book presents Giselle as&nbsp;the summit of&nbsp;what he&nbsp;calls romantic ballet. In&nbsp;the preface he&nbsp;argues that romanticism in&nbsp;dance is&nbsp;a&nbsp;state of&nbsp;mind and not a&nbsp;school, a&nbsp;current that runs through earlier centuries and returns later in&nbsp;Diaghilev’s Les Sylphides and Le&nbsp;Spectre de&nbsp;la&nbsp;rose. Five chapters follow the precursors of&nbsp;the ballet, its choreographic, musical and literary elements, its creators, its performers and its history from 1841 to&nbsp;his own day. Two further chapters give a&nbsp;biography of&nbsp;Jules Perrot and a&nbsp;study of&nbsp;Théophile Gautier and&nbsp;dance.</p>
+  <p>Lifar’s book presents Giselle as&nbsp;the summit of&nbsp;what he&nbsp;calls romantic ballet. In&nbsp;the preface he&nbsp;argues that romanticism in&nbsp;dance is&nbsp;a&nbsp;state of&nbsp;mind, a&nbsp;current that runs through earlier centuries and returns later in&nbsp;Diaghilev’s Les Sylphides and Le&nbsp;Spectre de&nbsp;la&nbsp;rose. Five chapters follow the precursors of&nbsp;the ballet, its choreographic, musical and literary elements, its creators, its performers and its history from 1841 to&nbsp;his own day. Two further chapters give a&nbsp;biography of&nbsp;Jules Perrot and a&nbsp;study of&nbsp;Théophile Gautier and&nbsp;dance.</p>
   <p>The most pointed argument concerns authorship. Lifar holds that Perrot, who is&nbsp;absent from the 1841 poster, shaped the choreography, and that the credited Jean Coralli contributed little. For the libretto he&nbsp;gives Saint-Georges the practical work of&nbsp;writing the scenario. Gautier appears as&nbsp;the inspirer who brought Heine’s legend of&nbsp;the Wilis to&nbsp;the project, and Lifar reads the open letter to&nbsp;Heine as&nbsp;a&nbsp;literary&nbsp;pretext.</p>
-  <p>The book reprints the libretto of&nbsp;the original 1841 version. A&nbsp;note records the centenary performance at&nbsp;the Paris Opéra on&nbsp;13 July 1941: Lycette Darsonval as&nbsp;Giselle, Lifar himself as&nbsp;Albrecht, Yvette Chauviré as&nbsp;Myrtha, Wilfride Efimoff, Ponti as&nbsp;Hilarion and Charrier&nbsp;as&nbsp;Bathilde.</p>
+  <p>The book reprints the libretto of&nbsp;the original 1841 version. A&nbsp;note records the centenary performance at&nbsp;the Paris Opéra on&nbsp;13 July 1941: Lycette Darsonval as&nbsp;Giselle, Lifar himself as&nbsp;Albrecht, Yvette Chauviré as&nbsp;Myrtha, Efimoff as&nbsp;Wilfride, Charrier as&nbsp;Bathilde and Ponti as&nbsp;Hilarion in&nbsp;the&nbsp;cast.</p>
   <p>Lifar also describes his own changes to&nbsp;Act II. He&nbsp;rebuilt Albrecht’s role: instead of&nbsp;a&nbsp;haggard figure in&nbsp;torn clothes, as&nbsp;the libretto describes him, Albrecht enters slowly, arms full of&nbsp;lilies, trailing a&nbsp;dark cloak. Lifar cut the peasants’ scene, reduced Hilarion’s, and removed the final return of&nbsp;Bathilde and the hunters. The aim was an&nbsp;act that stays on&nbsp;one unreal plane, a&nbsp;lunar reverie with no&nbsp;earthly intrusion. He&nbsp;ties this to&nbsp;what he&nbsp;calls German romanticism and states his conviction that Gautier would have&nbsp;approved.</p>
   <p>Context. The book appeared in&nbsp;1942, in&nbsp;Paris under German occupation, while Lifar led the ballet of&nbsp;the Opéra. In&nbsp;1945, after the Liberation, a&nbsp;purification committee sanctioned him and he&nbsp;was suspended from the Opéra. The Opéra’s own biography gives the length as&nbsp;one year, and other sources differ. He&nbsp;returned&nbsp;in&nbsp;1947.</p>
 
@@ -77,31 +101,29 @@
     <li>Heinrich Heine, Elementargeister, in&nbsp;Der Salon, vol. 3, Hamburg, 1837 (French form in&nbsp;De&nbsp;l’Allemagne, Paris, 1835). <a href="https://de.wikisource.org/wiki/Elementargeister" rel="noopener">de.wikisource.org&nbsp;↗</a></li>
     <li>Victor Hugo, “Fantômes”, in&nbsp;Les Orientales, 1829. <a href="https://fr.wikisource.org/wiki/Les_Orientales/Fant%C3%B4mes" rel="noopener">fr.wikisource.org&nbsp;↗</a></li>
     <li>Mark Franko, The Fascist Turn in&nbsp;the Dance of&nbsp;Serge Lifar, Oxford University Press, 2020. Read through the review in&nbsp;The Brooklyn Rail, December 2021. <a href="https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/" rel="noopener">brooklynrail.org&nbsp;↗</a></li>
-    <li>Felicia McCarren, Dance Pathologies: Performance, Poetics, Medicine, Stanford University Press, 1998. Read through Wainwright and Williams.&nbsp;No&nbsp;link.</li>
+    <li>Felicia McCarren, Dance Pathologies: Performance, Poetics, Medicine, Stanford University Press, 1998. Read through Wainwright and&nbsp;Williams.</li>
     <li>Marian Smith, Ballet and Opera in&nbsp;the Age of&nbsp;Giselle, Princeton University Press, 2000. <a href="https://press.princeton.edu/books/paperback/9780691146492/ballet-and-opera-in-the-age-of-giselle" rel="noopener">press.princeton.edu&nbsp;↗</a></li>
     <li>Marian Smith, “What killed Giselle?”, Dance Chronicle 13(1), 1990. <a href="https://doi.org/10.1080/01472529008569025" rel="noopener">doi.org&nbsp;↗</a></li>
     <li>Wainwright and Williams, “Giselle, madness &amp; death”, Medical Humanities 30(2), 2004, pages 79 to&nbsp;81. <a href="https://mh.bmj.com/content/30/2/79" rel="noopener">mh.bmj.com&nbsp;↗</a></li>
-    <li>Dawn Urista, MFA thesis (title not recorded in&nbsp;my&nbsp;notes), University of&nbsp;Oregon, 2011. <a href="https://scholarsbank.uoregon.edu/xmlui/handle/1794/11502" rel="noopener">scholarsbank.uoregon.edu&nbsp;↗</a></li>
-    <li>Freya Vass-Rhee, article on&nbsp;Dawson’s Giselle (title not recorded in&nbsp;my&nbsp;notes), University of&nbsp;Kent, 2008. <a href="https://kar.kent.ac.uk/66298/" rel="noopener">kar.kent.ac.uk&nbsp;↗</a></li>
-    <li>Emily Boyle, “The heart of&nbsp;Giselle”, Hektoen International, 2017 (year 2016 or&nbsp;2017 unresolved). <a href="https://hekint.org/2017/01/27/the-heart-of-giselle/" rel="noopener">hekint.org&nbsp;↗</a></li>
+    <li>Dawn Urista, “Giselle’s Mad Scene: A&nbsp;Demonstration and Comparison of&nbsp;21st Century and 19th Century Paris Opéra Stagings”, MFA thesis, University of&nbsp;Oregon, 2011. <a href="https://scholarsbank.uoregon.edu/xmlui/handle/1794/11502" rel="noopener">scholarsbank.uoregon.edu&nbsp;↗</a></li>
+    <li>Freya Vass-Rhee, “Reconciling Giselle (Giselle Aussöhnen): dramaturg’s note”, programme text, Semperoper Dresden, 2008. <a href="https://kar.kent.ac.uk/66298/" rel="noopener">kar.kent.ac.uk&nbsp;↗</a></li>
+    <li>Emily Boyle, “The heart of&nbsp;Giselle”, Hektoen International, Spring 2016. <a href="https://hekint.org/2017/01/27/the-heart-of-giselle/" rel="noopener">hekint.org&nbsp;↗</a></li>
     <li>Alastair Macaulay, “Giselle: 97 Questions”, alastairmacaulay.com. <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">alastairmacaulay.com&nbsp;↗</a></li>
     <li>Alastair Macaulay, “Giselle and her problems”, alastairmacaulay.com. <a href="https://www.alastairmacaulay.com/all-essays/giselle-and-her-problems" rel="noopener">alastairmacaulay.com&nbsp;↗</a></li>
-    <li>Alastair Macaulay, essay on&nbsp;the opening arabesque of&nbsp;Giselle (title not recorded in&nbsp;my&nbsp;notes), alastairmacaulay.com. <a href="https://www.alastairmacaulay.com/all-essays/76cfo47djkyw2wanwz6yamgrivr28o" rel="noopener">alastairmacaulay.com&nbsp;↗</a></li>
+    <li>Alastair Macaulay, “The opening arabesque of&nbsp;Giselle’s Act One variation: Olga Spessivtseva, Alicia Markova, Margot Fonteyn”, alastairmacaulay.com. <a href="https://www.alastairmacaulay.com/all-essays/76cfo47djkyw2wanwz6yamgrivr28o" rel="noopener">alastairmacaulay.com&nbsp;↗</a></li>
     <li>Anna Kisselgoff, review of&nbsp;the Cullberg Giselle, The New York Times, 10 November&nbsp;1982, as&nbsp;reproduced on&nbsp;a&nbsp;blog. <a href="https://naomi-gisellehistory.blogspot.com/2012/03/ny-times-review-cullberg-giselle.html" rel="noopener">naomi-gisellehistory.blogspot.com&nbsp;↗</a></li>
-    <li>Review of&nbsp;the Cullberg Giselle, The Christian Science Monitor, 18 November&nbsp;1982 (author not recorded in&nbsp;my&nbsp;notes). <a href="https://csmonitor.com/1982/1118/111803.html" rel="noopener">csmonitor.com&nbsp;↗</a></li>
     <li>Marina Harss, review of&nbsp;Ratmansky’s Giselle at&nbsp;the Bolshoi, DanceTabs, 24 November&nbsp;2019. <a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" rel="noopener">dancetabs.com&nbsp;↗</a></li>
     <li>Leigh Witchel, on&nbsp;Akram Khan’s Giselle (“Rebuilding Giselle”), Dancelog, 2019. <a href="https://www.dancelog.nyc/rebuilding-giselle" rel="noopener">dancelog.nyc&nbsp;↗</a></li>
-    <li>Review of&nbsp;Akram Khan’s Giselle, DanceTabs, November&nbsp;2016 (author not recorded in&nbsp;my&nbsp;notes). <a href="https://dancetabs.com/2016/11/english-national-ballet-akram-khans-giselle-london-2" rel="noopener">dancetabs.com&nbsp;↗</a></li>
-    <li>Review of&nbsp;Akram Khan’s Giselle, Bachtrack, September 2016 (author not recorded in&nbsp;my&nbsp;notes). <a href="https://bachtrack.com/de_DE/review-akram-khan-giselle-english-national-ballet-september-2016" rel="noopener">bachtrack.com&nbsp;↗</a></li>
-    <li>Review of&nbsp;Dada Masilo’s Giselle, British Theatre Guide (author and year not recorded in&nbsp;my&nbsp;notes). <a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" rel="noopener">britishtheatreguide.info&nbsp;↗</a></li>
-    <li>Review of&nbsp;Dada Masilo’s Giselle, The Arts Desk (author and year not recorded in&nbsp;my&nbsp;notes). <a href="https://theartsdesk.com/node/84026" rel="noopener">theartsdesk.com&nbsp;↗</a></li>
-    <li>“Ballerina breakdown gives grist to&nbsp;Giselle”, The Seattle Times, 3 May 2003 (author not recorded in&nbsp;my&nbsp;notes). <a href="https://archive.seattletimes.com/archive/20030503/giselle03/ballerina-breakdown-gives-grist-to-giselle" rel="noopener">archive.seattletimes.com&nbsp;↗</a></li>
+    <li>Jann Parry, “English National Ballet – Akram Khan’s Giselle – London”, DanceTabs, 20 November&nbsp;2016. <a href="https://dancetabs.com/2016/11/english-national-ballet-akram-khans-giselle-london-2" rel="noopener">dancetabs.com&nbsp;↗</a></li>
+    <li>Graham Watts, “Akram Khan’s Giselle at&nbsp;English National Ballet”, Bachtrack, 30 September 2016. <a href="https://bachtrack.com/de_DE/review-akram-khan-giselle-english-national-ballet-september-2016" rel="noopener">bachtrack.com&nbsp;↗</a></li>
+    <li>Vera Liber, “Dada Masilo’s Giselle”, British Theatre Guide. <a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" rel="noopener">britishtheatreguide.info&nbsp;↗</a></li>
+    <li>Jenny Gilbert, “Dada Masilo’s Giselle, Sadler’s Wells review – bold, brutal, unforgiving”, The Arts Desk, 8 October 2019. <a href="https://theartsdesk.com/node/84026" rel="noopener">theartsdesk.com&nbsp;↗</a></li>
+    <li>Misha Berson, “Ballerina breakdown gives grist to&nbsp;‘Giselle’”, The Seattle Times, 3 May 2003. <a href="https://archive.seattletimes.com/archive/20030503/giselle03/ballerina-breakdown-gives-grist-to-giselle" rel="noopener">archive.seattletimes.com&nbsp;↗</a></li>
     <li>Lucía Chilibroste, “Por qué murió Giselle”, blog (summary of&nbsp;Smith). <a href="https://www.luciachilibroste.com/blog/Por-que-muri%C3%B3-Giselle" rel="noopener">luciachilibroste.com&nbsp;↗</a></li>
-    <li>Household Words, vol. 6, 1852 to&nbsp;1853, page 64 (author not recorded in&nbsp;my&nbsp;notes). <a href="https://djo.org.uk/household-words/volume-vi/page-64.html" rel="noopener">djo.org.uk&nbsp;↗</a></li>
     <li>Statesman’s Year-Book, 1871, via a&nbsp;Wikisource mirror (page 116). <a href="https://kwx.liehendr.com/content/wikisource_en_all_maxi_2022-09/A/Page%3AStatesman's_Year-Book_1871.djvu/116" rel="noopener">kwx.liehendr.com&nbsp;↗</a></li>
-    <li>“Why suicide was a&nbsp;sin in&nbsp;medieval Europe”, JSTOR Daily (author and year not recorded in&nbsp;my&nbsp;notes). <a href="https://daily.jstor.org/why-suicide-was-a-sin-in-medieval-europe/" rel="noopener">daily.jstor.org&nbsp;↗</a></li>
+    <li>Livia Gershon, “Why suicide was a&nbsp;sin in&nbsp;medieval Europe”, JSTOR Daily, 22 March 2021. <a href="https://daily.jstor.org/why-suicide-was-a-sin-in-medieval-europe/" rel="noopener">daily.jstor.org&nbsp;↗</a></li>
     <li>“Christian burial”, Catholic Encyclopedia, Catholic Answers. <a href="https://www.catholic.com/encyclopedia/christian-burial" rel="noopener">catholic.com&nbsp;↗</a></li>
-    <li>“Poor little rats”, Images musicales blog (author and year not recorded in&nbsp;my&nbsp;notes). <a href="https://blog.imagesmusicales.be/poor-little-rats-les-miserables-de-lopera/" rel="noopener">blog.imagesmusicales.be&nbsp;↗</a></li>
+    <li>ImagesMusicales, “Poor little rats: Les Misérables… de&nbsp;l’opéra”, Images musicales blog, 1 December 2019. <a href="https://blog.imagesmusicales.be/poor-little-rats-les-miserables-de-lopera/" rel="noopener">blog.imagesmusicales.be&nbsp;↗</a></li>
     <li>“Putting the claque in&nbsp;its proper perspective”, The Rehearsal Studio blog, September 2012. <a href="http://therehearsalstudio.blogspot.com/2012/09/putting-claque-in-its-proper-perspective.html" rel="noopener">therehearsalstudio.blogspot.com&nbsp;↗</a></li>
   </ul>
   <h3>Archives and&nbsp;scores</h3>
@@ -147,7 +169,6 @@
     <li>viola.bz, “Russian ballerina Olga Spessivtseva”. <a href="https://viola.bz/russian-ballerina-olga-spessivtseva/" rel="noopener">viola.bz&nbsp;↗</a></li>
     <li>live-for-art.com, biography of&nbsp;Olga Spessivtseva. <a href="https://live-for-art.com/biographies/olga-spessivtseva/" rel="noopener">live-for-art.com&nbsp;↗</a></li>
     <li>Social Networks and Archival Context (SNAC), record 75687761. <a href="https://snaccooperative.org/view/75687761" rel="noopener">snaccooperative.org&nbsp;↗</a></li>
-    <li>ehes.org, conference paper 2015, Velde (title not recorded in&nbsp;my&nbsp;notes). <a href="https://ehes.org/conferences/ehes2015/papers/Velde.pdf" rel="noopener">ehes.org&nbsp;↗</a></li>
     <li>Wikipedia, “Giselle”. <a href="https://en.wikipedia.org/wiki/Giselle" rel="noopener">en.wikipedia.org&nbsp;↗</a></li>
     <li>Wikipedia, “Salle Le&nbsp;Peletier”. <a href="https://en.wikipedia.org/wiki/Salle_Le_Peletier" rel="noopener">en.wikipedia.org&nbsp;↗</a></li>
     <li>Wikipedia, “Paris Opera”. <a href="https://en.wikipedia.org/wiki/Paris_Opera" rel="noopener">en.wikipedia.org&nbsp;↗</a></li>
@@ -175,6 +196,11 @@
   <h2 class="print">Typeface</h2>
   <p>Inter, designed by&nbsp;Rasmus Andersson, is&nbsp;released under the SIL Open Font License 1.1 and stored on&nbsp;this site. <a href="https://rsms.me/inter/" rel="noopener">rsms.me/inter&nbsp;↗</a></p>
 </main>
+<footer class="site-foot">
+  <div><p>Created by&nbsp;Sinaida&nbsp;Krivchenko</p><p><a href="https://sinaida.eu" rel="noopener">sinaida.eu&nbsp;↗</a></p></div>
+  <p><a href="privacy.html">Privacy</a> · <a href="sources.html" aria-current="page">Sources</a></p>
+  <div></div>
+</footer>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->
