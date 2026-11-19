@@ -49,6 +49,10 @@ export function terrainH(x, z) {
   h = h * (0.2 + 0.8 * away) + Math.max(0, d - 12) * 0.12;
   const gx = x - GRAVE.x, gz = z - GRAVE.z;
   h += 0.3 * Math.exp(-(gx * gx * 0.4 + gz * gz * 0.7));
+  // Act I horizon: the castle's knoll to the left of the village, hills behind it.
+  const kx = x + 42, kz = z - 22;
+  h += 6 * Math.exp(-(kx * kx + kz * kz) / 300);
+  h += smoothstep(68, 92, z) * (5 + 7 * vnoise(x * 0.04, 3.1));
   return h;
 }
 

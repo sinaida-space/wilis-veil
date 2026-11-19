@@ -20,7 +20,11 @@ uniform mat4 uLVP;        // moon light view-projection (orthographic)
 uniform vec2 uShadowK;    // x = texel size, y = PCF radius in texels
 
 const vec3 GLOW = vec3(0.52, 0.745, 1.0);
-const vec3 MOON = vec3(0.80, 0.88, 0.96);
+uniform float uDay;       // 1 = the overcast day in the village, 0 = moonlight; it follows the walk
+const vec3 MOON_N = vec3(0.80, 0.88, 0.96);
+const vec3 DAY_FOG = vec3(0.15, 0.153, 0.157);
+// The key light: cold moonlight at night, a flat silver overcast by day.
+#define MOON (mix(MOON_N, vec3(0.93, 0.94, 0.95), uDay) * (1.0 + 2.6 * uDay))
 
 float h11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -56,19 +60,20 @@ float shadowAt(vec3 wp, vec3 n) {
   for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++)
       acc += texture(uShadow, vec3(s.xy + vec2(x, y) * r, s.z - 0.0008));
-  return acc / 9.0;
+  return mix(acc / 9.0, 1.0, uDay * 0.75);   // overcast: soft shadows
 }
 // One tap, for per-vertex lighting (grass).
 float shadow1(vec3 wp) {
   vec3 s = shadowCoord(wp, vec3(0.0, 1.0, 0.0));
   if (any(lessThan(s, vec3(0.0))) || any(greaterThan(s, vec3(1.0)))) return 1.0;
-  return texture(uShadow, vec3(s.xy, s.z - 0.0012));
+  return mix(texture(uShadow, vec3(s.xy, s.z - 0.0012)), 1.0, uDay * 0.75);
 }
 
 // Fog colour: deep ink, lifted toward the moon (in-scattering).
 vec3 fogCol(vec3 rd) {
   float m = max(dot(rd, uMoonDir), 0.0);
-  return vec3(0.004, 0.008, 0.016) + vec3(0.035, 0.055, 0.085) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m + vec3(0.008, 0.012, 0.02) * pow(m, 5.0);
+  vec3 night = vec3(0.004, 0.008, 0.016) + vec3(0.035, 0.055, 0.085) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m + vec3(0.008, 0.012, 0.02) * pow(m, 5.0);
+  return mix(night, DAY_FOG * (0.92 + 0.16 * m), uDay);
 }
 
 // Exponential height fog, broken up by slowly drifting 3D noise.
@@ -76,7 +81,7 @@ vec3 fog(vec3 col, vec3 wp) {
   vec3 d = wp - uCam;
   float dist = length(d);
   vec3 rd = d / dist;
-  float a = 0.045, b = 0.3;
+  float a = mix(0.045, 0.012, uDay), b = 0.3;
   float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
   float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
   vec3 mid = uCam + rd * min(dist, 40.0) * 0.5;
@@ -89,7 +94,7 @@ float fogT(vec3 wp) {
   vec3 d = wp - uCam;
   float dist = length(d);
   vec3 rd = d / dist;
-  float a = 0.045, b = 0.3;
+  float a = mix(0.045, 0.012, uDay), b = 0.3;
   float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
   float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
   return exp(-amt * 0.6);
@@ -114,7 +119,7 @@ vec3 wiliLight(vec3 wp, vec3 n) {
   }
   vec3 Lp = uPtr.xyz - wp;
   acc += 0.5 * uPtr.w / (1.0 + dot(Lp, Lp) * 1.5);
-  return GLOW * acc;
+  return GLOW * acc * (1.0 - uDay);
 }
 `;
 
@@ -205,6 +210,11 @@ void main() {
   col += mcol;
 
   col = mix(col, fogCol(rd), exp(-max(y, 0.0) * 7.0) * 0.95);
+  // Act I: a bright, flat overcast with soft bands of cloud, lighter toward the horizon.
+  float band = fbm2(cp * vec2(0.35, 1.2) + 9.0);
+  vec3 overcast = vec3(0.19, 0.193, 0.197) * (0.82 + 0.22 * band) * (1.0 + 0.25 * smoothstep(0.5, 0.0, y));
+  overcast = mix(overcast, fogCol(rd), exp(-max(y, 0.0) * 9.0) * 0.9);
+  col = mix(col, overcast, uDay);
   o = vec4(col, 0.0);
   oG = vec4(0.0, 1.0, 0.0, 1000.0);
 }`;
@@ -271,7 +281,7 @@ void main() {
   float m = max(dot(R, uMoonDir), 0.0);
   vec3 refl = MOON * (pow(m, 1500.0) * 0.06 + pow(m, 300.0) * 0.003) + vec3(0.003, 0.006, 0.011);
   refl += uMirror * wiliRefl(vWP, R);
-  col += wet * fres * refl;
+  col += wet * fres * (refl + uDay * vec3(0.3));
 
   float dist = length(uCam - vWP);
   o = vec4(fog(col, vWP), wet * fres * exp(-dist * 0.04) * (1.0 - uMirror));
@@ -346,7 +356,7 @@ void main() {
   // Dew: beads at fixed places along some blades, lit only near the mirror angle to the moon.
   float bead = step(0.55, vDew) * smoothstep(0.08, 0.02, abs(fract(vT * 4.0 + vDew * 7.0) - 0.5)) * smoothstep(0.3, 0.8, vT);
   float spec = pow(max(dot(reflect(-V, n), uMoonDir), 0.0), 40.0);
-  vec3 col = vCol + MOON * spec * bead * 0.12;
+  vec3 col = vCol + MOON * spec * bead * 0.12 * (1.0 - 0.85 * uDay);
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
 }`;
@@ -582,7 +592,7 @@ void main() {
     float fwd = pow(max(dot(-V, uMoonDir), 0.0), 3.0);           // brighter when she stands against the moon
     col = mix(GLOW, MOON, 0.5) * (exp(-r2 * 8.0) * 0.012 + exp(-r2 * 40.0) * 0.008) * (0.5 + mist) * (1.0 + 2.0 * fwd);
   }
-  o = vec4(col * B.z * flick * fogT(vWP) * soft * (1.0 + vNear * 0.6), 1.0);
+  o = vec4(col * B.z * flick * fogT(vWP) * soft * (1.0 + vNear * 0.6) * (1.0 - uDay), 1.0);
 }`;
 
 
@@ -600,7 +610,7 @@ void main() {
   vec4 c = uVP * vec4(p, 1.0);
   gl_Position = c;
   gl_PointSize = clamp(uPx * 0.35 / max(c.w, 0.1), 2.0, 48.0);
-  vA = 0.03 * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(28.0, 4.0, c.w) * smoothstep(0.3, 1.5, c.w);
+  vA = 0.03 * (1.0 - uDay) * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(28.0, 4.0, c.w) * smoothstep(0.3, 1.5, c.w);
 }`;
 
 export const MOTE_FRAG = V + COMMON + `

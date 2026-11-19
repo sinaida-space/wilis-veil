@@ -7,7 +7,7 @@ const u32 = (a) => new Uint32Array(a);
 
 // ---------- Terrain ----------
 export function buildTerrain() {
-  const nx = 150, nz = 170, x0 = -75, x1 = 75, z0 = 45, z1 = -125;
+  const nx = 150, nz = 217, x0 = -75, x1 = 75, z0 = 92, z1 = -125;
   const P = [], N = [], I = [];
   const e = 0.5;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -44,9 +44,10 @@ export async function scatterMeadow(count, seed, tick) {
   const r = rng(seed), A = new Float32Array(count * 4), B = new Float32Array(count * 4);
   let n = 0, guard = 0, clumps = 0;
   while (n < count && guard++ < count * 4) {
-    const z = 16 - r() * 100, px = pathX(z), x = px + (r() < 0.5 ? -1 : 1) * (0.7 + Math.pow(r(), 1.6) * 22);
+    const z = 74 - r() * 158, px = pathX(z), x = px + (r() < 0.5 ? -1 : 1) * (0.7 + Math.pow(r(), 1.6) * 22);
     const dens = fbm(x * 0.12, z * 0.12, 3);
     if (dens < r() * 0.7) continue;
+    if (CLEAR.some(([cx, cz, cr]) => (x - cx) ** 2 + (z - cz) ** 2 < cr * cr)) continue;   // no grass inside the houses
     const blades = 5 + Math.floor(r() * 16 * dens), rad = 0.1 + r() * 0.22;
     const hBase = 0.22 + dens * 0.5 + r() * 0.18, cy = terrainH(x, z);
     for (let j = 0; j < blades && n < count; j++) {
@@ -115,11 +116,18 @@ export function scatterTrees(variants, seed) {
     v.s.push(0.8 + r() * 0.6);
   };
   for (let i = 0; i < 95; i++) {
-    const z = 30 - r() * 150, px = pathX(z), side = r() < 0.5 ? -1 : 1;
+    const z = 10 - r() * 132, px = pathX(z), side = r() < 0.5 ? -1 : 1;
     const x = px + side * (4.5 + Math.pow(r(), 1.3) * 45);
     if (Math.hypot(x - GRAVE.x, z - GRAVE.z) < 7) continue;
     place(x, z);
   }
+  // The forest edge: a dense dark wall where the road enters, in view from the whole village.
+  for (let i = 0; i < 30; i++) {
+    const z = 1 + r() * 11, side = r() < 0.5 ? -1 : 1;
+    place(pathX(z) + side * (3.2 + Math.pow(r(), 1.2) * 42), z);
+  }
+  // A few lone trees in the village.
+  for (const [z, dx] of [[56, 9], [38, -5.5], [20, 6], [68, -17], [30, 24]]) place(pathX(z) + dx, z);
   // A ring framing Giselle's grave.
   for (let i = 0; i < 9; i++) {
     const a = Math.PI * (0.15 + i / 8 * 0.7) + Math.PI, d = 8 + r() * 5;
@@ -204,6 +212,100 @@ export function scatterGraves(seed) {
   const pack = (l) => ({ a: f32(l.filter((_, i) => i % 2 === 0).flat()), b: f32(l.filter((_, i) => i % 2 === 1).flat()), n: l.length / 2 });
   const g = { a: f32([GRAVE.x, terrainH(GRAVE.x, GRAVE.z) - 0.1, GRAVE.z, 0.15]), b: f32([1, 0, 0, 1]), n: 1 };
   return { cross: pack(cross), stone: pack(stone), giselle: g };
+}
+
+// ---------- Act I: the village ----------
+// After the Romantic Rhineland set: two cottages facing each other across the road
+// (Giselle's and Loys's), a few houses, a bench, vines on the slope, a castle on its knoll.
+const at = (z, off) => [pathX(z) + off, z];
+const PLAN = {
+  giselle: [[...at(46, -7.5), Math.PI / 2, 1, 0.35]],
+  loys: [[...at(44, 8), -Math.PI / 2, 1, 0.3]],
+  houses: [[...at(70, -10), Math.PI / 2 + 0.15, 1.1, 0.3], [...at(76, 11), -Math.PI / 2, 1.2, 0.3], [...at(54, 12), -Math.PI / 2 + 0.1, 1, 0.3], [...at(32, 10), -Math.PI / 2 - 0.1, 0.95, 0.3],
+    [...at(26, -12), Math.PI / 2, 1.05, 0.3], [...at(86, 3), Math.PI, 1.15, 0.3]],
+  bench: [[...at(49.5, -3.4), Math.PI / 2, 1, 0]],
+  castle: [[-42, 22, 0.5, 1, 0.2]],
+  vines: [],
+};
+for (let row = 0; row < 7; row++) for (let k = 0; k < 14; k++) {
+  const z = 18 + k * 1.6 + (row % 2) * 0.5;
+  PLAN.vines.push([pathX(z) + 14 + row * 2.3, z, (k * 1.7 + row) % 6.28, 0.85 + ((k * 7 + row * 3) % 5) * 0.06, 0]);
+}
+// Places where the meadow does not grow: inside the buildings.
+export const CLEAR = [...PLAN.giselle, ...PLAN.loys, ...PLAN.houses].map(([x, z]) => [x, z, 5.5]).concat([[-42, 22, 12]]);
+// Finds: small detours off the road that will hold content later (anchors only for now).
+export const FINDS = [at(47, -4.5), at(43, 5), at(28, 9), at(14, -6), at(-6, 4.5), at(-30, -5), at(-50, 5)];
+
+export function scatterVillage() {
+  const inst = (list) => ({
+    a: f32(list.flatMap((p) => [p[0], terrainH(p[0], p[1]) - 0.25, p[1], p[2]])),
+    b: f32(list.flatMap((p) => [p[3], 0, 0, p[4]])), n: list.length,
+  });
+  return Object.fromEntries(Object.entries(PLAN).map(([k, v]) => [k, inst(v)]));
+}
+
+// A gable roof centred on (cx, cz), its ridge along z, with eaves overhanging by `over`.
+function roofInto(m, cx, cz, w, d, y0, rh, over) {
+  const hw = w / 2 + over, hd = d / 2 + over;
+  for (const s of [-1, 1]) {
+    const n = norm([s * rh, hw, 0]), b = m.P.length / 3;
+    m.P.push(cx + s * hw, y0, cz - hd, cx + s * hw, y0, cz + hd, cx, y0 + rh, cz + hd, cx, y0 + rh, cz - hd);
+    for (let k = 0; k < 4; k++) m.N.push(...n);
+    m.I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  for (const s of [-1, 1]) {
+    const b = m.P.length / 3, z = cz + s * d / 2;
+    m.P.push(cx - w / 2, y0, z, cx + w / 2, y0, z, cx, y0 + rh * (w / 2) / hw, z);
+    for (let k = 0; k < 3; k++) m.N.push(0, 0, s);
+    m.I.push(b, b + 1, b + 2);
+  }
+}
+function sphereInto(m, c, r, sy) {
+  const b = m.P.length / 3, nu = 8, nv = 6;
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const th = j / nv * Math.PI, ph = i / nu * TAU, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    m.P.push(c[0] + n[0] * r, c[1] + n[1] * r * sy, c[2] + n[2] * r); m.N.push(...n);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = b + j * (nu + 1) + i, c2 = a + nu + 1;
+    m.I.push(a, c2, a + 1, a + 1, c2, c2 + 1);
+  }
+}
+
+// A cottage with its gable to the road (+z): walls, a steep roof, a door, two windows, a chimney.
+export function buildCottage(w, d, h, rh, over) {
+  const m = { P: [], N: [], I: [] };
+  boxInto(m, [0, h / 2, 0], [w, h, d]);
+  roofInto(m, 0, 0, w, d, h, rh, over);
+  boxInto(m, [0, 0.95, d / 2 + 0.04], [0.9, 1.9, 0.08]);
+  for (const s of [-1, 1]) boxInto(m, [s * w * 0.3, 1.5, d / 2 + 0.03], [0.6, 0.65, 0.06]);
+  boxInto(m, [w * 0.22, h + rh * 0.7, -d * 0.2], [0.42, rh * 1.1, 0.42]);
+  return done(m);
+}
+export function buildBench() {
+  const m = { P: [], N: [], I: [] };
+  boxInto(m, [0, 0.45, 0], [1.6, 0.07, 0.4]);
+  for (const s of [-1, 1]) boxInto(m, [s * 0.65, 0.22, 0], [0.08, 0.44, 0.36]);
+  boxInto(m, [0, 0.78, -0.17], [1.6, 0.3, 0.05]);
+  return done(m);
+}
+// A vine stock: a stake and two leafy clumps.
+export function buildVine() {
+  const m = { P: [], N: [], I: [] };
+  boxInto(m, [0, 0.65, 0], [0.06, 1.3, 0.06]);
+  sphereInto(m, [0.05, 0.95, 0], 0.36, 0.8);
+  sphereInto(m, [-0.2, 0.7, 0.12], 0.27, 0.8);
+  return done(m);
+}
+// The castle on the horizon: a keep, two towers with roofs, a crenellated wall.
+export function buildCastle() {
+  const m = { P: [], N: [], I: [] };
+  boxInto(m, [0, 4, 0], [7, 8, 6]);
+  roofInto(m, 0, 0, 7, 6, 8, 2.5, 0.3);
+  for (const s of [-1, 1]) { boxInto(m, [s * 5.5, 5.5, 1], [3, 11, 3]); roofInto(m, s * 5.5, 1, 3, 3, 11, 3.2, 0.3); }
+  boxInto(m, [0, 2.5, 4.6], [14, 5, 0.8]);
+  for (let i = -6; i <= 6; i += 2) boxInto(m, [i, 5.4, 4.6], [0.8, 0.8, 0.8]);
+  return done(m);
 }
 
 // Where the Wilis gather: near the path at each station and around the grave.
