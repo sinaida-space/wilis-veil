@@ -268,14 +268,21 @@ function tube(m, a, b, r0, r1, tone, seg = 12) {
   if (r1 > 0) face(m, Array.from({ length: seg }, (_, i) => { const t = -i / seg * TAU; return add(b, add(scale(u, Math.cos(t) * r1), scale(w, Math.sin(t) * r1))); }), d, tone);
 }
 // An engraved mass: a lumpy sphere (foliage, vines, rock), normals from the sphere so the hatching curls round it.
-function blob(m, c, r, sq, seed, tone, rough = 0.28) {
+// cn: an optional centre whose outward direction is blended into the normals (bend), so a crown of
+// many small masses shades as one soft volume, the way foliage reads in a photograph.
+function blob(m, c, r, sq, seed, tone, rough = 0.28, cn = null, bend = 0) {
   const R = 10, S = 14, base = m.P.length / 3;
   for (let j = 0; j <= R; j++) for (let i = 0; i <= S; i++) {
     const th = j / R * Math.PI, ph = i / S * TAU;
     const n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
     const k = 1 + rough * (fbm(n[0] * 1.7 + seed * 3.1 + n[1], n[2] * 1.7 + seed * 1.3 + n[1] * 0.7, 3) - 0.5) * 2;
     m.P.push(c[0] + n[0] * r * k, c[1] + n[1] * r * sq * k, c[2] + n[2] * r * k);
-    m.N.push(...norm([n[0], n[1] / sq, n[2]])); m.C.push(tone);
+    let nn = norm([n[0], n[1] / sq, n[2]]);
+    if (cn) {
+      const o = norm([c[0] + n[0] * r * k - cn[0], (c[1] + n[1] * r * sq * k - cn[1]) * 1.3, c[2] + n[2] * r * k - cn[2]]);
+      nn = norm([nn[0] + (o[0] - nn[0]) * bend, nn[1] + (o[1] - nn[1]) * bend, nn[2] + (o[2] - nn[2]) * bend]);
+    }
+    m.N.push(...nn); m.C.push(tone);
   }
   for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) {
     const a = base + j * (S + 1) + i, b = a + S + 1;
@@ -287,12 +294,13 @@ const ground = (pts) => Math.min(...pts.map(([x, z]) => terrainH(x, z)));
 function tree(m, r, x, z, size = 1) {
   const y = terrainH(x, z) - 0.2, h = (3 + r() * 1.2) * size;
   tube(m, [x, y, z], [x + (r() - 0.5) * 0.4, y + h, z], 0.32 * size, 0.18 * size, 0.22, 7);
-  // The crown: many small leaf masses on a domed envelope, darker underneath, like engraved foliage.
-  const n = 20 + Math.floor(r() * 8);
+  // The crown: many small leaf masses on a domed envelope; their normals lean to the crown's own dome,
+  // so it shades as one soft mass with a broken edge, darker underneath.
+  const n = 34 + Math.floor(r() * 10), cc = [x, y + h + 1.4 * size, z];
   for (let i = 0; i < n; i++) {
-    const a = r() * TAU, e = Math.acos(1 - r() * 1.3), R0 = 2.5 * size;
+    const a = r() * TAU, e = Math.acos(1 - r() * 1.3), R0 = 2.5 * size * (0.8 + r() * 0.25);
     const c = [x + Math.cos(a) * Math.sin(e) * R0, y + h + 1.4 * size + Math.cos(e) * R0 * 0.85, z + Math.sin(a) * Math.sin(e) * R0];
-    blob(m, c, (0.7 + r() * 0.6) * size, 0.85, r() * 9, 0.3 + 0.18 * Math.cos(e) + r() * 0.06, 0.45);
+    blob(m, c, (0.5 + r() * 0.45) * size, 0.9, r() * 9, 0.4 + 0.08 * Math.cos(e) + r() * 0.05, 0.55, cc, 0.8);
   }
   tube(m, [x, y + h * 0.7, z], [x + 1.2 * size, y + h + 1.2 * size, z + 0.4], 0.14 * size, 0.06 * size, 0.22, 5);
   tube(m, [x, y + h * 0.8, z], [x - 1.1 * size, y + h + 1.0 * size, z - 0.5], 0.13 * size, 0.06 * size, 0.22, 5);
@@ -325,7 +333,7 @@ export function buildVillage() {
       // Each clump is a spray of small leaf masses, thinning upward, so the vine reads as growth.
       for (let k = 0; k < 11; k++) {
         const j = [(r() - 0.5) * s * 2.0, Math.min((r() - 0.5) * s * 1.8, 2.3 - b), (r() - 0.5) * s * 1.2];
-        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, 0.2 + r() * 0.2, 0.55);
+        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, 0.34 + r() * 0.12, 0.55);
       }
     });
     tube(m, F.p([-2.6, 0, 3.4]), F.p([-2.4, 2.4, 3.2]), 0.07, 0.05, 0.25, 5);   // a vine pole

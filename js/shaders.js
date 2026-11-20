@@ -265,7 +265,8 @@ void main() {
   wet = max(wet, path * smoothstep(0.42, 0.55, vn(vWP.xz * vec2(0.5, 0.2))));
   alb *= 1.0 - 0.85 * wet;
 
-  float hgt = fbm2(vWP.xz * 3.0) * 0.7 + vn(vWP.xz * 14.0) * 0.3;
+  // Fine relief fades with distance so the ground never sparkles; a photograph shows it as soft texture.
+  float hgt = fbm2(vWP.xz * 3.0) * 0.7 + vn(vWP.xz * 14.0) * 0.3 * (1.0 - smoothstep(5.0, 22.0, length(uCam - vWP)));
   vec3 n = bumpN(n0, vWP, hgt * (1.0 - wet), 0.06);
   float rough = mix(mix(0.85, 0.6, path), 0.08, wet);
   float sh = shadowAt(vWP, n0);
@@ -475,6 +476,8 @@ void main() {
   float dif = max(dot(n, uMoonDir), 0.0) * sh;
   vec3 alb = vec3(vC * vC);
   vec3 col = alb * MOON * (0.05 + 0.16 * dif) + alb * vec3(0.02, 0.022, 0.024) * (0.5 + 0.5 * n.y);
+  // Overcast day: the whole sky is the light, so faces facing up and walls in shade stay open.
+  col += alb * uDay * vec3(0.16, 0.155, 0.15) * (0.55 + 0.45 * n.y);
   col += alb * wiliLight(vWP, n) * 2.0;
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
@@ -816,41 +819,22 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vnz(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
 vec3 aces(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
-// One family of engraved lines along coordinate u, spaced about SP screen pixels apart whatever the
-// distance or slant: the spacing snaps to powers of two and crossfades, so lines split and merge
-// smoothly instead of swimming. w is the line's share of its interval (0 = none, 1 = solid).
-const float SP = 4.6;
-float lines1(float u, float s, float w) {
-  float x = u / s, f = abs(fract(x) - 0.5) * 2.0;        // 1 on the line, 0 between lines
-  float aa = max(fwidth(x) * 2.2, 0.06);
-  return smoothstep(1.0 - w - aa, 1.0 - w + aa, f);
-}
-float lines(float u, float w) {
-  if (w <= 0.0) return 0.0;
-  float px = max(fwidth(u), 1e-5) * SP, lv = log2(px), f = fract(lv);
-  float s = exp2(floor(lv));
-  float a = lines1(u, s, w);
-  float b = lines1(u, s * 2.0, w);
-  return mix(a, b, smoothstep(0.2, 0.8, f));
-}
-// Tone (0 = paper, 1 = ink) to coverage: stipple, then lines, cross lines, a third diagonal, solid.
-float engrave(float t, float u1, float u2, vec2 fc, float sky) {
-  float st = 0.0;
-  if (uLite < 0.5 && sky < 0.5) {
-    vec2 cell = floor(fc / 2.5);
-    st = step(hash(cell), smoothstep(0.03, 0.3, t) * 0.32) * (1.0 - smoothstep(0.22, 0.4, t));
-  }
-  float a = lines(u1, clamp((t - 0.12) * 1.5, 0.0, 0.62));
-  float b = lines(u2, clamp((t - 0.42) * 1.5, 0.0, 0.55));
-  float c = lines(u1 + u2, clamp((t - 0.7) * 2.0, 0.0, 0.6));
-  return clamp(max(max(st, a), max(b, max(c, smoothstep(0.9, 1.0, t)))), 0.0, 1.0);
-}
-
+// The print. Every act is one silver-gelatin photograph from a 1959 magazine: soft optics, a full
+// tonal range, static grain, halation around the lights, a gentle vignette. Act I is an overcast day,
+// printed light and airy; Act II is the night print. Between them the exposure falls.
 void main() {
   vec2 uv = vUv, fc = gl_FragCoord.xy;
   float pxs = max(uRes.y / 900.0, 1.0);
   vec3 c = texture(uScene, uv).rgb;
-  if (uUseAO > 0.5) c *= mix(0.35, 1.0, texture(uAO, uv).r);
+  // Soft optics: an older lens wide open. Four taps a pixel and a half out take the edge off detail,
+  // so foliage and grass read as photographic texture and nothing shimmers.
+  if (uLite < 0.5) {
+    vec2 t = uGTexel * 1.5;
+    vec3 s4 = texture(uScene, uv + vec2(t.x, t.y * 0.4)).rgb + texture(uScene, uv - vec2(t.x, t.y * 0.4)).rgb
+            + texture(uScene, uv + vec2(-t.x * 0.4, t.y)).rgb + texture(uScene, uv + vec2(t.x * 0.4, -t.y)).rgb;
+    c = mix(c, s4 * 0.25, 0.45);
+  }
+  if (uUseAO > 0.5) c *= mix(0.45, 1.0, texture(uAO, uv).r);
   if (uUseSSR > 0.5) c += texture(uSSR, uv).rgb;
   c += texture(uTrail, uv).rgb;
   vec3 bl = texture(uBloom, uv).rgb * uBloomNorm;
@@ -859,94 +843,53 @@ void main() {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   float glow = dot(bl, vec3(0.33)) * uExposure;
 
-  // Where this pixel sits in the world, from the G-buffer (normal, distance).
   vec4 g = texture(uG, uv);
   float grass = smoothstep(0.85, 0.6, length(g.xyz));   // grass writes a half-length normal
-  vec3 n = normalize(g.xyz + 1e-5);
   float d = g.w, sky = step(500.0, d);
-  vec2 ndc = uv * 2.0 - 1.0; ndc.x -= uShift;
-  vec3 rd = normalize(uFwd + ndc.x * uTan.x * uRight + ndc.y * uTan.y * uUp);
-  vec3 P = uCam + rd * min(d, 400.0);
+  float haze = smoothstep(18.0, 220.0, min(d, 400.0)) * (1.0 - sky);
 
-  // Contour: a jump in depth or a fold in the normal, inked; it thins and pales with distance.
-  float e = 0.0;
-  for (int i = 0; i < 4; i++) {
-    vec2 o2 = (i == 0 ? vec2(1, 0) : i == 1 ? vec2(-1, 0) : i == 2 ? vec2(0, 1) : vec2(0, -1)) * uGTexel;
-    vec4 q = texture(uG, uv + o2);
-    float dz = abs(q.w - d) / max(min(q.w, d), 0.5);
-    e = max(e, max(smoothstep(0.05, 0.22, dz), smoothstep(0.3, 0.8, 1.0 - dot(normalize(q.xyz + 1e-5), n)) * (1.0 - sky)));
-  }
-  e *= 1.0 - 0.85 * grass;   // grass is drawn by its own hatching, not outlined blade by blade
-  e *= mix(1.0, 0.45, smoothstep(25.0, 140.0, min(d, 400.0)));
+  // Act I, the day print: open shadows, soft highlights, the distance veiled in light.
+  float tD = smoothstep(0.0, 1.0, smoothstep(0.03, 0.95, pow(l, 1.05)));   // a full S: real blacks under the eaves
+  tD += grass * 0.03;
+  tD = mix(tD, 0.82, haze * 0.32);
+  float skyD = mix(0.93, 0.74, smoothstep(0.35, 1.05, uv.y));   // the printer burns the top of the sky in
+  tD = mix(tD, mix(skyD, tD, 0.25), sky);
+  tD += glow * 0.08;
 
-  // Hatching coordinates that follow the surface: walls and masses take horizontal section lines
-  // (their intersection with level planes), the ground takes lines across the view.
-  vec3 hz = normalize(vec3(uFwd.x, 0.0, uFwd.z) + 1e-5), hx = vec3(-hz.z, 0.0, hz.x);
-  float up = smoothstep(0.55, 0.9, abs(n.y));
-  vec3 tan = normalize(cross(vec3(0, 1, 0), n) + 1e-4);
-  float u1 = mix(P.y, dot(P, hz), up);
-  float u2 = mix(dot(P, tan), dot(P, hx), up);
-  // The burin wavers: each line wanders about one spacing, so masses read cut by hand, not ruled.
-  float wob = vnz(P.xz * 0.9 + P.y * 0.6) - 0.5;
-  u1 += wob * fwidth(u1) * SP * 1.4 * (1.0 - sky);
-  u2 += (vnz(P.zx * 0.8 - P.y * 0.5 + 9.0) - 0.5) * fwidth(u2) * SP * 1.0 * (1.0 - sky);
-  // The sky is ruled with horizontal lines on the screen, stippled near the horizon.
-  float sy = fc.y / pxs;
-  u1 = mix(u1, sy, sky); u2 = mix(u2, fc.x / pxs + sy * 0.3, sky);
-
-  // Act I: ink on paper. tone 0 = paper.
-  float tone = clamp(1.0 - l * 1.08, 0.0, 1.0);
-  tone = mix(tone, tone * 0.5, sky);
-  tone *= 1.0 - 0.45 * grass;
-  tone = pow(tone, 0.95);
-  float inkA = max(engrave(tone, u1, u2, fc, sky), e * 0.9);
-  // Act II: the page is ink, light is drawn with bare paper lines (white-line engraving).
+  // Act II, the night print: the moonlit tones of the forest, near-black ground.
   float lt = clamp(pow(clamp(l * 1.3, 0.0, 1.0), 2.0) + glow * 0.6, 0.0, 1.0);
-  lt *= 1.0 - 0.6 * grass;
-  lt *= mix(0.22, 1.0, smoothstep(0.75, 1.0, uFlood));   // while the ink floods in, the day's light under it goes dark first
-  lt = mix(lt, lt * 0.75, sky * (1.0 - smoothstep(0.7, 0.95, lt)));   // the night sky stays ruled ink; only the moon is bare
-  float papB = max(engrave(lt, u1, u2, fc, sky), smoothstep(0.55, 0.95, lt));
-  papB = max(papB, e * 0.18 * smoothstep(0.02, 0.2, lt));
+  lt *= 1.0 - 0.5 * grass;
+  lt *= mix(0.3, 1.0, smoothstep(0.75, 1.0, uFlood));   // as the exposure falls, the day's light goes first
+  lt = mix(lt, lt * 0.75, sky * (1.0 - smoothstep(0.7, 0.95, lt)));
+  float tN = clamp(max((lt - 0.05) * 1.1, smoothstep(0.55, 0.95, lt)), 0.0, 1.0);
 
-  // Paper: warm off-white with fibres, foxing, a plate tone inside the plate mark, a soft vignette.
-  vec2 pq = fc / pxs;
-  float fib = vnz(pq * vec2(0.9, 0.08)) * 0.5 + vnz(pq.yx * vec2(0.7, 0.06) + 3.0) * 0.5;
-  float fine = hash(floor(pq / 1.3));
-  float fox = smoothstep(0.66, 0.8, vnz(pq * 0.012 + 4.0) * 0.65 + vnz(pq * 0.031) * 0.35) * smoothstep(0.35, 0.8, vnz(pq * 0.09));
-  vec2 m = min(uv, 1.0 - uv) * vec2(uAspect, 1.0);
-  float mk = min(m.x, m.y), inset = 0.028;
-  float plate = smoothstep(inset - 0.002, inset + 0.002, mk);
-  float markLine = exp(-pow((mk - inset) * uRes.y / pxs * 0.9, 2.0));
-  vec3 paper = vec3(0.935, 0.895, 0.80);
-  paper *= 1.0 + (fib - 0.5) * 0.05 + (fine - 0.5) * 0.025;
-  paper = mix(paper, vec3(0.78, 0.64, 0.45), fox * 0.18);
-  paper *= 1.0 - 0.035 * plate;
-  paper *= 1.0 - 0.10 * markLine;
-  paper *= 1.0 - 0.16 * smoothstep(0.35, 0.95, length((uv - 0.5) * vec2(uAspect, 1.0)) / max(uAspect, 1.0) * 1.4);
-  vec3 ink = vec3(0.24, 0.165, 0.10);                       // bistre
-  ink *= 0.92 + 0.12 * vnz(pq * 0.6);                       // the ink sits unevenly in the paper
-  vec3 night = vec3(0.07, 0.066, 0.072) * (0.9 + 0.2 * fib);
-  vec3 moonPaper = vec3(0.91, 0.90, 0.86) * (1.0 + (fib - 0.5) * 0.05);
-
-  vec3 actI = mix(paper, ink, inkA * mix(0.75, 1.0, plate));
-  vec3 actII = mix(night, moonPaper, papB) + moonPaper * glow * 0.08;
-
-  // The flood: ink spreads from the margins and the foot of the page along the paper's grain.
-  // The ink rises out of the forest ahead: the sky and the far trees go first, then the wave runs
-  // over the ground toward the walker; the margins of the page soak last.
-  float spread = 1.0, fl = step(0.999, uFlood), bleed = 0.0;
+  // The exposure falls: the far forest and the sky darken first, then the road toward the walker,
+  // with no front and no rim, only a slow gradient (blended in log space, like stopping down).
+  float fl = step(0.999, uFlood);
   if (uFlood > 0.0 && uFlood < 0.999) {
-    float near = 1.0 - smoothstep(4.0, 70.0, d);
-    spread = near * 0.62 + fbm(uv * vec2(2.6 * uAspect, 2.6) + 2.0) * 0.3 + smoothstep(0.25, 0.0, mk) * 0.12;
-    float f = uFlood * 1.15 - 0.05;
-    fl = smoothstep(spread - 0.03, spread + 0.03, f);
-    bleed = smoothstep(spread - 0.1, spread - 0.01, f) * (1.0 - fl);
+    vec2 m = min(uv, 1.0 - uv) * vec2(uAspect, 1.0);
+    float spread = (1.0 - smoothstep(4.0, 70.0, d)) * 0.5 + smoothstep(0.3, 0.0, min(m.x, m.y)) * 0.1;
+    fl = smoothstep(spread - 0.35, spread + 0.35, uFlood * 1.7 - 0.35);
   }
-  vec3 col = mix(actI, actII, fl);
-  col = mix(col, ink * 0.6, bleed * 0.5);                   // a wet dark rim at the edge of the flood
+  float tone = exp(mix(log(tD + 0.02), log(tN + 0.02), fl)) - 0.02;
 
-  // Poster: the band under the title falls to the night ink so the approved type reads.
-  col = mix(col, night, uVeil * 0.94 * smoothstep(uPosterW * 1.3, uPosterW * 0.3, vUv.x));
+  // Halation: light spreads into the emulsion around the brightest parts.
+  tone += glow * 0.05 * (1.0 - tone);
+  // Gentle vignette from the lens.
+  float r = length((uv - 0.5) * vec2(uAspect, 1.0)) / max(uAspect, 1.0) * 1.4;
+  tone *= 1.0 - 0.17 * smoothstep(0.35, 1.0, r);
+  // Static grain, fixed to the print: strongest in the mid-tones, as in a fast film.
+  vec2 gq = fc / (1.15 * pxs);
+  float gr = (hash(floor(gq)) - 0.5) * 0.65 + (vnz(gq * 0.55) - 0.5) * 0.7;
+  tone += gr * mix(0.035, 0.06, 4.0 * tone * (1.0 - tone)) * (uLite > 0.5 ? 0.7 : 1.0);
+  tone = clamp(tone, 0.0, 1.0);
+
+  // Silver-gelatin paper: near-neutral blacks, a barely warm paper white.
+  vec3 black = vec3(0.022, 0.022, 0.026), white = vec3(0.955, 0.948, 0.925);
+  vec3 col = mix(black, white, tone);
+
+  // Poster: the band under the title falls to black so the approved type reads.
+  col = mix(col, black, uVeil * 0.94 * smoothstep(uPosterW * 1.3, uPosterW * 0.3, vUv.x));
   col = mix(col, col * 0.7, uVeil * 0.3);
   o = vec4(col, 1.0);
 }`;

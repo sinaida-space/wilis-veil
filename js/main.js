@@ -31,13 +31,14 @@ const STATIONS = [EDGE, 0.632, 0.813, 1];                  // keys 1-4: the Act 
 // Act I, seven stations along the village road (working titles, not shown):
 // dawn on the hill, two doors, the petals, Berthe's warning, horns, harvest and the reveal, the sword and the mad scene.
 // Each holds a composition: [progress, yaw (+ right), pitch].
-const STAGE = [[0, -0.42, 0.05], [0.042, 0, 0], [0.079, -0.3, -0.2], [0.108, -0.95, -0.02], [0.208, 0.88, 0.02],
-  [0.275, -0.62, -0.04], [0.335, 0, -0.08], [EDGE, 0, 0]];
+// Each is framed like a 1959 stage photograph: a low horizon, a strong diagonal, open sky as negative space.
+const STAGE = [[0, -0.42, 0.1], [0.042, 0.06, 0.07], [0.079, -0.3, -0.12], [0.108, -0.72, 0.06], [0.208, 0.88, 0.08],
+  [0.275, -0.62, 0.03], [0.335, 0.1, 0.02], [EDGE, 0, 0]];
 const ACT1 = STAGE.slice(0, 7).map((s) => s[0]);
 const ANCHORS = [...ACT1, ...STATIONS];   // every stop on the walk (reduced-motion steps, the station magnet)
 // Your walk is the clock: autumn sun in the village, dusk past the last station, moonlight from the forest edge.
 const dayAt = (p) => 1 - smoothstep(0.33, EDGE, p);
-const floodAt = (p) => smoothstep(0.34, EDGE - 0.004, p);   // the ink floods the page between the last village station and the forest edge
+const floodAt = (p) => smoothstep(0.34, EDGE - 0.004, p);   // the exposure falls between the last village station and the forest edge
 function stageAt(p) {
   let i = 0;
   while (i < STAGE.length - 2 && p > STAGE[i + 1][0]) i++;
@@ -520,7 +521,7 @@ async function init() {
     // By day the key light is the overcast overhead; it settles into the moon toward the forest.
     const day = dayAt(prog), lightDir = norm(add(scale(MOON, 1 - day), scale([0.15, 1, 0.25], day)));
     const hdrOk = fmt !== gl.RGBA8;
-    const useAO = hdrOk && tier.ao > 0, useSSR = false;   // the engraving has no wet reflections
+    const useAO = hdrOk && tier.ao > 0, useSSR = false;   // SSR off: too costly for what the soft print shows
     const C = {
       uCam: cam.pos, uMoonDir: lightDir, uTime: mtime, uDay: day, uWili: wiliA, uWiliB: wiliB, uWiliN: NW, uPtr: [...ptr.world, ptr.w], uVP: cam.vp,
       uShadow: SM.t, uLVP: SM.lvp, uShadowK: [1 / SM.size, tier.soft], uMirror: useSSR ? 0 : 1,

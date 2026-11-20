@@ -1,5 +1,5 @@
 // The album around the walk: the contents page, the quiet hint, the station ribbon, and the cards
-// pinned in the scene at each station (an aged print with corners and tape, tilted, with a caption).
+// at each station, set as plates of a Swiss magazine page on a fixed grid (print, rule, caption).
 import { ARCHIVE } from './archive.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,17 +43,17 @@ export function initWalk({ list, anchors, go }) {
   });
   bead = rib.querySelector('.bead');
 
-  // The cards: per station a main print and smaller ephemera pinned round it, built once,
-  // hidden until their station. Images load only when their station is first reached.
+  // The plates: per station one block on the grid, the main print with its rule and caption, the
+  // smaller prints in a row under it. Built once, hidden until their station; images load when it is first reached.
   const host = $('cards');
-  const TILT = [-2.4, 1.8, -1.2, 2.6, -2, 1.4, -1.6, 2.2, -2.8, 1.6, -1.4];
   cards = IDS.map((id, i) => {
     const items = (ARCHIVE[id] || []).length ? ARCHIVE[id] : [{ src: '', w: 4, h: 5, caption: '' }];
+    const set = document.createElement('div'), eph = document.createElement('div');
+    set.className = 'plate'; eph.className = 'eph';
     const els = items.map((it, k) => {
       const fig = document.createElement('figure');
       fig.className = k ? 'card extra' : 'card';
-      fig.style.setProperty('--tilt', `${k ? TILT[(i + k * 3) % 11] * 2.2 : TILT[i]}deg`);
-      fig.innerHTML = `${k ? '' : '<span class="tape" aria-hidden="true"></span>'}<div class="card-img" style="aspect-ratio:${it.w} / ${it.h}">${k ? '' : '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>'}<span class="ph" aria-hidden="true">image</span></div>${k ? '' : '<figcaption><span class="cap"></span></figcaption>'}`;
+      fig.innerHTML = `<div class="card-img" style="aspect-ratio:${it.w} / ${it.h}"><span class="ph" aria-hidden="true">image</span></div>${k ? '' : '<figcaption><span class="cap"></span></figcaption>'}`;
       if (!k) fig.querySelector('.cap').textContent = it.caption;
       if (it.src) {
         fig.tabIndex = 0;
@@ -63,11 +63,13 @@ export function initWalk({ list, anchors, go }) {
         fig.addEventListener('click', open);
         fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       }
-      fig.hidden = true;
-      host.append(fig);
+      (k ? eph : set).append(fig);
       return { el: fig, it };
     });
-    return { els, loaded: false, p: list[i], w: anchors[i], a: 0 };
+    if (eph.childElementCount) set.append(eph);
+    set.hidden = true;
+    host.append(set);
+    return { set, els, loaded: false, p: list[i], a: 0 };
   });
   const lb = $('lightbox');
   lb.addEventListener('click', closeLight);
@@ -105,11 +107,8 @@ function load(c) {
   }
 }
 
-// Ephemera offsets round the main print, in units of its width.
-const SPOT = [[-0.78, -0.42], [0.62, 0.5], [-0.7, 0.62]];
-
-// Every frame: fade the cards of the station you stand at, pinned to their place in the scene.
-export function frameWalk({ prog, vp, active, still, night }) {
+// Every frame: fade in the plate of the station you stand at. Plates sit on the page grid, not in the scene.
+export function frameWalk({ prog, active, still, night }) {
   if (!hint) return;
   document.body.classList.toggle('walking', active);
   document.body.classList.toggle('night', night);
@@ -117,29 +116,13 @@ export function frameWalk({ prog, vp, active, still, night }) {
   let near = 0;
   stations.forEach((p, i) => { if (Math.abs(p - prog) < Math.abs(stations[near] - prog)) near = i; });
   marks.forEach((b, i) => { if (i === near) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-  const W = innerWidth, H = innerHeight, phone = W < 700;
   for (const c of cards) {
     const target = active && !still ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
-    c.a += (target - c.a) * 0.12;
-    if (c.a < 0.01) { for (const { el } of c.els) if (!el.hidden) el.hidden = true; continue; }
+    c.a += (target - c.a) * (target < c.a ? 0.25 : 0.12);   // leave quickly, arrive gently
+    if (c.a < 0.01) { if (!c.set.hidden) c.set.hidden = true; continue; }
     if (!c.loaded) load(c);
-    const [x, y, z] = c.w;
-    const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13], cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
-    if (cw <= 0.1) { for (const { el } of c.els) el.hidden = true; continue; }
-    // Phones: the main print about a quarter of the width and its ephemera small, together under a fifth of the view.
-    const base = phone ? Math.min(W * 0.27, 120) : Math.min(W * 0.17, 250);
-    const s = Math.min(phone ? 1 : 1.12, Math.max(0.8, 4.2 / cw));
-    const bw = base * s, half = bw / 2 + 16;
-    const sx = Math.min(W - half - (phone ? 30 : 48), Math.max(half + bw * 0.5, (cx / cw * 0.5 + 0.5) * W));
-    const sy = Math.min(H - half * 1.6 - 70, Math.max(half * 1.5 + 64, (0.5 - cy / cw * 0.5) * H));
-    c.els.forEach(({ el }, k) => {
-      const w = k ? bw * (phone ? 0.52 : 0.6) : bw;
-      const [ox, oy] = k ? SPOT[(k - 1) % 3] : [0, 0];
-      el.hidden = false;
-      el.style.width = `${w.toFixed(1)}px`;
-      el.style.zIndex = k ? 1 : 2;
-      el.style.opacity = c.a.toFixed(3);
-      el.style.transform = `translate(${(sx + ox * bw).toFixed(1)}px, ${(sy + oy * bw).toFixed(1)}px) translate(-50%, -50%) rotate(var(--tilt)) scale(${(0.96 + 0.04 * c.a).toFixed(3)})`;
-    });
+    c.set.hidden = false;
+    c.set.style.opacity = c.a.toFixed(3);
+    c.set.style.transform = `translateY(${((1 - c.a) * 10).toFixed(1)}px)`;
   }
 }
