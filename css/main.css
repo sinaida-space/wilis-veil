@@ -381,3 +381,77 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
   .walking .cards::before { top: calc(var(--bl) * 6.5); }
 }
 @media (prefers-reduced-motion: reduce) { .plate { transform: none !important; } }
+
+/* ---------- Pass 12: the Salle Le Peletier, the contents as a building ---------- */
+.pel { --pp: #f2f0ec; --pi: #0b0b0b; --pg: #57554f; --g: 40px; position: fixed; inset: 0; z-index: 8; background: var(--pp); color: var(--pi); font-family: var(--font); opacity: 1; transition: opacity 1.2s ease; overflow: hidden; }
+.pel[hidden] { display: none; }
+.pel.calm { transition-duration: 0.6s; }
+.pel.out { opacity: 0; pointer-events: none; }
+.pel canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+.pel button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.pel :focus-visible { outline: 1px solid var(--pi); outline-offset: 3px; }
+.pel-veil { position: absolute; inset: 0; background: var(--pp); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; z-index: 5; }
+.pel-veil.on { opacity: 1; }
+
+/* The magazine page: twelve columns, a giant grotesque, small details in the grid. */
+.pel-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding: var(--g) var(--g) calc(var(--g) * 0.6); pointer-events: none; }
+.pel-page > * { pointer-events: auto; }
+.pel-plan { grid-column: 5 / 13; grid-row: 1; margin-bottom: 24px; pointer-events: none; }
+.pel-text { grid-column: 1 / 4; grid-row: 1; align-self: start; font-size: 13px; line-height: 1.45; }
+.pel-text p { margin: 0 0 10px; max-width: 30ch; }
+.pel-kicker { border-top: 1px solid var(--pi); padding-top: 8px; font-weight: 600; }
+.pel-src { color: var(--pg); font-size: 11.5px; }
+.pel-act { grid-column: 1 / 4; grid-row: 1; align-self: end; margin-bottom: 24px; }
+.pel-rooms { background: var(--pp); }
+.pel-rooms ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pi); }
+.pel-rooms li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
+.pel-rooms button { display: block; width: 100%; padding: 8px 0; font-size: 13px; transition: padding 0.25s ease; }
+.pel-rooms button:hover, .pel-rooms button[aria-current] { padding-left: 8px; }
+.pel-rooms button[aria-current]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.pel-enter { margin-top: 18px; font-size: 15px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; padding-bottom: 3px !important; }
+.pel-enter span { display: inline-block; transition: transform 0.4s ease; }
+.pel-enter:hover span { transform: translateX(0.3em); }
+.pel-title { grid-column: 1 / 13; grid-row: 2; margin: 0 0 0 -0.05em; font-size: clamp(64px, 20vw, 380px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; }
+.pel-title span { display: inline; }
+.pel-text, .pel-title, .pel-enter { transition: opacity 0.8s ease, visibility 0s; }
+.pel.risen .pel-text, .pel.risen .pel-title, .pel.risen .pel-enter { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
+.pel.risen[data-phase="fly"] .pel-rooms, .pel.risen[data-phase="rising"] .pel-rooms { opacity: 0.35; }
+
+/* Labels on the plan and in the hall. */
+.pel-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pel-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; line-height: 1; padding: 3px 5px; background: var(--pp); opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s 0.5s; }
+.pel-tag.on { opacity: 1; visibility: visible; transition: opacity 0.5s ease, visibility 0s; }
+.pel-tag.room { font-weight: 600 !important; pointer-events: auto; }
+.pel-tag.room.on:hover, .pel-tag.room.hot { background: var(--pi); color: var(--pp); }
+.pel-tag.cap { color: var(--pg); font-size: 11px; background: transparent; }
+
+/* A room: a column of the page laid over the view. */
+.pel-room { position: absolute; z-index: 3; top: var(--g); right: var(--g); bottom: var(--g); width: min(30vw, 440px); overflow-y: auto; background: var(--pp); border-top: 1px solid var(--pi); padding: 10px 16px 18px; }
+.pel-room[hidden] { display: none; }
+.pel-room h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.pel-room h3:focus { outline: none; }
+.pel-word { margin: 6px 0 22px; font-size: clamp(44px, 5vw, 76px); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
+.pel-word a { color: inherit; text-decoration: none; }
+.pel-word a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.pel-plates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+.pel-plates figure { margin: 0; }
+.pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
+.pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
+.pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
+.pel.nogl .pel-plan { display: none; }
+
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .pel { --g: 16px; }
+  .pel-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 0; padding-top: calc(var(--g) + env(safe-area-inset-top)); padding-bottom: calc(var(--g) + env(safe-area-inset-bottom)); }
+  .pel-title { grid-column: 1; grid-row: 1; font-size: 23.5vw; line-height: 0.8; }
+  .pel-title span { display: block; }
+  .pel-text { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 12px; }
+  .pel-text p { max-width: none; margin-bottom: 6px; }
+  .pel-plan { grid-column: 1; grid-row: 3; margin: 6px 0; }
+  .pel-act { grid-column: 1; grid-row: 4; margin: 0; }
+  .pel-rooms ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .pel-rooms button { font-size: 12px; padding: 9px 0; }
+  .pel-enter { margin-top: 12px; }
+  .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pel-word { font-size: 44px; }
+}

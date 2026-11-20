@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=18">
+<link rel="stylesheet" href="css/main.css?v=19">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -44,9 +44,10 @@
 <header class="bar bar-top print-s" inert>
   <nav aria-label="Main">
     <ul>
+      <li><button type="button" data-nav="hall">Le&nbsp;Peletier</button></li>
       <li><button type="button" data-nav="act1">Act I<span class="sub"> · The village</span></button></li>
       <li><button type="button" data-nav="act2" aria-current="page">Act II<span class="sub"> · The forest</span></button></li>
-      <li><button type="button" data-nav="versions" aria-disabled="true">Versions</button></li>
+      <li><button type="button" data-nav="versions">Versions</button></li>
       <li><a href="sources.html" data-nav="sources">Sources</a></li>
     </ul>
   </nav>
@@ -98,18 +99,54 @@
   </div>
 </div>
 
-<!-- The album: contents after Enter, the quiet hint, the station ribbon and the pinned cards. -->
-<div id="contents" class="contents" role="dialog" aria-modal="true" aria-labelledby="contents-title" hidden>
-  <div class="contents-page">
-    <h2 id="contents-title" class="contents-title">Contents</h2>
-    <ul class="contents-list">
-      <li><button type="button" data-go="act1"><span class="ct">Act I · The village</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></button></li>
-      <li><button type="button" data-go="act2"><span class="ct">Act II · The forest</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></button></li>
-      <li><button type="button" data-go="versions" aria-disabled="true"><span class="ct">Versions</span><span class="dots" aria-hidden="true"></span></button></li>
-      <li><a href="sources.html"><span class="ct">Sources</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></a></li>
-    </ul>
+<!-- The Salle Le Peletier: the contents as the theatre where Giselle premiered. Plan page, then the building. -->
+<section id="peletier" class="pel" role="dialog" aria-modal="true" aria-labelledby="pel-title" data-phase="plan" hidden>
+  <canvas id="pel-canvas" aria-hidden="true"></canvas>
+  <div class="pel-tags"></div>
+  <div class="pel-page">
+    <h2 id="pel-title" class="pel-title"><span>Le</span> <span>Peletier</span></h2>
+    <div class="pel-text">
+      <p class="pel-kicker">Paris Opéra, rue Le&nbsp;Peletier, 1821 to&nbsp;1873</p>
+      <p class="pel-facts">Giselle premiered here on&nbsp;28&nbsp;June 1841. The&nbsp;hall burned in&nbsp;October 1873.</p>
+      <p class="pel-facts">Auditorium 22.7&nbsp;m across, five tiers. Stage 27.9&nbsp;×&nbsp;31.8&nbsp;m, 13&nbsp;planes of&nbsp;scenery.</p>
+      <p class="pel-src">Plan after François Debret, 1821, and&nbsp;Alexis Donnet, plate&nbsp;20.</p>
+    </div>
+    <div class="pel-plan" aria-hidden="true"></div>
+    <div class="pel-act">
+      <nav class="pel-rooms" aria-label="Rooms">
+        <ul>
+          <li><button type="button" data-room="act1">Stage · Act&nbsp;I</button></li>
+          <li><button type="button" data-room="act2">Stage · Act&nbsp;II</button></li>
+          <li><button type="button" data-room="foyer">Foyer de&nbsp;la&nbsp;danse · Versions</button></li>
+          <li><button type="button" data-room="library">Library · Sources</button></li>
+        </ul>
+      </nav>
+      <button id="pel-enter" class="pel-enter" type="button">Enter the&nbsp;hall <span aria-hidden="true">→</span></button>
+    </div>
   </div>
-</div>
+  <section id="pel-foyer" class="pel-room" aria-labelledby="pel-foyer-h" hidden>
+    <h3 id="pel-foyer-h" tabindex="-1">Foyer de&nbsp;la&nbsp;danse</h3>
+    <p class="pel-word">Versions</p>
+    <div class="pel-plates">
+      <figure><img data-src="archive/peletier/1872-degas-foyer-de-la-danse-orsay.webp" alt="Dancers resting and practising in a tall panelled room, a violinist seated, a ballet master standing." width="1600" height="1087"><figcaption>Edgar Degas, Le&nbsp;Foyer de&nbsp;la&nbsp;danse à&nbsp;l’Opéra de&nbsp;la&nbsp;rue Le&nbsp;Peletier, 1872. Musée d’Orsay.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp" alt="Dancers and gentlemen in evening dress in a chandeliered foyer." width="1600" height="1199"><figcaption>Robert Staines after Eugène Lami, Foyer des&nbsp;acteurs à&nbsp;l’Opéra, 1845. New York Public Library.</figcaption></figure>
+    </div>
+    <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
+  </section>
+  <section id="pel-library" class="pel-room" aria-labelledby="pel-library-h" hidden>
+    <h3 id="pel-library-h" tabindex="-1">Library</h3>
+    <p class="pel-word"><a href="sources.html">Sources <span aria-hidden="true">→</span></a></p>
+    <div class="pel-plates">
+      <figure><img data-src="archive/peletier/1821-debret-plan-niveau-scene-et-foyers-btv1b531386047-f08.webp" alt="Architect’s plan of the opera house at stage level, with the foyers behind the stage." width="1600" height="1171"><figcaption>François Debret, plan at&nbsp;stage level, 1821. BnF.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1821-debret-coupe-longitudinale-btv1b531386047-f16.webp" alt="Long section through the auditorium, the stage and its roof framing." width="1600" height="1291"><figcaption>François Debret, section of&nbsp;the&nbsp;hall, 1821. BnF.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1821-donnet-orgiazzi-pl20-plan-situation-vue-interieure-1920px.webp" alt="Engraved plate with the site plan, a view of the auditorium and the ground plan." width="1600" height="1378"><figcaption>Alexis Donnet and&nbsp;J. Alexis Orgiazzi, plate&nbsp;20, 1821. Ghent University Library.</figcaption></figure>
+      <figure><img data-src="archive/peletier/carnavalet-maquette-facade-PM43-01.webp" alt="Model of the arcaded facade on rue Le Peletier." width="1600" height="1352"><figcaption>Duclaux, model of&nbsp;the&nbsp;facade. Musée Carnavalet.</figcaption></figure>
+    </div>
+    <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
+  </section>
+  <div class="pel-veil" aria-hidden="true"></div>
+</section>
+<!-- The album: the quiet hint, the station ribbon and the pinned cards. -->
 <div id="cards" class="cards"></div>
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Print" hidden>
   <figure><img alt=""><figcaption></figcaption></figure>
@@ -119,7 +156,7 @@
 <p id="hint" class="hint">Scroll or swipe to walk · arrows to look</p>
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=18"></script>
+<script type="module" src="js/main.js?v=19"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

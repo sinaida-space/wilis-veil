@@ -3,6 +3,7 @@ import { startProgram, finishProgram, programDone, use, vao, target, freeTarget 
 import * as S from './shaders.js';
 import * as W from './world.js';
 import * as A from './album.js';
+import { initPeletier } from './peletier.js';
 import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, spline, pathX, terrainH, GRAVE } from './math.js';
 
 const $ = (id) => document.getElementById(id);
@@ -77,8 +78,8 @@ function openPoster() {
   gate.classList.add('gone');
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
-  enterBtn.focus({ preventScroll: true });
-  if (restore && restore.e) enter();
+  if (restore && restore.e) { enter(); return; }
+  pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
 }
 // Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
 // Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.
@@ -136,13 +137,19 @@ function leave() {
   overlay.removeAttribute('aria-hidden');
   enterBtn.focus();
 }
-enterBtn.addEventListener('click', () => { if (entered) enter(); else A.showContents(true); });
-// The contents page: the first thing after Enter. It starts the walk in the village or jumps to the forest.
-A.initContents({
-  onPick: (k) => { A.showContents(false); if (k === 'act1') goTo(0); else if (k === 'act2') goTo(EDGE); },
-  onClose: () => { A.showContents(false); enterBtn.focus(); },
+enterBtn.addEventListener('click', () => enter());
+// The Salle Le Peletier replaces the contents page. Its stage opens onto the world: Act I lands on the poster
+// over the village start, Act II in the forest. The foyer and the library live inside it.
+const pel = initPeletier({
+  isLight: () => light, isReduced: () => reduced,
+  onRoom: (k) => {
+    if (k === 'act1') { if (entered) leave(); prog = progTarget = 0; enterBtn.focus({ preventScroll: true }); }
+    else { goTo(EDGE); prog = EDGE; }
+  },
 });
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
+document.querySelector('[data-nav="hall"]').addEventListener('click', () => { if (gateDone) pel.open('hall'); });
+document.querySelector('[data-nav="versions"]').addEventListener('click', () => { if (gateDone) pel.open('foyer'); });
 document.querySelector('[data-nav="act1"]').addEventListener('click', () => goTo(0));
 document.querySelector('[data-nav="act2"]').addEventListener('click', () => goTo(EDGE));
 function setAct(act) {
@@ -335,6 +342,7 @@ async function init() {
     progTarget = clamp(progTarget + amount, 0, 1);
   };
   addEventListener('wheel', (e) => {
+    if (pel.covering) return;
     const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
     if (orbit.on) { orbit.distT = clamp(orbit.distT * (1 + e.deltaY * k * 0.001), 2.5, 16); return; }
     glide(e.deltaY * k * 0.00032);
@@ -369,6 +377,7 @@ async function init() {
   });
 
   addEventListener('keydown', (e) => {
+    if (pel.covering) return;   // the theatre has its own keys
     if (e.code === 'KeyH') { hud.hidden = !hud.hidden; return; }
     if (e.code === 'KeyT') { tierIdx = (tierIdx + 1) % TIERS.length; setTier(tierIdx); mayUpgrade = false; return; }
     if (!entered) return;
@@ -665,6 +674,7 @@ async function init() {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
+    if (pel.covering) return;   // the theatre covers the world: it rests
     time += dt;
     if (!calm()) mtime += dt;   // the motion clock: calm freezes fog, grass and dancers
     veil += ((entered ? 0 : 1) - veil) * (1 - Math.exp(-dt * (calm() ? 20 : 1.6)));
