@@ -1,0 +1,104 @@
+// Read as text: the whole experience as one semantic page.
+// Nothing is written out here. Every string is read at runtime from the same modules the walk uses
+// (versions.js, lifar.js, sections.js, programme.js, archive.js, dialogue.js), so the text cannot drift
+// from the site, and anything still DRAFT there is DRAFT here until it is approved.
+import { VERSIONS, UI as VUI } from './versions.js';
+import { CONTEXT, CLAIMS, BY, VERDICTS, UI as LUI } from './lifar.js';
+import { SECTIONS } from './sections.js';
+import { TITLES } from './programme.js';
+import { ARCHIVE } from './archive.js';
+import { FIRST, LAST, ASK, DIRECT, PAIR, UI as DUI, nb } from './dialogue.js';
+
+const NB = ' ';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const t = (s) => esc(nb(String(s)));
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const paras = (s) => String(s).split(/\n\s*\n/).map((p) => `<p>${t(p)}</p>`).join('');
+const links = (list) => (list && list.length ? `<ul class="src">${list.map((x) => `<li><a href="${esc(x.u)}" rel="noopener">${t(x.t)}${NB}↗</a></li>`).join('')}</ul>` : '');
+
+const toc = [];   // [{id, title, kids: [{id, title}]}]
+let html = '';
+function section(id, title, kids, body) {
+  toc.push({ id, title, kids });
+  html += `<section aria-labelledby="${id}"><h2 class="sec" id="${id}">${t(title)}</h2>${body}</section>`;
+}
+
+// ---------- The walk: Act I and Act II, station by station ----------
+function walk() {
+  const acts = [['act1', 'Act I', 'The village', 'a', 0, 7], ['act2', 'Act II', 'The forest', 'b', 7, 4]];
+  const intro = `<p>The walk has eleven stations: seven in the village, four in the forest. Each has a title, a print pinned there where one exists and, at some, a question.</p>`;
+  acts.forEach(([id, act, place, pre, from, n], k) => {
+    let body = k === 0 ? intro : '';
+    const kids = [];
+    for (let i = 0; i < n; i++) {
+      const idx = from + i, sid = `${id}-s${i + 1}`;
+      const plates = ARCHIVE[`${pre}${i + 1}`] || [];
+      kids.push({ id: sid, title: `${act}.${i + 1} ${TITLES[idx]}` });
+      body += `<h3 id="${sid}">${t(`${act}.${i + 1}`)} · ${t(TITLES[idx])}</h3>`;
+      body += plates.map((p) => `<figure><img src="${esc(p.src)}" width="${p.w}" height="${p.h}" loading="lazy" alt=""><figcaption>${t(p.caption)}</figcaption></figure>`).join('');
+      const a = ASK[idx];
+      if (a) body += `<h4>${t(DUI.kicker)}</h4><p>${t(a.q)}</p><ul>${a.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
+    }
+    section(id, `${act}: ${place}`, kids, body);
+  });
+}
+
+// ---------- The questions that frame the walk ----------
+function choices() {
+  const opts = (q) => `<p>${t(q.q)}</p><ul>${q.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
+  const kids = [{ id: 'q-frame', title: `${FIRST.kicker} and ${LAST.kicker.toLowerCase()}` }, { id: 'q-direct', title: DUI.direct }, { id: 'q-pair', title: DUI.pair }];
+  let body = `<h3 id="q-frame">${t(FIRST.kicker)} and ${t(LAST.kicker.toLowerCase())}</h3><h4>${t(FIRST.kicker)}</h4>${opts(FIRST)}<h4>${t(LAST.kicker)}</h4>${opts(LAST)}`;
+  body += `<h3 id="q-direct">${t(DUI.direct)}</h3>`;
+  for (const d of Object.values(DIRECT)) {
+    body += `<h4>${t(d.label)}</h4><p>${t(d.q)}</p><dl>${d.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])} <span class="draft">${t(o[3])}</span></dd>`).join('')}</dl>`;
+  }
+  body += `<h3 id="q-pair">${t(DUI.pair)}</h3><p>${t(PAIR.q)}</p><dl>${PAIR.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])}</dd>`).join('')}</dl>`;
+  section('choices', 'Questions on the walk', kids, `<p>The walk asks for your impressions and choices. Here they are with their answers laid&nbsp;out.</p>${body}`);
+}
+
+// ---------- The theatre: the Salle Le Peletier rooms ----------
+function theatre() {
+  const kids = SECTIONS.map((r) => ({ id: `room-${r.id}`, title: r.title }));
+  const body = SECTIONS.map((r) => `<h3 id="room-${r.id}">${t(r.title)}</h3>` + r.spreads.map((sp) =>
+    `<h4>${t(sp.h)}</h4>${paras(sp.body)}${sp.sources && sp.sources.length ? `<ul class="src">${sp.sources.map((x) => `<li><a href="${esc(x.u)}" rel="noopener">${t(x.t)}${NB}↗</a></li>`).join('')}</ul>` : ''}`).join('')).join('');
+  section('theatre', 'The theatre: Le Peletier', kids, body);
+}
+
+// ---------- The productions ----------
+function versions() {
+  const kids = VERSIONS.map((v) => ({ id: `v-${v.id}`, title: `${v.name}, ${v.year}` }));
+  const keys = ['maker', 'why', 'symbols', 'design'];
+  const body = VERSIONS.map((v) => {
+    let h = `<h3 id="v-${v.id}">${t(v.name)} · ${t(v.place)}, ${t(v.year)}</h3>`;
+    keys.forEach((k, i) => { if (v[k]) h += `<h4>${t(VUI.heads[i])}</h4>${paras(v[k])}`; });
+    if (v.trailer && v.trailer.id) h += `<h4>${t(VUI.official)}</h4><p>${t(v.trailer.note || '')} <a href="https://www.youtube.com/watch?v=${esc(v.trailer.id)}" rel="noopener">${t(VUI.official)}, ${t(v.trailer.channel || 'YouTube')}${NB}↗</a></p>`;
+    h += `<h4>${t(VUI.heads[4])}</h4>${links(v.sources)}`;
+    return h;
+  }).join('');
+  section('versions', 'Versions', kids, `<p>One panel for each production, as&nbsp;in&nbsp;the Foyer de&nbsp;la&nbsp;danse.</p>${body}`);
+}
+
+// ---------- Lifar's claims ----------
+function lifar() {
+  const kids = [{ id: 'l-context', title: CONTEXT.title }, ...CLAIMS.map((c, i) => ({ id: `claim-${c.id}`, title: `${LUI.claim} ${i + 1}: ${c.short}` }))];
+  let body = `<h3 id="l-context">${t(CONTEXT.title)}</h3><p class="kicker">${t(CONTEXT.kicker)} · ${t(BY)}</p><p class="lede-t">${t(CONTEXT.lede)}</p>`;
+  body += `<dl>${CONTEXT.facts.map(([k, v]) => `<dt>${t(k)}</dt><dd>${t(v)}</dd>`).join('')}</dl>${links(CONTEXT.sources)}`;
+  body += CLAIMS.map((c, i) => `<h3 id="claim-${c.id}">${t(LUI.claim)} ${i + 1} ${t(LUI.of)} ${CLAIMS.length}: ${t(c.short)}</h3><blockquote><p>${t(c.claim)}</p></blockquote>`
+    + `<h4>${t(LUI.for)}</h4>${paras(c.for)}<h4>${t(LUI.against)}</h4>${paras(c.against)}<h4>${t(LUI.sources)}</h4>${links(c.sources)}`).join('');
+  body += `<h4>${t(LUI.verdict)}</h4><p>On the walk you can mark each claim: ${VERDICTS.map((v) => t(v[1])).join(', ')}.</p>`;
+  section('lifar', `${CONTEXT.kicker}`, kids, body);
+}
+
+walk(); choices(); theatre(); versions(); lifar();
+
+const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>
+  `<li><a href="#${s.id}">${t(s.title)}</a><ol>${s.kids.map((k) => `<li><a href="#${k.id}">${t(k.title)}</a></li>`).join('')}</ol></li>`).join('')}</ol></nav>`;
+
+document.getElementById('text').innerHTML = nav + html;
+const state = document.getElementById('state');
+state.textContent = 'Every text is read from the site’s own data. Wording is still in draft until approved.'.replace(/ (\S+)$/, `${NB}$1`);
+state.removeAttribute('role');
+// Skip link to the contents sits after the first skip link, once the contents exist.
+document.querySelector('.skips').insertAdjacentHTML('beforeend', '<a class="skip" href="#toc">Skip to&nbsp;contents</a>');
+if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+else window.scrollTo(0, 0);

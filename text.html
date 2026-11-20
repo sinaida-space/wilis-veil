@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read as text · Wilis’ Veil</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css?v=8">
+<style>
+.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+
+/* Read as text: wider measure for reading, skip links, contents, print */
+.doc-main.txt { max-width: 46rem; }
+.doc h2.sec { font-size: 28px; line-height: 34px; margin-top: calc(var(--bl) * 9); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(242, 240, 236, 0.4); }
+.doc h4 { font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver); margin: calc(var(--bl) * 2.5) 0 calc(var(--bl) * 0.5); }
+.doc h3 { scroll-margin-top: 16px; }
+.doc .lede-t { font-size: 20px; line-height: 31px; }
+.doc .kicker { font-size: 13px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver); margin: 0 0 calc(var(--bl) * 0.5); }
+.doc blockquote { margin: 0 0 calc(var(--bl) * 2); padding-left: 16px; border-left: 2px solid var(--silver); max-width: 62ch; }
+.doc blockquote p { margin-bottom: calc(var(--bl) * 1); }
+.doc dl { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
+.doc dt { font-weight: 700; font-size: 16px; line-height: 25px; margin-top: calc(var(--bl) * 1.5); }
+.doc dd { margin: 0; font-size: 18px; line-height: 29px; color: #dedbd5; }
+.doc figure { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
+.doc figure img { display: block; max-width: min(100%, 360px); height: auto; }
+.doc figcaption { font-size: 14px; line-height: 22px; color: var(--silver); margin-top: 6px; }
+.toc { border-top: 1px dashed rgba(242, 240, 236, 0.3); border-bottom: 1px dashed rgba(242, 240, 236, 0.3); padding: calc(var(--bl) * 2) 0; margin: calc(var(--bl) * 3) 0; max-width: 62ch; }
+.toc h2 { font-size: 13px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver); margin: 0 0 calc(var(--bl) * 1); font-weight: 700; }
+.toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
+.toc ol ol { margin: 0 0 0 1.25em; }
+.toc li { margin: 0; font-size: 16px; line-height: 25px; }
+.toc a { display: inline-block; padding: 3px 0; text-underline-offset: 3px; }
+.toc ol ol a { color: var(--silver); font-size: 15px; }
+.skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
+.skip:focus { transform: none; }
+.skip + .skip { left: calc(var(--gutter) + 11em); }
+.skips { margin: 0; }
+.doc a:focus-visible, .skip:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.skip:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
+.doc .draft { color: var(--silver); font-size: 15px; line-height: 24px; }
+#state { color: var(--silver); }
+@media print {
+  html body.doc > *:not(#nope) { display: revert !important; }
+  html body.doc > .skips, html body.doc .site-top, html body.doc .toc, html body.doc .skip { display: none !important; }
+  html:has(body.doc), body.doc { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+  .doc, .doc p, .doc li, .doc dd, .doc h1, .doc h2, .doc h3, .doc h4, .doc figcaption, .doc .kicker, .doc .draft { color: #000 !important; }
+  .doc a { color: #000; }
+  .doc-main, .doc-main.txt { max-width: none; margin: 0; padding: 0; }
+  .doc h1 { font-size: 40px; }
+  .doc h2.sec { break-before: page; border-top: 0; margin-top: 0; }
+  .doc h2, .doc h3, .doc h4 { break-after: avoid; }
+  .doc figure, .doc blockquote { break-inside: avoid; }
+  .doc ul.src a::after { content: " (" attr(href) ")"; word-break: break-all; font-size: 12px; }
+  .site-foot { color: #000; border-top: 1px solid #000; }
+  .site-foot a { color: #000; }
+}
+</style>
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the text</a></p>
+<header class="site-top">
+  <a class="home" href="index.html">Wilis’ Veil</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="index.html">The walk</a></li>
+      <li><a href="sources.html">Sources</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="text.html" aria-current="page">Read as&nbsp;text</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="doc-main txt" id="main">
+  <h1>Read as&nbsp;text</h1>
+  <p class="lede-t">The whole of&nbsp;Wilis’&nbsp;Veil as&nbsp;plain reading: the walk through Giselle, the theatre, the productions and Lifar’s&nbsp;claims.</p>
+  <p class="draft" id="state" role="status">Loading the text…</p>
+  <p><a href="index.html">Back to&nbsp;the&nbsp;walk</a> · <a href="sources.html">Sources</a></p>
+  <noscript><p>This page builds its text from&nbsp;the site’s scripts. With&nbsp;scripts switched off, the full list of&nbsp;sources is&nbsp;on&nbsp;the <a href="sources.html">Sources page</a>.</p></noscript>
+  <div id="text"></div>
+</main>
+<footer class="site-foot">
+  <div><p>Created by&nbsp;Sinaida&nbsp;Krivchenko</p><p><a href="https://sinaida.eu" rel="noopener">sinaida.eu&nbsp;↗</a></p></div>
+  <p><a href="privacy.html">Privacy</a> · <a href="sources.html">Sources</a> · <a href="index.html">The walk</a></p>
+  <div></div>
+</footer>
+<script type="module" src="js/text.js"></script>
+</body>
+</html>
