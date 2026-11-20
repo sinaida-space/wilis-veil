@@ -561,7 +561,16 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel .pel-prog { position: absolute; z-index: 4; top: calc(10px + env(safe-area-inset-top)); right: var(--g); padding: 3px 8px; font-size: 12px; font-weight: 600; background: var(--pp); border: 1px solid var(--pi); }
 .pel .pel-prog:hover { background: var(--pi); color: var(--pp); }
 .pel .pel-book { display: block; margin: -8px 0 20px; padding-bottom: 2px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--pi); }
-.pel-booktag { z-index: 1; }
+/* Pass 15a: the book is a closed cover standing on the Archive table (Hofmann 1959: blurred figure, vertical grotesque). */
+.pel-tag.pel-booktag { z-index: 1; padding: 0; background: none; line-height: 0; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.55); }
+.pel-tag.pel-booktag svg { display: block; width: 58px; height: auto; font-family: var(--font); }
+.pel-tag.pel-booktag.on:hover, .pel-tag.pel-booktag:focus-visible { background: none; }
+.pel-tag.pel-booktag:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 3px; }
+.pel-booktag .bk-sharp { opacity: 0; transition: opacity 1.8s ease; }
+.pel-booktag:hover .bk-sharp, .pel-booktag:focus-visible .bk-sharp { opacity: 0.85; }
+@media (max-width: 760px) { .pel-tag.pel-booktag svg { width: 46px; } }
+@media (prefers-reduced-motion: reduce) { .pel-booktag .bk-sharp { transition: none; } }
+.pg-n { float: right; font-weight: 400; color: var(--pg); }
 
 /* The reader: a book page. Running head, chapter list, one measure of text, a margin column. */
 .rd-head span:first-child { flex: 1; }

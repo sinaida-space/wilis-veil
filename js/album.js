@@ -1,6 +1,7 @@
 // The album around the walk: the quiet hint, the station ribbon, and the cards
 // at each station, set as plates of a Swiss magazine page on a fixed grid (print, rule, caption).
 import { ARCHIVE } from './archive.js';
+import { TITLES } from './programme.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
@@ -20,7 +21,7 @@ export function initWalk({ list, anchors, go }) {
   list.forEach((p, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('aria-label', i < 7 ? `Act I, station ${i + 1}` : `Act II, station ${i - 6}`);
+    b.setAttribute('aria-label', `${i < 7 ? 'Act I' : 'Act II'}: ${TITLES[i]}`);
     li.style.top = `${p * 100}%`;
     if (i === 7) li.classList.add('act2');
     b.addEventListener('click', () => go(p));

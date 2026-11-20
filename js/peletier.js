@@ -104,7 +104,7 @@ function build(lite) {
   for (const [x, z] of [[-23.8, -27.8], [-17.2, -27.8], [-23.8, -25.6], [-17.2, -25.6]]) box(x - 0.08, x + 0.08, 8.8, 9.62, z - 0.08, z + 0.08, 0.35, 0.38, 0.4);
   quad([-22.6, 9.75, -27.2], [-20.9, 9.75, -27.2], [-20.9, 9.75, -26.1], [-22.6, 9.75, -26.1], 0.6, 0.38);
   box(-20.2, -19.9, 9.74, 10.25, -26.9, -26.6, 2.6, 0.38, 0.3);
-  box(-18.9, -17.7, 9.74, 9.92, -27.1, -26.2, 0.86, 0.38, 0.7);           // the book, closed on the table (opens the reader)
+  // The book itself is drawn as a flat cover standing on the table (bookTag below), so no box here.
 
   // Auditorium shell: round at the back, straight sides to the stage wall, a door to the vestibule.
   arc(R_OUT - 0.9, R_OUT, Math.PI / 2, Math.PI - 0.13, 0, 21, N / 2, 0.5, 0.06);
@@ -406,6 +406,32 @@ void main() { vec2 uv = gl_FragCoord.xy / uRes; o = vec4(vec3(rays(uv, uL0) + 0.
 const GV = `#version 300 es
 void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
 
+// The cover: paper, a dark spine with the title, a dancer twice (motion-blurred, and sharper for the hover),
+// grain over everything, and GISELLE set vertically as large as the cover allows. Black and white only.
+const BOOK_SVG = `<svg viewBox="0 0 64 92" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="bk-blur" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="2.6 0.9"/></filter>
+    <filter id="bk-soft" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="0.9 0.5"/></filter>
+    <filter id="bk-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.32"/></filter>
+    <symbol id="bk-fig" viewBox="0 0 64 92"><g fill="#111" stroke="#111" stroke-linecap="round">
+      <circle cx="22" cy="21" r="3.3" stroke="none"/>
+      <path d="M20.5 25 L23.5 25 L25 38 L19 38 Z" stroke="none"/>
+      <path d="M21 27 Q13 22 9 13 M24 27 Q31 22 33 12" fill="none" stroke-width="1.6"/>
+      <path d="M18.5 37 Q9 44 5 54 Q22 58 39 54 Q35 44 25.5 37 Z" stroke="none" opacity="0.85"/>
+      <path d="M20 55 L18.5 80 M24 55 L27 79" fill="none" stroke-width="1.8"/>
+    </g></symbol>
+  </defs>
+  <rect width="64" height="92" fill="#e9e7e2"/>
+  <use href="#bk-fig" class="bk-blur" filter="url(#bk-blur)" transform="translate(4 2)"/>
+  <use href="#bk-fig" class="bk-sharp" filter="url(#bk-soft)" transform="translate(4 2)"/>
+  <text class="bk-title" transform="translate(60.5 88) rotate(-90)" font-size="24" font-weight="900" textLength="84" lengthAdjust="spacingAndGlyphs" fill="#0b0b0b">GISELLE</text>
+  <rect width="4.5" height="92" fill="#0b0b0b"/>
+  <text transform="translate(3.4 60) rotate(-90)" font-size="3.4" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="#e9e7e2">GISELLE</text>
+  <rect width="64" height="92" filter="url(#bk-grain)"/>
+  <rect x="0.25" y="0.25" width="63.5" height="91.5" fill="none" stroke="#0b0b0b" stroke-width="0.5"/>
+</svg>`;
+
 export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
@@ -427,9 +453,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (lp) { ln = document.createElementNS(SVG, 'line'); dot = document.createElementNS(SVG, 'circle'); dot.setAttribute('r', '2'); leads.append(ln, dot); }
     return { el, p, ph, room, lp, ln, dot };
   });
-  // The book on the Archive table: a label over it in the room, a button that opens the reader.
-  const BOOK = [-18.3, 9.95, -26.65], bookTag = document.createElement('button');
-  bookTag.type = 'button'; bookTag.tabIndex = -1; bookTag.className = 'pel-tag lead room pel-booktag'; bookTag.textContent = 'The book';
+  // The book on the Archive table: a closed cover standing on the table, after Hofmann's 1959 Giselle poster
+  // (a blurred, grainy figure beside a huge vertical grotesque). Static; on hover the figure slowly comes into focus.
+  const BOOK = [-18.3, 9.75, -26.65], bookTag = document.createElement('button');
+  bookTag.type = 'button'; bookTag.tabIndex = -1; bookTag.className = 'pel-tag room pel-booktag'; bookTag.setAttribute('aria-label', 'Open the book');
+  bookTag.innerHTML = BOOK_SVG;
   bookTag.addEventListener('click', (e) => { e.stopPropagation(); if (onBook) onBook(root.querySelector('.pel-book')); });
   tagBox.appendChild(bookTag);
 
@@ -609,8 +637,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     const bk = show === 'room' && room === 'archive' && M ? proj(BOOK) : null, bvis = !!bk && bk[2] > 0.5;
     if (bvis) {
       const ap = $('pel-archive').getBoundingClientRect(), bw = bookTag.offsetWidth / 2;
-      const bx = Math.min(Math.max(bk[0], bw + 8), (pt ? W : ap.left) - bw - 8), by = Math.max(24, Math.min(bk[1] - 24, (pt ? ap.top : H) - 24));
-      bookTag.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) translate(-50%, -50%)`;
+      const bh = bookTag.offsetHeight, bx = Math.min(Math.max(bk[0], bw + 8), (pt ? W : ap.left) - bw - 8), by = Math.max(bh + 8, Math.min(bk[1], (pt ? ap.top : H) - 8));
+      bookTag.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) translate(-50%, -100%)`;   // the cover stands on the table point
     }
     bookTag.classList.toggle('on', bvis);
   }

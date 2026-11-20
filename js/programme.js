@@ -1,5 +1,5 @@
 // The printed programme: an 1841 Opéra programme set on a 1959 grid. Visiting a station puts its round stamp in
-// the programme (grey ink), opening a plate in the lightbox ticks it in the plates list. When every station is
+// the programme (grey ink), opening an image in the lightbox ticks it under Images seen. When every station is
 // stamped, the programme turns into the "Your Giselle" card, a page to print or save.
 // Progress stays on this device: localStorage 'wv-programme' = { s: station indices, r: rooms, p: plate srcs, d: date }.
 import { ARCHIVE } from './archive.js';
@@ -7,7 +7,10 @@ import { ARCHIVE } from './archive.js';
 const KEY = 'wv-programme', NB = ' ';
 const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
 const TOTAL = 11;
-const ROOMS = [['hall', `Le${NB}Peletier`, 'P'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
+// What each station is, in walk order: Act I the village, Act II the forest. Shared with the ribbon (album.js).
+export const TITLES = ['Dawn on the hill', 'Two doors', 'The petals', 'Berthe’s warning', 'Horns', 'Harvest and the reveal',
+  'The sword and the mad scene', 'The grave', 'Myrtha and the Wilis', 'Albrecht’s entrance', 'Dawn and the ending'];
+const ROOMS = [['hall', 'Stage', 'S'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
 const PLATES = [];
 for (const list of Object.values(ARCHIVE)) for (const it of list || []) if (it && it.src && !PLATES.some((p) => p.src === it.src)) PLATES.push(it);
 
@@ -18,8 +21,8 @@ function load() {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable */ } }
 function say(msg) { if (!live) return; live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
-const stationName = (i) => (i < 7 ? `Act I, station ${i + 1}` : `Act II, station ${i - 6}`);
-const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} plates`;
+const stationName = (i) => TITLES[i];
+const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} images seen`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // A round rubber stamp: two rings, the house and the year along the edge, the station in the middle.
@@ -46,7 +49,7 @@ function programme() {
     acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
     for (let i = 0; i < n; i++, k++) {
       const on = st.s.includes(k);
-      acts += `<li><span>Station ${i + 1}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
+      acts += `<li><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
     }
     acts += '</ol></section>';
   });
@@ -57,11 +60,11 @@ function programme() {
     <div class="pg-meta">
       <p class="pg-count">${counts()}</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. First performed on${NB}28${NB}June${NB}1841.</p>
-      <p class="pg-note">Each station you visit stamps its place here. Each plate you open is ticked in${NB}the${NB}list.</p>
+      <p class="pg-note">Each station you visit stamps its place here. Each image you open is ticked under Images${NB}seen.</p>
     </div>
     ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
-    <section class="pg-plates"><h3>Plates</h3><ol>${plates}</ol></section>
+    <section class="pg-plates"><h3>Images seen <span class="pg-n">${st.p.length} of${NB}${PLATES.length}</span></h3><ol>${plates}</ol></section>
     <div class="pg-actions"><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
@@ -72,7 +75,7 @@ function card() {
     <div class="pg-meta">
       <p class="pg-count">Every station stamped, ${date}.</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. Salle Le${NB}Peletier, 1841.</p>
-      <p>${st.p.length} of${NB}${PLATES.length} plates seen.</p>
+      <p>${st.p.length} of${NB}${PLATES.length} images seen.</p>
     </div>
     <div class="pg-stamps">${stampsAll(true)}</div>
     <section class="pg-slot"><h3>Your choices</h3><p>The choices you make will be set here.</p></section>
@@ -136,7 +139,7 @@ export function init(list) {
     const src = e.detail;
     if (!PLATES.some((p) => p.src === src) || st.p.includes(src)) return;
     st.p.push(src); save();
-    say(`Plate ticked. ${st.p.length} of ${PLATES.length} plates.`);
+    say(`Image seen. ${st.p.length} of ${PLATES.length}.`);
   });
   // Dev hook for screenshots (remove before release): fill n stations and m plates.
   window.__pg = { fill(n, m = 0) { st.s = [...Array(n).keys()]; st.r = n > 5 ? ['hall', 'foyer'] : []; st.p = PLATES.slice(0, m).map((p) => p.src); st.d = n >= TOTAL ? new Date().toISOString() : null; save(); render(); }, open, get total() { return PLATES.length; } };
