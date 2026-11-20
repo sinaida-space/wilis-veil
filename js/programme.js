@@ -1,0 +1,145 @@
+// The printed programme: an 1841 Opéra programme set on a 1959 grid. Visiting a station puts its round stamp in
+// the programme (grey ink), opening a plate in the lightbox ticks it in the plates list. When every station is
+// stamped, the programme turns into the "Your Giselle" card, a page to print or save.
+// Progress stays on this device: localStorage 'wv-programme' = { s: station indices, r: rooms, p: plate srcs, d: date }.
+import { ARCHIVE } from './archive.js';
+
+const KEY = 'wv-programme', NB = ' ';
+const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
+const TOTAL = 11;
+const ROOMS = [['hall', `Le${NB}Peletier`, 'P'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
+const PLATES = [];
+for (const list of Object.values(ARCHIVE)) for (const it of list || []) if (it && it.src && !PLATES.some((p) => p.src === it.src)) PLATES.push(it);
+
+let anchors = [], st = { s: [], r: [], p: [], d: null }, root = null, live = null, lastFocus = null;
+
+function load() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.s)) st = { s: v.s, r: v.r || [], p: v.p || [], d: v.d || null }; } catch (e) { /* storage unavailable */ }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable */ } }
+function say(msg) { if (!live) return; live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
+const stationName = (i) => (i < 7 ? `Act I, station ${i + 1}` : `Act II, station ${i - 6}`);
+const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} plates`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// A round rubber stamp: two rings, the house and the year along the edge, the station in the middle.
+function stamp(label, seed, on) {
+  const rot = ((seed * 37) % 23) - 11;
+  return `<svg class="pg-stamp${on ? ' on' : ''}" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(${rot} 32 32)">`
+    + `<circle cx="32" cy="32" r="29" class="o"/>`
+    + (on ? `<circle cx="32" cy="32" r="20.5" class="i"/><text class="ring"><textPath href="#pg-arc">WILIS’ VEIL · LE PELETIER · 1841 ·</textPath></text><text x="32" y="36.2" class="mid">${label}</text>` : '')
+    + '</g></svg>';
+}
+function stampsAll(big) {
+  let h = '', k = 0;
+  ACTS.forEach(([, , n, rn]) => { for (let i = 0; i < n; i++, k++) h += stamp(`${rn}.${i + 1}`, k + 3, st.s.includes(k)); });
+  ROOMS.forEach(([id, , ab], j) => { if (big && st.r.includes(id)) h += stamp(ab, j + 20, true); });
+  return h;
+}
+
+function head() {
+  return `<header class="pg-head"><span>Académie royale de${NB}musique · Salle Le${NB}Peletier</span><button type="button" class="pg-close">Close</button></header>`;
+}
+function programme() {
+  let k = 0, acts = '';
+  ACTS.forEach(([act, sub, n, rn], a) => {
+    acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
+    for (let i = 0; i < n; i++, k++) {
+      const on = st.s.includes(k);
+      acts += `<li><span>Station ${i + 1}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
+    }
+    acts += '</ol></section>';
+  });
+  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><span>${name}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(ab, j + 20, on)}</li>`; }).join('');
+  const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span><span>${esc(p.caption)}<span class="sr">, ${on ? 'seen' : 'not seen yet'}</span></span></li>`; }).join('');
+  return `<div class="pg-sheet">${head()}
+    <h2 id="pg-title" class="pg-title" tabindex="-1">Programme</h2>
+    <div class="pg-meta">
+      <p class="pg-count">${counts()}</p>
+      <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. First performed on${NB}28${NB}June${NB}1841.</p>
+      <p class="pg-note">Each station you visit stamps its place here. Each plate you open is ticked in${NB}the${NB}list.</p>
+    </div>
+    ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
+      <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
+    <section class="pg-plates"><h3>Plates</h3><ol>${plates}</ol></section>
+    <div class="pg-actions"><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
+  </div>`;
+}
+function card() {
+  const date = new Date(st.d || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ /g, NB);
+  return `<div class="pg-sheet pg-card">${head()}
+    <h2 id="pg-title" class="pg-title" tabindex="-1">Your Giselle</h2>
+    <div class="pg-meta">
+      <p class="pg-count">Every station stamped, ${date}.</p>
+      <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. Salle Le${NB}Peletier, 1841.</p>
+      <p>${st.p.length} of${NB}${PLATES.length} plates seen.</p>
+    </div>
+    <div class="pg-stamps">${stampsAll(true)}</div>
+    <section class="pg-slot"><h3>Your choices</h3><p>The choices you make will be set here.</p></section>
+    <div class="pg-actions"><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
+  </div>`;
+}
+function render() { if (root) root.innerHTML = st.s.length >= TOTAL ? card() : programme(); }
+
+function trap(e) {
+  const f = [...root.querySelectorAll('button, a[href]')].filter((x) => x.offsetParent);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+export function open(from) {
+  lastFocus = from || document.activeElement;
+  render(); root.hidden = false; root.scrollTop = 0;
+  root.querySelector('.pg-title').focus({ preventScroll: true });
+}
+function close() { root.hidden = true; if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
+
+function stampStation(i) {
+  if (i < 0 || i >= TOTAL || st.s.includes(i)) return;
+  st.s.push(i);
+  const done = st.s.length >= TOTAL;
+  if (done && !st.d) st.d = new Date().toISOString();
+  save();
+  say(done ? 'Every station stamped. Your Giselle is in the programme.' : `Stamped: ${stationName(i)}. ${st.s.length} of ${TOTAL} stations.`);
+  if (!root.hidden) render();
+}
+// Called every frame of the walk: a station counts once you stand at it.
+export function walk(p) { for (let i = 0; i < anchors.length; i++) if (Math.abs(anchors[i] - p) < 0.004) { stampStation(i); return; } }
+export function visit(room) {
+  const r = ROOMS.find((x) => x[0] === room);
+  if (!r || st.r.includes(room)) return;
+  st.r.push(room); save();
+  say(`Stamped: ${r[1].replace(/ /g, ' ')}.`);
+}
+
+export function init(list) {
+  anchors = list; load();
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true'); defs.style.position = 'absolute';
+  defs.innerHTML = '<defs><path id="pg-arc" d="M32,32 m-22.6,0 a22.6,22.6 0 1,1 45.2,0 a22.6,22.6 0 1,1 -45.2,0"/></defs>';
+  live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite');
+  root = document.createElement('div'); root.id = 'programme'; root.className = 'pg'; root.hidden = true;
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'pg-title');
+  document.body.append(defs, root, live);
+  document.querySelectorAll('[data-prog]').forEach((b) => b.addEventListener('click', () => open(b)));
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('.pg-close')) close();
+    else if (e.target.closest('.pg-print')) print();
+    else if (e.target.closest('.pg-reset')) { st = { s: [], r: [], p: [], d: null }; save(); render(); root.querySelector('.pg-title').focus(); say('Programme reset.'); }
+  });
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'Tab') trap(e);
+  });
+  addEventListener('wv:plate', (e) => {
+    const src = e.detail;
+    if (!PLATES.some((p) => p.src === src) || st.p.includes(src)) return;
+    st.p.push(src); save();
+    say(`Plate ticked. ${st.p.length} of ${PLATES.length} plates.`);
+  });
+  // Dev hook for screenshots (remove before release): fill n stations and m plates.
+  window.__pg = { fill(n, m = 0) { st.s = [...Array(n).keys()]; st.r = n > 5 ? ['hall', 'foyer'] : []; st.p = PLATES.slice(0, m).map((p) => p.src); st.d = n >= TOTAL ? new Date().toISOString() : null; save(); render(); }, open, get total() { return PLATES.length; } };
+}
+
+// Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.

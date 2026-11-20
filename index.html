@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=22">
+<link rel="stylesheet" href="css/main.css?v=23">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -66,12 +66,12 @@
 
 <footer class="bar bar-bottom print-s" inert>
   <p class="credit">Created by Sinaida Krivchenko</p>
+  <button id="prog-open" type="button" data-prog aria-haspopup="dialog">Programme</button>
   <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
 </footer>
 
-<!-- Entry gate: a moonlit terminal frame. Copy approved. -->
+<!-- Entry gate: a Swiss magazine page on the same paper and ink as the plan. Copy approved. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
-  <div class="gate-moon" aria-hidden="true"></div>
   <div class="gate-in">
     <p id="gate-title" class="gate-title print-g">Wilis’ Veil</p>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
@@ -103,6 +103,7 @@
 <section id="peletier" class="pel" role="dialog" aria-modal="true" aria-labelledby="pel-title" data-phase="plan" hidden>
   <canvas id="pel-canvas" aria-hidden="true"></canvas>
   <div class="pel-tags"></div>
+  <button type="button" class="pel-prog" data-prog aria-haspopup="dialog">Programme</button>
   <div class="pel-page">
     <h2 id="pel-title" class="pel-title"><span>Le</span> <span>Peletier</span></h2>
     <div class="pel-text">
@@ -137,6 +138,7 @@
   <section id="pel-archive" class="pel-room" aria-labelledby="pel-archive-h" hidden>
     <h3 id="pel-archive-h" tabindex="-1">Archive</h3>
     <p class="pel-word"><a href="sources.html">Sources <span aria-hidden="true">→</span></a></p>
+    <button type="button" class="pel-book" aria-haspopup="dialog">Open the&nbsp;book</button>
     <div class="pel-plates">
       <figure><img data-src="archive/peletier/1821-debret-plan-niveau-scene-et-foyers-btv1b531386047-f08.webp" alt="Architect’s plan of the opera house at stage level, with the foyers behind the stage." width="1600" height="1171"><figcaption>François Debret, plan at&nbsp;stage level, 1821. BnF.</figcaption></figure>
       <figure><img data-src="archive/peletier/1821-debret-coupe-longitudinale-btv1b531386047-f16.webp" alt="Long section through the auditorium, the stage and its roof framing." width="1600" height="1291"><figcaption>François Debret, section of&nbsp;the&nbsp;hall, 1821. BnF.</figcaption></figure>
@@ -164,7 +166,7 @@
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
 <script src="js/sound.js?v=22"></script>
-<script type="module" src="js/main.js?v=23"></script>
+<script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

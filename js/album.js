@@ -70,6 +70,7 @@ function openLight(it) {
   img.src = it.src; img.alt = it.caption;
   lb.querySelector('figcaption').textContent = it.caption;
   lb.hidden = false;
+  dispatchEvent(new CustomEvent('wv:plate', { detail: it.src }));   // the programme ticks the plate
   lb.querySelector('button').focus({ preventScroll: true });
 }
 function closeLight() {

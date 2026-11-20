@@ -4,6 +4,8 @@ import * as S from './shaders.js';
 import * as W from './world.js';
 import * as A from './album.js';
 import { initPeletier } from './peletier.js';
+import * as PG from './programme.js';
+import { openReader } from './reader.js';
 import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, spline, pathX, terrainH, GRAVE } from './math.js';
 
 const $ = (id) => document.getElementById(id);
@@ -143,11 +145,14 @@ enterBtn.addEventListener('click', () => enter());
 // over the village start, Act II in the forest. The foyer and the archive live inside it.
 const pel = initPeletier({
   isLight: () => light, isReduced: () => reduced,
+  onVisit: (k) => PG.visit(k), onBook: (el) => openReader(el),
   onRoom: (k) => {
     if (k === 'act1') { if (entered) leave(); prog = progTarget = 0; enterBtn.focus({ preventScroll: true }); }
     else { goTo(EDGE); prog = EDGE; }
   },
 });
+PG.init(ANCHORS);
+document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 document.querySelector('[data-nav="hall"]').addEventListener('click', () => { if (gateDone) pel.open('hall'); });
 document.querySelector('[data-nav="versions"]').addEventListener('click', () => { if (gateDone) pel.open('foyer'); });
@@ -689,6 +694,7 @@ async function init() {
     updateWilis(dt);
     render();
     A.frameWalk({ prog, vp: cam.vp, active: entered && !orbit.on, still: Math.abs(progTarget - prog) > 0.02, night: floodAt(prog) > 0.5 });
+    if (entered && !orbit.on) PG.walk(prog);   // the programme stamps the station you stand at
     adapt(dt);
   }
   // Context loss: stop drawing; on restore, reload where the visitor stood.
