@@ -52,7 +52,7 @@ const camPts = [];
 for (let z = 62; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
 
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
-let prog = 0, progTarget = 0, shift = 0.3, curAct = '';
+let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '';
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
@@ -101,6 +101,7 @@ goBtn.addEventListener('click', () => {
   const m = missing();
   if (m) { gate.querySelector(`input[name="${m === 'graphics' ? 'graphics' : 'sound'}"]`).focus(); return; }
   try { localStorage.setItem('wv-sound', choice.sound); localStorage.setItem('wv-graphics', choice.graphics); } catch (e) { /* storage unavailable */ }
+  if (choice.sound === 'on' && typeof Sound !== 'undefined') Sound.init();   // user gesture: the audio context may start here
   light = choice.graphics === 'light';
   if (light && onLight) onLight();
   wantIn = true;
@@ -674,6 +675,11 @@ async function init() {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
+    if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the road from village to forest
+      const sc = pel.covering ? 'theatre' : (prog < EDGE ? 'act1' : 'act2');
+      if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
+      Sound.setProgress(prog);
+    }
     if (pel.covering) return;   // the theatre covers the world: it rests
     time += dt;
     if (!calm()) mtime += dt;   // the motion clock: calm freezes fog, grass and dancers

@@ -441,3 +441,17 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
   .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pel-word { font-size: 44px; }
 }
+
+/* Pass 12c: hall labels on dark plates with leader lines; the details block in the room column after the rise. */
+.pel-leads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pel-leads line, .pel-leads circle { opacity: 0; transition: opacity 0.5s ease; }
+.pel-leads line { stroke: rgba(232, 230, 225, 0.55); stroke-width: 1; }
+.pel-leads circle { fill: #e8e6e1; }
+.pel-leads .on { opacity: 1; }
+.pel-tag.lead { background: rgba(10, 10, 11, 0.78); color: #e8e6e1; font-size: 11.5px; padding: 4px 6px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.5); }
+.pel-tag.lead.room.on:hover, .pel-tag.lead.room.hot { background: #e8e6e1; color: #0b0b0b; }
+.pel-tag.wrap { white-space: normal; max-width: 6.2em; text-align: center; line-height: 1.15; }
+@media (min-width: 721px) and (orientation: landscape), (min-width: 901px) {
+  .pel.up .pel-title { grid-column: 1 / 4; grid-row: 1; align-self: start; position: relative; z-index: 1; margin: 0; font-size: 52px; letter-spacing: -0.05em; line-height: 0.85; opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+  .pel.up .pel-text { position: relative; z-index: 1; margin-top: 72px; opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+}
