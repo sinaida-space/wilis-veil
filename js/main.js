@@ -6,6 +6,7 @@ import * as A from './album.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader } from './reader.js';
+import { initFoyer } from './versions.js';
 import * as D from './dialogue.js';
 import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, spline, pathX, terrainH, GRAVE } from './math.js';
 
@@ -21,6 +22,7 @@ const motionBtn = $('mn-motion');
 function applyMotion() {
   reduced = motionPref ? motionPref === 'reduce' : motionQuery.matches;
   document.documentElement.classList.toggle('reduce', reduced);
+  document.documentElement.classList.toggle('full', !reduced);   // undoes the OS reduced-motion CSS (css: html:not(.full))
   motionBtn.setAttribute('aria-pressed', String(reduced));
 }
 motionQuery.addEventListener('change', applyMotion);
@@ -169,6 +171,7 @@ const pel = initPeletier({
 });
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
+initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------

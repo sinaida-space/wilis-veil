@@ -3,6 +3,8 @@
 // the Your Giselle card (programme.js). Every visible string here is DRAFT (see the pass 16 handoff).
 // Shape: { first, last, q: { station index: option id | 'skip' }, dir: { mad, end }, pair, d }.
 import { TITLES } from './programme.js';
+import { CLAIMS as LC, VERDICTS, CONTEXT as LCUI } from './lifar.js';
+import { openVersion, versionName } from './versions.js';
 
 const KEY = 'wv-dialogue', NB = ' ', LINGER = 5;
 // Typography: a non-breaking space after short words and before the last word (no widows).
@@ -21,14 +23,14 @@ export const ASK = {
 // Director's choices: facts only from research 02 (versions) and 03 (theories).
 export const DIRECT = {
   mad: { at: 6, label: 'The mad scene', q: 'You stage the mad scene. How does Giselle die?', options: [
-    ['heart', 'Her heart gives way', 'The 1841 libretto: her mother takes the sword away and Giselle dies in her arms. Mary Skeaping (1971) and Alexei Ratmansky (2019) follow it.', 'the 1841 libretto, Skeaping, Ratmansky'],
-    ['sword', 'She falls on the sword', 'Gautier’s open letter to Heine of July 1841, as the scholar Marian Smith reports, has her stab herself. The Royal Opera House today describes her death by Albrecht’s sword.', 'Gautier’s 1841 letter, the Royal Opera House'],
-    ['open', 'Leave it open', 'The historian Ivor Guest wrote that the moment was staged to pass in a flash, perhaps leaving the audience in doubt.', 'Ivor Guest’s reading'],
+    ['heart', 'Her heart gives way', 'The 1841 libretto: her mother takes the sword away and Giselle dies in her arms. Mary Skeaping (1971) and Alexei Ratmansky (2019) follow it.', 'the 1841 libretto, Skeaping, Ratmansky', ['coralli', 'ratmansky']],
+    ['sword', 'She falls on the sword', 'Gautier’s open letter to Heine of July 1841, as the scholar Marian Smith reports, has her stab herself. The Royal Opera House today describes her death by Albrecht’s sword.', 'Gautier’s 1841 letter, the Royal Opera House', ['wright']],
+    ['open', 'Leave it open', 'The historian Ivor Guest wrote that the moment was staged to pass in a flash, perhaps leaving the audience in doubt.', 'Ivor Guest’s reading', []],
   ] },
   end: { at: 10, label: 'The end of Act II', q: 'Dawn breaks and the Wilis fade. How does your Act II end?', options: [
-    ['court', 'The court returns', 'The 1841 libretto brings Bathilde and the hunters back after dawn. Alexei Ratmansky brought the nobles back at the Bolshoi in 2019, as the Dancetabs review reports.', 'the 1841 libretto, Ratmansky 2019'],
-    ['alone', 'Albrecht is left alone', 'Serge Lifar wrote that he cut the court’s return at the Paris Opéra. In Akram Khan’s Giselle (2016) Albrecht is left alone on the wrong side of the Wall.', 'Lifar, Khan 2016'],
-    ['refuse', 'Giselle does not forgive', 'In Dada Masilo’s Giselle, first staged in 2017, she refuses forgiveness.', 'Masilo 2017'],
+    ['court', 'The court returns', 'The 1841 libretto brings Bathilde and the hunters back after dawn. Alexei Ratmansky brought the nobles back at the Bolshoi in 2019, as the Dancetabs review reports.', 'the 1841 libretto, Ratmansky 2019', ['coralli', 'ratmansky']],
+    ['alone', 'Albrecht is left alone', 'Serge Lifar wrote that he cut the court’s return at the Paris Opéra. In Akram Khan’s Giselle (2016) Albrecht is left alone on the wrong side of the Wall.', 'Lifar, Khan 2016', ['lifar', 'khan']],
+    ['refuse', 'Giselle does not forgive', 'In Dada Masilo’s Giselle, first staged in 2017, she refuses forgiveness.', 'Masilo 2017', ['masilo']],
   ] },
 };
 // Two versions side by side (text panels now, trailers next pass).
@@ -38,15 +40,15 @@ export const PAIR = { at: 8, q: 'The same moment, two productions. Which moves y
 ] };
 export const UI = { kicker: 'A question', direct: 'You direct', pair: 'Two versions', skip: 'Skip', go: 'Continue', same: 'Productions that chose the same', kept: 'Kept for your card.',
   before: 'Before the walk you chose', card: 'Your choices', empty: 'The choices you make will be set here.', stations: 'At the stations', director: 'As director',
-  versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
+  other: 'In other versions', versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
 
-let st = { first: null, last: null, q: {}, dir: {}, pair: null, d: null };
+let st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, d: null };
 let panel = null, live = null, showing = null, here = -1, dwell = 0, lastT = 0, queue = [], blocked = () => false, timer = 0;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(s));
 
 function load() {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { ...st, ...v, q: v.q || {}, dir: v.dir || {} }; } catch (e) { /* storage unavailable */ }
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { ...st, ...v, q: v.q || {}, dir: v.dir || {}, lifar: v.lifar || {} }; } catch (e) { /* storage unavailable */ }
 }
 function save() { st.d = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable: the session keeps it */ } }
 function say(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
@@ -62,6 +64,11 @@ function pending(i) {
   return out;
 }
 
+// Links to the Foyer panels (versions.js) for the productions a choice or a pair names.
+function others(ids) {
+  if (!ids || !ids.length) return '';
+  return `<p class="dq-other"><span>${t(UI.other)}</span> ${ids.map((id) => `<button type="button" class="dq-ver" data-ver="${id}">${t(versionName(id))}${NB}→</button>`).join(' ')}</p>`;
+}
 function buttons(opts, cls = '') { return opts.map((o) => `<button type="button" class="dq-opt${cls}" data-v="${o[0]}">${t(o[1])}</button>`).join(''); }
 function render(item) {
   showing = item;
@@ -78,7 +85,7 @@ function render(item) {
   }
   panel.className = `dq dq-${item.kind}`;
   panel.innerHTML = `<p class="dq-k">${t(kicker)}</p>${pre}<h2 id="dq-q" class="dq-q">${t(q)}</h2>
-    <div class="dq-opts" role="group" aria-labelledby="dq-q">${body}</div>
+    <div class="dq-opts" role="group" aria-labelledby="dq-q">${body}</div>${item.kind === 'pair' ? others(PAIR.options.map((o) => o[0])) : ''}
     ${item.kind === 'first' || item.kind === 'last' ? '' : `<button type="button" class="dq-skip">${UI.skip}</button>`}`;
   panel.hidden = false;
   requestAnimationFrame(() => panel.classList.add('on'));
@@ -88,7 +95,7 @@ function reveal(k, v) {
   const o = DIRECT[k].options.find((x) => x[0] === v);
   panel.className = 'dq dq-direct on';
   panel.innerHTML = `<p class="dq-k">${t(UI.direct)} · ${t(o[1])}</p><h2 class="dq-q dq-same" tabindex="-1">${t(UI.same)}</h2>
-    <p class="dq-fact">${t(o[2])}</p><button type="button" class="dq-skip dq-go">${UI.go}</button>`;
+    <p class="dq-fact">${t(o[2])}</p>${others(o[4])}<button type="button" class="dq-skip dq-go">${UI.go}</button>`;
   panel.querySelector('.dq-same').focus({ preventScroll: true });
   say(`${UI.same}. ${o[2]}`);
 }
@@ -133,6 +140,7 @@ export function init({ isBlocked }) {
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite');
   document.body.append(panel, live);
   panel.addEventListener('click', (e) => {
+    const vb = e.target.closest('.dq-ver'); if (vb) { openVersion(vb.dataset.ver, vb); return; }
     const o = e.target.closest('.dq-opt'); if (o) { answer(o.dataset.v); return; }
     if (e.target.closest('.dq-skip')) skip();
   });
@@ -160,8 +168,11 @@ export function frame(prog, anchors, walk, still) {
   if (queue.length) next();
   else dwell = -1e9;   // nothing waits here
 }
-export function clear() { st = { first: null, last: null, q: {}, dir: {}, pair: null, d: null }; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } hide(); say(UI.cleared); dwell = 0; }
+export function clear() { st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, d: null }; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } hide(); say(UI.cleared); dwell = 0; }
 export const isOpen = () => !!showing;
+// Lifar's claims (reader.js): one verdict per claim id, 'yes' | 'no' | 'open'.
+export const verdict = (id) => st.lifar[id] || null;
+export function setVerdict(id, v) { load(); st.lifar[id] = v; save(); dispatchEvent(new Event('wv:dialogue')); }
 
 // The Your Giselle card: the answers in Swiss columns.
 export function cardHTML() {
@@ -178,6 +189,8 @@ export function cardHTML() {
   });
   if (dirs.length) rows.push(`<h4>${t(UI.director)}</h4><ul class="pg-ans">${dirs.join('')}</ul>`);
   if (st.pair) { const o = PAIR.options.find((x) => x[0] === st.pair); rows.push(`<h4>${t(UI.versions)}</h4><ul class="pg-ans"><li><span>${t(UI.moves)}</span><b>${o ? t(o[1]) : t(UI.skipped)}</b></li></ul>`); }
+  const lc = LC.filter((c) => st.lifar[c.id]).map((c) => `<li><span>${t(c.short)}</span><b>${t(label(VERDICTS, st.lifar[c.id]) || '')}</b></li>`);
+  if (lc.length) rows.push(`<h4>${t(LCUI.kicker)}</h4><ul class="pg-ans">${lc.join('')}</ul>`);
   if (!rows.length) return `<section class="pg-slot"><h3>${t(UI.card)}</h3><p>${t(UI.empty)}</p></section>`;
   return `<section class="pg-slot pg-answers"><h3>${t(UI.card)}</h3>${rows.join('')}<button type="button" class="pg-clear">${t(UI.clear)}</button></section>`;
 }
