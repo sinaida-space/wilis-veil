@@ -71,7 +71,7 @@ const camPts = [];
 for (let z = 62; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
 
 // Act I light and dust. dust.arrive: 1 = the curtain's particles have just landed, 0 = settled.
-const sun = { uv: [0.5, 0.5], on: 0 }, dust = { arrive: 0 };
+const sun = { uv: [0.5, 0.5], on: 0 }, dust = { arrive: 0, mist: 0 };   // mist: the same for Act II (mist and fireflies)
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '';
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
@@ -549,7 +549,8 @@ async function init() {
     shift += (shiftT - shift) * (calm() ? 1 : 1 - Math.exp(-dt * 1.5));
     const st = orbit.on ? [0, 0, 0, 0] : stageAt(prog);
     look.yaw = (look.debug || 0) + st[0] + look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
-    look.pitch = (portrait ? 0.19 - 0.17 * veil : -0.05) + st[1] + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
+    // Portrait: the tall frame already holds the sky, so the walk looks a little down and halves the station tilt.
+    look.pitch = (portrait ? 0.02 - 0.13 * (1 - veil) + st[1] * 0.5 : -0.05 + st[1]) + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
 
     let pos = spline(camPts, prog);
     pos[1] += Math.sin(time * 0.4) * 0.015 * idle;
@@ -708,7 +709,9 @@ async function init() {
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.bindVertexArray(empty);
-    if (day < 1) { use(gl, P.mote, { ...C, uPx: T.sh, uMode: 0 }); gl.drawArrays(gl.POINTS, 0, tier.motes); }
+    // Night mist; while the curtain's blue mist settles (dust.mist > 0) extra specks and fireflies fade in and out.
+    const mist = dust.mist;
+    if (day < 1 || mist > 0) { use(gl, P.mote, { ...C, uPx: T.sh, uMode: 0, uSettle: mist, uBase: tier.motes }); gl.drawArrays(gl.POINTS, 0, tier.motes + Math.round(420 * mist)); }
     // Day dust; while the curtain's particles settle (dust.arrive > 0) extra ones fade in and out.
     const arrive = dust.arrive;
     if (day > 0 || arrive > 0) {
@@ -815,6 +818,7 @@ async function init() {
   // The hook for the curtain-to-dust transition: dustSettle(t), t 0 = just arrived .. 1 = settled.
   window.__world = Object.assign(window.__world || {}, {
     dustSettle: (t) => { dust.arrive = 1 - clamp(+t || 0, 0, 1); },
+    mistSettle: (t) => { dust.mist = 1 - clamp(+t || 0, 0, 1); },   // Act II: the curtain's mist and fireflies settle
     sunScreen: () => ({ x: sun.uv[0] * innerWidth, y: (1 - sun.uv[1]) * innerHeight, on: sun.on * dayAt(prog) }),
   });
   window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, get prog() { return prog; }, go: (p) => { progTarget = p; }, jump: (p) => { prog = progTarget = p; }, look: (r) => { look.debug = r; }, get light() { return light; }, get bloom() { return T.bloom.length; }, parallel: !!par };

@@ -2,9 +2,7 @@
 // smaller ephemera pinned round it. Files are optimised copies of archive/raw (WebP, at most 1200 px).
 // Captions: title · creator · year. Credits and licences are listed on sources.html.
 // id: a1-a7 are the village stations in walking order, b1-b4 the forest stations.
-// Stations with an empty list show the procedural placeholder card (no image, no caption).
-// Stations with an empty list show the procedural placeholder card (no image, no caption).
-// Stations with an empty list show the procedural placeholder card (no image, no caption).
+// Stations with an empty list show no card.
 export const ARCHIVE = {
   a1: [
     { src: 'archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', w: 854, h: 1200, caption: 'Carlotta Grisi, La Giselle · Anonymous · 1844' },

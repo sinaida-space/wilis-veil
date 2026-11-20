@@ -393,7 +393,7 @@ float dens(vec3 p) {
   if (m <= 0.0) return 0.0;
   vec3 q = p * 0.16 + vec3(uTime * 0.02, -uTime * 0.03, uTime * 0.015);
   float n = vnoise(q) * 0.65 + vnoise(q * 2.3) * 0.35;
-  return m * (0.2 + 0.95 * n * n) * (0.45 + 0.55 * exp(-p.y / 9.0));
+  return m * (0.06 + 1.25 * n * n * n) * (0.4 + 0.6 * exp(-p.y / 8.0));   // a low floor: the fog gathers in banks, the air between stays clear
 }
 float bulb(vec3 p, vec3 c, float r) { vec3 d = p - c; return 1.0 / (1.0 + dot(d, d) / (r * r)); }
 vec3 light(vec3 p) {
@@ -436,7 +436,8 @@ float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 1
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec3 pts = texture(uPts, uv).rgb, fog = texture(uFogT, uv).rgb;
-  vec3 lit = 1.0 - exp(-(uVoid + fog + pts) * 1.3);
+  vec3 lit = 1.0 - exp(-(uVoid + fog * 0.85 + pts * 1.3) * 1.3);
+  lit = mix(lit, lit * lit * (3.0 - 2.0 * lit), 0.45);               // a little more contrast: the points read as architecture
   vec3 c = mix(uPaper - min(pts, vec3(1.0)) * 0.85, lit, uDark);
   c *= 1.0 - uVig * uDark * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
   float g = hash(floor(gl_FragCoord.xy)) - 0.5;                      // static grain, fixed to the pixel
@@ -462,12 +463,13 @@ void main() {
   vec3 toEye = uEye - aP;
   vec3 jit = vec3(h - 0.5, h2 - 0.5, h3 - 0.5);
   float size = 2.2, alpha = (1.0 - smoothstep(0.6, 1.0, s)) * 0.55;
-  vec3 col = mix(vec3(0.9, 0.9, 0.92) * fold, uTint * 1.4, smoothstep(0.0, 0.12, s));
+  vec3 tc = uAct > 0.5 ? mix(uTint, vec3(0.55, 0.78, 1.0), 0.6) * 1.5 : uTint * 1.4;   // Act II: moonlit blue, not grey
+  vec3 col = mix(vec3(0.9, 0.9, 0.92) * fold, tc, smoothstep(0.0, 0.12, s));
   if (kind < 0.5) {                                                   // dust: a rush toward the viewer, a little rising
     p += toEye * e * (0.75 + 0.2 * h) + jit * vec3(9.0, 6.0, 3.0) * s + vec3(0.0, 2.0, 0.0) * e;
   } else if (kind < 1.5) {                                            // mist: drifts apart slowly, large and faint
     p += jit * vec3(14.0, 5.0, 6.0) * s + toEye * 0.3 * s;
-    size = mix(2.2, 34.0 + 30.0 * h3, smoothstep(0.1, 0.7, s)); alpha *= mix(0.7, 0.012, smoothstep(0.0, 0.35, s)); col = mix(col, uTint, smoothstep(0.0, 0.25, s));
+    size = mix(2.2, 34.0 + 30.0 * h3, smoothstep(0.1, 0.7, s)); alpha *= mix(0.7, 0.02, smoothstep(0.0, 0.35, s)); col = mix(col, tc * 0.9, smoothstep(0.0, 0.25, s));
   } else {                                                            // fireflies: wander toward the viewer and flicker
     p += toEye * 0.55 * s + vec3(sin(uT * 3.0 + seed * 20.0), cos(uT * 2.3 + seed * 13.0), 0.0) * 1.2 * s + jit * 5.0 * s;
     col = mix(col, vec3(0.86, 0.93, 0.8), smoothstep(0.1, 0.5, s));
@@ -980,8 +982,23 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     curtain = true;
     if (typeof Sound !== 'undefined' && typeof Sound.swell === 'function') Sound.swell();
     dust.start(k, () => ({ VP, e: cam.e }), level === 0 ? 6000 : (level === 1 ? 12000 : 18000));
+    settle(k);
     if (!isLight()) play('act', {});
     setTimeout(() => { anim = null; out(1300); }, 1050);
+  }
+  // One continuous move: the world's own dust (Act I) or mist and fireflies (Act II) starts where the curtain's
+  // grains land, crowded round the walker, and settles into the ambient drift while the overlay fades.
+  function settle(k) {
+    const W = window.__world, fn = W && (k === 'act2' ? W.mistSettle : W.dustSettle);
+    if (typeof fn !== 'function') return;
+    const t0 = performance.now();
+    fn(0);
+    const tick = (now) => {
+      const t = (now - t0) / 1000, u = Math.min(Math.max((t - 1.6) / 4.2, 0), 1);
+      fn(u * u * (3 - 2 * u));
+      if (u < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
   function go(k) {
     if (anim || exiting || curtain) return;
@@ -1066,7 +1083,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     frame(sec = performance.now() / 1000) { time = sec; draw(); placeTags(); },   // draw now, for a throttled pane
     go, open, setHot, get phase() { return phase; },
   };
-  return { open, close, get covering() { return !root.hidden && !exiting; } };
+  return { open, close, get phase() { return phase; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

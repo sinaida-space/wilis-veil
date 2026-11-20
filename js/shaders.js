@@ -8,6 +8,7 @@ const V = '#version 300 es\n';
 export const COMMON = `
 precision highp float;
 precision highp int;
+float gDec(float w) { return w * w * 1000.0; }   // G-buffer distance back to metres
 uniform vec3 uCam;
 uniform vec3 uMoonDir;
 uniform float uTime;
@@ -129,7 +130,9 @@ vec3 wiliLight(vec3 wp, vec3 n) {
 
 // Fragment-only helpers: derivative bump mapping and a GGX moon highlight.
 export const FRAG_LIB = `
-layout(location = 1) out vec4 oG;   // world normal, distance from the camera
+layout(location = 1) out vec4 oG;   // world normal, distance from the camera (encoded, see gEnc)
+// Distance stored as sqrt(d / 1000): float targets lose nothing, RGBA8 keeps about 0.5 m near and the sky at 1.
+float gEnc(float d) { return sqrt(clamp(d, 0.0, 1000.0) * 0.001); }
 vec3 bumpN(vec3 n, vec3 p, float h, float k) {
   vec3 dpx = dFdx(p), dpy = dFdy(p);
   vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
@@ -222,7 +225,7 @@ void main() {
   overcast += AMBER * (pow(sm, 8.0) * 0.05 + pow(sm, 80.0) * 0.4 + smoothstep(0.9993, 0.9997, sm) * 4.0);
   col = mix(col, overcast, uDay);
   o = vec4(col, 0.0);
-  oG = vec4(0.0, 1.0, 0.0, 1000.0);
+  oG = vec4(0.0, 1.0, 0.0, 1.0);
 }`;
 
 // ---------- Terrain: moss, a bare path, puddles ----------
@@ -293,7 +296,7 @@ void main() {
   float dist = length(uCam - vWP);
   col *= mix(vec3(1.0), vec3(1.2, 0.98, 0.56), uDay);   // Act I: warm ochre earth
   o = vec4(fog(col, vWP), wet * fres * exp(-dist * 0.04) * (1.0 - uMirror));
-  oG = vec4(mix(n0, nr, wet), dist);
+  oG = vec4(mix(n0, nr, wet), gEnc(dist));
 }`;
 
 // ---------- Grass and ferns (instanced, lit per vertex) ----------
@@ -367,7 +370,7 @@ void main() {
   vec3 col = vCol + MOON * spec * bead * 0.12 * (1.0 - 0.85 * uDay);
   col *= mix(vec3(1.0), vec3(0.95, 1.12, 0.4), uDay);   // Act I: sap green turning gold
   o = vec4(fog(col, vWP), 0.0);
-  oG = vec4(n * 0.5, length(uCam - vWP));   // half-length normal: the print knows this is grass
+  oG = vec4(n * 0.5, gEnc(length(uCam - vWP)));   // half-length normal: the print knows this is grass
 }`;
 
 // ---------- Bare trees (instanced) ----------
@@ -405,7 +408,7 @@ void main() {
   col += MOON * ggx(n, V, uMoonDir, 0.7, vec3(0.03)) * 0.4 * sh;
   col += alb * wiliLight(vWP, n) * 3.0;
   o = vec4(fog(col, vWP), 0.0);
-  oG = vec4(n0, length(uCam - vWP));
+  oG = vec4(n0, gEnc(length(uCam - vWP)));
 }`;
 
 // ---------- Headstones and crosses, Giselle's marble cross ----------
@@ -456,7 +459,7 @@ void main() {
   col += rim * MOON * mix(0.015, 0.08, vMarble);
   float dist = length(uCam - vWP);
   o = vec4(fog(col, vWP), vMarble * 0.12 * (1.0 - rough));
-  oG = vec4(n0, dist);
+  oG = vec4(n0, gEnc(dist));
 }`;
 
 // ---------- Act I: painted scenery ----------
@@ -510,7 +513,7 @@ void main() {
   col += alb * MOON * pow(1.0 - abs(dot(n, vd)), 4.0) * back * sh * 0.15 * uDay;
   col += alb * wiliLight(vWP, n) * 2.0;
   o = vec4(fog(col, vWP), 0.0);
-  oG = vec4(n, length(uCam - vWP));
+  oG = vec4(n, gEnc(length(uCam - vWP)));
 }`;
 
 // ---------- The Wilis: a phantasmagoria ----------
@@ -622,7 +625,7 @@ out vec4 o;
 uniform sampler2D uAtlas, uG;
 void main() {
   // Soft intersection with the scene (G-buffer distance), so no hard lines on the ground.
-  float sd = texture(uG, gl_FragCoord.xy / vec2(textureSize(uG, 0))).w;
+  float sd = gDec(texture(uG, gl_FragCoord.xy / vec2(textureSize(uG, 0))).w);
   float dist = length(uCam - vWP);
   float soft = clamp((sd - dist) / 0.6, 0.0, 1.0);
   if (soft <= 0.0) discard;
@@ -668,11 +671,21 @@ void main() {
     vec3 p = h * box + vec3(sin(uTime * 0.05 + id), 0.0, cos(uTime * 0.04 + id * 0.5)) * 1.5 + vec3(uTime * 0.008, 0.0, 0.0);
     p.xz = mod(p.xz - uCam.xz + box.xz * 0.5, box.xz) - box.xz * 0.5 + uCam.xz;
     p.y = uCam.y - 1.4 + mod(h.y * box.y + uTime * 0.01 * (h.x - 0.5), box.y);
-    vec4 c = uVP * vec4(p, 1.0);
+    vec4 c;
+    float b = clamp(uSettle, 0.0, 1.0);
+    // Arrival from the curtain: the mist crowds in round the walker and sinks; a few specks are fireflies.
+    vec2 o = (p.xz - uCam.xz) * mix(1.0, 0.42, b);
+    p.xz = uCam.xz + o;
+    p.y += b * b * (0.6 + 1.6 * h.z);
+    float ff = step(0.93, h.z) * step(0.05, b);
+    c = uVP * vec4(p, 1.0);
     gl_Position = c;
-    gl_PointSize = clamp(uPx * 0.35 / max(c.w, 0.1), 2.0, 48.0);
+    gl_PointSize = ff > 0.5 ? clamp(uPx * 0.012 / max(c.w, 0.1), 2.0, 7.0) : clamp(uPx * 0.35 / max(c.w, 0.1), 2.0, 48.0);
     vA = 0.03 * (1.0 - uDay) * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(28.0, 4.0, c.w) * smoothstep(0.3, 1.5, c.w);
-    vS = 0.0;
+    vA = mix(vA, 0.07 * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(0.3, 1.5, c.w), b * b);
+    if (ff > 0.5) vA = b * 0.55 * (0.5 + 0.5 * sin(uTime * 9.0 + id * 50.0)) * smoothstep(0.3, 1.2, c.w);
+    if (id >= uBase) vA *= b;
+    vS = ff * 2.0;
     return;
   }
   // Day: dust and pollen in a box that travels with the walker, carried along the wind, rising a little.
@@ -707,13 +720,15 @@ export const MOTE_FRAG = V + COMMON + `
 in float vA; in float vS; out vec4 o;
 void main() {
   vec2 d = gl_PointCoord - 0.5;
-  float k = exp(-dot(d, d) * mix(9.0, 14.0, vS));
-  o = vec4(mix(GLOW, AMBER, vS) * max(vA, 0.0) * k, 1.0);
+  float k = exp(-dot(d, d) * mix(9.0, 14.0, min(vS, 1.0)));
+  vec3 tone = vS > 1.5 ? vec3(0.86, 0.93, 0.8) : mix(GLOW, AMBER, vS);   // 2 = firefly, the overlay's colour
+  o = vec4(tone * max(vA, 0.0) * k, 1.0);
 }`;
 
 // ---------- Screen-space passes ----------
 const RECON = `
 uniform sampler2D uG;
+float gDec(float w) { return w * w * 1000.0; }   // G-buffer distance back to metres
 uniform mat4 uVP;
 uniform vec3 uCam, uRight, uUp, uFwd;
 uniform vec2 uTan;
@@ -731,7 +746,7 @@ in vec2 vUv; out vec4 o;
 uniform int uN;
 ` + RECON + `
 void main() {
-  vec4 g = texture(uG, vUv);
+  vec4 g = texture(uG, vUv); g.w = gDec(g.w);
   if (g.w > 500.0) { o = vec4(1.0, g.w, 0.0, 1.0); return; }
   vec3 n = normalize(g.xyz), p = posAt(vUv, g.w);
   vec3 t = normalize(cross(n, abs(n.y) < 0.9 ? vec3(0, 1, 0) : vec3(1, 0, 0))), b = cross(n, t);
@@ -744,7 +759,7 @@ void main() {
     vec3 s = p + (t * cos(a) * r + n * (z + 0.05) + b * sin(a) * r) * rad * sc * sc;
     vec3 su = toUv(s);
     if (su.z <= 0.0) continue;
-    float sd = texture(uG, su.xy).w;
+    float sd = gDec(texture(uG, su.xy).w);
     float diff = length(s - uCam) - sd;
     occ += step(0.02, diff) * smoothstep(0.0, 1.0, rad / max(abs(g.w - sd), 1e-3));
   }
@@ -777,7 +792,7 @@ uniform sampler2D uScene, uTrail;
 ` + RECON + `
 void main() {
   float k = texture(uScene, vUv).a;
-  vec4 g = texture(uG, vUv);
+  vec4 g = texture(uG, vUv); g.w = gDec(g.w);
   if (k < 0.004 || g.w > 500.0) { o = vec4(0.0); return; }
   vec3 p = posAt(vUv, g.w), n = normalize(g.xyz);
   vec3 R = reflect(normalize(p - uCam), n);
@@ -788,7 +803,7 @@ void main() {
     vec3 s = p + R * t;
     vec3 su = toUv(s);
     if (su.z <= 0.0 || any(lessThan(su.xy, vec2(0.0))) || any(greaterThan(su.xy, vec2(1.0)))) break;
-    float sd = texture(uG, su.xy).w;
+    float sd = gDec(texture(uG, su.xy).w);
     float sdist = length(s - uCam);
     if (sdist > sd + 0.02 && sdist - sd < 0.35 + t * 0.12) {
       // Refine between the last two steps.
@@ -796,7 +811,7 @@ void main() {
       for (int j = 0; j < 5; j++) {
         float m = 0.5 * (a + bnd);
         vec3 sm = p + R * m; vec3 mu = toUv(sm);
-        if (length(sm - uCam) > texture(uG, mu.xy).w) bnd = m; else a = m;
+        if (length(sm - uCam) > gDec(texture(uG, mu.xy).w)) bnd = m; else a = m;
       }
       hit = toUv(p + R * bnd);
       vec2 e = smoothstep(0.0, 0.08, hit.xy) * smoothstep(1.0, 0.92, hit.xy);
@@ -827,7 +842,7 @@ void main() {
   float w = 1.0, acc = 0.0, ws = 0.0;
   for (int i = 0; i < 48; i++) {
     if (i >= uRayN) break;
-    float open = step(500.0, texture(uG, q).w) * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
+    float open = step(0.7, texture(uG, q).w) * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
     acc += open * exp(-length((uSunUV - q) * asp) * 5.0) * w;
     ws += w; w *= 0.965; q += st;
   }
@@ -896,6 +911,7 @@ export const COMPOSITE_FRAG = V + `
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uScene, uTrail, uBloom, uAO, uSSR, uG;
+float gDec(float w) { return w * w * 1000.0; }
 uniform float uBloomNorm, uVeil, uAspect, uExposure, uUseAO, uUseSSR, uPosterW, uFlood, uLite;
 uniform vec2 uRes, uGTexel, uTan;
 uniform vec3 uCam, uRight, uUp, uFwd;
@@ -936,7 +952,7 @@ void main() {
 
   vec4 g = texture(uG, uv);
   float grass = smoothstep(0.85, 0.6, length(g.xyz));   // grass writes a half-length normal
-  float d = g.w, sky = step(500.0, d);
+  float d = gDec(g.w), sky = step(500.0, d);
   float haze = smoothstep(18.0, 220.0, min(d, 400.0)) * (1.0 - sky);
 
   // Act I, light through haze: march from the pixel toward the sun over the G-buffer and gather the open

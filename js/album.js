@@ -33,13 +33,13 @@ export function initWalk({ list, anchors, go }) {
   // smaller prints in a row under it. Built once, hidden until their station; images load when it is first reached.
   const host = $('cards');
   cards = IDS.map((id, i) => {
-    const items = (ARCHIVE[id] || []).length ? ARCHIVE[id] : [{ src: '', w: 4, h: 5, caption: '' }];
+    const items = (ARCHIVE[id] || []).filter((it) => it.src);   // a station without a print shows no card
     const set = document.createElement('div'), eph = document.createElement('div');
     set.className = 'plate'; eph.className = 'eph';
     const els = items.map((it, k) => {
       const fig = document.createElement('figure');
       fig.className = k ? 'card extra' : 'card';
-      fig.innerHTML = `<div class="card-img" style="aspect-ratio:${it.w} / ${it.h}"><span class="ph" aria-hidden="true">image</span></div>${k ? '' : '<figcaption><span class="cap"></span></figcaption>'}`;
+      fig.innerHTML = `<div class="card-img" style="aspect-ratio:${it.w} / ${it.h}"></div>${k ? '' : '<figcaption><span class="cap"></span></figcaption>'}`;
       if (!k) fig.querySelector('.cap').textContent = it.caption;
       if (it.src) {
         fig.tabIndex = 0;
@@ -104,6 +104,7 @@ export function frameWalk({ prog, active, still, night }) {
   stations.forEach((p, i) => { if (Math.abs(p - prog) < Math.abs(stations[near] - prog)) near = i; });
   marks.forEach((b, i) => { if (i === near) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   for (const c of cards) {
+    if (!c.els.length) continue;
     const target = active && !still ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
     c.a += (target - c.a) * (target < c.a ? 0.25 : 0.12);   // leave quickly, arrive gently
     if (c.a < 0.01) { if (!c.set.hidden) c.set.hidden = true; continue; }

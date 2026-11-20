@@ -895,3 +895,6 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .pel[data-phase="plan"] .pel-tag.room { font-size: 11px; padding: 2px 4px; }
   .pel-tag.room:not(.lead)[data-room="pit"], .pel-tag.room:not(.lead)[data-room="backstage"] { display: none; }   /* the small plan keeps six names; the list carries all eight */
 }
+
+/* pass 21: the room titles fit the reading panel at every width */
+.pel-sec .pel-word { font-size: clamp(32px, 3.2vw, 50px); hyphens: auto; overflow-wrap: break-word; }
