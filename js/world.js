@@ -314,13 +314,17 @@ export function buildVillage() {
     box(m, F, [0.2, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
     box(m, F, [1.6, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
     // The vine: a dense nest on the left and back, climbing over the eave and round the door.
-    const V = [[-2.6, 0.6, 1.6, 1.1], [-2.7, 1.8, 0.4, 1.2], [-2.6, 2.6, -1.2, 1.0], [-2.0, 3.1, 1.9, 0.9], [-1.6, 0.5, 2.3, 0.75],
-      [-0.1, 2.5, 2.3, 0.7], [-1.0, 2.9, 2.5, 0.65], [2.6, 0.7, 1.6, 0.85], [2.7, 2.2, 0.6, 0.9], [2.3, 3.2, 1.8, 0.7],
-      [-1.3, 3.9, -2.3, 1.1], [1.8, 3.0, -2.6, 1.2], [-3.4, 0.9, -1.9, 1.3], [3.3, 0.8, -1.4, 1.1]];
+    // Vines climb the walls and corners up to the eave, never onto the thatch.
+    const V = [[-2.6, 0.6, 1.6, 1.1], [-2.7, 1.6, 0.4, 1.0], [-2.65, 1.4, -1.2, 0.9], [-1.6, 0.5, 2.3, 0.75],
+      [2.6, 0.7, 1.6, 0.85], [2.7, 1.7, 0.6, 0.8], [-3.4, 0.9, -1.9, 1.3], [3.3, 0.8, -1.4, 1.1]];
+    for (let k = 0; k < 16; k++) {   // a garland under the front eave
+      const gx = -2.5 + k / 15 * 5, sag = 2.25 - Math.sin(k / 15 * Math.PI * 2) * 0.12;
+      blob(m, F.p([gx, sag, 2.35]), 0.17 + r() * 0.1, 0.9, 30 + k, 0.24 + r() * 0.14, 0.5);
+    }
     V.forEach(([a, b, c, s], i) => {
       // Each clump is a spray of small leaf masses, thinning upward, so the vine reads as growth.
       for (let k = 0; k < 11; k++) {
-        const j = [(r() - 0.5) * s * 2.0, (r() - 0.5) * s * 1.8, (r() - 0.5) * s * 1.2];
+        const j = [(r() - 0.5) * s * 2.0, Math.min((r() - 0.5) * s * 1.8, 2.3 - b), (r() - 0.5) * s * 1.2];
         blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, 0.2 + r() * 0.2, 0.55);
       }
     });
@@ -369,14 +373,23 @@ export function buildVillage() {
       for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI; tube(m, F.p([0.2 - Math.cos(a) * 0.46, 0.5 - Math.sin(a) * 0.46, s * 0.94]), F.p([0.2 + Math.cos(a) * 0.46, 0.5 + Math.sin(a) * 0.46, s * 0.94]), 0.035, 0.035, 0.2, 4); }
     }
     tube(m, F.p([1.3, 0.85, 0.3]), F.p([3.4, 0.4, 0.5]), 0.05, 0.05, 0.3, 5);
-    blob(m, F.p([-0.1, 1.7, 0]), 1.1, 0.7, 4, 0.62, 0.2);
+    blob(m, F.p([-0.1, 1.55, 0]), 1.1, 0.6, 4, 0.62, 0.2);
+    // The harvest pole with its crown of vine, where Giselle is crowned queen of the vintage.
+    const pb = F.p([-2.6, 0, 1.4]);
+    tube(m, pb, [pb[0], pb[1] + 4.6, pb[2]], 0.07, 0.05, 0.3, 6);
+    for (let k = 0; k < 14; k++) {
+      const a = k / 14 * TAU;
+      blob(m, [pb[0] + Math.cos(a) * 0.55, pb[1] + 4.1 + Math.sin(a * 3) * 0.06, pb[2] + Math.sin(a) * 0.55], 0.2, 0.9, 50 + k, 0.3, 0.5);
+    }
+    for (const [bx, bz] of [[1.9, 1.5], [2.6, 0.7]]) tube(m, F.p([bx, 0, bz]), F.p([bx, 0.95, bz]), 0.38, 0.38, 0.5, 12);
   }
+  tree(m, rng(91), ...at(16, -12), 1.35);
   // The castle on its rock crest: pepper-pot turrets, drawn far and fine.
   {
     const cx = -46, cz = -36, gy = terrainH(cx, cz);
-    blob(m, [cx, gy + 4, cz], 13, 1.25, 11, 0.5, 0.42);
-    blob(m, [cx + 6, gy + 15, cz - 2], 7.5, 1.1, 12, 0.55, 0.35);
-    const top = gy + 22.5;
+    blob(m, [cx, gy + 2, cz], 13, 0.95, 11, 0.5, 0.42);
+    blob(m, [cx + 6, gy + 12, cz - 2], 7.5, 1.0, 12, 0.55, 0.35);
+    const top = gy + 18.5;
     box(m, frame([cx + 5, top, cz - 2], 0.3), [0, 3.5, 0], [8, 7, 6], 0.86);
     tube(m, [cx + 4, top, cz - 2], [cx + 4, top + 12, cz - 2], 1.8, 1.8, 0.9, 14);
     tube(m, [cx + 4, top + 12, cz - 2], [cx + 4, top + 16, cz - 2], 2.2, 0, 0.6, 14);

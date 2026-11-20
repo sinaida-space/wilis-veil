@@ -360,7 +360,7 @@ void main() {
   vec3 col = vCol + MOON * spec * bead * 0.12 * (1.0 - 0.85 * uDay);
   col *= mix(vec3(1.0), vec3(0.95, 1.12, 0.4), uDay);   // Act I: sap green turning gold
   o = vec4(fog(col, vWP), 0.0);
-  oG = vec4(n, length(uCam - vWP));
+  oG = vec4(n * 0.5, length(uCam - vWP));   // half-length normal: the print knows this is grass
 }`;
 
 // ---------- Bare trees (instanced) ----------
@@ -822,7 +822,7 @@ vec3 aces(vec3 x) { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) 
 const float SP = 4.6;
 float lines1(float u, float s, float w) {
   float x = u / s, f = abs(fract(x) - 0.5) * 2.0;        // 1 on the line, 0 between lines
-  float aa = max(fwidth(x) * 2.0, 0.02);
+  float aa = max(fwidth(x) * 2.2, 0.06);
   return smoothstep(1.0 - w - aa, 1.0 - w + aa, f);
 }
 float lines(float u, float w) {
@@ -830,7 +830,6 @@ float lines(float u, float w) {
   float px = max(fwidth(u), 1e-5) * SP, lv = log2(px), f = fract(lv);
   float s = exp2(floor(lv));
   float a = lines1(u, s, w);
-  if (uLite > 0.5) return a;
   float b = lines1(u, s * 2.0, w);
   return mix(a, b, smoothstep(0.2, 0.8, f));
 }
@@ -862,6 +861,7 @@ void main() {
 
   // Where this pixel sits in the world, from the G-buffer (normal, distance).
   vec4 g = texture(uG, uv);
+  float grass = smoothstep(0.85, 0.6, length(g.xyz));   // grass writes a half-length normal
   vec3 n = normalize(g.xyz + 1e-5);
   float d = g.w, sky = step(500.0, d);
   vec2 ndc = uv * 2.0 - 1.0; ndc.x -= uShift;
@@ -874,8 +874,9 @@ void main() {
     vec2 o2 = (i == 0 ? vec2(1, 0) : i == 1 ? vec2(-1, 0) : i == 2 ? vec2(0, 1) : vec2(0, -1)) * uGTexel;
     vec4 q = texture(uG, uv + o2);
     float dz = abs(q.w - d) / max(min(q.w, d), 0.5);
-    e = max(e, max(smoothstep(0.06, 0.16, dz), smoothstep(0.35, 0.7, 1.0 - dot(normalize(q.xyz + 1e-5), n)) * (1.0 - sky)));
+    e = max(e, max(smoothstep(0.05, 0.22, dz), smoothstep(0.3, 0.8, 1.0 - dot(normalize(q.xyz + 1e-5), n)) * (1.0 - sky)));
   }
+  e *= 1.0 - 0.85 * grass;   // grass is drawn by its own hatching, not outlined blade by blade
   e *= mix(1.0, 0.45, smoothstep(25.0, 140.0, min(d, 400.0)));
 
   // Hatching coordinates that follow the surface: walls and masses take horizontal section lines
@@ -896,10 +897,13 @@ void main() {
   // Act I: ink on paper. tone 0 = paper.
   float tone = clamp(1.0 - l * 1.08, 0.0, 1.0);
   tone = mix(tone, tone * 0.5, sky);
+  tone *= 1.0 - 0.45 * grass;
   tone = pow(tone, 0.95);
   float inkA = max(engrave(tone, u1, u2, fc, sky), e * 0.9);
   // Act II: the page is ink, light is drawn with bare paper lines (white-line engraving).
   float lt = clamp(pow(clamp(l * 1.3, 0.0, 1.0), 2.0) + glow * 0.6, 0.0, 1.0);
+  lt *= 1.0 - 0.6 * grass;
+  lt *= mix(0.22, 1.0, smoothstep(0.75, 1.0, uFlood));   // while the ink floods in, the day's light under it goes dark first
   lt = mix(lt, lt * 0.75, sky * (1.0 - smoothstep(0.7, 0.95, lt)));   // the night sky stays ruled ink; only the moon is bare
   float papB = max(engrave(lt, u1, u2, fc, sky), smoothstep(0.55, 0.95, lt));
   papB = max(papB, e * 0.18 * smoothstep(0.02, 0.2, lt));
@@ -908,14 +912,14 @@ void main() {
   vec2 pq = fc / pxs;
   float fib = vnz(pq * vec2(0.9, 0.08)) * 0.5 + vnz(pq.yx * vec2(0.7, 0.06) + 3.0) * 0.5;
   float fine = hash(floor(pq / 1.3));
-  float fox = smoothstep(0.62, 0.78, fbm(pq * 0.012 + 4.0)) * smoothstep(0.35, 0.8, vnz(pq * 0.09));
+  float fox = smoothstep(0.66, 0.8, vnz(pq * 0.012 + 4.0) * 0.65 + vnz(pq * 0.031) * 0.35) * smoothstep(0.35, 0.8, vnz(pq * 0.09));
   vec2 m = min(uv, 1.0 - uv) * vec2(uAspect, 1.0);
   float mk = min(m.x, m.y), inset = 0.028;
   float plate = smoothstep(inset - 0.002, inset + 0.002, mk);
   float markLine = exp(-pow((mk - inset) * uRes.y / pxs * 0.9, 2.0));
   vec3 paper = vec3(0.935, 0.895, 0.80);
   paper *= 1.0 + (fib - 0.5) * 0.05 + (fine - 0.5) * 0.025;
-  paper = mix(paper, vec3(0.78, 0.64, 0.45), fox * 0.32);
+  paper = mix(paper, vec3(0.78, 0.64, 0.45), fox * 0.18);
   paper *= 1.0 - 0.035 * plate;
   paper *= 1.0 - 0.10 * markLine;
   paper *= 1.0 - 0.16 * smoothstep(0.35, 0.95, length((uv - 0.5) * vec2(uAspect, 1.0)) / max(uAspect, 1.0) * 1.4);
@@ -928,9 +932,16 @@ void main() {
   vec3 actII = mix(night, moonPaper, papB) + moonPaper * glow * 0.08;
 
   // The flood: ink spreads from the margins and the foot of the page along the paper's grain.
-  float spread = fbm(uv * vec2(3.0 * uAspect, 3.0) + 2.0) * 0.55 + (1.0 - smoothstep(0.0, 0.45, mk)) * 0.25 + (1.0 - uv.y) * 0.2;
-  float fl = smoothstep(spread - 0.04, spread + 0.04, uFlood * 1.2 - 0.05);
-  float bleed = smoothstep(spread - 0.12, spread, uFlood * 1.2 - 0.05) * (1.0 - fl);
+  // The ink rises out of the forest ahead: the sky and the far trees go first, then the wave runs
+  // over the ground toward the walker; the margins of the page soak last.
+  float spread = 1.0, fl = step(0.999, uFlood), bleed = 0.0;
+  if (uFlood > 0.0 && uFlood < 0.999) {
+    float near = 1.0 - smoothstep(4.0, 70.0, d);
+    spread = near * 0.62 + fbm(uv * vec2(2.6 * uAspect, 2.6) + 2.0) * 0.3 + smoothstep(0.25, 0.0, mk) * 0.12;
+    float f = uFlood * 1.15 - 0.05;
+    fl = smoothstep(spread - 0.03, spread + 0.03, f);
+    bleed = smoothstep(spread - 0.1, spread - 0.01, f) * (1.0 - fl);
+  }
   vec3 col = mix(actI, actII, fl);
   col = mix(col, ink * 0.6, bleed * 0.5);                   // a wet dark rim at the edge of the flood
 

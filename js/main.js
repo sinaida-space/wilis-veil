@@ -31,13 +31,13 @@ const STATIONS = [EDGE, 0.632, 0.813, 1];                  // keys 1-4: the Act 
 // Act I, seven stations along the village road (working titles, not shown):
 // dawn on the hill, two doors, the petals, Berthe's warning, horns, harvest and the reveal, the sword and the mad scene.
 // Each holds a composition: [progress, yaw (+ right), pitch].
-const STAGE = [[0, -0.42, 0.02], [0.042, 0, 0], [0.079, -0.3, -0.2], [0.108, -0.95, -0.02], [0.208, 0.88, 0.02],
+const STAGE = [[0, -0.42, 0.05], [0.042, 0, 0], [0.079, -0.3, -0.2], [0.108, -0.95, -0.02], [0.208, 0.88, 0.02],
   [0.275, -0.62, -0.04], [0.335, 0, -0.08], [EDGE, 0, 0]];
 const ACT1 = STAGE.slice(0, 7).map((s) => s[0]);
 const ANCHORS = [...ACT1, ...STATIONS];   // every stop on the walk (reduced-motion steps, the station magnet)
 // Your walk is the clock: autumn sun in the village, dusk past the last station, moonlight from the forest edge.
 const dayAt = (p) => 1 - smoothstep(0.33, EDGE, p);
-const floodAt = (p) => smoothstep(0.372, EDGE - 0.004, p);   // the ink floods the page between the last village station and the forest edge
+const floodAt = (p) => smoothstep(0.34, EDGE - 0.004, p);   // the ink floods the page between the last village station and the forest edge
 function stageAt(p) {
   let i = 0;
   while (i < STAGE.length - 2 && p > STAGE[i + 1][0]) i++;
@@ -293,8 +293,8 @@ async function init() {
     const gbuf = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, gbuf);
     gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, sw, sh);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);   // linear, so the inked contour is antialiased
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene.f);
@@ -520,7 +520,7 @@ async function init() {
     // By day the key light is the overcast overhead; it settles into the moon toward the forest.
     const day = dayAt(prog), lightDir = norm(add(scale(MOON, 1 - day), scale([0.15, 1, 0.25], day)));
     const hdrOk = fmt !== gl.RGBA8;
-    const useAO = hdrOk && tier.ao > 0, useSSR = hdrOk && tier.ssr;
+    const useAO = hdrOk && tier.ao > 0, useSSR = false;   // the engraving has no wet reflections
     const C = {
       uCam: cam.pos, uMoonDir: lightDir, uTime: mtime, uDay: day, uWili: wiliA, uWiliB: wiliB, uWiliN: NW, uPtr: [...ptr.world, ptr.w], uVP: cam.vp,
       uShadow: SM.t, uLVP: SM.lvp, uShadowK: [1 / SM.size, tier.soft], uMirror: useSSR ? 0 : 1,
@@ -540,7 +540,7 @@ async function init() {
     stones.forEach((s) => drawI(s, s.n));
     use(gl, P.treeD, LC);
     trees.forEach((t) => drawI(t, t.n));
-    if (prog < 0.62) {
+    if (prog < 0.52) {
       use(gl, P.paintD, LC);
       gl.bindVertexArray(flats.v);
       gl.drawElements(gl.TRIANGLES, flats.count, gl.UNSIGNED_INT, 0);
@@ -560,7 +560,7 @@ async function init() {
     gl.drawElements(gl.TRIANGLES, terrain.count, gl.UNSIGNED_INT, 0);
     use(gl, P.stone, C);
     stones.forEach((s) => drawI(s, s.n));
-    if (prog < 0.62) {   // the village is behind the walker deep in the forest
+    if (prog < 0.52) {   // the village is behind the walker deep in the forest
       use(gl, P.paint, C);
       gl.bindVertexArray(flats.v);
       gl.drawElements(gl.TRIANGLES, flats.count, gl.UNSIGNED_INT, 0);

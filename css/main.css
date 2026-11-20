@@ -295,3 +295,25 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .in-forest:not(.night) .bar-top { background: linear-gradient(to bottom, rgba(236, 228, 207, 0.9) 0%, rgba(236, 228, 207, 0.75) 60%, rgba(236, 228, 207, 0) 100%); }
 .in-forest:not(.night) .bar-bottom { background: linear-gradient(to top, rgba(236, 228, 207, 0.9) 0%, rgba(236, 228, 207, 0.75) 60%, rgba(236, 228, 207, 0) 100%); }
 .in-forest:not(.night) :focus-visible { outline-color: var(--bistre); }
+/* Pass 10: real prints, ephemera, the lightbox */
+.card { pointer-events: auto; cursor: zoom-in; }
+.card:focus-visible { outline: 2px solid var(--bistre); outline-offset: 3px; }
+.card-img { aspect-ratio: auto; }
+.card-img img { object-fit: contain; filter: sepia(0.3) contrast(0.97); }
+.card.extra { padding: 5px; background: #ede3cc; box-shadow: 0 1px 1px rgba(60, 40, 20, 0.22), 2px 6px 12px rgba(40, 25, 10, 0.32); }
+.card.extra::before { content: ""; position: absolute; z-index: 2; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #b9a07a, #4a3622); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.35); }
+.card.extra .card-img .ph { display: none; }
+.card .cap { display: block; }
+@media (max-width: 699px) {
+  .card figcaption { display: none; }
+  .card { padding: 6px; }
+  .card .tape { height: 14px; top: -7px; }
+  .corner { width: 10px; height: 10px; }
+}
+.lightbox { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: calc(var(--bl) * 6) var(--gutter); background: rgba(14, 11, 9, 0.86); cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox figure { display: grid; gap: var(--bl); justify-items: center; max-height: 100%; }
+.lightbox img { max-width: min(92vw, 900px); max-height: calc(100vh - 160px); width: auto; height: auto; background: #f1e9d6; padding: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+.lightbox figcaption { max-width: 60ch; text-align: center; color: var(--paper); font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.lb-close { position: absolute; top: calc(var(--bl) * 2 + env(safe-area-inset-top)); right: var(--gutter); padding: var(--bl) calc(var(--bl) * 1.5); color: var(--paper); font-size: var(--small); border: 1px solid rgba(242, 240, 236, 0.5); }
+.lb-close:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
