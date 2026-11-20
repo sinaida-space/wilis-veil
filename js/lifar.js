@@ -7,7 +7,7 @@ const W = (t, u) => ({ t, u });
 export const CONTEXT = {
   kicker: 'Lifar’s claims',
   title: 'Serge Lifar and Giselle',
-  lede: 'Paris, 1942. The star of the Opéra writes a book on Giselle and makes his case: who really made it, where the Wilis come from, what Russia did to it. Seven claims. You weigh them.',
+  lede: 'Paris, 1942. Serge Lifar, star of the Opéra, writes a book on Giselle and makes his case: who really made it, where the Wilis come from, what Russia did to it. Who gets to say what a ballet really is?',
   facts: [
     ['1929 to 1930', 'After Diaghilev died in 1929, Jacques Rouché, director of the Paris Opéra, invited Lifar to lead its ballet. He became ballet master in 1930.'],
     ['Why Giselle', 'Giselle had left the Opéra’s repertoire in 1868. The Ballets Russes brought it back to Paris in 1910, and Olga Spessivtseva danced it at the Opéra in 1924. The Opéra reports that Lifar called it the most perfect ballet he knew.'],
