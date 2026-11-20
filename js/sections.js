@@ -104,7 +104,7 @@ export const SECTIONS = [
       },
       {
         h: "The fire",
-        body: "The hall burned on the night of 28 to 29 October 1873. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The prompter and Charles Nuitter, the Opéra’s archivist and librettist, saved some historic documents. The cause is not established, and gas lighting is only the old suspicion. No source read for this room documents Giselle’s scenery as lost in the fire: Gautier had already noted its deterioration in 1853.",
+        body: "The hall burned on the night of 28 to 29 October 1873. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The prompter and Charles Nuitter, the Opéra’s archivist and librettist, saved some historic documents. The cause is not established, and gas lighting is only the old suspicion. By 1853 Gautier had already noted that Giselle’s scenery was worn.",
         sources: [S.opera, S.operaFocus, S.wikiPel, S.wikiGis],
       },
       {
@@ -141,7 +141,7 @@ export const SECTIONS = [
       },
       {
         h: "How the Wilis vanished",
-        body: "The Royal Ballet and Opera says the Wilis materialise at midnight in Act II, and no more. For La Sylphide in 1832, a published account says the Sylph vanishes and appears suddenly and is finally lifted by her sisters and “borne aloft”. The sources read here do not record how Giselle’s Wilis were flown or how they disappeared, so this room does not claim wires, traps or gauzes. Marian Smith’s study draws on stage-direction manuscripts thought to date from 1841, the best place to look for how it was done.",
+        body: "The Royal Ballet and Opera says the Wilis materialise at midnight in Act II, and no more. For La Sylphide in 1832, a published account says the Sylph vanishes and appears suddenly and is finally lifted by her sisters and “borne aloft”. Marian Smith’s study draws on stage-direction manuscripts thought to date from 1841, the best place to look for how it was done.",
         sources: [S.rbo, S.sylphide, S.smith],
       },
       {

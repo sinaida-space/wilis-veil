@@ -36,9 +36,9 @@ const TAU = Math.PI * 2;
 
 // ---------- Quality tiers ----------
 const TIERS = [
-  { name: 'low', dpr: 1.5, scale: 0.5, grass: 17000, bloom: 4, motes: 30, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
-  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 40000, bloom: 5, motes: 50, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
-  { name: 'high', dpr: 2, scale: 0.85, grass: 72000, bloom: 6, motes: 70, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
+  { name: 'low', dpr: 1.5, scale: 0.5, grass: 17000, bloom: 4, motes: 30, dust: 380, rays: 16, pixel: true, shadow: 1024, soft: 2.2, ao: 0, ssr: false },
+  { name: 'medium', dpr: 1.25, scale: 0.62, grass: 40000, bloom: 5, motes: 50, dust: 750, rays: 24, pixel: true, shadow: 2048, soft: 1.3, ao: 8, ssr: true },
+  { name: 'high', dpr: 2, scale: 0.85, grass: 72000, bloom: 6, motes: 70, dust: 1300, rays: 32, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
 ];
 const coarse = matchMedia('(pointer: coarse)').matches;
 let tierIdx = coarse ? 0 : 1, tier = TIERS[tierIdx], resScale = tier.scale, mayUpgrade = !coarse;
@@ -70,6 +70,8 @@ function stageAt(p) {
 const camPts = [];
 for (let z = 62; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
 
+// Act I light and dust. dust.arrive: 1 = the curtain's particles have just landed, 0 = settled.
+const sun = { uv: [0.5, 0.5], on: 0 }, dust = { arrive: 0 };
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '';
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
@@ -486,7 +488,7 @@ async function init() {
   function setTier(i) {
     tier = light ? LIGHT : TIERS[i]; resScale = tier.scale; alloc();
   }
-  const LIGHT = { ...TIERS[0], name: 'light', bloom: 3, motes: 20 };
+  const LIGHT = { ...TIERS[0], name: 'light', bloom: 3, motes: 20, dust: 220, rays: 10 };
   onLight = () => { tierIdx = 0; mayUpgrade = false; setTier(0); };
 
   // ---------- Performance: dynamic resolution, then tier ----------
@@ -589,6 +591,13 @@ async function init() {
     proj[8] = -shift;   // off-axis: NDC x moves by +shift
     const view = lookAt(pos, add(pos, fwd), [0, 1, 0]);
     Object.assign(cam, { pos, fwd, right, up, vp: mul(proj, view), tan: [tanV * asp, tanV] });
+    { // The sun's place on screen, for the god-rays (it may lie off screen; behind the camera it fades out).
+      const m = cam.vp, s = add(pos, scale(MOON, 1000));
+      const cx = m[0] * s[0] + m[4] * s[1] + m[8] * s[2] + m[12], cy = m[1] * s[0] + m[5] * s[1] + m[9] * s[2] + m[13], cw = m[3] * s[0] + m[7] * s[1] + m[11] * s[2] + m[15];
+      const w = Math.max(cw, 1e-3), nx = cx / w, ny = cy / w;
+      sun.uv = [nx * 0.5 + 0.5, ny * 0.5 + 0.5];
+      sun.on = cw > 0 ? 1 - smoothstep(1.2, 2.6, Math.max(Math.abs(nx), Math.abs(ny))) : 0;
+    }
 
     // The pointer in the world: where its ray meets a plane at dancer height.
     const rd = norm(add(fwd, add(scale(right, (ptr.x - shift) * tanV * asp), scale(up, ptr.y * tanV))));
@@ -623,7 +632,7 @@ async function init() {
   function render() {
     lightMatrix();
     // By day the key light is the overcast overhead; it settles into the moon toward the forest.
-    const day = dayAt(prog), lightDir = norm(add(scale(MOON, 1 - day), scale([0.15, 1, 0.25], day)));
+    const day = dayAt(prog), lightDir = MOON;   // Act I: a low autumn sun ahead, behind the castle; Act II: the moon
     const hdrOk = fmt !== gl.RGBA8;
     const useAO = hdrOk && tier.ao > 0, useSSR = false;   // SSR off: too costly for what the soft print shows
     const C = {
@@ -695,9 +704,14 @@ async function init() {
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, NW * 4);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
-    use(gl, P.mote, { ...C, uPx: T.sh });
     gl.bindVertexArray(empty);
-    gl.drawArrays(gl.POINTS, 0, tier.motes);
+    if (day < 1) { use(gl, P.mote, { ...C, uPx: T.sh, uMode: 0 }); gl.drawArrays(gl.POINTS, 0, tier.motes); }
+    // Day dust; while the curtain's particles settle (dust.arrive > 0) extra ones fade in and out.
+    const arrive = dust.arrive;
+    if (day > 0 || arrive > 0) {
+      use(gl, P.mote, { ...C, uPx: T.sh, uMode: 1, uSettle: arrive, uBase: tier.dust });
+      gl.drawArrays(gl.POINTS, 0, tier.dust + Math.round(900 * arrive));
+    }
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(true);
@@ -750,6 +764,7 @@ async function init() {
     use(gl, P.comp, {
       uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uAO: T.aoA.t, uSSR: T.ssr.t,
       uUseAO: useAO ? 1 : 0, uUseSSR: useSSR ? 1 : 0, uBloomNorm: 1 / T.bloom.length, uVeil: veil,
+      uSunUV: sun.uv, uSunOn: day * sun.on, uRayN: tier.rays,
       uExposure: 3.0, uFlood: floodAt(prog), uLite: light ? 1 : 0, uG: T.gbuf, uGTexel: [1 / T.sw, 1 / T.sh], uCam: cam.pos, ...camU, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.4 : 0.42,
     });
     fsDraw();
@@ -786,6 +801,11 @@ async function init() {
   canvas.addEventListener('webglcontextrestored', () => {
     try { sessionStorage.setItem('wv-state', JSON.stringify({ p: progTarget, e: entered })); } catch (err) { /* ignore */ }
     location.reload();
+  });
+  // The hook for the curtain-to-dust transition: dustSettle(t), t 0 = just arrived .. 1 = settled.
+  window.__world = Object.assign(window.__world || {}, {
+    dustSettle: (t) => { dust.arrive = 1 - clamp(+t || 0, 0, 1); },
+    sunScreen: () => ({ x: sun.uv[0] * innerWidth, y: (1 - sun.uv[1]) * innerHeight, on: sun.on * dayAt(prog) }),
   });
   window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, get prog() { return prog; }, go: (p) => { progTarget = p; }, jump: (p) => { prog = progTarget = p; }, look: (r) => { look.debug = r; }, get light() { return light; }, get bloom() { return T.bloom.length; }, parallel: !!par };
 

@@ -267,6 +267,8 @@ function faceC(m, pts, n, tones) {
 // Plastered walls on a darker plinth. PLASTER is added to the tone so VILLAGE_FRAG knows to break the
 // surface up (limewash blotches, weathering); a band under the eave darkens toward the thatch.
 const PLASTER = 2;
+// Leaves: LEAF is added to the tone so VILLAGE_VERT sways them in the breeze and VILLAGE_FRAG lets the low sun through.
+const LEAF = 4;
 function walls(m, F, w, d, h, tone, plinth, ptone) {
   box(m, F, [0, plinth / 2, 0], [w + 0.12, plinth, d + 0.12], ptone);
   const hx = w / 2, hz = d / 2, ys = [plinth, h - 1.05, h], ts = [tone, tone * 0.96, tone * 0.42];
@@ -347,8 +349,38 @@ function tree(m, r, x, z, size = 1) {
     for (let j = 0; j < nm; j++) {
       const o = [(r() - 0.5) * 1.5 * cr, (r() - 0.5) * 1.1 * cr, (r() - 0.5) * 1.5 * cr];
       const tone = Math.min(0.5, 0.35 + 0.08 * Math.cos(e) + 0.07 * o[1] / cr + r() * 0.04);
-      blob(m, add(ce, o), (0.38 + r() * 0.3) * size, 0.85, r() * 9, tone, 0.55, ce, 0.7);
+      blob(m, add(ce, o), (0.38 + r() * 0.3) * size, 0.85, r() * 9, LEAF + tone, 0.55, ce, 0.7);
     }
+  }
+}
+
+// A row of vines: a continuous hedge of leaves on stakes, following the road's curve at a fixed offset.
+// Its section is a rounded hump, lumpy along the row (one clump per vine), darker underneath; the stakes
+// poke out of the top every 2.2 m. All of it sways a little (LEAF).
+function vineRow(m, z0, z1, off, seed) {
+  const step = 0.45, S = 8, base = m.P.length / 3, r = rng(seed);
+  const N = Math.max(2, Math.ceil(Math.abs(z0 - z1) / step));
+  const P = (z) => [pathX(z) + off + Math.sin(z * 0.21 + seed) * 0.35, z];
+  for (let i = 0; i <= N; i++) {
+    const z = z0 + (z1 - z0) * i / N, [x, zz] = P(z), [xn] = P(z - 0.3), g = terrainH(x, zz);
+    const dx = (xn - x) / 0.3, sl = Math.hypot(dx, 1), sd = [1 / sl, 0, dx / sl];   // across the row
+    const lump = 0.7 + 0.6 * fbm(z * 0.9 + seed, seed * 1.7, 3), hgt = 0.95 + 0.4 * fbm(z * 0.35 + seed * 3, 2.5, 2);
+    for (let k = 0; k <= S; k++) {
+      const th = Math.PI * (1 - k / S), cs = Math.cos(th), sn = Math.sin(th);
+      const rw = 0.48 * lump * (1 + 0.35 * (fbm(z * 2.3 + k * 0.7, seed + k, 2) - 0.5));
+      const y = g + 0.32 + (0.2 + 0.8 * sn) * hgt * (0.9 + 0.2 * lump);
+      m.P.push(x + sd[0] * cs * rw, y, zz + sd[2] * cs * rw);
+      m.N.push(...norm([sd[0] * cs, sn * 0.9 + 0.15, sd[2] * cs]));
+      m.C.push(LEAF + (0.2 + 0.16 * fbm(z * 1.7 + k, seed, 2)) * (0.55 + 0.45 * sn));
+    }
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) {
+    const a = base + i * (S + 1) + k, b = a + S + 1;
+    m.I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  for (let z = z0; z > z1; z -= 2.2) {
+    const [x, zz] = P(z), g = terrainH(x, zz), lean = (r() - 0.5) * 0.12;
+    tube(m, [x, g - 0.1, zz], [x + lean, g + 1.75 + r() * 0.2, zz], 0.045, 0.035, 0.16, 4);
   }
 }
 
@@ -388,16 +420,26 @@ export function buildVillage() {
       [2.6, 0.7, 1.6, 0.85], [2.7, 1.7, 0.6, 0.8], [-3.4, 0.9, -1.9, 1.3], [3.3, 0.8, -1.4, 1.1]];
     for (let k = 0; k < 16; k++) {   // a garland under the front eave
       const gx = -2.5 + k / 15 * 5, sag = 2.25 - Math.sin(k / 15 * Math.PI * 2) * 0.12;
-      blob(m, F.p([gx, sag, 2.35]), 0.17 + r() * 0.1, 0.9, 30 + k, 0.24 + r() * 0.14, 0.5);
+      blob(m, F.p([gx, sag, 2.35]), 0.17 + r() * 0.1, 0.9, 30 + k, LEAF + 0.24 + r() * 0.14, 0.5);
     }
     V.forEach(([a, b, c, s], i) => {
       // Each clump is a spray of small leaf masses, thinning upward, so the vine reads as growth.
       for (let k = 0; k < 11; k++) {
         const j = [(r() - 0.5) * s * 2.0, Math.min((r() - 0.5) * s * 1.8, 2.3 - b), (r() - 0.5) * s * 1.2];
-        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, 0.34 + r() * 0.12, 0.55);
+        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, LEAF + 0.34 + r() * 0.12, 0.55);
       }
     });
     tube(m, F.p([-2.6, 0, 3.4]), F.p([-2.4, 2.4, 3.2]), 0.07, 0.05, 0.25, 5);   // a vine pole
+    // The trellis: a rustic arch of poles over the path to the door, laced with laths and grown over with vine.
+    const ap = (u, h) => F.p([-0.9 + Math.cos(u) * 0.95, h + Math.sin(u) * 0.55, 3.15]);
+    for (const sx of [-1, 1]) tube(m, F.p([-0.9 + sx * 0.95, 0, 3.15]), F.p([-0.9 + sx * 0.95, 2.15, 3.15]), 0.06, 0.05, 0.2, 5);
+    for (let i = 0; i < 10; i++) tube(m, ap(i / 10 * Math.PI, 2.15), ap((i + 1) / 10 * Math.PI, 2.15), 0.05, 0.05, 0.2, 5);
+    for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) tube(m, F.p([-0.9 + sx * 0.95, 0.4 + k * 0.5, 3.1]), F.p([-0.9 + sx * 0.95, 0.4 + k * 0.5, 2.15]), 0.025, 0.025, 0.24, 4);
+    for (let k = 0; k < 34; k++) {
+      const u = r(), side = r() < 0.5 ? -1 : 1;
+      const c = u < 0.55 ? ap(r() * Math.PI, 2.15) : F.p([-0.9 + side * 0.95, 0.3 + r() * 1.9, 3.15]);
+      blob(m, add(c, [(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, (r() - 0.5) * 0.25]), 0.12 + r() * 0.12, 0.8, 200 + k, LEAF + 0.26 + r() * 0.14, 0.6);
+    }
   }
   // Loys's hut opposite: low planks, a low thatch, a woodpile.
   {
@@ -408,16 +450,10 @@ export function buildVillage() {
     thatch(m, F, 2.15, 5.0, 4.4, 1.6, 0.36, 7, 0.26);
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) tube(m, F.p([-2.7 + (j - 1 + i * 0.5) * 0.36, 0.2 + i * 0.32, 1.5]), F.p([-2.7 + (j - 1 + i * 0.5) * 0.36, 0.2 + i * 0.32, -1.5]), 0.16, 0.16, 0.3 + (j % 2) * 0.06, 7);   // the woodpile
   }
-  // Vine terraces: rows that follow the hill, posts in rhythm, on the slopes either side of the village.
-  const terrace = (z0, z1, off, tone) => {
-    for (let z = z0; z > z1; z -= 2.2) {
-      const [x, zz] = at(z, off), y = terrainH(x, zz);
-      box(m, frame([x, y, zz], 0), [0, 0.55, -1.1], [0.42, 1.1, 2.0], tone);
-      box(m, frame([x, y, zz], 0), [0, 0.75, 0], [0.07, 1.5, 0.07], 0.15);
-    }
-  };
-  for (let k = 0; k < 8; k++) terrace(62, 45 + k * 0.8, 13 + k * 2.4, 0.38 + (k % 2) * 0.08);
-  for (let k = 0; k < 8; k++) terrace(66, 47, -15 - k * 2.4, 0.38 + (k % 2) * 0.08);
+  // Vine terraces: rows that follow the hill, each a continuous leafy hedge on its stakes, the rows
+  // stepping up the slope either side of the village so they read as terraces in the low light.
+  for (let k = 0; k < 11; k++) vineRow(m, 66 - (k % 3), 41 + k * 0.6, 12.5 + k * 2.3, 300 + k);
+  for (let k = 0; k < 13; k++) vineRow(m, 70 - (k % 2), 22 + k * 0.9, -13 - k * 2.3, 400 + k);
   // The raised road: an embankment climbing across the right slope into the valley, with a low parapet.
   {
     const pts = [];
@@ -472,24 +508,47 @@ export function buildVillage() {
     tube(m, pb, [pb[0], pb[1] + 4.6, pb[2]], 0.07, 0.05, 0.3, 6);
     for (let k = 0; k < 14; k++) {
       const a = k / 14 * TAU;
-      blob(m, [pb[0] + Math.cos(a) * 0.55, pb[1] + 4.1 + Math.sin(a * 3) * 0.06, pb[2] + Math.sin(a) * 0.55], 0.2, 0.9, 50 + k, 0.3, 0.5);
+      blob(m, [pb[0] + Math.cos(a) * 0.55, pb[1] + 4.1 + Math.sin(a * 3) * 0.06, pb[2] + Math.sin(a) * 0.55], 0.2, 0.9, 50 + k, LEAF + 0.3, 0.5);
     }
   }
   tree(m, rng(91), ...at(16, -12), 1.35);
-  // The castle on its rock crest: pepper-pot turrets, drawn far and fine.
+  // The castle on its rock crest, after Gautier's review: white pepper-pot turrets, drawn far and fine.
+  // A crag of stacked rock, a crenellated curtain wall round the crest, a tall round keep with its spire,
+  // a gabled hall, and four slender turrets of different heights on corbelled tops.
   {
     const cx = -46, cz = -36, gy = terrainH(cx, cz);
     blob(m, [cx, gy + 2, cz], 13, 0.95, 11, 0.5, 0.42);
     blob(m, [cx + 6, gy + 12, cz - 2], 7.5, 1.0, 12, 0.55, 0.35);
-    const top = gy + 18.5;
-    box(m, frame([cx + 5, top, cz - 2], 0.3), [0, 3.5, 0], [8, 7, 6], 0.86);
-    tube(m, [cx + 4, top, cz - 2], [cx + 4, top + 12, cz - 2], 1.8, 1.8, 0.9, 14);
-    tube(m, [cx + 4, top + 12, cz - 2], [cx + 4, top + 16, cz - 2], 2.2, 0, 0.6, 14);
-    for (const [dx, dz] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) {
-      const tx = cx + 5 + dx, tz = cz - 2 + dz;
-      tube(m, [tx, top - 1, tz], [tx, top + 8, tz], 1.1, 1.1, 0.92, 12);
-      tube(m, [tx, top + 8, tz], [tx, top + 10.8, tz], 1.35, 0, 0.62, 12);
+    blob(m, [cx + 1, gy + 9, cz + 3], 6, 1.1, 13, 0.46, 0.4);
+    const top = gy + 18.5, ox = cx + 5, oz = cz - 2;
+    // The curtain wall: an irregular ring following the crest, with merlons along the top.
+    const ring = [[-6, -3], [-2, -5.5], [4, -5], [7, -1], [5.5, 4], [0, 5.5], [-5, 3.5]];
+    ring.forEach(([x0, z0], i) => {
+      const [x1, z1] = ring[(i + 1) % ring.length], len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
+      const F = frame([ox + (x0 + x1) / 2, top - 2, oz + (z0 + z1) / 2], yaw);
+      box(m, F, [0, 2.2, 0], [0.9, 4.4, len + 0.9], 0.82);
+      for (let t = -len / 2 + 0.4; t < len / 2; t += 1.0) box(m, F, [0, 4.75, t], [0.9, 0.7, 0.5], 0.84);
+    });
+    // The keep, its corbelled top and a tall spire.
+    tube(m, [ox - 1, top - 2, oz], [ox - 1, top + 12, oz], 2.2, 1.9, 0.9, 16);
+    tube(m, [ox - 1, top + 12, oz], [ox - 1, top + 12.8, oz], 2.3, 2.4, 0.8, 16);
+    tube(m, [ox - 1, top + 12.8, oz], [ox - 1, top + 20, oz], 2.4, 0, 0.42, 16);
+    // The hall: a long gabled block against the wall.
+    {
+      const F = frame([ox + 3, top, oz + 1], 0.35), hw = 2.2, hl = 3.6, hh = 4.2, rh = 2.6;
+      box(m, F, [0, hh / 2 - 1, 0], [hw * 2, hh + 2, hl * 2], 0.8);
+      const y0 = hh, y1 = hh + rh;
+      for (const sx of [-1, 1]) face(m, [F.p([sx * (hw + 0.3), y0, hl + 0.3]), F.p([sx * (hw + 0.3), y0, -hl - 0.3]), F.p([0, y1, -hl - 0.3]), F.p([0, y1, hl + 0.3])].map((v, i, a) => sx > 0 ? a[a.length - 1 - i] : v), F.n(norm([sx * rh, hw, 0])), 0.36);
+      for (const sz of [-1, 1]) face(m, sz > 0 ? [F.p([-hw, y0, sz * hl]), F.p([hw, y0, sz * hl]), F.p([0, y1, sz * hl])] : [F.p([hw, y0, sz * hl]), F.p([-hw, y0, sz * hl]), F.p([0, y1, sz * hl])], F.n([0, 0, sz]), 0.78);
     }
+    // Pepper-pot turrets on the corners of the ring.
+    [[-6, -3, 9], [4, -5, 7], [7, -1, 11], [-5, 3.5, 6.5]].forEach(([dx, dz, h]) => {
+      const tx = ox + dx, tz = oz + dz;
+      tube(m, [tx, top - 2, tz], [tx, top + h, tz], 1.05, 0.95, 0.92, 12);
+      tube(m, [tx, top + h, tz], [tx, top + h + 0.7, tz], 0.95, 1.3, 0.86, 12);
+      tube(m, [tx, top + h + 0.7, tz], [tx, top + h + 4.6, tz], 1.35, 0, 0.4, 12);
+      tube(m, [tx, top + h + 4.4, tz], [tx, top + h + 5.6, tz], 0.06, 0.03, 0.3, 4);
+    });
   }
   // Ranges of hills all round the valley: the Rhine country, far off and pale.
   for (const [R, h0, h1, tone, sd] of [[150, 10, 30, 0.82, 1], [118, 5, 14, 0.7, 2]]) {

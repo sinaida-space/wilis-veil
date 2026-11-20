@@ -24,7 +24,9 @@ uniform float uDay;       // 1 = the warm autumn day in the village, 0 = moonlig
 const vec3 MOON_N = vec3(0.80, 0.88, 0.96);
 const vec3 DAY_FOG = vec3(0.17, 0.152, 0.118);
 // The key light: cold moonlight at night, a warm ray of autumn sun by day.
-#define MOON (mix(MOON_N, vec3(1.0, 0.84, 0.6), uDay) * (1.0 + 2.2 * uDay))
+#define MOON (mix(MOON_N, vec3(1.0, 0.8, 0.52), uDay) * (1.0 + 3.4 * uDay))
+// Amber: the one warm accent of Act I (sunlight in the haze, dust, backlit vines).
+const vec3 AMBER = vec3(1.0, 0.7, 0.36);
 
 float h11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -60,20 +62,22 @@ float shadowAt(vec3 wp, vec3 n) {
   for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++)
       acc += texture(uShadow, vec3(s.xy + vec2(x, y) * r, s.z - 0.0008));
-  return mix(acc / 9.0, 1.0, uDay * 0.75);   // overcast: soft shadows
+  return mix(acc / 9.0, 1.0, uDay * 0.18);   // late sun: long shadows, opened a little by the sky
 }
 // One tap, for per-vertex lighting (grass).
 float shadow1(vec3 wp) {
   vec3 s = shadowCoord(wp, vec3(0.0, 1.0, 0.0));
   if (any(lessThan(s, vec3(0.0))) || any(greaterThan(s, vec3(1.0)))) return 1.0;
-  return mix(texture(uShadow, vec3(s.xy, s.z - 0.0012)), 1.0, uDay * 0.75);
+  return mix(texture(uShadow, vec3(s.xy, s.z - 0.0012)), 1.0, uDay * 0.18);
 }
 
 // Fog colour: deep ink, lifted toward the moon (in-scattering).
 vec3 fogCol(vec3 rd) {
   float m = max(dot(rd, uMoonDir), 0.0);
   vec3 night = vec3(0.004, 0.008, 0.016) + vec3(0.035, 0.055, 0.085) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m + vec3(0.008, 0.012, 0.02) * pow(m, 5.0);
-  return mix(night, DAY_FOG * (0.92 + 0.16 * m), uDay);
+  // By day the haze scatters the low sun forward: a wide warm aureole and a tight bright core.
+  vec3 day = DAY_FOG * (0.82 + 0.12 * m) + AMBER * (pow(m, 5.0) * 0.16 + pow(m, 40.0) * 0.5);
+  return mix(night, day, uDay);
 }
 
 // Exponential height fog, broken up by slowly drifting 3D noise.
@@ -81,7 +85,7 @@ vec3 fog(vec3 col, vec3 wp) {
   vec3 d = wp - uCam;
   float dist = length(d);
   vec3 rd = d / dist;
-  float a = mix(0.045, 0.012, uDay), b = 0.3;
+  float a = mix(0.045, 0.017, uDay), b = 0.3;
   float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
   float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
   vec3 mid = uCam + rd * min(dist, 40.0) * 0.5;
@@ -94,7 +98,7 @@ float fogT(vec3 wp) {
   vec3 d = wp - uCam;
   float dist = length(d);
   vec3 rd = d / dist;
-  float a = mix(0.045, 0.012, uDay), b = 0.3;
+  float a = mix(0.045, 0.017, uDay), b = 0.3;
   float ry = abs(rd.y) < 1e-3 ? 1e-3 : rd.y;
   float amt = a * exp(-b * uCam.y) * (1.0 - exp(-b * ry * dist)) / (b * ry);
   return exp(-amt * 0.6);
@@ -214,6 +218,8 @@ void main() {
   float band = fbm2(cp * vec2(0.35, 1.2) + 9.0);
   vec3 overcast = mix(vec3(0.27, 0.245, 0.19), vec3(0.15, 0.175, 0.2), smoothstep(0.0, 0.6, y)) * (0.86 + 0.2 * band);
   overcast = mix(overcast, fogCol(rd), exp(-max(y, 0.0) * 9.0) * 0.9);
+  float sm = max(dot(rd, uMoonDir), 0.0);
+  overcast += AMBER * (pow(sm, 6.0) * 0.12 + pow(sm, 60.0) * 0.6 + smoothstep(0.9993, 0.9997, sm) * 4.0);
   col = mix(col, overcast, uDay);
   o = vec4(col, 0.0);
   oG = vec4(0.0, 1.0, 0.0, 1000.0);
@@ -462,9 +468,19 @@ void main() {
 // fogged, written to the G-buffer; the composite engraves it.
 export const VILLAGE_VERT = V + `
 in vec3 aPos; in vec3 aNor; in float aC;
-uniform mat4 uVP;
+uniform mat4 uVP; uniform float uTime;
 out vec3 vWP; out vec3 vN; out float vC;
-void main() { vWP = aPos; vN = aNor; vC = aC; gl_Position = uVP * vec4(aPos, 1.0); }`;
+void main() {
+  vec3 p = aPos;
+  // Tones above 3.5 are leaves (world.js LEAF = 4): a soft breeze, travelling gusts along the wind.
+  if (aC > 3.5) {
+    float gust = 0.45 + 0.55 * sin(uTime * 0.31 + dot(p.xz, vec2(0.07, 0.03)));
+    float w = sin(uTime * 1.4 + p.x * 0.8 + p.z * 0.5) * 0.6 + sin(uTime * 2.9 + p.x * 2.1 - p.z * 1.7 + p.y) * 0.4;
+    p.xz += vec2(0.94, 0.34) * w * 0.05 * gust;
+    p.y += w * 0.012 * gust;
+  }
+  vWP = p; vN = aNor; vC = aC; gl_Position = uVP * vec4(p, 1.0);
+}`;
 
 export const VILLAGE_FRAG = V + COMMON + FRAG_LIB + `
 in vec3 vWP; in vec3 vN; in float vC;
@@ -476,8 +492,9 @@ void main() {
   float dif = max(dot(n, uMoonDir), 0.0) * sh;
   // Tones above 1.5 mark plaster (world.js PLASTER = 2): limewash over uneven render, broken into
   // soft blotches and faint vertical weathering, fixed in world space so it never crawls.
-  float t = vC;
-  if (vC > 1.5) {
+  float t = vC, leaf = 0.0;
+  if (vC > 3.5) { t = vC - 4.0; leaf = 1.0; }
+  else if (vC > 1.5) {
     t = vC - 2.0;
     float pl = vn3(vWP * 1.3) * 0.6 + vn3(vWP * 4.3 + 7.0) * 0.4;
     t *= (0.72 + 0.42 * pl) * (0.9 + 0.1 * vn3(vec3(vWP.x * 7.0, vWP.y * 0.5, vWP.z * 7.0)));
@@ -485,7 +502,12 @@ void main() {
   vec3 alb = vec3(t * t);
   vec3 col = alb * MOON * (0.05 + 0.16 * dif) + alb * vec3(0.02, 0.022, 0.024) * (0.5 + 0.5 * n.y);
   // Overcast day: the whole sky is the light, so faces facing up and walls in shade stay open.
-  col += alb * uDay * vec3(0.16, 0.155, 0.15) * (0.55 + 0.45 * n.y);
+  col += alb * uDay * vec3(0.15, 0.155, 0.16) * (0.55 + 0.45 * n.y);
+  // Contre-jour: leaves glow where the low sun shines through them, and every edge facing it takes a rim.
+  vec3 vd = normalize(vWP - uCam);
+  float back = max(dot(vd, uMoonDir), 0.0);
+  col += alb * MOON * AMBER * leaf * pow(back, 3.0) * sh * 0.35 * uDay;
+  col += alb * MOON * pow(1.0 - abs(dot(n, vd)), 4.0) * back * sh * 0.22 * uDay;
   col += alb * wiliLight(vWP, n) * 2.0;
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
@@ -634,25 +656,59 @@ void main() {
 // ---------- Motes: sparse mist specks drifting in the moonlight ----------
 export const MOTE_VERT = V + COMMON + `
 uniform mat4 uVP; uniform float uPx;
-out float vA;
+uniform float uMode;     // 0 = night mist specks, 1 = day dust and pollen
+uniform float uSettle;   // 1 = the curtain's particles have just arrived, 0 = settled into the drift
+uniform float uBase;     // dust count at rest; ids above it exist only while the arrival settles
+out float vA; out float vS;
 void main() {
   float id = float(gl_VertexID);
   vec3 h = vec3(h11(id * 1.31), h11(id * 7.17 + 1.0), h11(id * 3.73 + 2.0));
-  vec3 box = vec3(36.0, 3.5, 36.0);
-  vec3 p = h * box + vec3(sin(uTime * 0.05 + id), 0.0, cos(uTime * 0.04 + id * 0.5)) * 1.5 + vec3(uTime * 0.008, 0.0, 0.0);
+  if (uMode < 0.5) {
+    vec3 box = vec3(36.0, 3.5, 36.0);
+    vec3 p = h * box + vec3(sin(uTime * 0.05 + id), 0.0, cos(uTime * 0.04 + id * 0.5)) * 1.5 + vec3(uTime * 0.008, 0.0, 0.0);
+    p.xz = mod(p.xz - uCam.xz + box.xz * 0.5, box.xz) - box.xz * 0.5 + uCam.xz;
+    p.y = uCam.y - 1.4 + mod(h.y * box.y + uTime * 0.01 * (h.x - 0.5), box.y);
+    vec4 c = uVP * vec4(p, 1.0);
+    gl_Position = c;
+    gl_PointSize = clamp(uPx * 0.35 / max(c.w, 0.1), 2.0, 48.0);
+    vA = 0.03 * (1.0 - uDay) * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(28.0, 4.0, c.w) * smoothstep(0.3, 1.5, c.w);
+    vS = 0.0;
+    return;
+  }
+  // Day: dust and pollen in a box that travels with the walker, carried along the wind, rising a little.
+  float b = clamp(uSettle, 0.0, 1.0);
+  vec3 box = vec3(22.0, 5.0, 22.0);
+  vec3 p = h * box + vec3(WIND_DIR.x, 0.0, WIND_DIR.y) * uTime * (0.22 + 0.25 * h.z)
+         + vec3(sin(uTime * 0.37 + id * 1.7), 0.0, cos(uTime * 0.29 + id * 0.6)) * 0.4;
   p.xz = mod(p.xz - uCam.xz + box.xz * 0.5, box.xz) - box.xz * 0.5 + uCam.xz;
-  p.y = uCam.y - 1.4 + mod(h.y * box.y + uTime * 0.01 * (h.x - 0.5), box.y);
+  p.y = uCam.y - 1.7 + mod(h.y * box.y + uTime * 0.05 * (h.x - 0.25) + 0.12 * sin(uTime * 0.6 + id), box.y);
+  // Arrival: the particles crowd in close round the walker, high, slowly turning, then sink and spread.
+  vec2 o = p.xz - uCam.xz;
+  float sw = b * b * (h.x - 0.5) * 2.4, cs = cos(sw), sn = sin(sw);
+  o = mat2(cs, -sn, sn, cs) * o * mix(1.0, 0.38, b);
+  p.xz = uCam.xz + o;
+  p.y += b * b * (1.0 + 2.5 * h.z);
   vec4 c = uVP * vec4(p, 1.0);
   gl_Position = c;
-  gl_PointSize = clamp(uPx * 0.35 / max(c.w, 0.1), 2.0, 48.0);
-  vA = 0.03 * (1.0 - uDay) * (0.6 + 0.4 * sin(uTime * 0.3 + id * 2.1)) * smoothstep(28.0, 4.0, c.w) * smoothstep(0.3, 1.5, c.w);
+  float near = smoothstep(0.25, 1.0, c.w), far = smoothstep(16.0, 3.0, c.w);
+  gl_PointSize = clamp(uPx * (0.004 + 0.006 * h.z) / max(c.w, 0.1) * 2.6, 1.5, 9.0);
+  // Lit only in the sun, brightest looking toward it (forward scattering).
+  float lit = shadow1(p);
+  float ph = pow(max(dot(normalize(p - uCam), uMoonDir), 0.0), 5.0);
+  float twinkle = 0.65 + 0.35 * sin(uTime * (1.3 + h.z * 2.0) + id * 3.1);
+  float a = uDay * (0.04 + 0.5 * ph) * lit * twinkle;
+  a = mix(a, 0.22 + 0.5 * ph, b * b);
+  if (id >= uBase) a *= b;
+  vA = a * near * far * mix(0.6, 1.0, h.y);
+  vS = 1.0;
 }`;
 
 export const MOTE_FRAG = V + COMMON + `
-in float vA; out vec4 o;
+in float vA; in float vS; out vec4 o;
 void main() {
   vec2 d = gl_PointCoord - 0.5;
-  o = vec4(GLOW * max(vA, 0.0) * exp(-dot(d, d) * 9.0), 1.0);
+  float k = exp(-dot(d, d) * mix(9.0, 14.0, vS));
+  o = vec4(mix(GLOW, AMBER, vS) * max(vA, 0.0) * k, 1.0);
 }`;
 
 // ---------- Screen-space passes ----------
@@ -821,6 +877,9 @@ uniform float uBloomNorm, uVeil, uAspect, uExposure, uUseAO, uUseSSR, uPosterW, 
 uniform vec2 uRes, uGTexel, uTan;
 uniform vec3 uCam, uRight, uUp, uFwd;
 uniform float uShift;
+uniform vec2 uSunUV;     // the sun on screen (may lie off it)
+uniform float uSunOn;    // 0..1: daylight times the sun being ahead of the camera
+uniform int uRayN;       // god-ray taps (by tier; 0 = none)
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -844,7 +903,8 @@ void main() {
   }
   if (uUseAO > 0.5) c *= mix(0.45, 1.0, texture(uAO, uv).r);
   if (uUseSSR > 0.5) c += texture(uSSR, uv).rgb;
-  c += texture(uTrail, uv).rgb;
+  vec3 trail = texture(uTrail, uv).rgb;
+  c += trail;
   vec3 bl = texture(uBloom, uv).rgb * uBloomNorm;
   c = mix(c, bl, 0.06) + bl * 0.07;
   c = pow(aces(c * uExposure), vec3(1.0 / 2.2));
@@ -856,6 +916,28 @@ void main() {
   float d = g.w, sky = step(500.0, d);
   float haze = smoothstep(18.0, 220.0, min(d, 400.0)) * (1.0 - sky);
 
+  // Act I, light through haze: march from the pixel toward the sun over the G-buffer and gather the open
+  // sky near the disc. Rooftops, crowns and the castle cut it into shafts (crepuscular rays).
+  vec2 asp = vec2(uAspect, 1.0);
+  float ray = 0.0, sunG = 0.0;
+  if (uSunOn > 0.002) {
+    float sd = length((uSunUV - uv) * asp);
+    sunG = (exp(-sd * 4.0) * 0.5 + exp(-sd * 18.0) * 0.5) * uSunOn;
+    if (uRayN > 0) {
+      vec2 st = (uSunUV - uv) * 0.9 / float(uRayN);
+      vec2 q = uv + st * hash(fc);
+      float w = 1.0, acc = 0.0, ws = 0.0;
+      for (int i = 0; i < 48; i++) {
+        if (i >= uRayN) break;
+        float open = step(500.0, texture(uG, q).w) * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
+        acc += open * exp(-length((uSunUV - q) * asp) * 3.2) * w;
+        ws += w; w *= 0.965; q += st;
+      }
+      ray = acc / ws * uSunOn;
+    }
+  }
+  float dustL = dot(trail, vec3(0.33));
+
   // Act I, the day print: open shadows, soft highlights, the distance veiled in light.
   float tD = smoothstep(0.0, 1.0, smoothstep(0.03, 0.95, pow(l, 1.05)));   // a full S: real blacks under the eaves
   tD += grass * 0.03;
@@ -863,6 +945,7 @@ void main() {
   float skyD = mix(0.93, 0.74, smoothstep(0.35, 1.05, uv.y));   // the printer burns the top of the sky in
   tD = mix(tD, mix(skyD, tD, 0.25), sky);
   tD += glow * 0.08;
+  tD += (ray * 0.9 + sunG * 0.22) * (1.0 - 0.6 * tD);   // the shafts and the aureole lift the print
 
   // Act II, the night print: the moonlit tones of the forest, near-black ground.
   float lt = clamp(pow(clamp(l * 1.3, 0.0, 1.0), 2.0) + glow * 0.6, 0.0, 1.0);
@@ -882,7 +965,7 @@ void main() {
   float tone = exp(mix(log(tD + 0.02), log(tN + 0.02), fl)) - 0.02;
 
   // Halation: light spreads into the emulsion around the brightest parts.
-  tone += glow * 0.05 * (1.0 - tone);
+  tone += glow * mix(0.11, 0.05, fl) * (1.0 - tone);
   // Gentle vignette from the lens.
   float r = length((uv - 0.5) * vec2(uAspect, 1.0)) / max(uAspect, 1.0) * 1.4;
   tone *= 1.0 - 0.17 * smoothstep(0.35, 1.0, r);
@@ -897,6 +980,9 @@ void main() {
   // Silver-gelatin paper: near-neutral blacks, a barely warm paper white.
   vec3 black = vec3(0.022, 0.022, 0.026), white = vec3(0.955, 0.948, 0.925);
   vec3 col = mix(black, white, tone);
+  // Act I's one warm accent: amber only where the sun is (shafts, aureole, dust, sunlit highlights).
+  float amb = clamp(ray * 2.2 + sunG * 0.9 + dustL * 5.0 + glow * 0.5, 0.0, 1.0) * (1.0 - fl);
+  col = mix(col, col * vec3(1.1, 0.88, 0.6) + vec3(0.025, 0.012, 0.0), amb * 0.8);
 
   // Poster: the band under the title falls to black so the approved type reads.
   col = mix(col, black, uVeil * 0.94 * smoothstep(uPosterW * 1.3, uPosterW * 0.3, vUv.x));
