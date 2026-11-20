@@ -76,7 +76,7 @@ vec3 fogCol(vec3 rd) {
   float m = max(dot(rd, uMoonDir), 0.0);
   vec3 night = vec3(0.004, 0.008, 0.016) + vec3(0.035, 0.055, 0.085) * pow(m, 12.0) + vec3(0.012, 0.022, 0.04) * m * m + vec3(0.008, 0.012, 0.02) * pow(m, 5.0);
   // By day the haze scatters the low sun forward: a wide warm aureole and a tight bright core.
-  vec3 day = DAY_FOG * (0.82 + 0.12 * m) + AMBER * (pow(m, 5.0) * 0.16 + pow(m, 40.0) * 0.5);
+  vec3 day = DAY_FOG * (0.78 + 0.1 * m) + AMBER * (pow(m, 8.0) * 0.07 + pow(m, 60.0) * 0.3);
   return mix(night, day, uDay);
 }
 
@@ -219,7 +219,7 @@ void main() {
   vec3 overcast = mix(vec3(0.27, 0.245, 0.19), vec3(0.15, 0.175, 0.2), smoothstep(0.0, 0.6, y)) * (0.86 + 0.2 * band);
   overcast = mix(overcast, fogCol(rd), exp(-max(y, 0.0) * 9.0) * 0.9);
   float sm = max(dot(rd, uMoonDir), 0.0);
-  overcast += AMBER * (pow(sm, 6.0) * 0.12 + pow(sm, 60.0) * 0.6 + smoothstep(0.9993, 0.9997, sm) * 4.0);
+  overcast += AMBER * (pow(sm, 8.0) * 0.05 + pow(sm, 80.0) * 0.4 + smoothstep(0.9993, 0.9997, sm) * 4.0);
   col = mix(col, overcast, uDay);
   o = vec4(col, 0.0);
   oG = vec4(0.0, 1.0, 0.0, 1000.0);
@@ -506,8 +506,8 @@ void main() {
   // Contre-jour: leaves glow where the low sun shines through them, and every edge facing it takes a rim.
   vec3 vd = normalize(vWP - uCam);
   float back = max(dot(vd, uMoonDir), 0.0);
-  col += alb * MOON * AMBER * leaf * pow(back, 3.0) * sh * 0.35 * uDay;
-  col += alb * MOON * pow(1.0 - abs(dot(n, vd)), 4.0) * back * sh * 0.22 * uDay;
+  col += alb * MOON * AMBER * leaf * pow(back, 4.0) * sh * 0.12 * uDay;
+  col += alb * MOON * pow(1.0 - abs(dot(n, vd)), 4.0) * back * sh * 0.15 * uDay;
   col += alb * wiliLight(vWP, n) * 2.0;
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
@@ -690,7 +690,7 @@ void main() {
   p.y += b * b * (1.0 + 2.5 * h.z);
   vec4 c = uVP * vec4(p, 1.0);
   gl_Position = c;
-  float near = smoothstep(0.25, 1.0, c.w), far = smoothstep(16.0, 3.0, c.w);
+  float near = smoothstep(1.2, 3.0, c.w), far = smoothstep(16.0, 3.0, c.w);
   gl_PointSize = clamp(uPx * (0.004 + 0.006 * h.z) / max(c.w, 0.1) * 2.6, 1.5, 9.0);
   // Lit only in the sun, brightest looking toward it (forward scattering).
   float lit = shadow1(p);
@@ -811,6 +811,29 @@ void main() {
   o = vec4(min(c, vec3(0.08)) * k * fade * 0.6, 1.0);
 }`;
 
+// ---------- Act I god-rays, at half resolution ----------
+// March from the pixel toward the sun over the G-buffer and gather the open sky near the disc.
+// Rooftops, crowns and the castle cut it into shafts (crepuscular rays). The composite reads .r.
+export const RAY_FRAG = V + `
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uG;
+uniform vec2 uSunUV; uniform float uAspect; uniform int uRayN;
+float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+void main() {
+  vec2 uv = vUv, asp = vec2(uAspect, 1.0) / min(uAspect, 1.0);
+  vec2 st = (uSunUV - uv) * 0.9 / float(uRayN);
+  vec2 q = uv + st * hash(gl_FragCoord.xy);
+  float w = 1.0, acc = 0.0, ws = 0.0;
+  for (int i = 0; i < 48; i++) {
+    if (i >= uRayN) break;
+    float open = step(500.0, texture(uG, q).w) * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
+    acc += open * exp(-length((uSunUV - q) * asp) * 5.0) * w;
+    ws += w; w *= 0.965; q += st;
+  }
+  o = vec4(pow(acc / ws, 1.6), 0.0, 0.0, 1.0);
+}`;
+
 // ---------- Post ----------
 // Long exposure: the glow layer is accumulated and decays in place (no drift).
 export const TRAIL_FRAG = V + `
@@ -879,7 +902,7 @@ uniform vec3 uCam, uRight, uUp, uFwd;
 uniform float uShift;
 uniform vec2 uSunUV;     // the sun on screen (may lie off it)
 uniform float uSunOn;    // 0..1: daylight times the sun being ahead of the camera
-uniform int uRayN;       // god-ray taps (by tier; 0 = none)
+uniform sampler2D uRay;  // god-ray mask from RAY_FRAG (half resolution)
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -918,23 +941,12 @@ void main() {
 
   // Act I, light through haze: march from the pixel toward the sun over the G-buffer and gather the open
   // sky near the disc. Rooftops, crowns and the castle cut it into shafts (crepuscular rays).
-  vec2 asp = vec2(uAspect, 1.0);
+  vec2 asp = vec2(uAspect, 1.0) / min(uAspect, 1.0);   // distances in units of the short side (portrait too)
   float ray = 0.0, sunG = 0.0;
   if (uSunOn > 0.002) {
     float sd = length((uSunUV - uv) * asp);
-    sunG = (exp(-sd * 4.0) * 0.5 + exp(-sd * 18.0) * 0.5) * uSunOn;
-    if (uRayN > 0) {
-      vec2 st = (uSunUV - uv) * 0.9 / float(uRayN);
-      vec2 q = uv + st * hash(fc);
-      float w = 1.0, acc = 0.0, ws = 0.0;
-      for (int i = 0; i < 48; i++) {
-        if (i >= uRayN) break;
-        float open = step(500.0, texture(uG, q).w) * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
-        acc += open * exp(-length((uSunUV - q) * asp) * 3.2) * w;
-        ws += w; w *= 0.965; q += st;
-      }
-      ray = acc / ws * uSunOn;
-    }
+    sunG = (exp(-sd * 9.0) * 0.12 + exp(-sd * 34.0) * 0.6) * uSunOn;
+    ray = texture(uRay, uv).r * uSunOn;
   }
   float dustL = dot(trail, vec3(0.33));
 
@@ -945,7 +957,7 @@ void main() {
   float skyD = mix(0.93, 0.74, smoothstep(0.35, 1.05, uv.y));   // the printer burns the top of the sky in
   tD = mix(tD, mix(skyD, tD, 0.25), sky);
   tD += glow * 0.08;
-  tD += (ray * 0.9 + sunG * 0.22) * (1.0 - 0.6 * tD);   // the shafts and the aureole lift the print
+  tD += (ray * 0.75 + sunG * 0.2) * (1.0 - 0.6 * tD);   // the shafts and the aureole lift the print
 
   // Act II, the night print: the moonlit tones of the forest, near-black ground.
   float lt = clamp(pow(clamp(l * 1.3, 0.0, 1.0), 2.0) + glow * 0.6, 0.0, 1.0);
@@ -981,8 +993,8 @@ void main() {
   vec3 black = vec3(0.022, 0.022, 0.026), white = vec3(0.955, 0.948, 0.925);
   vec3 col = mix(black, white, tone);
   // Act I's one warm accent: amber only where the sun is (shafts, aureole, dust, sunlit highlights).
-  float amb = clamp(ray * 2.2 + sunG * 0.9 + dustL * 5.0 + glow * 0.5, 0.0, 1.0) * (1.0 - fl);
-  col = mix(col, col * vec3(1.1, 0.88, 0.6) + vec3(0.025, 0.012, 0.0), amb * 0.8);
+  float amb = clamp(ray * 1.3 + sunG * 0.35 + dustL * 4.0 + glow * 0.2, 0.0, 1.0) * (1.0 - fl);
+  col = mix(col, col * vec3(1.08, 0.9, 0.66) + vec3(0.02, 0.01, 0.0), amb * 0.6);
 
   // Poster: the band under the title falls to black so the approved type reads.
   col = mix(col, black, uVeil * 0.94 * smoothstep(uPosterW * 1.3, uPosterW * 0.3, vUv.x));

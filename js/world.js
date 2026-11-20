@@ -348,7 +348,7 @@ function tree(m, r, x, z, size = 1) {
     const nm = 5 + Math.floor(r() * 4);
     for (let j = 0; j < nm; j++) {
       const o = [(r() - 0.5) * 1.5 * cr, (r() - 0.5) * 1.1 * cr, (r() - 0.5) * 1.5 * cr];
-      const tone = Math.min(0.5, 0.35 + 0.08 * Math.cos(e) + 0.07 * o[1] / cr + r() * 0.04);
+      const tone = Math.min(0.38, 0.24 + 0.07 * Math.cos(e) + 0.06 * o[1] / cr + r() * 0.04);
       blob(m, add(ce, o), (0.38 + r() * 0.3) * size, 0.85, r() * 9, LEAF + tone, 0.55, ce, 0.7);
     }
   }
@@ -420,13 +420,13 @@ export function buildVillage() {
       [2.6, 0.7, 1.6, 0.85], [2.7, 1.7, 0.6, 0.8], [-3.4, 0.9, -1.9, 1.3], [3.3, 0.8, -1.4, 1.1]];
     for (let k = 0; k < 16; k++) {   // a garland under the front eave
       const gx = -2.5 + k / 15 * 5, sag = 2.25 - Math.sin(k / 15 * Math.PI * 2) * 0.12;
-      blob(m, F.p([gx, sag, 2.35]), 0.17 + r() * 0.1, 0.9, 30 + k, LEAF + 0.24 + r() * 0.14, 0.5);
+      blob(m, F.p([gx, sag, 2.35]), 0.17 + r() * 0.1, 0.9, 30 + k, LEAF + 0.15 + r() * 0.1, 0.5);
     }
     V.forEach(([a, b, c, s], i) => {
       // Each clump is a spray of small leaf masses, thinning upward, so the vine reads as growth.
       for (let k = 0; k < 11; k++) {
         const j = [(r() - 0.5) * s * 2.0, Math.min((r() - 0.5) * s * 1.8, 2.3 - b), (r() - 0.5) * s * 1.2];
-        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, LEAF + 0.34 + r() * 0.12, 0.55);
+        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, LEAF + 0.2 + r() * 0.1, 0.55);
       }
     });
     tube(m, F.p([-2.6, 0, 3.4]), F.p([-2.4, 2.4, 3.2]), 0.07, 0.05, 0.25, 5);   // a vine pole
@@ -438,7 +438,7 @@ export function buildVillage() {
     for (let k = 0; k < 34; k++) {
       const u = r(), side = r() < 0.5 ? -1 : 1;
       const c = u < 0.55 ? ap(r() * Math.PI, 2.15) : F.p([-0.9 + side * 0.95, 0.3 + r() * 1.9, 3.15]);
-      blob(m, add(c, [(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, (r() - 0.5) * 0.25]), 0.12 + r() * 0.12, 0.8, 200 + k, LEAF + 0.26 + r() * 0.14, 0.6);
+      blob(m, add(c, [(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, (r() - 0.5) * 0.25]), 0.12 + r() * 0.12, 0.8, 200 + k, LEAF + 0.18 + r() * 0.1, 0.6);
     }
   }
   // Loys's hut opposite: low planks, a low thatch, a woodpile.
@@ -463,8 +463,8 @@ export function buildVillage() {
       const [x1, z1] = pts[i + 1], yaw = Math.atan2(x1 - x, z1 - z), len = Math.hypot(x1 - x, z1 - z) + 0.1;
       const y = Math.max(terrainH(x, z), terrainH(x1, z1)) + 1.3, F = frame([(x + x1) / 2, 0, (z + z1) / 2], yaw);
       const yb = Math.min(terrainH(x, z), terrainH(x1, z1)) - 0.3;
-      box(m, F, [0, (y + yb) / 2, 0], [2.8, y - yb, len], 0.72);
-      box(m, F, [1.5, y + 0.3, 0], [0.3, 0.6, len], 0.55);
+      box(m, F, [0, (y + yb) / 2, 0], [2.8, y - yb, len], PLASTER + 0.4);   // dry stone, weathered
+      box(m, F, [1.5, y + 0.3, 0], [0.3, 0.6, len], PLASTER + 0.3);
     });
   }
   // Linden trees in pairs down the road, framing each station like the wings of a stage.

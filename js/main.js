@@ -218,6 +218,7 @@ function walkTo(p) {
 }
 const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
+  ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), act2: () => walkTo(EDGE), programme: () => PG.open(menuBtn), start: home,
 };
 menuBtn.addEventListener('click', openMenu);
@@ -266,7 +267,9 @@ function nextFrame() { return new Promise((r) => { requestAnimationFrame(() => r
 
 async function init() {
   const par = gl.getExtension('KHR_parallel_shader_compile');
-  const hdr = gl.getExtension('EXT_color_buffer_float') ? gl.RGBA16F : gl.RGBA8;
+  // Float targets: full float where offered, else half float (older iOS Safari), else RGBA8 (the G-buffer
+  // distance then clamps at 1 m, so the sky, haze and god-rays degrade; the alloc() check falls back too).
+  const hdr = (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) ? gl.RGBA16F : gl.RGBA8;
   let fmt = hdr;
 
   // Every program starts compiling at once; the geometry is built while the driver works.
@@ -277,7 +280,7 @@ async function init() {
     dancer: [S.FS_VERT, S.DANCER_FRAG], sheet: [S.SHEET_VERT, S.SHEET_FRAG],
     ssao: [S.FS_VERT, S.SSAO_FRAG], blur: [S.FS_VERT, S.BLUR_FRAG], ssr: [S.FS_VERT, S.SSR_FRAG],
     mote: [S.MOTE_VERT, S.MOTE_FRAG], trail: [S.FS_VERT, S.TRAIL_FRAG],
-    down: [S.FS_VERT, S.DOWN_FRAG], up: [S.FS_VERT, S.UP_FRAG], comp: [S.FS_VERT, S.COMPOSITE_FRAG],
+    down: [S.FS_VERT, S.DOWN_FRAG], up: [S.FS_VERT, S.UP_FRAG], comp: [S.FS_VERT, S.COMPOSITE_FRAG], ray: [S.FS_VERT, S.RAY_FRAG],
     treeD: [S.TREE_VERT, S.DEPTH_FRAG], stoneD: [S.STONE_VERT, S.DEPTH_FRAG],
   };
   const pending = {};
@@ -744,6 +747,13 @@ async function init() {
       fsDraw();
     }
 
+    // Act I god-rays at half resolution, into the SSR target (SSR is off; see useSSR).
+    const sunOn = day * sun.on;
+    if (sunOn > 0.002 && tier.rays > 0) {
+      bind(T.ssr);
+      use(gl, P.ray, { uG: T.gbuf, uSunUV: sun.uv, uAspect: T.cw / T.ch, uRayN: tier.rays });
+      fsDraw();
+    }
     T.bloom.forEach((b, i) => {
       const src = i === 0 ? T.scene : T.bloom[i - 1];
       bind(b);
@@ -764,7 +774,7 @@ async function init() {
     use(gl, P.comp, {
       uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uAO: T.aoA.t, uSSR: T.ssr.t,
       uUseAO: useAO ? 1 : 0, uUseSSR: useSSR ? 1 : 0, uBloomNorm: 1 / T.bloom.length, uVeil: veil,
-      uSunUV: sun.uv, uSunOn: day * sun.on, uRayN: tier.rays,
+      uSunUV: sun.uv, uSunOn: sunOn, uRay: T.ssr.t,
       uExposure: 3.0, uFlood: floodAt(prog), uLite: light ? 1 : 0, uG: T.gbuf, uGTexel: [1 / T.sw, 1 / T.sh], uCam: cam.pos, ...camU, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.4 : 0.42,
     });
     fsDraw();
