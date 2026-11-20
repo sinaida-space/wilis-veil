@@ -1,4 +1,4 @@
-// The album around the walk: the contents page, the quiet hint, the station ribbon, and the cards
+// The album around the walk: the quiet hint, the station ribbon, and the cards
 // at each station, set as plates of a Swiss magazine page on a fixed grid (print, rule, caption).
 import { ARCHIVE } from './archive.js';
 
@@ -6,21 +6,6 @@ const $ = (id) => document.getElementById(id);
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 let cards = [], marks = [], bead = null, hint = null, hintUsed = false, stations = [];
-
-// Contents: shown after "Enter", it starts the walk or jumps to the forest.
-export function initContents({ onPick, onClose }) {
-  const page = $('contents');
-  page.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-go]');
-    if (b && b.getAttribute('aria-disabled') !== 'true') onPick(b.dataset.go);
-  });
-  page.addEventListener('keydown', (e) => { if (e.key === 'Escape') onClose(); });
-}
-export function showContents(on) {
-  const page = $('contents');
-  page.hidden = !on;
-  if (on) page.querySelector('[data-go]').focus({ preventScroll: true });
-}
 
 export function initWalk({ list, anchors, go }) {
   stations = list;

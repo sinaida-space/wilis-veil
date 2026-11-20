@@ -139,7 +139,7 @@ function leave() {
 }
 enterBtn.addEventListener('click', () => enter());
 // The Salle Le Peletier replaces the contents page. Its stage opens onto the world: Act I lands on the poster
-// over the village start, Act II in the forest. The foyer and the library live inside it.
+// over the village start, Act II in the forest. The foyer and the archive live inside it.
 const pel = initPeletier({
   isLight: () => light, isReduced: () => reduced,
   onRoom: (k) => {

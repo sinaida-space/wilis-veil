@@ -53,23 +53,40 @@ function build(lite) {
       quad(P(a, y0), P(b, y0), P(b, y1), P(a, y1), t, g); line(P(a, y0), P(b, y0), 0.9, g); line(P(a, y1), P(b, y1), 0.5, g);
     }
   }
+  // A wall pierced by a round arch: the faces fill the spandrels between the arch and the line `top`,
+  // a soffit lines the opening and an optional pale archivolt rings it on the front face.
+  function archWall(xc, half, spring, top, z0, z1, n, t, g, band = 0) {
+    const P = (i, r) => { const a = Math.PI * (1 - i / n); return [xc + r * Math.cos(a), spring + r * Math.sin(a)]; };
+    for (let i = 0; i < n; i++) {
+      const [xa, ya] = P(i, half), [xb, yb] = P(i + 1, half);
+      for (const z of [z0, z1]) quad([xa, ya, z], [xb, yb, z], [xb, top, z], [xa, top, z], t, g);
+      quad([xa, ya, z0], [xb, yb, z0], [xb, yb, z1], [xa, ya, z1], t * 0.8, g);
+      line([xa, ya, z0], [xb, yb, z0], 0.7, g);
+      if (band > 0) {
+        const [xc2, yc2] = P(i, half + band), [xd, yd] = P(i + 1, half + band), zb = z0 - 0.06;
+        quad([xa, ya, zb], [xb, yb, zb], [xd, yd, zb], [xc2, yc2, zb], Math.min(t + 0.16, 0.85), g);
+        line([xc2, yc2, zb], [xd, yd, zb], 0.45, g);
+      }
+    }
+  }
   const N = lite ? 28 : 72;
 
   // Ground and rue Le Peletier in front of the facade.
   quad([-300, -0.02, -300], [300, -0.02, -300], [300, -0.02, 300], [-300, -0.02, 300], 0.3, 0);
   line([-34, 0, -35.5], [34, 0, -35.5], 0.35, 0); line([-34, 0, -46], [34, 0, -46], 0.35, 0);
 
-  // Front block: arcaded vestibule below, public foyer and the library above. Piers only, arches left open.
+  // Front block: arcaded vestibule below, public foyer and the archive above.
   const FZ0 = -33, FZ1 = -32.2, bay = (2 * FX) / 9;
   for (let i = 0; i <= 9; i++) {
     const x = -FX + i * bay, w = i === 0 || i === 9 ? 1.4 : 1.05, xa = Math.max(-FX, x - w), xb = Math.min(FX, x + w);
     box(xa, xb, 0, 8.6, FZ0, FZ1, 0.6, 0.05); box(xa, xb, 9.6, 17.2, FZ0, FZ1, 0.6, 0.3);
   }
+  for (let i = 0; i < 9; i++) { const h = bay / 2 - 1.05; archWall(-FX + (i + 0.5) * bay, h, 8.6 - h, 8.6, FZ0, FZ1, lite ? 6 : 12, 0.6, 0.05, lite ? 0 : 0.45); }   // the arcade on rue Le Peletier
   box(-FX, FX, 8.6, 9.6, FZ0, FZ1, 0.62, 0.28); box(-FX, FX, 17.2, 20.8, FZ0, FZ1, 0.6, 0.34);
   box(-FX, -FX + 0.8, 0, 20.8, FZ1, -20.8, 0.55, 0.05); box(FX - 0.8, FX, 0, 20.8, FZ1, -20.8, 0.55, 0.05);
   box(-FX, -3, 0, 20.8, -21.6, -20.8, 0.55, 0.05); box(3, FX, 0, 20.8, -21.6, -20.8, 0.55, 0.05); box(-3, 3, 4.6, 20.8, -21.6, -20.8, 0.55, 0.3);
   box(-FX + 0.8, FX - 0.8, 8.4, 8.8, FZ1, -21.6, 0.5, 0.26, 0.4);         // first floor
-  box(-12.4, -12, 8.8, 17.2, FZ1, -21.6, 0.55, 0.32);                     // library wall
+  box(-12.4, -12, 8.8, 17.2, FZ1, -21.6, 0.55, 0.32);                     // archive wall
   box(-28.45, -27.7, 8.8, 15, -31.4, -22.4, 0.3, 0.36, 0.6);               // shelves
   box(-27.6, -13, 8.8, 15, -32.2, -31.5, 0.3, 0.36, 0.6);
   for (let y = 9.7; y < 15; y += 0.9) { line([-27.68, y, -31.4], [-27.68, y, -22.4], 0.45, 0.36); line([-27.6, y, -31.48], [-13, y, -31.48], 0.45, 0.36); }
@@ -91,6 +108,11 @@ function build(lite) {
     const g = 0.14 + i * 0.075, a0 = ALPHA + i * 0.02, a1 = Math.PI * 2 - a0;
     arc(r0, 15.1, a0, a1, y - 0.35, y, N, 0.32, g, 0.7);
     arc(r0, r0 + 0.16, a0, a1, y, y + 1, N, 0.68, g, 0.9, false);           // the pale fronts of the boxes
+    arc(r0 - 0.12, r0 + 0.2, a0, a1, y + 1, y + 1.12, N, 0.82, g, 0.5, false);   // the rail
+    if (!lite) for (let k = 0; k <= 41 * 4; k++) {                           // a balustrade rhythm, four balusters a box
+      const a = lerp(a0, a1, k / 164), q = k % 4 === 0;
+      line(at(r0 - 0.01, a, y + (q ? 0.02 : 0.14)), at(r0 - 0.01, a, y + (q ? 1 : 0.86)), q ? 0.42 : 0.16, g);
+    }
     if (!lite) for (let k = 0; k <= 41; k++) {
       const a = lerp(a0, a1, k / 41);
       quad(at(r0 + 0.16, a, y), at(15.1, a, y), at(15.1, a, y + 2.3), at(r0 + 0.16, a, y + 2.3), 0.22, g);
@@ -101,6 +123,7 @@ function build(lite) {
   // Eight columns of the order, the entablature, the dome and the chandelier as drawn lines.
   for (let k = 0; k < 8; k++) { const a = lerp(ALPHA + 0.15, Math.PI * 2 - ALPHA - 0.15, k / 7), p = at(R_IN - 0.35, a, 0); column(p[0], p[2], 0.42, 0, 8.4, lite ? 8 : 14, 0.72, 0.4); }
   arc(R_IN - 0.8, R_IN + 0.2, ALPHA, Math.PI * 2 - ALPHA, 8.4, 9.7, N, 0.62, 0.42, 0.8);
+  arc(R_IN - 1, 15.4, ALPHA, Math.PI * 2 - ALPHA, 16.3, 17, N, 0.7, 0.84, 0.7, false);   // the ring at the foot of the dome
   const rings = [[12.5, 17], [11, 18.4], [9, 19.4], [6.5, 20.1], [3.5, 20.5]], M = lite ? 8 : 16;
   rings.forEach(([r, y]) => { for (let i = 0; i < N; i++) line(at(r, (i / N) * Math.PI * 2, y), at(r, ((i + 1) / N) * Math.PI * 2, y), 0.35, 0.85); });
   for (let m = 0; m < M; m++) { const a = (m / M) * Math.PI * 2; for (let j = 0; j < rings.length - 1; j++) line(at(rings[j][0], a, rings[j][1]), at(rings[j + 1][0], a, rings[j + 1][1]), 0.3, 0.85); }
@@ -113,7 +136,12 @@ function build(lite) {
   for (const s of [-1, 1]) { const xa = s < 0 ? -ST.x - 1 : ST.x; box(xa, xa + 1, 0, 14, ST.z0 - 1, ST.z1 + 1, 0.52, 0.06); box(xa, xa + 1, 14, ST.top, ST.z0 - 1, ST.z1 + 1, 0.52, 0.72); }
   box(-ST.x, -2.5, 0, 14, ST.z1, ST.z1 + 1, 0.52, 0.06); box(2.5, ST.x, 0, 14, ST.z1, ST.z1 + 1, 0.52, 0.06); box(-2.5, 2.5, 4.6, 14, ST.z1, ST.z1 + 1, 0.52, 0.06);
   box(-ST.x, ST.x, 14, ST.top, ST.z1, ST.z1 + 1, 0.52, 0.72);
-  box(-ST.x, -6.5, 0, 21, ST.z0 - 1, ST.z0, 0.56, 0.08); box(6.5, ST.x, 0, 21, ST.z0 - 1, ST.z0, 0.56, 0.08); box(-6.5, 6.5, 11, 21, ST.z0 - 1, ST.z0, 0.56, 0.08);
+  box(-ST.x, -6.5, 0, 21, ST.z0 - 1, ST.z0, 0.56, 0.08); box(6.5, ST.x, 0, 21, ST.z0 - 1, ST.z0, 0.56, 0.08); box(-6.5, 6.5, 14.6, 21, ST.z0 - 1, ST.z0, 0.56, 0.08);
+  archWall(0, 6.5, 8.1, 14.6, ST.z0 - 1, ST.z0, lite ? 10 : 24, 0.56, 0.08, 0.8);                    // the proscenium arch
+  for (const s of [-1, 1]) {                                                                          // its pilasters and capitals
+    box(Math.min(s * 6.5, s * 7.6), Math.max(s * 6.5, s * 7.6), 0, 8.1, ST.z0 - 1.5, ST.z0 - 1, 0.74, 0.08);
+    box(Math.min(s * 6.35, s * 7.75), Math.max(s * 6.35, s * 7.75), 8.1, 8.7, ST.z0 - 1.65, ST.z0 - 1, 0.8, 0.08);
+  }
   box(-ST.x, ST.x, 21, ST.top, ST.z0 - 1, ST.z0, 0.52, 0.72);
   for (const z of [ST.z0 - 1, ST.z1 + 1]) { line([-ST.x - 1, ST.top, z], [0, ST.top + 4, z], 0.5, 0.75); line([0, ST.top + 4, z], [ST.x + 1, ST.top, z], 0.5, 0.75); }
   line([0, ST.top + 4, ST.z0 - 1], [0, ST.top + 4, ST.z1 + 1], 0.5, 0.75);
@@ -144,26 +172,29 @@ function build(lite) {
 }
 
 // ---------- Rooms, labels and camera keys ----------
+// The front-block room is the site's Archive: no source names a library in the 1821 building (only the foyers, the
+// actors' rooms and the administration), so it is kept as a room of this site, not as a claim about the hall.
 const ROOMS = {   // floor rectangles for picking: x0, x1, z0, z1 and the floor height
   act1: [-ST.x, ST.x, 6.9, 26, ST.floor], act2: [-ST.x, ST.x, 26, ST.z1, ST.floor],
-  foyer: [-11, 11, ST.z1 + 1, 50.5, ST.floor], library: [-FX, -12, -32.2, -21.6, 8.8],
+  foyer: [-11, 11, ST.z1 + 1, 50.5, ST.floor], archive: [-FX, -12, -32.2, -21.6, 8.8],
 };
 // Visible labels (DRAFT strings, listed in the handoff). [text, point, phase, room]
 const TAGS = [
   ['Act I', [0, 0, 18], 'plan', 'act1'], ['Act II', [0, 0, 32.5], 'plan', 'act2'],
-  ['Foyer de la danse', [0, 0, 45.6], 'plan', 'foyer'], ['Library', [-20.6, 0, -26.8], 'plan', 'library'],
+  ['Foyer de la danse', [0, 0, 45.6], 'plan', 'foyer'], ['Archive', [-20.6, 0, -26.8], 'plan', 'archive'],
   ['Auditorium', [0, 0, -9.5], 'plan', null], ['Rue Le Peletier', [0, 0, -40.8], 'plan', null],
   ['Act I', [-4, 2.2, 17], 'hall', 'act1'], ['Act II', [4, 8.5, 33], 'hall', 'act2'],
-  ['Foyer de la danse', [0, 14, 46], 'hall', 'foyer'], ['Library', [-20.6, 13, -26.5], 'hall', 'library'],
+  ['Foyer de la danse', [0, 14, 46], 'hall', 'foyer'], ['Archive', [-20.6, 13, -26.5], 'hall', 'archive'],
 ];
 const HUB = { e: [0, 6.4, -12.5], t: [0, 5, 22], f: 56, fog: 0.017 };
+const HUB_P = { e: [0, 30, -27], t: [0, 3, 7], f: 82, fog: 0.009 };   // a phone: high over the stalls, the horseshoe of tiers in frame
 const PATHS = {
   rise: [null, { e: [-90, 82, -105], t: [0, 6, 8], f: 34, fog: 0.003 }, { e: [-6, 34, -30], t: [0, 6, 10], f: 44, fog: 0.008 }, { e: [0, 15, -10], t: [0, 6, 22], f: 50, fog: 0.015 }, HUB],
   act: [HUB, { e: [0, 5.4, 4], t: [0, 4.8, 30], f: 50, fog: 0.017 }, { e: [0, 4.6, 22], t: [0, 4.6, 40], f: 46, fog: 0.02 }, { e: [0, 4.6, 35.6], t: [0, 4.6, 46], f: 40, fog: 0.026 }],
   foyer: [HUB, { e: [0, 5.2, 6], t: [0, 4.2, 30], f: 50, fog: 0.017 }, { e: [0, 3.7, 29], t: [0, 3.4, 45], f: 52, fog: 0.018 }, { e: [0, 3.3, 39.9], t: [0, 3.1, 48], f: 56, fog: 0.02 }, { e: [-6, 3.4, 43.2], t: [6, 2.6, 48.6], f: 60, fog: 0.02, room: 1 }],
-  library: [HUB, { e: [0, 16, -10], t: [-10, 10, -26], f: 52, fog: 0.017 }, { e: [-12, 26, -23], t: [-22, 9, -28], f: 54, fog: 0.018 }, { e: [-15, 13.5, -23], t: [-26, 10.4, -29.5], f: 58, fog: 0.02, room: 1 }],
+  archive: [HUB, { e: [0, 16, -10], t: [-10, 10, -26], f: 52, fog: 0.017 }, { e: [-12, 26, -23], t: [-22, 9, -28], f: 54, fog: 0.018 }, { e: [-15, 13.5, -23], t: [-26, 10.4, -29.5], f: 58, fog: 0.02, room: 1 }],
 };
-const DUR = { rise: 8, act: 4.2, foyer: 5, library: 5 };
+const DUR = { rise: 8, act: 4.2, foyer: 5, archive: 5 };
 const PAPER = [0.949, 0.941, 0.925], HAZE = [0.8, 0.795, 0.786];
 
 // Clamped Catmull-Rom: tangents never longer than the shorter neighbouring leg, so the flight does not overshoot.
@@ -198,6 +229,9 @@ in vec3 vW; in vec3 vN; in float vT; in float vK;
 uniform vec3 uEye, uBg, uHaze; uniform float uFog, uLine, uRise;
 out vec4 o;
 float pt(vec3 p, vec3 c, float r) { vec3 d = p - c; return 1.0 / (1.0 + dot(d, d) / (r * r)); }
+float scat(vec3 c, float r, vec3 V, float dist) {            // closest approach of the ray eye -> fragment to a light
+  float t = clamp(dot(c - uEye, -V), 0.0, dist); vec3 d = uEye - V * t - c; return r * r / (dot(d, d) + r * r);
+}
 void main() {
   vec3 V = uEye - vW; float dist = length(V); V /= dist;
   float fog = 1.0 - exp(-dist * uFog);
@@ -208,29 +242,52 @@ void main() {
   vec3 n = normalize(vN); if (dot(n, V) < 0.0) n = -n;
   float t = vT, emit = 0.0; if (t > 1.5) { emit = t - 2.0; t = 0.0; }
   float hemi = 0.5 + 0.5 * n.y;                               // open sky: the building has no roof, a ghost
-  float key = max(dot(n, normalize(vec3(-0.35, 0.85, -0.4))), 0.0);
+  float key = clamp((dot(n, normalize(vec3(-0.35, 0.85, -0.4))) + 0.45) / 1.45, 0.0, 1.0);   // a soft, wrapped key
   vec3 S = vec3(0.0, 9.0, 26.0);                              // the stage light, the brightest place in the house
   float stage = pt(vW, S, 13.0) * (0.45 + 0.55 * max(dot(n, normalize(S - vW)), 0.0));
   float L = 0.2 * hemi + 0.3 * key + 1.1 * stage + 0.55 * pt(vW, vec3(0.0, 12.0, -4.0), 7.0) + 0.8 * pt(vW, vec3(2.0, 6.0, 45.5), 6.5) + 0.6 * pt(vW, vec3(-20.0, 14.0, -27.0), 6.0);
   L *= mix(0.5, 1.0, smoothstep(0.0, 5.0, vW.y));             // floors and plinths sit in shadow
+  // Ambient occlusion by hand: deep inside the boxes under each tier, and where the walls meet the floors.
+  vec2 q = vW.xz - vec2(0.0, -4.0); float r = length(q);
+  float boxes = smoothstep(11.6, 15.0, r) * smoothstep(16.2, 15.4, r) * smoothstep(0.55, 0.75, abs(atan(q.x, q.y))) * smoothstep(1.2, 1.6, vW.y) * smoothstep(16.5, 15.5, vW.y);
+  float wall = vW.z < 10.5 ? 15.1 - r : (vW.z < 40.4 ? 15.9 - abs(vW.x) : 11.0 - abs(vW.x));
+  float corner = (1.0 - smoothstep(0.0, 2.2, wall)) * (1.0 - smoothstep(0.0, 2.6, vW.y - (vW.z > 6.9 ? 1.0 : 0.0)));
+  L *= (1.0 - 0.55 * boxes) * (1.0 - 0.35 * corner);
   float v = t * L * 1.5 + emit;
   v = 1.0 - exp(-v * 1.8);                                    // exposure, then a gentle print S-curve
   v = mix(v, v * v * (3.0 - 2.0 * v), 0.6);
   // Haze glows where it lies between the eye and the stage light.
   vec3 haze = uHaze * (1.0 + 0.22 * pow(max(dot(-V, normalize(S - uEye)), 0.0), 6.0) * uRise);
   vec3 col = mix(vec3(v) * vec3(1.0, 0.996, 0.988), min(haze, vec3(1.0)), fog);
+  // Light caught in the haze along the view ray: the chandelier as a soft glow, a wider bloom over the stage.
+  float glow = scat(vec3(0.0, 12.45, -4.0), 1.1, V, dist) * 0.42 + scat(S, 6.0, V, dist) * 0.1;
+  col += vec3(1.0, 0.99, 0.97) * glow * uRise * vK;
   col = mix(col, uBg, smoothstep(45.0, 140.0, length(vW.xz - vec2(0.0, 8.0))));   // the ground dissolves into the page
   o = vec4(mix(uBg, col, smoothstep(0.1, 0.85, vK)), 1.0);    // before its walls rise, a face is the page itself
 }`;
+// The print, after the main COMPOSITE_FRAG: the scene comes in as a texture, then halation, the tonal curve,
+// static grain and the vignette. On the plan page (uRise 0) only the grain stays, so the paper is untouched.
 const GS = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uGrain, uVig;
+uniform sampler2D uScene, uHalf; uniform vec2 uRes; uniform float uGrain, uVig, uRise;
 out vec4 o;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float bright(vec2 uv) { return max(dot(texture(uHalf, uv).rgb, vec3(0.2126, 0.7152, 0.0722)) - 0.72, 0.0) / 0.28; }
 void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 fc = gl_FragCoord.xy, uv = fc / uRes;
+  vec3 c = texture(uScene, uv).rgb;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  // Halation: light spreading in the emulsion around the bright places, from the half-size copy.
+  float h = 0.0; vec2 px = vec2(uRes.y / uRes.x, 1.0) * 0.011;
+  for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854 + 0.3; vec2 d = vec2(cos(a), sin(a)) * px; h += bright(uv + d) * 0.6 + bright(uv + d * 2.7) * 0.4; }
+  h /= 8.0;
+  // The tonal curve: a full S, real blacks under the tiers, the paper kept white.
+  float t = smoothstep(0.0, 1.0, smoothstep(0.03, 0.97, pow(l, 1.05)));
+  float lt = mix(l, mix(l, t, 0.55), uRise);
+  c = c * (lt / max(l, 1e-3)) + vec3(1.0, 0.99, 0.97) * h * 0.24 * uRise;
   float vig = 1.0 - uVig * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
-  o = vec4(vec3(0.5 * vig + (hash(floor(gl_FragCoord.xy)) - 0.5) * uGrain), 1.0);   // static grain, multiplied in
+  c *= vig * (1.0 + 2.0 * (hash(floor(fc)) - 0.5) * uGrain);   // static grain: fixed to the pixel, it never moves
+  o = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 const GV = `#version 300 es
 void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -239,6 +296,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
   let gl = null, P1, P2, U1 = {}, U2 = {}, vF, vL, nF = 0, nL = 0, builtLite = null;
+  let samples = 0, tw = 0, th = 0, fbMS = null, rbC = null, rbD = null, fbS = null, txS = null, fbH = null, txH = null;
   let phase = 'plan', rise = 0, fly = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null;
   const calm = () => isLight() || isReduced();
   const portrait = () => innerHeight > innerWidth * 1.05;
@@ -253,7 +311,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   });
 
   function initGL() {
-    gl = cv.getContext('webgl2', { antialias: true, alpha: false });
+    gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false });
     if (!gl) { root.classList.add('nogl'); return; }
     const prog = (vs, fs, names) => {
       const p = gl.createProgram();
@@ -267,7 +325,8 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
       return [p, u];
     };
     [P1, U1] = prog(VS, FS, ['uVP', 'uRise', 'uFly', 'uLine', 'uEye', 'uBg', 'uHaze', 'uFog']);
-    [P2, U2] = prog(GV, GS, ['uRes', 'uGrain', 'uVig']);
+    [P2, U2] = prog(GV, GS, ['uScene', 'uHalf', 'uRes', 'uGrain', 'uVig', 'uRise']);
+    samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
     vF = gl.createVertexArray(); vL = gl.createVertexArray();
   }
   function upload(lite) {
@@ -291,10 +350,20 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     const k = Math.min(((nx1 - nx0) * (W / H)) / ext[0], (ny1 - ny0) / ext[1]);
     return { e: [0, 1 / (k * tf), 2.5], t: [0, 0, 2.5], f, fog: 0, up: pt ? [0, 0, 1] : [1, 0, 0], sx: (nx0 + nx1) / 2, sy: (ny0 + ny1) / 2 };
   }
-  // In a room the view moves aside for the panel: left of it on a wide screen, above it on a phone.
-  const roomShift = () => (portrait() ? { sx: 0, sy: 0.32 } : { sx: -0.32, sy: 0 });
+  // The hall view sits beside the rooms list: right of its column on a wide screen, above the sheet on a phone.
+  function hubKey() {
+    const r = list.parentElement.getBoundingClientRect();
+    if (portrait()) return { ...HUB_P, sy: r.height ? Math.min(0.5, (innerHeight - r.top) / innerHeight) : 0 };
+    return { ...HUB, sx: r.width ? Math.min(0.5, r.right / innerWidth) : 0 };
+  }
+  // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
+  function roomShift() {
+    if (portrait()) return { sx: 0, sy: 0.32 };
+    const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
+    return { sx: (L + (W - g - Math.min(0.3 * W, 440))) / W - 1, sy: 0 };
+  }
   const keysFor = (name) => {
-    const k = PATHS[name].slice();
+    const k = PATHS[name].map((key) => (key === HUB ? hubKey() : key));
     if (name === 'rise') k[0] = planKey();
     const last = k[k.length - 1];
     if (last.room) k[k.length - 1] = { ...last, ...roomShift() };
@@ -317,9 +386,28 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     const dpr = Math.min(devicePixelRatio || 1, builtLite ? 1 : 1.75), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
+  // Offscreen: a multisampled scene, resolved into a texture, and a half-size copy for the halation.
+  function targets(w, h) {
+    if (w === tw && h === th) return;
+    tw = w; th = h;
+    [fbMS, fbS, fbH].forEach((o) => o && gl.deleteFramebuffer(o)); [rbC, rbD].forEach((o) => o && gl.deleteRenderbuffer(o)); [txS, txH].forEach((o) => o && gl.deleteTexture(o));
+    const tex = (W, H) => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const fbo = (t) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return f; };
+    const rb = (fmt, att) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, fmt, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, att, gl.RENDERBUFFER, r); return r; };
+    fbMS = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbMS);
+    rbC = rb(gl.RGBA8, gl.COLOR_ATTACHMENT0); rbD = rb(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+    txS = tex(w, h); fbS = fbo(txS); txH = tex(Math.max(1, w >> 1), Math.max(1, h >> 1)); fbH = fbo(txH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
   function draw() {
     if (!gl) return;
-    resize();
+    resize(); targets(cv.width, cv.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbMS);
     const m = matrices(cam, cv.width / cv.height); VP = m.M; basis = m;
     const bg = PAPER.map((v, i) => lerp(v, HAZE[i], rise));
     gl.viewport(0, 0, cv.width, cv.height);
@@ -332,10 +420,18 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     gl.uniform1f(U1.uLine, 0); gl.bindVertexArray(vF); gl.drawArrays(gl.TRIANGLES, 0, nF);
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1f(U1.uLine, 1); gl.bindVertexArray(vL); gl.drawArrays(gl.LINES, 0, nL);
-    gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.DST_COLOR, gl.SRC_COLOR);
-    gl.useProgram(P2); gl.uniform2f(U2.uRes, cv.width, cv.height); gl.uniform1f(U2.uGrain, builtLite ? 0.02 : 0.035); gl.uniform1f(U2.uVig, 0.45 * rise);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+    const w = cv.width, h = cv.height;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbMS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbS);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbH);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, Math.max(1, w >> 1), Math.max(1, h >> 1), gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
+    gl.useProgram(P2);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txS); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, txH);
+    gl.uniform1i(U2.uScene, 0); gl.uniform1i(U2.uHalf, 1); gl.uniform2f(U2.uRes, w, h);
+    gl.uniform1f(U2.uGrain, builtLite ? 0.02 : 0.035); gl.uniform1f(U2.uVig, 0.45 * rise); gl.uniform1f(U2.uRise, rise);
     gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disable(gl.BLEND); gl.depthMask(true);
   }
   function placeTags() {
     const W = innerWidth, H = innerHeight, show = anim ? null : phase;
@@ -344,7 +440,8 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
       if (vis) {
         const p = t.p, y = t.ph === 'plan' ? 0 : p[1], M = VP;
         const x = M[0] * p[0] + M[4] * y + M[8] * p[2] + M[12], yy = M[1] * p[0] + M[5] * y + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * y + M[11] * p[2] + M[15];
-        const sx = ((x / w) * 0.5 + 0.5) * W, sy = (0.5 - (yy / w) * 0.5) * H;
+        let sx = ((x / w) * 0.5 + 0.5) * W; const sy = (0.5 - (yy / w) * 0.5) * H;
+        if (t.ph === 'plan') { const r = planBox.getBoundingClientRect(), hw = t.el.offsetWidth / 2; sx = Math.min(Math.max(sx, r.left + hw), r.right - hw); }   // inside the page margin
         vis = w > 0.5 && sx > 8 && sx < W - 8 && sy > 8 && sy < H - 8;
         if (vis) t.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`;
       }
@@ -376,7 +473,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   }
   function current(k) { list.querySelectorAll('[data-room]').forEach((b) => { if (b.dataset.room === k) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); }); }
 
-  function atHall() { rise = 1; fly = 0; cam = { ...HUB }; setPhase('hall'); current(null); }
+  function atHall() { rise = 1; fly = 0; setPhase('hall'); cam = hubKey(); current(null); }
   function rise3d(then) {
     if (phase !== 'plan') { then && then(); return; }
     if (calm() || !gl) { dissolve(() => { atHall(); then ? then() : focusList(); }); return; }
@@ -448,7 +545,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     if (phase === 'room') { e.preventDefault(); back(); }
     else if (anim && phase === 'fly' && rise < 1 && anim.dur === DUR.rise) anim.t0 = -1e9;   // skip the rise
   });
-  addEventListener('resize', () => { if (phase === 'plan' && !anim) cam = sample([planKey(), planKey()], 0); need = true; });
+  addEventListener('resize', () => { if (!anim) { if (phase === 'plan') cam = sample([planKey(), planKey()], 0); else if (phase === 'hall') cam = hubKey(); } need = true; });
 
   function open(where = 'plan') {
     if (!gl && !root.classList.contains('nogl')) initGL();
