@@ -847,3 +847,51 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .vs-video { aspect-ratio: auto; min-height: 210px; }
   .vs-video:has(iframe) { aspect-ratio: 16 / 9; min-height: 0; }
 }
+
+/* ---------- Pass 20A: the theatre in points and fog, a gaslight tint per section ---------- */
+:root {
+  --tint-act1: #c9a46c;        /* warm amber */
+  --tint-act2: #8fa5c2;        /* moon blue */
+  --tint-foyer: #c3a0a4;       /* rose */
+  --tint-archive: #a68e70;     /* sepia */
+  --tint-auditorium: #bea464;  /* old gold */
+  --tint-rue: #93a98b;         /* gas green */
+  --tint-backstage: #a39dbb;   /* lavender */
+  --tint-pit: #a99a58;         /* brass */
+}
+.pel-dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
+.pel-dust[hidden] { display: none; }
+.pel-tag.room.on:hover, .pel-tag.room.hot, .pel-tag.lead.room.on:hover, .pel-tag.lead.room.hot { background: var(--t, var(--pi)); color: #0b0b0b; }
+.pel-tag.room:focus-visible { outline-color: var(--t, var(--pi)); }
+.pel-rooms button { box-shadow: inset 0 0 0 transparent; transition: padding 0.25s ease, box-shadow 0.25s ease; }
+.pel-rooms button:hover, .pel-rooms button:focus-visible, .pel-rooms button[aria-current] { box-shadow: inset 3px 0 0 var(--t, var(--pi)); }
+.pel-rooms button[aria-current]::before { color: var(--t, inherit); }
+.pel-room { border-top: 3px solid var(--t, var(--pi)); }
+#pel-foyer { --t: var(--tint-foyer); }
+#pel-archive { --t: var(--tint-archive); }
+.pel-sec .pel-sp h4 { margin: 0 0 10px; font-size: 13px; font-weight: 600; border-top: 1px solid var(--pi); padding-top: 8px; }
+.pel-sec .pel-sp p { margin: 0 0 12px; font-size: 15px; line-height: 22px; hyphens: auto; text-wrap: pretty; }
+.pel-srcs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--pi); font-size: 11.5px; line-height: 1.4; }
+.pel-srcs li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
+.pel-srcs a { display: block; padding: 6px 0; color: var(--pg); text-decoration: none; overflow-wrap: anywhere; }
+.pel-srcs a:hover { color: var(--pi); text-decoration: underline; }
+.pel-motifs { margin: 18px 0 0; border-top: 1px solid var(--pi); padding-top: 8px; }
+.pel-motifs[hidden] { display: none; }
+.pel-motifs-h { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.pel-motifs button { display: block; width: 100%; padding: 8px 0 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11, 11, 11, 0.25) !important; transition: padding 0.25s ease, box-shadow 0.25s ease; }
+.pel-motifs button:hover, .pel-motifs button[aria-pressed="true"] { padding-left: 8px; box-shadow: inset 3px 0 0 var(--t); }
+.pel-sec-nav { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; font-weight: 600; }
+.pel-sec-nav[hidden] { display: none; }
+.pel-sec-nav button:not([disabled]) { border-bottom: 1px solid var(--pi) !important; }
+.pel-sec-nav button[disabled] { color: var(--pg); cursor: default; }
+.pel-pos { color: var(--pg); font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Touch: every room, label and step is at least 44 px to the finger, though it looks no bigger. */
+@media (pointer: coarse) {
+  .pel-rooms button, .pel-motifs button, .pel-sec-nav button, .pel-back, .pel-enter { min-height: 44px; }
+  .pel-tag.room { position: absolute; }
+  .pel-tag.room::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}
+@media (max-width: 600px) {
+  .pel[data-phase="plan"] .pel-tag.room { font-size: 11px; padding: 2px 4px; }
+  .pel-tag.room:not(.lead)[data-room="pit"], .pel-tag.room:not(.lead)[data-room="backstage"] { display: none; }   /* the small plan keeps six names; the list carries all eight */
+}
