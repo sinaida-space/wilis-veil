@@ -763,7 +763,7 @@ async function init() {
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
     if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the road from village to forest
-      const sc = pel.covering ? 'theatre' : (prog < EDGE ? 'act1' : 'act2');
+      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : 'theatre') : (prog < EDGE ? 'act1' : 'act2');
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
     }

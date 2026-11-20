@@ -2,7 +2,10 @@
  *
  * API
  *   Sound.init()            call only after a user gesture; does nothing unless localStorage 'wv-sound' === 'on'
- *   Sound.setScene(name)    'theatre' | 'act1' | 'act2', 4-6 s crossfade
+ *   Sound.setScene(name)    'plan' | 'theatre' | 'act1' | 'act2', 4-6 s crossfade ('plan' = orchestra tuning up)
+ *   Sound.swell()           ~3 s orchestral swell (curtain to dust); returns seconds, 0 if silent
+ *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis' played through by a small ensemble; Promise of seconds; independent of useMotifs
+ *   Sound.stopMotif()       fade out a motif in progress
  *   Sound.setProgress(p)    0..1 along the road; Act I fades into Act II around 0.45
  *   Sound.mute(bool)        fade out / in; the context is suspended while muted or while the tab is hidden
  *
@@ -57,7 +60,7 @@ const Sound = (() => {
   };
 
   let ctx = null, master, limiter, analyser, dry, wetIn, wet, reverb, noiseBuf;
-  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = true, active = 0, motifLog = [], ready = false;
+  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = true, active = 0, reserve = 0, motifLog = [], ready = false, motifTimers = [], motifBus = null;
   const layers = {};
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -109,7 +112,7 @@ const Sound = (() => {
     setTimeout(() => { active--; nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } }); },
       Math.max(0, (endTime - ctx.currentTime) * 1000) + 150);
   }
-  const room = () => active < MAX_TRANSIENT && ctx && ctx.state === 'running';
+  const room = () => active < MAX_TRANSIENT + reserve && ctx && ctx.state === 'running';
 
   // ---- Transient voices (each plays into a layer bus) ----
   // Soft pad: detuned sine + triangle through a low-pass, slow swell.
@@ -167,6 +170,41 @@ const Sound = (() => {
     o.start(t); o2.start(t); o.stop(end); o2.stop(end); claim([o, o2, g], end);
   }
 
+  // ---- Orchestra voices (period pitch: A4 = 435 Hz, French diapason normal 1859; Paris 1841 varied) ----
+  const A4 = 435, p435 = (m) => A4 * Math.pow(2, (m - 69) / 12);
+  const TONE = {
+    oboe:  { type: 'sawtooth', lp: 7,   peak: 1300, pkg: 9, att: 0.18, vib: 0.004, vr: 5.2, rel: 0.5,  det: 4 },
+    clar:  { type: 'square',   lp: 5,   peak: 900,  pkg: 3, att: 0.1,  vib: 0.003, vr: 4.8, rel: 0.25, det: 3 },
+    flute: { type: 'triangle', lp: 6,   peak: 2000, pkg: 2, att: 0.09, vib: 0.004, vr: 5,   rel: 0.22, det: 2 },
+    horn:  { type: 'sawtooth', lp: 2.6, peak: 500,  pkg: 4, att: 0.5,  vib: 0.002, vr: 4.2, rel: 0.9,  det: 5 },
+    bow:   { type: 'sawtooth', lp: 4.5, peak: 2400, pkg: 3, att: 0.35, vib: 0.004, vr: 5.4, rel: 0.7,  det: 7 },
+  };
+  // One pitched wind or string voice: two detuned oscillators -> peaking formant -> low-pass, late vibrato, optional slide from `from`.
+  function toneVoice(bus, f, t, dur, vel, o) {
+    if (!room()) return;
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator();
+    const vib = ctx.createOscillator(), vg = ctx.createGain();
+    a.type = b.type = o.type; a.detune.value = o.det; b.detune.value = -o.det;
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, f * o.lp); lp.Q.value = 0.4;
+    pk.type = 'peaking'; pk.frequency.value = o.peak; pk.gain.value = o.pkg; pk.Q.value = 1.5;
+    if (o.from) [a, b].forEach((x) => { x.frequency.setValueAtTime(o.from, t); x.frequency.exponentialRampToValueAtTime(f, t + (o.glide || 0.8)); });
+    else { a.frequency.value = f; b.frequency.value = f; }
+    vib.frequency.value = o.vr; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * o.vib, t + Math.max(0.3, dur * 0.6));
+    vib.connect(vg); vg.connect(a.frequency); vg.connect(b.frequency);
+    a.connect(pk); b.connect(pk); pk.connect(lp); lp.connect(g); g.connect(bus);
+    const att = o.att, end = env(g, t, att, vel, Math.max(0, dur - att), o.rel);
+    a.start(t); b.start(t); vib.start(t); a.stop(end); b.stop(end); vib.stop(end); claim([a, b, vib, vg, pk, lp, g], end);
+  }
+  // Soft timpani tap: sine with a short downward pitch settle.
+  function timpVoice(bus, f, t, vel) {
+    if (!room()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f * 1.12, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.2);
+    o.connect(g); g.connect(bus);
+    const end = env(g, t, 0.08, vel, 0.02, 1.3);
+    o.start(t); o.stop(end); claim([o, g], end);
+  }
+
   // ---- Layers ----
   // A layer owns a fade gain `out`, persistent sources (`srcs`), and event timers.
   function makeLayer(name, wetAmount, build) {
@@ -214,6 +252,49 @@ const Sound = (() => {
   }
 
   function buildLayers() {
+    // Plan: an orchestra tuning up. Oboe gives A, strings slide onto it in open-fifth double stops, woodwinds noodle,
+    // a horn note, soft timpani tuning; murmur and room tone underneath. Loose and overlapping, never a melody.
+    makeLayer('plan', 0.9, (L) => {
+      const rt = L.noise('brown'), rlp = ctx.createBiquadFilter(), rg = ctx.createGain();
+      rlp.type = 'lowpass'; rlp.frequency.value = 280; rg.gain.value = 0.14; rt.connect(rlp); rlp.connect(rg); rg.connect(L.bus); L.nodes.push(rlp, rg);
+      [[600, 0.9, 0.05, 0.17, 0.02], [1800, 1.5, 0.016, 0.23, 0.01], [380, 4, 0.04, 0.11, 0.015]].forEach(([fq, q, lv, rate, dep]) => {   // murmur
+        const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = q; g.gain.value = lv;
+        n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g);
+        L.lfo(g.gain, rate, dep); L.lfo(bp.frequency, rate * 1.7, fq * 0.25);
+      });
+      const tune = () => {
+        const t = ctx.currentTime + 0.2, k = 1 + rnd(-0.0014, 0.0014), P = (m) => p435(m) * k;
+        toneVoice(L.bus, P(69), t, 3.4, 0.03, TONE.oboe);                    // the A
+        toneVoice(L.bus, P(57), t + 1.1, 2, 0.02, TONE.clar);                // clarinet answers an octave down
+        let ts = t + 1.9;
+        [[55, 62], [62, 69], [69, 76]].forEach((pair) => {                  // G-D, D-A, A-E open fifths, sliding up from flat
+          if (Math.random() < 0.2) return;
+          ts += rnd(0.5, 1.2);
+          pair.forEach((m) => toneVoice(L.bus, P(m), ts + rnd(0, 0.15), rnd(2, 3), 0.02,
+            Object.assign({}, TONE.bow, { from: P(m) * Math.pow(2, -rnd(0.3, 0.9) / 12), glide: rnd(0.6, 1) })));
+        });
+        toneVoice(L.bus, P(45), ts - 1, 3.2, 0.03, Object.assign({}, TONE.bow, { from: P(45) * 0.97, att: 0.5 }));   // cello A
+      };
+      const noodle = () => {
+        const sc = [0, 2, 4, 5, 7, 9, 11], flute = Math.random() < 0.5, base = flute ? pick([69, 76]) : pick([57, 64]);
+        let d = (Math.random() * 7) | 0, dir = Math.random() < 0.5 ? 1 : -1, t = ctx.currentTime + 0.1;
+        const n = 3 + ((Math.random() * 3) | 0), step = rnd(0.16, 0.34);
+        for (let i = 0; i < n; i++) {
+          const m = base + 12 * Math.floor(d / 7) + sc[((d % 7) + 7) % 7];
+          toneVoice(L.bus, p435(m), t, step * rnd(0.9, 1.3), 0.02, flute ? TONE.flute : TONE.clar);
+          t += step; d += dir * (Math.random() < 0.8 ? 1 : 2); if (Math.random() < 0.15) dir = -dir;
+        }
+      };
+      const horn = () => toneVoice(L.bus, p435(pick([57, 53, 50])), ctx.currentTime + 0.1, rnd(2.5, 4), 0.03, TONE.horn);
+      const timp = () => {                                               // taps converge on the pitch, as if tuning
+        const f = p435(pick([45, 50])), n = 2 + ((Math.random() * 3) | 0); let t = ctx.currentTime + 0.1;
+        for (let i = 0; i < n; i++) { timpVoice(L.bus, f * Math.pow(2, -0.6 * (n - 1 - i) / 12), t, 0.07); t += rnd(0.4, 0.8); }
+      };
+      L.timers.push(setTimeout(() => { if (L.on && !hidden && !muted) tune(); }, 700));
+      L.every(tune, 22, 34); L.every(noodle, 3.5, 8); L.every(horn, 13, 24); L.every(timp, 10, 19);
+    });
+
     // Theatre: a large dim hall. Room tone, and a faint orchestra-tuning shimmer around A = 430-435 Hz (period nod).
     makeLayer('theatre', 0.85, (L) => {
       const n = L.noise('brown'), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -283,9 +364,10 @@ const Sound = (() => {
 
   // ---- Mix: scene + progress -> layer weights, with long crossfades ----
   function weights() {
-    if (scene === 'theatre') return { theatre: 1, act1: 0, act2: 0 };
+    if (scene === 'plan') return { plan: 1, theatre: 0.4, act1: 0, act2: 0 };
+    if (scene === 'theatre') return { plan: 0, theatre: 1, act1: 0, act2: 0 };
     const s = scene === 'act2' ? Math.max(smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress), 0.999) : smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress);
-    return { theatre: 0.12 * (1 - s), act1: 1 - s, act2: s };
+    return { plan: 0, theatre: 0.12 * (1 - s), act1: 1 - s, act2: s };
   }
   function applyMix(tc) {
     if (!ready) return;
@@ -296,6 +378,62 @@ const Sound = (() => {
       else if (L.on && !L.offTimer) L.offTimer = setTimeout(() => { L.offTimer = 0; if (layers[k].weight <= 0.002) L.stop(); }, 12000);
       L.out.gain.setTargetAtTime(w[k], t, tc);
     }
+  }
+
+  // ---- Swell and motif playback ----
+  function ensBus(dryAmt, wetAmt) {
+    const bus = ctx.createGain(), d = ctx.createGain(), w = ctx.createGain();
+    d.gain.value = dryAmt; w.gain.value = wetAmt; bus.connect(d); d.connect(dry); bus.connect(w); w.connect(wetIn);
+    return { bus, nodes: [bus, d, w] };
+  }
+  const canPlay = () => ready && !muted && !hidden && ctx.state === 'running';
+  // About 3 s: strings on open fifths and a rising band of noise swell, a timpani note at the peak, then it lets go.
+  function swell() {
+    if (!canPlay()) return 0;
+    const D = 3.2, t = ctx.currentTime + 0.05, E = ensBus(0.55, 0.7), bus = E.bus;
+    bus.gain.setValueAtTime(0.0001, t); bus.gain.exponentialRampToValueAtTime(1, t + 2.5); bus.gain.setTargetAtTime(0, t + 2.6, 0.3);
+    const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+    n.buffer = noiseBuf.pink; n.loop = true; n.loopStart = rnd(0, 2);
+    bp.type = 'bandpass'; bp.Q.value = 1.1; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 2.5);
+    ng.gain.value = 0.35; n.connect(bp); bp.connect(ng); ng.connect(bus); n.start(t); n.stop(t + D + 1);
+    reserve += 8;
+    [50, 57, 62, 69, 74].forEach((m, i) => toneVoice(bus, p435(m), t + i * 0.05, D + 0.4, 0.028, Object.assign({}, TONE.bow, { att: 0.25, rel: 0.5, lp: 6 })));
+    timpVoice(bus, p435(50), t + 2.45, 0.1);
+    setTimeout(() => { reserve -= 8; E.nodes.concat([n, bp, ng]).forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); }, (D + 2.5) * 1000);
+    return D;
+  }
+  // Tempo (seconds per quarter), tonic (MIDI, as written) and wind lead for each motif.
+  const MOTIF_PLAY = { love: [0.72, 79, 'flute'], giselle: [0.42, 79, 'flute'], wilis: [0.8, 75, 'clar'] };
+  function playMotif(name) {
+    const m = MOTIFS[name], cfg = MOTIF_PLAY[name];
+    if (!m || !m.notes || !cfg || !canPlay()) return Promise.resolve(0);
+    stopMotif();
+    const [q, tonic, lead] = cfg, E = ensBus(0.6, 0.6), bus = E.bus; motifBus = E;
+    bus.gain.value = 1;
+    let off = 0.3;                                                       // seconds from now
+    const total = m.notes.reduce((s, [, b]) => s + b * q, 0) + 0.3;
+    reserve += 6;
+    const t0 = ctx.currentTime;
+    const at = (sec) => Math.max(ctx.currentTime + 0.02, t0 + sec);
+    [tonic - 24, tonic - 17].forEach((s) => toneVoice(bus, p435(s), at(0.3), total + 0.5, 0.012, Object.assign({}, TONE.bow, { att: 0.9, rel: 1.2 })));   // open fifth underneath
+    m.notes.forEach(([semi, beats]) => {
+      const d = beats * q, start = off; off += d;
+      if (semi === null) return;
+      motifTimers.push(setTimeout(() => {                                // scheduled just ahead, so the voice count stays honest
+        if (!canPlay()) return;
+        toneVoice(bus, p435(tonic + semi), at(start), d + 0.06, 0.035, TONE[lead]);
+        toneVoice(bus, p435(tonic + semi - 12), at(start), d + 0.1, 0.012, Object.assign({}, TONE.bow, { att: 0.12, rel: 0.35 }));
+      }, Math.max(0, (start - 0.12) * 1000)));
+    });
+    return new Promise((res) => {
+      setTimeout(() => {
+        reserve -= 6; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(total);
+      }, (total + 1.8) * 1000);
+    });
+  }
+  function stopMotif() {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
+    motifTimers.forEach(clearTimeout); motifTimers = [];
+    if (motifBus && ctx) { const b = motifBus.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
   }
 
   // ---- Public ----
@@ -338,8 +476,8 @@ const Sound = (() => {
     if (hidden) suspendSoon(); else resumeIfAllowed();
   }
   function setScene(name) {
-    if (!{ theatre: 1, act1: 1, act2: 1 }[name]) return;
-    scene = name; applyMix(1.6);                                   // time constant 1.6 s: settles in about 5 s
+    if (!{ plan: 1, theatre: 1, act1: 1, act2: 1 }[name]) return;
+    const was = scene; scene = name; applyMix(was === 'plan' ? 2.2 : 1.6);                                   // time constant 1.6 s: settles in about 5 s
   }
   function setProgress(p) {
     const q = Math.min(1, Math.max(0, +p || 0));
@@ -349,11 +487,12 @@ const Sound = (() => {
   function mute(on) {
     muted = !!on;
     if (!ctx) return;
+    if (muted) stopMotif();
     if (muted) suspendSoon(); else resumeIfAllowed();
   }
 
   return {
-    init, setScene, setProgress, mute,
+    init, setScene, setProgress, mute, swell, playMotif, stopMotif,
     useMotifs: (b) => { useMotifs = !!b; },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level
