@@ -474,7 +474,15 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   float sh = shadowAt(vWP, n);
   float dif = max(dot(n, uMoonDir), 0.0) * sh;
-  vec3 alb = vec3(vC * vC);
+  // Tones above 1.5 mark plaster (world.js PLASTER = 2): limewash over uneven render, broken into
+  // soft blotches and faint vertical weathering, fixed in world space so it never crawls.
+  float t = vC;
+  if (vC > 1.5) {
+    t = vC - 2.0;
+    float pl = vn3(vWP * 1.3) * 0.6 + vn3(vWP * 4.3 + 7.0) * 0.4;
+    t *= (0.72 + 0.42 * pl) * (0.9 + 0.1 * vn3(vec3(vWP.x * 7.0, vWP.y * 0.5, vWP.z * 7.0)));
+  }
+  vec3 alb = vec3(t * t);
   vec3 col = alb * MOON * (0.05 + 0.16 * dif) + alb * vec3(0.02, 0.022, 0.024) * (0.5 + 0.5 * n.y);
   // Overcast day: the whole sky is the light, so faces facing up and walls in shade stay open.
   col += alb * uDay * vec3(0.16, 0.155, 0.15) * (0.55 + 0.45 * n.y);
@@ -879,9 +887,11 @@ void main() {
   float r = length((uv - 0.5) * vec2(uAspect, 1.0)) / max(uAspect, 1.0) * 1.4;
   tone *= 1.0 - 0.17 * smoothstep(0.35, 1.0, r);
   // Static grain, fixed to the print: strongest in the mid-tones, as in a fast film.
-  vec2 gq = fc / (1.15 * pxs);
+  // Medium and High get a finer, quieter grain (a slow film); Light keeps the coarser one.
+  bool lite = uLite > 0.5;
+  vec2 gq = fc / ((lite ? 1.15 : 0.8) * pxs);
   float gr = (hash(floor(gq)) - 0.5) * 0.65 + (vnz(gq * 0.55) - 0.5) * 0.7;
-  tone += gr * mix(0.035, 0.06, 4.0 * tone * (1.0 - tone)) * (uLite > 0.5 ? 0.7 : 1.0);
+  tone += gr * (lite ? 0.7 * mix(0.035, 0.06, 4.0 * tone * (1.0 - tone)) : mix(0.02, 0.034, 4.0 * tone * (1.0 - tone)));
   tone = clamp(tone, 0.0, 1.0);
 
   // Silver-gelatin paper: near-neutral blacks, a barely warm paper white.

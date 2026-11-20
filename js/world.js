@@ -244,16 +244,6 @@ function box(m, F, c, s, tone) {
   face(m, [v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], F.n([0, 0, 1]), tone);
   face(m, [v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1)], F.n([0, 0, -1]), tone);
 }
-// A pitched roof: ridge along local x at height h above y0, eaves overhanging the walls.
-function roof(m, F, y0, w, d, h, tone) {
-  const p = (x, y, z) => F.p([x, y0 + y, z]);
-  const sl = norm([0, d / 2, h]);
-  face(m, [p(-w / 2, 0, d / 2), p(w / 2, 0, d / 2), p(w / 2, h, 0), p(-w / 2, h, 0)], F.n(sl), tone);
-  face(m, [p(w / 2, 0, -d / 2), p(-w / 2, 0, -d / 2), p(-w / 2, h, 0), p(w / 2, h, 0)], F.n([0, sl[1], -sl[2]]), tone);
-  face(m, [p(w / 2 - 0.3, 0, d / 2), p(w / 2 - 0.3, 0, -d / 2), p(w / 2 - 0.3, h, 0)], F.n([1, 0, 0]), tone * 0.8);
-  face(m, [p(-w / 2 + 0.3, 0, -d / 2), p(-w / 2 + 0.3, 0, d / 2), p(-w / 2 + 0.3, h, 0)], F.n([-1, 0, 0]), tone * 0.8);
-  face(m, [p(-w / 2, -0.25, d / 2 + 0.05), p(w / 2, -0.25, d / 2 + 0.05), p(w / 2, 0.02, d / 2), p(-w / 2, 0.02, d / 2)], F.n([0, 0, 1]), tone * 0.5);   // thick thatch eave
-}
 // A tube along an axis: radius r0 at a, r1 at b (r1 = 0 makes a cone), smooth round, flat cap.
 function tube(m, a, b, r0, r1, tone, seg = 12) {
   const d = norm(sub(b, a)), u = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = cross(d, u);
@@ -266,6 +256,57 @@ function tube(m, a, b, r0, r1, tone, seg = 12) {
   }
   for (let i = 0; i < seg; i++) { const k = base + i * 2; m.I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   if (r1 > 0) face(m, Array.from({ length: seg }, (_, i) => { const t = -i / seg * TAU; return add(b, add(scale(u, Math.cos(t) * r1), scale(w, Math.sin(t) * r1))); }), d, tone);
+}
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+// A face with a tone per corner, so a wall can darken toward its eave.
+function faceC(m, pts, n, tones) {
+  const b = m.P.length / 3;
+  pts.forEach((p, i) => { m.P.push(...p); m.N.push(...n); m.C.push(tones[i]); });
+  for (let i = 1; i < pts.length - 1; i++) m.I.push(b, b + i, b + i + 1);
+}
+// Plastered walls on a darker plinth. PLASTER is added to the tone so VILLAGE_FRAG knows to break the
+// surface up (limewash blotches, weathering); a band under the eave darkens toward the thatch.
+const PLASTER = 2;
+function walls(m, F, w, d, h, tone, plinth, ptone) {
+  box(m, F, [0, plinth / 2, 0], [w + 0.12, plinth, d + 0.12], ptone);
+  const hx = w / 2, hz = d / 2, ys = [plinth, h - 1.05, h], ts = [tone, tone * 0.96, tone * 0.42];
+  for (const [a, b, n] of [[[-hx, hz], [hx, hz], [0, 0, 1]], [[hx, hz], [hx, -hz], [1, 0, 0]], [[hx, -hz], [-hx, -hz], [0, 0, -1]], [[-hx, -hz], [-hx, hz], [-1, 0, 0]]]) {
+    for (let k = 0; k < 2; k++) {
+      const [y0, y1, t0, t1] = [ys[k], ys[k + 1], PLASTER + ts[k], PLASTER + ts[k + 1]];
+      faceC(m, [F.p([a[0], y0, a[1]]), F.p([b[0], y0, b[1]]), F.p([b[0], y1, b[1]]), F.p([a[0], y1, a[1]])], F.n(n), [t0, t0, t1, t1]);
+    }
+  }
+}
+// Thatch: a thick, rounded, hipped heap of straw over a w x d footprint (eaves included), as a heightfield:
+// steep rounded slopes, a rolled ridge, a bullnose lip of radius r at the eaves, a lumpy surface,
+// and tones streaked down the fall line, darker on the lip.
+function thatch(m, F, y0, w, d, h, tone, seed, r = 0.35) {
+  const hw = w / 2, hd = d / 2, k0 = Math.sqrt(0.03), k1 = Math.sqrt(1.03);
+  const smin = (a, b, k) => { const t = clamp01(0.5 + 0.5 * (b - a) / k); return b + (a - b) * t - k * t * (1 - t); };
+  const edge = (x, z) => Math.max(0, Math.min(hw - Math.abs(x), hd - Math.abs(z)));
+  const Y = (x, z) => {
+    const zn = z / hd, e = edge(x, z);
+    const fz = (k1 - Math.sqrt(zn * zn + 0.03)) / (k1 - k0);
+    let y = smin(h * fz, (hw - Math.abs(x)) * 1.9, 0.6);
+    y += 0.16 * Math.exp(-zn * zn * 45) * clamp01((hw - Math.abs(x) - 0.8) / 0.6);         // the rolled ridge
+    y += 0.26 * (fbm(x * 0.8 + seed, z * 1.1 - seed, 3) - 0.5) * 2 * clamp01(e / (2 * r));  // uneven straw
+    const q = Math.min(e, r);
+    return y - r + Math.sqrt(Math.max(0, r * r - (r - q) * (r - q)));                       // the bullnose lip
+  };
+  const NX = 40, NZ = 30, base = m.P.length / 3, eps = 0.03;
+  const sp = (t) => 0.5 * ((2 * t - 1) + -Math.cos(Math.PI * t));   // denser at the eaves, where the lip curls
+  for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
+    const x = sp(i / NX) * hw, z = sp(j / NZ) * hd, y = Y(x, z);
+    const dx = (Y(x + eps, z) - Y(x - eps, z)) / (2 * eps), dz = (Y(x, z + eps) - Y(x, z - eps)) / (2 * eps);
+    m.P.push(...F.p([x, y0 + y, z])); m.N.push(...F.n(norm([-dx, 1, -dz])));
+    const e = edge(x, z), streak = fbm(x * 5.3 + seed, Math.abs(z) * 0.7 + seed * 2, 3);
+    m.C.push(tone * (0.6 + 0.65 * streak) * (0.55 + 0.45 * clamp01(e / r)) * (0.85 + 0.15 * clamp01(y / h)));
+  }
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const a = base + j * (NX + 1) + i, b = a + NX + 1;
+    m.I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  face(m, [F.p([-hw, y0 - r, hd]), F.p([hw, y0 - r, hd]), F.p([hw, y0 - r, -hd]), F.p([-hw, y0 - r, -hd])], F.n([0, -1, 0]), tone * 0.35);
 }
 // An engraved mass: a lumpy sphere (foliage, vines, rock), normals from the sphere so the hatching curls round it.
 // cn: an optional centre whose outward direction is blended into the normals (bend), so a crown of
@@ -294,16 +335,21 @@ const ground = (pts) => Math.min(...pts.map(([x, z]) => terrainH(x, z)));
 function tree(m, r, x, z, size = 1) {
   const y = terrainH(x, z) - 0.2, h = (3 + r() * 1.2) * size;
   tube(m, [x, y, z], [x + (r() - 0.5) * 0.4, y + h, z], 0.32 * size, 0.18 * size, 0.22, 7);
-  // The crown: many small leaf masses on a domed envelope; their normals lean to the crown's own dome,
-  // so it shades as one soft mass with a broken edge, darker underneath.
-  const n = 34 + Math.floor(r() * 10), cc = [x, y + h + 1.4 * size, z];
-  for (let i = 0; i < n; i++) {
-    const a = r() * TAU, e = Math.acos(1 - r() * 1.3), R0 = 2.5 * size * (0.8 + r() * 0.25);
-    const c = [x + Math.cos(a) * Math.sin(e) * R0, y + h + 1.4 * size + Math.cos(e) * R0 * 0.85, z + Math.sin(a) * Math.sin(e) * R0];
-    blob(m, c, (0.5 + r() * 0.45) * size, 0.9, r() * 9, 0.4 + 0.08 * Math.cos(e) + r() * 0.05, 0.55, cc, 0.8);
+  // The crown: 5 to 8 clusters of leaf masses round the envelope, each on its own bough and shading as
+  // its own soft volume, with sky between them; one cluster caps the top so the silhouette stays a linden.
+  const cc = [x, y + h + 1.4 * size, z], nc = 5 + Math.floor(r() * 4), a0 = r() * TAU;
+  for (let k = 0; k < nc; k++) {
+    const a = a0 + k / nc * TAU + (r() - 0.5) * 0.8, e = k === 0 ? 0.1 : 0.6 + r() * 0.75;
+    const R0 = 2.3 * size * (0.85 + r() * 0.3), cr = (0.75 + r() * 0.35) * size;
+    const ce = [x + Math.cos(a) * Math.sin(e) * R0, cc[1] + Math.cos(e) * R0 * 0.75, z + Math.sin(a) * Math.sin(e) * R0];
+    tube(m, [x, y + h * (0.6 + r() * 0.25), z], ce, 0.13 * size, 0.05 * size, 0.2, 5);
+    const nm = 5 + Math.floor(r() * 4);
+    for (let j = 0; j < nm; j++) {
+      const o = [(r() - 0.5) * 1.5 * cr, (r() - 0.5) * 1.1 * cr, (r() - 0.5) * 1.5 * cr];
+      const tone = Math.min(0.5, 0.35 + 0.08 * Math.cos(e) + 0.07 * o[1] / cr + r() * 0.04);
+      blob(m, add(ce, o), (0.38 + r() * 0.3) * size, 0.85, r() * 9, tone, 0.55, ce, 0.7);
+    }
   }
-  tube(m, [x, y + h * 0.7, z], [x + 1.2 * size, y + h + 1.2 * size, z + 0.4], 0.14 * size, 0.06 * size, 0.22, 5);
-  tube(m, [x, y + h * 0.8, z], [x - 1.1 * size, y + h + 1.0 * size, z - 0.5], 0.13 * size, 0.06 * size, 0.22, 5);
 }
 
 export function buildVillage() {
@@ -312,15 +358,30 @@ export function buildVillage() {
   // Giselle's cottage: whitewashed, thatched, half buried in vines, the bench by the door.
   {
     const [x, z] = at(44, -8.2), y = ground([[x - 3, z - 3], [x + 3, z + 3], [x, z]]) - 0.15, F = frame([x, y, z], 0.75);
-    box(m, F, [0, 1.3, 0], [5, 2.6, 4], 0.82);
+    walls(m, F, 5, 4, 2.6, 0.58, 0.5, 0.22);
     box(m, F, [-0.9, 0.95, 2.02], [0.95, 1.9, 0.08], 0.12);   // the door
     box(m, F, [1.3, 1.6, 2.02], [0.75, 0.62, 0.06], 0.06);    // the window
-    box(m, F, [1.3, 1.26, 2.12], [1.0, 0.08, 0.2], 0.6);      // its sill
-    roof(m, F, 2.55, 6.4, 5.4, 2.7, 0.4);
-    box(m, F, [-1.6, 4.6, -0.5], [0.6, 1.6, 0.6], 0.55);      // chimney
-    box(m, F, [0.9, 0.46, 2.75], [1.8, 0.08, 0.48], 0.66);    // the bench
-    box(m, F, [0.2, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
-    box(m, F, [1.6, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
+    box(m, F, [1.3, 1.26, 2.12], [1.0, 0.08, 0.2], 0.36);     // its sill
+    // The timber frame: sill and top plates, corner and opening posts, braces, all a little proud of the plaster.
+    const T = 0.13, brace = (a, b) => tube(m, F.p(a), F.p(b), 0.06, 0.06, T, 4);
+    for (const [y, sy] of [[0.55, 0.16], [2.47, 0.18]]) {
+      box(m, F, [0, y, 2.03], [5.04, sy, 0.1], T); box(m, F, [0, y, -2.03], [5.04, sy, 0.1], T);
+      for (const s of [-1, 1]) box(m, F, [s * 2.53, y, 0], [0.1, sy, 4.04], T);
+    }
+    for (const px of [-2.44, -1.44, -0.36, 0.86, 1.74, 2.44]) box(m, F, [px, 1.5, 2.04], [0.14, 1.9, 0.1], T);
+    box(m, F, [-0.9, 1.98, 2.04], [1.2, 0.14, 0.1], T);
+    for (const [a, b] of [[-2.44, -1.44], [-0.36, 0.86], [1.74, 2.44]]) box(m, F, [(a + b) / 2, 1.3, 2.04], [b - a, 0.12, 0.1], T);
+    box(m, F, [1.3, 1.97, 2.04], [1.0, 0.13, 0.1], T);
+    brace([2.36, 0.64, 2.06], [1.82, 2.38, 2.06]);
+    for (const s of [-1, 1]) {
+      box(m, F, [s * 2.54, 1.5, 0], [0.1, 1.9, 0.14], T);
+      brace([s * 2.56, 0.64, 1.9], [s * 2.56, 2.38, 0.1]); brace([s * 2.56, 0.64, -1.9], [s * 2.56, 2.38, -0.1]);
+    }
+    thatch(m, F, 2.55, 6.4, 5.4, 2.7, 0.4, 3);
+    box(m, F, [-1.6, 4.6, -0.5], [0.6, 1.6, 0.6], PLASTER + 0.42);   // chimney
+    box(m, F, [0.9, 0.46, 2.75], [1.8, 0.08, 0.48], 0.4);    // the bench
+    box(m, F, [0.2, 0.22, 2.75], [0.1, 0.44, 0.4], 0.24);
+    box(m, F, [1.6, 0.22, 2.75], [0.1, 0.44, 0.4], 0.24);
     // The vine: a dense nest on the left and back, climbing over the eave and round the door.
     // Vines climb the walls and corners up to the eave, never onto the thatch.
     const V = [[-2.6, 0.6, 1.6, 1.1], [-2.7, 1.6, 0.4, 1.0], [-2.65, 1.4, -1.2, 0.9], [-1.6, 0.5, 2.3, 0.75],
@@ -338,14 +399,14 @@ export function buildVillage() {
     });
     tube(m, F.p([-2.6, 0, 3.4]), F.p([-2.4, 2.4, 3.2]), 0.07, 0.05, 0.25, 5);   // a vine pole
   }
-  // Loys's hut opposite: low planks, a shallow roof, a woodpile.
+  // Loys's hut opposite: low planks, a low thatch, a woodpile.
   {
     const [x, z] = at(42, 8.4), y = ground([[x - 2.5, z - 2.5], [x + 2.5, z + 2.5], [x, z]]) - 0.15, F = frame([x, y, z], -0.75);
-    box(m, F, [0, 1.1, 0], [4.2, 2.2, 3.4], 0.6);
-    for (let i = 0; i < 6; i++) box(m, F, [-2.1 + i * 0.84 + 0.42, 1.1, 1.72], [0.04, 2.2, 0.04], 0.25);   // plank seams
+    walls(m, F, 4.2, 3.4, 2.2, 0.5, 0.35, 0.2);
+    for (let i = 0; i < 6; i++) box(m, F, [-2.1 + i * 0.84 + 0.42, 1.25, 1.72], [0.04, 1.8, 0.04], 0.22);   // plank seams
     box(m, F, [0.8, 0.9, 1.74], [0.9, 1.8, 0.08], 0.1);
-    roof(m, F, 2.15, 5.0, 4.4, 1.3, 0.42);
-    for (let i = 0; i < 3; i++) tube(m, F.p([-2.7, 0.25 + i * 0.4, 1.5]), F.p([-2.7, 0.25 + i * 0.4, -1.5]), 0.2, 0.2, 0.5, 6);
+    thatch(m, F, 2.15, 5.0, 4.4, 1.6, 0.36, 7, 0.26);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) tube(m, F.p([-2.7 + (j - 1 + i * 0.5) * 0.36, 0.2 + i * 0.32, 1.5]), F.p([-2.7 + (j - 1 + i * 0.5) * 0.36, 0.2 + i * 0.32, -1.5]), 0.16, 0.16, 0.3 + (j % 2) * 0.06, 7);   // the woodpile
   }
   // Vine terraces: rows that follow the hill, posts in rhythm, on the slopes either side of the village.
   const terrace = (z0, z1, off, tone) => {
@@ -372,16 +433,40 @@ export function buildVillage() {
   }
   // Linden trees in pairs down the road, framing each station like the wings of a stage.
   [[60, -11], [60, 10.5], [47, -14], [46, 13.5], [33, -10], [31, 11], [24, -12], [17, 10.5], [26, 7]].forEach(([z, o], i) => tree(m, rng(70 + i), ...at(z, o), 0.9 + (i % 3) * 0.15));
-  // The harvest cart: a bed, two wheels, a stack of sheaves.
+  // The harvest cart: a slatted wagon on two spoked wheels, heaped with grapes and vine leaves, baskets beside it.
   {
     const [x, z] = at(21, -6), y = terrainH(x, z), F = frame([x, y, z], 0.64);
-    box(m, F, [0, 0.85, 0], [2.6, 0.4, 1.5], 0.55);
+    box(m, F, [0, 0.84, 0], [2.6, 0.08, 1.4], 0.26);                         // the bed
     for (const s of [-1, 1]) {
-      tube(m, F.p([0.2, 0.5, s * 0.8]), F.p([0.2, 0.5, s * 0.9]), 0.5, 0.5, 0.3, 16);
-      for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI; tube(m, F.p([0.2 - Math.cos(a) * 0.46, 0.5 - Math.sin(a) * 0.46, s * 0.94]), F.p([0.2 + Math.cos(a) * 0.46, 0.5 + Math.sin(a) * 0.46, s * 0.94]), 0.035, 0.035, 0.2, 4); }
+      box(m, F, [0, 0.74, s * 0.5], [2.9, 0.12, 0.12], 0.18);                // the beams under it
+      for (const ry of [1.1, 1.42]) box(m, F, [0, ry, s * 0.72], [2.62, 0.07, 0.06], 0.24);
+      for (let k = 0; k <= 10; k++) box(m, F, [-1.27 + k * 0.254, 1.12, s * 0.72], [0.06, 0.6, 0.05], 0.27 + (k % 3) * 0.03);
+      for (const ry of [1.1, 1.42]) box(m, F, [s * 1.3, ry, 0], [0.06, 0.07, 1.46], 0.24);
+      for (let k = 0; k <= 4; k++) box(m, F, [s * 1.3, 1.12, -0.6 + k * 0.3], [0.05, 0.6, 0.06], 0.27);
+      // A wheel: an iron-shod rim, a hub, ten spokes.
+      const wc = [0.2, 0.62, s * 0.9], R = 0.6, wp = (a, rr) => F.p([wc[0] + Math.cos(a) * rr, wc[1] + Math.sin(a) * rr, wc[2]]);
+      for (let i = 0; i < 24; i++) tube(m, wp(i / 24 * TAU, R), wp((i + 1) / 24 * TAU, R), 0.055, 0.055, 0.16, 5);
+      tube(m, F.p([0.2, 0.62, s * 0.78]), F.p([0.2, 0.62, s * 1.02]), 0.11, 0.08, 0.14, 8);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; tube(m, wp(a, 0.08), wp(a, R - 0.04), 0.028, 0.022, 0.24, 4); }
     }
-    tube(m, F.p([1.3, 0.85, 0.3]), F.p([3.4, 0.4, 0.5]), 0.05, 0.05, 0.3, 5);
-    blob(m, F.p([-0.1, 1.55, 0]), 1.1, 0.6, 4, 0.62, 0.2);
+    tube(m, F.p([0.2, 0.62, -0.95]), F.p([0.2, 0.62, 0.95]), 0.05, 0.05, 0.12, 6);   // the axle
+    for (const s of [-1, 1]) tube(m, F.p([1.3, 0.8, s * 0.42]), F.p([3.3, 0.35, s * 0.5]), 0.05, 0.04, 0.24, 5);   // the shafts
+    // The load: a heap of grape clusters and leaves over two dark mounds, highest in the middle.
+    for (const sx of [-0.55, 0.55]) blob(m, F.p([sx, 1.35, 0]), 0.66, 0.75, 4 + sx, 0.16, 0.3);
+    for (let i = 0; i < 70; i++) {
+      let u, v;
+      do { u = r() * 2 - 1; v = r() * 2 - 1; } while (u * u + v * v > 1);
+      const hy = 1.3 + 0.85 * (1 - u * u - v * v) * (0.7 + 0.3 * r()), c = F.p([u * 1.1, hy, v * 0.6]);
+      if (r() < 0.6) blob(m, c, 0.13 + r() * 0.09, 1.25, 60 + i, 0.14 + r() * 0.12, 0.6);   // a bunch
+      else blob(m, c, 0.2 + r() * 0.12, 0.35, 60 + i, 0.3 + r() * 0.15, 0.45);              // a leaf
+    }
+    // Woven baskets: tapered bands in alternating tones, filled with grapes.
+    for (const [bx, bz, sc] of [[1.9, 1.5, 1], [2.55, 0.65, 0.85], [-1.7, -1.35, 0.9]]) {
+      const bp = (yy) => F.p([bx, yy * sc, bz]);
+      for (let b = 0; b < 9; b++) tube(m, bp(b * 0.061), bp((b + 1) * 0.061), (0.27 + b * 0.014) * sc, (0.27 + (b + 1) * 0.014) * sc, (b % 2 ? 0.34 : 0.3) - b * 0.004, 14);
+      tube(m, bp(0.55), bp(0.6), 0.41 * sc, 0.41 * sc, 0.22, 14);
+      for (let k = 0; k < 7; k++) blob(m, add(bp(0.6), F.n([(r() - 0.5) * 0.45 * sc, 0.04, (r() - 0.5) * 0.45 * sc])), 0.11 * sc, 1.2, 90 + k, 0.15 + r() * 0.1, 0.6);
+    }
     // The harvest pole with its crown of vine, where Giselle is crowned queen of the vintage.
     const pb = F.p([-2.6, 0, 1.4]);
     tube(m, pb, [pb[0], pb[1] + 4.6, pb[2]], 0.07, 0.05, 0.3, 6);
@@ -389,7 +474,6 @@ export function buildVillage() {
       const a = k / 14 * TAU;
       blob(m, [pb[0] + Math.cos(a) * 0.55, pb[1] + 4.1 + Math.sin(a * 3) * 0.06, pb[2] + Math.sin(a) * 0.55], 0.2, 0.9, 50 + k, 0.3, 0.5);
     }
-    for (const [bx, bz] of [[1.9, 1.5], [2.6, 0.7]]) tube(m, F.p([bx, 0, bz]), F.p([bx, 0.95, bz]), 0.38, 0.38, 0.5, 12);
   }
   tree(m, rng(91), ...at(16, -12), 1.35);
   // The castle on its rock crest: pepper-pot turrets, drawn far and fine.

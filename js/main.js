@@ -30,9 +30,10 @@ const EDGE = 0.45;
 const STATIONS = [EDGE, 0.632, 0.813, 1];                  // keys 1-4: the Act II stations
 // Act I, seven stations along the village road (working titles, not shown):
 // dawn on the hill, two doors, the petals, Berthe's warning, horns, harvest and the reveal, the sword and the mad scene.
-// Each holds a composition: [progress, yaw (+ right), pitch].
+// Each holds a composition: [progress, yaw (+ right), pitch, dolly back (m), dolly side (m, + right)].
+// The dolly moves the camera off the road so a close subject sits in its surroundings.
 // Each is framed like a 1959 stage photograph: a low horizon, a strong diagonal, open sky as negative space.
-const STAGE = [[0, -0.42, 0.1], [0.042, 0.06, 0.07], [0.079, -0.3, -0.12], [0.108, -0.72, 0.06], [0.208, 0.88, 0.08],
+const STAGE = [[0, -0.42, 0.1], [0.042, 0.06, 0.07], [0.079, -0.3, -0.12], [0.108, -0.7, 0.06, 4.5, 2.2], [0.208, 0.88, 0.08],
   [0.275, -0.62, 0.03], [0.335, 0.1, 0.02], [EDGE, 0, 0]];
 const ACT1 = STAGE.slice(0, 7).map((s) => s[0]);
 const ANCHORS = [...ACT1, ...STATIONS];   // every stop on the walk (reduced-motion steps, the station magnet)
@@ -43,7 +44,8 @@ function stageAt(p) {
   let i = 0;
   while (i < STAGE.length - 2 && p > STAGE[i + 1][0]) i++;
   const [a, b] = [STAGE[i], STAGE[i + 1]], t = smoothstep(0, 1, clamp((p - a[0]) / (b[0] - a[0]), 0, 1));
-  return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const g = (k) => (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t;
+  return [g(1), g(2), g(3), g(4)];
 }
 const camPts = [];
 for (let z = 62; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
@@ -443,7 +445,7 @@ async function init() {
     // The poster sets the vanishing point in the right two thirds; walking recentres it.
     const shiftT = entered ? 0 : portrait ? 0.3 : 0.36;
     shift += (shiftT - shift) * (calm() ? 1 : 1 - Math.exp(-dt * 1.5));
-    const st = orbit.on ? [0, 0] : stageAt(prog);
+    const st = orbit.on ? [0, 0, 0, 0] : stageAt(prog);
     look.yaw = (look.debug || 0) + st[0] + look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
     look.pitch = (portrait ? 0.19 - 0.17 * veil : -0.05) + st[1] + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
 
@@ -454,6 +456,11 @@ async function init() {
     const toGrave = norm([GRAVE.x - pos[0], 0, GRAVE.z - pos[2]]);
     fwd = norm(add(scale(fwd, 1 - smoothstep(0.8, 1, prog)), scale(toGrave, smoothstep(0.8, 1, prog))));
     let right = norm(cross(fwd, [0, 1, 0]));
+    if (st[2] || st[3]) {   // the station's dolly: step back and aside, keeping the eye height over the ground
+      const h0 = terrainH(pos[0], pos[2]);
+      pos = add(pos, add(scale(fwd, -st[2]), scale(right, st[3])));
+      pos[1] += terrainH(pos[0], pos[2]) - h0;
+    }
     fwd = norm(add(scale(fwd, Math.cos(look.yaw)), scale(right, Math.sin(look.yaw))));
     right = norm(cross(fwd, [0, 1, 0]));
     fwd = norm(add(scale(fwd, Math.cos(look.pitch)), [0, Math.sin(look.pitch), 0]));
