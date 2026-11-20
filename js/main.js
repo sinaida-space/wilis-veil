@@ -27,14 +27,27 @@ const MOON = norm([-0.22, 0.3, -1]);
 // One road from the village (0) to Giselle's grave (1); the forest edge sits at EDGE.
 const EDGE = 0.45;
 const STATIONS = [EDGE, 0.632, 0.813, 1];                  // keys 1-4: the Act II stations
-const ANCHORS = [0, 0.12, 0.27, EDGE, 0.632, 0.813, 1];   // every stop on the walk (reduced-motion steps)
-// Your walk is the clock: overcast day in the village, dusk along the road, moonlight from the forest edge.
-const dayAt = (p) => 1 - smoothstep(0.05, EDGE, p);
+// Act I, seven stations along the village road (working titles, not shown):
+// dawn on the hill, two doors, the petals, Berthe's warning, horns, harvest and the reveal, the sword and the mad scene.
+// Each holds a composition: [progress, yaw (+ right), pitch].
+const STAGE = [[0, -0.42, 0.02], [0.042, 0, 0], [0.079, -0.3, -0.2], [0.108, -0.95, -0.02], [0.208, 0.88, 0.02],
+  [0.275, -0.62, -0.04], [0.335, 0, -0.08], [EDGE, 0, 0]];
+const ACT1 = STAGE.slice(0, 7).map((s) => s[0]);
+const ANCHORS = [...ACT1, ...STATIONS];   // every stop on the walk (reduced-motion steps, the station magnet)
+// Your walk is the clock: autumn sun in the village, dusk past the last station, moonlight from the forest edge.
+const dayAt = (p) => 1 - smoothstep(0.33, EDGE, p);
+const chromaAt = (p) => 1 - smoothstep(0.41, EDGE, p);   // the backcloth goes last, then the print is silver
+function stageAt(p) {
+  let i = 0;
+  while (i < STAGE.length - 2 && p > STAGE[i + 1][0]) i++;
+  const [a, b] = [STAGE[i], STAGE[i + 1]], t = smoothstep(0, 1, clamp((p - a[0]) / (b[0] - a[0]), 0, 1));
+  return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
 const camPts = [];
 for (let z = 62; z >= -58; z -= 6) camPts.push([pathX(z), terrainH(pathX(z), z) + 1.55, z]);
 
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
-let prog = EDGE, progTarget = EDGE, shift = 0.3, curAct = '';
+let prog = 0, progTarget = 0, shift = 0.3, curAct = '';
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
@@ -104,7 +117,7 @@ orbitBtn.addEventListener('click', () => setOrbit(!orbit.on));
 
 function enter() {
   if (!gateDone) return;
-  if (entered) { progTarget = STATIONS[0]; return; }
+  if (entered) { progTarget = ANCHORS.find((a) => a > progTarget + 1e-3) ?? 1; return; }   // walk on to the next station
   entered = true;
   document.body.classList.add('in-forest');
   overlay.classList.add('gone');
@@ -154,7 +167,7 @@ async function init() {
   const SRC = {
     sky: [S.FS_VERT, S.SKY_FRAG], terrain: [S.TERRAIN_VERT, S.TERRAIN_FRAG],
     blade: [S.BLADE_VERT, S.GRASS_FRAG],
-    tree: [S.TREE_VERT, S.TREE_FRAG], stone: [S.STONE_VERT, S.STONE_FRAG],
+    tree: [S.TREE_VERT, S.TREE_FRAG], stone: [S.STONE_VERT, S.STONE_FRAG], paint: [S.PAINT_VERT, S.PAINT_FRAG],
     dancer: [S.FS_VERT, S.DANCER_FRAG], sheet: [S.SHEET_VERT, S.SHEET_FRAG],
     ssao: [S.FS_VERT, S.SSAO_FRAG], blur: [S.FS_VERT, S.BLUR_FRAG], ssr: [S.FS_VERT, S.SSR_FRAG],
     mote: [S.MOTE_VERT, S.MOTE_FRAG], trail: [S.FS_VERT, S.TRAIL_FRAG],
@@ -178,10 +191,8 @@ async function init() {
   const graves = W.scatterGraves(33);
   const stoneMesh = [W.buildCross(), W.buildHeadstone(), W.buildGiselle()];
   const anchors = W.wiliAnchors(5);
-  // Act I: the village set.
-  const village = W.scatterVillage();
-  const villageMesh = [W.buildCottage(5.2, 7, 2.7, 2.7, 0.5), W.buildCottage(5.6, 7.6, 3.0, 2.4, 0.4), W.buildCottage(4.8, 6.4, 2.6, 2.5, 0.4),
-    W.buildBench(), W.buildVine(), W.buildCastle()];
+  // Act I: the painted scenery.
+  const fl = W.buildFlats();
   const NW = anchors.length;
   step++; await tick();
 
@@ -199,8 +210,8 @@ async function init() {
     return { ...vao(gl, P.tree, { aPos: { data: t.pos, size: 3 }, aNor: { data: t.nor, size: 3 }, aT: { data: t.t, size: 1 }, aInst: { data: inst.a, size: 4, div: 1 }, aScale: { data: inst.s, size: 1, div: 1 } }, t.idx), n: inst.n };
   });
   const stoneVao = (mesh, inst) => ({ ...vao(gl, P.stone, { aPos: { data: mesh.pos, size: 3 }, aNor: { data: mesh.nor, size: 3 }, aInst: { data: inst.a, size: 4, div: 1 }, aInst2: { data: inst.b, size: 4, div: 1 } }, mesh.idx), n: inst.n });
-  const stones = [stoneVao(stoneMesh[0], graves.cross), stoneVao(stoneMesh[1], graves.stone), stoneVao(stoneMesh[2], graves.giselle),
-    ...['giselle', 'loys', 'houses', 'bench', 'vines', 'castle'].map((k, i) => stoneVao(villageMesh[i], village[k]))];
+  const stones = [stoneVao(stoneMesh[0], graves.cross), stoneVao(stoneMesh[1], graves.stone), stoneVao(stoneMesh[2], graves.giselle)];
+  const flats = vao(gl, P.paint, { aPos: { data: fl.pos, size: 3 }, aNor: { data: fl.nor, size: 3 }, aUv: { data: fl.uv, size: 2 }, aK: { data: fl.k, size: 4 }, aD: { data: fl.d, size: 1 } }, fl.idx);
   const wiliA = new Float32Array(64), wiliB = new Float32Array(64), pose = new Float32Array(64);
   const facing = anchors.map(() => 1);
   const empty = gl.createVertexArray();
@@ -300,9 +311,10 @@ async function init() {
 
   // ---------- Input ----------
   const fwdKeys = ['ArrowUp', 'KeyW'], backKeys = ['ArrowDown', 'KeyS'];
-  let stepLock = 0;
+  let stepLock = 0, lastGlide = -9;
   const glide = (amount) => {
     if (!entered) return;
+    lastGlide = time;
     if (reduced) {
       if (time < stepLock) return;
       stepLock = time + 0.7;
@@ -401,6 +413,10 @@ async function init() {
       if (backKeys.some((k) => keys.has(k))) kf -= 1;
       if (kf) glide(kf * dt * 0.07);
     }
+    if (entered && !reduced && time - lastGlide > 1.2) {
+      const near = ANCHORS.reduce((a, b) => (Math.abs(b - progTarget) < Math.abs(a - progTarget) ? b : a));
+      if (Math.abs(near - progTarget) < 0.04) progTarget += (near - progTarget) * (1 - Math.exp(-dt * 2));
+    }
     const ease = 1 - Math.exp(-dt * 1.3);
     prog = reduced ? progTarget : prog + (progTarget - prog) * ease;
 
@@ -420,8 +436,9 @@ async function init() {
     // The poster sets the vanishing point in the right two thirds; walking recentres it.
     const shiftT = entered ? 0 : portrait ? 0.3 : 0.36;
     shift += (shiftT - shift) * (calm() ? 1 : 1 - Math.exp(-dt * 1.5));
-    look.yaw = (look.debug || 0) + look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
-    look.pitch = (portrait ? 0.19 - 0.17 * veil : -0.05) + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
+    const st = orbit.on ? [0, 0] : stageAt(prog);
+    look.yaw = (look.debug || 0) + st[0] + look.hx * 0.12 + look.dragYaw + look.keyYaw + Math.sin(time * 0.1) * 0.02 * idle;
+    look.pitch = (portrait ? 0.19 - 0.17 * veil : -0.05) + st[1] + look.hy * 0.06 + look.dragPitch + Math.sin(time * 0.15) * 0.008 * idle;
 
     let pos = spline(camPts, prog);
     pos[1] += Math.sin(time * 0.4) * 0.015 * idle;
@@ -532,6 +549,11 @@ async function init() {
     gl.drawElements(gl.TRIANGLES, terrain.count, gl.UNSIGNED_INT, 0);
     use(gl, P.stone, C);
     stones.forEach((s) => drawI(s, s.n));
+    if (prog < 0.62) {   // the flats are behind the walker deep in the forest
+      use(gl, P.paint, { ...C, uProg: prog });
+      gl.bindVertexArray(flats.v);
+      gl.drawElements(gl.TRIANGLES, flats.count, gl.UNSIGNED_INT, 0);
+    }
     use(gl, P.tree, C);
     trees.forEach((t) => drawI(t, t.n));
     use(gl, P.blade, C);
@@ -612,7 +634,7 @@ async function init() {
     use(gl, P.comp, {
       uScene: T.scene.t, uTrail: next.t, uBloom: T.bloom[0].t, uAO: T.aoA.t, uSSR: T.ssr.t,
       uUseAO: useAO ? 1 : 0, uUseSSR: useSSR ? 1 : 0, uBloomNorm: 1 / T.bloom.length, uVeil: veil,
-      uExposure: 3.0, uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.4 : 0.42,
+      uExposure: 3.0, uChroma: chromaAt(prog), uAspect: T.cw / T.ch, uRes: [T.cw, T.ch], uPosterW: portrait ? 0.4 : 0.42,
     });
     fsDraw();
   }
@@ -639,7 +661,7 @@ async function init() {
     try { sessionStorage.setItem('wv-state', JSON.stringify({ p: progTarget, e: entered })); } catch (err) { /* ignore */ }
     location.reload();
   });
-  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, get prog() { return prog; }, go: (p) => { progTarget = p; }, look: (r) => { look.debug = r; }, get light() { return light; }, get bloom() { return T.bloom.length; }, parallel: !!par };
+  window.__wv = { perf, get tier() { return tier.name; }, get size() { return [T.sw, T.sh]; }, get readyMs() { return readyMs; }, get prog() { return prog; }, go: (p) => { progTarget = p; }, jump: (p) => { prog = progTarget = p; }, look: (r) => { look.debug = r; }, get light() { return light; }, get bloom() { return T.bloom.length; }, parallel: !!par };
 
   // ---------- Warm-up: draw every program once while the gate still covers the canvas ----------
   mtime = 4;

@@ -126,8 +126,6 @@ export function scatterTrees(variants, seed) {
     const z = 1 + r() * 11, side = r() < 0.5 ? -1 : 1;
     place(pathX(z) + side * (3.2 + Math.pow(r(), 1.2) * 42), z);
   }
-  // A few lone trees in the village.
-  for (const [z, dx] of [[56, 9], [38, -5.5], [20, 6], [68, -17], [30, 24]]) place(pathX(z) + dx, z);
   // A ring framing Giselle's grave.
   for (let i = 0; i < 9; i++) {
     const a = Math.PI * (0.15 + i / 8 * 0.7) + Math.PI, d = 8 + r() * 5;
@@ -214,101 +212,71 @@ export function scatterGraves(seed) {
   return { cross: pack(cross), stone: pack(stone), giselle: g };
 }
 
-// ---------- Act I: the village ----------
-// After the Romantic Rhineland set: two cottages facing each other across the road
-// (Giselle's and Loys's), a few houses, a bench, vines on the slope, a castle on its knoll.
+// ---------- Act I: painted scenery ----------
+// After Ciceri's 1841 Rhine hillside: everything in the village is a painted flat standing in the
+// landscape (a panorama backcloth, tree wings, foliage borders hung overhead, two cottages, ground rows),
+// so walking shows them as flats in parallax. Kinds match PAINT_FRAG; each flat carries the road
+// progress at which its colour starts to drain (borders first, then wings, flats, gauze, backcloth).
 const at = (z, off) => [pathX(z) + off, z];
-const PLAN = {
-  giselle: [[...at(46, -7.5), Math.PI / 2, 1, 0.35]],
-  loys: [[...at(44, 8), -Math.PI / 2, 1, 0.3]],
-  houses: [[...at(70, -10), Math.PI / 2 + 0.15, 1.1, 0.3], [...at(76, 11), -Math.PI / 2, 1.2, 0.3], [...at(54, 12), -Math.PI / 2 + 0.1, 1, 0.3], [...at(32, 10), -Math.PI / 2 - 0.1, 0.95, 0.3],
-    [...at(26, -12), Math.PI / 2, 1.05, 0.3], [...at(86, 3), Math.PI, 1.15, 0.3]],
-  bench: [[...at(49.5, -3.4), Math.PI / 2, 1, 0]],
-  castle: [[-42, 22, 0.5, 1, 0.2]],
-  vines: [],
-};
-for (let row = 0; row < 7; row++) for (let k = 0; k < 14; k++) {
-  const z = 18 + k * 1.6 + (row % 2) * 0.5;
-  PLAN.vines.push([pathX(z) + 14 + row * 2.3, z, (k * 1.7 + row) % 6.28, 0.85 + ((k * 7 + row * 3) % 5) * 0.06, 0]);
-}
-// Places where the meadow does not grow: inside the buildings.
-export const CLEAR = [...PLAN.giselle, ...PLAN.loys, ...PLAN.houses].map(([x, z]) => [x, z, 5.5]).concat([[-42, 22, 12]]);
+const DRAIN = { border: 0.352, wing: 0.368, flat: 0.382, gauze: 0.39, cloth: 0.405 };
+const KIND = { cloth: 0, wing: 1, border: 2, giselle: 3, loys: 4, vines: 5, daisies: 6, hunt: 7, cart: 8, floor: 9, gauze: 10 };
+// Places where the meadow does not grow: the cottages' feet and the floorcloth.
+export const CLEAR = [[...at(44, -8.2), 3.2], [...at(42, 8.4), 2.6], [...at(15, 0.5), 4.6]];
 // Finds: small detours off the road that will hold content later (anchors only for now).
 export const FINDS = [at(47, -4.5), at(43, 5), at(28, 9), at(14, -6), at(-6, 4.5), at(-30, -5), at(-50, 5)];
 
-export function scatterVillage() {
-  const inst = (list) => ({
-    a: f32(list.flatMap((p) => [p[0], terrainH(p[0], p[1]) - 0.25, p[1], p[2]])),
-    b: f32(list.flatMap((p) => [p[3], 0, 0, p[4]])), n: list.length,
+export function buildFlats() {
+  const P = [], N = [], U = [], K = [], D = [], I = [];
+  const quad = (c, uv, n, kind, S, seed, dr) => {
+    const b = P.length / 3;
+    for (let i = 0; i < 4; i++) { P.push(...c[i]); N.push(...n); U.push(...uv[i]); K.push(kind, S[0], S[1], seed); D.push(dr); }
+    I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  };
+  // A vertical flat facing yaw (0 = toward the village), its foot sunk a little into the ground.
+  const flat = (kind, [x, z], yaw, w, h, seed, dr, yAbs) => {
+    const n = [Math.sin(yaw), 0, Math.cos(yaw)], r = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    const L = [x - r[0] * w / 2, z - r[2] * w / 2], R = [x + r[0] * w / 2, z + r[2] * w / 2];
+    const y0 = yAbs ?? Math.min(terrainH(...L), terrainH(x, z), terrainH(...R)) - 0.2;
+    quad([[L[0], y0, L[1]], [R[0], y0, R[1]], [R[0], y0 + h, R[1]], [L[0], y0 + h, L[1]]], [[0, 0], [w, 0], [w, h], [0, h]], n, kind, [w, h], seed, dr + (z - 16) * 0.0003);
+  };
+
+  // The backcloth: a panorama curving round the village on the left, from the forest edge to behind the ridge.
+  const C = [0, 52], R = 72, A0 = -2.6, A1 = -0.4, SEG = 28, H = 42, W = R * (A1 - A0);
+  for (let i = 0; i < SEG; i++) {
+    const a = A0 + (A1 - A0) * i / SEG, b = A0 + (A1 - A0) * (i + 1) / SEG;
+    const p = (t) => [C[0] + Math.sin(t) * R, C[1] - Math.cos(t) * R];
+    const [x0, z0] = p(a), [x1, z1] = p(b), am = (a + b) / 2, u0 = R * (a - A0), u1 = R * (b - A0);
+    quad([[x0, -6, z0], [x1, -6, z1], [x1, H - 6, z1], [x0, H - 6, z0]], [[u0, 0], [u1, 0], [u1, H], [u0, H]],
+      [-Math.sin(am), 0, Math.cos(am)], KIND.cloth, [W, H], 0, DRAIN.cloth);
+  }
+  // Wings: autumn trees in pairs down the road; borders: foliage hung overhead across it.
+  [58, 44, 30, 18].forEach((z, i) => {
+    flat(KIND.wing, at(z, -10.5), 0.25, 4.6, 11, i * 2 + 1, DRAIN.wing);
+    flat(KIND.wing, at(z, 10.5), -0.25, 4.6, 11, i * 2 + 2, DRAIN.wing);
   });
-  return Object.fromEntries(Object.entries(PLAN).map(([k, v]) => [k, inst(v)]));
+  [56, 42, 28, 16].forEach((z, i) => flat(KIND.border, at(z, 0), 0, 36, 3.4, i + 1, DRAIN.border, terrainH(pathX(z), z) + 7.6));
+  // Two doors: Giselle's cottage in its nest of vines, Loys's hut opposite.
+  flat(KIND.giselle, at(44, -8.2), 0.75, 8, 7, 1, DRAIN.flat);
+  flat(KIND.loys, at(42, 8.4), -0.75, 6.5, 5.6, 2, DRAIN.flat);
+  // Ground rows: vines on the slopes, the daisies, the hunt on the raised road, the harvest cart.
+  [[46, 14], [40, 17], [34, 14.5], [28, 18], [22, 15], [56, -15], [50, -17]].forEach(([z, o], i) => flat(KIND.vines, at(z, o), 0, 16, 1.9, i + 3, DRAIN.flat));
+  flat(KIND.daisies, at(49, -1.8), 0.47, 5, 1.1, 4, DRAIN.flat);
+  flat(KIND.hunt, at(24, 18), -0.95, 22, 6, 5, DRAIN.flat);
+  flat(KIND.cart, at(21, -6), 0.64, 7, 4.6, 6, DRAIN.flat);
+  // The floorcloth for the mad scene, laid on the ground and following it.
+  const [fx, fz] = at(15, 0.5), FS = 9, G = 6;
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => {
+      const x = fx - FS / 2 + a * FS / G, z = fz + FS / 2 - b * FS / G;
+      return [x, terrainH(x, z) + 0.06, z];
+    });
+    quad(c, [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [a * FS / G, b * FS / G]), [0, 1, 0], KIND.floor, [FS, FS], 7, DRAIN.flat);
+  }
+  // The gauze across the road where it enters the forest: front-lit it holds a picture, back-lit it vanishes.
+  flat(KIND.gauze, at(11.5, 0), 0, 64, 12, 8, DRAIN.gauze, terrainH(pathX(11.5), 11.5) - 1);
+  return { pos: f32(P), nor: f32(N), uv: f32(U), k: f32(K), d: f32(D), idx: u32(I) };
 }
 
-// A gable roof centred on (cx, cz), its ridge along z, with eaves overhanging by `over`.
-function roofInto(m, cx, cz, w, d, y0, rh, over) {
-  const hw = w / 2 + over, hd = d / 2 + over;
-  for (const s of [-1, 1]) {
-    const n = norm([s * rh, hw, 0]), b = m.P.length / 3;
-    m.P.push(cx + s * hw, y0, cz - hd, cx + s * hw, y0, cz + hd, cx, y0 + rh, cz + hd, cx, y0 + rh, cz - hd);
-    for (let k = 0; k < 4; k++) m.N.push(...n);
-    m.I.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  }
-  for (const s of [-1, 1]) {
-    const b = m.P.length / 3, z = cz + s * d / 2;
-    m.P.push(cx - w / 2, y0, z, cx + w / 2, y0, z, cx, y0 + rh * (w / 2) / hw, z);
-    for (let k = 0; k < 3; k++) m.N.push(0, 0, s);
-    m.I.push(b, b + 1, b + 2);
-  }
-}
-function sphereInto(m, c, r, sy) {
-  const b = m.P.length / 3, nu = 8, nv = 6;
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const th = j / nv * Math.PI, ph = i / nu * TAU, n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
-    m.P.push(c[0] + n[0] * r, c[1] + n[1] * r * sy, c[2] + n[2] * r); m.N.push(...n);
-  }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const a = b + j * (nu + 1) + i, c2 = a + nu + 1;
-    m.I.push(a, c2, a + 1, a + 1, c2, c2 + 1);
-  }
-}
-
-// A cottage with its gable to the road (+z): walls, a steep roof, a door, two windows, a chimney.
-export function buildCottage(w, d, h, rh, over) {
-  const m = { P: [], N: [], I: [] };
-  boxInto(m, [0, h / 2, 0], [w, h, d]);
-  roofInto(m, 0, 0, w, d, h, rh, over);
-  boxInto(m, [0, 0.95, d / 2 + 0.04], [0.9, 1.9, 0.08]);
-  for (const s of [-1, 1]) boxInto(m, [s * w * 0.3, 1.5, d / 2 + 0.03], [0.6, 0.65, 0.06]);
-  boxInto(m, [w * 0.22, h + rh * 0.7, -d * 0.2], [0.42, rh * 1.1, 0.42]);
-  return done(m);
-}
-export function buildBench() {
-  const m = { P: [], N: [], I: [] };
-  boxInto(m, [0, 0.45, 0], [1.6, 0.07, 0.4]);
-  for (const s of [-1, 1]) boxInto(m, [s * 0.65, 0.22, 0], [0.08, 0.44, 0.36]);
-  boxInto(m, [0, 0.78, -0.17], [1.6, 0.3, 0.05]);
-  return done(m);
-}
-// A vine stock: a stake and two leafy clumps.
-export function buildVine() {
-  const m = { P: [], N: [], I: [] };
-  boxInto(m, [0, 0.65, 0], [0.06, 1.3, 0.06]);
-  sphereInto(m, [0.05, 0.95, 0], 0.36, 0.8);
-  sphereInto(m, [-0.2, 0.7, 0.12], 0.27, 0.8);
-  return done(m);
-}
-// The castle on the horizon: a keep, two towers with roofs, a crenellated wall.
-export function buildCastle() {
-  const m = { P: [], N: [], I: [] };
-  boxInto(m, [0, 4, 0], [7, 8, 6]);
-  roofInto(m, 0, 0, 7, 6, 8, 2.5, 0.3);
-  for (const s of [-1, 1]) { boxInto(m, [s * 5.5, 5.5, 1], [3, 11, 3]); roofInto(m, s * 5.5, 1, 3, 3, 11, 3.2, 0.3); }
-  boxInto(m, [0, 2.5, 4.6], [14, 5, 0.8]);
-  for (let i = -6; i <= 6; i += 2) boxInto(m, [i, 5.4, 4.6], [0.8, 0.8, 0.8]);
-  return done(m);
-}
-
-// Where the Wilis gather: near the path at each station and around the grave.
 export function wiliAnchors(seed) {
   const r = rng(seed);
   const spots = [[3, 3, 2.0], [-21, 4, 3.0], [-41, 4, 3.0], [-62, 4, 2.6]];

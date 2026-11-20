@@ -20,11 +20,11 @@ uniform mat4 uLVP;        // moon light view-projection (orthographic)
 uniform vec2 uShadowK;    // x = texel size, y = PCF radius in texels
 
 const vec3 GLOW = vec3(0.52, 0.745, 1.0);
-uniform float uDay;       // 1 = the overcast day in the village, 0 = moonlight; it follows the walk
+uniform float uDay;       // 1 = the warm autumn day in the village, 0 = moonlight; it follows the walk
 const vec3 MOON_N = vec3(0.80, 0.88, 0.96);
-const vec3 DAY_FOG = vec3(0.15, 0.153, 0.157);
-// The key light: cold moonlight at night, a flat silver overcast by day.
-#define MOON (mix(MOON_N, vec3(0.93, 0.94, 0.95), uDay) * (1.0 + 2.6 * uDay))
+const vec3 DAY_FOG = vec3(0.17, 0.152, 0.118);
+// The key light: cold moonlight at night, a warm ray of autumn sun by day.
+#define MOON (mix(MOON_N, vec3(1.0, 0.84, 0.6), uDay) * (1.0 + 2.2 * uDay))
 
 float h11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -210,9 +210,9 @@ void main() {
   col += mcol;
 
   col = mix(col, fogCol(rd), exp(-max(y, 0.0) * 7.0) * 0.95);
-  // Act I: a bright, flat overcast with soft bands of cloud, lighter toward the horizon.
+  // Act I: a pale painted sky, cream at the horizon, a cool pale blue above, soft bands of cloud.
   float band = fbm2(cp * vec2(0.35, 1.2) + 9.0);
-  vec3 overcast = vec3(0.19, 0.193, 0.197) * (0.82 + 0.22 * band) * (1.0 + 0.25 * smoothstep(0.5, 0.0, y));
+  vec3 overcast = mix(vec3(0.27, 0.245, 0.19), vec3(0.15, 0.175, 0.2), smoothstep(0.0, 0.6, y)) * (0.86 + 0.2 * band);
   overcast = mix(overcast, fogCol(rd), exp(-max(y, 0.0) * 9.0) * 0.9);
   col = mix(col, overcast, uDay);
   o = vec4(col, 0.0);
@@ -281,9 +281,10 @@ void main() {
   float m = max(dot(R, uMoonDir), 0.0);
   vec3 refl = MOON * (pow(m, 1500.0) * 0.06 + pow(m, 300.0) * 0.003) + vec3(0.003, 0.006, 0.011);
   refl += uMirror * wiliRefl(vWP, R);
-  col += wet * fres * (refl + uDay * vec3(0.3));
+  col += wet * fres * (refl + uDay * vec3(0.1, 0.09, 0.07));
 
   float dist = length(uCam - vWP);
+  col *= mix(vec3(1.0), vec3(1.2, 0.98, 0.56), uDay);   // Act I: warm ochre earth
   o = vec4(fog(col, vWP), wet * fres * exp(-dist * 0.04) * (1.0 - uMirror));
   oG = vec4(mix(n0, nr, wet), dist);
 }`;
@@ -357,15 +358,10 @@ void main() {
   float bead = step(0.55, vDew) * smoothstep(0.08, 0.02, abs(fract(vT * 4.0 + vDew * 7.0) - 0.5)) * smoothstep(0.3, 0.8, vT);
   float spec = pow(max(dot(reflect(-V, n), uMoonDir), 0.0), 40.0);
   vec3 col = vCol + MOON * spec * bead * 0.12 * (1.0 - 0.85 * uDay);
+  col *= mix(vec3(1.0), vec3(0.95, 1.12, 0.4), uDay);   // Act I: sap green turning gold
   o = vec4(fog(col, vWP), 0.0);
   oG = vec4(n, length(uCam - vWP));
 }`;
-
-export const FLAT_FRAG = V + COMMON + `
-in vec3 vWP; in vec3 vCol; in vec3 vNg;
-layout(location = 0) out vec4 o;
-layout(location = 1) out vec4 oG;
-void main() { o = vec4(fog(vCol, vWP), 0.0); oG = vec4(normalize(vNg), length(uCam - vWP)); }`;
 
 // ---------- Bare trees (instanced) ----------
 export const TREE_VERT = V + COMMON + `
@@ -454,6 +450,339 @@ void main() {
   float dist = length(uCam - vWP);
   o = vec4(fog(col, vWP), vMarble * 0.12 * (1.0 - rough));
   oG = vec4(n0, dist);
+}`;
+
+// ---------- Act I: painted scenery ----------
+// Every flat is painted procedurally in its own metres (u across, v up): gouache in 1841 colour,
+// flat shapes with hand-wobbled edges and brush streaks. No red anywhere: ambers, ochres, saffron,
+// sap greens and a pale sky. The colour drains by road progress, flat by flat (vD), into the silver print.
+export const PAINT_VERT = V + `
+in vec3 aPos; in vec3 aNor; in vec2 aUv; in vec4 aK; in float aD;
+uniform mat4 uVP;
+out vec3 vWP; out vec3 vN; out vec2 vUv;
+flat out vec4 vK; flat out float vD;
+void main() { vWP = aPos; vN = aNor; vUv = aUv; vK = aK; vD = aD; gl_Position = uVP * vec4(aPos, 1.0); }`;
+
+export const PAINT_FRAG = V + COMMON + `
+in vec3 vWP; in vec3 vN; in vec2 vUv;
+flat in vec4 vK; flat in float vD;   // kind, width, height, seed; drain start
+uniform float uProg;
+layout(location = 0) out vec4 o;
+layout(location = 1) out vec4 oG;
+
+const vec3 CREAM = vec3(0.96, 0.90, 0.74), SAFFRON = vec3(0.95, 0.70, 0.20), AMBER = vec3(0.86, 0.53, 0.15);
+const vec3 OCHRE = vec3(0.74, 0.57, 0.27), SAP = vec3(0.40, 0.50, 0.17), OLIVE = vec3(0.52, 0.51, 0.22);
+const vec3 UMBER = vec3(0.30, 0.21, 0.12), SLATE = vec3(0.50, 0.58, 0.66), CHALK = vec3(0.96, 0.95, 0.90);
+const vec3 STRAW = vec3(0.86, 0.70, 0.36), GRAPE = vec3(0.62, 0.40, 0.12);
+
+// A brush streak at angle a, and a colour laid with it.
+float streak(vec2 p, float a) { float c = cos(a), s = sin(a); return vn(vec2(c * p.x + s * p.y, -s * p.x + c * p.y) * vec2(1.2, 7.0)); }
+vec3 dab(vec3 c, vec2 p, float a) { return c * (0.84 + 0.32 * streak(p, a)); }
+float wob(vec2 p) { return fbm2(p) - 0.5; }
+float fill(float d, float s) { return 1.0 - smoothstep(-s, s, d); }   // d < 0 inside
+void lay(inout vec4 acc, vec3 c, float m) { acc.rgb = mix(acc.rgb, c, m); acc.a = max(acc.a, m); }
+float box(vec2 p, vec2 c, vec2 h) { vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+float seg(vec2 p, vec2 a, vec2 b, float r) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r; }
+// A gable or thatch: base from x0 to x1 at y0, ridge from r0 to r1 at y1.
+float roof(vec2 p, float y0, float y1, float x0, float x1, float r0, float r1) {
+  float t = clamp((p.y - y0) / (y1 - y0), 0.0, 1.0);
+  return max(max(y0 - p.y, p.y - y1), max(mix(x0, r0, t) - p.x, p.x - mix(x1, r1, t)));
+}
+// Autumn leaves: patches of ochre, amber, saffron and olive, dabbed.
+vec3 leaf(vec2 q, float s) {
+  float n = vn(q * 0.9 + s * 3.0), m = vn(q * 3.3 + s);
+  vec3 c = mix(OCHRE, AMBER, smoothstep(0.3, 0.6, n));
+  c = mix(c, SAFFRON, smoothstep(0.55, 0.8, m));
+  c = mix(c, OLIVE, smoothstep(0.55, 0.8, vn(q * 0.6 + s + 11.0)) * 0.85);
+  c = mix(c, SAP, smoothstep(0.7, 0.9, vn(q * 0.45 + s + 23.0)) * 0.7);
+  // Clumps: shade between the leaf masses, a lit edge on top of each.
+  float cl = vn(q * 2.4 + s * 5.0);
+  c *= 0.5 + 0.62 * smoothstep(0.18, 0.7, cl) + 0.12 * smoothstep(0.75, 0.95, vn(q * 7.0));
+  return dab(c, q * 1.5, 0.6 + n);
+}
+
+// The panorama: pale sky with a warm ray, mountains of every colour, the Rhine below,
+// vine terraces, and far off on its rock the white castle with pepper-pot turrets.
+vec4 cloth(vec2 p) {
+  vec2 q = p + vec2(wob(p * 0.05) * 3.0, wob(p * 0.07 + 3.0) * 1.2);
+  vec2 sunP = vec2(118.0, 29.0);
+  vec3 c = mix(CREAM, vec3(0.72, 0.80, 0.85), smoothstep(10.0, 40.0, q.y));
+  float sd = length((q - sunP) * vec2(0.05, 0.08));
+  c = mix(c, vec3(1.0, 0.88, 0.58), exp(-sd * 1.4) * 0.85);
+  float ang = atan(q.y - sunP.y, q.x - sunP.x);
+  c = mix(c, vec3(1.0, 0.93, 0.72), smoothstep(0.55, 1.0, sin(ang * 13.0 + 2.0)) * smoothstep(70.0, 8.0, length(q - sunP)) * 0.2);
+  float cl = fbm2(q * vec2(0.04, 0.12) + 1.7);
+  c = mix(c, vec3(0.99, 0.95, 0.85), smoothstep(0.55, 0.75, cl) * smoothstep(14.0, 24.0, q.y) * 0.8);
+  c = dab(c, q * 0.5, 0.25);
+  float m1 = 17.0 + 8.0 * fbm2(vec2(q.x * 0.03, 1.0));
+  c = mix(c, dab(mix(SLATE, vec3(0.66, 0.73, 0.78), smoothstep(m1 - 7.0, m1, q.y)), q, 0.9), fill(q.y - m1, 0.12));
+  float m2 = 12.5 + 6.0 * fbm2(vec2(q.x * 0.045, 7.0));
+  c = mix(c, dab(mix(vec3(0.64, 0.57, 0.40), vec3(0.82, 0.72, 0.47), smoothstep(m2 - 5.0, m2, q.y)), q, 0.8), fill(q.y - m2, 0.12));
+  // The rock crest and the castle.
+  float rx = q.x - 138.0;
+  float rock = q.y - (22.0 - pow(abs(rx) / 9.0, 1.5) * 11.0 + wob(q * 0.6) * 1.2);
+  vec3 rc = mix(vec3(0.58, 0.50, 0.38), vec3(0.78, 0.70, 0.54), smoothstep(-4.0, 3.0, rx + q.y * 0.2));
+  c = mix(c, dab(rc, q * 1.5, 1.4), fill(rock, 0.1));
+  float keep = box(q, vec2(138.0, 24.0), vec2(3.0, 2.3));
+  float tw = min(box(q, vec2(134.6, 25.0), vec2(0.8, 3.3)), min(box(q, vec2(141.4, 25.0), vec2(0.8, 3.3)), box(q, vec2(138.4, 26.5), vec2(0.9, 4.6))));
+  vec3 wall = mix(vec3(0.80, 0.78, 0.72), CHALK, smoothstep(-1.0, 1.0, rx));
+  c = mix(c, wall, fill(min(keep, tw), 0.06));
+  float pep = min(min(roof(q, 28.3, 31.0, 133.6, 135.6, 134.6, 134.6), roof(q, 28.3, 31.0, 140.4, 142.4, 141.4, 141.4)), roof(q, 31.1, 34.6, 137.3, 139.5, 138.4, 138.4));
+  c = mix(c, vec3(0.38, 0.44, 0.52), fill(pep, 0.06));
+  float win = box(vec2(fract(q.x * 0.9) - 0.5, q.y), vec2(0.0, 25.2), vec2(0.07, 0.35));
+  c = mix(c, vec3(0.25, 0.27, 0.30), fill(win, 0.03) * fill(min(keep, tw) + 0.25, 0.05));
+  // The Rhine in the valley, then the near hills under vine terraces.
+  float m3 = 9.5 + 3.5 * fbm2(vec2(q.x * 0.06, 3.0));
+  c = mix(c, dab(mix(SAP, OLIVE, vn(q * 0.2)), q, 1.2), fill(q.y - m3, 0.1) * fill(-rock, 0.1));
+  float rv = 7.2 + 1.6 * sin(q.x * 0.045 + 1.0) + 0.6 * sin(q.x * 0.13);
+  c = mix(c, dab(vec3(0.82, 0.88, 0.88), q * vec2(0.3, 2.0), 0.0), fill(abs(q.y - rv) - 0.5 - 0.25 * sin(q.x * 0.07), 0.08));
+  float m4 = 5.0 + 2.2 * fbm2(vec2(q.x * 0.05, 9.0));
+  vec3 h4 = mix(AMBER, SAFFRON, vn(q * 0.15 + 2.0));
+  h4 *= 1.0 - 0.3 * smoothstep(0.32, 0.5, abs(fract((q.y - q.x * 0.18) * 1.4) - 0.5));
+  c = mix(c, dab(h4, q, 0.4), fill(q.y - m4, 0.1));
+  return vec4(c, 1.0);
+}
+
+vec4 wing(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.6 + s), wob(p * 0.6 + s + 5.0)) * 0.35;
+  float tx = S.x * 0.42 + 0.3 * sin(q.y * 0.35 + s);
+  float tr = seg(q, vec2(S.x * 0.46, -1.0), vec2(tx, S.y * 0.75), 0.2 + 0.12 * (1.0 - q.y / S.y));
+  tr = min(tr, seg(q, vec2(tx, S.y * 0.5), vec2(S.x * 0.86, S.y * 0.72), 0.08));
+  tr = min(tr, seg(q, vec2(tx, S.y * 0.58), vec2(S.x * 0.12, S.y * 0.8), 0.07));
+  lay(acc, dab(mix(UMBER, vec3(0.46, 0.36, 0.23), smoothstep(-0.2, 0.2, q.x - tx)), q * vec2(3.0, 0.5), 1.57), fill(tr, 0.04));
+  float f = 1e3;
+  for (int i = 0; i < 7; i++) {
+    float fi = float(i);
+    vec2 c = vec2(S.x * (0.12 + 0.76 * h11(fi + s * 7.0)), S.y * (0.56 + 0.36 * h11(fi * 3.1 + s)));
+    f = min(f, length((q - c) * vec2(1.0, 1.15)) - (0.9 + 0.8 * h11(fi * 5.7 + s)));
+  }
+  f += (vn(q * 4.0) - 0.5) * 0.5;
+  lay(acc, leaf(q, s) * mix(0.7, 1.12, smoothstep(S.y * 0.5, S.y, q.y)), fill(f, 0.05));
+  return acc;
+}
+
+vec4 border(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.5 + s), 0.0) * 0.4;
+  float fr = 0.5 + 1.3 * vn(vec2(q.x * 0.5, s)) + 0.35 * sin(q.x * 1.3 + s);
+  float d = fr - q.y + (vn(q * 5.0) - 0.5) * 0.3;
+  // A swag of grapes now and then below the leaves.
+  vec2 g = vec2(mod(q.x, 4.0) - 2.0, q.y - fr + 0.3);
+  float gr = length(g * vec2(1.0, 0.7)) - 0.35;
+  lay(acc, dab(mix(GRAPE, AMBER, vn(q * 6.0)), q * 3.0, 0.0), fill(gr, 0.03) * step(0.5, h11(floor(q.x / 4.0) + s)));
+  lay(acc, leaf(q, s + 3.0) * mix(0.62, 1.05, smoothstep(fr, S.y, q.y)), fill(d, 0.04));
+  return acc;
+}
+
+vec4 vines(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.8 + s), wob(p * 0.8 + s + 2.0)) * 0.12;
+  lay(acc, dab(UMBER, q * vec2(4.0, 1.0), 1.57), fill(abs(mod(q.x, 1.6) - 0.8) - 0.05, 0.01) * step(q.y, 1.75));
+  float top = 1.2 + 0.45 * vn(vec2(q.x * 0.8, s)) + 0.15 * sin(q.x * 2.1);
+  float bot = 0.5 + 0.2 * vn(vec2(q.x * 1.3, s + 4.0));
+  lay(acc, leaf(q * 1.4, s), fill(max(q.y - top, bot - q.y) + (vn(q * 6.0) - 0.5) * 0.15, 0.03));
+  vec2 g = vec2(mod(q.x, 0.8) - 0.4, q.y - bot + 0.05);
+  lay(acc, dab(mix(GRAPE, vec3(0.80, 0.58, 0.20), vn(q * 9.0)), q * 4.0, 0.0), fill(length(g * vec2(1.0, 0.6)) - 0.13, 0.02) * step(0.35, h11(floor(q.x / 0.8) + s)));
+  lay(acc, dab(mix(OLIVE, OCHRE, 0.5) * 0.7, q * 2.0, 0.0), fill(q.y - 0.25, 0.03));
+  return acc;
+}
+
+vec4 cottage(vec2 p, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.7 + s), wob(p * 0.7 + 9.0)) * 0.08;
+  float wall = box(q, vec2(3.9, 1.7), vec2(2.6, 1.75));
+  vec3 plaster = mix(CREAM * 0.95, OCHRE, smoothstep(0.5, 0.8, fbm2(q * 0.8)) * 0.4);
+  lay(acc, dab(plaster, q * 2.0, 0.2), fill(wall, 0.02));
+  float beams = min(min(abs(q.x - 1.4), abs(q.x - 6.4)), min(abs(q.y - 3.3), abs(q.y - 0.12)));
+  beams = min(beams, abs((q.x - 4.0) - (q.y - 1.7) * 0.7) * 0.8);
+  lay(acc, dab(UMBER, q * 3.0, 0.0), fill(beams - 0.09, 0.02) * fill(wall, 0.02) * step(q.x, 4.6));
+  float door = box(q, vec2(2.65, 1.05), vec2(0.5, 1.05));
+  lay(acc, dab(mix(vec3(0.38, 0.45, 0.21), vec3(0.30, 0.36, 0.17), step(0.5, fract(q.x * 3.3))), q * vec2(4.0, 0.6), 1.57), fill(door, 0.02));
+  float win = box(q, vec2(5.3, 1.95), vec2(0.5, 0.45));
+  lay(acc, vec3(0.16, 0.13, 0.09), fill(win, 0.02));
+  lay(acc, CREAM * 0.9, fill(min(abs(q.x - 5.3), abs(q.y - 1.95)) - 0.04, 0.01) * fill(win, 0.01));
+  // Thatch, lumpy at the edge, streaked straw.
+  float th = roof(q, 3.1, 6.3, 0.2, 7.7, 2.6, 5.2) + wob(q * 1.5 + s) * 0.35;
+  vec3 straw = mix(STRAW, OCHRE, smoothstep(4.0, 3.2, q.y) * 0.7);
+  lay(acc, dab(straw, q * vec2(5.0, 0.6), 1.3 + 0.3 * sign(q.x - 3.9)), fill(th, 0.03));
+  // The nest of vines over the left side and the roof, heavy with amber grapes.
+  float v = length(q - vec2(0.5, 1.4)) - 1.3;
+  v = min(v, length(q - vec2(1.0, 3.2)) - 1.45);
+  v = min(v, length(q - vec2(1.9, 5.0)) - 1.3);
+  v = min(v, length(q - vec2(3.3, 6.1)) - 1.0);
+  v = min(v, length(q - vec2(7.1, 0.8)) - 0.9);
+  v = min(v, length((q - vec2(5.0, 3.4)) * vec2(0.6, 2.0)) - 0.6);
+  v += (vn(q * 4.0 + s) - 0.5) * 0.7;
+  lay(acc, leaf(q * 1.3, s), fill(v, 0.03));
+  float gp = length(vec2(fract(q.x * 1.6) - 0.5, fract(q.y * 1.1) - 0.5) * vec2(1.0, 0.7)) - 0.18;
+  lay(acc, dab(GRAPE, q * 5.0, 0.0), fill(gp, 0.02) * fill(v + 0.3, 0.03) * step(0.6, vn(q * 1.7)));
+  return acc;
+}
+
+vec4 hut(vec2 p, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.7 + s), wob(p * 0.7 + 4.0)) * 0.07;
+  float wall = box(q, vec2(3.25, 1.45), vec2(2.5, 1.5));
+  vec3 wood = vec3(0.56, 0.42, 0.25) * (0.85 + 0.25 * step(0.5, fract(q.x * 3.6)));
+  lay(acc, dab(wood, q * vec2(3.0, 0.5), 1.57), fill(wall, 0.02));
+  lay(acc, dab(vec3(0.36, 0.27, 0.16), q * vec2(3.0, 0.5), 1.57), fill(box(q, vec2(2.3, 1.0), vec2(0.45, 1.0)), 0.02));
+  lay(acc, dab(OCHRE, q * 3.0, 1.57), fill(box(q, vec2(4.6, 1.65), vec2(0.42, 0.36)), 0.02));
+  float rf = roof(q, 2.75, 5.5, 0.2, 6.3, 3.0, 3.5) + wob(q * 1.2 + s) * 0.12;
+  vec3 sh = vec3(0.50, 0.40, 0.27) * (0.85 + 0.2 * step(0.5, fract(q.y * 2.6)));
+  lay(acc, dab(sh, q * vec2(0.6, 3.0), 0.0), fill(rf, 0.02));
+  lay(acc, dab(UMBER, q * 3.0, 0.0), fill(min(box(q, vec2(5.2, 0.5), vec2(0.8, 0.06)), min(box(q, vec2(4.6, 0.25), vec2(0.05, 0.25)), box(q, vec2(5.8, 0.25), vec2(0.05, 0.25)))), 0.02));
+  return acc;
+}
+
+vec4 daisies(vec2 p, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p;
+  float gh = 0.32 + 0.35 * vn(vec2(q.x * 9.0, s)) + 0.15 * vn(vec2(q.x * 31.0, 2.0));
+  lay(acc, dab(mix(SAP, OLIVE, vn(q * 3.0)) * (0.55 + 0.45 * q.y / gh), q * vec2(8.0, 0.4), 1.57), fill(q.y - gh, 0.02));
+  vec2 cell = floor(q / 0.32), f = q - (cell + 0.5) * 0.32;
+  vec2 j = (vec2(h21(cell + s), h21(cell + s + 7.0)) - 0.5) * 0.16;
+  vec2 d = f - j;
+  float pet = length(d) - 0.075 * (0.75 + 0.25 * cos(atan(d.y, d.x) * 9.0));
+  float on = step(q.y, gh + 0.05) * step(0.45, h21(cell + 3.0 + s));
+  lay(acc, CHALK, fill(pet, 0.006) * on);
+  lay(acc, SAFFRON, fill(length(d) - 0.025, 0.005) * on);
+  float bench = min(box(q, vec2(4.2, 0.48), vec2(0.65, 0.05)), min(box(q, vec2(4.2, 0.82), vec2(0.65, 0.04)), min(box(q, vec2(3.65, 0.4), vec2(0.04, 0.45)), box(q, vec2(4.75, 0.4), vec2(0.04, 0.45)))));
+  lay(acc, dab(vec3(0.46, 0.34, 0.20), q * 4.0, 0.0), fill(bench, 0.01));
+  return acc;
+}
+
+// One rider on the raised road: horse, rider, and for the first a hunting horn.
+float horse(vec2 q, vec2 b) {
+  float d = length((q - b - vec2(0.0, 1.35)) * vec2(1.0, 2.2)) - 0.85;
+  d = min(d, seg(q, b + vec2(0.6, 1.5), b + vec2(1.0, 2.15), 0.16));
+  d = min(d, seg(q, b + vec2(1.0, 2.15), b + vec2(1.4, 1.85), 0.12));
+  d = min(d, min(seg(q, b + vec2(-0.55, 1.2), b + vec2(-0.6, 0.0), 0.06), seg(q, b + vec2(-0.3, 1.2), b + vec2(-0.2, 0.0), 0.06)));
+  d = min(d, min(seg(q, b + vec2(0.45, 1.2), b + vec2(0.5, 0.0), 0.06), seg(q, b + vec2(0.65, 1.2), b + vec2(0.8, 0.0), 0.06)));
+  return min(d, seg(q, b + vec2(-0.8, 1.45), b + vec2(-1.05, 0.8), 0.07));
+}
+float rider(vec2 q, vec2 b) {
+  float d = seg(q, b + vec2(-0.05, 1.75), b + vec2(0.05, 2.5), 0.19);
+  d = min(d, length(q - b - vec2(0.08, 2.78)) - 0.14);
+  return min(d, box(q, b + vec2(0.08, 2.98), vec2(0.2, 0.06)));
+}
+vec4 hunt(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.8 + s), wob(p * 0.8 + 6.0)) * 0.06;
+  float top = 1.0 + 0.085 * q.x;   // the road rises out of the valley
+  lay(acc, dab(mix(OCHRE, UMBER, 0.35), q * 1.5, 0.3), fill(q.y - top, 0.03));
+  lay(acc, dab(SAP, q * vec2(6.0, 0.6), 1.57), fill(abs(q.y - top + 0.12) - 0.14 - 0.08 * vn(q * 7.0), 0.02));
+  for (int i = 0; i < 3; i++) {
+    float x = 7.0 + float(i) * 4.4;
+    vec2 b = vec2(x, 1.0 + 0.085 * x);
+    lay(acc, dab(mix(vec3(0.38, 0.26, 0.15), vec3(0.24, 0.17, 0.10), float(i == 1)), q * 3.0, 0.4), fill(horse(q, b), 0.02));
+    vec3 coat = i == 0 ? SAP : i == 1 ? SLATE * 0.8 : OCHRE;
+    lay(acc, dab(coat, q * 3.0, 1.2), fill(rider(q, b), 0.02));
+  }
+  vec2 b0 = vec2(7.0, 1.6);
+  float horn = min(seg(q, b0 + vec2(0.15, 2.3), b0 + vec2(0.7, 2.6), 0.04), length(q - b0 - vec2(0.78, 2.65)) - 0.13);
+  lay(acc, vec3(0.88, 0.70, 0.32), fill(horn, 0.01));
+  vec2 b2 = vec2(15.8, 2.34);
+  lay(acc, UMBER, fill(seg(q, b2 + vec2(-0.1, 1.9), b2 + vec2(-0.1, 4.0), 0.03), 0.01));
+  lay(acc, dab(SAFFRON, q * 3.0, 0.0), fill(roof(vec2(q.y, q.x), b2.y + 3.3, b2.y + 4.0, b2.x - 0.1, b2.x - 0.1, b2.x + 1.3, b2.x + 1.3), 0.02));
+  for (int i = 0; i < 2; i++) {
+    vec2 h = vec2(3.6 + float(i) * 1.3, 1.0 + 0.085 * (3.6 + float(i) * 1.3));
+    float d = length((q - h - vec2(0.0, 0.42)) * vec2(1.0, 2.6)) - 0.42;
+    d = min(d, min(seg(q, h + vec2(-0.3, 0.4), h + vec2(-0.32, 0.0), 0.04), seg(q, h + vec2(0.3, 0.4), h + vec2(0.34, 0.0), 0.04)));
+    d = min(d, length(q - h - vec2(0.48, 0.6)) - 0.11);
+    lay(acc, dab(mix(CHALK, OCHRE, 0.4), q * 4.0, 0.0), fill(d, 0.015));
+  }
+  return acc;
+}
+
+vec4 cart(vec2 p, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p + vec2(wob(p * 0.9 + s), wob(p * 0.9 + 2.0)) * 0.05;
+  // The pile of grapes and leaves, the baskets, the bed, the wheel.
+  float pile = length((q - vec2(3.4, 1.95)) * vec2(0.45, 1.3)) - 0.75 + (vn(q * 5.0) - 0.5) * 0.4;
+  lay(acc, mix(leaf(q * 1.6, s), dab(GRAPE, q * 5.0, 0.0), step(0.55, vn(q * 3.0))), fill(pile, 0.02));
+  for (int i = 0; i < 2; i++) {
+    float b = box(q, vec2(2.3 + float(i) * 2.4, 2.05), vec2(0.42, 0.32));
+    lay(acc, OCHRE * (0.8 + 0.3 * step(0.5, fract((q.x + q.y) * 6.0))), fill(b, 0.015));
+  }
+  float bed = box(q, vec2(3.4, 1.55), vec2(2.4, 0.33));
+  lay(acc, dab(vec3(0.55, 0.40, 0.22) * (0.85 + 0.2 * step(0.5, fract(q.y * 4.0))), q * vec2(0.6, 4.0), 0.0), fill(bed, 0.015));
+  lay(acc, dab(UMBER, q * 3.0, 0.0), fill(seg(q, vec2(5.7, 1.5), vec2(6.9, 1.05), 0.06), 0.01));
+  vec2 w = q - vec2(2.6, 0.85);
+  float r = length(w), sp = abs(fract(atan(w.y, w.x) / 6.2832 * 10.0) - 0.5) * r * 0.6;
+  float wh = min(abs(r - 0.78) - 0.07, max(r - 0.78, sp - 0.035));
+  lay(acc, UMBER, fill(min(wh, r - 0.12), 0.012));
+  // The harvest crown on its pole, with streamers.
+  lay(acc, UMBER, fill(seg(q, vec2(1.1, 1.8), vec2(1.1, 3.95), 0.045), 0.01));
+  float cr = abs(length((q - vec2(1.1, 4.0)) * vec2(1.0, 1.4)) - 0.42) - 0.13 + (vn(q * 9.0) - 0.5) * 0.08;
+  lay(acc, leaf(q * 3.0, s + 2.0) * 1.08, fill(cr, 0.012));
+  float st = min(abs(q.x - 0.85 - 0.08 * sin(q.y * 6.0)) - 0.04, abs(q.x - 1.35 - 0.08 * sin(q.y * 6.0 + 1.0)) - 0.04);
+  lay(acc, mix(SAFFRON, SAP, step(1.1, q.x)), fill(st, 0.008) * step(2.6, q.y) * step(q.y, 3.75));
+  return acc;
+}
+
+// The floorcloth of the mad scene: a worn ochre circle, a dropped sword, scattered petals.
+vec4 floorcloth(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(0.0);
+  vec2 q = p - S * 0.5;
+  float d = length(q) - 4.1 + wob(q * 0.6 + s) * 0.5;
+  lay(acc, dab(mix(vec3(0.80, 0.66, 0.42), vec3(0.70, 0.56, 0.34), vn(q * 0.7)), q * 1.2, 0.4), fill(d, 0.05));
+  lay(acc, vec3(0.58, 0.45, 0.27), fill(abs(length(q) - 3.3) - 0.04, 0.02) * fill(d, 0.05) * 0.6);
+  vec2 a = vec2(-1.6, -1.0), b = vec2(1.4, 0.9), t = normalize(b - a), n = vec2(-t.y, t.x);
+  lay(acc, mix(vec3(0.74, 0.76, 0.78), CHALK, step(0.0, dot(q - a, n))), fill(seg(q, a, b, 0.045), 0.006));
+  lay(acc, vec3(0.86, 0.68, 0.30), fill(seg(q, b - n * 0.32, b + n * 0.32, 0.04), 0.006));
+  lay(acc, UMBER, fill(seg(q, b, b + t * 0.42, 0.04), 0.006));
+  lay(acc, vec3(0.86, 0.68, 0.30), fill(length(q - b - t * 0.5) - 0.07, 0.006));
+  vec2 cell = floor(q / 0.5), f = q - (cell + 0.5) * 0.5 - (vec2(h21(cell), h21(cell + 4.0)) - 0.5) * 0.3;
+  lay(acc, CHALK, fill(length(f * vec2(1.0, 2.2)) - 0.045, 0.006) * step(0.8, h21(cell + 9.0)) * fill(d, 0.05));
+  return acc;
+}
+
+// The gauze: an amber wash and a garland of vines, transparent where unpainted.
+vec4 gauze(vec2 p, vec2 S, float s) {
+  vec4 acc = vec4(CREAM, 0.0);
+  float wash = smoothstep(2.0, S.y, p.y) * (0.6 + 0.4 * fbm2(p * 0.08));
+  acc = vec4(mix(CREAM, vec3(1.0, 0.86, 0.55), wash), 0.2 + 0.5 * wash);
+  float x = mod(p.x, 10.0) / 10.0 * 2.0 - 1.0;
+  float swag = S.y - 1.0 - 2.2 * (1.0 - x * x);
+  float g = abs(p.y - swag) - 0.5 + (vn(p * 3.0) - 0.5) * 0.5;
+  lay(acc, leaf(p, s), fill(g, 0.04));
+  return acc;
+}
+
+void main() {
+  float kind = vK.x, s = vK.w;
+  vec2 S = vK.yz, p = vUv;
+  bool back = !gl_FrontFacing;
+  if (back) p.x = S.x - p.x;   // a flat seen from behind: the painting shows through the canvas, reversed
+  vec4 acc;
+  if (kind < 0.5) acc = cloth(p);
+  else if (kind < 1.5) acc = wing(p, S, s);
+  else if (kind < 2.5) acc = border(p, S, s);
+  else if (kind < 3.5) acc = cottage(p, s);
+  else if (kind < 4.5) acc = hut(p, s);
+  else if (kind < 5.5) acc = vines(p, S, s);
+  else if (kind < 6.5) acc = daisies(p, s);
+  else if (kind < 7.5) acc = hunt(p, S, s);
+  else if (kind < 8.5) acc = cart(p, s);
+  else if (kind < 9.5) acc = floorcloth(p, S, s);
+  else acc = gauze(p, S, s);
+
+  // The drain: this flat's colour leaves it over a short stretch of road.
+  float dr = smoothstep(vD, vD + 0.045, uProg);
+  if (kind > 9.5) {
+    // Gauze: front light off, back light on. The picture fades and the cloth turns transparent;
+    // close up it opens anyway so the walk passes through. Static per-pixel dither, like the grain.
+    float a = acc.a * (1.0 - dr) * smoothstep(0.8, 4.0, length(uCam - vWP));
+    if (h21(gl_FragCoord.xy) > a) discard;
+  } else if (acc.a < 0.5) discard;
+
+  vec3 paint = acc.rgb;
+  paint = mix(paint, vec3(dot(paint, vec3(0.2126, 0.7152, 0.0722))), dr);
+  vec3 col = pow(paint, vec3(2.2)) * mix(0.1, 0.3, uDay) * (back ? 0.62 : 1.0);
+  vec3 n = normalize(vN) * (back ? -1.0 : 1.0);
+  o = vec4(mix(col, fog(col, vWP), 0.6), 0.0);
+  oG = vec4(n, length(uCam - vWP));
 }`;
 
 // ---------- The Wilis: a phantasmagoria ----------
@@ -777,7 +1106,7 @@ export const COMPOSITE_FRAG = V + `
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D uScene, uTrail, uBloom, uAO, uSSR;
-uniform float uBloomNorm, uVeil, uAspect, uExposure, uUseAO, uUseSSR, uPosterW;
+uniform float uBloomNorm, uVeil, uAspect, uExposure, uUseAO, uUseSSR, uPosterW, uChroma;
 uniform vec2 uRes;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -796,9 +1125,11 @@ void main() {
   c *= uExposure;
   // Poster: the scene softens, and the band under the title falls to black ground.
   c = mix(c, bl * uExposure, uVeil * 0.25);
-  c *= 1.0 - uVeil * 0.94 * smoothstep(uPosterW, uPosterW * 0.3, vUv.x);
+  c *= 1.0 - uVeil * 0.94 * smoothstep(uPosterW * 1.3, uPosterW * 0.3, vUv.x);
+  c *= 1.0 - uVeil * 0.35 * uChroma;
   c = pow(aces(c), vec3(1.0 / 2.2));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  vec3 hue = clamp(mix(vec3(1.0), c / max(l, 1e-3), 1.05), 0.0, 2.5);   // Act I keeps its colour ratio
 
   // Hard paper grade: crushed blacks, a long shoulder into paper white.
   l = clamp((l - 0.03) / 0.9, 0.0, 1.0);
@@ -810,5 +1141,6 @@ void main() {
   vec2 gp = floor(vUv * uRes / (1.5 * px));
   float g = (hash(gp) - 0.5) * 0.7 + (vnz(vUv * uRes / (3.5 * px)) - 0.5) * 0.6;
   l = clamp(l + g * 0.15 * (0.35 + 0.65 * (1.0 - abs(l - 0.45) * 1.6)), 0.0, 1.0);
-  o = vec4(vec3(l) * vec3(0.965, 0.958, 0.94), 1.0);
+  vec3 paper = vec3(0.965, 0.958, 0.94);
+  o = vec4(mix(vec3(l) * paper, clamp(l * hue, 0.0, 1.0) * mix(paper, vec3(1.0), 0.5), uChroma), 1.0);
 }`;
