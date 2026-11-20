@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=14">
+<link rel="stylesheet" href="css/main.css?v=15">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -98,8 +98,24 @@
   </div>
 </div>
 
+<!-- The album: contents after Enter, the quiet hint, the station ribbon and the pinned cards. -->
+<div id="contents" class="contents" role="dialog" aria-modal="true" aria-labelledby="contents-title" hidden>
+  <div class="contents-page">
+    <h2 id="contents-title" class="contents-title">Contents</h2>
+    <ul class="contents-list">
+      <li><button type="button" data-go="act1"><span class="ct">Act I · The village</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></button></li>
+      <li><button type="button" data-go="act2"><span class="ct">Act II · The forest</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></button></li>
+      <li><button type="button" data-go="versions" aria-disabled="true"><span class="ct">Versions</span><span class="dots" aria-hidden="true"></span></button></li>
+      <li><a href="sources.html"><span class="ct">Sources</span><span class="dots" aria-hidden="true"></span><span class="arr" aria-hidden="true">→</span></a></li>
+    </ul>
+  </div>
+</div>
+<div id="cards" class="cards"></div>
+<nav id="ribbon" class="ribbon" aria-label="Stations"><ol></ol><span class="bead" aria-hidden="true"></span></nav>
+<p id="hint" class="hint">Scroll or swipe to walk · arrows to look</p>
+
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
-<script type="module" src="js/main.js?v=14"></script>
+<script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

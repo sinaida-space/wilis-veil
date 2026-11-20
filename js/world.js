@@ -1,5 +1,5 @@
 // Procedural geometry for the forest cemetery. No assets: everything is built here.
-import { add, sub, scale, cross, norm, rotateAxis, rng, fbm, pathX, terrainH, GRAVE, smoothstep } from './math.js';
+import { add, sub, scale, cross, norm, rotateAxis, rng, fbm, pathX, terrainH, GRAVE } from './math.js';
 
 const TAU = Math.PI * 2;
 const f32 = (a) => new Float32Array(a);
@@ -212,69 +212,192 @@ export function scatterGraves(seed) {
   return { cross: pack(cross), stone: pack(stone), giselle: g };
 }
 
-// ---------- Act I: painted scenery ----------
-// After Ciceri's 1841 Rhine hillside: everything in the village is a painted flat standing in the
-// landscape (a panorama backcloth, tree wings, foliage borders hung overhead, two cottages, ground rows),
-// so walking shows them as flats in parallax. Kinds match PAINT_FRAG; each flat carries the road
-// progress at which its colour starts to drain (borders first, then wings, flats, gauze, backcloth).
+// ---------- Act I: the village as an engraved vignette ----------
+// After Ciceri's 1841 Rhine hillside, composed like a plate in a book: Giselle's thatched cottage half
+// buried in vines with its bench, Loys's hut opposite, vine terraces in rhythmic rows, a raised road
+// on the right, linden trees framing the stations, a castle with pepper-pot turrets on a far rock,
+// and ranges of hills all round. Every part is solid geometry with a tone (its paper value, 0 = ink,
+// 1 = bare paper); the composite pass engraves it with hatching that follows the surface.
 const at = (z, off) => [pathX(z) + off, z];
-const DRAIN = { border: 0.352, wing: 0.368, flat: 0.382, gauze: 0.39, cloth: 0.405 };
-const KIND = { cloth: 0, wing: 1, border: 2, giselle: 3, loys: 4, vines: 5, daisies: 6, hunt: 7, cart: 8, floor: 9, gauze: 10 };
-// Places where the meadow does not grow: the cottages' feet and the floorcloth.
-export const CLEAR = [[...at(44, -8.2), 3.2], [...at(42, 8.4), 2.6], [...at(15, 0.5), 4.6]];
+// Places where the meadow does not grow: the cottages' feet and the cart.
+export const CLEAR = [[...at(44, -8.2), 3.6], [...at(42, 8.4), 3.0], [...at(21, -6), 2.2]];
 // Finds: small detours off the road that will hold content later (anchors only for now).
 export const FINDS = [at(47, -4.5), at(43, 5), at(28, 9), at(14, -6), at(-6, 4.5), at(-30, -5), at(-50, 5)];
 
-export function buildFlats() {
-  const P = [], N = [], U = [], K = [], D = [], I = [];
-  const quad = (c, uv, n, kind, S, seed, dr) => {
-    const b = P.length / 3;
-    for (let i = 0; i < 4; i++) { P.push(...c[i]); N.push(...n); U.push(...uv[i]); K.push(kind, S[0], S[1], seed); D.push(dr); }
-    I.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  };
-  // A vertical flat facing yaw (0 = toward the village), its foot sunk a little into the ground.
-  const flat = (kind, [x, z], yaw, w, h, seed, dr, yAbs) => {
-    const n = [Math.sin(yaw), 0, Math.cos(yaw)], r = [Math.cos(yaw), 0, -Math.sin(yaw)];
-    const L = [x - r[0] * w / 2, z - r[2] * w / 2], R = [x + r[0] * w / 2, z + r[2] * w / 2];
-    const y0 = yAbs ?? Math.min(terrainH(...L), terrainH(x, z), terrainH(...R)) - 0.2;
-    quad([[L[0], y0, L[1]], [R[0], y0, R[1]], [R[0], y0 + h, R[1]], [L[0], y0 + h, L[1]]], [[0, 0], [w, 0], [w, h], [0, h]], n, kind, [w, h], seed, dr + (z - 16) * 0.0003);
-  };
+function mesh() { return { P: [], N: [], C: [], I: [] }; }
+// A local frame: origin o, turned by yaw about the vertical (0 = front faces +z, toward the village entrance).
+const frame = (o, yaw) => {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  return { p: ([x, y, z]) => [o[0] + x * c + z * s, o[1] + y, o[2] - x * s + z * c], n: ([x, y, z]) => [x * c + z * s, y, -x * s + z * c] };
+};
+function face(m, pts, n, tone) {
+  const b = m.P.length / 3;
+  for (const p of pts) { m.P.push(...p); m.N.push(...n); m.C.push(tone); }
+  for (let i = 1; i < pts.length - 1; i++) m.I.push(b, b + i, b + i + 1);
+}
+function box(m, F, c, s, tone) {
+  const [cx, cy, cz] = c, [hx, hy, hz] = [s[0] / 2, s[1] / 2, s[2] / 2];
+  const v = (x, y, z) => F.p([cx + x * hx, cy + y * hy, cz + z * hz]);
+  face(m, [v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1)], F.n([1, 0, 0]), tone);
+  face(m, [v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1)], F.n([-1, 0, 0]), tone);
+  face(m, [v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1)], F.n([0, 1, 0]), tone);
+  face(m, [v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], F.n([0, 0, 1]), tone);
+  face(m, [v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1)], F.n([0, 0, -1]), tone);
+}
+// A pitched roof: ridge along local x at height h above y0, eaves overhanging the walls.
+function roof(m, F, y0, w, d, h, tone) {
+  const p = (x, y, z) => F.p([x, y0 + y, z]);
+  const sl = norm([0, d / 2, h]);
+  face(m, [p(-w / 2, 0, d / 2), p(w / 2, 0, d / 2), p(w / 2, h, 0), p(-w / 2, h, 0)], F.n(sl), tone);
+  face(m, [p(w / 2, 0, -d / 2), p(-w / 2, 0, -d / 2), p(-w / 2, h, 0), p(w / 2, h, 0)], F.n([0, sl[1], -sl[2]]), tone);
+  face(m, [p(w / 2 - 0.3, 0, d / 2), p(w / 2 - 0.3, 0, -d / 2), p(w / 2 - 0.3, h, 0)], F.n([1, 0, 0]), tone * 0.8);
+  face(m, [p(-w / 2 + 0.3, 0, -d / 2), p(-w / 2 + 0.3, 0, d / 2), p(-w / 2 + 0.3, h, 0)], F.n([-1, 0, 0]), tone * 0.8);
+  face(m, [p(-w / 2, -0.25, d / 2 + 0.05), p(w / 2, -0.25, d / 2 + 0.05), p(w / 2, 0.02, d / 2), p(-w / 2, 0.02, d / 2)], F.n([0, 0, 1]), tone * 0.5);   // thick thatch eave
+}
+// A tube along an axis: radius r0 at a, r1 at b (r1 = 0 makes a cone), smooth round, flat cap.
+function tube(m, a, b, r0, r1, tone, seg = 12) {
+  const d = norm(sub(b, a)), u = norm(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), w = cross(d, u);
+  const base = m.P.length / 3;
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg * TAU, n = add(scale(u, Math.cos(t)), scale(w, Math.sin(t)));
+    const sn = norm(add(n, scale(d, (r0 - r1) / Math.max(0.01, Math.hypot(...sub(b, a))))));
+    m.P.push(...add(a, scale(n, r0)), ...add(b, scale(n, r1)));
+    m.N.push(...sn, ...sn); m.C.push(tone, tone);
+  }
+  for (let i = 0; i < seg; i++) { const k = base + i * 2; m.I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+  if (r1 > 0) face(m, Array.from({ length: seg }, (_, i) => { const t = -i / seg * TAU; return add(b, add(scale(u, Math.cos(t) * r1), scale(w, Math.sin(t) * r1))); }), d, tone);
+}
+// An engraved mass: a lumpy sphere (foliage, vines, rock), normals from the sphere so the hatching curls round it.
+function blob(m, c, r, sq, seed, tone, rough = 0.28) {
+  const R = 10, S = 14, base = m.P.length / 3;
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= S; i++) {
+    const th = j / R * Math.PI, ph = i / S * TAU;
+    const n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    const k = 1 + rough * (fbm(n[0] * 1.7 + seed * 3.1 + n[1], n[2] * 1.7 + seed * 1.3 + n[1] * 0.7, 3) - 0.5) * 2;
+    m.P.push(c[0] + n[0] * r * k, c[1] + n[1] * r * sq * k, c[2] + n[2] * r * k);
+    m.N.push(...norm([n[0], n[1] / sq, n[2]])); m.C.push(tone);
+  }
+  for (let j = 0; j < R; j++) for (let i = 0; i < S; i++) {
+    const a = base + j * (S + 1) + i, b = a + S + 1;
+    m.I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+}
+const ground = (pts) => Math.min(...pts.map(([x, z]) => terrainH(x, z)));
 
-  // The backcloth: a panorama curving round the village on the left, from the forest edge to behind the ridge.
-  const C = [0, 52], R = 72, A0 = -2.6, A1 = -0.4, SEG = 28, H = 42, W = R * (A1 - A0);
-  for (let i = 0; i < SEG; i++) {
-    const a = A0 + (A1 - A0) * i / SEG, b = A0 + (A1 - A0) * (i + 1) / SEG;
-    const p = (t) => [C[0] + Math.sin(t) * R, C[1] - Math.cos(t) * R];
-    const [x0, z0] = p(a), [x1, z1] = p(b), am = (a + b) / 2, u0 = R * (a - A0), u1 = R * (b - A0);
-    quad([[x0, -6, z0], [x1, -6, z1], [x1, H - 6, z1], [x0, H - 6, z0]], [[u0, 0], [u1, 0], [u1, H], [u0, H]],
-      [-Math.sin(am), 0, Math.cos(am)], KIND.cloth, [W, H], 0, DRAIN.cloth);
+function tree(m, r, x, z, size = 1) {
+  const y = terrainH(x, z) - 0.2, h = (3 + r() * 1.2) * size;
+  tube(m, [x, y, z], [x + (r() - 0.5) * 0.4, y + h, z], 0.32 * size, 0.18 * size, 0.22, 7);
+  // The crown: many small leaf masses on a domed envelope, darker underneath, like engraved foliage.
+  const n = 20 + Math.floor(r() * 8);
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, e = Math.acos(1 - r() * 1.3), R0 = 2.5 * size;
+    const c = [x + Math.cos(a) * Math.sin(e) * R0, y + h + 1.4 * size + Math.cos(e) * R0 * 0.85, z + Math.sin(a) * Math.sin(e) * R0];
+    blob(m, c, (0.7 + r() * 0.6) * size, 0.85, r() * 9, 0.3 + 0.18 * Math.cos(e) + r() * 0.06, 0.45);
   }
-  // Wings: autumn trees in pairs down the road; borders: foliage hung overhead across it.
-  [58, 44, 30, 18].forEach((z, i) => {
-    flat(KIND.wing, at(z, -10.5), 0.25, 4.6, 11, i * 2 + 1, DRAIN.wing);
-    flat(KIND.wing, at(z, 10.5), -0.25, 4.6, 11, i * 2 + 2, DRAIN.wing);
-  });
-  [56, 42, 28, 16].forEach((z, i) => flat(KIND.border, at(z, 0), 0, 36, 3.4, i + 1, DRAIN.border, terrainH(pathX(z), z) + 7.6));
-  // Two doors: Giselle's cottage in its nest of vines, Loys's hut opposite.
-  flat(KIND.giselle, at(44, -8.2), 0.75, 8, 7, 1, DRAIN.flat);
-  flat(KIND.loys, at(42, 8.4), -0.75, 6.5, 5.6, 2, DRAIN.flat);
-  // Ground rows: vines on the slopes, the daisies, the hunt on the raised road, the harvest cart.
-  [[46, 14], [40, 17], [34, 14.5], [28, 18], [22, 15], [56, -15], [50, -17]].forEach(([z, o], i) => flat(KIND.vines, at(z, o), 0, 16, 1.9, i + 3, DRAIN.flat));
-  flat(KIND.daisies, at(49, -1.8), 0.47, 5, 1.1, 4, DRAIN.flat);
-  flat(KIND.hunt, at(24, 18), -0.95, 22, 6, 5, DRAIN.flat);
-  flat(KIND.cart, at(21, -6), 0.64, 7, 4.6, 6, DRAIN.flat);
-  // The floorcloth for the mad scene, laid on the ground and following it.
-  const [fx, fz] = at(15, 0.5), FS = 9, G = 6;
-  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-    const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => {
-      const x = fx - FS / 2 + a * FS / G, z = fz + FS / 2 - b * FS / G;
-      return [x, terrainH(x, z) + 0.06, z];
+  tube(m, [x, y + h * 0.7, z], [x + 1.2 * size, y + h + 1.2 * size, z + 0.4], 0.14 * size, 0.06 * size, 0.22, 5);
+  tube(m, [x, y + h * 0.8, z], [x - 1.1 * size, y + h + 1.0 * size, z - 0.5], 0.13 * size, 0.06 * size, 0.22, 5);
+}
+
+export function buildVillage() {
+  const m = mesh(), r = rng(1841);
+
+  // Giselle's cottage: whitewashed, thatched, half buried in vines, the bench by the door.
+  {
+    const [x, z] = at(44, -8.2), y = ground([[x - 3, z - 3], [x + 3, z + 3], [x, z]]) - 0.15, F = frame([x, y, z], 0.75);
+    box(m, F, [0, 1.3, 0], [5, 2.6, 4], 0.82);
+    box(m, F, [-0.9, 0.95, 2.02], [0.95, 1.9, 0.08], 0.12);   // the door
+    box(m, F, [1.3, 1.6, 2.02], [0.75, 0.62, 0.06], 0.06);    // the window
+    box(m, F, [1.3, 1.26, 2.12], [1.0, 0.08, 0.2], 0.6);      // its sill
+    roof(m, F, 2.55, 6.4, 5.4, 2.7, 0.4);
+    box(m, F, [-1.6, 4.6, -0.5], [0.6, 1.6, 0.6], 0.55);      // chimney
+    box(m, F, [0.9, 0.46, 2.75], [1.8, 0.08, 0.48], 0.66);    // the bench
+    box(m, F, [0.2, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
+    box(m, F, [1.6, 0.22, 2.75], [0.1, 0.44, 0.4], 0.3);
+    // The vine: a dense nest on the left and back, climbing over the eave and round the door.
+    const V = [[-2.6, 0.6, 1.6, 1.1], [-2.7, 1.8, 0.4, 1.2], [-2.6, 2.6, -1.2, 1.0], [-2.0, 3.1, 1.9, 0.9], [-1.6, 0.5, 2.3, 0.75],
+      [-0.1, 2.5, 2.3, 0.7], [-1.0, 2.9, 2.5, 0.65], [2.6, 0.7, 1.6, 0.85], [2.7, 2.2, 0.6, 0.9], [2.3, 3.2, 1.8, 0.7],
+      [-1.3, 3.9, -2.3, 1.1], [1.8, 3.0, -2.6, 1.2], [-3.4, 0.9, -1.9, 1.3], [3.3, 0.8, -1.4, 1.1]];
+    V.forEach(([a, b, c, s], i) => {
+      // Each clump is a spray of small leaf masses, thinning upward, so the vine reads as growth.
+      for (let k = 0; k < 11; k++) {
+        const j = [(r() - 0.5) * s * 2.0, (r() - 0.5) * s * 1.8, (r() - 0.5) * s * 1.2];
+        blob(m, F.p([a + j[0], b + j[1], c + Math.sign(c || 1) * Math.abs(j[2]) * 0.4]), s * (0.16 + r() * 0.16), 0.8, i * 1.7 + k, 0.2 + r() * 0.2, 0.55);
+      }
     });
-    quad(c, [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => [a * FS / G, b * FS / G]), [0, 1, 0], KIND.floor, [FS, FS], 7, DRAIN.flat);
+    tube(m, F.p([-2.6, 0, 3.4]), F.p([-2.4, 2.4, 3.2]), 0.07, 0.05, 0.25, 5);   // a vine pole
   }
-  // The gauze across the road where it enters the forest: front-lit it holds a picture, back-lit it vanishes.
-  flat(KIND.gauze, at(11.5, 0), 0, 64, 12, 8, DRAIN.gauze, terrainH(pathX(11.5), 11.5) - 1);
-  return { pos: f32(P), nor: f32(N), uv: f32(U), k: f32(K), d: f32(D), idx: u32(I) };
+  // Loys's hut opposite: low planks, a shallow roof, a woodpile.
+  {
+    const [x, z] = at(42, 8.4), y = ground([[x - 2.5, z - 2.5], [x + 2.5, z + 2.5], [x, z]]) - 0.15, F = frame([x, y, z], -0.75);
+    box(m, F, [0, 1.1, 0], [4.2, 2.2, 3.4], 0.6);
+    for (let i = 0; i < 6; i++) box(m, F, [-2.1 + i * 0.84 + 0.42, 1.1, 1.72], [0.04, 2.2, 0.04], 0.25);   // plank seams
+    box(m, F, [0.8, 0.9, 1.74], [0.9, 1.8, 0.08], 0.1);
+    roof(m, F, 2.15, 5.0, 4.4, 1.3, 0.42);
+    for (let i = 0; i < 3; i++) tube(m, F.p([-2.7, 0.25 + i * 0.4, 1.5]), F.p([-2.7, 0.25 + i * 0.4, -1.5]), 0.2, 0.2, 0.5, 6);
+  }
+  // Vine terraces: rows that follow the hill, posts in rhythm, on the slopes either side of the village.
+  const terrace = (z0, z1, off, tone) => {
+    for (let z = z0; z > z1; z -= 2.2) {
+      const [x, zz] = at(z, off), y = terrainH(x, zz);
+      box(m, frame([x, y, zz], 0), [0, 0.55, -1.1], [0.42, 1.1, 2.0], tone);
+      box(m, frame([x, y, zz], 0), [0, 0.75, 0], [0.07, 1.5, 0.07], 0.15);
+    }
+  };
+  for (let k = 0; k < 8; k++) terrace(62, 45 + k * 0.8, 13 + k * 2.4, 0.38 + (k % 2) * 0.08);
+  for (let k = 0; k < 8; k++) terrace(66, 47, -15 - k * 2.4, 0.38 + (k % 2) * 0.08);
+  // The raised road: an embankment climbing across the right slope into the valley, with a low parapet.
+  {
+    const pts = [];
+    for (let i = 0; i <= 26; i++) { const t = i / 26, z = 39 - 27 * t; pts.push([pathX(z) + 12 + 17 * t, z]); }
+    pts.forEach(([x, z], i) => {
+      if (i === pts.length - 1) return;
+      const [x1, z1] = pts[i + 1], yaw = Math.atan2(x1 - x, z1 - z), len = Math.hypot(x1 - x, z1 - z) + 0.1;
+      const y = Math.max(terrainH(x, z), terrainH(x1, z1)) + 1.3, F = frame([(x + x1) / 2, 0, (z + z1) / 2], yaw);
+      const yb = Math.min(terrainH(x, z), terrainH(x1, z1)) - 0.3;
+      box(m, F, [0, (y + yb) / 2, 0], [2.8, y - yb, len], 0.72);
+      box(m, F, [1.5, y + 0.3, 0], [0.3, 0.6, len], 0.55);
+    });
+  }
+  // Linden trees in pairs down the road, framing each station like the wings of a stage.
+  [[60, -11], [60, 10.5], [47, -14], [46, 13.5], [33, -10], [31, 11], [24, -12], [17, 10.5], [26, 7]].forEach(([z, o], i) => tree(m, rng(70 + i), ...at(z, o), 0.9 + (i % 3) * 0.15));
+  // The harvest cart: a bed, two wheels, a stack of sheaves.
+  {
+    const [x, z] = at(21, -6), y = terrainH(x, z), F = frame([x, y, z], 0.64);
+    box(m, F, [0, 0.85, 0], [2.6, 0.4, 1.5], 0.55);
+    for (const s of [-1, 1]) {
+      tube(m, F.p([0.2, 0.5, s * 0.8]), F.p([0.2, 0.5, s * 0.9]), 0.5, 0.5, 0.3, 16);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI; tube(m, F.p([0.2 - Math.cos(a) * 0.46, 0.5 - Math.sin(a) * 0.46, s * 0.94]), F.p([0.2 + Math.cos(a) * 0.46, 0.5 + Math.sin(a) * 0.46, s * 0.94]), 0.035, 0.035, 0.2, 4); }
+    }
+    tube(m, F.p([1.3, 0.85, 0.3]), F.p([3.4, 0.4, 0.5]), 0.05, 0.05, 0.3, 5);
+    blob(m, F.p([-0.1, 1.7, 0]), 1.1, 0.7, 4, 0.62, 0.2);
+  }
+  // The castle on its rock crest: pepper-pot turrets, drawn far and fine.
+  {
+    const cx = -46, cz = -36, gy = terrainH(cx, cz);
+    blob(m, [cx, gy + 4, cz], 13, 1.25, 11, 0.5, 0.42);
+    blob(m, [cx + 6, gy + 15, cz - 2], 7.5, 1.1, 12, 0.55, 0.35);
+    const top = gy + 22.5;
+    box(m, frame([cx + 5, top, cz - 2], 0.3), [0, 3.5, 0], [8, 7, 6], 0.86);
+    tube(m, [cx + 4, top, cz - 2], [cx + 4, top + 12, cz - 2], 1.8, 1.8, 0.9, 14);
+    tube(m, [cx + 4, top + 12, cz - 2], [cx + 4, top + 16, cz - 2], 2.2, 0, 0.6, 14);
+    for (const [dx, dz] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) {
+      const tx = cx + 5 + dx, tz = cz - 2 + dz;
+      tube(m, [tx, top - 1, tz], [tx, top + 8, tz], 1.1, 1.1, 0.92, 12);
+      tube(m, [tx, top + 8, tz], [tx, top + 10.8, tz], 1.35, 0, 0.62, 12);
+    }
+  }
+  // Ranges of hills all round the valley: the Rhine country, far off and pale.
+  for (const [R, h0, h1, tone, sd] of [[150, 10, 30, 0.82, 1], [118, 5, 14, 0.7, 2]]) {
+    const SEG = 120, b = m.P.length / 3;
+    for (let i = 0; i <= SEG; i++) {
+      const a = i / SEG * TAU, x = Math.sin(a) * R, z = Math.cos(a) * R - 15;
+      const h = h0 + (h1 - h0) * fbm(a * 3 + sd * 7, sd, 4);
+      const n = norm([-Math.sin(a), 0.6, -Math.cos(a)]);
+      m.P.push(x, -12, z, x, h, z); m.N.push(...n, ...n); m.C.push(tone, tone);
+    }
+    for (let i = 0; i < SEG; i++) { const k = b + i * 2; m.I.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
+  }
+  return { pos: f32(m.P), nor: f32(m.N), c: f32(m.C), idx: u32(m.I) };
 }
 
 export function wiliAnchors(seed) {
