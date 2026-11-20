@@ -408,7 +408,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-tag.cap { color: var(--pg); font-size: 11px; background: transparent; }
 
 /* A room: a column of the page laid over the view. */
-.pel-room { position: absolute; z-index: 3; top: var(--g); right: var(--g); bottom: var(--g); width: min(30vw, 440px); overflow-y: auto; background: var(--pp); border-top: 1px solid var(--pi); padding: 10px 16px 18px; }
+.pel-room { position: absolute; z-index: 3; top: var(--g); right: var(--g); bottom: var(--g); width: calc((100vw - 2 * var(--g) - 264px) / 4 + 48px); overflow-y: auto; background: var(--pp); border-top: 1px solid var(--pi); padding: 10px 16px 18px; }
 .pel-room[hidden] { display: none; }
 .pel-room h3 { margin: 0; font-size: 13px; font-weight: 600; }
 .pel-room h3:focus { outline: none; }
@@ -438,7 +438,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
   .pel.risen .pel-rooms ul { border-top: 0; }
   .pel.risen .pel-rooms button { padding: 7px 0; font-size: 12px; }
-  .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 46vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pel-word { font-size: 44px; }
 }
 

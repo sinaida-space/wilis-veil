@@ -86,11 +86,24 @@ function build(lite) {
   box(-FX, -FX + 0.8, 0, 20.8, FZ1, -20.8, 0.55, 0.05); box(FX - 0.8, FX, 0, 20.8, FZ1, -20.8, 0.55, 0.05);
   box(-FX, -3, 0, 20.8, -21.6, -20.8, 0.55, 0.05); box(3, FX, 0, 20.8, -21.6, -20.8, 0.55, 0.05); box(-3, 3, 4.6, 20.8, -21.6, -20.8, 0.55, 0.3);
   box(-FX + 0.8, FX - 0.8, 8.4, 8.8, FZ1, -21.6, 0.5, 0.26, 0.4);         // first floor
-  box(-12.4, -12, 8.8, 17.2, FZ1, -21.6, 0.55, 0.32);                     // archive wall
-  box(-28.45, -27.7, 8.8, 15, -31.4, -22.4, 0.3, 0.36, 0.6);               // shelves
-  box(-27.6, -13, 8.8, 15, -32.2, -31.5, 0.3, 0.36, 0.6);
-  for (let y = 9.7; y < 15; y += 0.9) { line([-27.68, y, -31.4], [-27.68, y, -22.4], 0.45, 0.36); line([-27.6, y, -31.48], [-13, y, -31.48], 0.45, 0.36); }
-  box(-24, -17, 8.8, 9.7, -28, -25.4, 0.46, 0.38, 0.6);                   // reading table
+  // The Archive: a vaulted room on the first floor, a door from the public foyer, shelves on two walls, a reading table.
+  box(-12.4, -12, 8.8, 17.2, FZ1, -28.2, 0.55, 0.32); box(-12.4, -12, 8.8, 17.2, -25.6, -21.6, 0.55, 0.32); box(-12.4, -12, 12.6, 17.2, -28.2, -25.6, 0.55, 0.32);
+  const VN = lite ? 8 : 16, vz = (i) => -26.9 + 5.3 * Math.cos((Math.PI * i) / VN), vy = (i) => 14.6 + 2.6 * Math.sin((Math.PI * i) / VN);
+  for (let i = 0; i < VN; i++) quad([-28.45, vy(i), vz(i)], [-12.4, vy(i), vz(i)], [-12.4, vy(i + 1), vz(i + 1)], [-28.45, vy(i + 1), vz(i + 1)], 0.5, 0.37);   // the barrel vault
+  for (let x = -27.2; x < -12.5; x += 2.45) for (let i = 0; i < VN; i++) line([x, vy(i) - 0.02, vz(i)], [x, vy(i + 1) - 0.02, vz(i + 1)], 0.5, 0.37);   // its ribs
+  box(-28.45, -28.1, 8.8, 14.4, -31.9, -22, 0.22, 0.36, 0.5); box(-27.9, -13, 8.8, 14.4, -32.2, -31.85, 0.22, 0.36, 0.5);   // shelf backs
+  for (let y = 8.85; y < 14.5; y += 0.92) { box(-28.1, -27.55, y, y + 0.05, -31.85, -22, 0.5, 0.36, 0.35); box(-27.9, -13, y, y + 0.05, -31.85, -31.3, 0.5, 0.36, 0.35); }
+  if (!lite) for (let y = 8.9; y < 14; y += 0.92) {                      // book spines, a little uneven
+    const h = (a, b) => 0.5 + 0.5 * Math.sin(a * 91.7 + b * 13.1);
+    for (let z = -31.8; z < -22.3;) { const w = 0.08 + 0.1 * h(z, y), u = 0.55 + 0.25 * h(z * 0.4, y + 3), tn = 0.16 + 0.24 * h(z * 0.7, y + 7);
+      quad([-27.6, y + 0.05, z], [-27.6, y + 0.05, z + w], [-27.6, y + 0.05 + u, z + w], [-27.6, y + 0.05 + u, z], tn, 0.36); z += w + 0.012; }
+    for (let x = -27.5; x < -13.2;) { const w = 0.08 + 0.1 * h(x, y), u = 0.55 + 0.25 * h(x * 0.4, y + 3), tn = 0.16 + 0.24 * h(x * 0.7, y + 7);
+      quad([x, y + 0.05, -31.35], [x + w, y + 0.05, -31.35], [x + w, y + 0.05 + u, -31.35], [x, y + 0.05 + u, -31.35], tn, 0.36); x += w + 0.012; }
+  }
+  box(-24, -17, 9.62, 9.74, -28, -25.4, 0.5, 0.38, 0.6);                  // the reading table, its legs, a folio and the lamp
+  for (const [x, z] of [[-23.8, -27.8], [-17.2, -27.8], [-23.8, -25.6], [-17.2, -25.6]]) box(x - 0.08, x + 0.08, 8.8, 9.62, z - 0.08, z + 0.08, 0.35, 0.38, 0.4);
+  quad([-22.6, 9.75, -27.2], [-20.9, 9.75, -27.2], [-20.9, 9.75, -26.1], [-22.6, 9.75, -26.1], 0.6, 0.38);
+  box(-20.2, -19.9, 9.74, 10.25, -26.9, -26.6, 2.6, 0.38, 0.3);
 
   // Auditorium shell: round at the back, straight sides to the stage wall, a door to the vestibule.
   arc(R_OUT - 0.9, R_OUT, Math.PI / 2, Math.PI - 0.13, 0, 21, N / 2, 0.5, 0.06);
@@ -107,7 +120,7 @@ function build(lite) {
 
   // Five tiers: three inside the order, the amphitheatre above the entablature, boxes in the lunettes. 41 boxes a tier.
   [[1.7, R_IN], [4.3, R_IN], [6.9, R_IN], [10.2, R_IN + 0.6], [13.3, R_IN + 1.2]].forEach(([y, r0], i) => {
-    const g = 0.14 + i * 0.075, a0 = ALPHA + i * 0.02, a1 = Math.PI * 2 - a0;
+    const g = 0.18 + i * 0.11, a0 = ALPHA + i * 0.02, a1 = Math.PI * 2 - a0;
     arc(r0, 15.1, a0, a1, y - 0.35, y, N, 0.32, g, 0.7);
     arc(r0, r0 + 0.16, a0, a1, y, y + 1, N, 0.68, g, 0.9, false);           // the pale fronts of the boxes
     arc(r0 - 0.12, r0 + 0.2, a0, a1, y + 1, y + 1.12, N, 0.82, g, 0.5, false);   // the rail
@@ -178,6 +191,24 @@ function build(lite) {
   for (let i = 0; i < 5; i++) { const z = ST.z1 + 1 + i * 2.25; box(11, 11.6, 0, 9.5, z, z + 1.1, 0.6, 0.1); box(-11, -10.65, 1, 8.6, z + 0.25, z + 0.85, 0.72, 0.12, 0.5); }
   box(11, 11.6, 0, 2.4, ST.z1 + 1, 50.5, 0.6, 0.1, 0.5); box(11, 11.6, 7.6, 9.5, ST.z1 + 1, 50.5, 0.6, 0.1, 0.5);
   for (let x = -8; x <= 8; x += 4) box(x - 0.3, x + 0.3, 1, 8.6, 50.15, 50.5, 0.72, 0.12, 0.5);
+  // After Lami (1841, 1845) and Degas (1872): mirrors between the pilasters, a barre along the walls, tall windows on
+  // the court with benches below them, a chandelier. The mirrors and the panes hold a little light (emissive).
+  const frame = (a, b, c, d) => { line(a, b, 0.6, 0.12); line(b, c, 0.6, 0.12); line(c, d, 0.6, 0.12); line(d, a, 0.6, 0.12); };
+  for (let x = -8; x < 8; x += 4) { const m = [[x + 0.45, 1.5, 50.46], [x + 3.55, 1.5, 50.46], [x + 3.55, 7.9, 50.46], [x + 0.45, 7.9, 50.46]]; quad(...m, 2.3, 0.12); frame(...m); }
+  for (let i = 0; i < 4; i++) {
+    const z0 = ST.z1 + 1 + i * 2.25 + 1.0, z1 = z0 + 1.35, m = [[-10.98, 1.5, z0], [-10.98, 1.5, z1], [-10.98, 7.9, z1], [-10.98, 7.9, z0]];
+    quad(...m, 2.3, 0.12); frame(...m);
+    const w0 = ST.z1 + 1 + i * 2.25 + 1.1, w1 = w0 + 1.15, p = [[11.3, 2.4, w0], [11.3, 2.4, w1], [11.3, 7.6, w1], [11.3, 7.6, w0]];   // a window
+    quad(...p, 2.36, 0.12); frame(...p); line([11.28, 2.4, (w0 + w1) / 2], [11.28, 7.6, (w0 + w1) / 2], 0.6, 0.12);
+    for (const y of [3.7, 5.0, 6.3]) line([11.28, y, w0], [11.28, y, w1], 0.5, 0.12);
+  }
+  box(-10.6, 10.6, 2.0, 2.08, 49.95, 50.03, 0.78, 0.12, 0.5); box(-10.55, -10.47, 2.0, 2.08, 40.8, 49.95, 0.78, 0.12, 0.5);   // the barre
+  for (let x = -10; x <= 10; x += 2.5) box(x - 0.03, x + 0.03, 1.92, 2.08, 50.03, 50.46, 0.5, 0.12, 0);
+  for (let z = 41.5; z < 50; z += 2.25) box(-10.98, -10.55, 1.92, 2.08, z - 0.03, z + 0.03, 0.5, 0.12, 0);
+  box(10.1, 10.8, 1, 1.46, 41.2, 45.1, 0.42, 0.12, 0.5); box(10.1, 10.8, 1, 1.46, 46, 49.8, 0.42, 0.12, 0.5);   // benches under the windows
+  for (const [r, y] of [[1.1, 7.6], [0.6, 8.1]]) for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, b = ((i + 1) / 20) * Math.PI * 2; line([r * Math.sin(a), y, 45.5 + r * Math.cos(a)], [r * Math.sin(b), y, 45.5 + r * Math.cos(b)], 0.6, 0.12); }
+  line([0, 8.1, 45.5], [0, 9.5, 45.5], 0.5, 0.12);
+  if (!lite) for (let x = -10; x <= 10; x += 1.1) line([x, 1.01, ST.z1 + 1], [x, 1.01, 50.5], 0.16, 0.05);   // floorboards
   return { F: new Float32Array(F), L: new Float32Array(L) };
 }
 
@@ -200,12 +231,18 @@ const TAGS = [
 const HUB = { e: [0, 6.4, -12.5], t: [0, 5, 22], f: 56, fog: 0.011 };
 const HUB_P = { e: [0, 30, -27], t: [0, 3, 7], f: 82, fog: 0.009 };   // a phone: high over the stalls, the horseshoe of tiers in frame
 const PATHS = {
-  rise: [null, { e: [-90, 82, -105], t: [0, 6, 8], f: 34, fog: 0.003 }, { e: [-6, 34, -30], t: [0, 6, 10], f: 44, fog: 0.008 }, { e: [0, 15, -10], t: [0, 6, 22], f: 50, fog: 0.015 }, HUB],
+  // The rise: from the plan straight above, an arc round the street corner, onto the axis of the proscenium, over the
+  // front block and down into the stalls at eye level.
+  rise: [null, { e: [-60, 95, -70], t: [0, 4, 4], f: 30, fog: 0.002 }, { e: [-30, 52, -62], t: [0, 6, 8], f: 36, fog: 0.004 }, { e: [0, 34, -44], t: [0, 7, 12], f: 42, fog: 0.007 },
+    { e: [0, 22.5, -15], t: [0, 6, 20], f: 48, fog: 0.01 }, { e: [0, 10.5, -10.5], t: [0, 5.4, 22], f: 54, fog: 0.012 }, HUB],
   act: [HUB, { e: [0, 5.4, 4], t: [0, 4.8, 30], f: 50, fog: 0.017 }, { e: [0, 4.6, 22], t: [0, 4.6, 40], f: 46, fog: 0.02 }, { e: [0, 4.6, 35.6], t: [0, 4.6, 46], f: 40, fog: 0.026 }],
   foyer: [HUB, { e: [0, 5.2, 6], t: [0, 4.2, 30], f: 50, fog: 0.017 }, { e: [0, 3.7, 29], t: [0, 3.4, 45], f: 52, fog: 0.018 }, { e: [0, 3.3, 39.9], t: [0, 3.1, 48], f: 56, fog: 0.02 }, { e: [-6, 3.4, 43.2], t: [6, 2.6, 48.6], f: 60, fog: 0.02, room: 1 }],
-  archive: [HUB, { e: [0, 16, -10], t: [-10, 10, -26], f: 52, fog: 0.017 }, { e: [-12, 26, -23], t: [-22, 9, -28], f: 54, fog: 0.018 }, { e: [-15, 13.5, -23], t: [-26, 10.4, -29.5], f: 58, fog: 0.02, room: 1 }],
+  archive: [HUB, { e: [0, 24, -12], t: [-6, 12, -27], f: 52, fog: 0.015 }, { e: [-5, 22, -26.9], t: [-12, 11, -26.9], f: 54, fog: 0.016 }, { e: [-8, 11.4, -26.9], t: [-20, 10.8, -27.5], f: 56, fog: 0.018 },
+    { e: [-13.6, 11.8, -26.6], t: [-26, 10.2, -30.5], f: 60, fog: 0.02, room: 1 }],
 };
-const DUR = { rise: 8, act: 4.2, foyer: 5, archive: 5 };
+const DUR = { rise: 10, act: 4.2, foyer: 5, archive: 5 };
+const RISE = (u) => sm(0.02, 0.78, u);   // the building is up a little before the camera lands
+const STAGE_GAS = [0, 10.5, 34], CHAND = [0, 12.45, -4];   // where the shafts come from: the gas over the stage, the chandelier
 const PAPER = [0.949, 0.941, 0.925], HAZE = [0.085, 0.087, 0.092];   // the page, and the hall's dark air at night
 
 // Clamped Catmull-Rom: tangents never longer than the shorter neighbouring leg, so the flight does not overshoot.
@@ -227,7 +264,9 @@ uniform mat4 uVP; uniform float uRise, uFly, uLine;
 out vec3 vW; out vec3 vN; out float vT; out float vK;
 void main() {
   float g = aG > 1.5 ? 0.55 : aG;
-  float k = smoothstep(g * 0.62, g * 0.62 + 0.38, uRise);   // each group rises in its turn: walls, tiers, fly tower
+  if (g > 0.7 && g < 0.8) g = 1.0;                           // the fly tower and its roof lift last
+  float lead = uLine > 0.5 ? 0.12 : 0.0;                     // the drawn lines go up first, the walls follow
+  float k = smoothstep(g * 0.75 - lead, g * 0.75 + 0.2 - lead, uRise);   // each group in its turn: walls, tiers one by one, fly tower
   vec3 p = aP; p.y *= k;
   if (aG > 1.5) p.y += uFly * 13.0;                          // the backdrop flies out
   vW = p; vN = aN; vT = aT; vK = k;
@@ -252,15 +291,22 @@ void main() {
   }
   vec3 n = normalize(vN); if (dot(n, V) < 0.0) n = -n;
   float t = vT, emit = 0.0; if (t > 1.5) { emit = t - 2.0; t = 0.0; }
+  // The rise: a soft band of light climbs the walls while they go up, and is gone once the hall stands.
+  emit += sin(3.14159 * clamp(uRise / 0.92, 0.0, 1.0)) * 0.3 * exp(-pow((vW.y - mix(-2.0, 24.0, uRise)) / 1.8, 2.0)) * step(0.02, vK);
   float hemi = 0.5 + 0.5 * n.y;                               // open sky: the building has no roof, a ghost
   float key = clamp((dot(n, normalize(vec3(-0.35, 0.85, -0.4))) + 0.45) / 1.45, 0.0, 1.0);   // a soft, wrapped key
   vec3 S = vec3(0.0, 9.0, 26.0), C = vec3(0.0, 12.45, -4.0);   // the stage gas (the brightest place) and the chandelier
   float stage = pow(pt(vW, S, 8.0), 2.0) * 5.0 * (0.4 + 0.6 * max(dot(n, normalize(S - vW)), 0.0));
   float chand = pow(pt(vW, C, 7.0), 2.0) * 1.6 * (0.3 + 0.7 * max(dot(n, normalize(C - vW)), 0.0));
   float foot = pow(pt(vW, vec3(0.0, 1.5, 10.8), 4.0), 2.0) * 1.5;             // the footlights along the forestage
+  // The two rooms behind the panels: the foyer under its chandelier with the windows' grey light, the archive by its lamp.
+  float inFoyer = step(40.4, vW.z) * step(vW.z, 51.2) * step(abs(vW.x), 11.7);
+  float inArch = step(vW.x, -12.0) * step(-28.6, vW.x) * step(vW.z, -21.5) * step(8.6, vW.y);
+  float rooms = inFoyer * (0.12 + 0.9 * pow(pt(vW, vec3(0.0, 7.4, 45.5), 5.0), 1.5) + 0.35 * pt(vW, vec3(11.4, 5.0, 45.5), 3.0) * (0.4 + 0.6 * max(-n.x, 0.0)))
+              + inArch * (0.08 + 1.1 * pow(pt(vW, vec3(-20.05, 10.4, -26.75), 3.2), 1.5) + 0.16 * pt(vW, vec3(-20.0, 16.0, -26.9), 5.0));
   float night = mix(1.0, 0.16, uRise);                        // daylight on the page, night once the hall stands
   float L = night * (0.2 * hemi + 0.3 * key) + stage + chand + foot
-          + 1.3 * pt(vW, vec3(2.0, 6.0, 45.5), 6.5) + 1.2 * pt(vW, vec3(-20.0, 14.0, -27.0), 6.0);
+          + rooms;
   L *= mix(0.45, 1.0, smoothstep(0.0, 5.0, vW.y));            // floors and plinths sit in shadow
   // Ambient occlusion by hand: deep inside the boxes under each tier, and where the walls meet the floors.
   vec2 q = vW.xz - vec2(0.0, -4.0); float r = length(q);
@@ -275,26 +321,34 @@ void main() {
   vec3 haze = uHaze + vec3(0.14) * pow(max(dot(-V, normalize(S - uEye)), 0.0), 5.0) * uRise;
   vec3 col = mix(vec3(v), haze, fog);
   // Light caught in the haze along the view ray: the chandelier as a soft silver glow, a wider bloom over the stage.
-  float glow = scat(C, 1.1, V, dist) * 0.38 + scat(S, 6.0, V, dist) * 0.12;
+  float glow = scat(C, 1.1, V, dist) * 0.38 + scat(S, 6.0, V, dist) * 0.12
+             + scat(vec3(0.0, 7.7, 45.5), 0.7, V, dist) * 0.3 + scat(vec3(-20.05, 10.1, -26.75), 0.45, V, dist) * 0.3;
   col += vec3(glow * uRise * vK);
   col = mix(col, uBg, smoothstep(45.0, 140.0, length(vW.xz - vec2(0.0, 8.0))));   // the ground dissolves into the page
-  o = vec4(mix(uBg, col, smoothstep(0.1, 0.85, vK)), min(dist / 90.0, 1.0));   // alpha keeps the distance for the shafts
+  o = vec4(mix(uBg, col, smoothstep(0.25, 0.95, vK)), min(dist / 90.0, 1.0));   // alpha keeps the distance for the shafts
 }`;
 // The print, after the main COMPOSITE_FRAG: the scene comes in as a texture, then halation, the tonal curve,
 // static grain and the vignette. On the plan page (uRise 0) only the grain stays, so the paper is untouched.
 const GS = `#version 300 es
 precision highp float;
-uniform sampler2D uScene, uHalf; uniform vec2 uRes, uShift; uniform float uGrain, uVig, uRise, uSteps, uF, uAsp;
-uniform vec3 uEye, uFw, uRt, uUp;
+uniform sampler2D uScene, uHalf, uRays; uniform vec2 uRes; uniform float uGrain, uVig, uRise, uRay, uFocus, uDof; uniform vec3 uHazeC;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float bright(vec2 uv) { return max(lum(texture(uHalf, uv).rgb) - 0.6, 0.0) / 0.4; }
-// A cone of gaslight in the haze: apex c, axis d, soft edge between the two cosines, fading with distance.
-float cone(vec3 p, vec3 c, vec3 d, float ci, float co, float range) { vec3 q = p - c; float l = length(q); return smoothstep(co, ci, dot(q / max(l, 1e-3), d)) * exp(-l / range); }
 void main() {
   vec2 fc = gl_FragCoord.xy, uv = fc / uRes;
   vec4 s = texture(uScene, uv); vec3 c = s.rgb;
+  float dz = s.a * 90.0;
+  // Depth of field: a slight softness away from the focus distance, four taps of the half-size copy.
+  if (uDof > 0.01) {
+    float coc = clamp(abs(dz - uFocus) / (uFocus * 0.8 + 6.0), 0.0, 1.0) * uDof;
+    vec2 hp = 2.5 / uRes;
+    vec3 b = 0.25 * (texture(uHalf, uv + hp).rgb + texture(uHalf, uv - hp).rgb + texture(uHalf, uv + vec2(hp.x, -hp.y)).rgb + texture(uHalf, uv + vec2(-hp.x, hp.y)).rgb);
+    c = mix(c, b, coc);
+  }
+  // Haze builds up with the hall: what is far sinks into the air.
+  c = mix(c, uHazeC, uRise * 0.22 * (1.0 - exp(-dz / 40.0)));
   float l = lum(c);
   // Halation: light spreading in the emulsion around the bright places, from the half-size copy.
   float h = 0.0; vec2 px = vec2(uRes.y / uRes.x, 1.0) * 0.011;
@@ -304,23 +358,8 @@ void main() {
   float t = smoothstep(0.0, 1.0, smoothstep(0.02, 0.98, l));
   float lt = mix(l, mix(l, t, 0.6), uRise);
   c = c * (lt / max(l, 1e-3)) + vec3(h * 0.2 * uRise);
-  // Shafts: the view ray rebuilt from the camera basis, marched up to the stored distance through three cones of gas.
-  float sh = 0.0;
-  if (uRise > 0.01 && uSteps > 0.5) {
-    vec2 nd = uv * 2.0 - 1.0;
-    vec3 d = normalize(uFw + uRt * ((nd.x - uShift.x) * uAsp / uF) + uUp * ((nd.y - uShift.y) / uF));
-    float dist = min(s.a * 90.0, 60.0), j = hash(fc + 3.7);
-    for (float i = 0.0; i < 12.0; i++) {
-      if (i >= uSteps) break;
-      vec3 p = uEye + d * ((i + j) / uSteps * dist);
-      sh += cone(p, vec3(-10.0, 16.0, 14.0), vec3(0.51, -0.76, 0.41), 0.985, 0.95, 16.0)
-          + cone(p, vec3(10.0, 16.0, 19.0), vec3(-0.53, -0.8, 0.27), 0.985, 0.95, 16.0)
-          + 0.45 * cone(p, vec3(0.0, 12.2, -4.0), vec3(0.0, -1.0, 0.0), 0.96, 0.86, 8.0);
-    }
-    sh *= dist / uSteps;
-  }
-  float dust = step(0.998, hash(floor(fc / 1.5) + 11.3)) * smoothstep(0.3, 1.5, sh);   // motes in the beams, fixed in place
-  c += vec3(sh * 0.1 + dust * 0.22) * uRise;
+  // Shafts of gaslight, from the half-size radial pass (bilinear, so soft and free of speckle).
+  c += texture(uRays, uv).rgb * uRay * uRise;
   // The shoulder: highlights roll off below white, the stage is never clipped.
   float l2 = lum(c), k = l2 < 0.68 ? l2 : 0.68 + 0.25 * (1.0 - exp(-(l2 - 0.68) / 0.25));
   c *= mix(1.0, k / max(l2, 1e-3), uRise);
@@ -329,14 +368,33 @@ void main() {
   c = c * vig * (1.0 + 2.0 * g * uGrain) + vec3(g * 0.018 * uRise);
   o = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
+// Volumetric-looking shafts at half size: march from each pixel toward a light on screen, gathering what shines
+// (the bright parts of the picture, and a small sprite at the light where nothing stands in front of it). No jitter.
+const RS = `#version 300 es
+precision highp float;
+uniform sampler2D uHalf; uniform vec2 uRes; uniform float uAsp; uniform vec4 uL0, uL1;   // light: uv, weight, distance / 90
+out vec4 o;
+float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+float shine(vec2 p, vec4 L) {
+  vec4 s = texture(uHalf, p); vec2 d = (p - L.xy) * vec2(uAsp, 1.0);
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  return inside * (smoothstep(0.3, 0.7, lum(s.rgb)) + 0.5 * exp(-dot(d, d) / 0.0006) * step(L.w, s.a + 0.01));
+}
+float rays(vec2 uv, vec4 L) {
+  if (L.z <= 0.0) return 0.0;
+  vec2 st = (L.xy - uv) * 0.65 / 24.0, p = uv; float acc = 0.0, w = 1.0;
+  for (int i = 0; i < 24; i++) { p += st; acc += shine(p, L) * w; w *= 0.95; }
+  return acc / 24.0 * L.z;
+}
+void main() { vec2 uv = gl_FragCoord.xy / uRes; o = vec4(vec3(rays(uv, uL0) + 0.7 * rays(uv, uL1)), 1.0); }`;
 const GV = `#version 300 es
 void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
 
 export function initPeletier({ isLight, isReduced, onRoom }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
-  let gl = null, P1, P2, U1 = {}, U2 = {}, vF, vL, nF = 0, nL = 0, builtLite = null;
-  let samples = 0, tw = 0, th = 0, fbMS = null, rbC = null, rbD = null, fbS = null, txS = null, fbH = null, txH = null;
+  let gl = null, P1, P2, P3, U1 = {}, U2 = {}, U3 = {}, vF, vL, nF = 0, nL = 0, builtLite = null;
+  let samples = 0, tw = 0, th = 0, fbMS = null, rbC = null, rbD = null, fbS = null, txS = null, fbH = null, txH = null, fbR = null, txR = null;
   let phase = 'plan', rise = 0, fly = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null;
   const calm = () => isLight() || isReduced();
   const portrait = () => innerHeight > innerWidth * 1.05;
@@ -369,7 +427,8 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
       return [p, u];
     };
     [P1, U1] = prog(VS, FS, ['uVP', 'uRise', 'uFly', 'uLine', 'uEye', 'uBg', 'uHaze', 'uFog']);
-    [P2, U2] = prog(GV, GS, ['uScene', 'uHalf', 'uRes', 'uGrain', 'uVig', 'uRise', 'uSteps', 'uF', 'uAsp', 'uShift', 'uEye', 'uFw', 'uRt', 'uUp']);
+    [P2, U2] = prog(GV, GS, ['uScene', 'uHalf', 'uRays', 'uRes', 'uGrain', 'uVig', 'uRise', 'uRay', 'uFocus', 'uDof', 'uHazeC']);
+    [P3, U3] = prog(GV, RS, ['uHalf', 'uRes', 'uAsp', 'uL0', 'uL1']);
     samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0);
     vF = gl.createVertexArray(); vL = gl.createVertexArray();
   }
@@ -402,13 +461,14 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   }
   // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
   function roomShift() {
-    if (portrait()) return { sx: 0, sy: 0.32 };
+    if (portrait()) return { sx: 0, sy: 0.4 };
     const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
-    return { sx: (L + (W - g - Math.min(0.3 * W, 440))) / W - 1, sy: 0 };
+    const col = (W - 2 * g - 11 * 24) / 12, P = W - g - (3 * col + 48);   // the panel takes grid columns 10 to 12 (css .pel-room)
+    return { sx: (L + P) / W - 1, sy: 0 };
   }
   const keysFor = (name) => {
     const k = PATHS[name].map((key) => (key === HUB ? hubKey() : key));
-    if (name === 'rise') k[0] = planKey();
+    if (name === 'rise') { k[0] = planKey(); if (portrait()) k.splice(4, 2); }
     const last = k[k.length - 1];
     if (last.room) k[k.length - 1] = { ...last, ...roomShift() };
     return k;
@@ -434,7 +494,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   function targets(w, h) {
     if (w === tw && h === th) return;
     tw = w; th = h;
-    [fbMS, fbS, fbH].forEach((o) => o && gl.deleteFramebuffer(o)); [rbC, rbD].forEach((o) => o && gl.deleteRenderbuffer(o)); [txS, txH].forEach((o) => o && gl.deleteTexture(o));
+    [fbMS, fbS, fbH, fbR].forEach((o) => o && gl.deleteFramebuffer(o)); [rbC, rbD].forEach((o) => o && gl.deleteRenderbuffer(o)); [txS, txH, txR].forEach((o) => o && gl.deleteTexture(o));
     const tex = (W, H) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -445,7 +505,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     const rb = (fmt, att) => { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, fmt, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, att, gl.RENDERBUFFER, r); return r; };
     fbMS = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbMS);
     rbC = rb(gl.RGBA8, gl.COLOR_ATTACHMENT0); rbD = rb(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
-    txS = tex(w, h); fbS = fbo(txS); txH = tex(Math.max(1, w >> 1), Math.max(1, h >> 1)); fbH = fbo(txH);
+    txS = tex(w, h); fbS = fbo(txS); txH = tex(Math.max(1, w >> 1), Math.max(1, h >> 1)); fbH = fbo(txH); txR = tex(Math.max(1, w >> 1), Math.max(1, h >> 1)); fbR = fbo(txR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   function draw() {
@@ -470,14 +530,31 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbH);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, Math.max(1, w >> 1), Math.max(1, h >> 1), gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1), shafts = !builtLite && rise > 0.01;
+    gl.bindVertexArray(null);
+    if (shafts) {                                                 // Full only: the shafts at half size
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbR); gl.viewport(0, 0, hw, hh); gl.useProgram(P3);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txH); gl.uniform1i(U3.uHalf, 0);
+      gl.uniform2f(U3.uRes, hw, hh); gl.uniform1f(U3.uAsp, m.aspect);
+      gl.uniform4fv(U3.uL0, lightUV(VP, STAGE_GAS)); gl.uniform4fv(U3.uL1, lightUV(VP, CHAND));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
     gl.useProgram(P2);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txS); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, txH);
-    gl.uniform1i(U2.uScene, 0); gl.uniform1i(U2.uHalf, 1); gl.uniform2f(U2.uRes, w, h);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, txR);
+    gl.uniform1i(U2.uScene, 0); gl.uniform1i(U2.uHalf, 1); gl.uniform1i(U2.uRays, 2); gl.uniform2f(U2.uRes, w, h);
     gl.uniform1f(U2.uGrain, builtLite ? 0.02 : 0.035); gl.uniform1f(U2.uVig, 0.55 * rise); gl.uniform1f(U2.uRise, rise);
-    gl.uniform1f(U2.uSteps, builtLite ? 0 : 12); gl.uniform1f(U2.uF, m.f); gl.uniform1f(U2.uAsp, m.aspect); gl.uniform2f(U2.uShift, m.sx, m.sy);
-    gl.uniform3fv(U2.uEye, m.e); gl.uniform3fv(U2.uFw, m.fw); gl.uniform3fv(U2.uRt, m.r); gl.uniform3fv(U2.uUp, m.u);
-    gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(U2.uRay, shafts ? 0.55 : 0); gl.uniform3f(U2.uHazeC, 0.13, 0.132, 0.138);
+    gl.uniform1f(U2.uFocus, Math.min(80, Math.hypot(...sub(cam.t, cam.e)))); gl.uniform1f(U2.uDof, builtLite ? 0 : rise * (anim ? 0.8 : 0.45));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // A light's place on screen for the shafts: uv, a weight that fades off screen, and its distance / 90 for occlusion.
+  function lightUV(M, p) {
+    const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15];
+    if (w < 0.5) return [0, 0, 0, 1];
+    const nx = x / w, ny = y / w;
+    return [nx * 0.5 + 0.5, ny * 0.5 + 0.5, sm(2.2, 0.9, Math.max(Math.abs(nx), Math.abs(ny))), Math.min(w / 90, 1)];
   }
   // Labels: on the plan at their rooms, inside the plan box; in the hall on the wall around the arch, a fine leader
   // line to the room. Later labels step aside from earlier ones, so none overlap.
@@ -538,7 +615,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
     if (phase !== 'plan') { then && then(); return; }
     if (calm() || !gl) { dissolve(() => { atHall(); then ? then() : focusList(); }); return; }
     root.classList.add('risen'); setPhase('rising');
-    play('rise', { onU: (u) => { rise = sm(0.03, 0.5, u); }, done: () => { atHall(); then ? then() : focusList(); } });
+    play('rise', { onU: (u) => { rise = RISE(u); }, done: () => { atHall(); then ? then() : focusList(); } });
     anim.keys[0] = planKey();
   }
   const focusList = () => list.querySelector('button').focus({ preventScroll: true });
@@ -622,7 +699,7 @@ export function initPeletier({ isLight, isReduced, onRoom }) {
   // Dev hook for screenshots: hold a flight at a fraction (remove before release).
   window.__pel = {
     hold(name, u) { anim = null; const keys = keysFor(name); cam = sample(keys, u); if (name === 'foyer') fly = sm(0.05, 0.5, u);
-      if (name === 'rise') { rise = sm(0.03, 0.5, u); root.classList.add('risen'); setPhase('rising'); } need = true; },
+      if (name === 'rise') { rise = RISE(u); root.classList.add('risen'); setPhase('rising'); } need = true; },
     go, open, get phase() { return phase; },
   };
   return { open, close, get covering() { return !root.hidden && !exiting; } };
