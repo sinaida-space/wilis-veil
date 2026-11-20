@@ -11,8 +11,8 @@
  * and tears them down after it has been silent for a while. Transient voices (bells, chirps, phrase notes) are capped.
  * Every envelope attacks over at least 80 ms, so nothing clicks or startles.
  *
- * Themes: Adam's motifs are NOT in the default mix. MOTIFS below are unverified sketches (see handoff-sound.md) and
- * play only after Sound.useMotifs(true). The default phrases are original modal figures, not quotations.
+ * Themes: transcribed Adam motifs (see MOTIFS and handoff-sound.md) surface rarely inside the phrase layer, on by
+ * default; Sound.useMotifs(false) turns them off. All other phrases are original modal figures, not quotations.
  */
 const Sound = (() => {
   'use strict';
@@ -22,13 +22,33 @@ const Sound = (() => {
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
   const ACT2_AT = 0.45;              // progress where Act I hands over to Act II
 
-  // ---- Motifs (UNVERIFIED sketches, off by default). [semitones above the tonic, beats] ----
-  // Source to check: Adam, Giselle, piano reduction by Cornette, Paris, J. Meissonnier, plate J.M. 1311 (1841), IMSLP.
-  // These contours were written from memory, not copied from the score. Bar numbers are not known.
+  // ---- Motifs from Adam's score. [semitones above the motif's tonic or null for a rest, beats (quarter = 1)] ----
+  // Only transcribed motifs (notes !== null) ever play. Each surfaces rarely (MOTIF_CHANCE per phrase), stretched 3-6x.
+  const MOTIF_CHANCE = 0.3;
   const MOTIFS = {
-    daisy:   { name: "Giselle / 'loves me, loves me not'", verified: false, certainty: 'low', notes: [[0, 1], [4, 0.5], [7, 0.5], [9, 1], [7, 1], [4, 1], [2, 2]] },
-    albrecht:{ name: 'Albrecht / love theme',               verified: false, certainty: 'low', notes: [[7, 1.5], [4, 0.5], [5, 1], [2, 1.5], [0, 2]] },
-    wilis:   { name: "The Wilis' motif (Act II)",           verified: false, certainty: 'low', notes: [[12, 1], [10, 0.5], [7, 0.5], [3, 2], [5, 1], [2, 3]] },
+    // Source: Adam, Giselle, ou les Wilis, piano reduction by Cornette, Meissonnier, Paris 1841 (plate J.M. 1311),
+    // IMSLP #706471, PDF p. 19 (printed p. 9), No. 3 "Entrée de Giselle", section "Andante (Scène d'amour)",
+    // bars 1-3 of the Andante (pickup + 2 bars), right hand. Key signature G major (1 sharp), common time.
+    // Tonic = G5 as written; plays transposed to the layer root. Certainty: medium (F#5 in bar 3 is the least sure).
+    love: { name: "Love theme (Scène d'amour, Act I)", act: 'act1', verified: true, certainty: 'medium',
+      notes: [[4, 0.75], [5, 0.25],
+              [2, 0.5], [null, 0.5], [-6, 0.75], [-3, 0.25], [-5, 0.5], [null, 0.5], [2, 0.75], [4, 0.25],
+              [0, 0.5], [null, 0.5], [-6, 0.75], [-3, 0.25], [-5, 0.5], [null, 0.5], [-1, 0.75], [0, 0.25]] },
+    // Source: same edition, PDF p. 18 (printed p. 8), No. 3 "Entrée de Giselle", "All.o moto di danza (Entrée de Giselle)",
+    // bars 1-4 of the Allegro, right hand, top voice. Key signature G major (1 sharp), 6/8 (dotted quarter = 1.5 beats).
+    // Tonic = G5 as written. Bar 1 D5 tied (5 eighths) + D5; bars 2-3 D5 rest B5 twice; bar 4 B5 G#5 A5 B5(quarter) A5.
+    // Certainty: medium-high (G#5 in bar 4 carries a written sharp; bar 5 onward not read).
+    giselle: { name: "Giselle's entrance (Act I)", act: 'act1', verified: true, certainty: 'medium',
+      notes: [[-5, 2.5], [-5, 0.5],
+              [-5, 0.5], [null, 0.5], [4, 0.5], [-5, 0.5], [null, 0.5], [4, 0.5],
+              [-5, 0.5], [null, 0.5], [4, 0.5], [-5, 0.5], [null, 0.5], [4, 0.5],
+              [4, 0.5], [1, 0.5], [2, 0.5], [4, 1], [2, 0.5]] },
+    // Source: same edition, PDF p. 72 (printed p. 62), No. 10 "Apparition et scène de Myrtha", Andante, 3/4,
+    // melody 8va (upper voice), system 2 bar 5 to system 3 bar 2 (bars 5-8). Key signature E-flat major (3 flats).
+    // Tonic = Eb5 as written (sounds an octave higher). Bar 5 Eb5(half) G5 | G5(tied) F5 Eb5 | Eb5(tied) D5 C5 | C5(half) Bb4.
+    // Ties merged. Bb4 is tied on into bar 9 (not read). Certainty: medium (ties at bars 5-6 and 6-7, across the system break).
+    wilis: { name: "Myrtha / the Wilis (Act II)", act: 'act2', verified: true, certainty: 'medium',
+      notes: [[0, 2], [4, 2], [2, 1], [0, 2], [-1, 1], [-3, 1], [-3, 2], [-5, 1]] },
   };
   // Original ambient figures used by default (D major pentatonic for Act I, D minor-ish for Act II).
   const FIGURES = {
@@ -37,7 +57,7 @@ const Sound = (() => {
   };
 
   let ctx = null, master, limiter, analyser, dry, wetIn, wet, reverb, noiseBuf;
-  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = false, active = 0, ready = false;
+  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = true, active = 0, motifLog = [], ready = false;
   const layers = {};
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -173,10 +193,17 @@ const Sound = (() => {
     L.lfo = (param, rate, depth) => { const o = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = rate; d.gain.value = depth; o.connect(d); d.connect(param); o.start(); L.srcs.push(o); L.nodes.push(o, d); };
     L.phrase = (set, bell) => {                       // surface one phrase, stretched 3-6x, out of the drone
       const root = L.root, stretch = rnd(3, 6), beat = 0.5 * stretch;
-      const src = useMotifs ? pick(Object.values(MOTIFS)).notes : pick(set);
+      const pool = Object.entries(MOTIFS).filter(([, m]) => m.notes && m.act === name);
+      let src = pick(set);
+      if (useMotifs && pool.length && Math.random() < MOTIF_CHANCE) {
+        const [key, m] = pick(pool); src = m.notes;
+        motifLog.push({ motif: key, at: +ctx.currentTime.toFixed(1), stretch: +stretch.toFixed(2) }); if (motifLog.length > 8) motifLog.shift();
+      }
       let t = ctx.currentTime + 0.5;
       src.forEach(([semi, beats]) => {
-        const f = mtof(root + semi), dur = beats * beat;
+        const dur = beats * beat;
+        if (semi === null) { t += dur; return; }      // rest
+        const f = mtof(root + semi);
         if (bell && Math.random() < 0.55) bellVoice(L.bus, f, t, 0.05, dur + 3);
         else if (Math.random() < 0.5) fluteVoice(L.bus, f, t, dur, 0.05);
         else padVoice(L.bus, f, t, dur, 0.045);
@@ -335,7 +362,7 @@ const Sound = (() => {
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, progress, muted, transient: active, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 
