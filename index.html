@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=24">
+<link rel="stylesheet" href="css/main.css?v=25">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -41,17 +41,15 @@
 
 <canvas id="scene" tabindex="-1" aria-label="The forest at night. Arrow keys or the mouse wheel walk the path, number keys 1 to 4 jump between stations, O orbits around the station, Escape returns."></canvas>
 
-<header class="bar bar-top print-s" inert>
-  <nav aria-label="Main">
-    <ul>
-      <li><button type="button" data-nav="hall">Le&nbsp;Peletier</button></li>
-      <li><button type="button" data-nav="act1">Act I<span class="sub"> · The village</span></button></li>
-      <li><button type="button" data-nav="act2" aria-current="page">Act II<span class="sub"> · The forest</span></button></li>
-      <li><button type="button" data-nav="versions">Versions</button></li>
-      <li><a href="sources.html" data-nav="sources">Sources</a></li>
-    </ul>
-  </nav>
+<!-- The frame: the wordmark home, the sound toggle and the menu. One place for every way out. -->
+<header class="shell" inert>
+  <a class="shell-mark" href="./" aria-label="Wilis’ Veil, back to the start">Wilis’ Veil</a>
+  <div class="shell-r">
+    <button id="snd" type="button" aria-pressed="false" aria-keyshortcuts="M">Sound <span class="snd-state">off</span></button>
+    <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
+  </div>
 </header>
+<div class="walkline" aria-hidden="true"><span></span></div>
 
 <div id="overlay" class="overlay wait" inert>
   <main class="poster">
@@ -66,7 +64,6 @@
 
 <footer class="bar bar-bottom print-s" inert>
   <p class="credit">Created by Sinaida Krivchenko</p>
-  <button id="prog-open" type="button" data-prog aria-haspopup="dialog">Programme</button>
   <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
 </footer>
 
@@ -74,6 +71,7 @@
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
   <div class="gate-in">
     <p id="gate-title" class="gate-title print-g">Wilis’ Veil</p>
+    <p class="gate-welcome">Wilis’ Veil is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
     <fieldset class="choice">
       <legend>Sound</legend>
@@ -103,7 +101,6 @@
 <section id="peletier" class="pel" role="dialog" aria-modal="true" aria-labelledby="pel-title" data-phase="plan" hidden>
   <canvas id="pel-canvas" aria-hidden="true"></canvas>
   <div class="pel-tags"></div>
-  <button type="button" class="pel-prog" data-prog aria-haspopup="dialog">Programme</button>
   <div class="pel-page">
     <h2 id="pel-title" class="pel-title"><span>Le</span> <span>Peletier</span></h2>
     <div class="pel-text">
@@ -148,17 +145,45 @@
   <div class="pel-veil" aria-hidden="true"></div>
 </section>
 <!-- The album: the quiet hint, the station ribbon and the pinned cards. -->
+<!-- The menu: a Swiss page over everything, Esc closes it. -->
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wilis’ Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <ul>
+        <li><button type="button" data-go="hall">Le&nbsp;Peletier <span class="mn-sub">· The theatre</span></button></li>
+        <li><button type="button" data-go="act1" data-nav="act1">Act&nbsp;I <span class="mn-sub">· The village</span></button></li>
+        <li><button type="button" data-go="act2" data-nav="act2">Act&nbsp;II <span class="mn-sub">· The forest</span></button></li>
+        <li><button type="button" data-go="versions">Versions</button></li>
+        <li><button type="button" data-go="programme" aria-haspopup="dialog">Programme</button></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><button type="button" data-go="start">Start again</button></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Settings</h3>
+      <button id="mn-motion" class="mn-toggle" type="button" aria-pressed="false">Reduce motion</button>
+      <h3>Controls</h3>
+      <p class="mn-hint" data-hint></p>
+      <h3>Text</h3>
+      <!-- TODO: the text version is not written yet; this points at the sources page until she approves it. -->
+      <p><a class="mn-text" href="sources.html#text">Read as&nbsp;text</a></p>
+    </div>
+  </div>
+</div>
 <div id="cards" class="cards"></div>
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Print" hidden>
   <figure><img alt=""><figcaption></figcaption></figure>
   <button type="button" class="lb-close">Close</button>
 </div>
 <nav id="ribbon" class="ribbon" aria-label="Stations"><ol></ol><span class="bead" aria-hidden="true"></span></nav>
-<p id="hint" class="hint">Scroll or swipe to walk · arrows to look</p>
+<p id="hint" class="hint" data-hint>Scroll or ↑ ↓ to walk · ← → to look · M for sound</p>
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
 <script src="js/sound.js?v=22"></script>
-<script type="module" src="js/main.js?v=25"></script>
+<script type="module" src="js/main.js?v=26"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

@@ -3,6 +3,7 @@
 // stamped, the programme turns into the "Your Giselle" card, a page to print or save.
 // Progress stays on this device: localStorage 'wv-programme' = { s: station indices, r: rooms, p: plate srcs, d: date }.
 import { ARCHIVE } from './archive.js';
+import * as D from './dialogue.js';
 
 const KEY = 'wv-programme', NB = ' ';
 const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
@@ -78,7 +79,7 @@ function card() {
       <p>${st.p.length} of${NB}${PLATES.length} images seen.</p>
     </div>
     <div class="pg-stamps">${stampsAll(true)}</div>
-    <section class="pg-slot"><h3>Your choices</h3><p>The choices you make will be set here.</p></section>
+    ${D.cardHTML()}
     <div class="pg-actions"><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
@@ -91,6 +92,7 @@ function trap(e) {
   if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
+export const isOpen = () => !!root && !root.hidden;
 export function open(from) {
   lastFocus = from || document.activeElement;
   render(); root.hidden = false; root.scrollTop = 0;
@@ -129,12 +131,14 @@ export function init(list) {
   root.addEventListener('click', (e) => {
     if (e.target.closest('.pg-close')) close();
     else if (e.target.closest('.pg-print')) print();
+    else if (e.target.closest('.pg-clear')) { D.clear(); render(); root.querySelector('.pg-title').focus(); }
     else if (e.target.closest('.pg-reset')) { st = { s: [], r: [], p: [], d: null }; save(); render(); root.querySelector('.pg-title').focus(); say('Programme reset.'); }
   });
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'Tab') trap(e);
   });
+  addEventListener('wv:dialogue', () => { if (!root.hidden) render(); });
   addEventListener('wv:plate', (e) => {
     const src = e.detail;
     if (!PLATES.some((p) => p.src === src) || st.p.includes(src)) return;

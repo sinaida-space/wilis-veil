@@ -6,15 +6,30 @@ import * as A from './album.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader } from './reader.js';
+import * as D from './dialogue.js';
 import { clamp, smoothstep, norm, add, sub, scale, cross, dot, perspective, lookAt, mul, spline, pathX, terrainH, GRAVE } from './math.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
 const gate = $('gate'), gateBar = $('gate-bar');
-const furniture = [overlay, document.querySelector('.bar-top'), document.querySelector('.bar-bottom')];
+const furniture = [overlay, document.querySelector('.shell'), document.querySelector('.bar-bottom')];
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-let reduced = motionQuery.matches;
-motionQuery.addEventListener('change', (e) => { reduced = e.matches; });
+// Reduced motion: the menu toggle overrides the OS setting and is remembered ('wv-motion' = 'reduce' | 'full').
+let reduced = motionQuery.matches, motionPref = null;
+try { motionPref = localStorage.getItem('wv-motion'); } catch (e) { /* storage unavailable */ }
+const motionBtn = $('mn-motion');
+function applyMotion() {
+  reduced = motionPref ? motionPref === 'reduce' : motionQuery.matches;
+  document.documentElement.classList.toggle('reduce', reduced);
+  motionBtn.setAttribute('aria-pressed', String(reduced));
+}
+motionQuery.addEventListener('change', applyMotion);
+motionBtn.addEventListener('click', () => {
+  motionPref = reduced ? 'full' : 'reduce';
+  try { localStorage.setItem('wv-motion', motionPref); } catch (e) { /* storage unavailable */ }
+  applyMotion();
+});
+applyMotion();
 const TAU = Math.PI * 2;
 
 // ---------- Quality tiers ----------
@@ -104,6 +119,7 @@ goBtn.addEventListener('click', () => {
   if (m) { gate.querySelector(`input[name="${m === 'graphics' ? 'graphics' : 'sound'}"]`).focus(); return; }
   try { localStorage.setItem('wv-sound', choice.sound); localStorage.setItem('wv-graphics', choice.graphics); } catch (e) { /* storage unavailable */ }
   if (choice.sound === 'on' && typeof Sound !== 'undefined') Sound.init();   // user gesture: the audio context may start here
+  soundOn = choice.sound === 'on'; showSound();
   light = choice.graphics === 'light';
   if (light && onLight) onLight();
   wantIn = true;
@@ -154,10 +170,73 @@ const pel = initPeletier({
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
-document.querySelector('[data-nav="hall"]').addEventListener('click', () => { if (gateDone) pel.open('hall'); });
-document.querySelector('[data-nav="versions"]').addEventListener('click', () => { if (gateDone) pel.open('foyer'); });
-document.querySelector('[data-nav="act1"]').addEventListener('click', () => goTo(0));
-document.querySelector('[data-nav="act2"]').addEventListener('click', () => goTo(EDGE));
+
+// ---------- The frame: wordmark, sound toggle, menu ----------
+const sndBtn = $('snd'), menu = $('menu'), menuBtn = $('menu-open');
+let soundOn = false, menuFrom = null;
+try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+function showSound() { sndBtn.setAttribute('aria-pressed', String(soundOn)); sndBtn.querySelector('.snd-state').textContent = soundOn ? 'on' : 'off'; }
+// Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+  if (typeof Sound !== 'undefined') { Sound.mute(!on); if (on) Sound.init(); }
+  showSound();
+}
+showSound();
+sndBtn.addEventListener('click', () => setSound(!soundOn));
+addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target.closest && e.target.closest('input, textarea, select')) return;
+  setSound(!soundOn);
+});
+const menuOpen = () => !menu.hidden;
+function openMenu() {
+  menuFrom = document.activeElement;
+  menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true');
+  menu.querySelector('.mn-title').focus({ preventScroll: true });
+}
+function closeMenu(back = true) {
+  menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
+  if (back && menuFrom && menuFrom.isConnected) menuFrom.focus({ preventScroll: true });
+}
+function home() {   // the start: the Salle Le Peletier plan, the walk back at its first step
+  if (!gateDone) return;
+  if (entered) leave();
+  prog = progTarget = 0;
+  pel.open('plan');
+}
+function walkTo(p) {
+  if (!gateDone) return;
+  if (pel.covering) pel.close();
+  enter(); prog = progTarget = p;
+}
+const ROUTES = {
+  hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
+  act1: () => walkTo(0), act2: () => walkTo(EDGE), programme: () => PG.open(menuBtn), start: home,
+};
+menuBtn.addEventListener('click', openMenu);
+menu.addEventListener('click', (e) => {
+  if (e.target.closest('.mn-close')) { closeMenu(); return; }
+  const b = e.target.closest('[data-go]');
+  if (b) { closeMenu(false); ROUTES[b.dataset.go](); }
+});
+menu.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+  else if (e.key === 'Tab') {
+    const f = [...menu.querySelectorAll('button, a[href]')].filter((x) => x.offsetParent);
+    const first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !menu.contains(document.activeElement))) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  }
+  if (e.code !== 'KeyM') e.stopPropagation();   // the walk does not move under the menu
+});
+document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preventDefault(); home(); });
+// The one controls line, in the walk and in the menu.
+const HINT = coarse ? 'Swipe to walk · drag to look' : 'Scroll or ↑ ↓ to walk · ← → to look · M for sound';
+document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
+D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() });
+const walkline = document.querySelector('.walkline span');
 function setAct(act) {
   if (act === curAct) return;
   curAct = act;
@@ -685,6 +764,8 @@ async function init() {
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
     }
+    D.frame(prog, ANCHORS, entered && !orbit.on && !pel.covering, Math.abs(progTarget - prog) < 0.004);
+    walkline.style.transform = `scaleX(${prog.toFixed(4)})`;
     if (pel.covering) return;   // the theatre covers the world: it rests
     time += dt;
     if (!calm()) mtime += dt;   // the motion clock: calm freezes fog, grass and dancers
