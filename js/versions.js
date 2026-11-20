@@ -89,7 +89,7 @@ export const VERSIONS = [
 
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'],
   trailer: 'Trailer', none: 'No official trailer available', official: 'Official trailer',
-  notice: 'This video is hosted by YouTube, not by this site. Playing it loads content from YouTube and Google, who may set cookies and collect data under their own terms.',
+  notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims' };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
