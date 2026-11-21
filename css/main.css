@@ -1172,5 +1172,30 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 /* Pass 30b: on a phone the found count and the painting credit share the row above "More about this scene". */
 @media (max-width: 560px) {
   .lp-count { left: var(--gutter); transform: none; margin-bottom: 60px; }
-  .act-credit { max-width: 48% !important; }
+  .act-credit { max-width: 48%; }
 }
+
+/* ---------- Pass 32: audit fixes (F-010 contrast, F-011 phone overlaps, F-016 focus, F-028 programme) ---------- */
+/* Every focus ring at least 2 px. */
+:focus-visible { outline-width: 2px; }
+.enter:focus-visible { outline: 2px solid var(--paper); outline-offset: 6px; }
+.pel :focus-visible, .ribbon button:focus-visible, .plate .card:focus-visible, .sm-open:focus-visible { outline-width: 2px; }
+/* The frame over the dark hall and the paintings: a soft ink scrim behind the wordmark, Sound and Menu. */
+.shell::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -28px; pointer-events: none; opacity: 0; transition: opacity 0.6s;
+  background: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.32) 60%, rgba(0, 0, 0, 0)); }
+.in-forest .shell::before, body:has(.pel.risen:not([hidden])) .shell::before { opacity: 1; }
+body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
+/* Small text on the paintings: 13 px, full strength, on an ink plate. */
+.act-credit, .lp-count { padding: 3px 8px; background: rgba(11, 11, 11, 0.68); color: #f2f0ec; font-size: 13px; line-height: 18px; opacity: 1; pointer-events: none; }
+.act-credit { position: absolute; right: var(--gutter); bottom: 100%; margin: 0 0 60px; max-width: 22rem; text-align: right; }
+.hint { color: #f2f0ec; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9); }
+/* The notes panel above the credit and the count; they step aside while it is open. */
+.sm { z-index: 2; padding-bottom: 28px; }
+.sm-on .act-credit, .sm-on .lp-count { visibility: hidden; }
+@media (max-width: 560px) {
+  .act-credit { max-width: 48%; }
+  /* The question slip covers the lower left: the count moves up under the frame while it is shown. */
+  body:has(.dq.on:not([hidden])) .lp-count { position: fixed; top: calc(52px + env(safe-area-inset-top)); bottom: auto; left: auto; right: var(--gutter); margin: 0; }
+}
+/* The programme: the line above the rule wraps clear of it. */
+.pg-slot { min-height: 140px; height: auto; padding-bottom: 14px; }
