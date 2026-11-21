@@ -1127,3 +1127,60 @@ body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility:
 .pel-motifs .pel-fopts button { min-height: 44px; padding: 6px 10px !important; border: 1px solid rgba(11, 11, 11, 0.45) !important; box-shadow: none !important; text-align: left; }
 .pel-motifs .pel-fopts button[aria-pressed="true"] { background: var(--pi); color: var(--pp); }
 .pel-themes + .pel-motifs-h { margin-top: 18px !important; }
+
+/* Pass 30: glowing points on the paintings, the layer card, the daisy, Your Giselle chip, the Wilis' hour */
+.lp-host { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.lp, .dz-btn { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.lp::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: radial-gradient(circle, #fff8ea 0 30%, rgba(255, 236, 200, 0.6) 50%, rgba(255, 230, 190, 0) 72%); box-shadow: 0 0 18px 6px rgba(255, 236, 200, 0.45); animation: lp-pulse 2.6s ease-in-out infinite; }
+.lp::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(255, 248, 234, 0.75); animation: lp-ring 2.6s ease-out infinite; }
+.act-ii .lp::before { background: radial-gradient(circle, #f6fbff 0 30%, rgba(200, 222, 255, 0.6) 50%, rgba(190, 215, 255, 0) 72%); box-shadow: 0 0 18px 6px rgba(190, 215, 255, 0.45); }
+.act-ii .lp::after { border-color: rgba(230, 240, 255, 0.75); }
+.lp.found::before { inset: 16px; opacity: 0.75; }
+.lp.found::after { animation: none; opacity: 0.35; }
+.lp-print::after { border-radius: 2px; }
+.lp:focus-visible, .dz-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+@keyframes lp-pulse { 50% { transform: scale(0.8); opacity: 0.8; } }
+@keyframes lp-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+html.reduce .lp::before, html.reduce .lp::after { animation: none; }
+.dz-btn svg { display: block; margin: auto; fill: #f7f3ea; opacity: 0.85; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6)); }
+.dz-btn svg circle { fill: #e9c548; }
+.dz-btn:hover svg { opacity: 1; }
+.lp-count { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin: 0 0 8px; white-space: nowrap; font-size: 11px; line-height: 15px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.78); pointer-events: none; }
+.lp-card { position: fixed; z-index: 5; right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--bl) * 12 + env(safe-area-inset-bottom));
+  width: min(360px, calc(100% - 2 * var(--gutter))); max-height: calc(100% - 140px); overflow-y: auto;
+  padding: 14px 18px 14px; background: #f2f0ec; color: #0b0b0b; font-family: var(--font); }
+.lp-card[hidden] { display: none; }
+.lp-card header { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #0b0b0b; padding-top: 6px; }
+.lp-tag { margin: 0; font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #57554f; }
+.lp-card button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.lp-x { min-height: 32px; font-size: 13px; color: #57554f !important; text-decoration: underline; text-underline-offset: 3px; }
+.lp-card h2 { margin: 8px 0 8px; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.012em; }
+.lp-card h2:focus { outline: none; }
+.lp-body { margin: 0; font-size: 15px; line-height: 21px; }
+.lp-card h3 { margin: 14px 0 4px; font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #57554f; }
+.lp-refs { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 20px; }
+.lp-refs a { color: #0b0b0b; text-underline-offset: 3px; }
+.lp-card :focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+.dz { display: flex; justify-content: center; margin: 12px 0 4px; }
+.dz-petal { fill: #fbf8f1; stroke: #57554f; stroke-width: 0.8; cursor: pointer; transition: opacity 0.5s ease, transform 0.5s ease; }
+.dz-petal.gone { opacity: 0; pointer-events: none; }
+.dz-heart { fill: #e0b83a; stroke: #57554f; stroke-width: 0.8; }
+.dz-say { min-height: 42px; margin: 6px 0 4px; font-size: 15px; line-height: 21px; font-style: italic; }
+.dz-say b { display: block; margin-top: 6px; font-style: normal; font-weight: 600; }
+.dz-pull, .dz-again { min-height: 44px; font-weight: 600 !important; text-decoration: underline; text-underline-offset: 3px; }
+.yg-chip { position: fixed; z-index: 4; top: calc(var(--bl) * 8 + env(safe-area-inset-top)); left: calc(var(--gutter) + env(safe-area-inset-left));
+  min-height: 32px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(11, 11, 11, 0.55); color: #f2f0ec;
+  font: 600 12px/18px var(--font); letter-spacing: 0.02em; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.6s; }
+.yg-chip.on { opacity: 1; visibility: visible; }
+.yg-chip[hidden] { display: none; }
+.yg-chip:hover { border-color: #f2f0ec; }
+.yg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pg-near { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0 0 12px; }
+.mid { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 24px; padding: 0 var(--gutter); background: #0b0b0b; color: #f2f0ec; font-family: var(--font); text-align: center; }
+.mid-h { margin: 0; font-size: clamp(20px, 3vw, 28px); line-height: 1.3; font-weight: 600; }
+.mid-h:focus { outline: none; }
+.mid-go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.mid-go button { min-height: 44px; padding: 10px 18px; border: 1px solid #f2f0ec; background: none; color: inherit; font: 600 15px/20px var(--font); cursor: pointer; }
+.mid-go button:first-child { background: #f2f0ec; color: #0b0b0b; }
+.mid-go button:focus-visible { outline: 2px solid #f2f0ec; outline-offset: 3px; }
+@media (max-width: 560px) { .lp-card { bottom: calc(var(--bl) * 9 + env(safe-area-inset-bottom)); } .yg-chip { top: calc(var(--bl) * 7 + env(safe-area-inset-top)); } }

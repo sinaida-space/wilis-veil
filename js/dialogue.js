@@ -211,6 +211,8 @@ export const verdict = (id) => st.lifar[id] || null;
 export function setVerdict(id, v) { load(); st.lifar[id] = v; save(); dispatchEvent(new Event('wv:dialogue')); }
 
 // The Your Giselle card: a short personal reading, then the answers in Swiss columns.
+// How many answers Your Giselle holds (skips do not count): the chip in the walk shows it.
+export const answerCount = () => [st.first, st.last, ...Object.values(st.q), ...Object.values(st.dir)].filter((v) => v && v !== 'skip').length;
 export const hasAnswers = () => !!(st.first || st.last || Object.keys(st.q).length || Object.keys(st.dir).length);
 const said = (opts, id) => (id && id !== 'skip' ? (opts.find((o) => o[0] === id) || [])[2] : '');
 // The reading follows the walk: opening impression, then every answer and branch in station order, then the closing one.
@@ -226,8 +228,20 @@ function reading() {
   const path = near.length ? `<h4>${t(UI.path)}</h4><ul class="pg-ans">${near.map(([id, n]) => `<li><span>${t(`${n} of${NB}${Object.keys(DIRECT).length} turns`)}</span><b>${t(versionName(id))}</b></li>`).join('')}</ul>` : '';
   return `<h4>${t(UI.reading)}</h4><p class="pg-read">${parts.map(t).join(' ')}</p>${path}<p class="pg-talk">${t(UI.talk)}</p>`;
 }
+// The productions closest to the visitor's Giselle: those that took the most of the same turns.
+function closest() {
+  const tally = {};
+  for (const [k, d] of Object.entries(DIRECT)) { const o = d.options.find((x) => x[0] === st.dir[k]); if (o) for (const id of o[4]) tally[id] = (tally[id] || 0) + 1; }
+  const top = Math.max(0, ...Object.values(tally));
+  if (!top) return '';
+  const names = Object.keys(tally).filter((id) => tally[id] === top).map(versionName);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  const n = Object.keys(DIRECT).length;
+  return `<p class="pg-near">${t(`Your Giselle is closest to ${list}: ${names.length > 1 ? 'each' : 'it'} took ${top} of ${n} of your turns.`)}</p>`;
+}
 export function cardHTML() {
   const rows = [];
+  const cl = closest(); if (cl) rows.push(cl);
   const imp = (opts, id) => (id && id !== 'skip' ? t(label(opts, id)) : `<span class="pg-none">${t(id === 'skip' ? UI.skipped : 'Not answered yet.')}</span>`);
   if (st.first || st.last) {
     rows.push(`<div class="pg-pair"><div><h4>${t(FIRST.kicker)}</h4><p>${imp(FIRST.options, st.first)}</p></div><div><h4>${t(LAST.kicker)}</h4><p>${imp(LAST.options, st.last)}</p></div></div>`);

@@ -9,7 +9,7 @@ const KEY = 'wv-programme', NB = ' ';
 const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
 const TOTAL = 11;
 // What each station is, in walk order: Act I the village, Act II the forest. Shared with the ribbon (album.js).
-export const TITLES = ['Dawn on the hill', 'Two doors', 'The petals', 'Berthe’s warning', 'Horns', 'Harvest and the reveal',
+export const TITLES = ['Dawn on the hill', 'Two doors', 'The petals', 'Berthe’s warning', 'The hunt arrives', 'Harvest and the reveal',
   'The sword and the mad scene', 'The grave', 'Myrtha and the Wilis', 'Albrecht’s entrance', 'Dawn and the ending'];
 const ROOMS = [['hall', 'Stage', 'S'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
 const PLATES = [];

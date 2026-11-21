@@ -1,57 +1,67 @@
-// The two acts as two public-domain paintings dissolved into points, drawn the way the theatre is drawn
-// (js/peletier.js): grains with short trails, a raymarched haze at a fraction of the screen, one print pass.
+// The two acts as two public-domain paintings, drawn the way the theatre is drawn (js/peletier.js): a raymarched
+// haze at a fraction of the screen, glow particles, one print pass.
 // Act I: Ludwig Richter, Bridal Procession in a Spring Landscape (1847): a sunlit valley, a castle, a wedding.
 // Act II: Caspar David Friedrich, The Abbey in the Oakwood (1809-1810): oaks, a ruin, graves, a crescent moon.
-// Each painting is sampled into points on a few depth layers (darker and lower = nearer), placed so that it lines up
-// exactly from the act's first camera and opens into gentle parallax from the others. Between scenes the points
-// loosen and re-form. Glow particles (mist, fireflies, the Wilis, petals) are a second, small set drawn over the print.
+// Full: each painting is cut into textured Gaussian splats on a few depth layers (darker and lower = nearer). Every
+// splat carries its own patch of the painting and is stretched along the local brush direction (from the image
+// gradient), so overlapping splats rebuild the painting crisply from the act's home eye and open into parallax
+// elsewhere. A blurred back plate at the far depth fills whatever the layers uncover.
+// Light: the painting as one flat textured plane, with the same haze, light and glow particles in front of it.
 import { clamp, lerp, smoothstep } from './math.js';
 
 const TAU = Math.PI * 2;
 
 // ---------- Quality tiers: chosen once, render targets are allocated once and never resized by the tier ----------
-// pts: share of the built points that are drawn; fd: fog divisor; steps: fog march steps.
+// splat: the splat cloud (Full) or the flat plane (Light); pts: share of the built splats drawn; fd: fog divisor;
+// steps: fog march steps.
 export const TIERS = [
-  { name: 'light', dpr: 1, pts: 0.3, fd: 3, steps: 6 },
-  { name: 'medium', dpr: 1.5, pts: 0.6, fd: 3, steps: 8 },
-  { name: 'high', dpr: 2, pts: 1, fd: 2, steps: 11 },
+  { name: 'light', splat: false, dpr: 1, pts: 0, fd: 3, steps: 6 },
+  { name: 'medium', splat: true, dpr: 1.5, pts: 0.6, fd: 3, steps: 8 },
+  { name: 'high', splat: true, dpr: 2, pts: 1, fd: 2, steps: 10 },
 ];
 
 // ---------- The paintings ----------
 // The canvas is W metres wide with its foot at y = 0 and its plane at z = 0; home: the eye it lines up from.
 const W = 16;
 export const PAINTINGS = [
-  { src: 'assets/acts/richter-bridal-procession.webp', aspect: 1024 / 598, home: [0, 4.67, 9.7], n: 200000,
+  { src: 'assets/acts/richter-bridal-procession.webp', aspect: 1024 / 599, home: [0, 4.68, 9.7], n: 200000,
     credit: 'Ludwig Richter, Bridal Procession in a Spring Landscape, 1847. Public domain, via Wikimedia Commons.' },
   { src: 'assets/acts/friedrich-abbey-oakwood.webp', aspect: 1024 / 656, home: [0, 5.12, 9.9], n: 190000,
     credit: 'Caspar David Friedrich, The Abbey in the Oakwood, 1809–1810. Public domain, via Wikimedia Commons.' },
 ];
-// A place on a painting (u from the left, v from the foot, 0..1) as a point on its canvas plane.
-const on = (i, u, v, z = 0.2) => [(u - 0.5) * W, v * W / PAINTINGS[i].aspect, z];
-
-// The scenes: eye and look; spot: where the glowing point for the scene's plate sits (null: no plate).
+const HT = PAINTINGS.map((P) => W / P.aspect);
+// A place on a painting (u from the left, t from the top, 0..1) as a point on its canvas plane.
+const on = (i, u, t) => [(u - 0.5) * W, (1 - t) * HT[i], 0];
+// A camera on the ray from the act's home eye to a place on the painting: f = 1 is home, smaller is closer. Moving
+// along that ray keeps the layers almost lined up; dx, dy add a little sideways parallax.
+function shot(i, u, t, f, dx = 0, dy = 0) {
+  const L = on(i, u, t), E = PAINTINGS[i].home;
+  return { eye: [L[0] + (E[0] - L[0]) * f + dx, L[1] + (E[1] - L[1]) * f + dy, L[2] + (E[2] - L[2]) * f], look: [L[0] + dx * 0.4, L[1] + dy * 0.4, 0] };
+}
+// The scenes, framed on the paintings. print: where the scene's archive print sits ([u, t] on the act's painting).
 export const SCENES = [
-  { eye: [0, 4.67, 9.7], look: [0, 4.6, 0], spot: on(0, 0.33, 0.4) },        // the valley at harvest: the whole painting
-  { eye: [0.6, 3.7, 6.2], look: [0.8, 3.4, 0], spot: null },                  // the procession under the trees
-  { eye: [1.5, 3.3, 3.4], look: [1.6, 3.2, 0], spot: null },                  // the bride: the daisy
-  { eye: [3.6, 3.8, 4.4], look: [3.9, 3.8, 0], spot: on(0, 0.7, 0.42) },     // the dark wood: Berthe's warning
-  { eye: [-5.2, 5.3, 4.2], look: [-6.1, 5.3, 0], spot: on(0, 0.11, 0.6, -1.5) },   // the castle: the hunt rides in
-  { eye: [0, 4.3, 8.2], look: [0, 3.9, 0], spot: null },                      // the harvest, the reveal
-  { eye: [-1.0, 2.6, 3.8], look: [-1.1, 2.5, 0], spot: on(1 - 1, 0.42, 0.2) },     // the bridge: the mad scene
-  { eye: [3.3, 1.7, 3.4], look: [3.7, 1.4, 0], spot: on(1, 0.747, 0.1) },    // the cross: Hilarion at the grave
-  { eye: [0, 5.12, 9.9], look: [0, 5.0, 0], spot: null },                     // the whole Abbey: Myrtha and the Wilis
-  { eye: [0, 3.0, 5.2], look: [0, 2.8, 0], spot: null },                      // the ruin and the graves: the lilies
-  { eye: [1.0, 5.2, 7.4], look: [1.3, 5.5, 0], spot: on(1, 0.747, 0.1) },    // the moon and the oaks: dawn
+  { ...shot(0, 0.5, 0.5, 1), act: 0, print: [0.34, 0.6] },                // the valley at harvest: the whole painting
+  { ...shot(0, 0.42, 0.56, 0.7, 0.3), act: 0, print: null },               // the village slope and the procession
+  { ...shot(0, 0.45, 0.66, 0.42, 0.2), act: 0, print: null },              // the meadow and the path: the daisy
+  { ...shot(0, 0.62, 0.45, 0.55, -0.3), act: 0, print: [0.82, 0.36] },      // the dark wood: Berthe's warning
+  { ...shot(0, 0.36, 0.56, 0.75, 0.2, 0.1), act: 0, print: [0.2, 0.52] },  // the castle on the hill: the hunt
+  { ...shot(0, 0.45, 0.72, 0.58, -0.2), act: 0, print: null },             // the children at the bridge: the harvest
+  { ...shot(0, 0.6, 0.66, 0.5, 0.2), act: 0, print: [0.55, 0.72] },        // the bride on the path: the mad scene
+  { ...shot(1, 0.64, 0.7, 0.58, -0.2), act: 1, print: [0.6, 0.93] },       // the graves and the cross
+  { ...shot(1, 0.5, 0.5, 1), act: 1, print: null },                        // the whole Abbey: Myrtha and the Wilis
+  { ...shot(1, 0.6, 0.68, 0.64, 0.2), act: 1, print: null },               // the ruin, the graves, the procession
+  { ...shot(1, 0.72, 0.45, 0.6, -0.2), act: 1, print: [0.49, 0.62] },      // the moon over the oaks: dawn
 ];
 
 // ---------- Light per moment ----------
-// tint: the grade over the painting; sun: where the key light comes from (shafts in the haze); glow: one soft source.
+// tint: the grade over the painting; con: contrast (a power on the graded colour); sun: where the key light comes from
+// (shafts in the haze); glow: one soft source.
 const n3 = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 const LIGHT = {
-  day: { tint: [1.04, 1.0, 0.92], sun: n3([-0.6, 0.7, 0.4]), sunC: [1.0, 0.78, 0.48], amb: [0.1, 0.085, 0.06], dens: 0.45, mist: 0.15, shaft: 0.5, exp: 1.5, bg: [0.02, 0.016, 0.01] },
-  dusk: { tint: [0.86, 0.68, 0.66], sun: n3([-0.7, 0.4, 0.4]), sunC: [0.95, 0.52, 0.32], amb: [0.07, 0.055, 0.06], dens: 0.65, mist: 0.3, shaft: 0.6, exp: 1.5, bg: [0.015, 0.01, 0.012] },
-  night: { tint: [0.8, 0.98, 1.4], sun: n3([0.3, 0.75, -0.6]), sunC: [0.6, 0.74, 1.0], amb: [0.04, 0.055, 0.09], dens: 1.0, mist: 1.3, shaft: 1.0, exp: 1.6, bg: [0.004, 0.006, 0.012] },
-  dawn: { tint: [0.95, 1.0, 1.2], sun: n3([0.3, 0.6, -0.7]), sunC: [0.72, 0.76, 0.9], amb: [0.08, 0.09, 0.13], dens: 0.9, mist: 1.1, shaft: 0.7, exp: 1.6, bg: [0.01, 0.012, 0.02] },
+  day: { tint: [1.04, 1.0, 0.92], con: 1.0, sun: n3([-0.6, 0.7, 0.4]), sunC: [1.0, 0.78, 0.48], amb: [0.09, 0.075, 0.05], dens: 0.4, mist: 0.12, shaft: 0.5, exp: 1.5, bg: [0.02, 0.016, 0.01] },
+  dusk: { tint: [0.86, 0.68, 0.66], con: 1.12, sun: n3([-0.7, 0.4, 0.4]), sunC: [0.95, 0.52, 0.32], amb: [0.06, 0.045, 0.05], dens: 0.6, mist: 0.25, shaft: 0.6, exp: 1.5, bg: [0.015, 0.01, 0.012] },
+  night: { tint: [0.66, 0.78, 1.12], con: 1.4, sun: n3([0.3, 0.75, -0.6]), sunC: [0.55, 0.68, 1.0], amb: [0.015, 0.022, 0.04], dens: 0.6, mist: 0.42, shaft: 0.75, exp: 1.45, bg: [0.004, 0.006, 0.012] },
+  dawn: { tint: [0.84, 0.88, 1.04], con: 1.32, sun: n3([0.3, 0.6, -0.7]), sunC: [0.72, 0.76, 0.9], amb: [0.04, 0.045, 0.07], dens: 0.6, mist: 0.45, shaft: 0.6, exp: 1.5, bg: [0.01, 0.012, 0.02] },
 };
 function mixLight(a, b, t) {
   const o = {};
@@ -60,29 +70,44 @@ function mixLight(a, b, t) {
   return o;
 }
 
-// ---------- Building the points ----------
+// ---------- Building the splats ----------
 function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const A = { paint: 0, fall: 3, fly: 6, wili: 7, drift: 9 };
-const STRIDE = 12;   // position, colour, seed, motion kind, extra, second position (the Wilis only)
+const STRIDE = 12;   // position, colour, seed, motion kind, extra, aQ (paint: push-back, brush angle, stretch; Wilis: second position)
+const SKY_Z = -4, PLATE_Z = -4.6;
 
-// Sample a painting into points. Each sample takes the colour under it and a depth from its height on the canvas and
-// its darkness, snapped to four layers; it is then pushed along the ray from the home eye, so from home it sits
-// exactly where it was painted. ex: how much it stirs (light, high, leafy parts more).
-function sampleImage(img, idx) {
+// The depth of a place on a painting: sky far back; the rest by height and darkness, snapped to layers 1 m apart.
+function depthOf(idx, c, v) {
+  const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const sky = v > 0.45 && L > 0.42 && (idx === 1 || c[2] >= c[0] * 0.85);
+  return sky ? SKY_Z : Math.round(lerp(1.6, -2.4, Math.pow(v, 0.8)) + (0.5 - L));
+}
+// The painting's pixels, kept for the splats and for placing anchors on their layer.
+function readImage(img, idx) {
   const P = PAINTINGS[idx], cw = 1024, ch = Math.round(cw / P.aspect), cv = document.createElement('canvas');
   cv.width = cw; cv.height = ch;
   const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
-  const px = cx.getImageData(0, 0, cw, ch).data, H = W / P.aspect, E = P.home, r = rng(1841 + idx), a = [];
-  for (let i = 0; i < P.n; i++) {
-    const u = r(), v = r(), x = Math.min(cw - 1, Math.floor(u * cw)), y = Math.min(ch - 1, Math.floor((1 - v) * ch)), o = (y * cw + x) * 4;
-    const c = [px[o] / 255, px[o + 1] / 255, px[o + 2] / 255], L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-    const sky = v > 0.45 && L > 0.42 && (idx === 1 || c[2] >= c[0] * 0.85);
-    let z = sky ? -6 : lerp(2.2, -3.2, Math.pow(v, 0.8)) + (0.5 - L) * 1.4;
-    z = sky ? z : Math.round(z / 1.2) * 1.2 + (r() - 0.5) * 0.3;     // four or five layers, a little loose
-    const q = [(u - 0.5) * W, v * H, 0], s = (E[2] - z) / E[2];
-    const p = [E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z];
-    const green = c[1] > c[0] * 1.02 && c[1] > c[2] * 1.1;
-    a.push(p[0], p[1], p[2], c[0], c[1], c[2], r() * 100, A.paint, sky ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v), s, 0, 0);   // aQ.x: the push-back, so far layers keep their coverage
+  return { px: cx.getImageData(0, 0, cw, ch).data, cw, ch };
+}
+const colAt = (im, u, t) => { const x = clamp(Math.floor(u * im.cw), 0, im.cw - 1), y = clamp(Math.floor(t * im.ch), 0, im.ch - 1), o = (y * im.cw + x) * 4; return [im.px[o] / 255, im.px[o + 1] / 255, im.px[o + 2] / 255]; };
+
+// Stratified samples (a jittered grid, so no clumps and no gaps at home). Each takes the colour under it, a depth,
+// the brush direction (along the edge, across the luminance gradient) and how much it stretches along it.
+function sampleImage(im, idx) {
+  const P = PAINTINGS[idx], H = HT[idx], E = P.home, r = rng(1841 + idx), a = [];
+  const lum = (x, y) => { x = clamp(x, 0, im.cw - 1); y = clamp(y, 0, im.ch - 1); const o = (y * im.cw + x) * 4; return (0.3 * im.px[o] + 0.59 * im.px[o + 1] + 0.11 * im.px[o + 2]) / 255; };
+  const gx = Math.round(Math.sqrt(P.n * P.aspect)), gy = Math.round(P.n / gx);
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
+    const u = (i + r()) / gx, t = (j + r()) / gy, v = 1 - t, c = colAt(im, u, t);
+    const x = Math.floor(u * im.cw), y = Math.floor(t * im.ch), d = 2;
+    const sx = lum(x + d, y - d) + 2 * lum(x + d, y) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x - d, y) - lum(x - d, y + d);
+    const sy = lum(x - d, y + d) + 2 * lum(x, y + d) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x, y - d) - lum(x + d, y - d);
+    const mag = Math.hypot(sx, sy), ang = Math.atan2(sy, sx) + Math.PI / 2, an = clamp(1 - mag * 1.6, 0.4, 1);
+    const z = depthOf(idx, c, v) + (r() - 0.5) * 0.25, s = (E[2] - z) / E[2];
+    const q = [(u - 0.5) * W, v * H];
+    const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], green = c[1] > c[0] * 1.02 && c[1] > c[2] * 1.1;
+    a.push(E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z, c[0], c[1], c[2], r() * 100, A.paint,
+      z === SKY_Z ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v) * (L > 0.1 ? 1 : 0.3), s, ang, an);
   }
   return a;
 }
@@ -93,10 +118,10 @@ function buildGlow(idx) {
   const add = (p, c, k0, anim, ex = 0, q = p) => { const k = Math.pow(k0, 0.6); a.push(p[0], p[1], p[2], c[0] * k, c[1] * k, c[2] * k, r() * 100, anim, ex, q[0], q[1], q[2]); };
   if (idx === 0) {
     for (let i = 0; i < 320; i++) add([(r() - 0.5) * 14, 0.5 + r() * 2, 1 - r() * 3], r() < 0.6 ? [1, 0.94, 0.82] : [0.95, 0.8, 0.4], 0.5, A.fall, 4 + r() * 4);
-    for (let i = 0; i < 1500; i++) add([(r() - 0.5) * 18, r() * 1.2, 2 - r() * 6], [0.9, 0.8, 0.6], 0.05, A.drift);
+    for (let i = 0; i < 1500; i++) add([(r() - 0.5) * 18, r() * 1.2, 2 - r() * 6], [0.9, 0.8, 0.6], 0.04, A.drift);
     return a;
   }
-  for (let i = 0; i < 4500; i++) add([(r() - 0.5) * 18, r() * 1.4, 2.5 - r() * 8], [0.6, 0.7, 0.92], 0.1, A.drift);
+  for (let i = 0; i < 2500; i++) add([(r() - 0.5) * 18, r() * 1.2, 2.5 - r() * 8], [0.6, 0.7, 0.92], 0.05, A.drift);
   for (let i = 0; i < 240; i++) add([(r() - 0.5) * 14, 0.6 + r() * 3, 2 - r() * 5], [0.86, 0.95, 1.0], 1.8, A.fly);
   // The Wilis: no limbs, a column of mist and a long veil from the crown, each a little different, never in a row.
   // aP: scattered among the graves and trees (scene 9); aQ: drifting on a long diagonal (scene 10).
@@ -127,20 +152,25 @@ function pack(arr, seed) {
 // ---------- Shaders ----------
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2) in vec3 aS; layout(location=3) in vec3 aQ;   // aS: seed, motion kind, extra
-uniform mat4 uVP; uniform vec3 uEye;
-uniform float uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint;
+uniform mat4 uVP; uniform vec3 uEye, uHome;
+uniform vec2 uCanvas;   // the painting's width and height in metres
+uniform float uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO;
+out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
   float seed = aS.x, ex = aS.z, t = uT, L = 1.0, sz = 1.0;
+  vUV = vec2(0.0); vR = vec2(0.0); vAng = vec2(1.0, 0.0); vAn = 1.0; vLod = 0.0;
   int k = int(aS.y + 0.5);
   vec3 p = aP;
-  if (k == 0) {            // paint: leaves stir, the rest breathes a little; between scenes the points loosen
+  if (k == 0) {            // paint: where on the painting this splat came from, then leaves stir and points loosen
+    vec3 q = uHome + (aP - uHome) / aQ.x;
+    vUV = vec2(q.x / uCanvas.x + 0.5, 1.0 - q.y / uCanvas.y);
+    vAng = vec2(cos(aQ.y), sin(aQ.y)); vAn = aQ.z;
     float w = sin(t * 0.8 + p.x * 0.5 + p.y * 0.7) + 0.5 * sin(t * 1.9 + seed * 9.0);
     p.x += w * 0.025 * ex * uMotion; p.y += w * 0.012 * ex * uMotion;
     vec3 dir = vec3(h1(seed + 1.1) - 0.5, h1(seed + 2.3) - 0.3, h1(seed + 3.7) - 0.5);
     p += dir * uScatter * (0.3 + 1.6 * h1(seed + 4.4));
-    sz = 3.2 * aQ.x;
   } else if (k == 3) {     // petals fall and drift
     float ph = fract(seed * 7.31 + t * (0.04 + 0.03 * h1(seed)));
     p.y = aP.y + ex * (1.0 - ph) - 1.0; p.x += sin(t * 0.8 + seed * 30.0) * 0.4 + ph * 1.5; p.z += cos(t * 0.6 + seed * 12.0) * 0.3;
@@ -175,20 +205,62 @@ void main() {
     L *= 1.0 + 1.5 * a;
   }
   gl_Position = uVP * vec4(p, 1.0);
-  float ps = uSize * sz / max(gl_Position.w, 0.4);
-  gl_PointSize = clamp(ps, 1.0, uPaint > 0.5 ? 22.0 : 8.0);
+  float wc = max(gl_Position.w, 0.4), ps;
+  if (k == 0) {
+    // A splat as wide as about two sample spacings on its layer, stretched along the brush (the same area either way).
+    float dw = uSpacing * aQ.x / sqrt(vAn);
+    ps = clamp(dw * uFocal / wc, 1.0, 64.0);
+    dw = ps * wc / uFocal;                                       // what is actually drawn, if the size was capped
+    vR = vec2(0.5 * dw / (aQ.x * uCanvas.x), 0.5 * dw / (aQ.x * uCanvas.y));
+    vLod = log2(max(2.0 * vR.x * uTexW / ps, 1.0));             // texels per pixel: the mip that keeps it crisp
+  } else {
+    ps = clamp(uSize * sz / wc, 1.0, 8.0);
+  }
+  gl_PointSize = ps;
   float vis = uForm * min(1.0, ps);   // below a pixel a point dims instead of shrinking
   vC = aC * L * vis;
   vO = vis;
+  // Nearer layers outweigh farther ones (weighted blending), so where layers part under parallax the front one wins
+  // instead of the two averaging into a ghost.
+  if (k == 0) { float wz = exp2(aP.z * 0.8); vC *= wz; vO *= wz; }
 }`;
-// Paint points: colour weighted by coverage, alpha the coverage (the print divides, so the painting's colours stay
-// true however many points overlap). Glow points: plain additive light.
+// Paint splats: an elliptical Gaussian along the brush, each pixel taking the painting under it (a touch of the
+// splat's own colour keeps it painterly); colour weighted by coverage, alpha the coverage, so the print divides back to
+// the painting's true colours however many overlap. Glow points: plain additive light.
 const PF = `#version 300 es
 precision mediump float;
-uniform highp float uPaint;
-in vec3 vC; in float vO; out vec4 o;
-void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard; float e = exp(-r * 2.5);
-  o = uPaint > 0.5 ? vec4(vC * e, vO * e) : vec4(vC * e, 0.0); }`;
+uniform highp float uPaint; uniform sampler2D uTex;
+in vec3 vC; in float vO; in vec2 vUV, vR, vAng; in float vAn, vLod;
+out vec4 o;
+void main() {
+  vec2 q = gl_PointCoord * 2.0 - 1.0;
+  if (uPaint > 0.5) {
+    vec2 a = vec2(dot(q, vAng), dot(q, vec2(-vAng.y, vAng.x)) / vAn);
+    float r = dot(a, a); if (r > 1.0) discard;
+    float e = exp(-r * 3.0) * vO;
+    vec3 c = mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC / max(vO, 1e-3), 0.12);
+    o = vec4(c * e, e);
+  } else {
+    float r = dot(q, q); if (r > 1.0) discard;
+    o = vec4(vC * exp(-r * 2.5), 0.0);
+  }
+}`;
+// The plate: the painting as one textured quad. Full: far back and blurred, it fills what the layers uncover.
+// Light: on the canvas plane and sharp, it is the painting.
+const LV = `#version 300 es
+uniform mat4 uVP; uniform vec3 uHome; uniform vec2 uCanvas, uUV0, uUV1; uniform float uS;
+out vec2 vT;
+void main() {
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+  vT = mix(uUV0, uUV1, c);
+  vec3 q = vec3((vT.x - 0.5) * uCanvas.x, (1.0 - vT.y) * uCanvas.y, 0.0);
+  gl_Position = uVP * vec4(uHome + (q - uHome) * uS, 1.0);
+}`;
+const LF = `#version 300 es
+precision mediump float;
+uniform sampler2D uTex; uniform float uWt, uBias;
+in vec2 vT; out vec4 o;
+void main() { o = vec4(texture(uTex, vT, uBias).rgb * uWt, uWt); }`;
 const FS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const ZF = `#version 300 es
@@ -198,7 +270,7 @@ precision mediump float; out vec4 o; void main() { o = vec4(0.0); }`;
 const FG = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uTan; uniform vec3 uEye, uFw, uR, uU, uSun, uSunC, uAmb, uGlowP, uGlowC;
-uniform float uTime, uSteps, uDens, uMist, uShaft;
+uniform float uTime, uSteps, uDens, uMist, uShaft, uShift;
 out vec4 o;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x) {
@@ -215,6 +287,7 @@ float dens(vec3 p) {
 }
 void main() {
   vec2 ndc = gl_FragCoord.xy / uRes * 2.0 - 1.0;
+  ndc.x += uShift;   // the lens shift that keeps the subject clear of a side panel
   vec3 rd = normalize(uFw + uR * ndc.x * uTan.x + uU * ndc.y * uTan.y);
   float mu = max(dot(rd, uSun), 0.0);
   float t0 = rd.z < -0.05 ? max(0.3, (uEye.z - 3.5) / -rd.z) : 0.3, t1 = rd.z < -0.05 ? (uEye.z + 6.5) / -rd.z : 12.0;
@@ -233,12 +306,12 @@ void main() {
   }
   o = vec4(acc, T);
 }`;
-// The print: the painting's mean colour where its points cover, graded by the light of the moment, the haze over it,
-// rolled off below white, a vignette and a fixed grain, as in the hall.
+// The print: the painting's mean colour where its splats cover, graded by the light of the moment (tint, then a
+// contrast power that deepens the night), the haze over it, rolled off below white, a vignette and a fixed grain.
 const CF = `#version 300 es
 precision highp float;
 uniform sampler2D uPts, uFogT; uniform vec2 uRes, uPtsSize, uFogSize; uniform float uFd;
-uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade;
+uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 void main() {
@@ -249,7 +322,8 @@ void main() {
   vec3 g = paint * uTint;
   float l = dot(g, vec3(0.3, 0.59, 0.11));
   g = mix(vec3(l), g, 1.0 + 0.25 * (uTint.r - uTint.b));   // warm light lifts the colour, cold light drains it
-  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 5.0)) * f.a + f.rgb;
+  g = pow(max(g, 0.0), vec3(uCon)) * (1.0 + 0.35 * (uCon - 1.0));
+  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 20.0)) * f.a + f.rgb;
   c = 1.0 - exp(-c * uExp);
   c *= 1.0 - uVig * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
   float gr = hash(floor(gl_FragCoord.xy)) - 0.5;
@@ -274,8 +348,8 @@ function finish(gl, p) {
   for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; U[name] = gl.getUniformLocation(p, name); }
   return { p, U };
 }
-// Column-major matrices.
-function persp(fovy, a, n, f) { const t = 1 / Math.tan(fovy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+// Column-major matrices. sx: a horizontal lens shift in clip space (content moves left by sx).
+function persp(fovy, a, n, f, sx = 0) { const t = 1 / Math.tan(fovy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, sx, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
 function mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -297,9 +371,8 @@ function cameraAt(s, yaw, pitch, t) {
 
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
-  const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF);
-  // Two sets per act, paint and glow, each with a buffer allocated once. The paintings load as images; until one
-  // has arrived its act draws nothing (they are small and come long before the walk reaches the acts).
+  const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF);
+  // Per act: the painting as a mipmapped texture and its pixels, the splats (built only for Full, once), the glow set.
   const vao = (arr, seed) => {
     const { data, n } = pack(arr, seed), va = gl.createVertexArray(), b = gl.createBuffer();
     gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -307,15 +380,23 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.bindVertexArray(null);
     return { va, n };
   };
-  const acts = [0, 1].map((i) => ({ paint: { va: null, n: 0 }, glow: vao(buildGlow(i), 31 + i) }));
+  const acts = [0, 1].map((i) => ({ paint: { va: null, n: 0 }, glow: vao(buildGlow(i), 31 + i), tex: null, im: null }));
+  const build = () => { if (T.splat) acts.forEach((a, i) => { if (a.im && !a.paint.va) a.paint = vao(sampleImage(a.im, i), 7 + i); }); };
   PAINTINGS.forEach((P, i) => {
     const img = new Image();
-    img.onload = () => { acts[i].paint = vao(sampleImage(img, i), 7 + i); };
+    img.onload = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      acts[i].tex = t; acts[i].texW = img.naturalWidth; acts[i].im = readImage(img, i);
+      build();
+    };
     img.src = P.src;
     if (onStep) onStep(i);
   });
-  const NMAX = Math.max(...PAINTINGS.map((P) => P.n));
-  const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0);
+  const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0), PL = finish(gl, PL0);
 
   // Targets: allocated once, at the largest size this screen can show at the tier's pixel ratio, so a resize
   // (the phone toolbar, a rotation) never reallocates. The float check runs only here.
@@ -352,11 +433,11 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     cw = w; ch = h;
   }
 
-  // st: { s, prog, t (motion clock), calm, yaw, pitch, arrive: [act1, act2], moving, fade }
+  // st: { s, prog, t (motion clock), calm, yaw, pitch, arrive: [act1, act2], moving, fade, shift (clip-space x) }
   function draw(st) {
     size();
     const w = cw, h = ch, fd = T.fd, fw = Math.ceil(w / fd), fh = Math.ceil(h / fd);
-    const p = st.prog;
+    const p = st.prog, shift = st.shift || 0;
     // The light of the moment: afternoon, dusk at the mad scene, night from the forest, dawn at the end.
     const L = p < 0.4 ? mixLight(LIGHT.day, LIGHT.dusk, smoothstep(0.27, 0.36, p))
       : p < 0.9 ? mixLight(LIGHT.dusk, LIGHT.night, smoothstep(0.36, 0.44, p)) : mixLight(LIGHT.night, LIGHT.dawn, smoothstep(0.88, 1, p));
@@ -365,20 +446,25 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const act = form[1] > 0.5 ? 1 : 0;
     if (act !== credited && onCredit) { credited = act; onCredit(PAINTINGS[act].credit); }
     cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t);
-    const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2);
+    const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2), focal = h / 2 / tn;
     const z = (() => { const d = sub3(cam.e, cam.l), l = Math.hypot(...d); return d.map((x) => x / l); })();
     const xr = (() => { const c = cross3([0, 1, 0], z), l = Math.hypot(...c); return c.map((x) => x / l); })(), yu = cross3(z, xr);
     const V = [xr[0], yu[0], z[0], 0, xr[1], yu[1], z[1], 0, xr[2], yu[2], z[2], 0, -dot3(xr, cam.e), -dot3(yu, cam.e), -dot3(z, cam.e), 1];
-    VP = mul(persp(fov, aspect, 0.1, 400), V);
+    VP = mul(persp(fov, aspect, 0.1, 400, shift), V);
     const fwd = z.map((x) => -x);
     const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.9;
 
     const U = PP.U;
-    const points = (set, i, paint) => {
-      const n = Math.floor(set.n * T.pts);
-      if (!n) return;
+    const points = (a, i, paint) => {
+      const set = paint ? a.paint : a.glow, n = paint ? Math.floor(set.n * T.pts) : set.n;
+      if (!n || !set.va) return;
       gl.uniform1f(U.uPaint, paint ? 1 : 0);
-      gl.uniform1f(U.uSize, (h / 900) * (paint ? 20 * Math.sqrt(NMAX / n) : 20) * (w < h ? 1.2 : 1));
+      if (paint) {
+        const P = PAINTINGS[i];
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
+        gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
+        gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / n)); gl.uniform1f(U.uFocal, focal);
+      } else gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1));
       gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
     };
@@ -388,27 +474,40 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uMotion, st.calm ? 0 : 1); gl.uniform1f(U.uWili, wili);
       gl.uniform1f(U.uWiliB, smoothstep(0.68, 0.8, p)); gl.uniform1f(U.uScatter, scatter);
     };
+    // The plate: Full far back and blurred under the splats, Light on the canvas plane as the painting itself.
+    const plate = (a, i) => {
+      if (!a.tex) return;
+      const Q = PL.U, P = PAINTINGS[i], full = T.splat, s = full ? (P.home[2] - PLATE_Z) / P.home[2] : 1;
+      gl.useProgram(PL.p);
+      gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]); gl.uniform1f(Q.uS, s);
+      const o = full ? 0.6 : 0.2;
+      gl.uniform2f(Q.uUV0, -o, -o); gl.uniform2f(Q.uUV1, 1 + o, 1 + o);
+      gl.uniform1f(Q.uWt, (full ? 0.15 : 1) * form[i]); gl.uniform1f(Q.uBias, full ? 2.5 : 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0);
+      gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
 
-    // 1. The paintings' points: a short long-exposure while things move, none when calm.
+    // 1. The paintings: the plate, then the splats, with a short long-exposure while things move, none when calm.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
-    const decay = st.calm || !fmt.hdr || fresh ? 0 : (st.moving ? 0.7 : 0.35);
+    const decay = st.calm || !fmt.hdr || fresh || !T.splat ? 0 : (st.moving ? 0.6 : 0.3);
     fresh = false;
     gl.bindVertexArray(null);
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ.p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    common();
-    acts.forEach((a, i) => { if (form[i] >= 0.003) points(a.paint, i, true); });
+    acts.forEach((a, i) => { if (form[i] >= 0.003) plate(a, i); });
+    if (T.splat) { common(); acts.forEach((a, i) => { if (form[i] >= 0.003) points(a, i, true); }); }
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
     // 2. Haze at a fraction of the size.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbF); gl.viewport(0, 0, fw, fh);
     const F = PFg.U;
     gl.useProgram(PFg.p);
-    gl.uniform2f(F.uRes, fw, fh); gl.uniform2f(F.uTan, tn * aspect, tn);
+    gl.uniform2f(F.uRes, fw, fh); gl.uniform2f(F.uTan, tn * aspect, tn); gl.uniform1f(F.uShift, shift);
     gl.uniform3fv(F.uEye, cam.e); gl.uniform3fv(F.uFw, fwd); gl.uniform3fv(F.uR, xr); gl.uniform3fv(F.uU, yu);
     gl.uniform3fv(F.uSun, L.sun); gl.uniform3fv(F.uSunC, L.sunC); gl.uniform3fv(F.uAmb, L.amb);
-    // One glow: the low sun at the castle side in Act I; the crescent moon in Act II, brighter as the Wilis rise.
-    const gp = p < 0.4 ? [-5.5, 6.5, -2] : [2.3, 7.3, -2], gk = p < 0.4 ? 0.35 : 0.25 + 0.35 * wili;
+    // One glow: the low sun at the castle side in Act I; the crescent moon in Act II (painted at u 0.64, t 0.29),
+    // brighter as the Wilis rise.
+    const gp = p < 0.4 ? [-5.5, 6.5, -2] : [2.24, 7.3, -2], gk = p < 0.4 ? 0.35 : 0.3 + 0.4 * wili;
     gl.uniform3fv(F.uGlowP, gp); gl.uniform3fv(F.uGlowC, p < 0.4 ? [1.0 * gk, 0.75 * gk, 0.4 * gk] : [0.6 * gk, 0.72 * gk, 1.0 * gk]);
     gl.uniform1f(F.uTime, st.calm ? 0 : st.t); gl.uniform1f(F.uSteps, T.steps); gl.uniform1f(F.uDens, L.dens); gl.uniform1f(F.uMist, L.mist); gl.uniform1f(F.uShaft, L.shaft);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -419,13 +518,14 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txP); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, txF);
     gl.uniform1i(C.uPts, 0); gl.uniform1i(C.uFogT, 1);
     gl.uniform2f(C.uRes, w, h); gl.uniform2f(C.uPtsSize, TW, TH); gl.uniform2f(C.uFogSize, Math.ceil(TW / fd), Math.ceil(TH / fd)); gl.uniform1f(C.uFd, fd);
-    gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg);
+    gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg); gl.uniform1f(C.uCon, L.con);
     gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.activeTexture(gl.TEXTURE0);
     // 4. The glow set straight onto the print: mist, fireflies, petals, the Wilis.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     common();
-    acts.forEach((a, i) => { if (form[i] >= 0.003) points(a.glow, i, false); });
+    acts.forEach((a, i) => { if (form[i] >= 0.003) points(a, i, false); });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
   }
   // World point -> CSS pixels, or null when behind the camera or off screen.
@@ -436,15 +536,24 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const sx = (x / w * 0.5 + 0.5) * innerWidth, sy = (0.5 - y / w * 0.5) * innerHeight;
     return sx < 0 || sy < 0 || sx > innerWidth || sy > innerHeight ? null : [sx, sy];
   }
-  // A step down: fewer points and fog steps. The targets stay as they are, so nothing stalls.
+  // A place on a painting (act, u from the left, t from the top) as the world point its splats sit on, so a marker
+  // stays on its object at every camera. Light: the canvas plane.
+  function anchor(i, u, t) {
+    const q = on(i, u, t), a = acts[i];
+    if (!T.splat || !a.im) return q;
+    const E = PAINTINGS[i].home, z = depthOf(i, colAt(a.im, u, t), 1 - t), s = (E[2] - z) / E[2];
+    return [E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z];
+  }
+  // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
   function stepDown() {
-    if (T.pts <= 0.3 && T.steps <= 6) return false;
-    T.pts = Math.max(0.3, T.pts * 0.7); T.steps = Math.max(6, T.steps - 2);
+    const minPts = T.splat ? 0.3 : 0;
+    if (T.pts <= minPts && T.steps <= 6) return false;
+    T.pts = Math.max(minPts, T.pts * 0.7); T.steps = Math.max(6, T.steps - 2);
     return true;
   }
-  // The gate's graphics choice, before the first walk: the one place a tier reallocates.
-  function retier(t) { Object.assign(T, t); alloc(); }
-  return { draw, project, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => a.paint.n + a.glow.n); } };
+  // The graphics choice (the gate, the menu): the one place a tier reallocates; Full builds its splats once.
+  function retier(t) { Object.assign(T, t); alloc(); build(); }
+  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0) + a.glow.n); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

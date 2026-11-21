@@ -10,6 +10,8 @@ import { clamp, lerp, smoothstep } from './math.js';
 import { createActs, TIERS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
+import { initSpots } from './spots.js';
+import { LAYERS } from './layers.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -78,7 +80,20 @@ function openPoster() {
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
   if (restore && restore.e) { enter(); return; }
+  if (document.documentElement.dataset.midnight === '1') { midnight(); return; }   // set by js/eggs.js, 00:00 to 03:59
   pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
+}
+// The Wilis' hour: the walk offers to start in Act II, under the moon (DRAFT strings).
+function midnight() {
+  const d = document.createElement('section');
+  d.className = 'mid'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-labelledby', 'mid-h');
+  d.innerHTML = `<p id="mid-h" class="mid-h" tabindex="-1">It is the Wilis’ hour. The forest is${NB}open.</p>
+    <div class="mid-go"><button type="button" data-mid="forest">Start in${NB}the forest</button><button type="button" data-mid="dawn">Start at${NB}dawn</button></div>`;
+  document.body.append(d);
+  const done = (forest) => { d.remove(); if (forest) { enter(); prog = progTarget = EDGE; } else pel.open('plan'); };
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-mid]'); if (b) done(b.dataset.mid === 'forest'); });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } e.stopPropagation(); });
+  d.querySelector('button').focus({ preventScroll: true });
 }
 // Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
 // Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.
@@ -243,7 +258,21 @@ const NB = ' ';
 // Short words keep to the next one, and the last two words stay together.
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
 // DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
-const LINES = RAW_LINES.map(nb);
+// DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the paintings.
+const LINES = [
+  'Act I opens in a vine-growers’ village in the hills of Thuringia at harvest time. Ludwig Richter’s painting holds glowing points to find.',
+  RAW_LINES[1],
+  'Giselle plucks a daisy to find out whether Loys loves her, and the test turns out well.',
+  'Berthe, Giselle’s mother, worries about her delicate daughter.',
+  'Bathilde, Albrecht’s fiancée, arrives from the hunt with her father, the Prince of Courland.',
+  RAW_LINES[5],
+  'Giselle loses her mind, seizes the sword and dances until she dies.',
+  'Night in a moonlit forest beside a pond. Giselle’s grave carries a cross of white marble.',
+  RAW_LINES[8], RAW_LINES[9],
+  'At dawn Giselle sinks back into her grave. Bathilde and her court arrive.',
+].map(nb);
+// DRAFT (pass 30): the graphics choice, with what each costs, measured in pass 30 (see the handoff).
+const GFX_NOTE = `Full: the paintings up to${NB}390,000 brush splats in depth, for recent laptops and phones. Light: the paintings as flat images with mist and drifting light, for older phones and built-in graphics. Both download about${NB}1.2${NB}MB.`;
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const perf = { acc: 0, frames: 0, fps: 0, dts: [], since: 0 };
 
@@ -260,8 +289,32 @@ async function init() {
   credit.style.cssText = 'position:absolute;right:16px;bottom:100%;margin:0 0 8px;max-width:22rem;font-size:11px;line-height:1.35;opacity:.55;text-align:right;pointer-events:none';
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
   const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
-  onLight = () => acts.retier(tierOf());   // at the gate only, before the first walk
+  onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
   setProgress(0.8); await nextFrame();
+  $('graphics-note').textContent = GFX_NOTE;
+  // The menu switch between Full and Light, any time.
+  const gfxBtn = document.createElement('button');
+  gfxBtn.id = 'mn-gfx'; gfxBtn.className = 'mn-toggle'; gfxBtn.type = 'button'; gfxBtn.textContent = 'Light graphics';
+  const showGfx = () => gfxBtn.setAttribute('aria-pressed', String(light));
+  motionBtn.after(gfxBtn); showGfx();
+  gfxBtn.addEventListener('click', () => {
+    light = !light; showGfx(); onLight(); perf.since = time + 3;
+    try { localStorage.setItem('wv-graphics', light ? 'light' : 'full'); } catch (e) { /* storage unavailable */ }
+  });
+  // Your Giselle: a small chip during the walk, once there is an answer; it opens the programme.
+  const chip = document.createElement('button');
+  chip.type = 'button'; chip.className = 'yg-chip'; chip.hidden = true;
+  document.body.append(chip);
+  const showChip = () => { const n = D.answerCount(); chip.hidden = !n; chip.textContent = `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}`; };
+  chip.addEventListener('click', () => PG.open(chip));
+  addEventListener('wv:dialogue', showChip); showChip();
+  // The glowing points on the paintings (js/spots.js), the scene's print among them.
+  const printOf = (i) => {
+    const it = (ARCHIVE[IDS[i]] || []).find((x) => x.src), uv = SCENES[i].print;
+    return it && uv ? { uv, caption: it.caption, toggle: () => { open = !open; return open; } } : null;
+  };
+  let lensShift = 0;
+  const spots = initSpots({ acts, layers: LAYERS, nb, esc: (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), print: printOf, onOpen: () => {} });
 
   // ---------- The scene bar: Previous, where you are, what happens here, Next ----------
   const bar = $('scenes'), prevB = bar.querySelector('.sc-prev'), nextB = bar.querySelector('.sc-next');
@@ -280,10 +333,7 @@ async function init() {
     titleEl.textContent = TITLES[i];
     lineEl.textContent = LINES[i];
     prevB.disabled = i === 0; nextB.disabled = i === ANCHORS.length - 1;
-    const it = (ARCHIVE[IDS[i]] || []).find((x) => x.src);
-    spot.dataset.has = it && SCENES[i].spot ? '1' : '';
-    if (it) spot.setAttribute('aria-label', `Open the print: ${it.caption}`);
-    spot.setAttribute('aria-expanded', 'false');
+    spots.render(i, SCENES[i].act);
     renderMore(i);
   }
   // ---------- "More about this scene": an optional panel above the bar, closed by default (pass 25) ----------
@@ -310,7 +360,6 @@ async function init() {
     progTarget = ANCHORS[i];
   }
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) step(+b.dataset.step); });
-  spot.addEventListener('click', () => { open = !open; spot.setAttribute('aria-expanded', String(open)); });
 
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
   let wheelAcc = 0, lock = 0;
@@ -333,7 +382,7 @@ async function init() {
     if (e.pointerId !== ptr.id || !ptr.down) return;
     ptr.down = false;
     const dx = e.clientX - downX, dy = e.clientY - downY;
-    if (Math.hypot(dx, dy) < 8) { open = false; spot.setAttribute('aria-expanded', 'false'); return; }   // a tap on the scene closes the print
+    if (Math.hypot(dx, dy) < 8) { open = false; spots.close(false); return; }   // a tap on the scene closes the print and the card
     if (ptr.type === 'touch' && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.3) step(dy < 0 ? 1 : -1);   // swipe up: the next scene
   };
   canvas.addEventListener('pointerup', release);
@@ -388,7 +437,7 @@ async function init() {
     walkline.style.transform = `scaleX(${prog.toFixed(4)})`;
     if (pel.covering) { perf.since = time + 1; return; }   // the theatre covers the world: it rests
     time += dt;
-    if (!calm()) mtime += dt;
+    if (!reduced) mtime += dt;   // Light keeps its drifting particles; reduced motion stops them
     // Reduced motion: fade out, move, fade in.
     if (fadeGoal !== null) { fadeA = Math.max(0, fadeA - dt / 0.2); if (fadeA === 0) { prog = progTarget = ANCHORS[fadeGoal]; fadeGoal = null; } }
     else fadeA = Math.min(1, fadeA + dt / 0.2);
@@ -405,12 +454,21 @@ async function init() {
     const e = 1 - Math.exp(-dt * (calm() ? 12 : 4));
     yaw += (yawT - yaw) * e; pitch += (pitchT - pitch) * e;
     setAct(prog < EDGE - 0.02 ? 'act1' : 'act2');
-    acts.draw({ s, prog, t: mtime, calm: calm(), yaw, pitch, arrive: [dust.arrive, dust.mist], moving, fade: fadeA });
-    // The scene under the camera: the bar, the glowing point, the print.
+    // Side panels (the question slip on the left, a layer card on the right) shift the lens on a wide screen, so the
+    // scene's subject stays centred in the free part of the screen.
+    const avoid = [], wide = innerWidth >= 900;
+    let lw = 0, rw = 0;
+    const dq = $('dq');
+    if (dq && !dq.hidden && dq.classList.contains('on')) { const r = dq.getBoundingClientRect(); if (r.height > 60) { avoid.push(r); if (wide) lw = r.right; } }
+    if (spots.open) { const r = spots.el.getBoundingClientRect(); avoid.push(r); if (wide) rw = innerWidth - r.left; }
+    const shiftGoal = -(lw - rw) / innerWidth;
+    lensShift = reduced ? shiftGoal : lensShift + (shiftGoal - lensShift) * (1 - Math.exp(-dt * 3));
+    acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
+    // The scene under the camera: the bar, the glowing points, the print.
     const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
     if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; renderBar(i); }
-    const q = here && entered && spot.dataset.has ? acts.project(SCENES[i].spot) : null;
-    if (q) { spot.hidden = false; spot.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!spot.hidden) spot.hidden = true;
+    spots.frame(here && entered, avoid);
+    chip.classList.toggle('on', entered);
     A.frameWalk({ prog, active: entered, still: moving, night: true, show: entered && open && here });
     if (entered) PG.walk(prog);
     adapt(dt);
