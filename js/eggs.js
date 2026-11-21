@@ -146,13 +146,27 @@ function openGame(returnFocus) {
   }
   const myrtha = column(300, 110);
   const wilisCols = [[0.08, 0.3, 0.7], [0.84, 0.34, 0.74], [0.68, 0.26, 0.69], [0.93, 0.27, 0.7]].map(([x, hh, at], i) => ({ x, h: hh, ph: i * 1.7, p: column(120, 40), at }));
-  // Albrecht: head, cloak, legs, two arms (arms rotate about the shoulders)
-  const albrecht = [];
-  const blob = (n, cu, cv, ru, rv, part, size) => { for (let i = 0; i < n; i++) albrecht.push({ u: cu + gauss() * ru, v: cv + gauss() * rv, part, size: size * (0.7 + rnd() * 0.6), a: 0.6 + 0.4 * rnd() }); };
-  blob(50, 0, 0.88, 0.05, 0.05, 0, 1.1);
-  for (let i = 0; i < 150; i++) { const v = 0.18 + rnd() * 0.62; albrecht.push({ u: gauss() * (0.1 + 0.14 * (1 - v)), v, part: 1, size: 1 + rnd() * 0.6, a: 0.5 + 0.5 * rnd() }); }
-  blob(34, -0.05, 0.2, 0.02, 0.13, 2, 0.8); blob(34, 0.05, 0.2, 0.02, 0.13, 3, 0.8);
-  for (let i = 0; i < 30; i++) { const t = rnd(); albrecht.push({ u: 0, v: 0, part: 4, t, jx: gauss() * 0.025, jy: gauss() * 0.03, size: 1.1, a: 0.55 }); albrecht.push({ u: 0, v: 0, part: 5, t, jx: gauss() * 0.025, jy: gauss() * 0.03, size: 1.1, a: 0.55 }); }
+  // Albrecht: a dancer built from joints. Poses are hand-set: x across (+ right), y up, in units of his height.
+  // Order: head neck shL shR elL elR hL hR pelvis kneeL kneeR footL footR
+  const POSES = {
+    A: [[0, .93], [0, .86], [-.07, .84], [.07, .84], [-.13, .7], [.13, .7], [-.1, .56], [.1, .56], [0, .52], [-.03, .28], [.03, .28], [-.03, 0], [.04, 0]],           // rest, arms low and rounded
+    B: [[.12, .9], [.08, .83], [.03, .81], [.13, .8], [-.1, .8], [.25, .86], [-.27, .78], [.42, .93], [0, .5], [0, .26], [-.22, .5], [0, 0], [-.46, .58]],               // arabesque
+    C: [[0, .93], [0, .86], [-.07, .84], [.07, .84], [-.19, .83], [.13, .98], [-.35, .79], [.05, 1.07], [0, .52], [0, .27], [-.2, .5], [0, 0], [-.1, .72]],             // attitude, one arm over the head
+    D: [[0, .95], [0, .88], [-.07, .86], [.07, .86], [-.17, .88], [.17, .88], [-.31, .97], [.31, .97], [0, .56], [-.18, .47], [.18, .52], [-.4, .4], [.4, .6]],          // grand jeté, legs split
+    E: [[.07, .79], [.04, .73], [-.04, .72], [.12, .71], [-.08, .56], [.14, .54], [-.1, .4], [.15, .38], [0, .45], [-.06, .25], [.08, .25], [-.06, 0], [.1, 0]],           // spent: head down, arms hanging
+  };
+  const SEQ = ['B', 'C', 'D', 'B', 'C', 'A'];
+  const J = { head: 0, neck: 1, shL: 2, shR: 3, elL: 4, elR: 5, hL: 6, hR: 7, pel: 8, knL: 9, knR: 10, ftL: 11, ftR: 12 };
+  // segments: from, to, width at each end, kind (0 tunic, 1 arm, 2 tights, 3 head), particle count
+  const SEGS = [
+    ['pel', 'knL', .075, .05, 2, 60], ['knL', 'ftL', .05, .03, 2, 60], ['pel', 'knR', .075, .05, 2, 60], ['knR', 'ftR', .05, .03, 2, 60],
+    ['neck', 'pel', .12, .09, 0, 110], ['pel', 'sk', .13, .17, 0, 70],
+    ['shL', 'elL', .04, .035, 1, 26], ['elL', 'hL', .035, .025, 1, 26], ['shR', 'elR', .04, .035, 1, 26], ['elR', 'hR', .035, .025, 1, 26],
+    ['head', 'head', .1, .1, 3, 50],
+  ];
+  const dancer = [];
+  for (const sg of SEGS) for (let i = 0; i < sg[5]; i++) dancer.push({ sg, t: rnd(), s: (rnd() * 2 - 1) * 0.95, a: 0.6 + 0.4 * rnd(), size: 0.7 + rnd() * 0.7 });
+  let cur = POSES.A.map((q) => q.slice()), poseTo = 'A', seqAt = 0;
   const stars = Array.from({ length: 60 }, () => ({ x: rnd(), y: rnd() * 0.5, a: 0.3 + 0.7 * rnd(), p: rnd() * 6 }));
   const mists = Array.from({ length: 16 }, () => ({ x: rnd(), y: 0.7 + rnd() * 0.18, s: 0.35 + rnd() * 0.5, v: (rnd() - 0.5) * 0.02, a: 0.05 + rnd() * 0.06 }));
   const dust = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), v: 0.01 + rnd() * 0.03, p: rnd() * 6 }));
@@ -165,23 +179,33 @@ function openGame(returnFocus) {
     canvas.width = w; canvas.height = h; layers = null;
     if (!imgOk) return;
     try {
-      const cell = Math.max(3, Math.round(5 * dpr)), cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+      // The painting as jittered soft splats: random positions (no grid), varied sizes, colour taken from under each one.
+      const cell = Math.max(3, Math.round(5 * dpr)), pw = Math.ceil(w / 2), ph = Math.ceil(h / 2);
       const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / sc, sh = h / sc;
-      const tmp = document.createElement('canvas'); tmp.width = cols; tmp.height = rows; const tx = tmp.getContext('2d', { willReadFrequently: true });
-      tx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * 0.7, sw, sh, 0, 0, cols, rows);
-      const px = tx.getImageData(0, 0, cols, rows).data;
-      const mk = (tint) => {
-        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-          const o = (j * cols + i) * 4, l = Math.pow((0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, 0.85);
-          x.fillStyle = `rgb(${Math.min(255, tint[0] * l + tint[3])},${Math.min(255, tint[1] * l + tint[4])},${Math.min(255, tint[2] * l + tint[5])})`;
-          x.beginPath(); x.arc((i + 0.5) * cell + (rnd() - 0.5) * cell * 0.5, (j + 0.5) * cell + (rnd() - 0.5) * cell * 0.5, cell * 0.36, 0, TAU); x.fill();
-        }
-        x.globalCompositeOperation = 'destination-in';                                    // the sky thins out toward the top
-        const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,.25)'); gr.addColorStop(0.5, 'rgba(0,0,0,.9)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-        x.fillStyle = gr; x.fillRect(0, 0, w, h); return c;
+      const tmp = document.createElement('canvas'); tmp.width = pw; tmp.height = ph; const tx = tmp.getContext('2d', { willReadFrequently: true });
+      tx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * 0.7, sw, sh, 0, 0, pw, ph);
+      const px = tx.getImageData(0, 0, pw, ph).data;
+      const mkC = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+      const [nc, nx] = mkC(), [dc, dx] = mkC();
+      let sum = 0; for (let q = 0; q < px.length; q += 16) sum += (0.3 * px[q] + 0.59 * px[q + 1] + 0.11 * px[q + 2]) / 255; const mean = sum / (px.length / 16);
+      const N = Math.round(w * h / (cell * cell) * 2), T0 = [80, 118, 200, 2, 4, 12], T1 = [290, 245, 175, 18, 12, 6];
+      const splat = (x, X, Y, r, t, l) => {
+        const gr = x.createRadialGradient(X, Y, 0, X, Y, r), col = `${Math.min(255, t[0] * l + t[3]) | 0},${Math.min(255, t[1] * l + t[4]) | 0},${Math.min(255, t[2] * l + t[5]) | 0}`;
+        gr.addColorStop(0, `rgba(${col},.8)`); gr.addColorStop(0.5, `rgba(${col},.35)`); gr.addColorStop(1, `rgba(${col},0)`);
+        x.fillStyle = gr; x.fillRect(X - r, Y - r, r * 2, r * 2);
       };
-      layers = { night: mk([90, 128, 200, 4, 8, 18]), dawn: mk([300, 250, 170, 20, 14, 8]) };
+      for (let n = 0; n < N; n++) {
+        const X = rnd() * w, Y = rnd() * h, o = ((Y / 2 | 0) * pw + (X / 2 | 0)) * 4;
+        const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 2.6)) * 0.85;
+        const r = cell * (0.4 + rnd() * rnd() * 0.9);
+        splat(nx, X, Y, r, T0, l); splat(dx, X, Y, r, T1, l);
+      }
+      for (const [c, x] of [[nc, nx], [dc, dx]]) {
+        x.globalCompositeOperation = 'destination-in';                                    // the sky thins out toward the top
+        const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,.3)'); gr.addColorStop(0.45, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+        x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      }
+      layers = { night: nc, dawn: dc };
     } catch (e) { layers = null; }
   }
   const ro = new ResizeObserver(() => layout()); ro.observe(stage);
@@ -197,7 +221,7 @@ function openGame(returnFocus) {
   function showPanel(p) { intro.hidden = p !== intro; end.hidden = p !== end; }
 
   function begin() {
-    state = 'play'; strength = 1; judged = FIRST; hits = new Set(); streak = 0; jump = 0; bloom = 0; shade = 0; dawnK = 0; wilisK = 1;
+    state = 'play'; strength = 1; judged = FIRST; hits = new Set(); streak = 0; jump = 0; bloom = 0; shade = 0; dawnK = 0; wilisK = 1; poseTo = 'A'; seqAt = 0;
     t0 = performance.now() / 1000; lastLive = 0; phraseAt = 0; soundRun = soundOn();
     showPanel(null); hud.classList.add('on'); hud.setAttribute('aria-hidden', 'false');
     cap.textContent = soundRun ? 'Tap or press Space on the beat. The Wilis theme keeps the time.' : 'Tap or press Space as the ring closes on his feet.';
@@ -218,7 +242,7 @@ function openGame(returnFocus) {
   function tap() {
     if (state !== 'play') return;
     const el = performance.now() / 1000 - t0, k = Math.round((el - LEAD) / Q);
-    if (k >= FIRST && !hits.has(k) && Math.abs(el - beatT(k)) <= WIN) { hits.add(k); streak++; strength = Math.min(1, strength + 0.03); jump = 1; bloom = 1; }
+    if (k >= FIRST && !hits.has(k) && Math.abs(el - beatT(k)) <= WIN) { hits.add(k); streak++; strength = Math.min(1, strength + 0.03); jump = 1; bloom = 1; poseTo = SEQ[seqAt++ % SEQ.length]; }
     else { strength -= 0.04; streak = 0; shade = 1; }
   }
 
@@ -268,7 +292,7 @@ function openGame(returnFocus) {
     if (k > 0.001) { spr(S.gold, w * 0.5, h * 0.72, w * 2.4, 0.75 * k); spr(S.gold, w * 0.5, h * 0.5, w * 1.6, 0.25 * k); }
     // the painting, as points
     g.globalCompositeOperation = 'source-over';
-    if (layers) { g.globalAlpha = 0.75 * (1 - k); g.drawImage(layers.night, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(layers.dawn, 0, 0); }
+    if (layers) { g.globalAlpha = 1 - k; g.drawImage(layers.night, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(layers.dawn, 0, 0); }
     g.globalCompositeOperation = 'lighter';
     // ground mist
     for (const m of mists) {
@@ -303,18 +327,32 @@ function openGame(returnFocus) {
     }
     bloom = Math.max(0, bloom - dt * 2.4); shade = Math.max(0, shade - dt * 3);
     if (bloom > 0) { g.lineWidth = 2 * dpr; g.strokeStyle = `rgba(250,244,230,${bloom * 0.8})`; g.beginPath(); g.ellipse(ax, ay, R * (1 + 0.8 * (1 - bloom)), R * ry * (1 + 0.8 * (1 - bloom)), 0, 0, TAU); g.stroke(); spr(S.gold, ax, ay - h * 0.05, R * 2.6, bloom * 0.45); }
-    // Albrecht: a soft silhouette of particles that sags as his strength drains
+    // Albrecht: a dancer in particles. White tunic, dark tights, a new pose on each good beat; he sags below half strength.
     jump = Math.max(0, jump - dt * 3);
-    const H = h * 0.34, hop = reduce ? 0 : Math.sin(jump * Math.PI) * H * 0.16, tired = 1 - strength, ph = T * 5;
-    const arm = 0.5 + 0.5 * Math.sin(ph) * strength + jump * 0.5;
-    g.globalCompositeOperation = 'source-over'; spr(S.dark, ax, ay - H * 0.5 - hop, H * 1.5, 0.6 * (1 - k * 0.5)); g.globalCompositeOperation = 'lighter';          // a pool of dark so he reads against the mist
-    for (let i = 0; i < albrecht.length; i += step) {
-      const q = albrecht[i]; let u = q.u, v = q.v;
-      if (q.part >= 4) { const sg = q.part === 4 ? -1 : 1, an = -1.25 + 0.95 * arm; u = sg * (0.07 + Math.cos(an) * 0.16 * q.t); v = 0.72 + Math.sin(an) * 0.2 * q.t; u += q.jx; v += q.jy; }
-      const bend = tired * tired * 0.5 * v * v;                                    // the head and shoulders drop
-      const x = ax + (u + bend) * H * 1.2 + (reduce ? 0 : Math.sin(T * 2.2 + v * 3) * 0.01 * H * v);
-      const y = ay - hop - (v * (1 - tired * 0.18)) * H;
-      spr(S.paper, x, y, (5 + q.size * 7) * dpr * (H / (h * 0.3)) * 0.75, Math.min(1, q.a * (1.0 - 0.3 * tired)) * (1 - shade * 0.4));
+    const H = h * 0.38, hop = reduce ? 0 : Math.sin(jump * Math.PI) * H * 0.12, tired = 1 - strength;
+    const tgt = POSES[poseTo], ease = reduce ? 1 : 1 - Math.exp(-dt * 9), sag = 1 - smooth(0.08, 0.5, strength);
+    for (let i = 0; i < 13; i++) { cur[i][0] += (tgt[i][0] - cur[i][0]) * ease; cur[i][1] += (tgt[i][1] - cur[i][1]) * ease; }
+    const P = cur.map((q, i) => [q[0] + (POSES.E[i][0] - q[0]) * sag, q[1] + (POSES.E[i][1] - q[1]) * sag + (reduce ? 0 : Math.sin(T * 2 + i) * 0.004)]);
+    P[13] = [P[8][0], P[8][1] - 0.1];                                                  // 'sk': the hem of the tunic
+    const pt = (n) => P[n === 'sk' ? 13 : J[n]];
+    g.globalCompositeOperation = 'source-over'; spr(S.dark, ax, ay - H * 0.5 - hop, H * 1.6, 0.65 * (1 - k * 0.5)); g.globalCompositeOperation = 'lighter';
+    const dim = (1 - shade * 0.4) * (1 - 0.25 * tired);
+    // a soft body under the particles so the pose reads: overlapping low-alpha glows along each limb, no hard edges
+    for (const sg of SEGS) {
+      const A = pt(sg[0]), B = pt(sg[1]), ax0 = ax + A[0] * H * 1.1, ay0 = ay - hop - A[1] * H, bx = ax + B[0] * H * 1.1, by = ay - hop - B[1] * H;
+      if (sg[4] === 3) { spr(S.paper, ax0, ay0, 0.17 * H * 1.1, 0.55 * dim); continue; }
+      const len = Math.hypot(bx - ax0, by - ay0), wpx = (sg[2] + sg[3]) * H * 1.1, n = Math.max(2, Math.ceil(len / (wpx * 0.45)));
+      const im = sg[4] === 2 ? S.ice : S.paper, al = (sg[4] === 0 ? 0.2 : sg[4] === 1 ? 0.2 : 0.17) * dim;
+      for (let i = 0; i <= n; i++) { const t = i / n, ww = (sg[2] + (sg[3] - sg[2]) * t) * H * 1.1; spr(im, ax0 + (bx - ax0) * t, ay0 + (by - ay0) * t, ww * 3, al); }
+    }
+    for (const d of dancer) {
+      const sg = d.sg, A = pt(sg[0]), B = pt(sg[1]), dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, wd = sg[2] + (sg[3] - sg[2]) * d.t;
+      const gx = sg[4] === 3 ? gauss() * 0.5 : 0;                                      // the head is a rounder cloud
+      const X = A[0] + dx * d.t + (-dy / len) * d.s * wd + (sg[4] === 3 ? d.s * 0.05 : 0), Y = A[1] + dy * d.t + (dx / len) * d.s * wd + (sg[4] === 3 ? gx * 0.05 : 0);
+      const x = ax + X * H * 1.1, y = ay - hop - Y * H, sz = (3 + d.size * 3.2) * dpr * (H / (h * 0.3)) * 0.75;
+      if (sg[4] === 2) spr(S.ice, x, y, sz * 1.15, 0.5 * d.a * dim);             // tights: dim, cool
+      else if (sg[4] === 0) spr(S.paper, x, y, sz * 1.2, Math.min(1, d.a) * dim);   // tunic: white
+      else spr(S.paper, x, y, sz, 0.7 * d.a * dim);
     }
     // the Wilis' dust and a floor of light
     for (const d of dust) { d.y -= calm * d.v * dt; if (d.y < -0.05) d.y = 1.05; spr(S.ice, (d.x + calm * Math.sin(T * 0.4 + d.p) * 0.02) * w, d.y * h, 5 * dpr, 0.5 * wilisK * (1 - k)); }
