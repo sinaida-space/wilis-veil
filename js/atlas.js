@@ -83,6 +83,10 @@ export const THEATRES = [
       { x: 52, y: 46, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
       { x: 12, y: 24, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
       { x: 90, y: 50, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
+      { off: 1, t: 'The nickname', d: 'In everyday speech the building is still called “Stopera”. The nickname comes from “Stop Opera”, the slogan of the protests against the new building in the late 1970s and early 1980s. It carries the memory of those protests, and Dutch National Opera & Ballet prefers not to use it for the house.' },
+      { off: 1, t: 'Opening night, 1986', d: 'On 23 September 1986, the evening the house opened, demonstrators gathered outside. Riot police pushed them back over the Blaauwbrug, and Queen Beatrix and Prince Claus came in through the artists’ entrance because of the disturbances, according to the captions of the Nationaal Archief photographs.' },
+      { off: 1, t: 'Royal evenings', d: 'On 13 September 2011 the company opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
+      { off: 1, t: 'Het', d: 'The company’s Dutch name is Het Nationale Ballet. Hans van Manen’s Three Pieces for HET, made for Rachel Beaujean and first danced in Amsterdam on 14 June 1997, carries the short form in its title.' },
     ],
   },
   {
