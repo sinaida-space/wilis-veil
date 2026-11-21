@@ -9,18 +9,16 @@ export const CONTEXT = {
   title: 'Serge Lifar and Giselle',
   lede: 'Paris, 1942. Serge Lifar, star of the Opéra, writes a book on Giselle and makes his case: who really made it, where the Wilis come from, what Russia did to it. Who gets to say what a ballet really is?',
   facts: [
-    ['1929 to 1930', 'After Serge Diaghilev, founder of the Ballets Russes, died in 1929, Jacques Rouché, director of the Paris Opéra, invited Lifar to lead its ballet. Lifar became ballet master in 1930.'],
-    ['Why Giselle', 'Giselle had left the Opéra’s repertoire in 1868. The Ballets Russes brought it back to Paris in 1910, and the Russian ballerina Olga Spessivtseva danced it at the Opéra in 1924. The Opéra reports that Lifar called it the most perfect ballet he knew.'],
-    ['1932', 'The Fondation Serge Lifar dates his own staging to February 1932, with the ballerina Olga Spessivtseva as Giselle. No independent source confirms the cast.'],
-    ['13 July 1941', 'Paris had been under German occupation since June 1940. According to Lifar’s book, the Opéra marked the ballet’s centenary on 13 July 1941, with Lycette Darsonval, a leading Opéra ballerina, as Giselle and Lifar as Albrecht.'],
-    ['1945 and 1947', 'After the Liberation a purification committee sanctioned Lifar in 1945 and suspended him from the Opéra. He returned in 1947 and stayed as ballet master until 1958. The dance historian Mark Franko argues that Lifar collaborated with the occupiers.'],
+    ['Prometheus', 'Jacques Rouché, director of the Paris Opéra and a great friend and admirer of Serge Diaghilev, founder of the Ballets Russes, suggested that Lifar create a ballet to Beethoven’s Creatures of Prometheus. After its triumph Rouché entrusted the Opéra’s ballet company to Lifar, according to the Fondation Serge Lifar.'],
+    ['Why Giselle', 'Perrot and Coralli’s version was performed for the last time at the Paris Opéra in 1868. The Ballets Russes brought Giselle back to Paris in 1910, and the Opéra staged it again later for the Russian ballerina Olga Spessivtseva.'],
+    ['1932', 'The Fondation Serge Lifar dates the premiere of his Giselle to February 1932, with Olga Spessivtseva in the title role.'],
+    ['1945 and 1947', 'The Opéra reports that Lifar, ballet master during the Occupation, was condemned in 1945 by the Purification Committee and suspended from the Opéra for a year. He returned with Les Mirages in 1947 and remained in the position until 1958.'],
   ],
   sources: [
     W('Opéra national de Paris, Serge Lifar', 'https://www.operadeparis.fr/en/artists/serge-lifar'),
-    W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/saison-25-26/ballet/giselle'),
     W('Fondation Serge Lifar', 'https://www.sergelifar.org/en/biography/the-french-period/'),
-    W('Wikipedia, Serge Lifar', 'https://en.wikipedia.org/wiki/Serge_Lifar'),
-    W('The Brooklyn Rail on Franko', 'https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/'),
+    W('Petipa Society, Giselle', 'https://petipasociety.com/giselle'),
+    W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'),
   ],
 };
 
