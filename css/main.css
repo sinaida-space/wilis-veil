@@ -1068,3 +1068,32 @@ html.reduce .spot::before { animation: none; }
 .gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
 .gate .gate-contact a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 6px 0; }
 .gate .gate-text:focus-visible, .gate .gate-contact a:focus-visible { outline: 2px solid var(--pi); outline-offset: 2px; }
+
+/* Pass 25: "More about this scene" panel above the scene bar; the Giselles and Behind the story panels. */
+.sm-open { position: absolute; right: var(--gutter); bottom: 100%; min-height: 44px; padding: 0 18px; font: inherit; font-size: 14px; color: #dcd9d3; background: rgba(5, 6, 9, 0.7); border: 1px solid rgba(220, 217, 211, 0.5); cursor: pointer; margin-bottom: -6px; }
+.sm-open:hover, .sm-open:focus-visible { background: rgba(220, 217, 211, 0.14); outline: 1px solid #dcd9d3; outline-offset: 3px; }
+.sm-open[aria-expanded="true"] { visibility: hidden; }
+.sm { position: absolute; right: var(--gutter); bottom: 100%; width: min(480px, calc(100vw - 2 * var(--gutter))); max-height: min(58vh, 540px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 18px; background: rgba(5, 6, 9, 0.95); color: #dcd9d3; border: 1px solid rgba(220, 217, 211, 0.32); outline: none; font-size: 15px; line-height: 22px; margin-bottom: -6px; }
+.sm[hidden] { display: none; }
+.sm header { position: sticky; top: -14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -14px -20px 10px; padding: 10px 20px; background: rgba(5, 6, 9, 0.98); border-bottom: 1px solid rgba(220, 217, 211, 0.25); }
+.sm h2 { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; opacity: 0.8; }
+.sm-x { min-height: 44px; padding: 0 12px; font: inherit; font-size: 14px; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sm p { margin: 0 0 12px; text-wrap: pretty; }
+.sm h3 { margin: 14px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.sm ul { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 18px; }
+.sm li { padding: 4px 0; }
+.sm a { color: inherit; text-underline-offset: 3px; }
+@media (max-width: 720px) {
+  .sm { left: 0; right: 0; width: auto; max-height: 56vh; border-width: 1px 0 0; border-radius: 14px 14px 0 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .sm header { margin: -12px -16px 10px; padding: 8px 16px; top: -12px; }
+}
+.st-prose { grid-column: 1 / 10; max-width: 40em; }
+.st-prose p { margin: 0 0 16px; font-size: 17px; line-height: 26px; text-wrap: pretty; }
+.st-fig { margin: 0; max-width: 520px; }
+.st-fig img { display: block; width: 100%; height: auto; }
+.st-fig figcaption { margin-top: 8px; font-size: 12px; line-height: 18px; color: var(--pg); }
+.st-foot { grid-column: 1 / 10 !important; }
+.vs-story .st-head { white-space: nowrap; }
+.pel-sub { margin: 28px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility: hidden; }
+@media (max-width: 720px) { .st-prose, .st-fig, .st-foot { grid-column: 1 / -1 !important; max-width: none; } .st-prose p { font-size: 16px; line-height: 24px; } }

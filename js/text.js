@@ -7,6 +7,8 @@ import { CONTEXT, CLAIMS, BY, VERDICTS, UI as LUI } from './lifar.js';
 import { SECTIONS } from './sections.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
+import { THEATRES, GROUPS } from './atlas.js';
+import { LINES, SCENE_MORE, GISELLES, BEHIND, srcList, UI as MUI } from './more.js';
 import { FIRST, LAST, ASK, DIRECT, PAIR, UI as DUI, nb } from './dialogue.js';
 
 const NB = ' ';
@@ -36,6 +38,8 @@ function walk() {
       kids.push({ id: sid, title: `${act}.${i + 1} ${TITLES[idx]}` });
       body += `<h3 id="${sid}">${t(`${act}.${i + 1}`)} · ${t(TITLES[idx])}</h3>`;
       body += plates.map((p) => `<figure><img src="${esc(p.src)}" width="${p.w}" height="${p.h}" loading="lazy" alt=""><figcaption>${t(p.caption)}</figcaption></figure>`).join('');
+      body += `<p>${t(LINES[idx])}</p>`;
+      if (SCENE_MORE[idx]) body += `<h4>${t(MUI.more)}</h4>${SCENE_MORE[idx].p.map((x) => `<p>${t(x)}</p>`).join('')}${links(srcList(SCENE_MORE[idx].s))}`;
       const a = ASK[idx];
       if (a) body += `<h4>${t(DUI.kicker)}</h4><p>${t(a.q)}</p><ul>${a.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
     }
@@ -89,7 +93,31 @@ function lifar() {
   section('lifar', `${CONTEXT.kicker}`, kids, body);
 }
 
-walk(); choices(); theatre(); versions(); lifar();
+
+// ---------- The theatre atlas: 13 theatres in four groups ----------
+function atlas() {
+  const kids = GROUPS.map((g) => ({ id: `atlas-${g.id}`, title: g.name }));
+  const body = GROUPS.map((g) => `<h3 id="atlas-${g.id}">${t(g.name)}</h3><p>${t(g.blurb)}</p>` + THEATRES.filter((x) => x.g === g.id).map((x) =>
+    `<h4>${t(x.name)}, ${t(x.year)}</h4><p>${t(x.why)}</p>` + (x.spots || []).map((s) => `<p><strong>${t(s.t)}.</strong> ${t(s.d)}</p>`).join('')
+    + (x.credit ? `<p class="credit">${t(x.credit)}${x.link ? ` <a href="${esc(x.link)}" rel="noopener">Picture${NB}↗</a>` : ''}</p>` : '')).join('')).join('');
+  section('atlas', 'The theatre atlas: thirteen theatres', kids, `<p>Where Giselle was made, revived and taken, and the new halls it may travel to.</p>${body}`);
+}
+
+// ---------- Sequences added in pass 25: the Giselles and Behind the story ----------
+function sequence(id, title, lead, list) {
+  const kids = list.map((d) => ({ id: `${id}-${d.id}`, title: `${d.name} (${d.sub})` }));
+  const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.p.map((x) => `<p>${t(x)}</p>`).join('')}`
+    + (d.img ? `<figure><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '') + links(srcList(d.s))).join('');
+  section(id, title, kids, `<p>${t(lead)}</p>${body}`);
+}
+function sources() {
+  section('sources', 'Sources and picture credits', [], `<p>Every link, licence and picture credit is listed on <a href="sources.html">the sources page</a>.</p>`);
+}
+
+walk(); choices(); theatre(); atlas(); versions();
+sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
+sequence('behind', 'Behind the story', 'Romanticism, ballet blanc, the literary sources and related ballets, as in the Archive.', BEHIND);
+lifar(); sources();
 
 const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>
   `<li><a href="#${s.id}">${t(s.title)}</a><ol>${s.kids.map((k) => `<li><a href="#${k.id}">${t(k.title)}</a></li>`).join('')}</ol></li>`).join('')}</ol></nav>`;

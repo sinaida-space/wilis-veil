@@ -4,6 +4,7 @@ import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader } from './reader.js';
 import { initFoyer } from './versions.js';
+import { LINES as RAW_LINES, SCENE_MORE, SRC, UI as MUI, initStories, srcList } from './more.js';
 import * as D from './dialogue.js';
 import { clamp, lerp, smoothstep } from './math.js';
 import { createActs, TIERS, SCENES } from './acts.js';
@@ -143,6 +144,7 @@ const pel = initPeletier({
 });
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
+initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
 initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
@@ -241,19 +243,7 @@ const NB = ' ';
 // Short words keep to the next one, and the last two words stay together.
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
 // DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
-const LINES = [
-  'A vine-growers’ village on the Rhine at harvest time. Tap the glowing light for a print of the first Giselle.',
-  'Giselle’s cottage on the left. On the right, the hut where Count Albrecht hides as the peasant Loys.',
-  'Giselle plucks a daisy to ask if Loys loves her. The petals say yes, then no.',
-  'Her mother Berthe warns of the Wilis, brides who died before their wedding. Tap the light for a print.',
-  'Hunting horns: the Duke and his daughter Bathilde, Albrecht’s fiancée, ride in from the castle. Tap the light for a print.',
-  'Giselle is crowned queen of the harvest. Hilarion shows everyone Albrecht’s sword: Loys is a count.',
-  'Giselle loses her mind, dances with the sword and dies. Tap the light for an 1842 lithograph.',
-  'Night in the forest. Hilarion mourns at Giselle’s grave under the birches. Tap the light for a print.',
-  'Myrtha, Queen of the Wilis, calls the dead brides up from the ground. They dance any man they find to death.',
-  'Albrecht brings lilies to the grave. Giselle rises as a Wili and comes to him.',
-  'Giselle dances for Albrecht until dawn. The Wilis fade, and she returns to her grave. Tap the light for a print.',
-].map(nb);
+const LINES = RAW_LINES.map(nb);
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const perf = { acc: 0, frames: 0, fps: 0, dts: [], since: 0 };
 
@@ -289,7 +279,24 @@ async function init() {
     spot.dataset.has = it && SCENES[i].spot ? '1' : '';
     if (it) spot.setAttribute('aria-label', `Open the print: ${it.caption}`);
     spot.setAttribute('aria-expanded', 'false');
+    renderMore(i);
   }
+  // ---------- "More about this scene": an optional panel above the bar, closed by default (pass 25) ----------
+  const smOpen = $('sm-open'), sm = $('sm-panel'), smBody = sm.querySelector('.sm-body');
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function renderMore(i) {
+    const d = SCENE_MORE[i]; if (!d) return;
+    smBody.innerHTML = d.p.map((x) => `<p>${esc(nb(x))}</p>`).join('') + `<h3>${MUI.sources}</h3><ul>${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(nb(w.t))}${NB}↗</a></li>`).join('')}</ul>`;
+    sm.scrollTop = 0;
+  }
+  function setMore(on) {
+    sm.hidden = !on; smOpen.setAttribute('aria-expanded', String(on));
+    if (on) { sm.focus({ preventScroll: true }); } else smOpen.focus({ preventScroll: true });
+  }
+  smOpen.addEventListener('click', () => setMore(sm.hidden));
+  $('sm-x').addEventListener('click', () => setMore(false));
+  sm.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setMore(false); } else if (e.key !== 'Tab') e.stopPropagation(); });
+  bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sm.hidden) { e.stopPropagation(); setMore(false); } });
   let fadeGoal = null, fadeA = 1;
   function step(d) {   // the bar, the keys, the wheel and the swipe all come here
     if (!entered || pel.covering) return;
@@ -303,6 +310,7 @@ async function init() {
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
   let wheelAcc = 0, lock = 0;
   addEventListener('wheel', (e) => {
+    if (e.target.closest && e.target.closest('.sm')) return;   // the note panel scrolls on its own
     if (pel.covering || !entered || menuOpen() || PG.isOpen()) return;
     const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
     wheelAcc += e.deltaY * k;

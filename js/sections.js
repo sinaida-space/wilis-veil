@@ -33,6 +33,10 @@ const S = {
   qb: { t: "Queensland Ballet, “The music of Giselle”", u: "https://www.queenslandballet.com.au/news/the-music-of-giselle" },
   guest: { t: "Ivor Guest, The Romantic Ballet in Paris, Dance Books, 2008, p. 149 (as cited by Wikipedia, “Giselle”)", u: "https://en.wikipedia.org/wiki/Giselle#Choreography" },
   lifarBook: { t: "Serge Lifar, Giselle, apothéose du ballet romantique, Albin Michel, 1942 (paraphrased)", u: "sources.html" },
+  webster: { t: "Wikipedia, “Clara Vestris Webster” (secondary)", u: "https://en.wikipedia.org/wiki/Clara_Vestris_Webster" },
+  websterSpec: { t: "The Spectator, 21 December 1844, on Clara Webster", u: "https://archive.spectator.co.uk/article/21st-december-1844/9/the-sudden-and-cruel-fate-of-clara-webster-wrapt-i" },
+  rballet: { t: "Wikipedia, “Romantic ballet” (secondary)", u: "https://en.wikipedia.org/wiki/Romantic_ballet" },
+  pointe: { t: "Wikipedia, “Pointe technique” (secondary)", u: "https://en.wikipedia.org/wiki/Pointe_technique" },
   habeneck: { t: "Wikipedia, “François Habeneck” (secondary)", u: "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Habeneck" },
 };
 
@@ -141,6 +145,16 @@ export const SECTIONS = [
         h: "The cost of gaslight",
         body: "On 15 November 1862, during a rehearsal of Auber’s La Muette de Portici, the dancer Emma Livry shook out her skirt before her entrance and it caught fire on a gaslight. Fireproofing existed, and an imperial decree of 27 November 1859 reportedly required it, but Livry and many dancers disliked it because it stiffened and discoloured the gauze. She died on 26 July 1863, aged 20, of septicaemia after her burns reopened. Scraps of her costume are kept at the Musée de l’Opéra.",
         sources: [S.livry, S.livryRev],
+      },
+      {
+        h: "A second dancer lost to a lamp",
+        body: "Clara Webster, a British dancer, was burned on stage at the Theatre Royal, Drury Lane, in London in December 1844, while dancing in the ballet The Revolt of the Harem. Her light costume caught fire from a stage lamp in front of the audience, and she died within days, on 17 December 1844. The Spectator reported it on 21 December as a cruel fate that happened in the midst of a gay ballet. Emma Livry’s fire eighteen years later in Paris repeated it.",
+        sources: [S.webster, S.websterSpec],
+      },
+      {
+        h: "Pointe shoes, 1841 and now",
+        body: "In 1841 a pointe shoe was an ordinary soft ballet slipper with extra darning at the toe. Marie Taglioni is credited with the first use of pointe in performance, in La Sylphide in 1832, to give an image of weightlessness, and dancers of her time could not stay on pointe for long. The Wilis in Giselle belong to that image.\n\nA modern pointe shoe has a tapered toe box into which the toes must fit and flex inward. Pointe shoes are symmetrical, with no left or right shoe, and dancers use gel toe spacers, toe pads and tape against friction and injury. Enrico Cecchetti, an Italian teacher, introduced the sauté way of rising onto pointe, which is more common in Russian ballet.",
+        sources: [S.rballet, S.pointe],
       },
     ],
   },

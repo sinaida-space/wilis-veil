@@ -132,6 +132,8 @@
     <h3 id="pel-foyer-h" tabindex="-1">Foyer de&nbsp;la&nbsp;danse</h3>
     <p class="pel-word">Versions</p>
     <ol class="vs-list" aria-label="Versions"></ol>
+    <h4 class="pel-sub">The&nbsp;Giselles</h4>
+    <ol class="vs-list" id="gs-list" aria-label="The Giselles"></ol>
     <div class="pel-plates">
       <figure><img data-src="archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp" alt="Young dancers in a rehearsal room, some stretching or resting, an older man leaning on a long cane at the centre." width="1111" height="1200"><figcaption>Edgar Degas, The&nbsp;Dance Class, 1874. The Metropolitan Museum of&nbsp;Art.</figcaption></figure>
       <figure><img data-src="archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp" alt="Dancers and gentlemen in evening dress in a chandeliered foyer." width="1600" height="1199"><figcaption>Robert Staines after Eugène Lami, Foyer des&nbsp;acteurs à&nbsp;l’Opéra, 1845. New York Public Library.</figcaption></figure>
@@ -142,6 +144,8 @@
     <h3 id="pel-archive-h" tabindex="-1">Archive</h3>
     <p class="pel-word"><a href="sources.html">Sources <span aria-hidden="true">→</span></a></p>
     <button type="button" class="pel-book" aria-haspopup="dialog">Open the&nbsp;book</button>
+    <h4 class="pel-sub">Behind the&nbsp;story</h4>
+    <ol class="vs-list" id="bs-list" aria-label="Behind the story"></ol>
     <div class="pel-plates">
       <figure><img data-src="archive/peletier/carnavalet-maquette-facade-PM43-01.webp" alt="Model of the arcaded facade on rue Le Peletier." width="1600" height="1352"><figcaption>Model of&nbsp;the&nbsp;facade, maker unknown. Musée Carnavalet, CC0.</figcaption></figure>
       <figure><img data-src="archive/peletier/1865-marville-passage-opera-PH418.webp" alt="A long covered passage with a glass roof and a hanging lamp." width="1041" height="1600"><figcaption>Charles Marville, Passage de&nbsp;l’Opéra, rue Le&nbsp;Peletier, 1865 to&nbsp;1868. Musée Carnavalet.</figcaption></figure>
@@ -194,13 +198,15 @@
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
 <!-- The scene bar: always in the same place while in an act. -->
 <nav id="scenes" class="scenes" aria-label="Scenes">
+  <button type="button" class="sm-open" id="sm-open" aria-expanded="false" aria-controls="sm-panel">More about this&nbsp;scene</button>
+  <section class="sm" id="sm-panel" role="region" aria-labelledby="sm-h" tabindex="-1" hidden><header><h2 id="sm-h">More about this&nbsp;scene</h2><button type="button" class="sm-x" id="sm-x">Close</button></header><div class="sm-body"></div></section>
   <button type="button" class="sc-btn sc-prev" data-step="-1"><span aria-hidden="true">←</span> Previous</button>
   <div class="sc-mid" aria-live="polite"><p class="sc-pos"></p><p class="sc-title"></p><p class="sc-line"></p></div>
   <button type="button" class="sc-btn sc-next" data-step="1">Next <span aria-hidden="true">→</span></button>
 </nav>
 <button id="spot" class="spot" type="button" hidden aria-expanded="false"></button>
 <script src="js/sound.js?v=22"></script>
-<script type="module" src="js/main.js?v=27"></script>
+<script type="module" src="js/main.js?v=28"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->
