@@ -83,10 +83,14 @@ export const THEATRES = [
       { x: 52, y: 46, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
       { x: 12, y: 24, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
       { x: 90, y: 50, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
-      { off: 1, t: 'The nickname', d: 'In everyday speech the building is still called “Stopera”. The nickname comes from “Stop Opera”, the slogan of the protests against the new building in the late 1970s and early 1980s. It carries the memory of those protests, and Dutch National Opera & Ballet prefers not to use it for the house.' },
+      { off: 1, t: 'The nickname', d: 'Newspapers were already calling the combined city hall and music theatre on Waterlooplein “Stopera” in October 1979, years before the house opened. Dutch National Opera & Ballet links the name to the protests of the late 1970s and early 1980s, which ran under the slogan “Stop Opera”. The name carries the memory of those protests, and the house prefers not to use it.' },
       { off: 1, t: 'Opening night, 1986', d: 'On 23 September 1986, the evening the house opened, demonstrators gathered outside. Riot police pushed them back over the Blaauwbrug, and Queen Beatrix and Prince Claus came in through the artists’ entrance because of the disturbances, according to the captions of the Nationaal Archief photographs.' },
       { off: 1, t: 'Royal evenings', d: 'On 13 September 2011 the company opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
       { off: 1, t: 'Het', d: 'The company’s Dutch name is Het Nationale Ballet. Hans van Manen’s Three Pieces for HET, made for Rachel Beaujean and first danced in Amsterdam on 14 June 1997, carries the short form in its title.' },
+    ],
+    archive: [
+      { src: '1986-muziektheater-opening-demonstrators-anefo.webp', alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.', caption: 'Opening night, 23 September 1986: demonstrators outside the new house.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7682. CC0.' },
+      { src: '1986-muziektheater-opening-artists-entrance-anefo.webp', alt: 'Queen Beatrix and Prince Claus arriving at the Muziektheater on 23 September 1986.', caption: 'The Queen and the Prince arrive by the artists’ entrance because of the disturbances.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7684. CC0.' },
     ],
   },
   {
@@ -209,6 +213,7 @@ export function theatreAtlas(isReduced) {
 <p class="atlas-why"></p>
 <p class="atlas-tag"><svg viewBox="0 0 60 44" width="40" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"></svg><span></span></p>
 <div class="atlas-chips" role="group" aria-label="Not in the picture"></div>
+<div class="atlas-arch" hidden aria-label="Archive photographs"></div>
 <p class="atlas-credit"></p>`;
   const $ = (s) => el.querySelector(s), img = $('img'), pts = $('.atlas-pts'), chips = $('.atlas-chips'), card = $('.atlas-card'), tabs = $('.atlas-tabs');
   let cur = -1, open = null;
@@ -242,6 +247,12 @@ export function theatreAtlas(isReduced) {
       b.addEventListener('click', () => show(b, s));
     });
     chips.hidden = !chips.children.length;
+    const arch = $('.atlas-arch'); arch.replaceChildren(); arch.hidden = !(T.archive && T.archive.length); arch.style.cssText = arch.hidden ? '' : 'display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px';
+    (T.archive || []).forEach((p) => {
+      const f = document.createElement('figure'); f.style.cssText = 'flex:1 1 240px;margin:0';
+      f.innerHTML = `<img src="${IMG + esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="display:block;width:100%;height:auto"><figcaption style="font-size:13px;line-height:20px;margin-top:4px">${esc(nb(p.caption))}<br><span style="opacity:.7">${esc(p.credit)}</span></figcaption>`;
+      arch.appendChild(f);
+    });
     const first = T.spots.find((s) => !s.off); if (first && pts.firstChild) show(pts.firstChild, first);
   }
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) select(+b.dataset.i); });
