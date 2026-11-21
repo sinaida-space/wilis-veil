@@ -41,9 +41,7 @@ export const THEATRES = [
     link: 'https://commons.wikimedia.org/wiki/File:Bolshoi_Kamenny_Theatre,_1886.jpg',
     why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
     spots: [
-      { x: 28, y: 46, t: 'The portico', d: 'The stone theatre opened in 1783 to a design by Antonio Rinaldi. It was rebuilt by Thomas de Thomon in 1802, burned in 1811 and was restored in 1818.' },
-      { x: 76, y: 50, t: 'The stage machinery', d: 'Albert Cavos altered the building between 1826 and 1836 to fit it with stage machinery.' },
-      { x: 55, y: 20, t: 'The last year', d: 'The building was declared unsafe in 1886, the ballet moved to the Mariinsky Theatre and the site became the Conservatory. Marius Petipa’s revival of Giselle, on 17 February 1884, had already been staged at the Mariinsky.' },
+      { x: 55, y: 20, t: 'A benefit night', d: 'The Russian premiere of Giselle was a benefit night for Antoine Titus, the ballet master who staged it. Doug Fullington notes in Alastair Macaulay’s Q&A that in St Petersburg in 1842 the ballet appears to have been given on its own, while in Paris it shared the bill with an act of an opera.' },
     ],
   },
   {
@@ -64,7 +62,7 @@ export const THEATRES = [
     alt: 'The gilded auditorium of the Royal Opera House seen from the upper tiers: a domed ceiling, a black stage opening framed by a decorated arch, and tiers of boxes lit along both sides.',
     credit: 'Auditorium of the Royal Opera House, photograph by the user FA2010, June 2011, released to the public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:ROH_auditorium_001.jpg',
-    why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet, taken from the Sadler’s Wells Theatre in Islington, the company’s home before Covent Garden. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
+    why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
     spots: [
       { x: 42, y: 26, t: 'Above the stage', d: 'Edward Middleton Barry rebuilt the house in 1858, and his proscenium carried a medallion portrait of Queen Victoria.' },
       { x: 50, y: 8, t: 'The ceiling', d: 'A great gas chandelier hung in the 1858 hall and was lowered through the opening in the domed ceiling.' },
@@ -85,8 +83,8 @@ export const THEATRES = [
       { x: 90, y: 50, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
       { off: 1, t: 'The nickname', d: 'Newspapers were already calling the combined city hall and music theatre on Waterlooplein “Stopera” in October 1979, years before the house opened. Dutch National Opera & Ballet links the name to the protests of the late 1970s and early 1980s, which ran under the slogan “Stop Opera”. The name carries the memory of those protests, and the house prefers not to use it.' },
       { off: 1, t: 'Opening night, 1986', d: 'On 23 September 1986, the evening the house opened, demonstrators gathered outside. Riot police pushed them back over the Blaauwbrug, and Queen Beatrix and Prince Claus came in through the artists’ entrance because of the disturbances, according to the captions of the Nationaal Archief photographs.' },
-      { off: 1, t: 'Royal evenings', d: 'On 13 September 2011 the company opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
-      { off: 1, t: 'Het', d: 'The company’s Dutch name is Het Nationale Ballet. Hans van Manen’s Three Pieces for HET, made for Rachel Beaujean and first danced in Amsterdam on 14 June 1997, carries the short form in its title.' },
+      { off: 1, t: 'Royal evenings', d: 'The house is also where the company that dances Giselle here marks its royal occasions. On 13 September 2011 Dutch National Ballet opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
+      { off: 1, t: 'Het', d: 'The company that dances Giselle here is Het Nationale Ballet in Dutch. Hans van Manen made Three Pieces for HET for Rachel Beaujean, who later staged the company’s Giselle with Ricardo Bustamante, and the piece, first danced in Amsterdam on 14 June 1997, carries the short form in its title.' },
     ],
     archive: [
       { src: '1986-muziektheater-opening-demonstrators-anefo.webp', alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.', caption: 'Opening night, 23 September 1986: demonstrators outside the new house.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7682. CC0.' },
@@ -111,12 +109,10 @@ export const THEATRES = [
     img: '2022-mariinsky-theatre-stalls-and-boxes.webp',
     alt: 'The gilded main hall of the Mariinsky Theatre seen from the stalls: a painted ceiling with a chandelier, curving tiers of gold-ornamented boxes and a large central box under a canopy.',
     credit: 'Stalls and boxes of the main hall of the Mariinsky Theatre, photograph by Voltmetro, 18 May 2022. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:File:2022-05-18_-_Panorama_of_Stalls_and_Boxes_at_the_Main_Mariinsky_Theatre.jpg',
-    why: 'Marius Petipa’s first revival of Giselle opened here on 17 February 1884, and he revived it again in 1887, 1899 and 1903.',
+    link: 'https://commons.wikimedia.org/wiki/File:2022-05-18_-_Panorama_of_Stalls_and_Boxes_at_the_Main_Mariinsky_Theatre.jpg',
+    why: 'Marius Petipa’s first revival of Giselle opened here on 17 February 1884, and he revived it again in 1887, 1889, 1899 and 1903.',
     spots: [
-      { x: 28, y: 64, t: 'The house', d: 'The Mariinsky opened on 2 October 1860 to a design by Albert Cavos, and its main hall seats 1,625 people.' },
       { x: 82, y: 30, t: 'The last revival', d: 'Petipa’s final revival of Giselle, on 13 May 1903, was made for the ballerina Anna Pavlova.' },
-      { off: 1, t: 'A second house', d: 'Mariinsky II, a second theatre building of the company, was completed in May 2013.' },
     ],
   },
   {
@@ -127,10 +123,8 @@ export const THEATRES = [
     link: 'https://commons.wikimedia.org/wiki/File:Chandeliers_inside_the_Auditorium_of_the_Metropolitan_Opera_House.jpg',
     why: 'Ballet Theatre, now American Ballet Theatre, first staged Giselle on 12 January 1940 at the Center Theatre in New York, and the company dances it today at the Metropolitan Opera House.',
     spots: [
-      { x: 45, y: 62, t: 'Chandeliers', d: 'The auditorium has 21 chandeliers and the lobby 11. They were a gift from Austria, designed by Hans Harald Rath of the firm Lobmeyr.' },
-      { x: 20, y: 28, t: 'The house', d: 'Wallace K. Harrison designed the house at Lincoln Center, which opened on 16 September 1966 and seats about 3,800 people.' },
+      { x: 45, y: 62, t: 'Chandeliers', d: 'The chandeliers were a gift of the Republic of Austria to the United States. Hans Harald Rath of the Viennese glassmakers Lobmeyr designed them in close work with Wallace K. Harrison, the architect of the house, according to Lobmeyr.' },
       { off: 1, t: 'The 1940 staging', d: 'Google Arts & Culture credits the dancer Anton Dolin with the 1940 staging, after Jean Coralli.' },
-      { off: 1, t: 'The company’s season', d: 'American Ballet Theatre takes the stage at the Met when the opera company is on hiatus.' },
     ],
   },
   {
@@ -141,10 +135,10 @@ export const THEATRES = [
     link: 'https://commons.wikimedia.org/wiki/File:London_Coliseum_auditorium_001.jpg',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
-      { x: 50, y: 68, t: 'Not in New York', d: 'The premiere took place in London in July 1984, not in New York.' },
-      { off: 1, t: 'Louisiana, 1840s', d: 'Creole Giselle moves the story from the Rhineland to a free Afro-Creole community in 1840s Louisiana, with sets and costumes by Carl Michel.' },
+      { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
+      { off: 1, t: 'Louisiana', d: 'Creole Giselle moves the story from the German village of the 1841 libretto to pre-Civil War Louisiana, among free people of colour, with sets and costumes by Carl Michel.' },
       { off: 1, t: 'Class, not nobility', d: 'Rank in the story follows how many generations a family stands from slavery, an idea Mitchell took from a New Orleans tour, where he heard of wealthy free Black plantation owners.' },
-      { off: 1, t: 'Why Mitchell did it', d: 'Arthur Mitchell, who founded the company with Karel Shook in 1969, argued that his dancers had no reason to play Rhineland peasants.' },
+      { off: 1, t: 'Why Mitchell did it', d: 'Jann Parry reports that Arthur Mitchell, who founded Dance Theatre of Harlem in 1969, saw no point in his dancers pretending to be Rhineland peasants.' },
     ],
   },
   {
@@ -156,31 +150,7 @@ export const THEATRES = [
     why: 'The National Ballet of China danced Giselle in the Opera Hall of this centre on 4 December 2015, in a production credited to Coralli, Perrot and Petipa and directed by Ying Feng.',
     spots: [
       { x: 46, y: 46, t: 'The dome', d: 'The French architect Paul Andreu designed the National Centre for the Performing Arts, which stands beside an artificial lake.' },
-      { x: 40, y: 64, t: 'The entrance', d: 'The centre has underwater corridors; its East and West Exhibition Halls lie on both sides of the North Underwater Corridor.' },
       { off: 1, t: 'Three halls', d: 'The centre says its Opera Hall holds 2,081 seats and serves mainly opera, dance drama and large-scale productions.' },
-    ],
-  },
-  {
-    id: 'guangzhou', g: 'halls', w: 1280, h: 720, name: 'Guangzhou Opera House', year: '2010', plan: '',
-    img: '2011-guangzhou-opera-house.webp',
-    alt: 'The Guangzhou Opera House by daylight: a large white pebble-shaped volume with a faceted skin and a wall of triangulated glass, a second smaller volume behind it, and still water in front.',
-    credit: 'Guangzhou Opera House, photograph by Mr a, 23 November 2011. CC BY 3.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Guangzhou_Opera_House(Near).JPG',
-    why: 'A hall of the new kind: Zaha Hadid Architects designed it as a twin boulder design overlooking the Pearl River, and the project ran from 2004 to 2010.',
-    spots: [
-      { x: 70, y: 60, t: 'The pebbles', d: 'Zaha Hadid Architects calls the design a twin boulder design, embedded shell-like into the landforms above the Pearl River.' },
-    ],
-  },
-  {
-    id: 'harbin', g: 'halls', w: 1280, h: 960, name: 'Harbin Opera House', year: '2015', plan: '',
-    img: '2023-harbin-opera-house.webp',
-    alt: 'A tree-lined road leads towards the white, flowing, sculpted shell of the Harbin Opera House, with smooth white mounds rising on both sides under a blue sky.',
-    credit: 'Harbin Opera House, photograph by EditQ, 15 October 2023. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Theatre_1.jpg',
-    why: 'Ma Yansong of MAD Architects designed it for the wetlands of Harbin, and MAD unveiled the completed building in December 2015.',
-    spots: [
-      { x: 46, y: 52, t: 'The shell', d: 'MAD describes a curvilinear façade that melts into the snowy winter landscape of the wetlands.' },
-      { off: 1, t: 'Two theatres', d: 'MAD’s press release says the grand theatre hosts over 1,600 patrons and a second theatre about 400.' },
     ],
   },
 
@@ -190,7 +160,7 @@ export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
   { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
-  { id: 'halls', name: 'New halls', blurb: 'Where theatres are going. These buildings are landscapes: a dome beside a lake, two boulders above a river, a shell among wetlands. They do not copy a ring of boxes or an amphitheatre.' },
+  { id: 'halls', name: 'New halls', blurb: 'A new hall where Giselle is danced today: a dome beside a lake, which copies neither a ring of boxes nor an amphitheatre.' },
 ];
 
 const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in currentColor
