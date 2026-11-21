@@ -254,7 +254,12 @@ async function init() {
     if (safariUA && !light) { t.dpr = Math.min(t.dpr, 1.5); t.fd = 3; t.steps = Math.min(t.steps, 9); }   // Safari: same points, a lighter fill
     return t;
   };
-  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3) });
+  // The painting the act is made of, credited in a small line above the scene bar (DRAFT wording, pass 27).
+  const credit = document.createElement('p');
+  credit.className = 'act-credit';
+  credit.style.cssText = 'position:absolute;right:16px;bottom:100%;margin:0 0 8px;max-width:22rem;font-size:11px;line-height:1.35;opacity:.55;text-align:right;pointer-events:none';
+  document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
+  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
   onLight = () => acts.retier(tierOf());   // at the gate only, before the first walk
   setProgress(0.8); await nextFrame();
 
