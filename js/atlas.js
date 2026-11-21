@@ -153,14 +153,36 @@ export const THEATRES = [
       { off: 1, t: 'Three halls', d: 'The centre says its Opera Hall holds 2,081 seats and serves mainly opera, dance drama and large-scale productions.' },
     ],
   },
-
+  {
+    id: 'guangzhou', g: 'halls', w: 1280, h: 720, name: 'Guangzhou Opera House', year: '2010', plan: '',
+    img: '2011-guangzhou-opera-house.webp',
+    alt: 'The Guangzhou Opera House by daylight: a large white pebble-shaped volume with a faceted skin and a wall of triangulated glass, a second smaller volume behind it, and still water in front.',
+    credit: 'Guangzhou Opera House, photograph by Mr a, 23 November 2011. CC BY 3.0.',
+    link: 'https://commons.wikimedia.org/wiki/File:Guangzhou_Opera_House(Near).JPG',
+    why: 'The National Ballet of China brought La Bayadère to this house on 8 and 9 March 2025, its first staging of that ballet in Guangzhou.',
+    spots: [
+      { x: 70, y: 60, t: 'Two boulders', d: 'Zaha Hadid Architects, who worked on the project from 2004 to 2010, describe a twin boulder design and a building overlooking the Pearl River.' },
+    ],
+  },
+  {
+    id: 'harbin', g: 'halls', w: 1280, h: 960, name: 'Harbin Opera House', year: '2015', plan: '',
+    img: '2023-harbin-opera-house.webp',
+    alt: 'A tree-lined road leads towards the white, flowing, sculpted shell of the Harbin Opera House, with smooth white mounds rising on both sides under a blue sky.',
+    credit: 'Harbin Opera House, photograph by EditQ, 15 October 2023. CC BY-SA 4.0.',
+    link: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Theatre_1.jpg',
+    why: 'MAD, the studio of Ma Yansong, completed this house in December 2015 among the wetlands of the Songhua River.',
+    spots: [
+      { x: 46, y: 52, t: 'The shell', d: 'Dezeen describes an exterior of smooth white aluminium panels and glass.' },
+      { off: 1, t: 'Two theatres', d: 'The grand theatre holds up to 1,600 people, and a smaller, more intimate hall 400.' },
+    ],
+  },
 ];
 
 export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
   { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
-  { id: 'halls', name: 'New halls', blurb: 'A new hall where Giselle is danced today: a dome beside a lake, which copies neither a ring of boxes nor an amphitheatre.' },
+  { id: 'halls', name: 'New halls', blurb: 'Halls of this century, built as landscapes: a dome beside a lake, two boulders above a river, a shell among wetlands. The ballet repertoire is staged in them, and Giselle has been danced in Beijing.' },
 ];
 
 const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in currentColor

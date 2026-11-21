@@ -298,25 +298,6 @@ const STUB = [
 ];
 const SEC_NAME = { auditorium: 'Auditorium', rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
 const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i, backstage: /back|mach/i, pit: /pit|orch|score|adam/i };
-// ---------- Pass 22: the wire that never flew (Backstage) ----------
-// A thin line of light hangs a small figure from a rail. A tap sends the stagehand along it into a painted flat;
-// then the line fades and the stage stills. Reduced motion: the line simply fades. Strings DRAFT.
-const WIRE_UI = { go: 'Send the stagehand up', done: 'The wire flights were dropped.', label: 'A figure hanging from a wire rail above the stage' };
-function wireMoment(isReduced) {
-  const f = document.createElement('figure'); f.className = 'pel-wire';
-  f.innerHTML = `<svg viewBox="0 0 300 120" role="img" aria-label="${WIRE_UI.label}">
-    <line class="w-rail" x1="14" y1="14" x2="286" y2="14"/>
-    <rect class="w-flat" x="236" y="30" width="34" height="78"/>
-    <g class="w-fly"><line class="w-line" x1="60" y1="14" x2="60" y2="62"/><circle class="w-body" cx="60" cy="67" r="5"/><line class="w-body" x1="60" y1="72" x2="60" y2="90"/><line class="w-body" x1="52" y1="78" x2="68" y2="78"/></g>
-    <line class="w-floor" x1="0" y1="112" x2="300" y2="112"/></svg>
-    <figcaption><button type="button" class="w-go">${WIRE_UI.go}</button><span class="w-cap" aria-live="polite"></span></figcaption>`;
-  f.querySelector('.w-go').addEventListener('click', (e) => {
-    const b = e.currentTarget; b.disabled = true;
-    f.classList.add(isReduced() ? 'still' : 'go');
-    setTimeout(() => { f.classList.add('still'); f.querySelector('.w-cap').textContent = WIRE_UI.done; }, isReduced() ? 50 : 2300);
-  });
-  return f;
-}
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
@@ -815,7 +796,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (sp.h) { const h = document.createElement('h4'); h.textContent = sp.h; box.appendChild(h); }
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
-    if (sp.wire) box.appendChild(wireMoment(isReduced));
     if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // pass 23: the theatre atlas replaces the floor-plan morph
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';

@@ -927,22 +927,6 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 /* pass 21: the room titles fit the reading panel at every width */
 .pel-sec .pel-word { font-size: clamp(32px, 3.2vw, 50px); hyphens: auto; overflow-wrap: break-word; }
 
-/* Pass 22: Backstage, the wire that never flew */
-.pel-wire { margin: 14px 0 4px; }
-.pel-wire svg { display: block; width: 100%; height: auto; background: #0b0b0b; }
-.pel-wire .w-rail { stroke: #f2f0ec; stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
-.pel-wire .w-line { stroke: #f4ecd2; stroke-width: 1.2; filter: drop-shadow(0 0 3px #f4ecd2); transition: opacity 1.6s ease 0.9s; }
-.pel-wire .w-body { stroke: #f2f0ec; stroke-width: 2; fill: #f2f0ec; }
-.pel-wire .w-flat { fill: #2a2830; stroke: #57554f; }
-.pel-wire .w-floor { stroke: #57554f; }
-.pel-wire .w-fly { transform-box: view-box; transition: transform 1.3s cubic-bezier(0.5, 0, 0.9, 0.6); }
-.pel-wire.go .w-fly { transform: translateX(166px); }
-.pel-wire.still .w-line { opacity: 0; }
-.pel-wire.still .w-fly { transform: translate(166px, 40px) rotate(0deg); transition: transform 0.6s ease; }
-.pel-wire figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 6px; font-size: 13px; line-height: 18px; }
-.pel-wire .w-go { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.pel-wire .w-go:disabled { opacity: 0.45; text-decoration: none; cursor: default; }
-@media (prefers-reduced-motion: reduce) { html:not(.full) .pel-wire .w-fly, html:not(.full) .pel-wire .w-line { transition: opacity 0.6s; } html:not(.full) .pel-wire.still .w-fly { transform: none; } }
 /* Pass 22: Auditorium floor plans that morph */
 /* Pass 22, never cut: every layer that used to appear by a bare [hidden] swap now arrives as a short dissolve.
    (The theatre's own opacity transition cannot run from display: none, so it gets an entry animation too.) */
