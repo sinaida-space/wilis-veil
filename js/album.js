@@ -95,7 +95,8 @@ function load(c) {
 }
 
 // Every frame: fade in the plate of the station you stand at. Plates sit on the page grid, not in the scene.
-export function frameWalk({ prog, active, still, night }) {
+// show: when given, the plate opens only on request (the glowing point in the scene), not on arrival.
+export function frameWalk({ prog, active, still, night, show }) {
   if (!hint) return;
   document.body.classList.toggle('walking', active);
   document.body.classList.toggle('night', night);
@@ -105,7 +106,7 @@ export function frameWalk({ prog, active, still, night }) {
   marks.forEach((b, i) => { if (i === near) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   for (const c of cards) {
     if (!c.els.length) continue;
-    const target = active && !still ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
+    const target = (show ?? active) && !still ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
     c.a += (target - c.a) * (target < c.a ? 0.25 : 0.12);   // leave quickly, arrive gently
     if (c.a < 0.01) { if (!c.set.hidden) c.set.hidden = true; continue; }
     if (!c.loaded) load(c);

@@ -40,7 +40,7 @@
   </filter>
 </svg>
 
-<canvas id="scene" tabindex="-1" aria-label="The forest at night. Arrow keys or the mouse wheel walk the path, number keys 1 to 4 jump between stations, O orbits around the station, Escape returns."></canvas>
+<canvas id="scene" tabindex="-1" aria-label="The village of Act I and the forest of Act II in points of light. The scene bar, the arrow keys or the mouse wheel move between the scenes, Escape returns."></canvas>
 
 <!-- The frame: the wordmark home, the sound toggle and the menu. One place for every way out. -->
 <header class="shell" inert>
@@ -65,7 +65,6 @@
 
 <footer class="bar bar-bottom print-s" inert>
   <p class="credit">Created by Sinaida Krivchenko</p>
-  <button id="orbit" class="orbit-btn" type="button" aria-pressed="false">Orbit</button>
 </footer>
 
 <!-- Entry gate: a Swiss magazine page on the same paper and ink as the plan. Copy approved. -->
@@ -191,6 +190,13 @@
 <p id="hint" class="hint" data-hint>Scroll or ↑ ↓ to walk · ← → to look · M for sound</p>
 
 <div id="hud" class="hud" hidden aria-hidden="true"></div>
+<!-- The scene bar: always in the same place while in an act. -->
+<nav id="scenes" class="scenes" aria-label="Scenes">
+  <button type="button" class="sc-btn sc-prev" data-step="-1"><span aria-hidden="true">←</span> Previous</button>
+  <div class="sc-mid" aria-live="polite"><p class="sc-pos"></p><p class="sc-title"></p><p class="sc-line"></p></div>
+  <button type="button" class="sc-btn sc-next" data-step="1">Next <span aria-hidden="true">→</span></button>
+</nav>
+<button id="spot" class="spot" type="button" hidden aria-expanded="false"></button>
 <script src="js/sound.js?v=22"></script>
 <script type="module" src="js/main.js?v=27"></script>
 </body>

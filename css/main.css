@@ -65,9 +65,6 @@ a { color: inherit; }
 .bar button[aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
 .bar button[aria-disabled="true"] { color: var(--grey); cursor: default; }
 .credit { padding: var(--bl) 0; white-space: nowrap; }
-.orbit-btn { display: none; }
-.orbit-btn[aria-pressed="true"] { color: var(--paper); }
-.in-forest .orbit-btn { display: inline; }
 
 /* The poster */
 .overlay { position: fixed; inset: 0; z-index: 2; overflow: hidden; opacity: 1; transition: opacity 1.8s ease, visibility 0s; }
@@ -939,13 +936,6 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .pel-wire .w-go:disabled { opacity: 0.45; text-decoration: none; cursor: default; }
 @media (prefers-reduced-motion: reduce) { html:not(.full) .pel-wire .w-fly, html:not(.full) .pel-wire .w-line { transition: opacity 0.6s; } html:not(.full) .pel-wire.still .w-fly { transform: none; } }
 /* Pass 22: Auditorium floor plans that morph */
-.pel-plan { margin: 6px 0 10px; --t-c: #bea464; }
-.pel .pel-plan canvas { position: static; display: block; width: 100%; height: 150px; touch-action: auto; }
-.pel-plan .pp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; border-top: 1px solid var(--pi); }
-.pel-plan .pp-tabs button { min-height: 44px; font-size: 12px; line-height: 15px; text-align: left; border-bottom: 1px solid rgba(11, 11, 11, 0.25) !important; }
-.pel-plan .pp-tabs button[aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--t); }
-.pel-plan figcaption { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--pg); min-height: 36px; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { .pel .pel-plan canvas { height: 110px; } }
 /* Pass 22, never cut: every layer that used to appear by a bare [hidden] swap now arrives as a short dissolve.
    (The theatre's own opacity transition cannot run from display: none, so it gets an entry animation too.) */
 @keyframes wv-in { from { opacity: 0; } to { opacity: 1; } }
@@ -954,3 +944,92 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .pel-room:not([hidden]) { animation: wv-rise 0.7s ease both; }
 .mn:not([hidden]), .pg:not([hidden]), .lc:not([hidden]), .vs:not([hidden]), .lightbox:not([hidden]) { animation: wv-in 0.5s ease both; }
 @media (prefers-reduced-motion: reduce) { html:not(.full) .pel:not([hidden]), html:not(.full) .pel-room:not([hidden]) { animation: wv-in 0.4s ease both; } }
+
+/* Pass 23: the acts as plot scenes. The scene bar sits at the bottom, always in the same place; the buttons keep
+   their size and position whatever the text. The station ribbon and the credit bar give way to it in the acts. */
+.ribbon { display: none; }
+.in-forest .bar-bottom { visibility: hidden; }
+.in-forest .hint { bottom: calc(132px + env(safe-area-inset-bottom)); }
+.scenes {
+  position: fixed; z-index: 4; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; grid-template-areas: "prev mid next"; gap: 16px; align-items: center;
+  padding: 28px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(5, 6, 9, 0.92) 0%, rgba(5, 6, 9, 0.8) 72%, rgba(5, 6, 9, 0) 100%);
+  color: #dcd9d3; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s;
+}
+.in-forest .scenes { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+.sc-prev { grid-area: prev; } .sc-next { grid-area: next; } .sc-mid { grid-area: mid; }
+.sc-btn {
+  height: 56px; padding: 0 12px; border: 1px solid rgba(220, 217, 211, 0.5); background: rgba(10, 11, 14, 0.55);
+  color: inherit; font: inherit; font-size: 15px; letter-spacing: 0.02em; cursor: pointer; transition: background 0.25s, border-color 0.25s, opacity 0.25s;
+}
+.sc-btn:hover:not(:disabled) { border-color: #dcd9d3; background: rgba(220, 217, 211, 0.12); }
+.sc-btn:disabled { opacity: 0.28; cursor: default; }
+.sc-btn:focus-visible { outline: 1px solid #dcd9d3; outline-offset: 3px; }
+.sc-mid { text-align: center; }
+.sc-pos { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.sc-title { font-size: 19px; line-height: 26px; margin-top: 2px; }
+.sc-line { font-size: 14px; line-height: 20px; height: 40px; margin-top: 4px; opacity: 0.86; overflow: hidden; text-wrap: pretty; }
+@media (max-width: 720px) {
+  .scenes { grid-template-columns: 68px minmax(0, 1fr) 68px; grid-template-areas: "prev mid next" "line line line"; gap: 6px 10px; padding-top: 22px; }
+  .sc-mid { display: contents; }
+  .sc-pos, .sc-title { grid-area: mid; }
+  .sc-pos { align-self: start; } .sc-title { align-self: end; font-size: 16px; line-height: 20px; }
+  .sc-line { grid-area: line; height: 60px; font-size: 13px; text-align: center; }
+  .sc-btn { height: 52px; padding: 0; font-size: 0; }
+  .sc-btn span { font-size: 20px; }
+}
+/* The glowing point in a scene: tap it for the scene's print. */
+.spot {
+  position: fixed; z-index: 3; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.spot::before {
+  content: ""; position: absolute; inset: 17px; border-radius: 50%;
+  background: radial-gradient(circle, #fffaf0 0 32%, rgba(255, 236, 200, 0.55) 50%, rgba(255, 230, 190, 0) 72%);
+  box-shadow: 0 0 20px 8px rgba(255, 228, 180, 0.4); animation: spot-pulse 2.6s ease-in-out infinite;
+}
+.act-ii .spot::before { background: radial-gradient(circle, #f6fbff 0 32%, rgba(200, 222, 255, 0.55) 50%, rgba(190, 215, 255, 0) 72%); box-shadow: 0 0 20px 8px rgba(190, 215, 255, 0.4); }
+.spot[aria-expanded="true"]::before { inset: 12px; animation: none; }
+.spot:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+@keyframes spot-pulse { 0%, 100% { transform: scale(0.82); opacity: 0.78; } 50% { transform: scale(1.12); opacity: 1; } }
+html.reduce .spot::before { animation: none; }
+/* The question slip sits above the scene bar. */
+.in-forest .dq { bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+
+/* ---------- Pass 23: Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
+.atlas { --a-t: var(--tint-auditorium, #bea464); margin: 4px 0 18px; color: var(--pi); }
+.atlas-k { margin: 0 0 8px; font-size: 13px; font-weight: 600; border-top: 1px solid var(--pi); padding-top: 8px; }
+.atlas-tabs { display: flex; gap: 0 14px; overflow-x: auto; scroll-snap-type: x proximity; border-bottom: 1px solid var(--pi); margin: 0 -16px; padding: 0 16px; scrollbar-width: thin; }
+.atlas-tabs button { flex: 0 0 auto; min-height: 48px; max-width: 168px; padding: 6px 0; text-align: left; font-size: 12px; line-height: 15px; scroll-snap-align: start; border-bottom: 3px solid transparent !important; }
+.atlas-tabs button b { display: block; font-weight: 600; }
+.atlas-tabs button span { color: var(--pg); }
+.atlas-tabs button[aria-pressed="true"] { border-bottom-color: var(--a-t) !important; }
+.atlas-tabs button[aria-pressed="true"] span { color: var(--pi); font-weight: 700; }
+.atlas-fig { margin: 10px 0 0; }
+.atlas-img { position: relative; aspect-ratio: 4 / 3; background: rgba(11, 11, 11, 0.06); overflow: hidden; }
+.atlas-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+.atlas-img img.in { opacity: 1; }
+.atlas-pts { position: absolute; inset: 0; }
+.atlas-pt { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; display: grid; place-items: center; border: 0 !important; background: none; cursor: pointer; }
+.atlas-pt i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--pp); color: var(--pi); border: 2px solid var(--pi); font: 700 16px/1 var(--font); font-style: normal; transition: background 0.2s ease, transform 0.2s ease; }
+.atlas-pt[aria-pressed="true"] i { background: var(--a-t); transform: rotate(45deg); }
+.atlas-pt:focus-visible, .atlas-chips button:focus-visible, .atlas-tabs button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
+.atlas-pt:focus-visible i { box-shadow: 0 0 0 3px var(--pp), 0 0 0 5px var(--pi); }
+.atlas-credit { margin: 6px 0 0; font-size: 11.5px; line-height: 15px; color: var(--pg); }
+.atlas-credit a { color: inherit; }
+.atlas-why { margin: 12px 0 8px; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
+.atlas-tag { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; color: var(--pg); }
+.atlas-tag[hidden], .atlas-chips[hidden] { display: none; }
+.atlas-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.atlas-chips button { min-height: 44px; padding: 0 14px; font-size: 13px; border: 1px solid var(--pi) !important; background: none; }
+.atlas-chips button[aria-pressed="true"] { background: var(--a-t); }
+.atlas-card { min-height: 96px; padding: 10px 12px; border-left: 4px solid var(--a-t); background: rgba(11, 11, 11, 0.04); }
+.atlas-card h5 { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
+.atlas-card p { margin: 0; font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.atlas-card:not(.on) { visibility: hidden; }
+@media (min-width: 900px) { .atlas-tabs { margin: 0; padding: 0; } .atlas-tabs button { max-width: 190px; } }
+@media (prefers-reduced-motion: reduce) { .atlas-img img, .atlas-pt i { transition: none; } .atlas-pt[aria-pressed="true"] i { transform: none; } }
+.sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
