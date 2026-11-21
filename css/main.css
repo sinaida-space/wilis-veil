@@ -1179,13 +1179,15 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
 @media (max-width: 560px) {
   .act-credit { max-width: 48%; }
   /* The question slip covers the lower left: the count moves up under the frame while it is shown. */
-  body:has(.dq.on:not([hidden])) .lp-count { position: fixed; top: calc(52px + env(safe-area-inset-top)); bottom: auto; left: auto; right: var(--gutter); margin: 0; }
+  body:has(.dq.on:not([hidden])) .lp-count { position: fixed; top: calc(96px + env(safe-area-inset-top)); bottom: auto; left: auto; right: var(--gutter); margin: 0; }
 }
 /* The programme: the line above the rule wraps clear of it. */
 .pg-slot { min-height: 140px; height: auto; padding-bottom: 14px; }
 /* Phone: the painting credit stays compact, and the walk hint keeps clear of "More about this scene". */
 @media (max-width: 560px) {
   .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; }
+  /* N4: the credit sits one row above the found count, so the two never meet whatever their length. */
+  .act-credit { margin-bottom: 88px; }
   .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; }
   body:has(.dq.on:not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
 }

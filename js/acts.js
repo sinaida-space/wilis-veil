@@ -111,7 +111,7 @@ const LIGHT = {
   day: { tint: [1.04, 1.0, 0.92], con: 1.0, sun: n3([-0.6, 0.7, 0.4]), sunC: [1.0, 0.78, 0.48], amb: [0.09, 0.075, 0.05], dens: 0.4, mist: 0.12, shaft: 0.5, exp: 1.5, bg: [0.02, 0.016, 0.01], sky: 0 },
   dusk: { tint: [0.86, 0.68, 0.66], con: 1.12, sun: n3([-0.7, 0.4, 0.4]), sunC: [0.95, 0.52, 0.32], amb: [0.06, 0.045, 0.05], dens: 0.6, mist: 0.25, shaft: 0.6, exp: 1.5, bg: [0.015, 0.01, 0.012], sky: 0 },
   night: { tint: [0.66, 0.78, 1.12], con: 1.4, sun: n3([0.3, 0.75, -0.6]), sunC: [0.55, 0.68, 1.0], amb: [0.015, 0.022, 0.04], dens: 0.6, mist: 0.42, shaft: 0.75, exp: 1.45, bg: [0.004, 0.006, 0.012], sky: 0 },
-  // Dawn: the sun low behind the oaks, warm at the horizon and cool above, the mist lifting off the ground.
+  // Dawn: the sun low behind the trees, warm at the horizon and cool above, the mist lifting off the ground.
   dawn: { tint: [1.02, 0.94, 0.9], con: 1.42, sun: n3([0.15, 0.22, -0.96]), sunC: [1.0, 0.66, 0.42], amb: [0.03, 0.036, 0.06], dens: 0.42, mist: 0.16, shaft: 0.85, exp: 1.6, bg: [0.012, 0.01, 0.014], sky: 1 },
 };
 function mixLight(a, b, t) {
@@ -374,7 +374,7 @@ void main() {
   float l = dot(g, vec3(0.3, 0.59, 0.11));
   g = mix(vec3(l), g, 1.0 + 0.25 * (uTint.r - uTint.b));   // warm light lifts the colour, cold light drains it
   g = pow(max(g, 0.0), vec3(uCon)) * (1.0 + 0.35 * (uCon - 1.0));
-  // Dawn: only the bright sky takes the light, warm at the horizon and cool above, so the oaks and the ruin stay
+  // Dawn: only the bright sky takes the light, warm at the horizon and cool above, so the trees and the cross stay
   // dark silhouettes against it.
   if (uSky > 0.0) {
     float sky = smoothstep(0.16, 0.55, l);
@@ -566,7 +566,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.uniform2f(F.uRes, fw, fh); gl.uniform2f(F.uTan, tn * aspect, tn); gl.uniform1f(F.uShift, shift);
     gl.uniform3fv(F.uEye, cam.e); gl.uniform3fv(F.uFw, fwd); gl.uniform3fv(F.uR, xr); gl.uniform3fv(F.uU, yu);
     gl.uniform3fv(F.uSun, L.sun); gl.uniform3fv(F.uSunC, L.sunC); gl.uniform3fv(F.uAmb, L.amb);
-    // One glow: the low sun at the castle side in Act I; the crescent moon in Act II (painted at u 0.64, t 0.29),
+    // One glow: the low sun at the castle side in Act I; a moon glow over the lake in Act II,
     // brighter as the Wilis rise.
     const gp = p < 0.4 ? [-5.5, 6.5, -2] : [2.24, 7.3, -2], gk = p < 0.4 ? 0.35 : 0.3 + 0.4 * wili;
     gl.uniform3fv(F.uGlowP, gp); gl.uniform3fv(F.uGlowC, p < 0.4 ? [1.0 * gk, 0.75 * gk, 0.4 * gk] : [0.6 * gk, 0.72 * gk, 1.0 * gk]);

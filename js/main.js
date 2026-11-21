@@ -258,7 +258,10 @@ document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preve
 // DRAFT (n2): says plainly what moves the walk.
 const HINT = coarse ? 'Swipe up for the next scene · drag to look around' : 'Scroll down for the next scene · ↓ ↑ also work · ← → to look · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
-D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() || !!(guide && guide.busy), openCard: () => PG.open(menuBtn) });
+// After the Act I card and the orientation, the stage stays clear for a few seconds before the first question slip,
+// so the visitor sees the cottage, the road and the castle first (N4).
+let quietUntil = 0;
+D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() || !!(guide && guide.busy) || performance.now() < quietUntil, openCard: () => PG.open(menuBtn) });
 const walkline = document.querySelector('.walkline span');
 function setAct(act) {
   if (act === curAct) return;
@@ -288,7 +291,7 @@ const NB = ' ';
 // Short words keep to the next one, and the last two words stay together.
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
 // DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
-// DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the paintings.
+// DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the stage pictures.
 const LINES = [
   coarse ? 'A vine-growers’ village in the hills of Thuringia at harvest time. Tap a glowing point for its story, then swipe up for the next scene.'
     : 'A vine-growers’ village in the hills of Thuringia at harvest time. Click a glowing point for its story, then scroll down for the next scene.',
@@ -369,7 +372,7 @@ async function init() {
   let shown = -1, open = false, floor = innerHeight;
   const map = initMap({ bar, titles: TITLES, onJump: (i) => jump(i) });
   const labels = initLabels({ acts, toggleHost: document.body });
-  guide = initGuide({ coarse, chip, mapEl: bar.querySelector('.sc-map'), onDone: () => canvas.focus({ preventScroll: true }) });
+  guide = initGuide({ coarse, chip, mapEl: bar.querySelector('.sc-map'), onDone: () => { quietUntil = performance.now() + 8000; canvas.focus({ preventScroll: true }); } });
   addEventListener('resize', () => { floor = bar.querySelector('.sc-map').getBoundingClientRect().top; });
   const sOf = (p) => {
     for (let i = 0; i < ANCHORS.length - 1; i++) if (p <= ANCHORS[i + 1]) return i + clamp((p - ANCHORS[i]) / (ANCHORS[i + 1] - ANCHORS[i]), 0, 1);

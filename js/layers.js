@@ -1,10 +1,10 @@
 // Layers: short notes pinned to objects in the acts. Their uv were set on earlier paintings; the anchors on the
 // stage pictures now in use (Act I: the 1841 engraving; Act II: the 1910 photograph) live in js/stage-uv.js.
-// uv is 0..1 from the top-left of the painting. scenes are indices 0-10 (see TITLES in programme.js).
+// uv is 0..1 from the top-left of the picture. scenes are indices 0-10 (see TITLES in programme.js).
 // Every ref is an id on sources.html. Everything here is DRAFT until the author approves it (pass 30).
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.
 export const LAYERS = [
-  // ---------- Act I: Richter, "Bridal Procession in a Spring Landscape" ----------
+  // ---------- Act I: the village (Collignon and Timms, the 1841 premiere set) ----------
   { id: 'valley-thuringia', act: 1, scenes: [0], uv: [0.14, 0.55], type: 'Libretto', title: 'A valley in Germany',
     body: 'Gautier’s opening stage direction describes a smiling valley in Germany, with hills covered in vines and a high road leading down into it. His first scene is a grape harvest on the slopes of Thuringia, and day has barely broken. Gautier gives Albert the title of Duke of Silesia, a different region. The cast list also names the roles: Giselle is a peasant, Hilarion a gamekeeper and Berthe her mother.',
     refs: ['src-gautier-1882'] },
@@ -40,9 +40,9 @@ export const LAYERS = [
     refs: ['src-gautier-1882', 'src-macaulay-qa', 'src-urista-2011'] },
 
   { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Music that speaks',
-    body: 'On the hillside a shepherd boy waves his hat with both arms raised, a gesture that needs no words. The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside such gestures, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19).',
+    body: 'The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside the dancers’ mime, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19).',
     refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
-  // ---------- Act II: Friedrich, "The Abbey in the Oakwood" ----------
+  // ---------- Act II: the forest (the 1910 photograph of Pavlova and Mordkin) ----------
   { id: 'marble-cross', act: 2, scenes: [7, 9], uv: [0.755, 0.91], type: 'Libretto', title: 'The marble cross',
     body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks was seen in Seattle as too religious.',
     refs: ['src-gautier-1882', 'src-macaulay-qa'] },

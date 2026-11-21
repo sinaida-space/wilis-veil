@@ -1,5 +1,5 @@
-// Glowing points on the paintings: each sits on a real object (the castle, the procession, the ruin, the cross, the
-// moon) and opens a layer card (Libretto, History, Productions, Interpretation) with references into sources.html.
+// Glowing points on the stage pictures: each sits on a real object (the castle, the road, the cottage, the cross,
+// the lake) and opens a layer card (Libretto, History, Productions, Interpretation) with references into sources.html.
 // The scene's archive print is one more point. And Giselle's daisy, hidden in the Act I meadow.
 // Positions come from acts.anchor(act, u, t): the world point the painting's splats sit on, so a point stays on its
 // object at every camera. All visible strings are DRAFT.
