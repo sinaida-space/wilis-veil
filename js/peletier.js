@@ -282,7 +282,8 @@ const PATHS = {
   // Out through the front block onto the street, looking back at the arcades.
   rue: [HUB, { e: [0, 14, -16], t: [0, 9, -32], f: 54, fog: 0.008 }, { e: [0, 15, -30], t: [0, 7, -42], f: 56, fog: 0.008 }, { e: [6, 5, -52], t: [0, 9, -32], f: 58, fog: 0.008, room: 1 }],
 };
-const DUR = { rise: 10, act: 1.6, foyer: 5, archive: 5, auditorium: 4.2, pit: 4, backstage: 4.6, rue: 5 };
+// Flights stay under 3 s (pass 32, audit F-008); any tap, key or wheel skips to the end of one.
+const DUR = { rise: 2.8, act: 1.6, foyer: 2.6, archive: 2.6, auditorium: 2.5, pit: 2.4, backstage: 2.6, rue: 2.8 };
 const RISE = (u) => sm(0.02, 0.8, u);   // the building is up a little before the camera lands
 const PAPER = [0.949, 0.941, 0.925], VOID = [0.018, 0.019, 0.022];   // the page, and the hall's dark air at night
 // Point budgets: Light or a weak GPU, a phone, a laptop. The points are shuffled, so a lower tier draws a prefix.
@@ -1065,6 +1066,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       const a = anim, k = Math.min(1, (now - a.t0) / (a.dur * 1000)), u = ease(k), uu = a.rev ? 1 - u : u;
       cam = sample(a.keys, uu); a.onU && a.onU(uu); need = true; moved = true;
       if (k >= 1) { anim = null; a.done && a.done(); }
+      if (!anim && queued && !exiting && !curtain) { const q = queued; queued = null; go(q); }   // a room tapped mid-flight
     }
     const live = !!gl && !isReduced() && rise > 0.001;            // the dust breathes: draw every frame (every other on Light)
     odd = !odd;
@@ -1109,15 +1111,19 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   let room = null;
   // Stage to world: the curtain comes down in points, breaks into dust that flies at the viewer, and the world
   // fades in behind it. Reduced motion: a 600 ms crossfade.
+  let curtainT = 0, queued = null;
   function toWorld(k) {
-    const out = (ms) => { if (exiting) return; exiting = true; onRoom(k); root.classList.add('out'); setTimeout(() => { close(); curtain = false; }, ms); };
+    queued = null;
+    const out = (ms) => { if (exiting) return; exiting = true; clearTimeout(curtainT); onRoom(k); root.classList.add('out'); setTimeout(() => { close(); curtain = false; }, ms); };
+    skipCurtain = () => { anim = null; out(300); };
     if (isReduced() || !gl) { out(650); return; }
     curtain = true;
     if (typeof Sound !== 'undefined' && typeof Sound.swell === 'function') Sound.swell();
     dust.start(k, () => ({ VP, e: cam.e }), level === 0 ? 6000 : (level === 1 ? 12000 : 18000));
     settle(k);
-    if (!isLight()) play('act', {});
-    setTimeout(() => { anim = null; out(1300); }, 1050);
+    const fromPlan = phase === 'plan';
+    if (!isLight()) { play('act', {}); if (fromPlan) anim.keys[0] = planKey(); }
+    curtainT = setTimeout(() => { anim = null; out(1300); }, 1050);
   }
   // One continuous move: the world's own dust (Act I) or mist and fireflies (Act II) starts where the curtain's
   // grains land, crowded round the walker, and settles into the ambient drift while the overlay fades.
@@ -1134,7 +1140,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     requestAnimationFrame(tick);
   }
   function go(k) {
-    if (anim || exiting || curtain) return;
+    if (exiting || curtain) return;
+    if (anim) { queued = k; skip(); return; }   // never swallow a tap made mid-flight: finish the flight, then go
+    if (phase === 'plan' && (k === 'act1' || k === 'act2')) { current(k); toWorld(k); return; }   // the stage opens straight from the plan
     if (phase === 'plan') { rise3d(() => go(k)); return; }
     if (phase === 'room') { if (room === k) return; back(() => go(k)); return; }
     if (k === 'act1' || k === 'act2') { current(k); toWorld(k); return; }
@@ -1182,12 +1190,20 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-room]'); if (b) { setHot(b.dataset.room); go(b.dataset.room); return; }
     if (e.target.closest('.pel-back')) back();
-    if (e.target.closest('#pel-enter')) rise3d();
+    if (e.target.closest('#pel-enter')) go('act1');   // the primary way in: the walk at scene 1
   });
+  // Skip a flight: a tap, a key or the wheel lands it at once.
+  let skipCurtain = null;
+  function skip() {
+    if (curtain && skipCurtain) { skipCurtain(); return; }
+    if (anim) anim.t0 = -1e9;
+  }
+  root.addEventListener('pointerdown', () => { if (anim || curtain) skip(); });
+  root.addEventListener('wheel', () => { if (anim || curtain) skip(); }, { passive: true });
   root.addEventListener('keydown', (e) => {
+    if ((anim || curtain) && e.key !== 'Tab') { skip(); if (e.key === 'Escape') return; }
     if (e.key !== 'Escape') return;
     if (phase === 'room') { e.preventDefault(); back(); }
-    else if (anim && phase === 'rising' && anim.dur === DUR.rise) anim.t0 = -1e9;   // skip the rise
   });
   addEventListener('resize', () => { if (!anim) { if (phase === 'plan') cam = sample([planKey(), planKey()], 0); else if (phase === 'hall') cam = hubKey(); } need = true; fresh = true; });
 

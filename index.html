@@ -2,14 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wilis’ Veil</title>
 <meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wilis’ Veil">
+<meta property="og:title" content="Wilis’ Veil">
+<meta property="og:description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
-<link rel="preload" href="fonts/Inter[opsz,wght].ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="css/main.css?v=27">
+<link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -44,7 +55,7 @@
 
 <!-- The frame: the wordmark home, the sound toggle and the menu. One place for every way out. -->
 <header class="shell" inert>
-  <a class="shell-mark" href="./" aria-label="Wilis’ Veil, back to the start">Wilis’ Veil</a>
+  <a class="shell-mark" href="./" aria-label="Wilis’ Veil: play Until dawn" title="Wilis’ Veil: play Until dawn">Wilis’ Veil</a><!-- DRAFT pass 32: the wordmark opens the game; Menu holds the way home -->
   <div class="shell-r">
     <button id="snd" type="button" aria-pressed="false" aria-keyshortcuts="M">Sound <span class="snd-state">off</span></button>
     <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
@@ -125,7 +136,7 @@
           <li><button type="button" data-room="rue">Rue Le&nbsp;Peletier · The&nbsp;lost theatre</button></li>
         </ul>
       </nav>
-      <button id="pel-enter" class="pel-enter" type="button">Enter the&nbsp;hall <span aria-hidden="true">→</span></button>
+      <button id="pel-enter" class="pel-enter" type="button">Begin with Act&nbsp;I <span aria-hidden="true">→</span></button><!-- DRAFT pass 32: one way in, the walk at scene 1 -->
     </div>
   </div>
   <section id="pel-foyer" class="pel-room" aria-labelledby="pel-foyer-h" hidden>
@@ -204,9 +215,11 @@
   <div class="sc-mid" aria-live="polite"><p class="sc-pos"></p><p class="sc-title"></p><p class="sc-line"></p></div>
   <button type="button" class="sc-btn sc-next" data-step="1">Next <span aria-hidden="true">→</span></button>
 </nav>
-<script src="js/sound.js?v=22"></script>
+<!-- Cache: no ?v= stamps (pass 32). GitHub Pages serves every file with max-age=600 and an ETag, so after a deploy
+     all files, ES module imports included, revalidate together within ten minutes; stamps on some URLs only mixed versions. -->
+<script src="js/sound.js"></script>
 <script type="module" src="js/eggs.js"></script>
-<script type="module" src="js/main.js?v=28"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

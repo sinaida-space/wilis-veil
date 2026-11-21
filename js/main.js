@@ -16,7 +16,7 @@ import { LAYERS } from './layers.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
 const gate = $('gate'), gateBar = $('gate-bar');
-const furniture = [overlay, document.querySelector('.shell'), document.querySelector('.bar-bottom')];
+const furniture = [document.querySelector('.shell'), document.querySelector('.bar-bottom')];   // the poster (#overlay) wakes only in leave()
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 // Reduced motion: the menu toggle overrides the OS setting and is remembered ('wv-motion' = 'reduce' | 'full').
 let reduced = motionQuery.matches, motionPref = null;
@@ -130,6 +130,27 @@ function becomeReady() {
 }
 
 
+// Keep Tab inside an open modal (the gate, Le Peletier), as js/versions.js does for its dialogs.
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// boxes: the dialog, plus the frame when its Menu is a way out of it. Other dialogs opened on top keep their own focus.
+function holdFocus(boxes, isOpen) {
+  const inside = (el) => boxes.some((b) => b.contains(el));
+  const stops = () => boxes.flatMap((b) => [...b.querySelectorAll(FOCUSABLE)]).filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length
+    && (el.type !== 'radio' || el.checked || (!document.querySelector(`input[name="${el.name}"]:checked`) && document.querySelector(`input[name="${el.name}"]`) === el)));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !isOpen() || !inside(document.activeElement)) return;
+    const f = stops(); if (!f.length) return;
+    const at = document.activeElement, i = f.indexOf(at);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+    else if (i >= 0) { e.preventDefault(); f[i + (e.shiftKey ? -1 : 1)].focus(); }   // keeps the frame and the dialog in one ring
+  }, true);
+  document.addEventListener('focusin', (e) => {
+    if (!isOpen() || inside(e.target) || e.target.closest('[role="dialog"]:not(#gate):not(#peletier)')) return;
+    const f = stops(); if (f.length) f[0].focus();
+  });
+}
+holdFocus([gate], () => !gateDone);
 function enter() {
   if (!gateDone) return;
   if (entered) { progTarget = ANCHORS.find((a) => a > progTarget + 1e-3) ?? 1; return; }   // walk on to the next station
@@ -137,6 +158,7 @@ function enter() {
   document.body.classList.add('in-forest');
   overlay.classList.add('gone');
   overlay.setAttribute('aria-hidden', 'true');
+  overlay.inert = true;   // the hidden poster button must not take focus
   canvas.focus({ preventScroll: true });
 }
 function leave() {
@@ -144,6 +166,7 @@ function leave() {
   document.body.classList.remove('in-forest');
   overlay.classList.remove('gone');
   overlay.removeAttribute('aria-hidden');
+  overlay.inert = false;
   enterBtn.focus();
 }
 enterBtn.addEventListener('click', () => enter());
@@ -157,6 +180,7 @@ const pel = initPeletier({
     else { goTo(EDGE); prog = EDGE; }
   },
 });
+holdFocus([document.querySelector('.shell'), $('peletier')], () => pel.covering && !document.querySelector('[role="dialog"]:not(#gate):not(#peletier):not([hidden])'));
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
 initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
@@ -226,7 +250,8 @@ menu.addEventListener('keydown', (e) => {
 });
 document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preventDefault(); home(); });
 // The one controls line, in the walk and in the menu.
-const HINT = coarse ? 'Swipe to walk · drag to look' : 'Scroll or ↑ ↓ to walk · ← → to look · M for sound';
+// DRAFT (pass 32): the digits jump to the four Act II stations.
+const HINT = coarse ? 'Swipe up to walk · drag to look' : 'Scroll or ↓ ↑ to walk · ← → to look · 1–4 Act II · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
 D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen(), openCard: () => PG.open(menuBtn) });
 const walkline = document.querySelector('.walkline span');
@@ -286,7 +311,7 @@ async function init() {
   // The painting the act is made of, credited in a small line above the scene bar (DRAFT wording, pass 27).
   const credit = document.createElement('p');
   credit.className = 'act-credit';
-  credit.style.cssText = 'position:absolute;right:16px;bottom:100%;margin:0 0 60px;max-width:22rem;font-size:11px;line-height:1.35;opacity:.55;text-align:right;pointer-events:none';
+  // Styled in css/main.css (pass 32: 13 px on an ink plate for contrast over the bright paintings).
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
   const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
@@ -361,6 +386,7 @@ async function init() {
   }
   function setMore(on) {
     sm.hidden = !on; smOpen.setAttribute('aria-expanded', String(on));
+    document.body.classList.toggle('sm-on', on);   // the credit and the count step aside while the notes are open
     if (on) { sm.focus({ preventScroll: true }); } else smOpen.focus({ preventScroll: true });
   }
   smOpen.addEventListener('click', () => setMore(sm.hidden));
@@ -418,8 +444,9 @@ async function init() {
     if (e.code === 'Escape') { leave(); return; }
     const d = /^Digit([1-4])$/.exec(e.code);
     if (d) { if (reduced) fadeGoal = 7 + (+d[1] - 1); else progTarget = STATIONS[+d[1] - 1]; return; }
-    if (['ArrowUp', 'KeyW', 'PageDown'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(1); }
-    else if (['ArrowDown', 'KeyS', 'PageUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(-1); }
+    // Down walks forward, as the wheel does; W and S keep the game-pad sense.
+    if (['ArrowDown', 'KeyW', 'PageDown'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(1); }
+    else if (['ArrowUp', 'KeyS', 'PageUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(-1); }
     else if (['ArrowLeft', 'ArrowRight'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));

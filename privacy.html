@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy · Wilis’ Veil</title>
+<meta name="description" content="Privacy at Wilis’ Veil: no cookies, no tracking, the few settings kept on your device, and what YouTube receives after you press Play.">
+<!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wilis’ Veil">
+<meta property="og:title" content="Privacy · Wilis’ Veil">
+<meta property="og:description" content="Privacy at Wilis’ Veil: no cookies, no tracking, the few settings kept on your device, and what YouTube receives after you press Play.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/privacy.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="css/main.css?v=8">
+<link rel="stylesheet" href="css/main.css">
 <style>
 .doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
 .doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
@@ -75,13 +87,14 @@
     <li><code>wv-programme</code> (localStorage): the&nbsp;stamps of the Your Giselle programme. It&nbsp;records which stations, rooms and&nbsp;plates you&nbsp;have visited and&nbsp;the&nbsp;date you&nbsp;finished, so&nbsp;the programme remembers your stamps when you&nbsp;come back. It&nbsp;is&nbsp;kept in&nbsp;your browser’s local storage, on&nbsp;this device only. Local storage stays after you&nbsp;close the tab, until you&nbsp;delete it&nbsp;in&nbsp;your browser settings.</li>
     <li><code>wv-dialogue</code> (localStorage): your answers to&nbsp;the&nbsp;questions on&nbsp;the&nbsp;walk, your choices as&nbsp;director and&nbsp;your verdicts on&nbsp;Lifar’s claims. They are saved in&nbsp;your browser’s local storage, on&nbsp;this device only, so&nbsp;the&nbsp;Your Giselle card can&nbsp;show them when you&nbsp;return. They stay until you&nbsp;press “Clear my&nbsp;answers” on&nbsp;the&nbsp;card or&nbsp;delete them in&nbsp;your browser settings.</li>
     <li><code>wv-motion</code> (localStorage): your Reduce motion setting from the&nbsp;menu. It&nbsp;is&nbsp;saved in&nbsp;your browser’s local storage, on&nbsp;this device only, so&nbsp;the&nbsp;site keeps it&nbsp;when&nbsp;you&nbsp;return.</li>
+    <li><code>wv-found</code> (localStorage): the&nbsp;glowing points you have found on&nbsp;the paintings, so&nbsp;the count in&nbsp;each scene remembers them when you&nbsp;return. It&nbsp;is&nbsp;saved on&nbsp;this device only and stays until you delete&nbsp;it. <!-- DRAFT pass 32 --></li>
     <li><code>wv-state</code> (sessionStorage): your position in&nbsp;the story, saved when the page reloads so&nbsp;you return to&nbsp;the same place. The site removes it&nbsp;as&nbsp;soon as&nbsp;it&nbsp;has been read, and the browser discards it&nbsp;when you close the&nbsp;tab.</li>
   </ul>
   <p>This storage is&nbsp;requested by&nbsp;you through the entry screen or&nbsp;strictly needed to&nbsp;deliver the experience you asked for. Under Article&nbsp;5(3) of&nbsp;the ePrivacy Directive (2002/58/EC) it&nbsp;needs no&nbsp;consent, which is&nbsp;why the site shows no&nbsp;cookie&nbsp;banner.</p>
   <p>To&nbsp;clear it, delete this site’s data in&nbsp;your browser settings, or&nbsp;use your browser’s developer tools to&nbsp;remove the keys listed above. The entry screen then asks you&nbsp;again.</p>
 
   <h2 class="print">Fonts</h2>
-  <p>The typeface, Inter, is&nbsp;stored on&nbsp;this site and delivered with the pages. The site makes no&nbsp;requests to&nbsp;any font&nbsp;service.</p>
+  <p>The typefaces, Inter for the&nbsp;guide and Geist Pixel for the&nbsp;Until dawn game, are stored on&nbsp;this site and delivered with the pages. The site makes no&nbsp;requests to&nbsp;any font&nbsp;service.</p> <!-- DRAFT pass 32 -->
 
   <h2 class="print">YouTube&nbsp;trailers</h2>
   <p>The&nbsp;Versions pages in&nbsp;the&nbsp;Foyer de&nbsp;la&nbsp;danse offer official trailers from YouTube. Nothing from YouTube loads when a&nbsp;page opens: a&nbsp;notice stands in&nbsp;place of&nbsp;each&nbsp;video. Pressing play leaves this website. The&nbsp;video is&nbsp;played by&nbsp;YouTube (Google) from youtube-nocookie.com, and&nbsp;YouTube may&nbsp;set its own cookies and&nbsp;process your IP&nbsp;address and&nbsp;other usage data under Google’s terms. Google LLC&nbsp;is&nbsp;established in&nbsp;the&nbsp;United&nbsp;States.</p>
