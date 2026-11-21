@@ -1183,3 +1183,9 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
 }
 /* The programme: the line above the rule wraps clear of it. */
 .pg-slot { min-height: 140px; height: auto; padding-bottom: 14px; }
+/* Phone: the painting credit stays compact, and the walk hint keeps clear of "More about this scene". */
+@media (max-width: 560px) {
+  .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; }
+  .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; }
+  body:has(.dq.on:not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
+}
