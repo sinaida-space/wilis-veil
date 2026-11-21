@@ -9,10 +9,11 @@ const W = (t, u) => ({ t, u });
 const SRC = {
   gautier: W('Gautier, Giselle ou les Wilis, in Théâtre (1882), pp. 245 to 266', 'https://fr.wikisource.org/wiki/Giselle'),
   mac: W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'),
-  skeaping: W('English National Ballet, Mary Skeaping and her research into recreating Giselle (7 October 2024)', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
+  skeaping: W('English National Ballet (2024), Mary Skeaping and her research into recreating Giselle in the original Romantic style', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   heine: W('Heine, Elementargeister, in Der Salon, vol. 3 (1837)', 'https://de.wikisource.org/wiki/Elementargeister'),
   hugo: W('Hugo, Fantômes, in Les Orientales', 'https://fr.wikisource.org/wiki/Les_Orientales/Fant%C3%B4mes'),
   eifman: W('Eifman Ballet, Red Giselle (official)', 'https://eifmanballet.com/performances/5'),
+  rbo: W('Royal Ballet and Opera, Ballet essentials: Giselle', 'https://www.rbo.org.uk/ballet-essentials-giselle'),
 };
 export { SRC };
 
@@ -36,9 +37,9 @@ export const LINES = [
 // ---------- Scene notes, one per plot scene (index = scene index 0..10) ----------
 export const SCENE_MORE = [
   { p: [
-    'Théophile Gautier’s libretto opens in a village of vine-growers, in what the text calls “une riante vallée de l’Allemagne”, among the hills of Thuringia. The text names no Rhine, and the Rhineland setting that many synopses give is a later habit.',
+    'Théophile Gautier’s libretto opens in a village of vine-growers, in what the text calls “une riante vallée de l’Allemagne”, among the hills of Thuringia. The Royal Ballet’s synopsis for Peter Wright’s production calls the place a Rhineland village.',
     'Gautier’s printed version names the lover Albert, Duke of Silesia, and gives the premiere as 28 June 1841 at the Académie royale de musique in Paris, with music by Adolphe Adam.',
-  ], s: ['gautier'] },
+  ], s: ['gautier', 'rbo'] },
   { p: [
     'In Gautier’s libretto the lover is Albert, Duke of Silesia, who lives in the village disguised as the peasant Loys. Hilarion, the gamekeeper, is his rival for Giselle.',
   ], s: ['gautier'] },
@@ -48,7 +49,7 @@ export const SCENE_MORE = [
   ], s: ['hugo', 'mac'] },
   { p: [
     'In the libretto Berthe describes her daughter as “bien délicate”, a mother’s worry about a fragile heart.',
-    'The Wilis come from Heinrich Heine. In his essay Elementargeister, in Der Salon (volume 3, Hamburg, 1837), Heine writes that the Willis are brides who died before their wedding, and that a man they meet on the road must dance with them until he drops dead. Heine places the belief in Austria and calls it Slavic in origin.',
+    'The Wilis come from Heinrich Heine. In his essay Elementargeister, in Der Salon (volume 3, Hamburg, 1837), Heine writes that the Willis are brides who died before their wedding, and that a man they meet on the road must dance with them until he drops dead. Heine places the belief in a part of Austria and calls it Slavic in origin. The French version that Gautier prints at the head of his libretto says the tradition is known in the Slavic lands.',
     'Gautier’s libretto opens with the same legend: the Wilis are brides who died before their wedding day, doomed to dance at midnight.',
   ], s: ['gautier', 'heine'] },
   { p: [
@@ -60,8 +61,8 @@ export const SCENE_MORE = [
   ], s: ['gautier'] },
   { p: [
     'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and takes up his sword, and is about to fall on its point when her mother Berthe tears it from her. Giselle then dances until she is exhausted, and she dies.',
-    'Macaulay reports that Gautier’s open letter to Heine, printed in La Presse, describes the sword’s point piercing Giselle’s heart before Albrecht snatches it away, and that several scholars hold that Giselle dies of a broken heart and that the suicide reading is a later development of the story.',
-    'Irmgard Berry, adviser to the Mary Skeaping estate, states in English National Ballet’s article that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
+    'Marian Smith notes in Alastair Macaulay’s Q&A that Gautier’s open letter to Heine, printed in La Presse on 5 July 1841, has the sword’s point pierce Giselle’s heart before it is snatched away. Smith adds that the Titus and Justamant manuscripts show that Giselle did not stab herself in performance, and in her reading Giselle dies because Albert breaks her heart.',
+    'English National Ballet’s article on Mary Skeaping states that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Alastair Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
   ], s: ['gautier', 'mac', 'skeaping'] },
   { p: [
     'Act II is set in a forest beside a pond, lit by the moon. Gautier’s libretto gives Giselle’s grave a cross of white marble.',
@@ -71,7 +72,7 @@ export const SCENE_MORE = [
   ], s: ['gautier', 'mac'] },
   { p: [
     'Myrtha is the queen of the Wilis. Moyna and Zulmé are two of the Wilis in Gautier’s libretto, and Hilarion, driven by the Wilis, falls into the lake and drowns.',
-    'In 1899 Lubov Egorova and Anna Pavlova danced Moyna and Zulma, and in 1901 the two were cast again as the soloist Wilis of Act II. A note from Fullington adds that the 1899 programme lists Lubov Petipa as Zulme.',
+    'Sources differ on Anna Pavlova’s first Zulma. Keith Money’s biography of Pavlova, cited by Alastair Macaulay, casts her with Lubov Egorova as Moyna on 5 September 1899. Doug Fullington answers that the printed programme for that night lists Lubov Petipa as Zulme, and dates Pavlova’s debut in the role to 26 September 1899. In 1901 Pavlova and Egorova danced Zulme and Moyna together.',
     'In Vladimir Vasiliev’s Bolshoi production of 1997, Moyna and Zulma hurl a still-dancing Hilarion into the lake.',
   ], s: ['gautier', 'mac'] },
   { p: [
@@ -88,15 +89,15 @@ export const SCENE_MORE = [
 export const GISELLES = [
   { id: 'grisi', name: 'Carlotta Grisi', sub: '1840s', kicker: 'Paris and London · 1840s', p: [
     'Macaulay writes that in the 1840s Fanny Elssler made the mad scene more powerful than Carlotta Grisi did.',
-    'When Grisi was unavailable for Jules Perrot’s London return in 1843, Fanny Elssler danced Giselle, according to English National Ballet.',
+    'In London, Fanny Elssler danced Giselle in a season when Grisi was unavailable, according to English National Ballet. Macaulay, after Ivor Guest, dates Elssler’s London debut in the role to 30 March 1843.',
   ], img: { f: '1842-grisi-giselle-chalon-robinson-lithograph.webp', alt: 'Lithograph of Carlotta Grisi in the title role of Giselle, 1842.', cap: 'Carlotta Grisi in the title role of Giselle, lithograph by John Henry Robinson after Alfred Edward Chalon, 1842. Gallica (BnF) via Wikimedia Commons. Public domain.' }, s: ['mac', 'skeaping'] },
   { id: 'elssler', name: 'Fanny Elssler', sub: '1843 to 1850', kicker: 'London, Milan and Moscow', p: [
     'Fanny Elssler danced Giselle in London in 1843, in Milan on 15 February 1844 in a three-act version, and at the Bolshoi in Moscow in 1850.',
     'A Moscow critic wrote in 1850 that Elssler was the first dancer to have made the end of Giselle intelligible to him. English National Ballet’s article on Mary Skeaping states that Elssler’s dramatic interpretation is the basis of every present-day mad scene.',
   ], s: ['mac', 'skeaping'] },
   { id: 'pavlova', name: 'Anna Pavlova', sub: '1899 to 1903', kicker: 'St Petersburg', p: [
-    'Anna Pavlova danced Zulma in 1899 and again in 1901, with Lubov Egorova as Moyna.',
-    'Macaulay writes that the Stepanov notation appears to record Pavlova’s Giselle of 1903.',
+    'Anna Pavlova first danced Zulme, one of the two soloist Wilis, in 1899. Doug Fullington dates her debut in the role to 26 September 1899, when she took over from Lubov Petipa, while Keith Money’s biography, cited by Macaulay, places it earlier that month. In 1901 she danced Zulme again, with Lubov Egorova as Moyna.',
+    'Doug Fullington notes in Macaulay’s Q&A that the Stepanov notation names Pavlova as Giselle in Act I and as Zulme in Act II. Pavlova first danced Giselle in 1903, in Marius Petipa’s last revival.',
   ], img: null, s: ['mac'] },
   { id: 'spessivtseva', name: 'Olga Spessivtseva', sub: 'Red Giselle', kicker: 'A Giselle on film and on stage', p: [
     'A film of Giselle from 1932 shows Olga Spessivtseva in the role, and Macaulay uses it as evidence of how the ballet was danced.',
@@ -107,7 +108,7 @@ export const GISELLES = [
     'Macaulay judges that Alicia Markova was the dominant Giselle of the era from 1934 to 1959.',
   ], img: { f: '1948-markova-van-vechten-loc.webp', alt: 'Portrait photograph of the ballerina Alicia Markova by Carl Van Vechten, 1948.', cap: 'Alicia Markova, photograph by Carl Van Vechten, 1948. Library of Congress (LCCN2004663270), via Wikimedia Commons. Public domain.' }, s: ['mac'] },
   { id: 'fracci', name: 'Carla Fracci', sub: '1969', kicker: 'American Ballet Theatre on film', p: [
-    'A 1969 film of American Ballet Theatre’s Giselle shows Erik Bruhn and Carla Fracci. Macaulay finds it fairly clear there that Albrecht makes a choice between the cross and Giselle.',
+    'A 1969 film of American Ballet Theatre’s Giselle shows Erik Bruhn and Carla Fracci. Alastair Macaulay finds it at least fairly clear there that Albrecht makes a choice between the cross and Giselle.',
   ], img: null, s: ['mac'] },
 ]
 
