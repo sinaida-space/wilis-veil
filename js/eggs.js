@@ -132,7 +132,7 @@ function openGame(returnFocus) {
   const S = { ice: sprite(170, 196, 238), paper: sprite(248, 240, 224), gold: sprite(255, 214, 140), moon: sprite(214, 226, 250), dark: sprite(0, 0, 0) };
 
   // ---- the painting (Friedrich, The Abbey in the Oakwood, 1809-1810, public domain), loaded only now ----
-  const img = new Image(); let imgOk = false;
+  const img = new Image(); let imgOk = false; const ARCH_X = 0.496;
   img.onload = () => { imgOk = true; layout(); }; img.onerror = () => {};
   img.src = 'assets/acts/friedrich-abbey-oakwood.webp';
 
@@ -146,27 +146,18 @@ function openGame(returnFocus) {
   }
   const myrtha = column(300, 110);
   const wilisCols = [[0.08, 0.3, 0.7], [0.84, 0.34, 0.74], [0.68, 0.26, 0.69], [0.93, 0.27, 0.7]].map(([x, hh, at], i) => ({ x, h: hh, ph: i * 1.7, p: column(120, 40), at }));
-  // Albrecht: a dancer built from joints. Poses are hand-set: x across (+ right), y up, in units of his height.
-  // Order: head neck shL shR elL elR hL hR pelvis kneeL kneeR footL footR
-  const POSES = {
-    A: [[0, .93], [0, .86], [-.07, .84], [.07, .84], [-.13, .7], [.13, .7], [-.1, .56], [.1, .56], [0, .52], [-.03, .28], [.03, .28], [-.03, 0], [.04, 0]],           // rest, arms low and rounded
-    B: [[.12, .9], [.08, .83], [.03, .81], [.13, .8], [-.1, .8], [.25, .86], [-.27, .78], [.42, .93], [0, .5], [0, .26], [-.22, .5], [0, 0], [-.46, .58]],               // arabesque
-    C: [[0, .93], [0, .86], [-.07, .84], [.07, .84], [-.19, .83], [.13, .98], [-.35, .79], [.05, 1.07], [0, .52], [0, .27], [-.2, .5], [0, 0], [-.1, .72]],             // attitude, one arm over the head
-    D: [[0, .95], [0, .88], [-.07, .86], [.07, .86], [-.17, .88], [.17, .88], [-.31, .97], [.31, .97], [0, .56], [-.18, .47], [.18, .52], [-.4, .4], [.4, .6]],          // grand jeté, legs split
-    E: [[.07, .79], [.04, .73], [-.04, .72], [.12, .71], [-.08, .56], [.14, .54], [-.1, .4], [.15, .38], [0, .45], [-.06, .25], [.08, .25], [-.06, 0], [.1, 0]],           // spent: head down, arms hanging
+  // Albrecht: particles sampled from the ink of an 1841 lithograph (Lucien Petipa), cut to a soft-edged alpha mask at assets/albrecht.webp.
+  let dancer = [], dImg = null, dAR = 0.28;
+  const dI = new Image();
+  dI.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = dI.naturalWidth; c.height = dI.naturalHeight; dAR = c.width / c.height;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(dI, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+      for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const al = d[(j * c.width + i) * 4 + 3] / 255; if (al > 0.18 && rnd() < 0.2 + 0.8 * al) dancer.push({ u: (i + rnd()) / c.width, v: (j + rnd()) / c.height, a: 0.45 + 0.55 * al, size: 0.7 + rnd() * 0.7 }); }
+      dImg = true;
+    } catch (e) { dancer = []; }
   };
-  const SEQ = ['B', 'C', 'D', 'B', 'C', 'A'];
-  const J = { head: 0, neck: 1, shL: 2, shR: 3, elL: 4, elR: 5, hL: 6, hR: 7, pel: 8, knL: 9, knR: 10, ftL: 11, ftR: 12 };
-  // segments: from, to, width at each end, kind (0 tunic, 1 arm, 2 tights, 3 head), particle count
-  const SEGS = [
-    ['pel', 'knL', .075, .05, 2, 60], ['knL', 'ftL', .05, .03, 2, 60], ['pel', 'knR', .075, .05, 2, 60], ['knR', 'ftR', .05, .03, 2, 60],
-    ['neck', 'pel', .12, .09, 0, 110], ['pel', 'sk', .13, .17, 0, 70],
-    ['shL', 'elL', .04, .035, 1, 26], ['elL', 'hL', .035, .025, 1, 26], ['shR', 'elR', .04, .035, 1, 26], ['elR', 'hR', .035, .025, 1, 26],
-    ['head', 'head', .1, .1, 3, 50],
-  ];
-  const dancer = [];
-  for (const sg of SEGS) for (let i = 0; i < sg[5]; i++) dancer.push({ sg, t: rnd(), s: (rnd() * 2 - 1) * 0.95, a: 0.6 + 0.4 * rnd(), size: 0.7 + rnd() * 0.7 });
-  let cur = POSES.A.map((q) => q.slice()), poseTo = 'A', seqAt = 0;
+  dI.src = 'assets/albrecht.webp';
   const stars = Array.from({ length: 60 }, () => ({ x: rnd(), y: rnd() * 0.5, a: 0.3 + 0.7 * rnd(), p: rnd() * 6 }));
   const mists = Array.from({ length: 16 }, () => ({ x: rnd(), y: 0.7 + rnd() * 0.18, s: 0.35 + rnd() * 0.5, v: (rnd() - 0.5) * 0.02, a: 0.05 + rnd() * 0.06 }));
   const dust = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), v: 0.01 + rnd() * 0.03, p: rnd() * 6 }));
@@ -183,7 +174,8 @@ function openGame(returnFocus) {
       const cell = Math.max(3, Math.round(5 * dpr)), pw = Math.ceil(w / 2), ph = Math.ceil(h / 2);
       const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / sc, sh = h / sc;
       const tmp = document.createElement('canvas'); tmp.width = pw; tmp.height = ph; const tx = tmp.getContext('2d', { willReadFrequently: true });
-      tx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * 0.7, sw, sh, 0, 0, pw, ph);
+      const cx = w < h ? img.naturalWidth * ARCH_X - sw / 2 : (img.naturalWidth - sw) / 2;   // portrait: centred on the abbey arch
+      tx.drawImage(img, Math.max(0, Math.min(img.naturalWidth - sw, cx)), (img.naturalHeight - sh) * 0.7, sw, sh, 0, 0, pw, ph);
       const px = tx.getImageData(0, 0, pw, ph).data;
       const mkC = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
       const [nc, nx] = mkC(), [dc, dx] = mkC();
@@ -196,7 +188,7 @@ function openGame(returnFocus) {
       };
       for (let n = 0; n < N; n++) {
         const X = rnd() * w, Y = rnd() * h, o = ((Y / 2 | 0) * pw + (X / 2 | 0)) * 4;
-        const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 2.6)) * 0.85;
+        const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 3.4)) * 0.85;
         const r = cell * (0.4 + rnd() * rnd() * 0.9);
         splat(nx, X, Y, r, T0, l); splat(dx, X, Y, r, T1, l);
       }
@@ -221,7 +213,7 @@ function openGame(returnFocus) {
   function showPanel(p) { intro.hidden = p !== intro; end.hidden = p !== end; }
 
   function begin() {
-    state = 'play'; strength = 1; judged = FIRST; hits = new Set(); streak = 0; jump = 0; bloom = 0; shade = 0; dawnK = 0; wilisK = 1; poseTo = 'A'; seqAt = 0;
+    state = 'play'; strength = 1; judged = FIRST; hits = new Set(); streak = 0; jump = 0; bloom = 0; shade = 0; dawnK = 0; wilisK = 1; 
     t0 = performance.now() / 1000; lastLive = 0; phraseAt = 0; soundRun = soundOn();
     showPanel(null); hud.classList.add('on'); hud.setAttribute('aria-hidden', 'false');
     cap.textContent = soundRun ? 'Tap or press Space on the beat. The Wilis theme keeps the time.' : 'Tap or press Space as the ring closes on his feet.';
@@ -242,7 +234,7 @@ function openGame(returnFocus) {
   function tap() {
     if (state !== 'play') return;
     const el = performance.now() / 1000 - t0, k = Math.round((el - LEAD) / Q);
-    if (k >= FIRST && !hits.has(k) && Math.abs(el - beatT(k)) <= WIN) { hits.add(k); streak++; strength = Math.min(1, strength + 0.03); jump = 1; bloom = 1; poseTo = SEQ[seqAt++ % SEQ.length]; }
+    if (k >= FIRST && !hits.has(k) && Math.abs(el - beatT(k)) <= WIN) { hits.add(k); streak++; strength = Math.min(1, strength + 0.03); jump = 1; bloom = 1; }
     else { strength -= 0.04; streak = 0; shade = 1; }
   }
 
@@ -327,32 +319,17 @@ function openGame(returnFocus) {
     }
     bloom = Math.max(0, bloom - dt * 2.4); shade = Math.max(0, shade - dt * 3);
     if (bloom > 0) { g.lineWidth = 2 * dpr; g.strokeStyle = `rgba(250,244,230,${bloom * 0.8})`; g.beginPath(); g.ellipse(ax, ay, R * (1 + 0.8 * (1 - bloom)), R * ry * (1 + 0.8 * (1 - bloom)), 0, 0, TAU); g.stroke(); spr(S.gold, ax, ay - h * 0.05, R * 2.6, bloom * 0.45); }
-    // Albrecht: a dancer in particles. White tunic, dark tights, a new pose on each good beat; he sags below half strength.
+    // Albrecht: the lithograph's ink as particles. On each good beat he lifts and turns (a squeeze across his axis); low strength sinks, leans and fades him.
     jump = Math.max(0, jump - dt * 3);
-    const H = h * 0.38, hop = reduce ? 0 : Math.sin(jump * Math.PI) * H * 0.12, tired = 1 - strength;
-    const tgt = POSES[poseTo], ease = reduce ? 1 : 1 - Math.exp(-dt * 9), sag = 1 - smooth(0.08, 0.5, strength);
-    for (let i = 0; i < 13; i++) { cur[i][0] += (tgt[i][0] - cur[i][0]) * ease; cur[i][1] += (tgt[i][1] - cur[i][1]) * ease; }
-    const P = cur.map((q, i) => [q[0] + (POSES.E[i][0] - q[0]) * sag, q[1] + (POSES.E[i][1] - q[1]) * sag + (reduce ? 0 : Math.sin(T * 2 + i) * 0.004)]);
-    P[13] = [P[8][0], P[8][1] - 0.1];                                                  // 'sk': the hem of the tunic
-    const pt = (n) => P[n === 'sk' ? 13 : J[n]];
-    g.globalCompositeOperation = 'source-over'; spr(S.dark, ax, ay - H * 0.5 - hop, H * 1.6, 0.65 * (1 - k * 0.5)); g.globalCompositeOperation = 'lighter';
-    const dim = (1 - shade * 0.4) * (1 - 0.25 * tired);
-    // a soft body under the particles so the pose reads: overlapping low-alpha glows along each limb, no hard edges
-    for (const sg of SEGS) {
-      const A = pt(sg[0]), B = pt(sg[1]), ax0 = ax + A[0] * H * 1.1, ay0 = ay - hop - A[1] * H, bx = ax + B[0] * H * 1.1, by = ay - hop - B[1] * H;
-      if (sg[4] === 3) { spr(S.paper, ax0, ay0, 0.17 * H * 1.1, 0.55 * dim); continue; }
-      const len = Math.hypot(bx - ax0, by - ay0), wpx = (sg[2] + sg[3]) * H * 1.1, n = Math.max(2, Math.ceil(len / (wpx * 0.45)));
-      const im = sg[4] === 2 ? S.ice : S.paper, al = (sg[4] === 0 ? 0.2 : sg[4] === 1 ? 0.2 : 0.17) * dim;
-      for (let i = 0; i <= n; i++) { const t = i / n, ww = (sg[2] + (sg[3] - sg[2]) * t) * H * 1.1; spr(im, ax0 + (bx - ax0) * t, ay0 + (by - ay0) * t, ww * 3, al); }
-    }
+    const H = h * 0.46, W = H * dAR, tired = 1 - strength, sag = 1 - smooth(0.08, 0.5, strength);
+    const lift = reduce ? 0 : Math.sin(jump * Math.PI), sway = reduce ? 0 : Math.sin(T * 1.6), turn = reduce ? 0 : lift * 0.28;
+    g.globalCompositeOperation = 'source-over'; spr(S.dark, ax, ay - H * 0.5, H * 1.1, 0.3 * (1 - k * 0.5)); g.globalCompositeOperation = 'lighter';
+    const dim = (1 - shade * 0.4) * (1 - 0.55 * sag) * (1 - 0.2 * tired), sz0 = (2.6 * dpr) * (H / (h * 0.3)) * 0.75;
+    const baseY = ay + H * 0.04 * sag - H * 0.12 * lift, sc = 1 - 0.1 * sag;
     for (const d of dancer) {
-      const sg = d.sg, A = pt(sg[0]), B = pt(sg[1]), dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, wd = sg[2] + (sg[3] - sg[2]) * d.t;
-      const gx = sg[4] === 3 ? gauss() * 0.5 : 0;                                      // the head is a rounder cloud
-      const X = A[0] + dx * d.t + (-dy / len) * d.s * wd + (sg[4] === 3 ? d.s * 0.05 : 0), Y = A[1] + dy * d.t + (dx / len) * d.s * wd + (sg[4] === 3 ? gx * 0.05 : 0);
-      const x = ax + X * H * 1.1, y = ay - hop - Y * H, sz = (3 + d.size * 3.2) * dpr * (H / (h * 0.3)) * 0.75;
-      if (sg[4] === 2) spr(S.ice, x, y, sz * 1.15, 0.5 * d.a * dim);             // tights: dim, cool
-      else if (sg[4] === 0) spr(S.paper, x, y, sz * 1.2, Math.min(1, d.a) * dim);   // tunic: white
-      else spr(S.paper, x, y, sz, 0.7 * d.a * dim);
+      const vy = 1 - d.v, lean = sag * 0.14 * (vy * vy) + sway * 0.012 * vy;           // spent: the head bows forward
+      const x = ax + ((d.u - 0.55) * (1 - turn) + lean) * W * sc + (reduce ? 0 : Math.sin(T * 2 + d.v * 9) * 0.0015 * W * vy), y = baseY - vy * H * sc * (1 - 0.06 * sag);
+      spr(S.paper, x, y, sz0 * (0.65 + d.size * 0.5), Math.min(1, d.a) * 0.7 * dim);
     }
     // the Wilis' dust and a floor of light
     for (const d of dust) { d.y -= calm * d.v * dt; if (d.y < -0.05) d.y = 1.05; spr(S.ice, (d.x + calm * Math.sin(T * 0.4 + d.p) * 0.02) * w, d.y * h, 5 * dpr, 0.5 * wilisK * (1 - k)); }
