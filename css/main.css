@@ -891,9 +891,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .pel-motifs-h { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
 .pel-motifs button { display: block; width: 100%; padding: 8px 0 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11, 11, 11, 0.25) !important; transition: padding 0.25s ease, box-shadow 0.25s ease; }
 .pel-motifs button:hover, .pel-motifs button[aria-pressed="true"] { padding-left: 8px; box-shadow: inset 3px 0 0 var(--t); }
-.pel-motifs .pel-motifs-h + .pel-gnote, .pel-motifs button + .pel-motifs-h, .pel-groups + .pel-motifs-h { margin-top: 14px; }
+.pel-motifs .pel-motifs-h + .pel-gnote, .pel-motifs button + .pel-motifs-h { margin-top: 14px; }
 .pel-gnote { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); }
-.pel-groups, .pel-fopts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.pel-fopts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
 .pel-motifs button:disabled { opacity: 0.45; cursor: default; padding-left: 0; box-shadow: none; }
 .pel-motifs .pel-find { font-weight: 600; }
 .pel-fres { margin: 8px 0 0; font-size: 13px; line-height: 18px; min-height: 18px; }
@@ -1113,12 +1113,9 @@ body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility:
 [aria-pressed="true"] > .pm-ico i:nth-child(2) { animation-delay: -0.3s; } [aria-pressed="true"] > .pm-ico i:nth-child(3) { animation-delay: -0.6s; }
 @keyframes pm-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { html:not(.full) [aria-pressed="true"] > .pm-ico i { animation: none; transform: scaleY(0.7); } }
-.pel-motifs .pel-groups { gap: 6px; }
-.pel-motifs .pel-groups button { min-height: 44px; padding: 6px 10px !important; font-size: 13px; border: 1px solid rgba(11, 11, 11, 0.45) !important; box-shadow: none !important; text-align: left; }
-.pel-motifs .pel-groups button[aria-pressed="true"] { border-color: var(--pi) !important; background: var(--t, var(--pi)); color: var(--pi); font-weight: 600; }
 .pel-motifs .pel-find { display: inline-flex; align-items: center; min-height: 44px; width: auto !important; padding: 8px 14px !important; background: var(--pi); color: var(--pp); border: 1px solid var(--pi) !important; box-shadow: none !important; }
 .pel-motifs .pel-find:disabled { opacity: 0.5; }
 .pel-motifs .pel-fopts { gap: 6px; margin-top: 8px; }
 .pel-motifs .pel-fopts button { min-height: 44px; padding: 6px 10px !important; border: 1px solid rgba(11, 11, 11, 0.45) !important; box-shadow: none !important; text-align: left; }
 .pel-motifs .pel-fopts button[aria-pressed="true"] { background: var(--pi); color: var(--pp); }
-.pel-themes + .pel-motifs-h, .pel-groups + .pel-motifs-h { margin-top: 18px !important; }
+.pel-themes + .pel-motifs-h { margin-top: 18px !important; }

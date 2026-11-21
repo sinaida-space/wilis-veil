@@ -317,15 +317,11 @@ function wireMoment(isReduced) {
   return f;
 }
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
-// Orchestra pit, pass 22 (all strings DRAFT). The groups are the page's own small arrangement; x = where they glow in the pit.
-const GROUPS = [['winds', 'Flute and clarinet', -4.5], ['strings', 'Violins', -1.5], ['harp', 'Harp', 2], ['basses', 'Cellos and basses', 5]];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
   listenQ: 'Adolphe Adam gave the main characters tunes of their own. Tap a theme to hear it played by the small orchestra of this page.',
-  groupH: 'Hear one group on its own',
-  focus: 'Tap a group to bring its part forward while the rest of the orchestra drops back. If nothing is playing, the Wilis’ theme starts. Tap the group again to hear everyone.',
   findH: 'Find the Wilis',
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',
@@ -357,7 +353,6 @@ const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aS;   // seed, rise group, section, kind (0 surface, 1 edge, 2 light)
 uniform mat4 uVP; uniform vec3 uEye; uniform vec3 uTint[9];
 uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom;
-uniform vec2 uFocus;   // Orchestra pit audio focus: x of the voice group in the pit, strength 0..1
 out vec3 vC;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
@@ -388,8 +383,6 @@ void main() {
   L *= 1.0 + 0.18 * sin(uTime * 1.3 + seed * 90.0) * uMotion;
   L *= exp(-length(p - uEye) * uFog * 0.8) * smoothstep(0.0, 0.08, uRise);
   // Audio focus: pit grains near the group in front brighten and pulse gently; the rest of the pit dims a little.
-  float inPit = step(abs(sec - 8.0), 0.5), near = exp(-(p.x - uFocus.x) * (p.x - uFocus.x) / 6.0);
-  L *= 1.0 + uFocus.y * inPit * (3.6 * near * (0.85 + 0.15 * sin(uTime * 2.2 + seed * 6.0)) - 0.35);
   float tint = min(1.0, step(abs(sec - uHot), 0.5) + 0.75 * step(abs(sec - uRoom), 0.5)) * step(0.5, sec);
   vec3 col = mix(vec3(0.86, 0.87, 0.9), uTint[int(sec + 0.5)] * 1.3, tint * 0.9) * (1.0 + 0.5 * tint);
   float ps = uSize * (kind > 0.5 ? 1.25 : 0.9) / max(gl_Position.w, 0.5);
@@ -668,7 +661,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
   let gl = null, PP, UP = {}, PZ, PL, UL = {}, PFg, UF = {}, PC, UC = {}, vaP, vaL, nL = 0, built = 0, nDraw = 0, D = null;
   let tw = 0, th = 0, fbP = null, txP = null, fbF = null, txF = null, fmt = null, fresh = true;
-  let phase = 'plan', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null, focusX = 0, focusK = 0, focusT = 0;
+  let phase = 'plan', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null;
   let level = 2, locked = false, time = 0, curtain = false;
   const stats = { frames: 0, t0: 0, fps: 0, dts: [] };
   const calm = () => isLight() || isReduced();
@@ -706,7 +699,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
-        + `<p class="pel-motifs-h">${PIT_UI.groupH}</p><p class="pel-gnote">${PIT_UI.focus}</p><div class="pel-groups" role="group" aria-label="Voice groups">${GROUPS.map(([g, t]) => `<button type="button" data-group="${g}" aria-pressed="false">${t}</button>`).join('')}</div>`
         + `<p class="pel-motifs-h">${PIT_UI.findH}</p><p class="pel-gnote">${PIT_UI.findQ}</p><button type="button" class="pel-find" data-find="1">${PIT_UI.start}</button>`
         + `<div class="pel-fopts" role="group" aria-label="${PIT_UI.findH}">${PHRASE.map((t, i) => `<button type="button" data-pick="${i}" disabled aria-pressed="false">${t}</button>`).join('')}</div><p class="pel-fres" aria-live="polite"></p></div>` : '')
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
@@ -722,18 +714,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
       }
-      const gb = e.target.closest('[data-group]');
-      if (gb && typeof Sound !== 'undefined' && Sound.focus) {
-        const on = gb.getAttribute('aria-pressed') !== 'true';
-        s.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(on && b === gb)));
-        Sound.focus(on ? gb.dataset.group : null);
-        focusX = (GROUPS.find((x) => x[0] === gb.dataset.group) || [0, 0, 0])[2]; focusT = on ? 1 : 0;
-        if (on && Sound.playing && !Sound.playing()) {                   // nothing playing: start the Wilis' theme so there is something to hear
-          const wb = s.querySelector('[data-motif="wilis"]'); wb.setAttribute('aria-pressed', 'true');
-          Promise.resolve(Sound.playMotif('wilis')).then((sec) => setTimeout(() => wb.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
-        }
-        return;
-      }
       if (e.target.closest('[data-find]')) { findStart(s); return; }
       const pk = e.target.closest('[data-pick]');
       if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
@@ -746,7 +726,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     finding = true; findOrder = ['giselle', 'love', 'wilis'].sort(() => Math.random() - 0.5);
     const opts = [...s.querySelectorAll('[data-pick]')], res = s.querySelector('.pel-fres'), start = s.querySelector('[data-find]');
     opts.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); }); res.textContent = ''; start.disabled = true;
-    Sound.focus(null); focusT = 0; s.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     let silent = false;
     for (let i = 0; i < 3; i++) {
       if (s.hidden) break;
@@ -813,7 +792,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       const u = {}; names.forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
       return [p, u];
     };
-    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom', 'uFocus']);
+    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom']);
     [PZ] = prog(GV, ZF, []);
     [PL, UL] = prog(LV, LF, ['uVP', 'uRise', 'uInk']);
     [PFg, UF] = prog(GV, FG, ['uRes', 'uK', 'uS', 'uEye', 'uFw', 'uR', 'uU', 'uGlowP', 'uGlowC', 'uRoomP', 'uRoomC', 'uTime', 'uSteps', 'uRise', 'uGlowR', 'uRoomR']);
@@ -937,7 +916,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       // Size in pixels at one unit away, scaled to the screen; fewer points get a little more size each.
       gl.uniform1f(UP.uSize, (h / 900) * 26 * Math.sqrt(TIERS[2] / Math.max(nDraw, 1)) * 0.55);
       gl.uniform1f(UP.uHot, hot ? SEC.indexOf(hot) : -1); gl.uniform1f(UP.uRoom, phase === 'room' && room ? SEC.indexOf(room) : -1);
-      gl.uniform2f(UP.uFocus, focusX, focusK);
       gl.bindVertexArray(vaP); gl.drawArrays(gl.POINTS, 0, nDraw);
       gl.bindVertexArray(null);
     }
@@ -1024,7 +1002,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     let moved = false;
-    if (Math.abs(focusT - focusK) > 0.004) { focusK += (focusT - focusK) * 0.08; need = true; }   // eases in and out, no jump
     if (anim) {
       const a = anim, k = Math.min(1, (now - a.t0) / (a.dur * 1000)), u = ease(k), uu = a.rev ? 1 - u : u;
       cam = sample(a.keys, uu); a.onU && a.onU(uu); need = true; moved = true;

@@ -53,7 +53,7 @@ const floodAt = (p) => smoothstep(0.34, EDGE - 0.004, p);   // the exposure fall
 // Act I light and dust. dust.arrive: 1 = the curtain's particles have just landed, 0 = settled.
 const dust = { arrive: 0, mist: 0 };   // mist: the same for Act II (mist and fireflies)
 let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
-let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '';
+let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCue = -2;
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
@@ -376,6 +376,8 @@ async function init() {
       const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (pel.room === 'rue' ? 'street' : 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
+      const cue = pel.covering ? -1 : idxOf(prog);   // the plot scene under the camera picks the scene cue
+      if (cue !== soundCue) { soundCue = cue; Sound.setSceneCue(cue); }
     }
     D.frame(prog, ANCHORS, entered && !pel.covering, Math.abs(progTarget - prog) < 0.004);
     walkline.style.transform = `scaleX(${prog.toFixed(4)})`;

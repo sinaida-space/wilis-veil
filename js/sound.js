@@ -4,11 +4,11 @@
  *   Sound.init()            call only after a user gesture; does nothing unless localStorage 'wv-sound' === 'on'
  *   Sound.setScene(name)    'plan' | 'theatre' | 'street' | 'act1' | 'act2', 4-6 s crossfade ('plan' = orchestra tuning up)
  *   Sound.swell()           ~3 s orchestral swell (curtain to dust); returns seconds, 0 if silent
- *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis' played through by a small ensemble; Promise of seconds; independent of useMotifs
+ *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis': a phrase of Adam's theme with its harmony, small orchestra; Promise of seconds
  *   Sound.stopMotif()       fade out a motif in progress
- *   Sound.focus(group)      bring one voice group of the motif forward: 'winds' | 'strings' | 'harp' | 'basses'; null = full ensemble
- *   Sound.groupGain(g, v)   set one group's level, 0..2 (default 1); Sound.GROUPS lists them, Sound.focused() the current focus
  *   Sound.setProgress(p)    0..1 along the road; Act I fades into Act II around 0.45
+ *   Sound.setSceneCue(i)    plot scene 0..10 on the scene bar (0-6 Act I, 7-10 Act II), -1 = none: a slow ambient variation
+ *                           on Adam's motifs for that place, 0.6 s settle then a 5 s equal-power crossfade; heard only in act1/act2
  *   Sound.mute(bool)        fade out / in; the context is suspended while muted or while the tab is hidden
  *
  * Design: one master (quiet) -> soft limiter -> output. One generated-impulse-response reverb shared by all layers.
@@ -232,6 +232,7 @@ const Sound = (() => {
     // slow wobble of any AudioParam: lfo -> depth -> param
     L.lfo = (param, rate, depth) => { const o = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = rate; d.gain.value = depth; o.connect(d); d.connect(param); o.start(); L.srcs.push(o); L.nodes.push(o, d); };
     L.phrase = (set, bell) => {                       // surface one phrase, stretched 3-6x, out of the drone
+      if (cueCur) return;                             // a scene cue carries the melody
       const root = L.root, stretch = rnd(3, 6), beat = 0.5 * stretch;
       const pool = Object.entries(MOTIFS).filter(([, m]) => m.notes && m.act === name);
       let src = pick(set);
@@ -440,69 +441,262 @@ const Sound = (() => {
     setTimeout(() => { reserve -= 8; E.nodes.concat([n, bp, ng]).forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); }, (D + 2.5) * 1000);
     return D;
   }
-  // Tempo (seconds per quarter), tonic (MIDI, as written) and wind lead for each motif.
-  const MOTIF_PLAY = { love: [0.72, 79, 'flute'], giselle: [0.42, 79, 'flute'], wilis: [0.8, 75, 'clar'] };
-  // Voice groups inside a motif: each has its own gain into the ensemble bus and a dry send that opens when the
-  // group is in focus (louder, closer, the others recede). This is the page's own small arrangement, not Adam's scoring.
-  const GROUPS = ['winds', 'strings', 'harp', 'basses'];
-  const groupSet = Object.fromEntries(GROUPS.map((g) => [g, 1]));   // visitor or code-set level per group, 0..2
-  let focusGroup = null, groups = null;
-  function groupTargets(g) {
-    const base = groupSet[g];
-    if (!focusGroup) return [base, 0];
-    return g === focusGroup ? [base * 1.6, 0.55] : [base * 0.28, 0];
-  }
-  function applyGroups(tc = 0.12) {
-    if (!groups || !ctx) return;
-    for (const g of GROUPS) { const [v, d] = groupTargets(g); groups[g].g.gain.setTargetAtTime(v, ctx.currentTime, tc); groups[g].d.gain.setTargetAtTime(d, ctx.currentTime, tc); }
-  }
-  function makeGroups(bus) {
-    const out = {}, nodes = [];
-    for (const g of GROUPS) {
-      const gg = ctx.createGain(), dd = ctx.createGain(), [v, d] = groupTargets(g);
-      gg.gain.value = v; dd.gain.value = d; gg.connect(bus); gg.connect(dd); dd.connect(dry);
-      out[g] = { g: gg, d: dd }; nodes.push(gg, dd);
+  // ---- Theme playback (the pit): a small orchestra after Adam's score ----
+  // Melody, harmony, metre and tempo read from the 1841 piano reduction (sources at MOTIFS; harmony checked against the
+  // left hand on the same pages). Pitches as written, A4 = 435 Hz. chords: [beat, semitones above tonic - 24, bass].
+  //   love     Andante, common time, pickup of one beat: violins with a flute an octave up; cellos hold the bass,
+  //            soft repeated chords in eighths as in the left hand (D pedal, A7 to D twice, then G to close).
+  //   giselle  Allegro moto di danza, 6/8: flute with violins an octave below, light and detached; 6/8 bass and two
+  //            chords per half bar (G three bars, D7 in the fourth, a half cadence as written).
+  //   wilis    Andante 3/4, melody 8va: high violins with a flute an octave below, harp arpeggios in eighths
+  //            (the page marks "Harpes"); E-flat, A-flat, then E-flat 6/4 under the last B-flat, left open.
+  const THEMES = {
+    love: { q: 0.85, tonic: 79, bar: 4, off: 1, end: 2, leg: 1.02, lead: 'strings', dbl: ['flute', 12, 0.35], acc: 'pulse',
+      chords: [[0, [7, 11, 14], -5], [1, [2, 6, 9, 12], -10], [3, [7, 11, 14], -5], [5, [2, 6, 9, 12], -10], [7, [7, 11, 14], -5], [9, [0, 4, 7], -12]] },
+    giselle: { q: 0.4, tonic: 79, bar: 3, off: 0, end: 1.5, leg: 0.72, lead: 'flute', dbl: ['strings', -12, 0.5], acc: 'six8',
+      chords: [[0, [12, 16, 19], -12], [9, [7, 11, 14, 17], -5]] },
+    wilis: { q: 0.8, tonic: 87, bar: 3, off: 0, end: 2, leg: 1.0, lead: 'strings', dbl: ['flute', -12, 0.45], acc: 'arp',
+      chords: [[0, [12, 16, 19], 0], [6, [17, 21, 24], 5], [11, [7, 12, 16], -5]] },
+  };
+  // Section strings: five sawtooths spread a few cents apart, each slightly drifting, through a body resonance and two
+  // gentle low-passes (no buzz); the filter opens with the bow, vibrato arrives after the attack.
+  function stringVoice(bus, f, t, dur, vel, o = {}) {
+    if (!room()) return;
+    const att = Math.max(MIN_ATTACK, o.att || 0.16), n = o.n || 5, g = ctx.createGain(), body = ctx.createBiquadFilter(), lp1 = ctx.createBiquadFilter(), lp2 = ctx.createBiquadFilter();
+    const cut = Math.min(4200, f * (o.bright || 3.2));
+    body.type = 'peaking'; body.frequency.value = 480; body.gain.value = 3; body.Q.value = 1;
+    lp1.type = lp2.type = 'lowpass'; lp1.Q.value = lp2.Q.value = 0.5; lp2.frequency.value = Math.min(6000, cut * 1.5);
+    lp1.frequency.setValueAtTime(cut * 0.45, t); lp1.frequency.linearRampToValueAtTime(cut, t + att * 1.5);
+    const vib = ctx.createOscillator(), vg = ctx.createGain();
+    vib.frequency.value = rnd(5.1, 5.7); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(o.vib === 0 ? 0 : f * 0.0032, t + att + Math.min(0.5, dur * 0.4)); vib.connect(vg);
+    const oscs = [];
+    for (let k = 0; k < n; k++) {
+      const x = ctx.createOscillator(); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = (n > 1 ? (k / (n - 1) - 0.5) * 22 : 0) + rnd(-2, 2);
+      vg.connect(x.frequency); x.connect(body); oscs.push(x);
     }
-    return { out, nodes };
+    body.connect(lp1); lp1.connect(lp2); lp2.connect(g); g.connect(bus);
+    const end = env(g, t, att, vel / Math.sqrt(n), Math.max(0, dur - att), o.rel || 0.45);
+    oscs.concat(vib).forEach((x) => { x.start(t); x.stop(end); }); claim(oscs.concat([vib, vg, body, lp1, lp2, g]), end);
   }
-  const HARP = { type: 'triangle', lp: 5, peak: 1800, pkg: 2, att: 0.08, vib: 0, vr: 5, rel: 1.4, det: 2 };
+  // Orchestral flute: a sine with a little second harmonic and a breath of noise, late vibrato.
+  function fluteLead(bus, f, t, dur, vel) {
+    if (!room()) return;
+    const a = ctx.createOscillator(), h = ctx.createOscillator(), hg = ctx.createGain(), n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(), g = ctx.createGain();
+    const vib = ctx.createOscillator(), vg = ctx.createGain();
+    a.frequency.value = f; h.frequency.value = f * 2; hg.gain.value = 0.16;
+    n.buffer = noiseBuf.pink; n.loop = true; n.loopStart = rnd(0, 2); bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 6; ng.gain.value = 0.22;
+    vib.frequency.value = 5; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.004, t + Math.max(0.3, dur * 0.6));
+    vib.connect(vg); vg.connect(a.frequency); vg.connect(h.frequency);
+    a.connect(g); h.connect(hg); hg.connect(g); n.connect(bp); bp.connect(ng); ng.connect(g); g.connect(bus);
+    const end = env(g, t, 0.08, vel, Math.max(0, dur - 0.08), 0.25);
+    [a, h, n, vib].forEach((x) => { x.start(t); x.stop(end); }); claim([a, h, hg, n, bp, ng, vib, vg, g], end);
+  }
+  // Harp: a pluck (15 ms onset, the one exception to MIN_ATTACK, low-passed so it does not click) whose brightness decays.
+  function harpPluck(bus, f, t, vel) {
+    if (!room()) return;
+    const a = ctx.createOscillator(), b = ctx.createOscillator(), bg = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    a.type = 'triangle'; a.frequency.value = f; b.frequency.value = f * 2; bg.gain.value = 0.25;
+    lp.type = 'lowpass'; lp.Q.value = 0.3; lp.frequency.setValueAtTime(Math.min(7000, f * 6), t); lp.frequency.setTargetAtTime(f * 1.6, t + 0.02, 0.35);
+    a.connect(lp); b.connect(bg); bg.connect(lp); lp.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.015); g.gain.setTargetAtTime(0, t + 0.03, 0.55);
+    const end = t + 3; a.start(t); b.start(t); a.stop(end); b.stop(end); claim([a, b, bg, lp, g], end);
+  }
+  const LEAD = {
+    strings: (bus, f, t, d, v) => stringVoice(bus, f, t, d, v * 1.3),
+    flute: (bus, f, t, d, v) => fluteLead(bus, f, t, d, v),
+  };
   function playMotif(name) {
-    const m = MOTIFS[name], cfg = MOTIF_PLAY[name];
-    if (!m || !m.notes || !cfg || !canPlay()) return Promise.resolve(0);
+    const m = MOTIFS[name], T = THEMES[name];
+    if (!m || !m.notes || !T || !canPlay()) return Promise.resolve(0);
     stopMotif();
-    const [q, tonic, lead] = cfg, E = ensBus(0.6, 0.6), bus = E.bus; motifBus = E;
-    const G = makeGroups(bus); groups = G.out; E.nodes.push(...G.nodes);
-    bus.gain.value = 1;
-    let off = 0.3;                                                       // seconds from now
-    const total = m.notes.reduce((s, [, b]) => s + b * q, 0) + 0.3;
-    reserve += 8;
-    const t0 = ctx.currentTime;
-    const at = (sec) => Math.max(ctx.currentTime + 0.02, t0 + sec);
-    [tonic - 24, tonic - 17].forEach((s) => toneVoice(groups.basses.g, p435(s), at(0.3), total + 0.5, 0.012, Object.assign({}, TONE.bow, { att: 0.9, rel: 1.2 })));   // open fifth underneath
+    const E = ensBus(0.85, 0.3), bus = E.bus; motifBus = E; bus.gain.value = 1;   // light reverb
+    const q = T.q, ev = [], P = (s) => p435(T.tonic + s), A = (s) => p435(T.tonic - 24 + s);
     let beat = 0;
-    m.notes.forEach(([semi, beats]) => {
-      const d = beats * q, start = off, onBeat = Math.abs(beat - Math.round(beat)) < 0.01; off += d; beat += beats;
+    m.notes.forEach(([semi, beats], k) => {
+      const last = k === m.notes.length - 1, at = beat, len = beats + (last ? T.end : 0);
+      const down = Math.abs(((at - T.off) % T.bar + T.bar) % T.bar) < 0.01;       // a little weight on the downbeat
+      beat += beats;
       if (semi === null) return;
-      const G2 = groups;
-      motifTimers.push(setTimeout(() => {                                // scheduled just ahead, so the voice count stays honest
-        if (!canPlay()) return;
-        toneVoice(G2.winds.g, p435(tonic + semi), at(start), d + 0.06, 0.035, TONE[lead]);
-        toneVoice(G2.strings.g, p435(tonic + semi - 12), at(start), d + 0.1, 0.012, Object.assign({}, TONE.bow, { att: 0.12, rel: 0.35 }));
-        if (onBeat && d >= q * 0.5) toneVoice(G2.harp.g, p435(tonic - 12 + [0, 4, 7, 12][Math.round(start / q) % 4]), at(start), 0.05, 0.02, HARP);   // a plucked chord tone on the beat
-      }, Math.max(0, (start - 0.12) * 1000)));
+      const d = len * q * (last ? 1 : (beats < 1 ? T.leg : Math.max(T.leg, 0.95))), v = 0.042 * (down ? 1.15 : 1);
+      ev.push([at, (t) => { LEAD[T.lead](bus, P(semi), t, d, v); LEAD[T.dbl[0]](bus, P(semi + T.dbl[1]), t, d, v * T.dbl[2]); }]);
     });
+    const total = beat + T.end;
+    T.chords.forEach(([cAt, tones, bass], i) => {
+      const cEnd = i + 1 < T.chords.length ? T.chords[i + 1][0] : total, span = cEnd - cAt;
+      if (T.acc !== 'six8') ev.push([cAt, (t) => stringVoice(bus, A(bass) / 2, t, span * q, 0.03, { n: 3, bright: 2.4, att: 0.25, rel: 0.6 })]);   // cellos and basses hold
+      for (let e = cAt; e < cEnd - 0.01; e += 0.5) {
+        const k = Math.round((e - cAt) * 2);
+        if (T.acc === 'pulse') ev.push([e, (t) => tones.forEach((s) => stringVoice(bus, A(s), t, q * 0.42, 0.011, { n: 2, att: 0.08, rel: 0.2, vib: 0 }))]);
+        else if (T.acc === 'six8') {
+          if (k % 3 === 0) ev.push([e, (t) => stringVoice(bus, A(bass) / 2, t, q * 0.4, 0.03, { n: 3, bright: 2.4, att: 0.08, rel: 0.25, vib: 0 })]);
+          else ev.push([e, (t) => tones.forEach((s) => stringVoice(bus, A(s) / 2, t, q * 0.35, 0.011, { n: 2, att: 0.08, rel: 0.18, vib: 0 }))]);
+        } else {
+          const seq = [bass - 12, tones[0] - 12, tones[1] - 12, tones[2] - 12, tones[0], tones[1]];
+          ev.push([e, (t) => harpPluck(bus, A(seq[k % 6]), t, 0.05)]);
+        }
+      }
+    });
+    reserve += 14;
+    const t0 = ctx.currentTime + 0.3;
+    ev.forEach(([b, fn]) => motifTimers.push(setTimeout(() => {          // created just ahead, so the voice count stays honest
+      if (canPlay()) fn(Math.max(ctx.currentTime + 0.02, t0 + b * q));
+    }, Math.max(0, (0.3 + b * q - 0.12) * 1000))));
+    const sec = total * q + 0.3;
     return new Promise((res) => {
       setTimeout(() => {
-        reserve -= 8; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) { motifBus = null; groups = null; } res(total);
-      }, (total + 1.8) * 1000);
+        reserve -= 14; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(sec);
+      }, (sec + 1.8) * 1000);
     });
   }
-  // Bring one voice group forward ('winds' | 'strings' | 'harp' | 'basses'), or null for the full ensemble.
-  function focus(g) { focusGroup = GROUPS.includes(g) ? g : null; applyGroups(); return focusGroup; }
-  function groupGain(g, v) { if (!GROUPS.includes(g)) return; groupSet[g] = Math.min(2, Math.max(0, +v || 0)); applyGroups(); }
   function stopMotif() {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
     motifTimers.forEach(clearTimeout); motifTimers = [];
     if (motifBus && ctx) { const b = motifBus.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
+  }
+
+  // ---- Scene cues: one slow ambient variation per plot scene, laid over the act layers ----
+  // Index = position on the scene bar (0-6 Act I, 7-10 Act II), -1 = none. A cue is a slot: a quiet drone (one
+  // triangle per note, at most four) and a phrase on a timer that plays one of Adam's motifs above (or an original
+  // figure, marked) through the shared transient voice pool, so the voice cap and the limiter still hold.
+  // A change waits CUE_SETTLE ms (a fast glide skips the scenes it passes), then crosses over CUE_XF seconds with
+  // equal-power curves. At most one slot fades in and one fades out; any older slot is cut within a second.
+  // While a cue plays, the act layers keep their drones, birds and wind but leave the melodic phrases to the cue.
+  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 0.9;
+  const MINOR = (s) => { const pc = ((s % 12) + 12) % 12; return pc === 4 || pc === 9 || pc === 11 ? s - 1 : s; };   // major 3rd, 6th, 7th down a semitone
+  // Original figures, not quotations: a horn call in the hunting manner, a peasant dance tune, dawn bell fragments.
+  const HORN_CALL = [[0, 1], [4, 0.5], [7, 1.5], [null, 0.5], [7, 0.5], [4, 0.5], [0, 2]];
+  const HARVEST = [[0, 0.5], [2, 0.5], [4, 0.5], [7, 1], [4, 0.5], [2, 0.5], [0, 1], [null, 0.5], [7, 0.5], [9, 0.5], [7, 0.5], [4, 0.5], [2, 1.5]];
+  const DAWN_BELLS = [[[0, 1], [4, 1], [7, 2]], [[7, 1], [4, 1], [2, 1], [0, 3]], [[12, 1.5], [7, 1.5], [4, 3]]];
+  const V = {
+    flute: (b, f, t, d, v) => fluteVoice(b, f, t, d, v),
+    pad: (b, f, t, d, v) => padVoice(b, f, t, d, v),
+    bell: (b, f, t, d, v) => bellVoice(b, f, t, v, Math.max(3, d + 2.5)),
+    tone: (kind, x) => (b, f, t, d, v) => toneVoice(b, f, t, d, v, Object.assign({}, TONE[kind], x)),
+    strings: (b, f, t, d, v) => stringVoice(b, f, t, d, v * 1.2, { att: 0.35 }),
+  };
+  const N = (k) => MOTIFS[k].notes;
+  // Play a figure into a slot. Notes are created just in time on timers, so a slot that is freed leaves nothing queued.
+  // o: root (MIDI of the motif's tonic), beat (s per quarter), vel, voice, map (semitone transform), cents (random
+  // detune spread), keep (chance a note sounds), delay (s), under: [voice, semitones, vel] doubling notes of a beat or more.
+  function cuePhrase(S, notes, o) {
+    let t = 0.3 + (o.delay || 0);
+    notes.forEach(([semi, beats]) => {
+      const d = beats * o.beat, start = t; t += d;
+      if (semi === null || (o.keep && Math.random() > o.keep)) return;
+      const f = mtof(o.root + (o.map ? o.map(semi) : semi)) * Math.pow(2, (o.cents ? rnd(-o.cents, o.cents) : 0) / 1200);
+      S.later(() => {
+        if (!S.alive || hidden || muted) return;
+        const at = ctx.currentTime + 0.12;
+        o.voice(S.bus, f, at, d * 1.1, o.vel);
+        if (o.under && d >= o.beat * 0.9) o.under[0](S.bus, f * Math.pow(2, o.under[1] / 12), at, d * 1.2, o.under[2]);
+      }, start * 1000);
+    });
+    return t;
+  }
+  // scene -> drone [[MIDI, level]], phrase interval [min, max] s, wet send, optional start(S) once and phrase(S, n).
+  const CUES = [
+    { name: 'Dawn on the hill: Giselle\'s entrance, slow, on a flute over a D major drone', wet: 0.6,
+      drone: [[50, 0.02], [57, 0.014]], every: [16, 26],
+      phrase: (S, n) => cuePhrase(S, n % 2 ? N('giselle').slice(8) : N('giselle').slice(0, 8), { root: 74, beat: 0.9, vel: 0.04, voice: V.flute }) },
+    { name: 'Two doors: the love theme, tender, flute with a soft pad an octave below', wet: 0.55,
+      drone: [[50, 0.018], [54, 0.011], [57, 0.013]], every: [18, 26],
+      phrase: (S) => cuePhrase(S, N('love'), { root: 74, beat: 0.95, vel: 0.038, voice: V.flute, under: [V.pad, -12, 0.022] }) },
+    { name: 'The petals: love theme fragments in high bells, left open on the dominant', wet: 0.7,
+      drone: [[45, 0.016], [52, 0.011]], every: [13, 20],
+      phrase: (S, n) => cuePhrase(S, n % 2 ? N('love').slice(2, 10) : N('love').slice(0, 7), { root: 86, beat: 1.1, vel: 0.028, voice: V.bell }) },
+    { name: 'Berthe\'s warning: the Wilis\' theme low and slow on a clarinet, ghost sighs', wet: 0.75,
+      drone: [[38, 0.028], [45, 0.016]], every: [18, 28],
+      start: (S) => S.every(() => ghostSigh(S.bus, ctx.currentTime + 0.2, mtof(pick([69, 74]))), 22, 34, 9),
+      phrase: (S) => cuePhrase(S, N('wilis'), { root: 62, beat: 1.3, vel: 0.03, voice: V.tone('clar', { lp: 3 }) }) },
+    { name: 'Horns: a distant horn call and its echo (original figure)', wet: 0.95,
+      drone: [[38, 0.02], [50, 0.012]], every: [14, 22],
+      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.034, voice: h }); cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1 }); } },
+    { name: 'Harvest and the reveal: a dance tune in bells, then flute, turning minor and out of tune', wet: 0.55,
+      drone: [[50, 0.018], [57, 0.012]], every: [12, 18],
+      start: (S) => { const g = S.drone(51, 0); g.gain.setTargetAtTime(0.011, ctx.currentTime + 14, 8); },   // E-flat creeps in against D
+      phrase: (S, n) => cuePhrase(S, HARVEST, n < 2 ? { root: 74, beat: 0.55, vel: 0.03, voice: n ? V.flute : V.bell, cents: n * 6 }
+        : { root: 74, beat: 0.75, vel: 0.028, voice: V.flute, map: MINOR, cents: 22 }) },
+    { name: 'The sword and the mad scene: the love theme in pieces, out of tune, slowing to silence', wet: 0.8,
+      drone: [[50, 0.02], [57, 0.013]], every: [11, 17],
+      start: (S) => S.droneBus.gain.setTargetAtTime(0, ctx.currentTime + 20, 14),
+      phrase: (S, n) => { if (n < 4) cuePhrase(S, N('love'), { root: 74, beat: 0.9 * Math.pow(1.3, n), vel: 0.034 * (1 - n * 0.18), voice: n % 2 ? V.pad : V.flute, keep: 0.75 - n * 0.12, cents: 30 + n * 15 }); } },
+    { name: 'The grave: the Wilis\' theme high and cold in glass bells, a hollow open fifth', wet: 0.85,
+      drone: [[57, 0.011], [64, 0.007]], every: [16, 24],
+      phrase: (S) => cuePhrase(S, N('wilis'), { root: 86, beat: 1.2, vel: 0.022, voice: V.bell }) },
+    { name: 'Myrtha and the Wilis: the Wilis\' theme in octaves, strings and clarinet, a timpani stroke, bare fifth', wet: 0.7,
+      drone: [[38, 0.03], [45, 0.02]], every: [17, 24],
+      phrase: (S) => { timpVoice(S.bus, mtof(38), ctx.currentTime + 0.2, 0.06); cuePhrase(S, N('wilis'), { root: 62, beat: 0.9, vel: 0.03, voice: V.strings, under: [V.tone('clar'), 12, 0.018] }); } },
+    { name: 'Albrecht\'s entrance: the love theme in minor, low strings in the dark', wet: 0.75,
+      drone: [[38, 0.024], [41, 0.011], [45, 0.014]], every: [18, 26],
+      phrase: (S) => cuePhrase(S, N('love'), { root: 50, beat: 1.1, vel: 0.034, voice: V.strings, map: MINOR, under: [V.pad, 12, 0.014] }) },
+    { name: 'Dawn and the ending: a soft A to D cadence, then bells as the light returns', wet: 0.7,
+      drone: [[50, 0.016], [57, 0.012], [62, 0.008]], every: [11, 18],
+      start: (S) => { const t = ctx.currentTime + 1.5; [57, 61, 64].forEach((m) => padVoice(S.bus, mtof(m), t, 4, 0.02)); [50, 54, 57, 62].forEach((m) => padVoice(S.bus, mtof(m), t + 4.5, 10, 0.018)); },
+      phrase: (S) => cuePhrase(S, pick(DAWN_BELLS), { root: 86, beat: 0.8, vel: 0.02, voice: V.bell }) },
+  ];
+  let cueWant = -1, cueTimer = 0, cueCur = null;
+  const cueSlots = [];
+  function epFade(p, to, dur) {                                     // equal-power: sine in, cosine out, from wherever it is now
+    const t = ctx.currentTime, from = p.value, c = new Float32Array(48);
+    for (let k = 0; k < 48; k++) { const x = (k / 47) * Math.PI / 2; c[k] = to > from ? from + (to - from) * Math.sin(x) : to + (from - to) * Math.cos(x); }
+    p.cancelScheduledValues(t); p.setValueAtTime(from, t); p.setValueCurveAtTime(c, t + 0.02, dur);
+  }
+  function cueSlot(i) {
+    const C = CUES[i], S = { i, alive: true, dying: false, timers: new Set(), ticks: new Set(), srcs: [], nodes: [], n: 0, end: 0 };
+    S.later = (fn, ms) => { const id = setTimeout(() => { S.timers.delete(id); fn(); }, Math.max(0, ms)); S.timers.add(id); };
+    S.every = (fn, min, max, first) => {                            // self-rescheduling, stops when the slot is released
+      const tick = (id) => { S.ticks.delete(id); if (S.dying || !S.alive) return; if (!hidden && !muted) fn(); const n = setTimeout(() => tick(n), rnd(min, max) * 1000); S.ticks.add(n); };
+      const id = setTimeout(() => tick(id), first * 1000); S.ticks.add(id);
+    };
+    S.out = ctx.createGain(); S.out.gain.value = 0;
+    const d = ctx.createGain(), w = ctx.createGain(), breath = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    d.gain.value = 1 - C.wet * 0.5; w.gain.value = C.wet;
+    S.out.connect(d); d.connect(dry); S.out.connect(w); w.connect(wetIn);
+    S.bus = ctx.createGain(); S.bus.connect(S.out);
+    S.droneBus = ctx.createGain(); S.droneBus.connect(breath); breath.connect(S.bus);
+    lfo.frequency.value = rnd(0.04, 0.07); depth.gain.value = 0.18; lfo.connect(depth); depth.connect(breath.gain); lfo.start();   // the drone breathes
+    S.srcs.push(lfo); S.nodes.push(S.out, d, w, S.bus, S.droneBus, breath, lfo, depth);
+    S.drone = (m, lv) => {
+      const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), f = mtof(m);
+      o.type = 'triangle'; o.frequency.value = f; o.detune.value = rnd(-4, 4); lp.type = 'lowpass'; lp.frequency.value = Math.min(1800, f * 3); g.gain.value = lv;
+      o.connect(lp); lp.connect(g); g.connect(S.droneBus); o.start(); S.srcs.push(o); S.nodes.push(o, lp, g); return g;
+    };
+    C.drone.forEach(([m, lv]) => S.drone(m, lv));
+    if (C.start) C.start(S);
+    S.every(() => { C.phrase(S, S.n); S.n++; }, C.every[0], C.every[1], 1.5);
+    cueSlots.push(S); return S;
+  }
+  function cueFree(S) {
+    S.alive = false; S.timers.forEach(clearTimeout); S.ticks.forEach(clearTimeout); S.timers.clear(); S.ticks.clear();
+    S.srcs.forEach((s) => { try { s.stop(); } catch (e) { /* not started */ } });
+    S.nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } });
+    const k = cueSlots.indexOf(S); if (k >= 0) cueSlots.splice(k, 1);
+  }
+  function cueRelease(S, dur) {
+    S.dying = true; S.ticks.forEach(clearTimeout); S.ticks.clear();   // no new phrases; notes already queued play into the fade
+    epFade(S.out.gain, 0, dur); clearTimeout(S.end); S.end = setTimeout(() => cueFree(S), (dur + 0.8) * 1000);
+  }
+  function cueCommit() {
+    cueTimer = 0;
+    if (!ready) return;
+    const want = scene === 'act1' || scene === 'act2' ? cueWant : -1;
+    if (cueCur && cueCur.i === want) return;
+    const out = cueCur;
+    if (out) cueRelease(out, CUE_XF);
+    let S = null;
+    if (want >= 0) {
+      S = cueSlots.find((s) => s.i === want && s.alive && s !== out);
+      if (S) {                                                       // moving back onto a cue still fading: bring it back
+        clearTimeout(S.end); S.dying = false; S.every(() => { CUES[S.i].phrase(S, S.n); S.n++; }, CUES[S.i].every[0], CUES[S.i].every[1], 3);
+      } else S = cueSlot(want);
+      epFade(S.out.gain, CUE_LEVEL, CUE_XF);
+    }
+    cueCur = S;
+    cueSlots.forEach((s) => { if (s !== S && s !== out && !s.quick) { s.quick = true; cueRelease(s, 0.8); } });   // cap: one in, one out
+  }
+  function cueQueue() { clearTimeout(cueTimer); cueTimer = setTimeout(cueCommit, CUE_SETTLE); }
+  function setSceneCue(i) {
+    cueWant = Number.isInteger(i) && CUES[i] ? i : -1;
+    if (ready) cueQueue();
   }
 
   // ---- Public ----
@@ -524,7 +718,7 @@ const Sound = (() => {
       dry.connect(master); wetIn.connect(reverb); reverb.connect(wet); wet.connect(master);
       master.connect(limiter); limiter.connect(analyser); limiter.connect(ctx.destination);
       buildLayers(); ready = true;
-      applyMix(1.5);
+      applyMix(1.5); cueCommit();
       master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, ctx.currentTime, 1.6);
       document.addEventListener('visibilitychange', onVisibility);
       if (document.hidden) onVisibility();
@@ -547,6 +741,7 @@ const Sound = (() => {
   function setScene(name) {
     if (!{ plan: 1, theatre: 1, act1: 1, act2: 1, street: 1 }[name]) return;
     const was = scene; scene = name; applyMix(was === 'plan' ? 2.2 : 1.6);                                   // time constant 1.6 s: settles in about 5 s
+    cueQueue();                                                                                               // cues play only in the acts
   }
   function setProgress(p) {
     const q = Math.min(1, Math.max(0, +p || 0));
@@ -561,8 +756,7 @@ const Sound = (() => {
   }
 
   return {
-    init, setScene, setProgress, mute, swell, playMotif, stopMotif, focus, groupGain,
-    GROUPS, focused: () => focusGroup, playing: () => !!motifBus,
+    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, playing: () => !!motifBus,
     useMotifs: (b) => { useMotifs = !!b; },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level
@@ -571,7 +765,7 @@ const Sound = (() => {
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 
