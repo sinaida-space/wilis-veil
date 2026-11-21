@@ -14,6 +14,13 @@ const SRC = {
   hugo: W('Hugo, Fantômes, in Les Orientales', 'https://fr.wikisource.org/wiki/Les_Orientales/Fant%C3%B4mes'),
   eifman: W('Eifman Ballet, Red Giselle (official)', 'https://eifmanballet.com/performances/5'),
   rbo: W('Royal Ballet and Opera, Ballet essentials: Giselle', 'https://www.rbo.org.uk/ballet-essentials-giselle'),
+  // Pass N6 (Marian Smith). The book itself was not read: its pages are cited as Hibberd (2002) and Urista (2011) cite them.
+  smith2000: W('Smith, Ballet and Opera in the Age of Giselle (Princeton University Press, 2000)', 'https://doi.org/10.1515/9781400832477'),
+  hibberd: W('Hibberd, review of Smith (2000), Current Musicology 74 (2002), pp. 228 to 236', 'https://doi.org/10.7916/cm.v0i74.4918'),
+  clark: W('Clark, review of Smith (2000), Cambridge Opera Journal 13(2) (2001), pp. 191 to 196', 'https://doi.org/10.1017/S0954586701001914'),
+  urista: W('Urista, Giselle’s mad scene (MFA thesis, University of Oregon, 2011)', 'https://hdl.handle.net/1794/11502'),
+  pnb: W('Pacific Northwest Ballet, Giselle: notes by Marian Smith and an essay by Marian Smith and Doug Fullington', 'https://www.pnb.org/repertory/giselle/'),
+  takte: W('Fullington and Smith, Meticulous revision: Giselle on a firm footing at last, [t]akte 2/2024 (Bärenreiter)', 'https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm'),
 };
 export { SRC };
 
@@ -39,10 +46,12 @@ export const SCENE_MORE = [
   { p: [
     'Théophile Gautier’s libretto opens in a village of vine-growers, in what the text calls “une riante vallée de l’Allemagne”, among the hills of Thuringia. The Royal Ballet’s synopsis for Peter Wright’s production calls the place a Rhineland village.',
     'Gautier’s printed version names the lover Albert, Duke of Silesia, and gives the premiere as 28 June 1841 at the Académie royale de musique in Paris, with music by Adolphe Adam.',
-  ], s: ['gautier', 'rbo'] },
+    'Marian Smith writes in her notes for Pacific Northwest Ballet that Gautier overstated the speed of the work, and that Giselle took about two months to create. Smith adds that the Opéra’s director Léon Pillet pushed the project on to profit from Carlotta Grisi’s recent success dancing in Donizetti’s opera La Favorite.',
+  ], s: ['gautier', 'rbo', 'pnb'] },
   { p: [
     'In Gautier’s libretto the lover is Albert, Duke of Silesia, who lives in the village disguised as the peasant Loys. Hilarion, the gamekeeper, is his rival for Giselle.',
-  ], s: ['gautier'] },
+    'The musicologist Marian Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue in the orchestra: two instruments answer each other while Wilfrid begs Albert to drop the disguise, until Albert sends him away (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19). Smith adds in Alastair Macaulay’s Q&A that the 1842 rehearsal score has Wilfrid question Albert’s costume, and that their argument returns at the grave in Act II.',
+  ], s: ['gautier', 'smith2000', 'urista', 'mac'] },
   { p: [
     'Giselle’s love of dancing has a literary source. In Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, a Spanish girl of fifteen loves the ball too much, catches a chill when she leaves it in the early morning, and dies.',
     'Alastair Macaulay’s Q&A reports that Gautier was inspired by Hugo’s poem, and that the music historian Marian Smith links it to Giselle’s weak heart.',
@@ -51,10 +60,12 @@ export const SCENE_MORE = [
     'In the libretto Berthe describes her daughter as “bien délicate”, a mother’s worry about a fragile heart.',
     'The Wilis come from Heinrich Heine. In his essay Elementargeister, in Der Salon (volume 3, Hamburg, 1837), Heine writes that the Willis are brides who died before their wedding, and that a man they meet on the road must dance with them until he drops dead. Heine places the belief in a part of Austria and calls it Slavic in origin. The French version that Gautier prints at the head of his libretto says the tradition is known in the Slavic lands.',
     'Gautier’s libretto opens with the same legend: the Wilis are brides who died before their wedding day, doomed to dance at midnight.',
-  ], s: ['gautier', 'heine'] },
+    'Marian Smith says in Alastair Macaulay’s Q&A that the 1842 rehearsal score gives Giselle cues of disbelief during Berthe’s tale of the Wilis. For Smith these cues show Giselle’s rebellious streak.',
+  ], s: ['gautier', 'heine', 'mac'] },
   { p: [
     'In the libretto Bathilde is the daughter of the Prince of Courland and the fiancée of Albert.',
     'Later stagings changed the court. On 17 January 1843 Fanny Cerrito danced a four-act version at La Scala in Milan, in which the Duke of Courland becomes a “Prince of Serbia” and the action moves to Bosnia.',
+    'Marian Smith says in Alastair Macaulay’s Q&A that the 1842 rehearsal score scripts a real conversation between the two young women. Bathilde asks about Giselle’s life, Giselle answers that she works in the morning and dances in the evening, and Bathilde gives her a necklace and invites her to her own wedding.',
   ], s: ['gautier', 'mac'] },
   { p: [
     'In Gautier’s libretto the villagers declare Giselle queen of the grape harvest and crown her with flowers and vine leaves. Hilarion then exposes Loys by showing the village the sword and cloak found in his hut.',
@@ -63,17 +74,20 @@ export const SCENE_MORE = [
     'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and takes up his sword, and is about to fall on its point when her mother Berthe tears it from her. Giselle then dances until she is exhausted, and she dies.',
     'Marian Smith notes in Alastair Macaulay’s Q&A that Gautier’s open letter to Heine, printed in La Presse on 5 July 1841, has the sword’s point pierce Giselle’s heart before it is snatched away. Smith adds that the Titus and Justamant manuscripts show that Giselle did not stab herself in performance, and in her reading Giselle dies because Albert breaks her heart.',
     'English National Ballet’s article on Mary Skeaping states that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Alastair Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
-  ], s: ['gautier', 'mac', 'skeaping'] },
+    'Marian Smith hears Giselle’s voice in Adam’s score: a high, trembling figure in the violins at the start of the mad scene is her laughter (Smith, 2000, p. 183, as cited in Urista, 2011, p. 20). Dawn Urista notes that Henri Justamant’s notation of the 1860s also has Giselle laugh foolishly at this point.',
+  ], s: ['gautier', 'mac', 'skeaping', 'smith2000', 'urista'] },
   { p: [
     'Act II is set in a forest beside a pond, lit by the moon. Gautier’s libretto gives Giselle’s grave a cross of white marble.',
     'A review of Fanny Elssler in the Morning Herald of 1842, quoted by Macaulay, already mentions “the pale glimmer of the moon”.',
     'Some productions say Giselle lies in unconsecrated ground because she took her life. Peter Wright, quoted in Macaulay’s Q&A, said suicide was a mortal sin that denied her a Christian burial in hallowed ground. Marian Smith calls that idea “fan fiction”, according to Macaulay.',
     'Pacific Northwest Ballet’s Giselle has no cross on the grave. Doug Fullington, quoted in Macaulay’s Q&A, says the cross was seen as “too religious”, and the grave is modelled on the one designed for Dutch National Opera & Ballet.',
-  ], s: ['gautier', 'mac'] },
+    'Marian Smith says in Alastair Macaulay’s Q&A that Act II first opened with a comic scene. Gamekeepers camp and drink in the woods, Hilarion warns them, they take off their caps at Giselle’s grave, count the midnight chimes on their fingers and leap away from the will-o’-the-wisps. Smith and Doug Fullington write for Pacific Northwest Ballet that light scenes often leavened serious operas and ballets at the Paris Opéra.',
+  ], s: ['gautier', 'mac', 'pnb'] },
   { p: [
     'Myrtha is the queen of the Wilis. Moyna and Zulmé are two of the Wilis in Gautier’s libretto, and Hilarion, driven by the Wilis, falls into the lake and drowns.',
     'Sources differ on Anna Pavlova’s first Zulma. Keith Money’s biography of Pavlova, cited by Alastair Macaulay, casts her with Lubov Egorova as Moyna on 5 September 1899. Doug Fullington answers that the printed programme for that night lists Lubov Petipa as Zulme, and dates Pavlova’s debut in the role to 26 September 1899. In 1901 Pavlova and Egorova danced Zulme and Moyna together.',
     'In Vladimir Vasiliev’s Bolshoi production of 1997, Moyna and Zulma hurl a still-dancing Hilarion into the lake.',
+    'Marian Smith says in Alastair Macaulay’s Q&A that Myrtha’s solo follows the sections of an operatic recitative and cabaletta, though Adam never names them, because the Opéra’s audience knew both genres. Smith also places the Wilis’ first ensemble in a popular type of the 1840s, the scene for women alone, such as the bathing scene in Meyerbeer’s Les Huguenots.',
   ], s: ['gautier', 'mac'] },
   { p: [
     'In Gautier’s libretto Albert, pale and in disarray after Giselle’s death, comes with his squire Wilfrid to the cross at her grave. Giselle, now a Wili, throws him a flower and protects him when the other Wilis pursue him to the cross.',
@@ -119,6 +133,16 @@ export const BEHIND = [
     'Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, tells of a fifteen-year-old Spanish girl who loved the ball too much and died after leaving it. Gautier drew inspiration from it, according to Macaulay’s Q&A.',
     'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre (Charpentier, 1882), where it is credited as written with Jules-Henri Vernoy de Saint-Georges and Jean Coralli.',
   ], s: ['heine', 'hugo', 'gautier', 'mac'] },
+  { id: 'smith', name: 'What Marian Smith showed', sub: 'Ballet and opera in Giselle’s Paris', kicker: 'Musicology · Smith, 2000', p: [
+    'The musicologist Marian Smith, whose 2000 book Ballet and Opera in the Age of Giselle won the de la Torre Bueno Prize for dance scholarship, studies ballet and opera at the Paris Opéra side by side. Sarah Hibberd’s review in Current Musicology gives her central argument: in the 1830s and 1840s the long partnership of opera and ballet at the Opéra had not yet ended, and audiences followed the conventions of both (Smith, 2000, pp. xiii–xiv, as cited in Hibberd, 2002, p. 228).',
+    'Marian Smith shows that a ballet-pantomime told its story largely through the orchestra. In her first chapter, as Sarah Hibberd summarises it, the music of a mime scene could set a mood, sketch a character, imitate noises, quote national tunes, bring back recurring motifs and borrow well-known passages, and critics of the time found it clearer than the gestures (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229).',
+    'Marian Smith describes the air parlant, a “speaking tune”: the orchestra played a few bars of a song or opera air that the audience knew, and its unsung words explained the action on stage (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229).',
+    'Marian Smith’s second chapter sets out the family resemblance of the two genres: shared subjects and settings, dance equivalents of aria, recitative, ensemble and chorus, the same taste for tableaux, and many of the same artists and stage staff (Smith, 2000, chapter 2, as cited in Hibberd, 2002, p. 230).',
+    'Marian Smith’s fourth chapter traces how words entered a silent genre through signs on stage, the printed libretto, instrumental recitative and the air parlant. By the 1830s, in Smith’s account, words were sinking out of sight in ballet scores, and composers wrote more new music in place of borrowed tunes (Smith, 2000, p. 97, as cited in Hibberd, 2002, pp. 231–232).',
+    'Marian Smith’s fifth chapter studies three works in which singers and dancers shared one drama: Auber’s opera La Muette de Portici (1828), whose heroine Fenella is mute and mimes her role, Auber’s Le Dieu et la bayadère (1830), written with Marie Taglioni in mind, and Halévy’s opera-ballet La Tentation (1832) (Smith, 2000, chapter 5, pp. 124–166, as cited in Hibberd, 2002, pp. 232–233).',
+    'Marian Smith’s last chapter argues that the first Giselle behaved much more like an opera than most productions today suggest. Sarah Hibberd sums up how, in Smith’s account, later stagings cut mime and action scenes, let the speaking tunes slip by unnoticed and put the dancer’s virtuosity above the plot (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234).',
+    'Marian Smith’s book closes with Gautier and Saint-Georges’s libretto for Giselle in French with her English translation (Smith, 2000, pp. 227–238, as cited in Urista, 2011, p. 12). Maribeth Clark’s review in the Cambridge Opera Journal lists Smith’s evidence: rehearsal and performance scores, libretti, production books, costume lists and sketches (Clark, 2001, p. 191).',
+  ], s: ['smith2000', 'hibberd', 'clark', 'urista'] },
 ]
 
 // ---------- A small dialog for GISELLES and BEHIND, in the look of the Versions panel ----------

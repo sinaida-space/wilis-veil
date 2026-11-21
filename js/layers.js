@@ -38,6 +38,9 @@ export const LAYERS = [
     body: 'In scene XI Giselle, shaken by Hilarion’s proof, leans against a tree and seems about to fall. In scene XII Bathilde shows her engagement ring and calls Albert her fiancé. Giselle seizes the sword and is about to fall on its point when Berthe tears it away. Giselle then dances, remembers her steps with Albert and dies in Berthe’s arms. Albert takes up the sword to kill himself, and the Prince disarms him. Marian Smith says in Macaulay’s Q&A that the scene’s link to Donizetti’s opera Lucia di Lammermoor is hard to miss, and that Adam wrote prayer music for it, an imagined wedding in the manner of Lucia’s, which was dropped before the first night.',
     refs: ['src-gautier-1882', 'src-macaulay-qa', 'src-urista-2011'] },
 
+  { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Music that speaks',
+    body: 'On the hillside a shepherd boy waves his hat with both arms raised, a gesture that needs no words. The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside such gestures, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19).',
+    refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
   // ---------- Act II: Friedrich, "The Abbey in the Oakwood" ----------
   { id: 'marble-cross', act: 2, scenes: [7, 9], uv: [0.755, 0.91], type: 'Libretto', title: 'The marble cross',
     body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks was seen in Seattle as too religious.',
@@ -63,4 +66,7 @@ export const LAYERS = [
   { id: 'albert-dies', act: 2, scenes: [10], uv: [0.82, 0.50], type: 'Productions', title: 'When Albert dies',
     body: 'In Gautier’s libretto Albert survives the night and holds out his hand to Bathilde. Alastair Macaulay writes in his Q&A that in a number of productions between 1844 and 1945 Albert died at the end of the ballet. Serge Lifar, who staged Giselle at the Paris Opéra in February 1932, described giving Albert an ideal of which his death in the name of love is the symbol, according to the Fondation Serge Lifar.',
     refs: ['src-gautier-1882', 'src-macaulay-qa', 'src-lifar-fondation'] },
+  { id: 'lost-comic-scene', act: 2, scenes: [7], uv: [0.250, 0.870], type: 'History', title: 'The lost comic scene',
+    body: 'Marian Smith says in Alastair Macaulay’s Q&A that Act II first opened with gamekeepers camping and drinking in the woods near Giselle’s grave. Hilarion warns them, they take off their caps at the grave, count the midnight chimes on their fingers and leap away from the will-o’-the-wisps. Smith says that only part of this music is played today, without the humour. Smith and Doug Fullington write for Pacific Northwest Ballet that light scenes often leavened serious operas and ballets at the Paris Opéra, and Smith says in the Q&A that the company’s Seattle staging restored the scene.',
+    refs: ['src-macaulay-qa', 'src-pnb-giselle'] },
 ];

@@ -117,7 +117,8 @@ function sources() {
 
 walk(); choices(); theatre(); atlas(); versions();
 sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
-sequence('behind', 'Behind the story', 'Romanticism, ballet blanc, the literary sources and related ballets, as in the Archive.', BEHIND);
+sequence('behind', 'Behind the story', 'Romanticism, ballet blanc, the literary sources and related ballets, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
+sequence('smith', 'What Marian Smith showed', 'Marian Smith’s findings on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
 lifar(); sources();
 
 const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>

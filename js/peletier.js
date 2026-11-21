@@ -303,7 +303,7 @@ const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
-  listenQ: 'Adolphe Adam gave the main characters tunes of their own. Tap a theme to hear it played by the small orchestra of this page.',
+  listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it played by the small orchestra of this page.',
   findH: 'Find the Wilis',
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',

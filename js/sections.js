@@ -26,6 +26,10 @@ const S = {
   skeaping: { t: "English National Ballet (2024), Mary Skeaping and her research into recreating Giselle in the original Romantic style", u: "https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/" },
   livryRev: { t: "d’Arcy, C. (2021), Emma Livry brûlée à l’Opéra, un événement médiatique et judiciaire (1862–1875), Romantisme, 193, 61–71", u: "https://revues.armand-colin.com/lettres-langues/romantisme/romantisme-ndeg193-32021/emma-livry-brulee-lopera-evenement-mediatique-judiciaire-1862-1875" },
   qb: { t: "Queensland Ballet (2022), The music of Giselle", u: "https://www.queenslandballet.com.au/news/the-music-of-giselle" },
+  smith2000: { t: "Smith, M. (2000), Ballet and opera in the age of Giselle, Princeton University Press", u: "https://doi.org/10.1515/9781400832477" },
+  hibberd: { t: "Hibberd, S. (2002), review of Smith (2000), Current Musicology, 74, 228–236", u: "https://doi.org/10.7916/cm.v0i74.4918" },
+  takte: { t: "Fullington, D., & Smith, M. (2024), Meticulous revision: Giselle on a firm footing at last, [t]akte 2/2024", u: "https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm" },
+  pnb: { t: "Pacific Northwest Ballet, Giselle: notes by Marian Smith", u: "https://www.pnb.org/repertory/giselle/" },
 };
 
 export const SECTIONS = [
@@ -144,6 +148,16 @@ export const SECTIONS = [
         h: "How fast he wrote",
         body: "Gautier said that Adam finished the score in less than a week, and Adam’s unpublished memoirs speak once of eight days and once of three weeks, according to Cyril Beaumont as cited by Dawn Urista. The Petipa Society calls the three weeks quite an exaggeration and dates Act I to April 1841, the pas de deux of Act II to 30 May and the rest of the act and the finale to early June. Marian Smith, a musicologist who has studied Adam’s composing score, reports that he signed and dated each section as he finished it, with three sections signed by 11 April 1841 and the last on 3 June 1841, as Urista cites her.",
         sources: [S.petipa, S.urista],
+      },
+      {
+        h: "Music that speaks",
+        body: "The musicologist Marian Smith argues that the first Giselle behaved much more like an opera than most productions today suggest, with mime scenes whose music imitated speech (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234). In Smith’s reading of Adam’s score, two instruments argue for Albert and his squire Wilfrid, and a high, trembling violin figure is Giselle’s laughter at the start of the mad scene (Smith, 2000, pp. 178, 183, as cited in Urista, 2011, pp. 19–20). Smith also hears two sound worlds in her notes for Pacific Northwest Ballet: a bright Act I, mostly in major keys, and an Act II of flat keys, unstable harmony, muted strings, tremolo, harmonics and low brass.",
+        sources: [S.smith2000, S.hibberd, S.urista, S.pnb],
+      },
+      {
+        h: "The 1841 sources",
+        body: "Doug Fullington and Marian Smith, who edited Adam’s score for Bärenreiter, describe its sources in the publisher’s magazine [t]akte in 2024. Adam’s autograph in the Bibliothèque nationale de France carries his own notes on the action, and the Opéra used the original orchestral parts from 1841 to 1868. A rehearsal score of 1841 or 1842, now in the Theatre Museum in St Petersburg and probably annotated by the ballet master Antoine Titus, shows how the music fitted the mime and action scenes. Fullington and Smith print those annotations above the music and give in appendices the music cut from the ballet, some of it probably before the premiere, and the peasant pas de deux by Friedrich Burgmüller added shortly before the first night.",
+        sources: [S.takte],
       },
       {
         h: "Giselle’s tune",
