@@ -62,21 +62,6 @@ export const SECTIONS = [
         body: "Richard Wagner, the composer who built his own theatre for his Ring cycle, opened the Bayreuth Festspielhaus on 13 August 1876. Its auditorium is fan-shaped, modelled on the ancient amphitheatre, with steeply rising seats. The traditional side boxes were removed to avoid a hierarchy among the audience, and Wagner was reportedly the first to keep the hall dark during the performance. The orchestra pit sinks in steps and runs under the stage, out of sight.",
         sources: [S.bayreuth],
       },
-      {
-        h: "Amsterdam, 1986",
-        body: "The Dutch National Opera & Ballet opened in 1986 and seats about 1,600 people. Google Arts & Culture describes the hall as a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage. The building is credited to the architects Wilhelm Holzbauer and Cees Dam. Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.",
-        sources: [S.timeout, S.gaAms, S.eArch],
-      },
-      {
-        h: "Royal boxes, and a smoking room",
-        body: "At the Royal Opera House in Covent Garden, rebuilt by Edward Middleton Barry in 1858, the royal box sat beside the proscenium on the grand tier and had its own entrance from Floral Street. The royal suite held a lobby, a staircase, an ante-room with a mirror so that attendants could see the stage, and a basement foyer described as a “foyer or smoking-room”. Barry’s proscenium carried a medallion portrait of Queen Victoria, and a great gas chandelier hung in the hall and could be lowered through the ceiling. The Survey of London shows a royal retiring room only at Drury Lane, in a 1965 photograph, so no retiring room is claimed for Covent Garden.",
-        sources: [S.survey],
-      },
-      {
-        h: "The Tsar’s box and the Phantom’s",
-        body: "In Moscow the Bolshoi’s central box was the royal box, and the Russian imperial crest of 1856 still hangs above it. At the Palais Garnier the Opéra places Box 5, the one the Phantom claims in Gaston Leroux’s novel, beside the stage on the garden side. Charles Garnier, the architect who won the competition for that house in 1860, had to pay 120 francs for his own box in the second circle.",
-        sources: [S.bolshoi, S.garnierPdf, S.leroux, S.opera19],
-      },
     ],
   },
   {

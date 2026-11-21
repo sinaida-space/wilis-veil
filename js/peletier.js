@@ -3,6 +3,8 @@
 // shed points that build the hall upward: the theatre is drawn in light, after the long-exposure dancer of Armin
 // Hofmann's 1959 Giselle poster, with gaslit fog. Black and white, a muted gaslight tint per section.
 
+import { theatreAtlas } from './atlas.js';
+
 const $ = (id) => document.getElementById(id);
 const lerp = (a, b, t) => a + (b - a) * t;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -313,71 +315,6 @@ function wireMoment(isReduced) {
     setTimeout(() => { f.classList.add('still'); f.querySelector('.w-cap').textContent = WIRE_UI.done; }, isReduced() ? 50 : 2300);
   });
   return f;
-}
-// ---------- Pass 22: Auditorium floor plans that morph (Le Peletier ring, Bayreuth fan, Amsterdam balconies) ----------
-// Plan view, stage at the top. Points ease from one layout to the next; nothing animates while the plan is still.
-const PLAN_N = 615;
-const PLAN_CAP = {   // captions taken from the auditorium spreads in js/sections.js (DRAFT wording)
-  peletier: ['Le Peletier, 1841', 'Alexis Donnet, who surveyed the Paris theatres, counted 41 boxes on each tier. In a ring of boxes, every box faces the stage and every other box across the hall.'],
-  bayreuth: ['Bayreuth, 1876', 'A fan of steeply rising seats. The side boxes were removed to avoid a hierarchy among the audience.'],
-  amsterdam: ['Amsterdam, 1986', 'A proscenium theatre with two semi-circular balconies, which keep the balcony seats close to the stage.'],
-};
-function planFor(h) { return /Bayreuth/.test(h || '') ? 'bayreuth' : (/Amsterdam/.test(h || '') ? 'amsterdam' : 'peletier'); }
-function planLayout(name) {
-  const out = new Float32Array(PLAN_N * 2), h = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
-  for (let i = 0; i < PLAN_N; i++) {
-    let x = 0, y = 0;
-    if (name === 'peletier') {                       // 5 tiers x 41 boxes, 3 grains each, a horseshoe open to the stage
-      const box = (i / 3) | 0, tier = (box / 41) | 0, b = box % 41, th = (-0.8 + 1.6 * (b + 0.15 + 0.7 * h(i)) / 41) * Math.PI;
-      const r = 0.46 + tier * 0.075 + 0.03 * h(i + 7);
-      x = r * Math.sin(th) * 0.95; y = 0.12 - r * Math.cos(th);
-    } else if (name === 'bayreuth') {                // one wedge of rows, focus behind the stage
-      const row = i % 14, k = (i / 14 | 0) / (PLAN_N / 14), r = 0.42 + row * 0.062, a = (k - 0.5) * 0.95;   // rows read as arcs
-      x = r * Math.sin(a) * 1.25; y = -0.98 + r * Math.cos(a) + 0.006 * h(i);
-    } else {                                         // stalls fan plus two curved balconies above them
-      const part = i < 300 ? 0 : (i < 458 ? 1 : 2), j = part === 0 ? i : (part === 1 ? i - 300 : i - 458), n = part === 0 ? 300 : 157;
-      const row = part === 0 ? j % 8 : j % 4, k = (part === 0 ? (j / 8 | 0) / (300 / 8) : (j / 4 | 0) / (n / 4));
-      const r = part === 0 ? 0.3 + row * 0.055 : (part === 1 ? 0.83 : 1.0) + row * 0.025, span = part === 0 ? 1.5 : 2.4;
-      const a = (k - 0.5) * span; x = r * Math.sin(a) * 1.05; y = -0.72 + r * Math.cos(a);
-    }
-    out[i * 2] = x; out[i * 2 + 1] = y;
-  }
-  return out;
-}
-function floorPlan(isReduced) {
-  const el = document.createElement('figure'); el.className = 'pel-plan';
-  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="pp-tabs" role="group" aria-label="Three halls">${Object.entries(PLAN_CAP).map(([k, [t]]) => `<button type="button" data-plan="${k}" aria-pressed="false">${t}</button>`).join('')}</div><figcaption aria-live="polite"></figcaption>`;
-  const cv = el.querySelector('canvas'), c2 = cv.getContext('2d'), L = {};
-  for (const k of Object.keys(PLAN_CAP)) L[k] = planLayout(k);
-  let cur = L.peletier.slice(), from = cur.slice(), target = 'peletier', t0 = 0, raf = 0, ink = '#0b0b0b', tint = '#bea464';
-  function draw(now) {
-    const w = cv.clientWidth, hgt = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
-    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr); }
-    const D = 1.7, u = isReduced() ? 1 : Math.min(1, (now - t0) / (D * 1000)), to = L[target];
-    for (let i = 0; i < PLAN_N; i++) {                  // a stagger by index so the hall re-forms as a wave, never a cut
-      const s = Math.min(1, Math.max(0, (u * 1.35 - (i / PLAN_N) * 0.35))), e = s * s * (3 - 2 * s);
-      cur[i * 2] = from[i * 2] + (to[i * 2] - from[i * 2]) * e; cur[i * 2 + 1] = from[i * 2 + 1] + (to[i * 2 + 1] - from[i * 2 + 1]) * e;
-    }
-    c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.clearRect(0, 0, w, hgt);
-    const sc = Math.min(w / 2.5, hgt / 1.75), cx = w / 2, cy = hgt * 0.6;
-    c2.fillStyle = tint; c2.fillRect(cx - sc * 0.42, cy - sc * 0.98, sc * 0.84, 2);     // the stage front
-    c2.fillStyle = ink; c2.globalAlpha = 0.8;
-    for (let i = 0; i < PLAN_N; i++) c2.fillRect(cx + cur[i * 2] * sc - 0.9, cy + cur[i * 2 + 1] * sc - 0.9, 1.8, 1.8);
-    c2.globalAlpha = 1;
-    if (u < 1) raf = requestAnimationFrame(draw); else raf = 0;
-  }
-  function to(k) {
-    if (!L[k]) return;
-    const cs = getComputedStyle(el); ink = cs.color || ink; tint = cs.getPropertyValue('--t-c').trim() || tint;
-    el.querySelectorAll('[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === k)));
-    el.querySelector('figcaption').textContent = PLAN_CAP[k][1];
-    from = cur.slice(); target = k; t0 = performance.now();
-    if (!raf) raf = requestAnimationFrame(draw);
-  }
-  el.addEventListener('click', (e) => { const b = e.target.closest('[data-plan]'); if (b) to(b.dataset.plan); });
-  // The panel is hidden when the plan is first built: redraw once it has a size (and on every resize).
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (!raf && cv.clientWidth) raf = requestAnimationFrame(draw); }).observe(cv);
-  return { el, to };
 }
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 // Orchestra pit, pass 22 (all strings DRAFT). The groups are the page's own small arrangement; x = where they glow in the pit.
@@ -837,7 +774,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
     if (sp.wire) box.appendChild(wireMoment(isReduced));
-    if (k === 'auditorium') { if (!P.plan) { P.plan = floorPlan(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); } P.plan.to(planFor(sp.h)); }
+    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // pass 23: the theatre atlas replaces the floor-plan morph
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';
       for (const s of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${s.t} ↗`; li.appendChild(a); ul.appendChild(li); }
