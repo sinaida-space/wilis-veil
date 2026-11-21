@@ -295,7 +295,105 @@ const STUB = [
 ];
 const SEC_NAME = { auditorium: 'Auditorium', rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
 const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i, backstage: /back|mach/i, pit: /pit|orch|score|adam/i };
+// ---------- Pass 22: the wire that never flew (Backstage) ----------
+// A thin line of light hangs a small figure from a rail. A tap sends the stagehand along it into a painted flat;
+// then the line fades and the stage stills. Reduced motion: the line simply fades. Strings DRAFT.
+const WIRE_UI = { go: 'Send the stagehand up', done: 'The wire flights were dropped.', label: 'A figure hanging from a wire rail above the stage' };
+function wireMoment(isReduced) {
+  const f = document.createElement('figure'); f.className = 'pel-wire';
+  f.innerHTML = `<svg viewBox="0 0 300 120" role="img" aria-label="${WIRE_UI.label}">
+    <line class="w-rail" x1="14" y1="14" x2="286" y2="14"/>
+    <rect class="w-flat" x="236" y="30" width="34" height="78"/>
+    <g class="w-fly"><line class="w-line" x1="60" y1="14" x2="60" y2="62"/><circle class="w-body" cx="60" cy="67" r="5"/><line class="w-body" x1="60" y1="72" x2="60" y2="90"/><line class="w-body" x1="52" y1="78" x2="68" y2="78"/></g>
+    <line class="w-floor" x1="0" y1="112" x2="300" y2="112"/></svg>
+    <figcaption><button type="button" class="w-go">${WIRE_UI.go}</button><span class="w-cap" aria-live="polite"></span></figcaption>`;
+  f.querySelector('.w-go').addEventListener('click', (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    f.classList.add(isReduced() ? 'still' : 'go');
+    setTimeout(() => { f.classList.add('still'); f.querySelector('.w-cap').textContent = WIRE_UI.done; }, isReduced() ? 50 : 2300);
+  });
+  return f;
+}
+// ---------- Pass 22: Auditorium floor plans that morph (Le Peletier ring, Bayreuth fan, Amsterdam balconies) ----------
+// Plan view, stage at the top. Points ease from one layout to the next; nothing animates while the plan is still.
+const PLAN_N = 615;
+const PLAN_CAP = {   // captions taken from the auditorium spreads in js/sections.js (DRAFT wording)
+  peletier: ['Le Peletier, 1841', 'Alexis Donnet, who surveyed the Paris theatres, counted 41 boxes on each tier. In a ring of boxes, every box faces the stage and every other box across the hall.'],
+  bayreuth: ['Bayreuth, 1876', 'A fan of steeply rising seats. The side boxes were removed to avoid a hierarchy among the audience.'],
+  amsterdam: ['Amsterdam, 1986', 'A proscenium theatre with two semi-circular balconies, which keep the balcony seats close to the stage.'],
+};
+function planFor(h) { return /Bayreuth/.test(h || '') ? 'bayreuth' : (/Amsterdam/.test(h || '') ? 'amsterdam' : 'peletier'); }
+function planLayout(name) {
+  const out = new Float32Array(PLAN_N * 2), h = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  for (let i = 0; i < PLAN_N; i++) {
+    let x = 0, y = 0;
+    if (name === 'peletier') {                       // 5 tiers x 41 boxes, 3 grains each, a horseshoe open to the stage
+      const box = (i / 3) | 0, tier = (box / 41) | 0, b = box % 41, th = (-0.8 + 1.6 * (b + 0.15 + 0.7 * h(i)) / 41) * Math.PI;
+      const r = 0.46 + tier * 0.075 + 0.03 * h(i + 7);
+      x = r * Math.sin(th) * 0.95; y = 0.12 - r * Math.cos(th);
+    } else if (name === 'bayreuth') {                // one wedge of rows, focus behind the stage
+      const row = i % 14, k = (i / 14 | 0) / (PLAN_N / 14), r = 0.42 + row * 0.062, a = (k - 0.5) * 0.95;   // rows read as arcs
+      x = r * Math.sin(a) * 1.25; y = -0.98 + r * Math.cos(a) + 0.006 * h(i);
+    } else {                                         // stalls fan plus two curved balconies above them
+      const part = i < 300 ? 0 : (i < 458 ? 1 : 2), j = part === 0 ? i : (part === 1 ? i - 300 : i - 458), n = part === 0 ? 300 : 157;
+      const row = part === 0 ? j % 8 : j % 4, k = (part === 0 ? (j / 8 | 0) / (300 / 8) : (j / 4 | 0) / (n / 4));
+      const r = part === 0 ? 0.3 + row * 0.055 : (part === 1 ? 0.83 : 1.0) + row * 0.025, span = part === 0 ? 1.5 : 2.4;
+      const a = (k - 0.5) * span; x = r * Math.sin(a) * 1.05; y = -0.72 + r * Math.cos(a);
+    }
+    out[i * 2] = x; out[i * 2 + 1] = y;
+  }
+  return out;
+}
+function floorPlan(isReduced) {
+  const el = document.createElement('figure'); el.className = 'pel-plan';
+  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="pp-tabs" role="group" aria-label="Three halls">${Object.entries(PLAN_CAP).map(([k, [t]]) => `<button type="button" data-plan="${k}" aria-pressed="false">${t}</button>`).join('')}</div><figcaption aria-live="polite"></figcaption>`;
+  const cv = el.querySelector('canvas'), c2 = cv.getContext('2d'), L = {};
+  for (const k of Object.keys(PLAN_CAP)) L[k] = planLayout(k);
+  let cur = L.peletier.slice(), from = cur.slice(), target = 'peletier', t0 = 0, raf = 0, ink = '#0b0b0b', tint = '#bea464';
+  function draw(now) {
+    const w = cv.clientWidth, hgt = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr); }
+    const D = 1.7, u = isReduced() ? 1 : Math.min(1, (now - t0) / (D * 1000)), to = L[target];
+    for (let i = 0; i < PLAN_N; i++) {                  // a stagger by index so the hall re-forms as a wave, never a cut
+      const s = Math.min(1, Math.max(0, (u * 1.35 - (i / PLAN_N) * 0.35))), e = s * s * (3 - 2 * s);
+      cur[i * 2] = from[i * 2] + (to[i * 2] - from[i * 2]) * e; cur[i * 2 + 1] = from[i * 2 + 1] + (to[i * 2 + 1] - from[i * 2 + 1]) * e;
+    }
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.clearRect(0, 0, w, hgt);
+    const sc = Math.min(w / 2.5, hgt / 1.75), cx = w / 2, cy = hgt * 0.6;
+    c2.fillStyle = tint; c2.fillRect(cx - sc * 0.42, cy - sc * 0.98, sc * 0.84, 2);     // the stage front
+    c2.fillStyle = ink; c2.globalAlpha = 0.8;
+    for (let i = 0; i < PLAN_N; i++) c2.fillRect(cx + cur[i * 2] * sc - 0.9, cy + cur[i * 2 + 1] * sc - 0.9, 1.8, 1.8);
+    c2.globalAlpha = 1;
+    if (u < 1) raf = requestAnimationFrame(draw); else raf = 0;
+  }
+  function to(k) {
+    if (!L[k]) return;
+    const cs = getComputedStyle(el); ink = cs.color || ink; tint = cs.getPropertyValue('--t-c').trim() || tint;
+    el.querySelectorAll('[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === k)));
+    el.querySelector('figcaption').textContent = PLAN_CAP[k][1];
+    from = cur.slice(); target = k; t0 = performance.now();
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-plan]'); if (b) to(b.dataset.plan); });
+  // The panel is hidden when the plan is first built: redraw once it has a size (and on every resize).
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (!raf && cv.clientWidth) raf = requestAnimationFrame(draw); }).observe(cv);
+  return { el, to };
+}
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
+// Orchestra pit, pass 22 (all strings DRAFT). The groups are the page's own small arrangement; x = where they glow in the pit.
+const GROUPS = [['winds', 'Flute and clarinet', -4.5], ['strings', 'Violins', -1.5], ['harp', 'Harp', 2], ['basses', 'Cellos and basses', 5]];
+const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
+const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
+const PIT_UI = {
+  focus: 'Tap a group while a theme plays to hear it up close. Tap it again to hear the whole ensemble.',
+  findH: 'Find the Wilis',
+  findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
+  start: 'Play the three themes', again: 'Play them again',
+  pick: 'Which one was the Wilis’ theme?',
+  silent: 'Sound is off. Turn it on with the sound switch to play the themes.',
+  right: 'Yes, that slow, sinking phrase is the Wilis’ theme. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.',
+  wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
+};
 
 // Clamped Catmull-Rom: tangents never longer than the shorter neighbouring leg, so the flight does not overshoot.
 function hermite(p0, p1, p2, p3, s) {
@@ -319,6 +417,7 @@ const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aS;   // seed, rise group, section, kind (0 surface, 1 edge, 2 light)
 uniform mat4 uVP; uniform vec3 uEye; uniform vec3 uTint[9];
 uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom;
+uniform vec2 uFocus;   // Orchestra pit audio focus: x of the voice group in the pit, strength 0..1
 out vec3 vC;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
@@ -348,6 +447,9 @@ void main() {
   L *= 1.0 + 3.0 * shed * shed;                                       // a spark while it flies
   L *= 1.0 + 0.18 * sin(uTime * 1.3 + seed * 90.0) * uMotion;
   L *= exp(-length(p - uEye) * uFog * 0.8) * smoothstep(0.0, 0.08, uRise);
+  // Audio focus: pit grains near the group in front brighten and pulse gently; the rest of the pit dims a little.
+  float inPit = step(abs(sec - 8.0), 0.5), near = exp(-(p.x - uFocus.x) * (p.x - uFocus.x) / 6.0);
+  L *= 1.0 + uFocus.y * inPit * (3.6 * near * (0.85 + 0.15 * sin(uTime * 2.2 + seed * 6.0)) - 0.35);
   float tint = min(1.0, step(abs(sec - uHot), 0.5) + 0.75 * step(abs(sec - uRoom), 0.5)) * step(0.5, sec);
   vec3 col = mix(vec3(0.86, 0.87, 0.9), uTint[int(sec + 0.5)] * 1.3, tint * 0.9) * (1.0 + 0.5 * tint);
   float ps = uSize * (kind > 0.5 ? 1.25 : 0.9) / max(gl_Position.w, 0.5);
@@ -398,12 +500,13 @@ float dens(vec3 p) {
 float bulb(vec3 p, vec3 c, float r) { vec3 d = p - c; return 1.0 / (1.0 + dot(d, d) / (r * r)); }
 vec3 light(vec3 p) {
   vec3 d = p - vec3(0.0, 17.0, 25.0); float l = length(d);
-  float stage = smoothstep(0.8, 0.97, dot(d / l, normalize(vec3(0.0, -1.0, -0.22)))) * 4.0 / (1.0 + l * l / 140.0) + 0.8 * bulb(p, vec3(0.0, 4.0, 24.0), 5.0);
+  // Pass 22: the stage shaft is narrower and weaker (4.0 -> 2.2, glow 0.8 -> 0.35) and a little less amber, so the warm cloud over the stage at 1440 thins out.
+  float stage = smoothstep(0.86, 0.98, dot(d / l, normalize(vec3(0.0, -1.0, -0.22)))) * 2.2 / (1.0 + l * l / 140.0) + 0.35 * bulb(p, vec3(0.0, 4.0, 24.0), 4.0);
   vec3 c = p - vec3(0.0, 12.45, -4.0); float lc = length(c);
   float chand = 3.2 * bulb(p, vec3(0.0, 12.45, -4.0), 2.4) + smoothstep(0.72, 0.96, -c.y / lc) * 2.2 / (1.0 + lc * lc / 70.0);
   float foot = 1.7 * exp(-pow(p.z - 10.9, 2.0) / 1.2) * exp(-max(p.y - 1.1, 0.0) / 3.2) * step(abs(p.x), 9.5) * step(0.7, p.y);
   float rooms = 1.4 * bulb(p, vec3(0.0, 7.4, 45.5), 2.8) + 1.2 * bulb(p, vec3(-20.05, 10.4, -26.75), 2.0) + 0.5 * bulb(p, vec3(0.0, 6.0, -40.0), 9.0);
-  vec3 col = vec3(1.0, 0.92, 0.78) * (stage + chand + foot + rooms);
+  vec3 col = vec3(1.0, 0.95, 0.86) * stage + vec3(1.0, 0.92, 0.78) * (chand + foot + rooms);
   col += uGlowC * 2.4 * bulb(p, uGlowP, uGlowR) + uRoomC * 1.6 * bulb(p, uRoomP, uRoomR);
   return col;
 }
@@ -625,7 +728,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
   let gl = null, PP, UP = {}, PZ, PL, UL = {}, PFg, UF = {}, PC, UC = {}, vaP, vaL, nL = 0, built = 0, nDraw = 0, D = null;
   let tw = 0, th = 0, fbP = null, txP = null, fbF = null, txF = null, fmt = null, fresh = true;
-  let phase = 'plan', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null;
+  let phase = 'plan', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null, focusX = 0, focusK = 0, focusT = 0;
   let level = 2, locked = false, time = 0, curtain = false;
   const stats = { frames: 0, t0: 0, fps: 0, dts: [] };
   const calm = () => isLight() || isReduced();
@@ -662,7 +765,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3><p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
-      + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">Listen</p>${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false">${t}</button>`).join('')}</div>` : '')
+      + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">Listen</p>${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false">${t}</button>`).join('')}`
+        + `<p class="pel-motifs-h">Bring a group forward</p><p class="pel-gnote">${PIT_UI.focus}</p><div class="pel-groups" role="group" aria-label="Voice groups">${GROUPS.map(([g, t]) => `<button type="button" data-group="${g}" aria-pressed="false">${t}</button>`).join('')}</div>`
+        + `<p class="pel-motifs-h">${PIT_UI.findH}</p><p class="pel-gnote">${PIT_UI.findQ}</p><button type="button" class="pel-find" data-find="1">${PIT_UI.start}</button>`
+        + `<div class="pel-fopts" role="group" aria-label="${PIT_UI.findH}">${PHRASE.map((t, i) => `<button type="button" data-pick="${i}" disabled aria-pressed="false">${t}</button>`).join('')}</div><p class="pel-fres" aria-live="polite"></p></div>` : '')
       + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>'
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
     root.insertBefore(s, veil);
@@ -670,13 +776,58 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.querySelector('h3').textContent = SEC_NAME[k];
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
-      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); renderSec(k); return; }
+      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
+        return;
       }
+      const gb = e.target.closest('[data-group]');
+      if (gb && typeof Sound !== 'undefined' && Sound.focus) {
+        const on = gb.getAttribute('aria-pressed') !== 'true';
+        s.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(on && b === gb)));
+        Sound.focus(on ? gb.dataset.group : null);
+        focusX = (GROUPS.find((x) => x[0] === gb.dataset.group) || [0, 0, 0])[2]; focusT = on ? 1 : 0;
+        if (on && Sound.playing && !Sound.playing()) {                   // nothing playing: start the Wilis' theme so there is something to hear
+          const wb = s.querySelector('[data-motif="wilis"]'); wb.setAttribute('aria-pressed', 'true');
+          Promise.resolve(Sound.playMotif('wilis')).then((sec) => setTimeout(() => wb.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
+        }
+        return;
+      }
+      if (e.target.closest('[data-find]')) { findStart(s); return; }
+      const pk = e.target.closest('[data-pick]');
+      if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
     });
+  }
+  // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
+  let findOrder = null, finding = false;
+  async function findStart(s) {
+    if (finding || typeof Sound === 'undefined' || !Sound.playMotif) return;
+    finding = true; findOrder = ['giselle', 'love', 'wilis'].sort(() => Math.random() - 0.5);
+    const opts = [...s.querySelectorAll('[data-pick]')], res = s.querySelector('.pel-fres'), start = s.querySelector('[data-find]');
+    opts.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); }); res.textContent = ''; start.disabled = true;
+    Sound.focus(null); focusT = 0; s.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    let silent = false;
+    for (let i = 0; i < 3; i++) {
+      if (s.hidden) break;
+      opts[i].setAttribute('aria-pressed', 'true');
+      const sec = await Promise.resolve(Sound.playMotif(findOrder[i]));
+      opts[i].setAttribute('aria-pressed', 'false');
+      if (!sec) { silent = true; break; }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    start.disabled = false; finding = false;
+    if (silent) { res.textContent = PIT_UI.silent; return; }
+    if (s.hidden) return;
+    opts.forEach((b) => { b.disabled = false; }); start.textContent = PIT_UI.again; res.textContent = PIT_UI.pick;
+  }
+  function findPick(s, i) {
+    if (!findOrder) return;
+    const right = findOrder[i] === 'wilis', at = findOrder.indexOf('wilis'), res = s.querySelector('.pel-fres');
+    s.querySelectorAll('[data-pick]').forEach((b, j) => { b.setAttribute('aria-pressed', String(j === i)); b.disabled = true; });
+    res.textContent = right ? PIT_UI.right : PIT_UI.wrong(MOTIF_NAME[findOrder[i]], PHRASE[at]);
+    dispatchEvent(new CustomEvent('wv:theme', { detail: { pick: findOrder[i], right } }));
   }
   function renderSec(k) {
     const P = secPanels[k], d = P.data; if (!d) return;
@@ -686,6 +837,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (sp.h) { const h = document.createElement('h4'); h.textContent = sp.h; box.appendChild(h); }
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
+    if (sp.wire) box.appendChild(wireMoment(isReduced));
+    if (k === 'auditorium') { if (!P.plan) { P.plan = floorPlan(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); } P.plan.to(planFor(sp.h)); }
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';
       for (const s of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${s.t} ↗`; li.appendChild(a); ul.appendChild(li); }
@@ -721,7 +874,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       const u = {}; names.forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
       return [p, u];
     };
-    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom']);
+    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom', 'uFocus']);
     [PZ] = prog(GV, ZF, []);
     [PL, UL] = prog(LV, LF, ['uVP', 'uRise', 'uInk']);
     [PFg, UF] = prog(GV, FG, ['uRes', 'uK', 'uS', 'uEye', 'uFw', 'uR', 'uU', 'uGlowP', 'uGlowC', 'uRoomP', 'uRoomC', 'uTime', 'uSteps', 'uRise', 'uGlowR', 'uRoomR']);
@@ -843,6 +996,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       // Size in pixels at one unit away, scaled to the screen; fewer points get a little more size each.
       gl.uniform1f(UP.uSize, (h / 900) * 26 * Math.sqrt(TIERS[2] / Math.max(nDraw, 1)) * 0.55);
       gl.uniform1f(UP.uHot, hot ? SEC.indexOf(hot) : -1); gl.uniform1f(UP.uRoom, phase === 'room' && room ? SEC.indexOf(room) : -1);
+      gl.uniform2f(UP.uFocus, focusX, focusK);
       gl.bindVertexArray(vaP); gl.drawArrays(gl.POINTS, 0, nDraw);
       gl.bindVertexArray(null);
     }
@@ -928,6 +1082,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     let moved = false;
+    if (Math.abs(focusT - focusK) > 0.004) { focusK += (focusT - focusK) * 0.08; need = true; }   // eases in and out, no jump
     if (anim) {
       const a = anim, k = Math.min(1, (now - a.t0) / (a.dur * 1000)), u = ease(k), uu = a.rev ? 1 - u : u;
       cam = sample(a.keys, uu); a.onU && a.onU(uu); need = true; moved = true;

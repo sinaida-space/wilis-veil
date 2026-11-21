@@ -17,7 +17,7 @@ const S = {
   bayreuth: { t: "Bayreuther Festspiele, history", u: "https://www.bayreuther-festspiele.de/en/about/history/" },
   timeout: { t: "Time Out Amsterdam, Nationale Opera & Ballet", u: "https://www.timeout.com/amsterdam/music/nationale-opera-ballet" },
   gaAms: { t: "Google Arts & Culture, “The auditorium”, Dutch National Opera & Ballet", u: "https://artsandculture.google.com/asset/the-auditorium/1AFXCdHFX3JtPg" },
-  eArch: { t: "e-architect, Waterlooplein Amsterdam, Stopera building (secondary)", u: "https://www.e-architect.com/amsterdam/waterlooplein" },
+  eArch: { t: "e-architect, Waterlooplein Amsterdam, the opera and city hall building (secondary)", u: "https://www.e-architect.com/amsterdam/waterlooplein" },
   bolshoi: { t: "Bolshoi Theatre, “The building”", u: "https://bolshoi.ru/en/about/building" },
   garnierPdf: { t: "Opéra national de Paris, Palais Garnier visitor document", u: "https://res.cloudinary.com/opera-national-de-paris/image/upload/v1648137447/Palais_Garnier_BAT_HD_yzex20.pdf" },
   leroux: { t: "Gaston Leroux, Le Fantôme de l’Opéra, Project Gutenberg", u: "https://www.gutenberg.org/ebooks/62215" },
@@ -31,6 +31,8 @@ const S = {
   adam: { t: "Wikipedia, “Adolphe Adam” (secondary; cites Forbes in Grove, Pougin 1877)", u: "https://en.wikipedia.org/wiki/Adolphe_Adam" },
   pnb: { t: "Pacific Northwest Ballet, “A History of Giselle”", u: "https://www.pnb.org/?p=12806" },
   qb: { t: "Queensland Ballet, “The music of Giselle”", u: "https://www.queenslandballet.com.au/news/the-music-of-giselle" },
+  guest: { t: "Ivor Guest, The Romantic Ballet in Paris, Dance Books, 2008, p. 149 (as cited by Wikipedia, “Giselle”)", u: "https://en.wikipedia.org/wiki/Giselle#Choreography" },
+  lifarBook: { t: "Serge Lifar, Giselle, apothéose du ballet romantique, Albin Michel, 1942 (paraphrased)", u: "sources.html" },
   habeneck: { t: "Wikipedia, “François Habeneck” (secondary)", u: "https://en.wikipedia.org/wiki/Fran%C3%A7ois_Habeneck" },
 };
 
@@ -143,6 +145,12 @@ export const SECTIONS = [
         h: "How the Wilis vanished",
         body: "The Royal Ballet and Opera says the Wilis materialise at midnight in Act II, and no more. For La Sylphide in 1832, a published account says the Sylph vanishes and appears suddenly and is finally lifted by her sisters and “borne aloft”. Marian Smith’s study draws on stage-direction manuscripts thought to date from 1841, the best place to look for how it was done.",
         sources: [S.rbo, S.sylphide, S.smith],
+      },
+      {
+        h: "The wire that never flew",
+        body: "Jules Perrot, the dancer and choreographer who made Carlotta Grisi’s dances in Giselle, planned quick flights on wires for her in Act II. Carlotta Grisi, the first Giselle, was afraid of the device. A stagehand was sent up to try it first. The stagehand crashed face first into the scenery. The flights were dropped. The dance historian Ivor Guest tells the story in his history of the Romantic ballet in Paris. Serge Lifar, the Paris Opéra ballet master who wrote a book on Giselle in 1942, adds that the authors feared the ballet would never reach a second night if Grisi were killed.",
+        sources: [S.wikiGis, S.guest, S.lifarBook],
+        wire: true,
       },
       {
         h: "The cost of gaslight",

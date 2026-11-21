@@ -693,6 +693,20 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .dq-h { display: block; font-size: 13px; line-height: 18px; font-weight: 700; }
 .dq-t { display: block; margin-top: 6px; font-size: 15px; line-height: 21px; font-weight: 500; }
 @media (max-width: 560px) { .dq-pair .dq-opts { grid-template-columns: 1fr; gap: 8px; } .dq { bottom: calc(var(--bl) * 9 + env(safe-area-inset-bottom)); } }
+/* Pass 22: on a phone the slip is compact (two-column answers) and folds down to its kicker line with "Later" */
+.dq-fold { display: none; }
+@media (max-width: 560px) {
+  .dq { padding: 10px 14px 8px; max-height: 46vh; }
+  .dq-fold { display: block; float: right; min-height: 32px; margin: -4px 0 0 12px; font-size: 13px !important; color: #57554f !important; text-decoration: underline !important; text-underline-offset: 3px; }
+  .dq-q { margin: 6px 0 8px; font-size: 16px; line-height: 21px; }
+  .dq-opts { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .dq-opt { min-height: 40px; padding: 8px 0 !important; font-size: 14px; line-height: 18px; }
+  .dq-pair .dq-opts { grid-template-columns: 1fr; }
+  .dq-t { font-size: 13px; line-height: 18px; }
+  .dq.dock { width: auto; max-width: calc(100% - 2 * var(--gutter)); padding-bottom: 6px; }
+  .dq.dock > :not(.dq-k):not(.dq-fold) { display: none; }
+  .dq.dock .dq-k { cursor: pointer; }
+}
 
 /* The answers on the Your Giselle card */
 .pg-answers { min-height: 0; border-bottom: 0; color: var(--pi); }
@@ -880,6 +894,12 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .pel-motifs-h { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
 .pel-motifs button { display: block; width: 100%; padding: 8px 0 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11, 11, 11, 0.25) !important; transition: padding 0.25s ease, box-shadow 0.25s ease; }
 .pel-motifs button:hover, .pel-motifs button[aria-pressed="true"] { padding-left: 8px; box-shadow: inset 3px 0 0 var(--t); }
+.pel-motifs .pel-motifs-h + .pel-gnote, .pel-motifs button + .pel-motifs-h, .pel-groups + .pel-motifs-h { margin-top: 14px; }
+.pel-gnote { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.pel-groups, .pel-fopts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.pel-motifs button:disabled { opacity: 0.45; cursor: default; padding-left: 0; box-shadow: none; }
+.pel-motifs .pel-find { font-weight: 600; }
+.pel-fres { margin: 8px 0 0; font-size: 13px; line-height: 18px; min-height: 18px; }
 .pel-sec-nav { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; font-weight: 600; }
 .pel-sec-nav[hidden] { display: none; }
 .pel-sec-nav button:not([disabled]) { border-bottom: 1px solid var(--pi) !important; }
@@ -898,3 +918,36 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 /* pass 21: the room titles fit the reading panel at every width */
 .pel-sec .pel-word { font-size: clamp(32px, 3.2vw, 50px); hyphens: auto; overflow-wrap: break-word; }
+
+/* Pass 22: Backstage, the wire that never flew */
+.pel-wire { margin: 14px 0 4px; }
+.pel-wire svg { display: block; width: 100%; height: auto; background: #0b0b0b; }
+.pel-wire .w-rail { stroke: #f2f0ec; stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 3 4; }
+.pel-wire .w-line { stroke: #f4ecd2; stroke-width: 1.2; filter: drop-shadow(0 0 3px #f4ecd2); transition: opacity 1.6s ease 0.9s; }
+.pel-wire .w-body { stroke: #f2f0ec; stroke-width: 2; fill: #f2f0ec; }
+.pel-wire .w-flat { fill: #2a2830; stroke: #57554f; }
+.pel-wire .w-floor { stroke: #57554f; }
+.pel-wire .w-fly { transform-box: view-box; transition: transform 1.3s cubic-bezier(0.5, 0, 0.9, 0.6); }
+.pel-wire.go .w-fly { transform: translateX(166px); }
+.pel-wire.still .w-line { opacity: 0; }
+.pel-wire.still .w-fly { transform: translate(166px, 40px) rotate(0deg); transition: transform 0.6s ease; }
+.pel-wire figcaption { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 6px; font-size: 13px; line-height: 18px; }
+.pel-wire .w-go { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pel-wire .w-go:disabled { opacity: 0.45; text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { html:not(.full) .pel-wire .w-fly, html:not(.full) .pel-wire .w-line { transition: opacity 0.6s; } html:not(.full) .pel-wire.still .w-fly { transform: none; } }
+/* Pass 22: Auditorium floor plans that morph */
+.pel-plan { margin: 6px 0 10px; --t-c: #bea464; }
+.pel .pel-plan canvas { position: static; display: block; width: 100%; height: 150px; touch-action: auto; }
+.pel-plan .pp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; border-top: 1px solid var(--pi); }
+.pel-plan .pp-tabs button { min-height: 44px; font-size: 12px; line-height: 15px; text-align: left; border-bottom: 1px solid rgba(11, 11, 11, 0.25) !important; }
+.pel-plan .pp-tabs button[aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 -3px 0 var(--t); }
+.pel-plan figcaption { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--pg); min-height: 36px; }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { .pel .pel-plan canvas { height: 110px; } }
+/* Pass 22, never cut: every layer that used to appear by a bare [hidden] swap now arrives as a short dissolve.
+   (The theatre's own opacity transition cannot run from display: none, so it gets an entry animation too.) */
+@keyframes wv-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wv-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pel:not([hidden]) { animation: wv-in 0.9s ease both; }
+.pel-room:not([hidden]) { animation: wv-rise 0.7s ease both; }
+.mn:not([hidden]), .pg:not([hidden]), .lc:not([hidden]), .vs:not([hidden]), .lightbox:not([hidden]) { animation: wv-in 0.5s ease both; }
+@media (prefers-reduced-motion: reduce) { html:not(.full) .pel:not([hidden]), html:not(.full) .pel-room:not([hidden]) { animation: wv-in 0.4s ease both; } }

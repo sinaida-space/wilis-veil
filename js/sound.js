@@ -6,6 +6,8 @@
  *   Sound.swell()           ~3 s orchestral swell (curtain to dust); returns seconds, 0 if silent
  *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis' played through by a small ensemble; Promise of seconds; independent of useMotifs
  *   Sound.stopMotif()       fade out a motif in progress
+ *   Sound.focus(group)      bring one voice group of the motif forward: 'winds' | 'strings' | 'harp' | 'basses'; null = full ensemble
+ *   Sound.groupGain(g, v)   set one group's level, 0..2 (default 1); Sound.GROUPS lists them, Sound.focused() the current focus
  *   Sound.setProgress(p)    0..1 along the road; Act I fades into Act II around 0.45
  *   Sound.mute(bool)        fade out / in; the context is suspended while muted or while the tab is hidden
  *
@@ -404,33 +406,64 @@ const Sound = (() => {
   }
   // Tempo (seconds per quarter), tonic (MIDI, as written) and wind lead for each motif.
   const MOTIF_PLAY = { love: [0.72, 79, 'flute'], giselle: [0.42, 79, 'flute'], wilis: [0.8, 75, 'clar'] };
+  // Voice groups inside a motif: each has its own gain into the ensemble bus and a dry send that opens when the
+  // group is in focus (louder, closer, the others recede). This is the page's own small arrangement, not Adam's scoring.
+  const GROUPS = ['winds', 'strings', 'harp', 'basses'];
+  const groupSet = Object.fromEntries(GROUPS.map((g) => [g, 1]));   // visitor or code-set level per group, 0..2
+  let focusGroup = null, groups = null;
+  function groupTargets(g) {
+    const base = groupSet[g];
+    if (!focusGroup) return [base, 0];
+    return g === focusGroup ? [base * 1.6, 0.55] : [base * 0.28, 0];
+  }
+  function applyGroups(tc = 0.12) {
+    if (!groups || !ctx) return;
+    for (const g of GROUPS) { const [v, d] = groupTargets(g); groups[g].g.gain.setTargetAtTime(v, ctx.currentTime, tc); groups[g].d.gain.setTargetAtTime(d, ctx.currentTime, tc); }
+  }
+  function makeGroups(bus) {
+    const out = {}, nodes = [];
+    for (const g of GROUPS) {
+      const gg = ctx.createGain(), dd = ctx.createGain(), [v, d] = groupTargets(g);
+      gg.gain.value = v; dd.gain.value = d; gg.connect(bus); gg.connect(dd); dd.connect(dry);
+      out[g] = { g: gg, d: dd }; nodes.push(gg, dd);
+    }
+    return { out, nodes };
+  }
+  const HARP = { type: 'triangle', lp: 5, peak: 1800, pkg: 2, att: 0.08, vib: 0, vr: 5, rel: 1.4, det: 2 };
   function playMotif(name) {
     const m = MOTIFS[name], cfg = MOTIF_PLAY[name];
     if (!m || !m.notes || !cfg || !canPlay()) return Promise.resolve(0);
     stopMotif();
     const [q, tonic, lead] = cfg, E = ensBus(0.6, 0.6), bus = E.bus; motifBus = E;
+    const G = makeGroups(bus); groups = G.out; E.nodes.push(...G.nodes);
     bus.gain.value = 1;
     let off = 0.3;                                                       // seconds from now
     const total = m.notes.reduce((s, [, b]) => s + b * q, 0) + 0.3;
-    reserve += 6;
+    reserve += 8;
     const t0 = ctx.currentTime;
     const at = (sec) => Math.max(ctx.currentTime + 0.02, t0 + sec);
-    [tonic - 24, tonic - 17].forEach((s) => toneVoice(bus, p435(s), at(0.3), total + 0.5, 0.012, Object.assign({}, TONE.bow, { att: 0.9, rel: 1.2 })));   // open fifth underneath
+    [tonic - 24, tonic - 17].forEach((s) => toneVoice(groups.basses.g, p435(s), at(0.3), total + 0.5, 0.012, Object.assign({}, TONE.bow, { att: 0.9, rel: 1.2 })));   // open fifth underneath
+    let beat = 0;
     m.notes.forEach(([semi, beats]) => {
-      const d = beats * q, start = off; off += d;
+      const d = beats * q, start = off, onBeat = Math.abs(beat - Math.round(beat)) < 0.01; off += d; beat += beats;
       if (semi === null) return;
+      const G2 = groups;
       motifTimers.push(setTimeout(() => {                                // scheduled just ahead, so the voice count stays honest
         if (!canPlay()) return;
-        toneVoice(bus, p435(tonic + semi), at(start), d + 0.06, 0.035, TONE[lead]);
-        toneVoice(bus, p435(tonic + semi - 12), at(start), d + 0.1, 0.012, Object.assign({}, TONE.bow, { att: 0.12, rel: 0.35 }));
+        toneVoice(G2.winds.g, p435(tonic + semi), at(start), d + 0.06, 0.035, TONE[lead]);
+        toneVoice(G2.strings.g, p435(tonic + semi - 12), at(start), d + 0.1, 0.012, Object.assign({}, TONE.bow, { att: 0.12, rel: 0.35 }));
+        if (onBeat && d >= q * 0.5) toneVoice(G2.harp.g, p435(tonic - 12 + [0, 4, 7, 12][Math.round(start / q) % 4]), at(start), 0.05, 0.02, HARP);   // a plucked chord tone on the beat
       }, Math.max(0, (start - 0.12) * 1000)));
     });
     return new Promise((res) => {
       setTimeout(() => {
-        reserve -= 6; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(total);
+        reserve -= 8; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) { motifBus = null; groups = null; } res(total);
       }, (total + 1.8) * 1000);
     });
   }
+  // Bring one voice group forward ('winds' | 'strings' | 'harp' | 'basses'), or null for the full ensemble.
+  function focus(g) { focusGroup = GROUPS.includes(g) ? g : null; applyGroups(); return focusGroup; }
+  function groupGain(g, v) { if (!GROUPS.includes(g)) return; groupSet[g] = Math.min(2, Math.max(0, +v || 0)); applyGroups(); }
   function stopMotif() {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
     motifTimers.forEach(clearTimeout); motifTimers = [];
     if (motifBus && ctx) { const b = motifBus.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
@@ -492,7 +525,8 @@ const Sound = (() => {
   }
 
   return {
-    init, setScene, setProgress, mute, swell, playMotif, stopMotif,
+    init, setScene, setProgress, mute, swell, playMotif, stopMotif, focus, groupGain,
+    GROUPS, focused: () => focusGroup, playing: () => !!motifBus,
     useMotifs: (b) => { useMotifs = !!b; },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level

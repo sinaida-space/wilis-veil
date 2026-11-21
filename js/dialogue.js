@@ -40,15 +40,15 @@ export const PAIR = { at: 8, q: 'The same moment, two productions. Which moves y
 ] };
 export const UI = { kicker: 'A question', direct: 'You direct', pair: 'Two versions', skip: 'Skip', go: 'Continue', same: 'Productions that chose the same', kept: 'Kept for your card.',
   before: 'Before the walk you chose', card: 'Your choices', empty: 'The choices you make will be set here.', stations: 'At the stations', director: 'As director',
-  other: 'In other versions', versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
+  other: 'In other versions', fold: 'Later', unfold: 'Answer', listening: 'By ear', wilis: 'The Wilis’ theme', found: 'Found it', heard: { giselle: 'Chose Giselle’s own theme', love: 'Chose the love theme' }, versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
 
-let st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, d: null };
+let st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, theme: null, d: null };
 let panel = null, live = null, showing = null, here = -1, dwell = 0, lastT = 0, queue = [], blocked = () => false, timer = 0;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(s));
 
 function load() {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { ...st, ...v, q: v.q || {}, dir: v.dir || {}, lifar: v.lifar || {} }; } catch (e) { /* storage unavailable */ }
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { ...st, ...v, q: v.q || {}, dir: v.dir || {}, lifar: v.lifar || {}, theme: v.theme || null }; } catch (e) { /* storage unavailable */ }
 }
 function save() { st.d = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable: the session keeps it */ } }
 function say(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
@@ -84,7 +84,7 @@ function render(item) {
     body = PAIR.options.map((o) => `<button type="button" class="dq-opt dq-card" data-v="${o[0]}"><span class="dq-h">${t(o[1])}</span><span class="dq-t">${t(o[2])}</span></button>`).join('');
   }
   panel.className = `dq dq-${item.kind}`;
-  panel.innerHTML = `<p class="dq-k">${t(kicker)}</p>${pre}<h2 id="dq-q" class="dq-q">${t(q)}</h2>
+  panel.innerHTML = `<button type="button" class="dq-fold" aria-expanded="true">${t(UI.fold)}</button><p class="dq-k">${t(kicker)}</p>${pre}<h2 id="dq-q" class="dq-q">${t(q)}</h2>
     <div class="dq-opts" role="group" aria-labelledby="dq-q">${body}</div>${item.kind === 'pair' ? others(PAIR.options.map((o) => o[0])) : ''}
     ${item.kind === 'first' || item.kind === 'last' ? '' : `<button type="button" class="dq-skip">${UI.skip}</button>`}`;
   panel.hidden = false;
@@ -98,6 +98,11 @@ function reveal(k, v) {
     <p class="dq-fact">${t(o[2])}</p>${others(o[4])}<button type="button" class="dq-skip dq-go">${UI.go}</button>`;
   panel.querySelector('.dq-same').focus({ preventScroll: true });
   say(`${UI.same}. ${o[2]}`);
+}
+// On a phone the slip can fold down to its kicker line, so the station stays in view until the visitor answers.
+function dock(on) {
+  panel.classList.toggle('dock', on);
+  const b = panel.querySelector('.dq-fold'); if (b) { b.textContent = on ? UI.unfold : UI.fold; b.setAttribute('aria-expanded', String(!on)); }
 }
 function hide() {
   showing = null; clearTimeout(timer);
@@ -140,11 +145,13 @@ export function init({ isBlocked }) {
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite');
   document.body.append(panel, live);
   panel.addEventListener('click', (e) => {
+    if (e.target.closest('.dq-fold') || (panel.classList.contains('dock') && e.target.closest('.dq-k'))) { dock(!panel.classList.contains('dock')); return; }
     const vb = e.target.closest('.dq-ver'); if (vb) { openVersion(vb.dataset.ver, vb); return; }
     const o = e.target.closest('.dq-opt'); if (o) { answer(o.dataset.v); return; }
     if (e.target.closest('.dq-skip')) skip();
   });
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); skip(); } });
+  addEventListener('wv:theme', (e) => { load(); st.theme = e.detail && { pick: e.detail.pick, right: !!e.detail.right }; save(); dispatchEvent(new Event('wv:dialogue')); });
   window.__dq = { show: (item) => { queue = []; render(item); }, reset: () => clear(), get state() { return st; } };   // dev hook (remove before release)
 }
 // Every frame: the first impression comes soon after the visitor steps into the walk; a station's question rises
@@ -168,7 +175,7 @@ export function frame(prog, anchors, walk, still) {
   if (queue.length) next();
   else dwell = -1e9;   // nothing waits here
 }
-export function clear() { st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, d: null }; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } hide(); say(UI.cleared); dwell = 0; }
+export function clear() { st = { first: null, last: null, q: {}, dir: {}, pair: null, lifar: {}, theme: null, d: null }; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } hide(); say(UI.cleared); dwell = 0; }
 export const isOpen = () => !!showing;
 // Lifar's claims (reader.js): one verdict per claim id, 'yes' | 'no' | 'open'.
 export const verdict = (id) => st.lifar[id] || null;
@@ -189,6 +196,7 @@ export function cardHTML() {
   });
   if (dirs.length) rows.push(`<h4>${t(UI.director)}</h4><ul class="pg-ans">${dirs.join('')}</ul>`);
   if (st.pair) { const o = PAIR.options.find((x) => x[0] === st.pair); rows.push(`<h4>${t(UI.versions)}</h4><ul class="pg-ans"><li><span>${t(UI.moves)}</span><b>${o ? t(o[1]) : t(UI.skipped)}</b></li></ul>`); }
+  if (st.theme) rows.push(`<h4>${t(UI.listening)}</h4><ul class="pg-ans"><li><span>${t(UI.wilis)}</span><b>${t(st.theme.right ? UI.found : (UI.heard[st.theme.pick] || UI.skipped))}</b></li></ul>`);
   const lc = LC.filter((c) => st.lifar[c.id]).map((c) => `<li><span>${t(c.short)}</span><b>${t(label(VERDICTS, st.lifar[c.id]) || '')}</b></li>`);
   if (lc.length) rows.push(`<h4>${t(LCUI.kicker)}</h4><ul class="pg-ans">${lc.join('')}</ul>`);
   if (!rows.length) return `<section class="pg-slot"><h3>${t(UI.card)}</h3><p>${t(UI.empty)}</p></section>`;
