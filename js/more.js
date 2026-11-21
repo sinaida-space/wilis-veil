@@ -21,15 +21,15 @@ export const UI = { more: 'More about this scene', close: 'Close', giselles: 'Th
 
 export const LINES = [
   'A vine-growers’ village in the hills of Thuringia at harvest time. Tap the glowing light for a print of the first Giselle.',
-  'Giselle’s cottage on the left. On the right, the hut where Albrecht lives disguised as the peasant Loys.',
-  'Giselle plucks a daisy to ask if Loys loves her. The petals first say yes and then say no.',
+  'Giselle lives in one cottage. Albrecht lives in another, disguised as the peasant Loys.',
+  'Giselle plucks daisies to find out whether Loys loves her, and the test turns out well.',
   'Berthe, Giselle’s mother, worries about her delicate daughter. Tap the light for a print.',
   'Bathilde, Albrecht’s fiancée, arrives with her father, the Prince of Courland. Tap the light for a print.',
   'Giselle is crowned queen of the harvest, and the truth about Loys is revealed to everyone.',
-  'Giselle loses her mind, reaches for the sword, dances until she dies. Tap the light for an 1842 lithograph.',
+  'Giselle loses her mind, seizes the sword, dances until she dies. Tap the light for an 1842 lithograph.',
   'Night in a moonlit forest beside a pond. Giselle’s grave carries a cross of white marble. Tap the light for a print.',
   'Myrtha is Queen of the Wilis, brides who died before their wedding day and must dance at midnight.',
-  'Albrecht brings flowers to the grave. Giselle rises as a Wili.',
+  'Giselle rises from her grave as a Wili. Albrecht comes to the grave in grief, and she protects him.',
   'At dawn Giselle sinks back into her grave. Bathilde and her court arrive. Tap the light for a print.',
 ]
 
@@ -56,10 +56,10 @@ export const SCENE_MORE = [
     'Later stagings changed the court. On 17 January 1843 Fanny Cerrito danced a four-act version at La Scala in Milan, in which the Duke of Courland becomes a “Prince of Serbia” and the action moves to Bosnia.',
   ], s: ['gautier', 'mac'] },
   { p: [
-    'Giselle is crowned Queen of the harvest on the day her love is exposed. Cynthia Harvey, quoted in Macaulay’s Q&A, describes it that way.',
-  ], s: ['mac'] },
+    'In Gautier’s libretto the villagers declare Giselle queen of the grape harvest and crown her with flowers and vine leaves. Hilarion then exposes Loys by showing the village the sword and cloak found in his hut.',
+  ], s: ['gautier'] },
   { p: [
-    'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and tries to kill herself with his sword. Her mother Berthe snatches it away. Giselle then dances until she is exhausted, and she dies.',
+    'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and takes up his sword, and is about to fall on its point when her mother Berthe tears it from her. Giselle then dances until she is exhausted, and she dies.',
     'Macaulay reports that Gautier’s open letter to Heine, printed in La Presse, describes the sword’s point piercing Giselle’s heart before Albrecht snatches it away, and that several scholars hold that Giselle dies of a broken heart and that the suicide reading is a later development of the story.',
     'Irmgard Berry, adviser to the Mary Skeaping estate, states in English National Ballet’s article that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
   ], s: ['gautier', 'mac', 'skeaping'] },
@@ -75,7 +75,7 @@ export const SCENE_MORE = [
     'In Vladimir Vasiliev’s Bolshoi production of 1997, Moyna and Zulma hurl a still-dancing Hilarion into the lake.',
   ], s: ['gautier', 'mac'] },
   { p: [
-    'In Gautier’s libretto Albert throws flowers on Giselle’s grave. Giselle, now a Wili, protects him near the cross.',
+    'In Gautier’s libretto Albert, pale and in disarray after Giselle’s death, comes with his squire Wilfrid to the cross at her grave. Giselle, now a Wili, throws him a flower and protects him when the other Wilis pursue him to the cross.',
   ], s: ['gautier', 'mac'] },
   { p: [
     'In Gautier’s libretto the Wilis fade at dawn and Giselle sinks into her grave. Bathilde and her court arrive, and Giselle indicates that Albert must love Bathilde.',
