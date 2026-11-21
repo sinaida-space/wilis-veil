@@ -65,6 +65,7 @@ function programme() {
     </div>
     ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
+    ${D.hasAnswers() ? D.cardHTML() : ''}
     <section class="pg-plates"><h3>Images seen <span class="pg-n">${st.p.length} of${NB}${PLATES.length}</span></h3><ol>${plates}</ol></section>
     <div class="pg-actions"><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;

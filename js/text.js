@@ -9,7 +9,7 @@ import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
 import { THEATRES, GROUPS } from './atlas.js';
 import { LINES, SCENE_MORE, GISELLES, BEHIND, srcList, UI as MUI } from './more.js';
-import { FIRST, LAST, ASK, DIRECT, PAIR, UI as DUI, nb } from './dialogue.js';
+import { FIRST, LAST, ASK, DIRECT, UI as DUI, nb } from './dialogue.js';
 
 const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -50,14 +50,14 @@ function walk() {
 // ---------- The questions that frame the walk ----------
 function choices() {
   const opts = (q) => `<p>${t(q.q)}</p><ul>${q.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
-  const kids = [{ id: 'q-frame', title: `${FIRST.kicker} and ${LAST.kicker.toLowerCase()}` }, { id: 'q-direct', title: DUI.direct }, { id: 'q-pair', title: DUI.pair }];
+  const kids = [{ id: 'q-frame', title: `${FIRST.kicker} and ${LAST.kicker.toLowerCase()}` }, { id: 'q-ask', title: 'At the stations' }, { id: 'q-direct', title: 'Where the story forks' }];
   let body = `<h3 id="q-frame">${t(FIRST.kicker)} and ${t(LAST.kicker.toLowerCase())}</h3><h4>${t(FIRST.kicker)}</h4>${opts(FIRST)}<h4>${t(LAST.kicker)}</h4>${opts(LAST)}`;
-  body += `<h3 id="q-direct">${t(DUI.direct)}</h3>`;
-  for (const d of Object.values(DIRECT)) {
+  body += `<h3 id="q-ask">${t('At the stations')}</h3>` + Object.entries(ASK).map(([i, a]) => `<h4>${t(TITLES[i])}</h4>${opts(a)}`).join('');
+  body += `<h3 id="q-direct">${t('Where the story forks')}</h3>`;
+  for (const d of Object.values(DIRECT)) {   // branches: one prompt each, then the productions that took each path
     body += `<h4>${t(d.label)}</h4><p>${t(d.q)}</p><dl>${d.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])} <span class="draft">${t(o[3])}</span></dd>`).join('')}</dl>`;
   }
-  body += `<h3 id="q-pair">${t(DUI.pair)}</h3><p>${t(PAIR.q)}</p><dl>${PAIR.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])}</dd>`).join('')}</dl>`;
-  section('choices', 'Questions on the walk', kids, `<p>The walk asks for your impressions and choices. Here they are with their answers laid&nbsp;out.</p>${body}`);
+  section('choices', 'Questions on the walk', kids, `<p>The walk asks how the story lands with you. None of the questions has a right answer. They are prompts for a conversation with whoever you go to the ballet with, and your answers are kept on your own device for the programme card, “Your&nbsp;Giselle”.</p>${body}`);
 }
 
 // ---------- The theatre: the Salle Le Peletier rooms ----------

@@ -692,11 +692,19 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 @media (max-width: 560px) { .dq-pair .dq-opts { grid-template-columns: 1fr; gap: 8px; } .dq { bottom: calc(var(--bl) * 9 + env(safe-area-inset-bottom)); } }
 /* Pass 22: on a phone the slip is compact (two-column answers) and folds down to its kicker line with "Later" */
 .dq-fold { display: none; }
+.dq-why { margin: 10px 0 0; font-size: 12px; line-height: 17px; color: #57554f; }
+.dq-acts { display: flex; gap: 20px; align-items: baseline; margin-top: 2px; }
+.dq-acts button { margin-top: 8px; min-height: 32px; font-size: 13px; color: #57554f; text-decoration: underline; text-underline-offset: 3px; }
+.dq-acts .dq-see, .dq-acts .dq-go { color: #0b0b0b; font-weight: 600; }
+.dq.dock .dq-fold { display: block; float: right; min-height: 32px; margin: -4px 0 0 12px; font-size: 13px; color: #57554f; text-decoration: underline; text-underline-offset: 3px; }
+.pg-read { margin: 18px 0 0; font-size: 17px; line-height: 25px; font-weight: 600; max-width: 62ch; }
+.pg-talk { margin: 12px 0 0; font-size: 15px; line-height: 22px; max-width: 62ch; color: var(--pg); }
 @media (max-width: 560px) {
   .dq { padding: 10px 14px 8px; max-height: 46vh; }
-  .dq-fold { display: block; float: right; min-height: 32px; margin: -4px 0 0 12px; font-size: 13px !important; color: #57554f !important; text-decoration: underline !important; text-underline-offset: 3px; }
+  .dq-why { font-size: 11px; line-height: 15px; margin-top: 6px; }
   .dq-q { margin: 6px 0 8px; font-size: 16px; line-height: 21px; }
-  .dq-opts { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  .dq-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .dq-opt { overflow-wrap: break-word; }
   .dq-opt { min-height: 40px; padding: 8px 0 !important; font-size: 14px; line-height: 18px; }
   .dq-pair .dq-opts { grid-template-columns: 1fr; }
   .dq-t { font-size: 13px; line-height: 18px; }

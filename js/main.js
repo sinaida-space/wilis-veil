@@ -213,7 +213,7 @@ document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preve
 // The one controls line, in the walk and in the menu.
 const HINT = coarse ? 'Swipe to walk · drag to look' : 'Scroll or ↑ ↓ to walk · ← → to look · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
-D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() });
+D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen(), openCard: () => PG.open(menuBtn) });
 const walkline = document.querySelector('.walkline span');
 function setAct(act) {
   if (act === curAct) return;
