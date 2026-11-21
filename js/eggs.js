@@ -292,7 +292,7 @@ function openGame(returnFocus) {
     if (layers) { g.globalAlpha = 1 - k; g.drawImage(layers.night, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(layers.dawn, 0, 0); }
     g.globalCompositeOperation = 'lighter';
     // moonlight through the abbey window, so the ruin reads at night
-    if (arch) { spr(S.moon, arch.x, arch.y, h * 0.42, 0.2 * (1 - k)); spr(S.ice, arch.x, arch.y, h * 0.16, 0.16 * (1 - k)); }
+    if (arch) { spr(S.moon, arch.x, arch.y, h * 0.42, 0.2 * (1 - k)); spr(S.ice, arch.x, arch.y, h * 0.09, 0.3 * (1 - k)); }
     // ground mist
     for (const m of mists) {
       m.x += (calm ? m.v * dt : 0); if (m.x > 1.3) m.x = -0.3; if (m.x < -0.3) m.x = 1.3;
