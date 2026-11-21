@@ -68,7 +68,7 @@ export const THEATRES = [
     alt: 'The gilded auditorium of the Royal Opera House seen from the upper tiers: a domed ceiling, a black stage opening framed by a decorated arch, and tiers of boxes lit along both sides.',
     credit: 'Auditorium of the Royal Opera House, photograph by the user FA2010, June 2011, released to the public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:ROH_auditorium_001.jpg',
-    why: 'The Sadler’s Wells Ballet, the company that became The Royal Ballet, first danced Giselle on this stage on 12 June 1946, and Peter Wright made The Royal Ballet’s own staging here in 1985.',
+    why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet, taken from the Sadler’s Wells Theatre in Islington, the company’s home before Covent Garden. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
     spots: [
       { x: 42, y: 26, t: 'Above the stage', d: 'Edward Middleton Barry rebuilt the house in 1858, and his proscenium carried a medallion portrait of Queen Victoria.' },
       { x: 50, y: 8, t: 'The ceiling', d: 'A great gas chandelier hung in the 1858 hall and could be lowered through the ceiling.' },
