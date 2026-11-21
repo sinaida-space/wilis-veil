@@ -1034,3 +1034,22 @@ html.reduce .spot::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { .atlas-img img, .atlas-pt i { transition: none; } .atlas-pt[aria-pressed="true"] i { transform: none; } }
 .sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 @media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
+
+/* Wide screens: the Auditorium room opens wide so the atlas picture is large. Tabs on one row, the picture on the
+   left, the why line, the seating tag, the chips and the card on the right. */
+@media (min-width: 1100px) {
+  #pel-auditorium.pel-room { width: calc(100vw - 2 * var(--g) - 360px); max-width: 1180px; }
+  #pel-auditorium .atlas { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  #pel-auditorium .atlas-k, #pel-auditorium .atlas-tabs { grid-column: 1 / -1; }
+  #pel-auditorium .atlas-tabs { flex-wrap: wrap; overflow: visible; }
+  #pel-auditorium .atlas-tabs button { width: auto; min-width: 120px; padding-right: 10px; }
+  #pel-auditorium .atlas-fig { grid-column: 1; grid-row: 3 / span 5; }
+  #pel-auditorium .atlas-credit { grid-column: 1; grid-row: 8; }
+  #pel-auditorium .atlas-why, #pel-auditorium .atlas-tag, #pel-auditorium .atlas-chips, #pel-auditorium .atlas-card { grid-column: 2; }
+  #pel-auditorium .atlas-why { grid-row: 3; margin-top: 10px; font-size: 17px; line-height: 24px; }
+  #pel-auditorium .atlas-tag { grid-row: 4; }
+  #pel-auditorium .atlas-chips { grid-row: 5; }
+  #pel-auditorium .atlas-card { grid-row: 6; }
+  #pel-auditorium .atlas-img { aspect-ratio: 3 / 2; max-height: 58vh; }
+  #pel-auditorium .pel-sp { max-width: 62ch; }
+}
