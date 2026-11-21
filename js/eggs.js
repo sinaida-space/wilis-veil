@@ -184,6 +184,8 @@ function openGame(returnFocus) {
       let sum = 0; for (let q = 0; q < px.length; q += 16) sum += (0.3 * px[q] + 0.59 * px[q + 1] + 0.11 * px[q + 2]) / 255; const mean = sum / (px.length / 16);
       const N = Math.round(w * h / (cell * cell) * 2), T0 = [80, 118, 200, 2, 4, 12], T1 = [290, 245, 175, 18, 12, 6];
       const TM = [150, 168, 212, 34, 40, 56];   // night: the pale sky behind the ruin turns to moonlight, so the dark tracery reads
+      const skyR = Math.min(w * 0.42, h * 0.5);   // moonlight only in the sky around the abbey, so the ruin stands as a silhouette and the trees stay dark
+      const inSky = (X, Y, lum) => { const dx = (X - arch.x) / skyR, dy = (Y - arch.y) / (skyR * 0.8); return lum > mean + 0.22 && dx * dx + dy * dy < 1; };
       const splat = (x, X, Y, r, t, l) => {
         const gr = x.createRadialGradient(X, Y, 0, X, Y, r), col = `${Math.min(255, t[0] * l + t[3]) | 0},${Math.min(255, t[1] * l + t[4]) | 0},${Math.min(255, t[2] * l + t[5]) | 0}`;
         gr.addColorStop(0, `rgba(${col},.8)`); gr.addColorStop(0.5, `rgba(${col},.35)`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -193,7 +195,7 @@ function openGame(returnFocus) {
         const X = rnd() * w, Y = rnd() * h, o = ((Y / 2 | 0) * pw + (X / 2 | 0)) * 4;
         const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 3.4)) * 0.85;
         const r = cell * (0.4 + rnd() * rnd() * 0.9);
-        splat(nx, X, Y, r, lum > mean + 0.12 ? TM : T0, l); splat(dx, X, Y, r, T1, l);
+        splat(nx, X, Y, r, inSky(X, Y, lum) ? TM : T0, inSky(X, Y, lum) ? Math.min(1, l * 1.15) : l * 0.92); splat(dx, X, Y, r, T1, l);
       }
       for (const [c, x] of [[nc, nx], [dc, dx]]) {
         x.globalCompositeOperation = 'destination-in';                                    // the sky thins out toward the top
