@@ -322,7 +322,10 @@ const GROUPS = [['winds', 'Flute and clarinet', -4.5], ['strings', 'Violins', -1
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
 const PIT_UI = {
-  focus: 'Tap a group while a theme plays to hear it up close. Tap it again to hear the whole ensemble.',
+  listenH: 'Listen to Adam’s themes',
+  listenQ: 'Adolphe Adam gave the main characters tunes of their own. Tap a theme to hear it played by the small orchestra of this page.',
+  groupH: 'Hear one group on its own',
+  focus: 'Tap a group to bring its part forward while the rest of the orchestra drops back. If nothing is playing, the Wilis’ theme starts. Tap the group again to hear everyone.',
   findH: 'Find the Wilis',
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',
@@ -702,8 +705,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
-      + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">Listen</p>${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false">${t}</button>`).join('')}`
-        + `<p class="pel-motifs-h">Bring a group forward</p><p class="pel-gnote">${PIT_UI.focus}</p><div class="pel-groups" role="group" aria-label="Voice groups">${GROUPS.map(([g, t]) => `<button type="button" data-group="${g}" aria-pressed="false">${t}</button>`).join('')}</div>`
+      + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
+        + `<p class="pel-motifs-h">${PIT_UI.groupH}</p><p class="pel-gnote">${PIT_UI.focus}</p><div class="pel-groups" role="group" aria-label="Voice groups">${GROUPS.map(([g, t]) => `<button type="button" data-group="${g}" aria-pressed="false">${t}</button>`).join('')}</div>`
         + `<p class="pel-motifs-h">${PIT_UI.findH}</p><p class="pel-gnote">${PIT_UI.findQ}</p><button type="button" class="pel-find" data-find="1">${PIT_UI.start}</button>`
         + `<div class="pel-fopts" role="group" aria-label="${PIT_UI.findH}">${PHRASE.map((t, i) => `<button type="button" data-pick="${i}" disabled aria-pressed="false">${t}</button>`).join('')}</div><p class="pel-fres" aria-live="polite"></p></div>` : '')
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
