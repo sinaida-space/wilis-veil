@@ -163,7 +163,7 @@ function openGame(returnFocus) {
   const dust = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), v: 0.01 + rnd() * 0.03, p: rnd() * 6 }));
 
   // ---- layout: canvas size, painting layers (night and dawn tints, built once per size) ----
-  let w = 0, h = 0, dpr = 1, layers = null, quality = 1;
+  let w = 0, h = 0, dpr = 1, layers = null, quality = 1, arch = null;   // arch: the abbey window on screen
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const r = stage.getBoundingClientRect(); w = Math.max(1, Math.round(r.width * dpr)); h = Math.max(1, Math.round(r.height * dpr));
@@ -175,12 +175,15 @@ function openGame(returnFocus) {
       const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / sc, sh = h / sc;
       const tmp = document.createElement('canvas'); tmp.width = pw; tmp.height = ph; const tx = tmp.getContext('2d', { willReadFrequently: true });
       const cx = w < h ? img.naturalWidth * ARCH_X - sw / 2 : (img.naturalWidth - sw) / 2;   // portrait: centred on the abbey arch
-      tx.drawImage(img, Math.max(0, Math.min(img.naturalWidth - sw, cx)), (img.naturalHeight - sh) * 0.7, sw, sh, 0, 0, pw, ph);
+      const sx0 = Math.max(0, Math.min(img.naturalWidth - sw, cx)), sy0 = (img.naturalHeight - sh) * 0.7;
+      tx.drawImage(img, sx0, sy0, sw, sh, 0, 0, pw, ph);
+      arch = { x: (img.naturalWidth * ARCH_X - sx0) * sc, y: (img.naturalHeight * 0.44 - sy0) * sc };   // the Gothic window, about 0.44 down the canvas
       const px = tx.getImageData(0, 0, pw, ph).data;
       const mkC = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
       const [nc, nx] = mkC(), [dc, dx] = mkC();
       let sum = 0; for (let q = 0; q < px.length; q += 16) sum += (0.3 * px[q] + 0.59 * px[q + 1] + 0.11 * px[q + 2]) / 255; const mean = sum / (px.length / 16);
       const N = Math.round(w * h / (cell * cell) * 2), T0 = [80, 118, 200, 2, 4, 12], T1 = [290, 245, 175, 18, 12, 6];
+      const TM = [150, 168, 212, 34, 40, 56];   // night: the pale sky behind the ruin turns to moonlight, so the dark tracery reads
       const splat = (x, X, Y, r, t, l) => {
         const gr = x.createRadialGradient(X, Y, 0, X, Y, r), col = `${Math.min(255, t[0] * l + t[3]) | 0},${Math.min(255, t[1] * l + t[4]) | 0},${Math.min(255, t[2] * l + t[5]) | 0}`;
         gr.addColorStop(0, `rgba(${col},.8)`); gr.addColorStop(0.5, `rgba(${col},.35)`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -190,7 +193,7 @@ function openGame(returnFocus) {
         const X = rnd() * w, Y = rnd() * h, o = ((Y / 2 | 0) * pw + (X / 2 | 0)) * 4;
         const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 3.4)) * 0.85;
         const r = cell * (0.4 + rnd() * rnd() * 0.9);
-        splat(nx, X, Y, r, T0, l); splat(dx, X, Y, r, T1, l);
+        splat(nx, X, Y, r, lum > mean + 0.12 ? TM : T0, l); splat(dx, X, Y, r, T1, l);
       }
       for (const [c, x] of [[nc, nx], [dc, dx]]) {
         x.globalCompositeOperation = 'destination-in';                                    // the sky thins out toward the top
@@ -286,6 +289,8 @@ function openGame(returnFocus) {
     g.globalCompositeOperation = 'source-over';
     if (layers) { g.globalAlpha = 1 - k; g.drawImage(layers.night, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(layers.dawn, 0, 0); }
     g.globalCompositeOperation = 'lighter';
+    // moonlight through the abbey window, so the ruin reads at night
+    if (arch) { spr(S.moon, arch.x, arch.y, h * 0.42, 0.2 * (1 - k)); spr(S.ice, arch.x, arch.y, h * 0.16, 0.16 * (1 - k)); }
     // ground mist
     for (const m of mists) {
       m.x += (calm ? m.v * dt : 0); if (m.x > 1.3) m.x = -0.3; if (m.x < -0.3) m.x = 1.3;
@@ -301,7 +306,7 @@ function openGame(returnFocus) {
         spr(S.ice, x, y, (7 + q.size * 11) * dpr * (H / (h * 0.5)) * 1.3, q.a * a0 * 0.34);
       }
     };
-    const ax = w * 0.5, ay = h * 0.8;
+    const ax = (arch ? arch.x : w * 0.5) + Math.min(w * 0.17, h * 0.1), ay = h * 0.8;   // Albrecht stands off the arch axis, the window stays clear
     drawCol(myrtha, w * 0.22, h * 0.72, h * 0.5, 0.3, 0.8 * wilisK * (state === 'lost' ? 0.7 : 1), 1.9);
     for (const c of wilisCols) drawCol(c.p, c.x * w, h * c.at, h * c.h, c.ph, 0.5 * wilisK, 1.8);
     // the beat: a ring of mist closing on Albrecht's feet
