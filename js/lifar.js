@@ -65,9 +65,9 @@ export const CLAIMS = [
   {
     id: 'motifs', short: 'Adam wrote in leitmotifs',
     claim: 'Adam gave each character a tune of its own, the way the German opera composer Weber did.',
-    for: 'Wikipedia lists recurring motifs for Giselle, Albrecht, Hilarion, the flower test, the Wilis and the hunting horn. The musicologist Marian Smith adds that Wagner, the opera composer famous for leitmotifs, may have noticed them.',
-    against: 'Smith also notes that recurring melodies were common in ballet scores of the time, and that their stage effect matters more than the label.',
-    sources: [W('Wikipedia, Giselle', 'https://en.wikipedia.org/wiki/Giselle'), W('Marian Smith, Columbia', 'https://academiccommons.columbia.edu/doi/10.7916/bq0h-v806/download'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers')],
+    for: 'Wikipedia lists recurring motifs for Giselle, Albrecht, Hilarion, the flower test, the Wilis and the hunting horn. The musicologist Marian Smith says in Alastair Macaulay’s Q&A that Wagner, the opera composer famous for leitmotifs, attended Giselle early in its first run and wrote a derisive review, yet was very likely influenced by Adam’s recurring melodies.',
+    against: 'Smith adds that ballet composers used recurring melodies fairly commonly, as in La Sylphide of 1832, and that for her the question that counts is how effective the melodies are in the theatre. Macaulay himself separates motifs, a standard device of mid-century opera, from leitmotifs developed symphonically.',
+    sources: [W('Wikipedia, Giselle', 'https://en.wikipedia.org/wiki/Giselle'), W('Marian Smith, Ballet and Opera in the Age of Giselle (publisher)', 'https://press.princeton.edu/books/paperback/9780691146492/ballet-and-opera-in-the-age-of-giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers')],
   },
   {
     id: 'act2', short: 'His Act II is Gautier’s',

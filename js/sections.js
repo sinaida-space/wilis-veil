@@ -160,8 +160,8 @@ export const SECTIONS = [
       },
       {
         h: "How fast he wrote",
-        body: "Gautier wrote that within a week of the scenario’s acceptance Adam had sketched the music. Adam’s own memoirs claim three weeks, which the Petipa Society calls an exaggeration. The documents show Act I finished by April 1841, the pas de deux of Act II on 30 May, and the overture, the rest of the act and the finale in early June. The whole ballet took about two months to create.",
-        sources: [S.pnb, S.petipa, S.wikiGis],
+        body: "Gautier wrote that within a week of the scenario’s acceptance Adam had sketched the music. Adam’s own memoirs claim three weeks, which the Petipa Society calls an exaggeration. The documents show Act I finished by April 1841, the pas de deux of Act II on 30 May, and the overture, the rest of the act and the finale in early June. The whole ballet took about two months to create. Marian Smith, a musicologist who has studied Adam’s composing score, reports that he signed and dated each section as he finished it, with the last dated 3 June 1841, according to a thesis by Urista that cites her book.",
+        sources: [S.pnb, S.petipa, S.wikiGis, S.smith],
       },
       {
         h: "Giselle’s tune",
