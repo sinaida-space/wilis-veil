@@ -89,7 +89,7 @@ export const GISELLES = [
   { id: 'grisi', name: 'Carlotta Grisi', sub: '1840s', kicker: 'Paris and London · 1840s', p: [
     'Macaulay writes that in the 1840s Fanny Elssler made the mad scene more powerful than Carlotta Grisi did.',
     'When Grisi was unavailable for Jules Perrot’s London return in 1843, Fanny Elssler danced Giselle, according to English National Ballet.',
-  ], img: null, s: ['mac', 'skeaping'] },
+  ], img: { f: '1842-grisi-giselle-chalon-robinson-lithograph.webp', alt: 'Lithograph of Carlotta Grisi in the title role of Giselle, 1842.', cap: 'Carlotta Grisi in the title role of Giselle, lithograph by John Henry Robinson after Alfred Edward Chalon, 1842. Gallica (BnF) via Wikimedia Commons. Public domain.' }, s: ['mac', 'skeaping'] },
   { id: 'elssler', name: 'Fanny Elssler', sub: '1843 to 1850', kicker: 'London, Milan and Moscow', p: [
     'Fanny Elssler danced Giselle in London in 1843, in Milan on 15 February 1844 in a three-act version, and at the Bolshoi in Moscow in 1850.',
     'A Moscow critic wrote in 1850 that Elssler was the first dancer to have made the end of Giselle intelligible to him. English National Ballet’s article on Mary Skeaping states that Elssler’s dramatic interpretation is the basis of every present-day mad scene.',
@@ -102,10 +102,10 @@ export const GISELLES = [
     'A film of Giselle from 1932 shows Olga Spessivtseva in the role, and Macaulay uses it as evidence of how the ballet was danced.',
     'Macaulay also reports that the mime Anton Dolin used in Act II, which he reportedly learned from Spessivtseva, runs “Do you remember, when we plucked the marguerite, and danced”.',
     'Boris Eifman’s ballet Red Giselle, premiered on 28 January 1997, follows Spessivtseva’s life, according to the company’s page: a Mariinsky and Paris Opéra star who emigrated and ended in a sanatorium for the mentally ill.',
-  ], img: null, s: ['mac', 'eifman'] },
+  ], img: { f: '1917-spessivtseva-bain-loc.webp', alt: 'Portrait photograph of the ballerina Olga Spessivtseva, 1917.', cap: 'Olga Spessivtseva, 1917. Bain News Service, Library of Congress, via Wikimedia Commons. Public domain.' }, s: ['mac', 'eifman'] },
   { id: 'markova', name: 'Alicia Markova', sub: '1934 to 1959', kicker: 'London', p: [
     'Macaulay judges that Alicia Markova was the dominant Giselle of the era from 1934 to 1959.',
-  ], img: null, s: ['mac'] },
+  ], img: { f: '1948-markova-van-vechten-loc.webp', alt: 'Portrait photograph of the ballerina Alicia Markova by Carl Van Vechten, 1948.', cap: 'Alicia Markova, photograph by Carl Van Vechten, 1948. Library of Congress (LCCN2004663270), via Wikimedia Commons. Public domain.' }, s: ['mac'] },
   { id: 'fracci', name: 'Carla Fracci', sub: '1969', kicker: 'American Ballet Theatre on film', p: [
     'A 1969 film of American Ballet Theatre’s Giselle shows Erik Bruhn and Carla Fracci. Macaulay finds it fairly clear there that Albrecht makes a choice between the cross and Giselle.',
   ], img: null, s: ['mac'] },
