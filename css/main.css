@@ -1189,3 +1189,83 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
   .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; }
   body:has(.dq.on:not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
 }
+
+/* ---------- N2: the guidance layer (js/guide.js). Flat windows, paper hairlines, no red. ---------- */
+/* The scene map: Act I ●●●○○○○ | Act II ○○○○, the first row of the scene bar. */
+.sc-map { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 4px; }
+.scm-act { display: inline-flex; align-items: center; }
+.scm-act + .scm-act { padding-left: 14px; border-left: 1px solid rgba(220, 217, 211, 0.4); }
+.scm-name { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; margin-right: 4px; white-space: nowrap; }
+.scm-dot { position: relative; width: 22px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; }
+.scm-dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; border: 1px solid rgba(220, 217, 211, 0.75); transition: transform 0.25s, background 0.25s; }
+.scm-dot.past::before { background: rgba(220, 217, 211, 0.55); border-color: transparent; }
+.scm-dot[aria-current="step"]::before { background: #f2f0ec; border-color: #f2f0ec; transform: scale(1.5); box-shadow: 0 0 8px rgba(242, 240, 236, 0.6); }
+.scm-dot:hover::before { border-color: #f2f0ec; transform: scale(1.3); }
+.scm-dot[aria-current="step"]:hover::before { transform: scale(1.5); }
+.scm-dot:focus-visible { outline: 1px solid #dcd9d3; outline-offset: -2px; }
+.sc-pos { display: inline; }
+.scm-next { font-size: 12px; letter-spacing: 0.04em; opacity: 0.7; }
+.scm-next::before { content: " · "; }
+@media (max-width: 720px) {
+  .scenes { grid-template-areas: "map map map" "prev mid next" "line line line"; padding-top: 18px; }
+  .sc-map { grid-area: map; gap: 10px; margin: 0; }
+  .scm-act + .scm-act { padding-left: 10px; }
+  .scm-name { font-size: 10px; }
+  .sc-pos { display: none; }
+  .scm-next { grid-area: mid; align-self: start; text-align: center; font-size: 11px; }
+  .scm-next::before { content: none; }
+  .sc-title { align-self: end; }
+}
+
+/* "What you see": a ring on the element, a leader line, a small label. Not interactive. */
+.gl-host { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.gl-host.off { display: none; }
+.gl { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.gl-ring { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid #f2f0ec; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
+.gl-line { position: absolute; left: 0; bottom: 4px; width: 1px; height: 30px; background: rgba(242, 240, 236, 0.85); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35); }
+.gl-txt { position: absolute; bottom: 34px; left: 0; transform: translateX(-50%); white-space: nowrap; padding: 2px 7px; font-size: 11px; line-height: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: #f2f0ec; background: rgba(5, 5, 5, 0.72); }
+.gl.down .gl-line { bottom: auto; top: 4px; }
+.gl.down .gl-txt { bottom: auto; top: 34px; }
+.gl-toggle { position: fixed; z-index: 4; top: calc(var(--bl) * 8 + env(safe-area-inset-top)); right: calc(var(--gutter) + env(safe-area-inset-right));
+  min-height: 32px; padding: 4px 10px 4px 28px; font: inherit; font-size: 12px; letter-spacing: 0.04em; color: #f2f0ec; background: rgba(5, 5, 5, 0.72);
+  border: 1px solid rgba(242, 240, 236, 0.45); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; }
+.gl-toggle::before { content: ""; position: absolute; left: 10px; top: 50%; width: 10px; height: 10px; margin-top: -6px; border: 1px solid #f2f0ec; }
+.gl-toggle[aria-pressed="true"]::before { background: #f2f0ec; box-shadow: inset 0 0 0 2px #050505; }
+.gl-toggle:hover { border-color: #f2f0ec; }
+.gl-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.in-forest .gl-toggle { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+
+/* The act cards: a calm black field, the act, the place, one sentence. */
+.ac { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px var(--gutter); background: rgba(3, 3, 4, 0.94); color: #f2f0ec; opacity: 0; transition: opacity 0.45s ease; cursor: pointer; }
+.ac.on { opacity: 1; }
+.ac[hidden] { display: none; }
+.ac-in { max-width: 34rem; display: grid; justify-items: start; gap: 12px; cursor: default; }
+.ac-kick { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 8px; border-top: 1px solid rgba(242, 240, 236, 0.6); min-width: 100%; }
+.ac-title { font-size: clamp(24px, 6vw, 34px); line-height: 1.2; font-weight: 500; text-wrap: balance; }
+.ac-line { font-size: 16px; line-height: 24px; opacity: 0.86; text-wrap: pretty; }
+.ac-go { margin-top: 12px; min-height: 44px; padding: 8px 22px; font: inherit; font-size: 15px; letter-spacing: 0.04em; color: #f2f0ec; background: none; border: 1px solid #f2f0ec; cursor: pointer; }
+.ac-go:hover, .ac-go:focus-visible { background: #f2f0ec; color: #050505; }
+.ac-go:focus-visible { outline: 2px solid #f2f0ec; outline-offset: 3px; }
+.ac-any { font-size: 12px; opacity: 0.6; }
+.ac.night .ac-kick { color: #c9d6e8; border-color: rgba(201, 214, 232, 0.6); }
+
+/* The orientation: a flat window, a ring round the real control, a leader line between them. */
+.or { position: fixed; inset: 0; z-index: 29; background: rgba(0, 0, 0, 0.32); opacity: 0; transition: opacity 0.35s; }
+.or.on { opacity: 1; }
+.or[hidden] { display: none; }
+.or-ring { position: fixed; border: 1px solid #f2f0ec; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px rgba(242, 240, 236, 0.35); pointer-events: none; }
+.or-lead { position: fixed; width: 1px; background: #f2f0ec; pointer-events: none; }
+.or-ring[hidden], .or-lead[hidden] { display: none; }
+.or-win { position: fixed; padding: 0 20px 16px; background: rgba(5, 5, 5, 0.9); border-top: 1px solid #f2f0ec; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color: #f2f0ec; }
+.or-head { padding: 12px 0 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(242, 240, 236, 0.22); }
+.or-head h2 { font-size: 12px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+.or-head h2:focus { outline: none; }
+.or-t { font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.or-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.or-btns button { min-height: 40px; padding: 6px 16px; font: inherit; font-size: 14px; color: #f2f0ec; background: none; border: 1px solid rgba(242, 240, 236, 0.5); cursor: pointer; }
+.or-btns .or-next { border-color: #f2f0ec; }
+.or-btns button:hover, .or-btns button:focus-visible { background: #f2f0ec; color: #050505; }
+.or-btns button:focus-visible { outline: 2px solid #f2f0ec; outline-offset: 2px; }
+.yg-chip.ghost { border-style: dashed; }
+html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: none; }
+.or-ring.round { border-radius: 50%; }

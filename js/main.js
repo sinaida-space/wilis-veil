@@ -12,6 +12,7 @@ import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
+import { initGuide, initLabels, initMap } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -172,6 +173,7 @@ function leave() {
 enterBtn.addEventListener('click', () => enter());
 // The Salle Le Peletier replaces the contents page. Its stage opens onto the world: Act I lands in the first
 // village scene, Act II in the forest. The foyer and the archive live inside it.
+let guide = null;   // js/guide.js: the act cards and the orientation, set up in init()
 const pel = initPeletier({
   isLight: () => light, isReduced: () => reduced,
   onVisit: (k) => PG.visit(k), onBook: (el) => openReader(el),
@@ -230,7 +232,9 @@ function walkTo(p) {
 const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
   ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
-  act1: () => walkTo(0), act2: () => walkTo(EDGE), programme: () => PG.open(menuBtn), start: home,
+  act1: () => walkTo(0), programme: () => PG.open(menuBtn), start: home,
+  act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
+  guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };
 menuBtn.addEventListener('click', openMenu);
 menu.addEventListener('click', (e) => {
@@ -251,9 +255,10 @@ menu.addEventListener('keydown', (e) => {
 document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preventDefault(); home(); });
 // The one controls line, in the walk and in the menu.
 // DRAFT (pass 32): the digits jump to the four Act II stations.
-const HINT = coarse ? 'Swipe up to walk · drag to look' : 'Scroll or ↓ ↑ to walk · ← → to look · 1–4 Act II · M for sound';
+// DRAFT (n2): says plainly what moves the walk.
+const HINT = coarse ? 'Swipe up for the next scene · drag to look around' : 'Scroll down for the next scene · ↓ ↑ also work · ← → to look · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
-D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen(), openCard: () => PG.open(menuBtn) });
+D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() || !!(guide && guide.busy), openCard: () => PG.open(menuBtn) });
 const walkline = document.querySelector('.walkline span');
 function setAct(act) {
   if (act === curAct) return;
@@ -285,7 +290,8 @@ const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|h
 // DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
 // DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the paintings.
 const LINES = [
-  'Act I opens in a vine-growers’ village in the hills of Thuringia at harvest time. Ludwig Richter’s painting holds glowing points to find.',
+  coarse ? 'A vine-growers’ village in the hills of Thuringia at harvest time. Tap a glowing point for its story, then swipe up for the next scene.'
+    : 'A vine-growers’ village in the hills of Thuringia at harvest time. Click a glowing point for its story, then scroll down for the next scene.',
   RAW_LINES[1],
   'Giselle plucks a daisy to find out whether Loys loves her, and the test turns out well.',
   'Berthe, Giselle’s mother, worries about her delicate daughter.',
@@ -360,7 +366,11 @@ async function init() {
   // ---------- The scene bar: Previous, where you are, what happens here, Next ----------
   const bar = $('scenes'), prevB = bar.querySelector('.sc-prev'), nextB = bar.querySelector('.sc-next');
   const posEl = bar.querySelector('.sc-pos'), titleEl = bar.querySelector('.sc-title'), lineEl = bar.querySelector('.sc-line');
-  let shown = -1, open = false;
+  let shown = -1, open = false, floor = innerHeight;
+  const map = initMap({ bar, titles: TITLES, onJump: (i) => jump(i) });
+  const labels = initLabels({ acts, toggleHost: document.body });
+  guide = initGuide({ coarse, chip, mapEl: bar.querySelector('.sc-map'), onDone: () => canvas.focus({ preventScroll: true }) });
+  addEventListener('resize', () => { floor = bar.querySelector('.sc-map').getBoundingClientRect().top; });
   const sOf = (p) => {
     for (let i = 0; i < ANCHORS.length - 1; i++) if (p <= ANCHORS[i + 1]) return i + clamp((p - ANCHORS[i]) / (ANCHORS[i + 1] - ANCHORS[i]), 0, 1);
     return ANCHORS.length - 1;
@@ -375,6 +385,7 @@ async function init() {
     prevB.disabled = i === 0; nextB.disabled = i === ANCHORS.length - 1;
     spots.render(i, SCENES[i].act);
     renderMore(i);
+    map.set(i); labels.render(i); floor = bar.querySelector('.sc-map').getBoundingClientRect().top;
   }
   // ---------- "More about this scene": an optional panel above the bar, closed by default (pass 25) ----------
   const smOpen = $('sm-open'), sm = $('sm-panel'), smBody = sm.querySelector('.sm-body');
@@ -396,7 +407,16 @@ async function init() {
   let fadeGoal = null, fadeA = 1;
   function step(d) {   // the bar, the keys, the wheel and the swipe all come here
     if (!entered || pel.covering) return;
-    const i = clamp(idxOf(progTarget) + d, 0, ANCHORS.length - 1);
+    if (guide.onStep(d)) return;   // a card is up: the step closes it (an act card) or waits (the orientation)
+    jump(clamp(idxOf(progTarget) + d, 0, ANCHORS.length - 1));
+  }
+  // Scene i from wherever the walk stands. Between the acts there is no flight: Act I ends, the Act II card comes up
+  // over a fade to black, and the forest is there when it lifts. Back into the village is a short fade.
+  function jump(i) {
+    if (!entered || pel.covering || guide.busy) return;
+    const from = fadeGoal ?? idxOf(progTarget);
+    if (from <= 6 && i >= 7) { fadeGoal = i; guide.act(1); return; }
+    if (from >= 7 && i <= 6) { fadeGoal = i; return; }
     if (reduced) { fadeGoal = i; return; }   // calm: a short fade instead of the flight
     progTarget = ANCHORS[i];
   }
@@ -443,7 +463,7 @@ async function init() {
     if (!entered) return;
     if (e.code === 'Escape') { leave(); return; }
     const d = /^Digit([1-4])$/.exec(e.code);
-    if (d) { if (reduced) fadeGoal = 7 + (+d[1] - 1); else progTarget = STATIONS[+d[1] - 1]; return; }
+    if (d) { jump(7 + (+d[1] - 1)); return; }
     // Down walks forward, as the wheel does; W and S keep the game-pad sense.
     if (['ArrowDown', 'KeyW', 'PageDown'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(1); }
     else if (['ArrowUp', 'KeyS', 'PageUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(-1); }
@@ -510,6 +530,8 @@ async function init() {
     const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
     if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; renderBar(i); }
     spots.frame(here && entered, avoid);
+    labels.frame(here && entered && !guide.busy, avoid, floor);
+    if (entered && !pel.covering) guide.tick(here, i, time, reduced, dust.arrive < 0.15);
     chip.classList.toggle('on', entered);
     A.frameWalk({ prog, active: entered, still: moving, night: true, show: entered && open && here });
     if (entered) PG.walk(prog);

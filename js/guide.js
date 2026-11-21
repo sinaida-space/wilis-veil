@@ -1,0 +1,249 @@
+// The guidance layer of the walk: the act cards (before Act I, between the acts), a first-visit orientation in three
+// steps, the scene map in the scene bar, and the "What you see" labels on the stage. Every visible string is DRAFT.
+// Facts on the act cards come from js/more.js (Gautier's libretto as sourced there).
+import { LABELS } from './labels.js';
+
+const NB = ' ';
+const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he|or|its|you|your)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+  sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+};
+
+// DRAFT strings.
+const ACT_CARDS = [
+  { kick: 'Act I', title: 'A valley in Germany, among the hills of Thuringia, at harvest time',
+    line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht, a nobleman in disguise.' },
+  { kick: 'Act II', title: 'Night in a moonlit forest beside a pond',
+    line: 'Giselle has died. Her grave lies in this forest, and at midnight the Wilis dance here: brides who died before their wedding day.' },
+];
+const ORIENT = (coarse) => [
+  { target: 'map', text: `The ballet in two acts and 11 scenes. ${coarse ? 'Swipe up' : 'Scroll down'} to move scene by scene. The dots show where you are, and a tap on one goes there.` },
+  { target: 'point', text: 'Glowing points on the stage open stories. Questions in the walk ask what you think.' },
+  { target: 'chip', text: 'Your Giselle collects your answers. Menu › How this works shows these notes again.' },
+];
+const UI = {
+  begin: 'Begin', cont: 'Continue', any: (coarse) => (coarse ? 'Tap or swipe up to continue' : 'Scroll, click or press Enter to continue'),
+  how: 'How this works', of: (i, n) => `${i} of${NB}${n}`, skip: 'Skip', next: 'Next', start: 'Start walking',
+  labels: 'What you see', map: 'Scene map', act: ['Act I', 'Act II'],
+  dot: (i, title) => (i < 7 ? `Act I, scene ${i + 1} of 7: ${title}` : `Act II, scene ${i - 6} of 4: ${title}`),
+  nextIs: (t) => `Next: ${t}`, end: 'The end of the ballet',
+};
+
+// ---------- The scene map: Act I ●●●○○○○ | Act II ○○○○, inside the scene bar ----------
+export function initMap({ bar, titles, onJump }) {
+  const map = document.createElement('div');
+  map.className = 'sc-map'; map.setAttribute('role', 'group'); map.setAttribute('aria-label', UI.map);
+  const dots = [];
+  [[0, 7], [7, 11]].forEach(([a, b], k) => {
+    const g = document.createElement('span'); g.className = 'scm-act';
+    g.innerHTML = `<span class="scm-name">${UI.act[k].replace(' ', NB)}</span>`;
+    for (let i = a; i < b; i++) {
+      const d = document.createElement('button');
+      d.type = 'button'; d.className = 'scm-dot'; d.dataset.i = i;
+      d.setAttribute('aria-label', UI.dot(i, titles[i])); d.title = titles[i];
+      g.append(d); dots.push(d);
+    }
+    map.append(g);
+  });
+  map.addEventListener('click', (e) => { const d = e.target.closest('.scm-dot'); if (d) onJump(+d.dataset.i); });
+  bar.querySelector('.sc-mid').prepend(map);
+  const nextEl = document.createElement('span'); nextEl.className = 'scm-next';
+  bar.querySelector('.sc-pos').after(nextEl);
+  return {
+    set(i) {
+      dots.forEach((d, k) => { d.classList.toggle('past', k < i); if (k === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+      nextEl.textContent = i < titles.length - 1 ? UI.nextIs(i === 6 ? `Act${NB}II, ${titles[7]}` : titles[i + 1]) : UI.end;
+      bar.querySelector('.sc-next').setAttribute('aria-label', i < titles.length - 1 ? UI.nextIs(titles[i + 1]) : UI.end);
+    },
+  };
+}
+
+// ---------- "What you see": leader-line labels on the stage ----------
+export function initLabels({ acts, toggleHost }) {
+  const host = document.createElement('div'); host.className = 'gl-host'; host.setAttribute('aria-hidden', 'true');
+  document.body.append(host);
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'gl-toggle'; btn.textContent = UI.labels;
+  toggleHost.append(btn);
+  let on = store.get('wv-labels') !== 'off', items = [];
+  const show = () => { btn.setAttribute('aria-pressed', String(on)); host.classList.toggle('off', !on); };
+  btn.addEventListener('click', () => { on = !on; store.set('wv-labels', on ? 'on' : 'off'); show(); });
+  show();
+  return {
+    // The labels of scene i, for the visible list (screen readers get them through the toggle's description).
+    render(i) {
+      host.replaceChildren();
+      items = LABELS.filter((L) => L.scenes.includes(i)).map((L) => {
+        const el = document.createElement('div');
+        el.className = 'gl' + (L.down ? ' down' : ''); el.hidden = true;
+        el.innerHTML = `<span class="gl-ring"></span><span class="gl-line"></span><span class="gl-txt">${nb(L.text)}</span>`;
+        host.append(el);
+        return { el, L };
+      });
+      btn.title = items.map((x) => x.L.text).join(' · ');
+    },
+    frame(here, avoid, floor) {
+      for (const { el, L } of items) {
+        const q = on && here ? acts.project(acts.anchor(L.act, L.uv[0], L.uv[1])) : null;
+        const ok = q && q[1] < floor - 8 && !avoid.some((r) => q[0] > r.left - 8 && q[0] < r.right + 8 && q[1] > r.top - 8 && q[1] < r.bottom + 8);
+        if (ok && q[0] > 12 && q[0] < innerWidth - 12) {
+          el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`;
+          // The label stays on screen: centred over its line, pushed in at the edges.
+          const txt = el.lastChild, w = txt.offsetWidth, dx = Math.min(Math.max(-w / 2, 8 - q[0]), innerWidth - 8 - q[0] - w);
+          txt.style.transform = `translateX(${dx.toFixed(1)}px)`;
+        } else if (!el.hidden) el.hidden = true;
+      }
+    },
+    get button() { return btn; },
+  };
+}
+
+// ---------- The act cards and the orientation ----------
+export function initGuide({ coarse, chip, mapEl, onDone }) {
+  // Act cards: a calm black field with the act, the place and one sentence of setup.
+  const card = document.createElement('section');
+  card.className = 'ac'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'ac-h');
+  card.innerHTML = `<div class="ac-in"><p class="ac-kick"></p><h2 id="ac-h" class="ac-title"></h2><p class="ac-line"></p>
+    <button type="button" class="ac-go"></button><p class="ac-any"></p></div>`;
+  document.body.append(card);
+  const goBtn = card.querySelector('.ac-go');
+  let cardAct = -1, from = null, then = null;
+  function act(k, after) {
+    const c = ACT_CARDS[k];
+    cardAct = k; then = after || null;
+    card.querySelector('.ac-kick').textContent = c.kick;
+    card.querySelector('.ac-title').textContent = nb(c.title);
+    card.querySelector('.ac-line').textContent = nb(c.line);
+    goBtn.textContent = k === 0 ? UI.begin : UI.cont;
+    card.querySelector('.ac-any').textContent = UI.any(coarse);
+    card.classList.toggle('night', k === 1);
+    from = document.activeElement;
+    card.hidden = false;
+    requestAnimationFrame(() => card.classList.add('on'));
+    goBtn.focus({ preventScroll: true });
+  }
+  function closeCard() {
+    if (card.hidden) return;
+    card.classList.remove('on'); cardAct = -1;
+    setTimeout(() => { if (cardAct < 0) card.hidden = true; }, 450);
+    const t = then; then = null;
+    if (t) t(); else onDone();
+  }
+  goBtn.addEventListener('click', (e) => { e.stopPropagation(); closeCard(); });
+  card.addEventListener('click', () => closeCard());
+  let downY = 0;
+  card.addEventListener('pointerdown', (e) => { downY = e.clientY; });
+  card.addEventListener('pointerup', (e) => { if (downY - e.clientY > 40) closeCard(); });
+  card.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyM') return;
+    if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); closeCard(); }
+    else if (e.key === 'Tab') e.preventDefault();   // one button: focus stays on it
+    e.stopPropagation();
+  });
+
+  // Orientation: three short steps, each pointing at the real control.
+  const box = document.createElement('div');
+  box.className = 'or'; box.hidden = true;
+  box.innerHTML = `<div class="or-ring" aria-hidden="true"></div><div class="or-lead" aria-hidden="true"></div>
+    <section class="or-win" role="dialog" aria-modal="true" aria-labelledby="or-h" aria-describedby="or-t">
+      <header class="or-head"><h2 id="or-h" tabindex="-1"></h2></header><p id="or-t" class="or-t"></p>
+      <div class="or-btns"><button type="button" class="or-skip">${UI.skip}</button><button type="button" class="or-next"></button></div>
+    </section>`;
+  document.body.append(box);
+  const ring = box.querySelector('.or-ring'), lead = box.querySelector('.or-lead'), win = box.querySelector('.or-win');
+  const steps = ORIENT(coarse);
+  let at = -1, chipWas = null, oFrom = null;
+  const targetOf = (k) => {
+    if (k === 'map') return mapEl;
+    if (k === 'chip') return chip;
+    // The glowing point nearest the centre of the screen.
+    let best = null, bd = Infinity;
+    for (const p of document.querySelectorAll('.lp-host .lp')) {
+      if (p.hidden) continue;
+      const r = p.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+      const d = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  };
+  function place() {
+    if (at < 0) return;
+    const el = targetOf(steps[at].target), r = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
+    ring.classList.toggle('round', steps[at].target === 'point');
+    const W = innerWidth, H = innerHeight, g = W < 600 ? 16 : 24, ww = Math.min(360, W - 2 * g);
+    win.style.width = `${ww}px`;
+    const wh = win.offsetHeight;
+    if (!r || !r.width) { ring.hidden = lead.hidden = true; win.style.left = `${(W - ww) / 2}px`; win.style.top = `${H * 0.2}px`; return; }
+    ring.hidden = lead.hidden = false;
+    const pad = 6;
+    Object.assign(ring.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + 2 * pad}px`, height: `${r.height + 2 * pad}px` });
+    const cx = r.left + r.width / 2, below = r.top + r.height / 2 < H / 2, gap = 34;
+    const left = Math.max(g, Math.min(W - g - ww, cx - ww / 2));
+    const top = below ? r.bottom + pad + gap : Math.max(g, r.top - pad - gap - wh);
+    win.style.left = `${left}px`; win.style.top = `${top}px`;
+    const y0 = below ? r.bottom + pad : top + wh, y1 = below ? top : r.top - pad;
+    Object.assign(lead.style, { left: `${Math.max(left + 12, Math.min(left + ww - 12, cx))}px`, top: `${Math.min(y0, y1)}px`, height: `${Math.abs(y1 - y0)}px` });
+  }
+  function show(i) {
+    at = i;
+    const last = i === steps.length - 1;
+    if (steps[i].target === 'chip' && chip.hidden) { chipWas = chip.textContent; chip.hidden = false; chip.textContent = 'Your Giselle'; chip.classList.add('ghost'); }
+    box.querySelector('#or-h').textContent = `${UI.how} · ${UI.of(i + 1, steps.length)}`;
+    box.querySelector('#or-t').textContent = nb(steps[i].text);
+    box.querySelector('.or-next').textContent = last ? UI.start : UI.next;
+    place();
+    box.querySelector('.or-next').focus({ preventScroll: true });
+  }
+  function orient() {
+    if (at >= 0) return;
+    oFrom = document.activeElement;
+    box.hidden = false; requestAnimationFrame(() => box.classList.add('on'));
+    show(0);
+  }
+  function endOrient() {
+    if (at < 0) return;
+    if (chipWas !== null) { chip.classList.remove('ghost'); chip.textContent = chipWas; chip.hidden = true; chipWas = null; }
+    at = -1; box.classList.remove('on'); box.hidden = true;
+    store.set('wv-guide', 'seen');
+    onDone();
+  }
+  box.querySelector('.or-skip').addEventListener('click', endOrient);
+  box.querySelector('.or-next').addEventListener('click', () => { if (at >= steps.length - 1) endOrient(); else show(at + 1); });
+  box.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyM') return;
+    if (e.key === 'Escape') { e.preventDefault(); endOrient(); }
+    else if (e.key === 'Tab') {
+      const f = [...box.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
+    e.stopPropagation();
+  });
+  addEventListener('resize', place);
+
+  // Arrival: the first time the walk rests, the Act I card (once a session, when the walk starts at scene 1), then
+  // the orientation (once, remembered). Menu › How this works asks for the orientation again.
+  let want = false, restSince = -1;
+  return {
+    act,
+    want() { want = true; },
+    get busy() { return !card.hidden || at >= 0; },
+    // A step of the walk while a card is up: an act card closes; the orientation keeps the walk still.
+    onStep() { if (!card.hidden && cardAct >= 0) { closeCard(); return true; } return at >= 0 || !card.hidden; },
+    // settled: the curtain's dust has landed (js/peletier.js through window.__world.dustSettle); 6 s at most.
+    tick(here, i, now, calm, settled) {
+      if (!here || this.busy) { restSince = -1; return; }
+      if (restSince < 0) restSince = now;
+      const t = now - restSince;
+      if (!(t > 6 || (settled && t > (calm ? 0.2 : 0.8)))) return;
+      if (i === 0 && !store.sget('wv-act1')) { store.sset('wv-act1', '1'); act(0, () => { if (!store.get('wv-guide')) orient(); else onDone(); }); return; }
+      if (want || !store.get('wv-guide')) { want = false; orient(); }
+    },
+    place,
+  };
+}
+
+// Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
