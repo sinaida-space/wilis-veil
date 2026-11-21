@@ -94,13 +94,14 @@ function lifar() {
 }
 
 
-// ---------- The theatre atlas: 13 theatres in four groups ----------
+// ---------- The theatre atlas: theatres in four groups ----------
 function atlas() {
   const kids = GROUPS.map((g) => ({ id: `atlas-${g.id}`, title: g.name }));
   const body = GROUPS.map((g) => `<h3 id="atlas-${g.id}">${t(g.name)}</h3><p>${t(g.blurb)}</p>` + THEATRES.filter((x) => x.g === g.id).map((x) =>
     `<h4>${t(x.name)}, ${t(x.year)}</h4><p>${t(x.why)}</p>` + (x.spots || []).map((s) => `<p><strong>${t(s.t)}.</strong> ${t(s.d)}</p>`).join('')
     + (x.credit ? `<p class="credit">${t(x.credit)}${x.link ? ` <a href="${esc(x.link)}" rel="noopener">Picture${NB}↗</a>` : ''}</p>` : '')).join('')).join('');
-  section('atlas', 'The theatre atlas: thirteen theatres', kids, `<p>Where Giselle was made, revived and taken, and the new halls it may travel to.</p>${body}`);
+  const N = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'][THEATRES.length] || String(THEATRES.length);
+  section('atlas', `The theatre atlas: ${N} theatres`, kids, `<p>Where Giselle was made, revived and taken, and a new hall where it is danced today.</p>${body}`);
 }
 
 // ---------- Sequences added in pass 25: the Giselles and Behind the story ----------
@@ -124,7 +125,7 @@ const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Co
 
 document.getElementById('text').innerHTML = nav + html;
 const state = document.getElementById('state');
-state.textContent = 'Every text is read from the site’s own data. Wording is still in draft until approved.'.replace(/ (\S+)$/, `${NB}$1`);
+state.textContent = 'Every text on this page is read from the same data as the walk.'.replace(/ (\S+)$/, `${NB}$1`);
 state.removeAttribute('role');
 // Skip link to the contents sits after the first skip link, once the contents exist.
 document.querySelector('.skips').insertAdjacentHTML('beforeend', '<a class="skip" href="#toc">Skip to&nbsp;contents</a>');
