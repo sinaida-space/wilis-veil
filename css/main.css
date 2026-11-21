@@ -1053,3 +1053,12 @@ html.reduce .spot::before { animation: none; }
   #pel-auditorium .atlas-img { aspect-ratio: 3 / 2; max-height: 58vh; }
   #pel-auditorium .pel-sp { max-width: 62ch; }
 }
+
+/* Pass 24: groups of theatres (Premieres, Revivals, Travels, New halls). */
+.atlas-k { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.atlas-groups { display: inline-flex; flex-wrap: wrap; gap: 0 4px; }
+.atlas-groups button { min-height: 44px; padding: 0 10px; font-size: 13px; font-weight: 400; border-bottom: 2px solid transparent !important; }
+.atlas-groups button[aria-pressed="true"] { font-weight: 700; border-bottom-color: var(--a-t) !important; }
+.atlas-groups button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
+.atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
+.atlas-tabs button[hidden] { display: none; }
