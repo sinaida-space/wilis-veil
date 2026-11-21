@@ -900,7 +900,10 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .pel-motifs button:disabled { opacity: 0.45; cursor: default; padding-left: 0; box-shadow: none; }
 .pel-motifs .pel-find { font-weight: 600; }
 .pel-fres { margin: 8px 0 0; font-size: 13px; line-height: 18px; min-height: 18px; }
-.pel-sec-nav { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; font-weight: 600; }
+/* The page switch stays in one place under the title: sticky at the top of the panel, whatever the text length. */
+.pel-sec-nav { position: sticky; top: -10px; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 8px -16px 14px; padding: 8px 16px; background: var(--pp); border-bottom: 1px solid var(--pi); font-size: 13px; font-weight: 600; }
+.pel-sec-nav button { min-height: 32px; min-width: 64px; }
+.pel-sec-nav button:last-child { text-align: right; }
 .pel-sec-nav[hidden] { display: none; }
 .pel-sec-nav button:not([disabled]) { border-bottom: 1px solid var(--pi) !important; }
 .pel-sec-nav button[disabled] { color: var(--pg); cursor: default; }

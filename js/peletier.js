@@ -764,12 +764,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     const s = document.createElement('section');
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
     s.style.setProperty('--t', `var(--tint-${k})`);
-    s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3><p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
+    s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">Listen</p>${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false">${t}</button>`).join('')}`
         + `<p class="pel-motifs-h">Bring a group forward</p><p class="pel-gnote">${PIT_UI.focus}</p><div class="pel-groups" role="group" aria-label="Voice groups">${GROUPS.map(([g, t]) => `<button type="button" data-group="${g}" aria-pressed="false">${t}</button>`).join('')}</div>`
         + `<p class="pel-motifs-h">${PIT_UI.findH}</p><p class="pel-gnote">${PIT_UI.findQ}</p><button type="button" class="pel-find" data-find="1">${PIT_UI.start}</button>`
         + `<div class="pel-fopts" role="group" aria-label="${PIT_UI.findH}">${PHRASE.map((t, i) => `<button type="button" data-pick="${i}" disabled aria-pressed="false">${t}</button>`).join('')}</div><p class="pel-fres" aria-live="polite"></p></div>` : '')
-      + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>'
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };
@@ -884,7 +883,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     vaP = gl.createVertexArray(); vaL = gl.createVertexArray();
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('nogl'); });
   }
-  const tierFor = () => (isLight() ? 0 : (coarse.matches || Math.min(innerWidth, innerHeight) < 600 ? 1 : 2));
+  // Safari draws large point clouds and float targets more slowly than Chrome on the same Mac: it starts one tier down.
+  const safari = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);
+  const tierFor = () => (isLight() ? 0 : (safari || coarse.matches || Math.min(innerWidth, innerHeight) < 600 ? 1 : 2));
   function upload() {
     if (!gl) return;
     if (!D) {
@@ -1074,7 +1075,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.last = now;
     if (s.dts.length < 60) return;
     const avg = s.dts.reduce((a, b) => a + b, 0) / s.dts.length; s.fps = 1000 / avg;
-    if (!locked && avg > 24 && level > 0 && now - (s.drop || 0) > 2500 && !document.hidden) {
+    if (!locked && avg > (safari ? 19 : 24) && level > 0 && now - (s.drop || 0) > 2500 && !document.hidden) {
       s.drop = now; level--; nDraw = Math.min(built, TIERS[level]); s.dts.length = 0; need = true;
     }
   }
@@ -1236,9 +1237,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     tier(i) { locked = i != null; if (locked) { level = i; upload(); nDraw = Math.min(built, TIERS[i]); } stats.dts.length = 0; need = true; },
     get stats() { return { fps: Math.round(stats.fps), level, points: nDraw, hdr: fmt && fmt.hdr }; },
     frame(sec = performance.now() / 1000) { time = sec; draw(); placeTags(); },   // draw now, for a throttled pane
-    go, open, setHot, get phase() { return phase; },
+    go, open, setHot, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; },
   };
-  return { open, close, get phase() { return phase; }, get covering() { return !root.hidden && !exiting; } };
+  return { open, close, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

@@ -2,7 +2,7 @@
  *
  * API
  *   Sound.init()            call only after a user gesture; does nothing unless localStorage 'wv-sound' === 'on'
- *   Sound.setScene(name)    'plan' | 'theatre' | 'act1' | 'act2', 4-6 s crossfade ('plan' = orchestra tuning up)
+ *   Sound.setScene(name)    'plan' | 'theatre' | 'street' | 'act1' | 'act2', 4-6 s crossfade ('plan' = orchestra tuning up)
  *   Sound.swell()           ~3 s orchestral swell (curtain to dust); returns seconds, 0 if silent
  *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis' played through by a small ensemble; Promise of seconds; independent of useMotifs
  *   Sound.stopMotif()       fade out a motif in progress
@@ -312,6 +312,41 @@ const Sound = (() => {
       });
     });
 
+    // Rue Le Peletier at night, outside the hall: a light drizzle, gas lamps hissing, a crowd murmuring at the doors,
+    // horses on cobbles passing at a walk or a trot, a carriage wheel rumbling by. No music: the music is inside.
+    makeLayer('street', 0.6, (L) => {
+      const rain = L.noise('pink'), rhp = ctx.createBiquadFilter(), rg = ctx.createGain();
+      rhp.type = 'highpass'; rhp.frequency.value = 2400; rg.gain.value = 0.022; rain.connect(rhp); rhp.connect(rg); rg.connect(L.bus); L.nodes.push(rhp, rg);
+      L.lfo(rg.gain, 0.05, 0.008);
+      const gas = L.noise('pink'), gbp = ctx.createBiquadFilter(), gg = ctx.createGain();
+      gbp.type = 'bandpass'; gbp.frequency.value = 5200; gbp.Q.value = 2.5; gg.gain.value = 0.006; gas.connect(gbp); gbp.connect(gg); gg.connect(L.bus); L.nodes.push(gbp, gg);
+      const crowd = L.noise('pink'), cbp = ctx.createBiquadFilter(), cg = ctx.createGain();
+      cbp.type = 'bandpass'; cbp.frequency.value = 520; cbp.Q.value = 1.2; cg.gain.value = 0.03; crowd.connect(cbp); cbp.connect(cg); cg.connect(L.bus); L.nodes.push(cbp, cg);
+      L.lfo(cg.gain, 0.13, 0.014); L.lfo(cbp.frequency, 0.21, 120);
+      const city = L.noise('brown'), clp = ctx.createBiquadFilter(), cityg = ctx.createGain();
+      clp.type = 'lowpass'; clp.frequency.value = 180; cityg.gain.value = 0.1; city.connect(clp); clp.connect(cityg); cityg.connect(L.bus); L.nodes.push(clp, cityg);
+      const hoof = (t, lv, pan) => {                                  // one shoe on stone: a short knock and a bright click
+        const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+        s.buffer = noiseBuf.pink; s.loopStart = rnd(0, 2); bp.type = 'bandpass'; bp.frequency.value = rnd(900, 1500); bp.Q.value = 4;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(lv, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        p.pan.value = pan; s.connect(bp); bp.connect(g); g.connect(p); p.connect(L.bus); s.start(t, rnd(0, 2)); s.stop(t + 0.1);
+        setTimeout(() => [s, bp, g, p].forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }), (t - ctx.currentTime + 0.5) * 1000);
+      };
+      L.every(() => {                                                 // a horse passes left to right (or back), louder in the middle
+        const trot = Math.random() < 0.5, step = trot ? 0.17 : 0.27, n = trot ? 34 : 22, dir = Math.random() < 0.5 ? 1 : -1, t0 = ctx.currentTime + 0.1;
+        for (let i = 0; i < n; i++) {
+          const k = i / (n - 1), near = Math.sin(k * Math.PI), pan = dir * (k * 1.6 - 0.8);
+          hoof(t0 + i * step + (i % 2 ? step * 0.35 : 0), 0.012 + 0.05 * near, pan);
+        }
+        if (Math.random() < 0.6) {                                    // with a carriage: wheels on cobbles under the hooves
+          const r = L.noise('brown'), lp = ctx.createBiquadFilter(), g = ctx.createGain(), dur = n * step;
+          lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.09, t0 + dur / 2); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+          r.connect(lp); lp.connect(g); g.connect(L.bus);
+          setTimeout(() => { try { r.stop(); } catch (e) { /* gone */ } [r, lp, g].forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); }, (dur + 1) * 1000);
+        }
+      }, 9, 18);
+    });
+
     // Act I: warm, major, airy. Slow D-major drone, distant harvest bells, birds from tiny chirps.
     makeLayer('act1', 0.55, (L) => {
       L.root = 62;                                                   // D4
@@ -366,10 +401,11 @@ const Sound = (() => {
 
   // ---- Mix: scene + progress -> layer weights, with long crossfades ----
   function weights() {
-    if (scene === 'plan') return { plan: 1, theatre: 0.4, act1: 0, act2: 0 };
-    if (scene === 'theatre') return { plan: 0, theatre: 1, act1: 0, act2: 0 };
+    if (scene === 'plan') return { plan: 1, theatre: 0.4, act1: 0, act2: 0, street: 0 };
+    if (scene === 'theatre') return { plan: 0, theatre: 1, act1: 0, act2: 0, street: 0 };
+    if (scene === 'street') return { plan: 0, theatre: 0.1, act1: 0, act2: 0, street: 1 };
     const s = scene === 'act2' ? Math.max(smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress), 0.999) : smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress);
-    return { plan: 0, theatre: 0.12 * (1 - s), act1: 1 - s, act2: s };
+    return { plan: 0, theatre: 0.12 * (1 - s), act1: 1 - s, act2: s, street: 0 };
   }
   function applyMix(tc) {
     if (!ready) return;
@@ -509,7 +545,7 @@ const Sound = (() => {
     if (hidden) suspendSoon(); else resumeIfAllowed();
   }
   function setScene(name) {
-    if (!{ plan: 1, theatre: 1, act1: 1, act2: 1 }[name]) return;
+    if (!{ plan: 1, theatre: 1, act1: 1, act2: 1, street: 1 }[name]) return;
     const was = scene; scene = name; applyMix(was === 'plan' ? 2.2 : 1.6);                                   // time constant 1.6 s: settles in about 5 s
   }
   function setProgress(p) {

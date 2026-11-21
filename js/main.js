@@ -41,7 +41,8 @@ const TIERS = [
   { name: 'high', dpr: 2, scale: 0.85, grass: 72000, bloom: 6, motes: 70, dust: 1300, rays: 32, pixel: false, shadow: 2048, soft: 1.0, ao: 12, ssr: true },
 ];
 const coarse = matchMedia('(pointer: coarse)').matches;
-let tierIdx = coarse ? 0 : 1, tier = TIERS[tierIdx], resScale = tier.scale, mayUpgrade = !coarse;
+const safariUA = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);   // starts low, never upgrades mid-walk
+let tierIdx = coarse || safariUA ? 0 : 1, tier = TIERS[tierIdx], resScale = tier.scale, mayUpgrade = !coarse && !safariUA;
 
 // ---------- State ----------
 const MOON = norm([-0.22, 0.3, -1]);
@@ -791,7 +792,7 @@ async function init() {
     last = now;
     dtFrame = Math.max(dt, 1 / 240);
     if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the road from village to forest
-      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : 'theatre') : (prog < EDGE ? 'act1' : 'act2');
+      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (pel.room === 'rue' ? 'street' : 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
     }
