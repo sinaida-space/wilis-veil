@@ -47,10 +47,10 @@ export const SCENES = [
   { ...shot(0, 0.36, 0.56, 0.75, 0.2, 0.1), act: 0, print: [0.2, 0.52] },  // the castle on the hill: the hunt
   { ...shot(0, 0.45, 0.72, 0.58, -0.2), act: 0, print: null },             // the children at the bridge: the harvest
   { ...shot(0, 0.6, 0.66, 0.5, 0.2), act: 0, print: [0.55, 0.72] },        // the bride on the path: the mad scene
-  { ...shot(1, 0.64, 0.7, 0.58, -0.2), act: 1, print: [0.6, 0.93] },       // the graves and the cross
+  { ...shot(1, 0.64, 0.7, 0.58, -0.2), act: 1, print: [0.6, 0.8] },       // the graves and the cross
   { ...shot(1, 0.5, 0.5, 1), act: 1, print: null },                        // the whole Abbey: Myrtha and the Wilis
   { ...shot(1, 0.6, 0.68, 0.64, 0.2), act: 1, print: null },               // the ruin, the graves, the procession
-  { ...shot(1, 0.72, 0.45, 0.6, -0.2), act: 1, print: [0.49, 0.62] },      // the moon over the oaks: dawn
+  { ...shot(1, 0.72, 0.45, 0.6, -0.2), act: 1, print: [0.56, 0.5] },      // the moon over the oaks: dawn
 ];
 
 // ---------- Light per moment ----------
@@ -58,10 +58,11 @@ export const SCENES = [
 // (shafts in the haze); glow: one soft source.
 const n3 = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 const LIGHT = {
-  day: { tint: [1.04, 1.0, 0.92], con: 1.0, sun: n3([-0.6, 0.7, 0.4]), sunC: [1.0, 0.78, 0.48], amb: [0.09, 0.075, 0.05], dens: 0.4, mist: 0.12, shaft: 0.5, exp: 1.5, bg: [0.02, 0.016, 0.01] },
-  dusk: { tint: [0.86, 0.68, 0.66], con: 1.12, sun: n3([-0.7, 0.4, 0.4]), sunC: [0.95, 0.52, 0.32], amb: [0.06, 0.045, 0.05], dens: 0.6, mist: 0.25, shaft: 0.6, exp: 1.5, bg: [0.015, 0.01, 0.012] },
-  night: { tint: [0.66, 0.78, 1.12], con: 1.4, sun: n3([0.3, 0.75, -0.6]), sunC: [0.55, 0.68, 1.0], amb: [0.015, 0.022, 0.04], dens: 0.6, mist: 0.42, shaft: 0.75, exp: 1.45, bg: [0.004, 0.006, 0.012] },
-  dawn: { tint: [0.84, 0.88, 1.04], con: 1.32, sun: n3([0.3, 0.6, -0.7]), sunC: [0.72, 0.76, 0.9], amb: [0.04, 0.045, 0.07], dens: 0.6, mist: 0.45, shaft: 0.6, exp: 1.5, bg: [0.01, 0.012, 0.02] },
+  day: { tint: [1.04, 1.0, 0.92], con: 1.0, sun: n3([-0.6, 0.7, 0.4]), sunC: [1.0, 0.78, 0.48], amb: [0.09, 0.075, 0.05], dens: 0.4, mist: 0.12, shaft: 0.5, exp: 1.5, bg: [0.02, 0.016, 0.01], sky: 0 },
+  dusk: { tint: [0.86, 0.68, 0.66], con: 1.12, sun: n3([-0.7, 0.4, 0.4]), sunC: [0.95, 0.52, 0.32], amb: [0.06, 0.045, 0.05], dens: 0.6, mist: 0.25, shaft: 0.6, exp: 1.5, bg: [0.015, 0.01, 0.012], sky: 0 },
+  night: { tint: [0.66, 0.78, 1.12], con: 1.4, sun: n3([0.3, 0.75, -0.6]), sunC: [0.55, 0.68, 1.0], amb: [0.015, 0.022, 0.04], dens: 0.6, mist: 0.42, shaft: 0.75, exp: 1.45, bg: [0.004, 0.006, 0.012], sky: 0 },
+  // Dawn: the sun low behind the oaks, warm at the horizon and cool above, the mist lifting off the ground.
+  dawn: { tint: [1.02, 0.94, 0.9], con: 1.42, sun: n3([0.15, 0.22, -0.96]), sunC: [1.0, 0.66, 0.42], amb: [0.03, 0.036, 0.06], dens: 0.42, mist: 0.16, shaft: 0.85, exp: 1.6, bg: [0.012, 0.01, 0.014], sky: 1 },
 };
 function mixLight(a, b, t) {
   const o = {};
@@ -311,7 +312,7 @@ void main() {
 const CF = `#version 300 es
 precision highp float;
 uniform sampler2D uPts, uFogT; uniform vec2 uRes, uPtsSize, uFogSize; uniform float uFd;
-uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon;
+uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon, uSky;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 void main() {
@@ -323,7 +324,17 @@ void main() {
   float l = dot(g, vec3(0.3, 0.59, 0.11));
   g = mix(vec3(l), g, 1.0 + 0.25 * (uTint.r - uTint.b));   // warm light lifts the colour, cold light drains it
   g = pow(max(g, 0.0), vec3(uCon)) * (1.0 + 0.35 * (uCon - 1.0));
-  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 20.0)) * f.a + f.rgb;
+  // Dawn: only the bright sky takes the light, warm at the horizon and cool above, so the oaks and the ruin stay
+  // dark silhouettes against it.
+  if (uSky > 0.0) {
+    float sky = smoothstep(0.16, 0.55, l);
+    vec3 grade = mix(vec3(1.4, 0.95, 0.68), vec3(0.8, 0.92, 1.2), smoothstep(0.3, 0.85, uv.y));
+    float band = exp(-pow((uv.y - 0.36) / 0.15, 2.0));
+    g = mix(g, g * grade + vec3(0.34, 0.16, 0.06) * band, uSky * sky);
+  }
+  // Any coverage at all is the painting (the far plate always lies under the splats), so thin spots where layers
+  // part show the plate instead of darkening toward the ground colour.
+  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 400.0)) * f.a + f.rgb;
   c = 1.0 - exp(-c * uExp);
   c *= 1.0 - uVig * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
   float gr = hash(floor(gl_FragCoord.xy)) - 0.5;
@@ -518,7 +529,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, txP); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, txF);
     gl.uniform1i(C.uPts, 0); gl.uniform1i(C.uFogT, 1);
     gl.uniform2f(C.uRes, w, h); gl.uniform2f(C.uPtsSize, TW, TH); gl.uniform2f(C.uFogSize, Math.ceil(TW / fd), Math.ceil(TH / fd)); gl.uniform1f(C.uFd, fd);
-    gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg); gl.uniform1f(C.uCon, L.con);
+    gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg); gl.uniform1f(C.uCon, L.con); gl.uniform1f(C.uSky, L.sky);
     gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

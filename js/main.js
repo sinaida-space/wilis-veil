@@ -286,7 +286,7 @@ async function init() {
   // The painting the act is made of, credited in a small line above the scene bar (DRAFT wording, pass 27).
   const credit = document.createElement('p');
   credit.className = 'act-credit';
-  credit.style.cssText = 'position:absolute;right:16px;bottom:100%;margin:0 0 8px;max-width:22rem;font-size:11px;line-height:1.35;opacity:.55;text-align:right;pointer-events:none';
+  credit.style.cssText = 'position:absolute;right:16px;bottom:100%;margin:0 0 60px;max-width:22rem;font-size:11px;line-height:1.35;opacity:.55;text-align:right;pointer-events:none';
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
   const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
@@ -308,6 +308,22 @@ async function init() {
   const showChip = () => { const n = D.answerCount(); chip.hidden = !n; chip.textContent = `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}`; };
   chip.addEventListener('click', () => PG.open(chip));
   addEventListener('wv:dialogue', showChip); showChip();
+  // Phone: a question slip folds to its kicker line after a few seconds untouched, so the glowing points show; a tap
+  // on the kicker opens it again. Only questions fold (they carry answer buttons), never a revealed fact.
+  const PHONE = matchMedia('(max-width: 560px), (max-height: 520px)');
+  const foldLater = (dq) => {
+    let timer = 0, touched = false;
+    dq.addEventListener('pointerdown', () => { touched = true; clearTimeout(timer); });
+    dq.addEventListener('focusin', (e) => { if (e.target.closest('.dq-opt, .dq-acts')) { touched = true; clearTimeout(timer); } });
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      if (!PHONE.matches || dq.hidden || !dq.classList.contains('on') || dq.classList.contains('dock') || !dq.querySelector('.dq-opt')) { touched = false; return; }
+      if (touched) return;
+      timer = setTimeout(() => { if (!dq.hidden && !dq.classList.contains('dock') && !touched) { const b = dq.querySelector('.dq-fold'); if (b) b.click(); } }, 4500);
+    }).observe(dq, { attributes: true, attributeFilter: ['class', 'hidden'] });
+  };
+  if ($('dq')) foldLater($('dq'));
+  else { const mo = new MutationObserver(() => { const dq = $('dq'); if (dq) { mo.disconnect(); foldLater(dq); } }); mo.observe(document.body, { childList: true }); }
   // The glowing points on the paintings (js/spots.js), the scene's print among them.
   const printOf = (i) => {
     const it = (ARCHIVE[IDS[i]] || []).find((x) => x.src), uv = SCENES[i].print;
@@ -319,7 +335,6 @@ async function init() {
   // ---------- The scene bar: Previous, where you are, what happens here, Next ----------
   const bar = $('scenes'), prevB = bar.querySelector('.sc-prev'), nextB = bar.querySelector('.sc-next');
   const posEl = bar.querySelector('.sc-pos'), titleEl = bar.querySelector('.sc-title'), lineEl = bar.querySelector('.sc-line');
-  const spot = $('spot');
   let shown = -1, open = false;
   const sOf = (p) => {
     for (let i = 0; i < ANCHORS.length - 1; i++) if (p <= ANCHORS[i + 1]) return i + clamp((p - ANCHORS[i]) / (ANCHORS[i + 1] - ANCHORS[i]), 0, 1);
