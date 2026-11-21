@@ -1097,3 +1097,6 @@ html.reduce .spot::before { animation: none; }
 .pel-sub { margin: 28px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
 body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility: hidden; }
 @media (max-width: 720px) { .st-prose, .st-fig, .st-foot { grid-column: 1 / -1 !important; max-width: none; } .st-prose p { font-size: 16px; line-height: 24px; } }
+
+/* Plan label that follows a street: set vertically so it stays between the façade lines. */
+.pel-tag.along { writing-mode: vertical-rl; padding: 5px 3px; }
