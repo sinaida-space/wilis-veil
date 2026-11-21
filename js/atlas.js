@@ -29,8 +29,8 @@ export const THEATRES = [
     why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
     spots: [
       { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the Royal Opera Arcade, built to designs by John Nash and George Repton in 1816 to 1818 as part of the theatre’s alterations.' },
-      { x: 62, y: 40, t: 'A new name', d: 'The house, called the Italian Opera House when this print was made, became Her Majesty’s on Queen Victoria’s accession in 1837. Benjamin Lumley took over as manager in 1842 after the sudden death of his predecessor, Laporte.' },
-      { x: 50, y: 16, t: 'The fire', d: 'Fire destroyed this building on 6 December 1867. A stove is thought to have overheated.' },
+      { x: 62, y: 40, t: 'A new name', d: 'The house was called the King’s Theatre until Queen Victoria’s accession in 1837 and Her Majesty’s Theatre from 1837 to 1901. John Nash and George Repton gave it new façades in 1816 to 1818.' },
+      { x: 50, y: 16, t: 'The fire', d: 'Fire destroyed the house in 1867, and Charles Lee rebuilt it in 1868 to 1869.' },
     ],
   },
   {
@@ -56,10 +56,6 @@ export const THEATRES = [
     spots: [
       { x: 41, y: 73, t: 'The Grand Staircase', d: 'The staircase is white marble with a balustrade of red and green marble, and it divides into two flights up to the Grand Foyer. The house opened on 5 January 1875.' },
       { x: 71, y: 46, t: 'Lamps', d: 'Bronze figures bearing lamps stand at the foot of the balustrade, as this photograph from the 1880s or 1890s shows.' },
-      { off: 1, t: 'Under the dome', d: 'In 1964 Marc Chagall painted a new ceiling for the hall, unveiled on 23 September 1964. It hangs on a removable frame over Jules-Eugène Lenepveu’s painted ceiling of 1872, which is still there beneath it.' },
-      { off: 1, t: 'The chandelier', d: 'A bronze and crystal chandelier of about seven tonnes hangs in the hall.' },
-      { off: 1, t: 'Box 5', d: 'The Opéra places Box 5, the one the Phantom claims in Gaston Leroux’s novel, beside the stage on the garden side.' },
-      { off: 1, t: 'The architect’s box', d: 'Charles Garnier, who won the competition for this house in 1860, had to pay 120 francs for his own box in the second circle.' },
     ],
   },
   {
@@ -71,8 +67,8 @@ export const THEATRES = [
     why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet, taken from the Sadler’s Wells Theatre in Islington, the company’s home before Covent Garden. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
     spots: [
       { x: 42, y: 26, t: 'Above the stage', d: 'Edward Middleton Barry rebuilt the house in 1858, and his proscenium carried a medallion portrait of Queen Victoria.' },
-      { x: 50, y: 8, t: 'The ceiling', d: 'A great gas chandelier hung in the 1858 hall and could be lowered through the ceiling.' },
-      { x: 9, y: 66, t: 'Boxes by the stage', d: 'The royal box sat beside the proscenium on the grand tier and had its own entrance from Floral Street.' },
+      { x: 50, y: 8, t: 'The ceiling', d: 'A great gas chandelier hung in the 1858 hall and was lowered through the opening in the domed ceiling.' },
+      { x: 9, y: 66, t: 'Boxes by the stage', d: 'The royal box sat on the north side of the grand tier next to the proscenium, and the royal boxes were entered from Floral Street.' },
       { off: 1, t: 'A smoking-room', d: 'The royal suite had an ante-room with a mirror, so that attendants could see the stage, and a basement foyer that the Survey of London calls a “foyer or smoking-room”.' },
     ],
   },
@@ -137,7 +133,7 @@ export const THEATRES = [
     link: 'https://commons.wikimedia.org/wiki/File:London_Coliseum_auditorium_001.jpg',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
-      { x: 50, y: 68, t: 'Not in New York', d: 'The premiere on 18 July 1984 took place in London, not in New York, and a filmed version followed in 1987.' },
+      { x: 50, y: 68, t: 'Not in New York', d: 'The premiere took place in London in July 1984, not in New York.' },
       { off: 1, t: 'Louisiana, 1840s', d: 'Creole Giselle moves the story from the Rhineland to a free Afro-Creole community in 1840s Louisiana, with sets and costumes by Carl Michel.' },
       { off: 1, t: 'Class, not nobility', d: 'Rank in the story follows how many generations a family stands from slavery, an idea Mitchell took from a New Orleans tour, where he heard of wealthy free Black plantation owners.' },
       { off: 1, t: 'Why Mitchell did it', d: 'Arthur Mitchell, who founded the company with Karel Shook in 1969, argued that his dancers had no reason to play Rhineland peasants.' },
@@ -151,10 +147,9 @@ export const THEATRES = [
     link: 'https://commons.wikimedia.org/wiki/File:National_Center_for_Performing_Arts_(9870577115).jpg',
     why: 'The National Ballet of China danced Giselle in the Opera Hall of this centre on 4 December 2015, in a production credited to Coralli, Perrot and Petipa and directed by Ying Feng.',
     spots: [
-      { x: 46, y: 46, t: 'The dome', d: 'The French architect Paul Andreu designed the dome of titanium and glass, which Beijingers nickname “the Boiled Egg”. The centre opened in December 2007.' },
-      { x: 40, y: 64, t: 'The entrance', d: 'The entrances are underwater: visitors walk through a passage of about 80 metres under the lake around the dome.' },
-      { off: 1, t: 'The lake', d: 'The dome stands in an artificial lake of about 34,300 square metres.' },
-      { off: 1, t: 'Three halls', d: 'The Opera Hall seats 2,207 people, the Music Hall 1,859 and the Theatre Hall 1,036.' },
+      { x: 46, y: 46, t: 'The dome', d: 'The French architect Paul Andreu designed the National Centre for the Performing Arts, which stands beside an artificial lake.' },
+      { x: 40, y: 64, t: 'The entrance', d: 'The centre has underwater corridors; its East and West Exhibition Halls lie on both sides of the North Underwater Corridor.' },
+      { off: 1, t: 'Three halls', d: 'The centre says its Opera Hall holds 2,081 seats and serves mainly opera, dance drama and large-scale productions.' },
     ],
   },
   {
@@ -163,11 +158,9 @@ export const THEATRES = [
     alt: 'The Guangzhou Opera House by daylight: a large white pebble-shaped volume with a faceted skin and a wall of triangulated glass, a second smaller volume behind it, and still water in front.',
     credit: 'Guangzhou Opera House, photograph by Mr a, 23 November 2011. CC BY 3.0.',
     link: 'https://commons.wikimedia.org/wiki/File:Guangzhou_Opera_House(Near).JPG',
-    why: 'A hall of the new kind: Zaha Hadid Architects shaped it as two pebbles worn by the Pearl River, and it opened on 9 May 2010.',
+    why: 'A hall of the new kind: Zaha Hadid Architects designed it as a twin boulder design overlooking the Pearl River, and the project ran from 2004 to 2010.',
     spots: [
-      { x: 70, y: 60, t: 'The pebbles', d: 'The design is called the double pebble: two rock-like volumes, as if the Pearl River had worn them smooth.' },
-      { x: 24, y: 46, t: 'A second volume', d: 'The opera house is a pair of volumes side by side, the larger one in front with a faceted skin of white panels and triangulated glass.' },
-      { off: 1, t: 'The main theatre', d: 'The main theatre seats 1,804 people.' },
+      { x: 70, y: 60, t: 'The pebbles', d: 'Zaha Hadid Architects calls the design a twin boulder design, embedded shell-like into the landforms above the Pearl River.' },
     ],
   },
   {
@@ -176,10 +169,10 @@ export const THEATRES = [
     alt: 'A tree-lined road leads towards the white, flowing, sculpted shell of the Harbin Opera House, with smooth white mounds rising on both sides under a blue sky.',
     credit: 'Harbin Opera House, photograph by EditQ, 15 October 2023. CC BY-SA 4.0.',
     link: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Theatre_1.jpg',
-    why: 'Ma Yansong of MAD Architects designed it to extend the wetlands and snowy terrain around it, and it opened in 2015.',
+    why: 'Ma Yansong of MAD Architects designed it for the wetlands of Harbin, and MAD unveiled the completed building in December 2015.',
     spots: [
-      { x: 46, y: 52, t: 'The shell', d: 'MAD’s stated idea is that the building extends the wetlands and snowy terrain around it.' },
-      { off: 1, t: 'Two theatres', d: 'The grand theatre seats 1,538 people and the small theatre 414.' },
+      { x: 46, y: 52, t: 'The shell', d: 'MAD describes a curvilinear façade that melts into the snowy winter landscape of the wetlands.' },
+      { off: 1, t: 'Two theatres', d: 'MAD’s press release says the grand theatre hosts over 1,600 patrons and a second theatre about 400.' },
     ],
   },
 
@@ -189,7 +182,7 @@ export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
   { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
-  { id: 'halls', name: 'New halls', blurb: 'Where theatres are going. These buildings are landscapes: a dome in a lake, two pebbles by a river, a shell among wetlands. They do not copy a ring of boxes or an amphitheatre.' },
+  { id: 'halls', name: 'New halls', blurb: 'Where theatres are going. These buildings are landscapes: a dome beside a lake, two boulders above a river, a shell among wetlands. They do not copy a ring of boxes or an amphitheatre.' },
 ];
 
 const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in currentColor

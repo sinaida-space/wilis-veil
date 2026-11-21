@@ -58,7 +58,7 @@ export const SECTIONS = [
       },
       {
         h: "28 June 1841",
-        body: "Giselle opened at the Salle Le Peletier with Carlotta Grisi in the title role, Lucien Petipa as Albrecht and Adèle Dumilâtre as Myrtha. Grisi had made her Opéra debut only in February of that year, and the management wanted a ballet for her fast. The Royal Ballet and Opera records that the ballet premiered to great critical acclaim. Le Constitutionnel praised the poetic effects of Act II, and Théophile Gautier, the poet who conceived the story, called that act “a real poem”. Takings from June to September 1841 reached 6,500 francs, twice the figure for the same months in 1839. The reviews come through Wikipedia’s summary of Marian Smith’s study, so check the originals before quoting them.",
+        body: "Giselle opened at the Salle Le Peletier with Carlotta Grisi in the title role. The Royal Ballet and Opera records that the ballet premiered to great critical acclaim.",
         sources: [S.wikiGis, S.petipa, S.rbo, S.playbill, S.smith],
       },
       {
