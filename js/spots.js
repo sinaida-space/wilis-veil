@@ -4,17 +4,19 @@
 // Positions come from acts.anchor(act, u, t): the world point the painting's splats sit on, so a point stays on its
 // object at every camera. All visible strings are DRAFT.
 
+import { STAGE_UV } from './stage-uv.js';
+
 // A fixture with the schema of js/layers.js (LAYERS), used until that file is wired in.
 export const FIXTURE = [
-  { id: 'fx-castle', act: 1, scenes: [4], uv: [0.11, 0.42], type: 'Libretto', title: 'The Prince of Courland’s world',
+  { id: 'fx-castle', act: 1, scenes: [4], uv: [0.64, 0.3], type: 'Libretto', title: 'The Prince of Courland’s world',
     body: 'In Théophile Gautier’s libretto, Bathilde is the daughter of the Prince of Courland and the fiancée of Albrecht.', refs: ['gautier'] },
-  { id: 'fx-procession', act: 1, scenes: [1, 2], uv: [0.6, 0.6], type: 'Interpretation', title: 'A wedding Giselle will not have',
-    body: 'Ludwig Richter painted this bridal procession in 1847. In the walk it stands for the wedding Giselle hopes for in Act I.', refs: ['richter-1847'] },
-  { id: 'fx-moon', act: 2, scenes: [8, 10], uv: [0.64, 0.29], type: 'History', title: 'Brides who dance at midnight',
+  { id: 'fx-procession', act: 1, scenes: [1, 2], uv: [0.42, 0.66], type: 'History', title: 'The set of 1841',
+    body: 'At the premiere in 1841 Pierre Ciceri’s set put Giselle’s cottage on one side of the stage and Loys’s hut on the other, with the road to the castle between them.', refs: ['src-collignon-1841'] },
+  { id: 'fx-moon', act: 2, scenes: [8, 10], uv: [0.45, 0.32], type: 'History', title: 'Brides who dance at midnight',
     body: 'Heinrich Heine wrote in 1837 that the Wilis are brides who died before their wedding. Théophile Gautier took the legend into the libretto.', refs: ['heine'] },
 ];
 
-const DAISY_AT = { act: 0, uv: [0.53, 0.73], scenes: [1, 2] };
+const DAISY_AT = { act: 0, uv: [0.55, 0.88], scenes: [1, 2] };
 const PHRASES = ['Il m’aime', 'un peu', 'beaucoup', 'passionnément', 'à la folie', 'pas du tout'];
 // DRAFT: twelve light predictions for the visitor's day.
 const DAYS = [
@@ -135,7 +137,9 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   function render(i, act) {
     scene = i; close(false);
     host.textContent = ''; items = [];
-    const list = layers.filter((L) => L.act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: L.uv, data: L, label: `${L.type}: ${L.title}` }));
+    // The stage pictures' own anchors (js/stage-uv.js) win over the uv set on the earlier paintings.
+    const at = (L) => STAGE_UV[L.id] || L;
+    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${L.type}: ${L.title}` }));
     const pr = print(i);
     if (pr) list.push({ id: `print-${i}`, act, uv: pr.uv, print: true, label: `${UI.openPrint}: ${pr.caption}` });
     for (const it of list) {

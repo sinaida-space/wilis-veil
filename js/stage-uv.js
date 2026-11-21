@@ -1,0 +1,31 @@
+// Where the layer notes (js/layers.js) sit on the two stage pictures of the acts (js/acts.js): Act I, the 1841
+// premiere set engraved by Collignon and Timms; Act II, the 1910 photograph of Pavlova and Mordkin.
+// { [layerId]: { uv: [u, t], act } }: u from the left, t from the top (0..1); act as in layers.js (1 = Act I,
+// 2 = Act II). js/spots.js prefers these over the uv in layers.js, which were set on the earlier paintings.
+export const STAGE_UV = {
+  // Act I: the village of 1841
+  'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
+  'castle-prince': { uv: [0.585, 0.21], act: 1 },        // the castle on the hill
+  'gas-ciceri': { uv: [0.68, 0.3], act: 1 },             // Ciceri's painted backdrop, the hillside
+  'cottage-sides': { uv: [0.14, 0.78], act: 1 },         // the cottage door
+  'speaking-music': { uv: [0.6, 0.74], act: 1 },         // Giselle and Loys at centre stage
+  'daisy-test': { uv: [0.62, 0.84], act: 1 },            // Giselle and Loys, closer
+  'berthe-warning': { uv: [0.13, 0.6], act: 1 },         // the cottage window
+  'prince-knew-berthe': { uv: [0.47, 0.5], act: 1 },     // the road up to the castle
+  'potter-father': { uv: [0.19, 0.45], act: 1 },         // the cottage gable
+  'harvest-crown': { uv: [0.48, 0.84], act: 1 },         // the centre of the stage floor
+  'creole-father': { uv: [0.8, 0.89], act: 1 },          // the bench by the hut
+  'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },       // Giselle at centre stage
+  // Act II: the forest of 1910
+  'marble-cross': { uv: [0.03, 0.62], act: 2 },          // the cross lettered GISELLE
+  'brides-heine': { uv: [0.62, 0.82], act: 2 },          // the line of Wilis
+  'lost-comic-scene': { uv: [0.27, 0.7], act: 2 },       // the arch in the trees, the path into the forest
+  'myrtha-rosemary': { uv: [0.3, 0.8], act: 2 },         // the Wili at the head of the line
+  'ek-asylum': { uv: [0.62, 0.5], act: 2 },              // the far trees
+  'albert-at-grave': { uv: [0.07, 0.74], act: 2 },       // Albrecht by the cross
+  'hilarion-lake-cross': { uv: [0.48, 0.73], act: 2 },   // the lake on the backdrop
+  'first-light': { uv: [0.6, 0.3], act: 2 },             // the sky over the lake
+  'albert-dies': { uv: [0.14, 0.78], act: 2 },           // Giselle beside him
+};
+
+// Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

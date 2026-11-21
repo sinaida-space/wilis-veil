@@ -303,7 +303,7 @@ const LINES = [
   'At dawn Giselle sinks back into her grave. Bathilde and her court arrive.',
 ].map(nb);
 // DRAFT (pass 30): the graphics choice, with what each costs, measured in pass 30 (see the handoff).
-const GFX_NOTE = `Full: the paintings up to${NB}390,000 brush splats in depth, for recent laptops and phones. Light: the paintings as flat images with mist and drifting light, for older phones and built-in graphics. Both download about${NB}1${NB}MB to${NB}begin.`;   // measured pass 32, cache off: 973 KB to scene 1, Full and Light alike
+const GFX_NOTE = `Full: the stage pictures up to${NB}390,000 splats of light in depth, for recent laptops and phones. Light: the stage pictures as flat images with mist and drifting light, for older phones and built-in graphics. Both download about${NB}1${NB}MB to${NB}begin.`;   // measured pass 32, cache off: 973 KB to scene 1, Full and Light alike
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const perf = { acc: 0, frames: 0, fps: 0, dts: [], since: 0 };
 

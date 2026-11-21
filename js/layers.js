@@ -1,4 +1,5 @@
-// Layers: short notes pinned to objects in the two paintings that make the acts (Act I: Richter, 1847; Act II: Friedrich, 1809-10).
+// Layers: short notes pinned to objects in the acts. Their uv were set on earlier paintings; the anchors on the
+// stage pictures now in use (Act I: the 1841 engraving; Act II: the 1910 photograph) live in js/stage-uv.js.
 // uv is 0..1 from the top-left of the painting. scenes are indices 0-10 (see TITLES in programme.js).
 // Every ref is an id on sources.html. Everything here is DRAFT until the author approves it (pass 30).
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.

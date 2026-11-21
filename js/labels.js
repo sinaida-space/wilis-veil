@@ -8,19 +8,18 @@
 //   text    the visible label (DRAFT)
 //   down    optional: true draws the leader line downwards (for elements near the top of the frame)
 //
-// PLACEHOLDER uv values: they were set on the old paintings and must be updated by the stage agent for the new
-// production photos. A label whose point falls off screen or under the scene bar is simply not drawn.
+// uv values sit on the stage pictures of js/acts.js (Act I: the 1841 engraving; Act II: the 1910 photograph). A label whose point falls off screen or under the scene bar is simply not drawn.
 export const LABELS = [
   // Act I: the village
-  { id: 'cottage', act: 0, scenes: [0, 1, 2, 3, 5, 6], uv: [0.93, 0.21], text: 'Giselle’s cottage', down: true },
-  { id: 'hut', act: 0, scenes: [0, 1, 2, 5, 6], uv: [0.83, 0.45], text: 'Loys’s hut' },
-  { id: 'road', act: 0, scenes: [0, 1, 2, 4, 5], uv: [0.31, 0.56], text: 'The road to the castle' },
-  { id: 'castle', act: 0, scenes: [0, 4], uv: [0.11, 0.42], text: 'The castle' },
+  { id: 'cottage', act: 0, scenes: [0, 1, 2, 3, 5, 6], uv: [0.12, 0.42], text: 'Giselle’s cottage' },
+  { id: 'hut', act: 0, scenes: [0, 1, 2, 5, 6], uv: [0.89, 0.62], text: 'Loys’s hut' },
+  { id: 'road', act: 0, scenes: [0, 1, 2, 4, 5], uv: [0.42, 0.66], text: 'The road to the castle' },
+  { id: 'castle', act: 0, scenes: [0, 4], uv: [0.585, 0.2], text: 'The castle', down: true },
   // Act II: the forest
-  { id: 'grave', act: 1, scenes: [7, 8, 9, 10], uv: [0.47, 0.86], text: 'Giselle’s grave' },
-  { id: 'cross', act: 1, scenes: [7, 9, 10], uv: [0.74, 0.88], text: 'The cross' },
-  { id: 'forest', act: 1, scenes: [8, 9, 10], uv: [0.2, 0.55], text: 'The forest' },
-  { id: 'lake', act: 1, scenes: [7, 8, 9], uv: [0.88, 0.74], text: 'The lake' },
+  { id: 'grave', act: 1, scenes: [7, 8, 9, 10], uv: [0.08, 0.9], text: 'Giselle’s grave' },
+  { id: 'cross', act: 1, scenes: [7, 9, 10], uv: [0.03, 0.6], text: 'The cross' },
+  { id: 'forest', act: 1, scenes: [8, 9, 10], uv: [0.22, 0.3], text: 'The forest' },
+  { id: 'lake', act: 1, scenes: [7, 8, 9], uv: [0.5, 0.73], text: 'The lake' },
 ];
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

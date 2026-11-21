@@ -1,8 +1,11 @@
-// The two acts as two public-domain paintings, drawn the way the theatre is drawn (js/peletier.js): a raymarched
-// haze at a fraction of the screen, glow particles, one print pass.
-// Act I: Ludwig Richter, Bridal Procession in a Spring Landscape (1847): a sunlit valley, a castle, a wedding.
-// Act II: Caspar David Friedrich, The Abbey in the Oakwood (1809-1810): oaks, a ruin, graves, a crescent moon.
-// Full: each painting is cut into textured Gaussian splats on a few depth layers (darker and lower = nearer). Every
+// The two acts as two public-domain pictures of the ballet itself, drawn the way the theatre is drawn
+// (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
+// Act I: the set of the 1841 premiere (Ciceri), engraved by Collignon and Timms: Giselle's cottage left, Loys's hut
+// right, the road up to the castle in the distance. The engraving's ink is turned into warm light (offline grade).
+// Act II: Pavlova and Mordkin in Giselle, 1910: the painted forest, the grave cross, the line of Wilis, the lake.
+// Graded to moonlight, its edges lifted as silver light.
+// Full: each picture is cut into textured Gaussian splats on hand-drawn depth planes, like the drops, wings and
+// set pieces of a real stage (the polygons in SETS, in image space). Every
 // splat carries its own patch of the painting and is stretched along the local brush direction (from the image
 // gradient), so overlapping splats rebuild the painting crisply from the act's home eye and open into parallax
 // elsewhere. A blurred back plate at the far depth fills whatever the layers uncover.
@@ -20,15 +23,62 @@ export const TIERS = [
   { name: 'high', splat: true, dpr: 2, pts: 1, fd: 2, steps: 10 },
 ];
 
-// ---------- The paintings ----------
+// ---------- The stage pictures ----------
 // The canvas is W metres wide with its foot at y = 0 and its plane at z = 0; home: the eye it lines up from.
 const W = 16;
+// Credits are DRAFT (facts from the photo-research handoff n1).
 export const PAINTINGS = [
-  { src: 'assets/acts/richter-bridal-procession.webp', aspect: 1024 / 599, home: [0, 4.68, 9.7], n: 200000,
-    credit: 'Ludwig Richter, Bridal Procession in a Spring Landscape, 1847. Public domain, via Wikimedia Commons.' },
-  { src: 'assets/acts/friedrich-abbey-oakwood.webp', aspect: 1024 / 656, home: [0, 5.12, 9.9], n: 190000,
-    credit: 'Caspar David Friedrich, The Abbey in the Oakwood, 1809–1810. Public domain, via Wikimedia Commons.' },
+  { src: 'assets/acts/giselle-1841-act1.webp', aspect: 1280 / 638, home: [0, 3.99, 13], n: 200000,
+    credit: 'Act I set of the 1841 premiere, engraving by Collignon and Timms. Bibliothèque nationale de France. Public domain.' },
+  { src: 'assets/acts/giselle-1910-act2.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], n: 190000,
+    credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
 ];
+
+// ---------- The stage sets: depth planes as polygons on each picture ----------
+// Painted in order, a later piece covers an earlier one. poly: [u, t] corners (u from the left, t from the top);
+// z: the plane's depth in metres (0 = the picture plane, + towards the eye); z2: a raked floor, z at the polygon's
+// top edge running to z2 at its bottom edge. Whatever no piece covers is the backdrop.
+const BACK_Z = -3.6;
+export const SETS = [
+  [ // Act I: the 1841 village
+    { name: 'middle: trees and the road', z: -2.0, poly: [[0.3, 0.42], [0.68, 0.42], [0.7, 0.8], [0.28, 0.8]] },
+    { name: 'floor', z: -1.4, z2: 1.2, poly: [[0.22, 0.78], [0.8, 0.78], [1, 1], [0, 1]] },
+    { name: 'left tree', z: -0.6, poly: [[0.2, 0.15], [0.34, 0.15], [0.33, 0.84], [0.2, 0.84]] },
+    { name: 'right tree', z: -0.8, poly: [[0.66, 0.1], [0.82, 0.1], [0.8, 0.78], [0.68, 0.78]] },
+    { name: 'cottage', z: 0.0, poly: [[0, 0.18], [0.25, 0.18], [0.25, 0.93], [0, 0.93]] },
+    { name: 'hut', z: 0.0, poly: [[0.79, 0.45], [1, 0.45], [1, 0.93], [0.79, 0.93]] },
+    { name: 'Giselle and Loys', z: -0.4, poly: [[0.57, 0.68], [0.67, 0.68], [0.67, 0.96], [0.57, 0.96]] },
+    { name: 'border: the arch of leaves', z: 1.0, poly: [[0, 0], [1, 0], [1, 0.45], [0.92, 0.45], [0.82, 0.2], [0.55, 0.15], [0.3, 0.16], [0.12, 0.3], [0, 0.4]] },
+    { name: 'front: vines on the floor', z: 1.6, poly: [[0, 0.93], [1, 0.93], [1, 1], [0, 1]] },
+  ],
+  [ // Act II: the forest, 1910
+    { name: 'far trees by the lake', z: -2.6, poly: [[0.5, 0.3], [0.82, 0.3], [0.82, 0.76], [0.5, 0.76]] },
+    { name: 'left wing: the trees and the arch', z: -1.2, poly: [[0, 0.1], [0.4, 0.1], [0.4, 0.86], [0, 0.86]] },
+    { name: 'right wing: the trunks', z: -0.8, poly: [[0.8, 0], [1, 0], [1, 0.9], [0.8, 0.9]] },
+    { name: 'border: the leaves', z: 0.9, poly: [[0, 0], [1, 0], [1, 0.17], [0, 0.17]] },
+    { name: 'floor', z: -0.5, z2: 1.2, poly: [[0, 0.9], [1, 0.9], [1, 1], [0, 1]] },
+    { name: 'the Wilis', z: -0.2, poly: [[0.24, 0.72], [0.94, 0.72], [0.94, 0.99], [0.24, 0.99]] },
+    { name: 'Giselle and Albrecht', z: 0.2, poly: [[0.04, 0.66], [0.21, 0.66], [0.21, 0.96], [0.04, 0.96]] },
+    { name: 'the cross', z: 0.5, poly: [[0, 0.55], [0.09, 0.55], [0.09, 0.96], [0, 0.96]] },
+    { name: 'front: flowers on the grave', z: 1.2, poly: [[0, 0.84], [0.12, 0.84], [0.17, 1], [0, 1]] },
+  ],
+];
+// The set as a coarse depth map (one value per cell), built once per act: point-in-polygon per cell.
+function depthMap(idx, cw, ch) {
+  const map = new Float32Array(cw * ch).fill(BACK_Z);
+  for (const L of SETS[idx]) {
+    const P = L.poly, t0 = Math.min(...P.map((q) => q[1])), t1 = Math.max(...P.map((q) => q[1]));
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const u = (x + 0.5) / cw, t = (y + 0.5) / ch;
+      let inside = false;
+      for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
+        if ((P[a][1] > t) !== (P[b][1] > t) && u < (P[b][0] - P[a][0]) * (t - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) inside = !inside;
+      }
+      if (inside) map[y * cw + x] = L.z2 === undefined ? L.z : lerp(L.z, L.z2, (t - t0) / (t1 - t0));
+    }
+  }
+  return map;
+}
 const HT = PAINTINGS.map((P) => W / P.aspect);
 // A place on a painting (u from the left, t from the top, 0..1) as a point on its canvas plane.
 const on = (i, u, t) => [(u - 0.5) * W, (1 - t) * HT[i], 0];
@@ -40,17 +90,17 @@ function shot(i, u, t, f, dx = 0, dy = 0) {
 }
 // The scenes, framed on the paintings. print: where the scene's archive print sits ([u, t] on the act's painting).
 export const SCENES = [
-  { ...shot(0, 0.5, 0.5, 1), act: 0, print: [0.34, 0.6] },                // the valley at harvest: the whole painting
-  { ...shot(0, 0.42, 0.56, 0.7, 0.3), act: 0, print: null },               // the village slope and the procession
-  { ...shot(0, 0.45, 0.66, 0.42, 0.2), act: 0, print: null },              // the meadow and the path: the daisy
-  { ...shot(0, 0.62, 0.45, 0.55, -0.3), act: 0, print: [0.82, 0.36] },      // the dark wood: Berthe's warning
-  { ...shot(0, 0.36, 0.56, 0.75, 0.2, 0.1), act: 0, print: [0.2, 0.52] },  // the castle on the hill: the hunt
-  { ...shot(0, 0.45, 0.72, 0.58, -0.2), act: 0, print: null },             // the children at the bridge: the harvest
-  { ...shot(0, 0.6, 0.66, 0.5, 0.2), act: 0, print: [0.55, 0.72] },        // the bride on the path: the mad scene
-  { ...shot(1, 0.64, 0.7, 0.58, -0.2), act: 1, print: [0.6, 0.8] },       // the graves and the cross
-  { ...shot(1, 0.5, 0.5, 1), act: 1, print: null },                        // the whole Abbey: Myrtha and the Wilis
-  { ...shot(1, 0.6, 0.68, 0.64, 0.2), act: 1, print: null },               // the ruin, the graves, the procession
-  { ...shot(1, 0.72, 0.45, 0.6, -0.2), act: 1, print: [0.56, 0.5] },      // the moon over the oaks: dawn
+  { ...shot(0, 0.5, 0.5, 1), act: 0, print: [0.4, 0.56] },                 // the village: the whole 1841 set
+  { ...shot(0, 0.5, 0.68, 0.84, 0, -0.2), act: 0, print: null },           // two doors: the cottage and the hut
+  { ...shot(0, 0.6, 0.78, 0.42, 0.2), act: 0, print: null },               // Giselle and Loys on the floor: the daisy
+  { ...shot(0, 0.24, 0.6, 0.5, 0.3), act: 0, print: [0.06, 0.72] },         // the cottage: Berthe's warning
+  { ...shot(0, 0.52, 0.36, 0.6, 0, 0.1), act: 0, print: [0.7, 0.34] },     // the road and the castle: the hunt
+  { ...shot(0, 0.5, 0.72, 0.6, -0.2), act: 0, print: null },               // the centre of the stage: the harvest
+  { ...shot(0, 0.6, 0.72, 0.45, 0.2), act: 0, print: [0.5, 0.86] },        // the centre again: the sword, the mad scene
+  { ...shot(1, 0.24, 0.74, 0.52, 0.2), act: 1, print: [0.13, 0.92] },      // the grave and the cross
+  { ...shot(1, 0.58, 0.8, 0.62, -0.2), act: 1, print: null },              // the line of Wilis: Myrtha
+  { ...shot(1, 0.27, 0.68, 0.55, 0.2), act: 1, print: null },              // the path into the forest: Albrecht
+  { ...shot(1, 0.58, 0.44, 0.75, -0.2), act: 1, print: [0.62, 0.4] },      // the backdrop and the lake: dawn
 ];
 
 // ---------- Light per moment ----------
@@ -75,20 +125,20 @@ function mixLight(a, b, t) {
 function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const A = { paint: 0, fall: 3, fly: 6, wili: 7, drift: 9 };
 const STRIDE = 12;   // position, colour, seed, motion kind, extra, aQ (paint: push-back, brush angle, stretch; Wilis: second position)
-const SKY_Z = -4, PLATE_Z = -4.6;
+const PLATE_Z = -4.6;
 
-// The depth of a place on a painting: sky far back; the rest by height and darkness, snapped to layers 1 m apart.
-function depthOf(idx, c, v) {
-  const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-  const sky = v > 0.45 && L > 0.42 && (idx === 1 || c[2] >= c[0] * 0.85);
-  return sky ? SKY_Z : Math.round(lerp(1.6, -2.4, Math.pow(v, 0.8)) + (0.5 - L));
+// The depth of a place on a picture: the set piece it belongs to (SETS), read from the act's depth map.
+function depthAt(im, u, t) {
+  const x = clamp(Math.floor(u * im.zw), 0, im.zw - 1), y = clamp(Math.floor(t * im.zh), 0, im.zh - 1);
+  return im.z[y * im.zw + x];
 }
 // The painting's pixels, kept for the splats and for placing anchors on their layer.
 function readImage(img, idx) {
   const P = PAINTINGS[idx], cw = 1024, ch = Math.round(cw / P.aspect), cv = document.createElement('canvas');
   cv.width = cw; cv.height = ch;
   const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
-  return { px: cx.getImageData(0, 0, cw, ch).data, cw, ch };
+  const zw = 256, zh = Math.round(zw / P.aspect);
+  return { px: cx.getImageData(0, 0, cw, ch).data, cw, ch, z: depthMap(idx, zw, zh), zw, zh };
 }
 const colAt = (im, u, t) => { const x = clamp(Math.floor(u * im.cw), 0, im.cw - 1), y = clamp(Math.floor(t * im.ch), 0, im.ch - 1), o = (y * im.cw + x) * 4; return [im.px[o] / 255, im.px[o + 1] / 255, im.px[o + 2] / 255]; };
 
@@ -104,11 +154,11 @@ function sampleImage(im, idx) {
     const sx = lum(x + d, y - d) + 2 * lum(x + d, y) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x - d, y) - lum(x - d, y + d);
     const sy = lum(x - d, y + d) + 2 * lum(x, y + d) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x, y - d) - lum(x + d, y - d);
     const mag = Math.hypot(sx, sy), ang = Math.atan2(sy, sx) + Math.PI / 2, an = clamp(1 - mag * 1.6, 0.4, 1);
-    const z = depthOf(idx, c, v) + (r() - 0.5) * 0.25, s = (E[2] - z) / E[2];
+    const z0 = depthAt(im, u, t), z = z0 + (r() - 0.5) * 0.25, s = (E[2] - z) / E[2];
     const q = [(u - 0.5) * W, v * H];
     const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], green = c[1] > c[0] * 1.02 && c[1] > c[2] * 1.1;
     a.push(E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z, c[0], c[1], c[2], r() * 100, A.paint,
-      z === SKY_Z ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v) * (L > 0.1 ? 1 : 0.3), s, ang, an);
+      z0 <= BACK_Z ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v) * (L > 0.1 ? 1 : 0.3), s, ang, an);
   }
   return a;
 }
@@ -552,7 +602,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   function anchor(i, u, t) {
     const q = on(i, u, t), a = acts[i];
     if (!T.splat || !a.im) return q;
-    const E = PAINTINGS[i].home, z = depthOf(i, colAt(a.im, u, t), 1 - t), s = (E[2] - z) / E[2];
+    const E = PAINTINGS[i].home, z = depthAt(a.im, u, t), s = (E[2] - z) / E[2];
     return [E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z];
   }
   // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
