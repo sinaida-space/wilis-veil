@@ -69,7 +69,7 @@ const css = `
 .ud-foot { min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #999; text-align: center; padding-top: 8px; }
 .ud .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-height: 660px) { .ud-panel { padding: 12px; } .ud-panel h3 { font-size: 18px; margin-bottom: 6px; } .ud-panel p { font-size: 14px; margin-bottom: 8px; line-height: 1.4; } .ud-panel ul { font-size: 13px; margin-bottom: 10px; line-height: 1.4; } .ud-panel li { margin-bottom: 2px; } }
-@font-face { font-family: "UdPixel"; src: url("fonts/GeistPixel-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "UdPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
 
 const DURATION = 75;           // seconds of play, midnight to sunrise
