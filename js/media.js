@@ -1,3 +1,39 @@
 // Room, claim and archive figures: MEDIA[room] = [{ factId | index, src, alt, caption, credit, ref }].
-// Empty until public-domain images are verified on their record pages.
-export const MEDIA = {};
+// Every picture is public domain or CC0, checked on its Wikimedia Commons record page (listed on sources.html,
+// "Pictures in the rooms"). Captions and alt texts are DRAFT.
+const M = (n) => `assets/media/${n}.webp`;
+const PD = 'Public domain, via Wikimedia Commons';
+export const MEDIA = {
+  auditorium: [
+    { index: 0, src: M('aud-hall'), alt: 'An engraving of the Salle Le Peletier during a performance: tiers of boxes full of spectators around a lit stage.', caption: 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858', credit: PD },
+    { index: 2, src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Valse favorite de Giselle, danced by Carlotta Grisi and Lucien Petipa, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
+  ],
+  rue: [
+    { index: 0, src: M('rue-1821'), alt: 'A coloured print of the new opera house seen from the rue de Provence, with carriages in the street.', caption: 'The new Opéra seen from the rue de Provence, after Henri Courvoisier-Voisin, about 1821', credit: 'Paris Musées. CC0' },
+    { index: 1, src: M('rue-section'), alt: 'An architectural drawing: the facade of the Salle Le Peletier above a long section through the hall and stage.', caption: 'Elevation and long section of the Salle Le Peletier, after Alexis Donnet', credit: PD },
+    { index: 2, src: M('rue-bayaderes'), alt: 'A print of the opening night: a full house of boxes facing a brightly lit stage set.', caption: 'The opening of the Salle Le Peletier with Catel’s Les Bayadères, 16 August 1821, print by B. Drouot', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 3, src: M('ver-grisi'), alt: 'A portrait print of Carlotta Grisi as Giselle, holding flowers, in a dress with a dark bodice.', caption: 'Carlotta Grisi in the title role of Giselle, engraved by John Henry Robinson, 1842', credit: PD },
+  ],
+  backstage: [
+    { index: 0, src: M('bs-plan'), alt: 'A pencil plan of stage machinery: a sailing ship drawn over the timber frame that would carry it across the stage.', caption: 'Plan of stage machinery for a ship, anonymous, 19th century', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 1, src: M('bs-plan2'), alt: 'A second pencil plan of the same ship machinery, seen from the side.', caption: 'Plan of stage machinery, side view, anonymous, 19th century', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 2, src: M('bs-ciceri'), alt: 'A brown ink sketch of a stage set: tall trees around a clearing.', caption: 'Set sketch by Pierre-Luc-Charles Ciceri', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 3, src: 'assets/acts/giselle-1841-act1.webp', alt: 'The Act I set of Giselle in 1841: cottages under tall trees and a castle on a hill.', caption: 'The Act I set of 1841, engraved by Collignon and Timms', credit: 'Bibliothèque nationale de France. Public domain' },
+    { index: 4, src: M('bs-walkyrie'), alt: 'A press illustration of the Opéra’s stagehands working the machinery that carries the Valkyries through the air.', caption: 'Stage machinery for the ride of the Valkyries at the Paris Opéra, drawn by Paul Destez, 1893', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 5, src: M('bs-livry'), alt: 'A photograph of the dancer Emma Livry in a white romantic tutu.', caption: 'Emma Livry, photographed by Nadar (Gaspard-Félix Tournachon), about 1859', credit: PD },
+  ],
+  pit: [
+    { index: 0, src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in a dark coat.', caption: 'Adolphe Adam, lithograph by Nicolas-Eustache Maurin, 1840', credit: PD },
+    { index: 4, src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'Pas des vendanges from Giselle, danced by Carlotta Grisi and Lucien Petipa', credit: 'New York Public Library. ' + PD },
+  ],
+  lifar: [
+    { factId: 'perrot', src: M('lif-apollon'), alt: 'Serge Lifar in a short tunic at the centre of four dancers who bend around him.', caption: 'Serge Lifar in Apollon musagète, 1928, photograph by Sasha', credit: 'Bibliothèque nationale de France. ' + PD },
+    { factId: 'paris', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
+    { factId: 'pointe', src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Carlotta Grisi and Lucien Petipa in Giselle, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
+    { factId: 'motifs', src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in a dark coat.', caption: 'Adolphe Adam, lithograph by Nicolas-Eustache Maurin, 1840', credit: PD },
+    { factId: 'act2', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
+  ],
+  archive: [
+    { factId: 'book', src: M('arc-costume'), alt: 'A coloured costume plate of Carlotta Grisi as Giselle in a yellow skirt and laced bodice.', caption: 'Carlotta Grisi’s costume for Giselle, Martinet, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
+  ],
+};

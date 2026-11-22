@@ -1369,3 +1369,8 @@ html.reduce .pel-fig img { transition: none; }
 .pel-booktag .bk-plain { display: block; width: 58px; height: 84px; background: #e9e7e2; border: 1px solid #0b0b0b; }
 .pel-booktag img { display: block; width: 58px; height: auto; }
 .scenes .sc-smith { grid-column: 1 / -1; justify-self: center; text-align: center; max-width: 100%; }
+
+/* Journey pass: in the hall the wordmark sits on the paper column, so it turns to ink there (wide screens). */
+@media (min-width: 721px) and (orientation: landscape) {
+  body:has(.pel.risen:not([hidden])) .shell-brand { color: #0b0b0b; text-shadow: none; }
+}
