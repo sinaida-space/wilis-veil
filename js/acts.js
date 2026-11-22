@@ -1,21 +1,23 @@
-// The two acts as two public-domain pictures of the ballet itself, drawn the way the theatre is drawn
-// (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
+// The two acts as two public-domain pictures of the ballet itself, opened into worlds you walk through, drawn the way
+// the theatre is drawn (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
 // Act I: the set of the 1841 premiere (Ciceri), engraved by Collignon and Timms: Giselle's cottage left, Loys's hut
 // right, the road up to the castle in the distance. The engraving's ink is turned into warm light (offline grade).
 // Act II: Pavlova and Mordkin in Giselle, 1910: the painted forest, the grave cross, the line of Wilis, the lake.
 // Graded to moonlight, its edges lifted as silver light.
-// Full: each picture is cut into textured Gaussian splats on hand-drawn depth planes, like the drops, wings and
-// set pieces of a real stage (the polygons in SETS, in image space). Every
-// splat carries its own patch of the painting and is stretched along the local brush direction (from the image
-// gradient), so overlapping splats rebuild the painting crisply from the act's home eye and open into parallax
-// elsewhere. A blurred back plate at the far depth fills whatever the layers uncover.
-// Light: the painting as one flat textured plane, with the same haze, light and glow particles in front of it.
+// Depth: one small depth map per act (assets/acts/act*-depth.webp), estimated offline from the source pictures with a
+// monocular depth model and snapped at depth steps (the model is asset preparation only; nothing of it ships). Every
+// pixel is unprojected from the act's home eye into a real volume, so the scene cameras stand INSIDE the world.
+// Full: the volume as textured Gaussian splats: each carries its own patch of the picture, is stretched along the local
+// brush direction (the image gradient), shimmers and drifts a little. Past the picture's edges the world goes on
+// (mirrored colour and depth, the ground running on toward the walker) and fades into darkness and haze, so no edge of
+// the picture is ever seen. Splats on a depth step are shrunk, so foreground and background part cleanly.
+// Light: the same volume as one displaced mesh (torn at depth steps), with the same haze, light and glow particles.
 import { clamp, lerp, smoothstep } from './math.js';
 
 const TAU = Math.PI * 2;
 
 // ---------- Quality tiers: chosen once, render targets are allocated once and never resized by the tier ----------
-// splat: the splat cloud (Full) or the flat plane (Light); pts: share of the built splats drawn; fd: fog divisor;
+// splat: the splat cloud (Full) or the depth mesh (Light); pts: share of the built splats drawn; fd: fog divisor;
 // steps: fog march steps.
 export const TIERS = [
   { name: 'light', splat: false, dpr: 1, pts: 0, fd: 3, steps: 6 },
@@ -24,83 +26,56 @@ export const TIERS = [
 ];
 
 // ---------- The stage pictures ----------
-// The canvas is W metres wide with its foot at y = 0 and its plane at z = 0; home: the eye it lines up from.
+// The picture is W metres wide on the plane z = 0 with its foot at y = 0, seen from home (the eye the depth map was
+// estimated from). depth: the depth map; near, far: the distance from home (metres) of the nearest and the farthest
+// value in it (the map holds relative inverse depth, so distance = 1 / lerp(1 / far, 1 / near, d)).
 const W = 16;
 // Credits are DRAFT (facts from the photo-research handoff n1).
 export const PAINTINGS = [
-  { src: 'assets/acts/giselle-1841-act1.webp', aspect: 1280 / 638, home: [0, 3.99, 13], n: 200000,
+  { src: 'assets/acts/giselle-1841-act1.webp', depth: 'assets/acts/act1-depth.webp', aspect: 1280 / 638, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
     credit: 'Act I set of the 1841 premiere, engraving by Collignon and Timms. Bibliothèque nationale de France. Public domain.' },
-  { src: 'assets/acts/giselle-1910-act2.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], n: 190000,
+  { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
     credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
 ];
-
-// ---------- The stage sets: depth planes as polygons on each picture ----------
-// Painted in order, a later piece covers an earlier one. poly: [u, t] corners (u from the left, t from the top);
-// z: the plane's depth in metres (0 = the picture plane, + towards the eye); z2: a raked floor, z at the polygon's
-// top edge running to z2 at its bottom edge. Whatever no piece covers is the backdrop.
-const BACK_Z = -3.6;
-export const SETS = [
-  [ // Act I: the 1841 village
-    { name: 'middle: trees and the road', z: -2.0, poly: [[0.3, 0.42], [0.68, 0.42], [0.7, 0.8], [0.28, 0.8]] },
-    { name: 'floor', z: -1.4, z2: 1.2, poly: [[0.22, 0.78], [0.8, 0.78], [1, 1], [0, 1]] },
-    { name: 'left tree', z: -0.6, poly: [[0.2, 0.15], [0.34, 0.15], [0.33, 0.84], [0.2, 0.84]] },
-    { name: 'right tree', z: -0.8, poly: [[0.66, 0.1], [0.82, 0.1], [0.8, 0.78], [0.68, 0.78]] },
-    { name: 'cottage', z: 0.0, poly: [[0, 0.18], [0.25, 0.18], [0.25, 0.93], [0, 0.93]] },
-    { name: 'hut', z: 0.0, poly: [[0.79, 0.45], [1, 0.45], [1, 0.93], [0.79, 0.93]] },
-    { name: 'Giselle and Loys', z: -0.4, poly: [[0.57, 0.68], [0.67, 0.68], [0.67, 0.96], [0.57, 0.96]] },
-    { name: 'border: the arch of leaves', z: 1.0, poly: [[0, 0], [1, 0], [1, 0.45], [0.92, 0.45], [0.82, 0.2], [0.55, 0.15], [0.3, 0.16], [0.12, 0.3], [0, 0.4]] },
-    { name: 'front: vines on the floor', z: 1.6, poly: [[0, 0.93], [1, 0.93], [1, 1], [0, 1]] },
-  ],
-  [ // Act II: the forest, 1910
-    { name: 'far trees by the lake', z: -2.6, poly: [[0.5, 0.3], [0.82, 0.3], [0.82, 0.76], [0.5, 0.76]] },
-    { name: 'left wing: the trees and the arch', z: -1.2, poly: [[0, 0.1], [0.4, 0.1], [0.4, 0.86], [0, 0.86]] },
-    { name: 'right wing: the trunks', z: -0.8, poly: [[0.8, 0], [1, 0], [1, 0.9], [0.8, 0.9]] },
-    { name: 'border: the leaves', z: 0.9, poly: [[0, 0], [1, 0], [1, 0.17], [0, 0.17]] },
-    { name: 'floor', z: -0.5, z2: 1.2, poly: [[0, 0.9], [1, 0.9], [1, 1], [0, 1]] },
-    { name: 'the Wilis', z: -0.2, poly: [[0.24, 0.72], [0.94, 0.72], [0.94, 0.99], [0.24, 0.99]] },
-    { name: 'Giselle and Albrecht', z: 0.2, poly: [[0.04, 0.66], [0.21, 0.66], [0.21, 0.96], [0.04, 0.96]] },
-    { name: 'the cross', z: 0.5, poly: [[0, 0.55], [0.09, 0.55], [0.09, 0.96], [0, 0.96]] },
-    { name: 'front: flowers on the grave', z: 1.2, poly: [[0, 0.84], [0.12, 0.84], [0.17, 1], [0, 1]] },
-  ],
-];
-// The set as a coarse depth map (one value per cell), built once per act: point-in-polygon per cell.
-function depthMap(idx, cw, ch) {
-  const map = new Float32Array(cw * ch).fill(BACK_Z);
-  for (const L of SETS[idx]) {
-    const P = L.poly, t0 = Math.min(...P.map((q) => q[1])), t1 = Math.max(...P.map((q) => q[1]));
-    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-      const u = (x + 0.5) / cw, t = (y + 0.5) / ch;
-      let inside = false;
-      for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
-        if ((P[a][1] > t) !== (P[b][1] > t) && u < (P[b][0] - P[a][0]) * (t - P[a][1]) / (P[b][1] - P[a][1]) + P[a][0]) inside = !inside;
-      }
-      if (inside) map[y * cw + x] = L.z2 === undefined ? L.z : lerp(L.z, L.z2, (t - t0) / (t1 - t0));
-    }
-  }
-  return map;
-}
 const HT = PAINTINGS.map((P) => W / P.aspect);
-// A place on a painting (u from the left, t from the top, 0..1) as a point on its canvas plane.
+// How far the world runs on past the picture, in picture heights (it has faded out by FADE).
+const FADE = 0.42, OUT_KEEP = 0.45;
+const margins = (i) => ({ u: FADE / PAINTINGS[i].aspect, top: FADE, bot: FADE * 1.3 });
+const mirror = (x) => (x < 0 ? -x : x > 1 ? 2 - x : x);
+// Relative inverse depth (0 far .. 1 near) to metres from home.
+const toDist = (i, d) => 1 / lerp(1 / PAINTINGS[i].far, 1 / PAINTINGS[i].near, d);
+// A place on a picture (u from the left, t from the top, 0..1) as a point on its picture plane.
 const on = (i, u, t) => [(u - 0.5) * W, (1 - t) * HT[i], 0];
-// A camera on the ray from the act's home eye to a place on the painting: f = 1 is home, smaller is closer. Moving
-// along that ray keeps the layers almost lined up; dx, dy add a little sideways parallax.
-function shot(i, u, t, f, dx = 0, dy = 0) {
-  const L = on(i, u, t), E = PAINTINGS[i].home;
-  return { eye: [L[0] + (E[0] - L[0]) * f + dx, L[1] + (E[1] - L[1]) * f + dy, L[2] + (E[2] - L[2]) * f], look: [L[0] + dx * 0.4, L[1] + dy * 0.4, 0] };
+// The world point dist metres (along z) from home, on the ray through a place on the picture. s: dist / home distance.
+function place(i, u, t, dist) {
+  const E = PAINTINGS[i].home, q = on(i, u, t), s = dist / E[2];
+  return { p: [E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, E[2] - dist], s };
 }
-// The scenes, framed on the paintings. print: where the scene's archive print sits ([u, t] on the act's painting).
+
+// ---------- The scenes: cameras as places to stand inside the world ----------
+// eye: [u, t, dist, up]: dist metres from home on the ray through (u, t), then up metres higher;
+// look: [u, t, d]: the place looked at, d its relative depth as read off the depth map.
+// print: where the scene's archive print sits ([u, t] on the act's picture).
+// READ keeps every eye close to home, so the picture itself stays legible and the depth only adds parallax.
+const READ = 0.15;
+const stand = (i, eye, look) => {
+  eye = [lerp(0.5, eye[0], READ * 2), lerp(0.5, eye[1], READ * 2), eye[2] * READ, eye[3] * READ];
+  look = [lerp(0.5, look[0], 0.55), lerp(0.5, look[1], 0.7)];   // keep the frame on the picture, never past its edge
+  const e = place(i, eye[0], eye[1], eye[2]).p, l = place(i, look[0], look[1], PAINTINGS[i].home[2]).p;   // look at the picture plane, so the frame matches the picture
+  return { eye: [e[0], e[1] + eye[3], e[2]], look: l };
+};
 export const SCENES = [
-  { ...shot(0, 0.5, 0.5, 1), act: 0, print: [0.4, 0.56] },                 // the village: the whole 1841 set
-  { ...shot(0, 0.5, 0.68, 0.84, 0, -0.2), act: 0, print: null },           // two doors: the cottage and the hut
-  { ...shot(0, 0.6, 0.78, 0.42, 0.2), act: 0, print: null },               // Giselle and Loys on the floor: the daisy
-  { ...shot(0, 0.24, 0.6, 0.5, 0.3), act: 0, print: [0.06, 0.72] },         // the cottage: Berthe's warning
-  { ...shot(0, 0.52, 0.36, 0.6, 0, 0.1), act: 0, print: [0.7, 0.34] },     // the road and the castle: the hunt
-  { ...shot(0, 0.5, 0.72, 0.6, -0.2), act: 0, print: null },               // the centre of the stage: the harvest
-  { ...shot(0, 0.6, 0.72, 0.45, 0.2), act: 0, print: [0.5, 0.86] },        // the centre again: the sword, the mad scene
-  { ...shot(1, 0.24, 0.74, 0.52, 0.2), act: 1, print: [0.13, 0.92] },      // the grave and the cross
-  { ...shot(1, 0.58, 0.8, 0.62, -0.2), act: 1, print: null },              // the line of Wilis: Myrtha
-  { ...shot(1, 0.27, 0.68, 0.55, 0.2), act: 1, print: null },              // the path into the forest: Albrecht
-  { ...shot(1, 0.58, 0.44, 0.75, -0.2), act: 1, print: [0.62, 0.4] },      // the backdrop and the lake: dawn
+  { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
+  { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, print: null },              // two doors: on the stage between them
+  { ...stand(0, [0.55, 0.97, 4.5, 1.0], [0.62, 0.78, 0.53]), act: 0, print: null },         // Giselle and Loys: the daisy
+  { ...stand(0, [0.38, 0.95, 5, 1.2], [0.13, 0.55, 0.48]), act: 0, print: [0.06, 0.72] },   // the cottage: Berthe's warning
+  { ...stand(0, [0.46, 0.7, 12, 1.0], [0.585, 0.22, 0.02]), act: 0, print: [0.7, 0.34] },   // up the road toward the castle: the hunt
+  { ...stand(0, [0.48, 0.93, 5, 1.4], [0.5, 0.7, 0.35]), act: 0, print: null },             // the centre of the stage: the harvest
+  { ...stand(0, [0.7, 0.95, 4.5, 1.1], [0.6, 0.75, 0.5]), act: 0, print: [0.5, 0.86] },     // the centre again: the sword, the mad scene
+  { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, print: [0.13, 0.92] },   // the grave and the cross
+  { ...stand(1, [0.6, 0.95, 4.2, 0.9], [0.62, 0.8, 0.55]), act: 1, print: null },           // among the Wilis: Myrtha
+  { ...stand(1, [0.4, 0.85, 7.5, 0.8], [0.27, 0.6, 0.25]), act: 1, print: null },           // the path into the forest: Albrecht
+  { ...stand(1, [0.55, 0.75, 14, 0.8], [0.6, 0.45, 0.0]), act: 1, print: [0.62, 0.4] },     // past the Wilis to the lake: dawn
 ];
 
 // ---------- Light per moment ----------
@@ -121,69 +96,133 @@ function mixLight(a, b, t) {
   return o;
 }
 
-// ---------- Building the splats ----------
+// ---------- The world: depth, colour and the run-on past the picture ----------
 function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const A = { paint: 0, fall: 3, fly: 6, wili: 7, drift: 9 };
-const STRIDE = 12;   // position, colour, seed, motion kind, extra, aQ (paint: push-back, brush angle, stretch; Wilis: second position)
-const PLATE_Z = -4.6;
+// position, colour, (seed, motion kind, extra), aQ (paint: s, brush angle, stretch; Wilis: second position), (opacity, size)
+const STRIDE = 14;
 
-// The depth of a place on a picture: the set piece it belongs to (SETS), read from the act's depth map.
-function depthAt(im, u, t) {
-  const x = clamp(Math.floor(u * im.zw), 0, im.zw - 1), y = clamp(Math.floor(t * im.zh), 0, im.zh - 1);
-  return im.z[y * im.zw + x];
-}
-// The painting's pixels, kept for the splats and for placing anchors on their layer.
-function readImage(img, idx) {
+// The picture's pixels and its depth map (relative inverse depth, snapped at steps) with the local depth range (a
+// step detector), read once.
+function readImage(img, dimg, idx) {
   const P = PAINTINGS[idx], cw = 1024, ch = Math.round(cw / P.aspect), cv = document.createElement('canvas');
   cv.width = cw; cv.height = ch;
   const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
-  const zw = 256, zh = Math.round(zw / P.aspect);
-  return { px: cx.getImageData(0, 0, cw, ch).data, cw, ch, z: depthMap(idx, zw, zh), zw, zh };
+  const px = cx.getImageData(0, 0, cw, ch).data;
+  const zw = dimg.naturalWidth, zh = dimg.naturalHeight; cv.width = zw; cv.height = zh;
+  cx.drawImage(dimg, 0, 0); const dd = cx.getImageData(0, 0, zw, zh).data;
+  const z = new Float32Array(zw * zh), e = new Float32Array(zw * zh);
+  for (let k = 0; k < zw * zh; k++) z[k] = dd[k * 4] / 255;
+  for (let y = 0; y < zh; y++) for (let x = 0; x < zw; x++) {
+    let mn = 1, mx = 0;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const v = z[clamp(y + b, 0, zh - 1) * zw + clamp(x + a, 0, zw - 1)]; mn = Math.min(mn, v); mx = Math.max(mx, v); }
+    e[y * zw + x] = mx - mn;
+  }
+  // The map holds 8 bits: away from depth steps, an edge-aware blur turns its terraces back into smooth slopes.
+  const zs = Float32Array.from(z);
+  for (let y = 0; y < zh; y++) for (let x = 0; x < zw; x++) {
+    const k = y * zw + x, c = z[k]; if (e[k] > 0.1) continue;
+    let sum = 0, n = 0;
+    for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const v = z[clamp(y + b, 0, zh - 1) * zw + clamp(x + a, 0, zw - 1)]; if (Math.abs(v - c) < 0.035) { sum += v; n++; } }
+    zs[k] = sum / n;
+  }
+  return { px, cw, ch, z: zs, e, zw, zh };
 }
+const mapAt = (im, m, u, t) => m[clamp(Math.floor(t * im.zh), 0, im.zh - 1) * im.zw + clamp(Math.floor(u * im.zw), 0, im.zw - 1)];
 const colAt = (im, u, t) => { const x = clamp(Math.floor(u * im.cw), 0, im.cw - 1), y = clamp(Math.floor(t * im.ch), 0, im.ch - 1), o = (y * im.cw + x) * 4; return [im.px[o] / 255, im.px[o + 1] / 255, im.px[o + 2] / 255]; };
 
-// Stratified samples (a jittered grid, so no clumps and no gaps at home). Each takes the colour under it, a depth,
-// the brush direction (along the edge, across the luminance gradient) and how much it stretches along it.
-function sampleImage(im, idx) {
-  const P = PAINTINGS[idx], H = HT[idx], E = P.home, r = rng(1841 + idx), a = [];
-  const lum = (x, y) => { x = clamp(x, 0, im.cw - 1); y = clamp(y, 0, im.ch - 1); const o = (y * im.cw + x) * 4; return (0.3 * im.px[o] + 0.59 * im.px[o + 1] + 0.11 * im.px[o + 2]) / 255; };
-  const gx = Math.round(Math.sqrt(P.n * P.aspect)), gy = Math.round(P.n / gx);
-  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++) {
-    const u = (i + r()) / gx, t = (j + r()) / gy, v = 1 - t, c = colAt(im, u, t);
-    const x = Math.floor(u * im.cw), y = Math.floor(t * im.ch), d = 2;
-    const sx = lum(x + d, y - d) + 2 * lum(x + d, y) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x - d, y) - lum(x - d, y + d);
-    const sy = lum(x - d, y + d) + 2 * lum(x, y + d) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x, y - d) - lum(x + d, y - d);
-    const mag = Math.hypot(sx, sy), ang = Math.atan2(sy, sx) + Math.PI / 2, an = clamp(1 - mag * 1.6, 0.4, 1);
-    const z0 = depthAt(im, u, t), z = z0 + (r() - 0.5) * 0.25, s = (E[2] - z) / E[2];
-    const q = [(u - 0.5) * W, v * H];
-    const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], green = c[1] > c[0] * 1.02 && c[1] > c[2] * 1.1;
-    a.push(E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z, c[0], c[1], c[2], r() * 100, A.paint,
-      z0 <= BACK_Z ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v) * (L > 0.1 ? 1 : 0.3), s, ang, an);
+// The world at a place on the picture, inside it or past its edges: the point, its s, how much of it shows (op: 1 on
+// the picture, fading to 0 FADE picture heights out, a little dimmer far back) and its depth step (edge).
+function worldAt(im, i, u, t, jit = 1) {
+  const uc = mirror(u), tc = mirror(t), d = mapAt(im, im.z, uc, tc);
+  let w = place(i, u, t, toDist(i, d) * jit);
+  if (t > 1) {   // below the picture the ground runs on toward the walker: the bottom row's height, held level
+    const E = PAINTINGS[i].home, b = place(i, u, 1, toDist(i, mapAt(im, im.z, uc, 0.998))), qy = (1 - t) * HT[i];
+    const s = (E[1] - b.p[1]) / (E[1] - qy);
+    if (s > 0 && s < b.s) w = place(i, u, t, s * E[2]);
   }
-  return a;
+  const out = Math.hypot(Math.max(0, -u, u - 1) * PAINTINGS[i].aspect, Math.max(0, -t, t - 1));
+  const op = (1 - smoothstep(0, FADE, out)) * (1 - 0.35 * smoothstep(0.03, 0, d));
+  return { p: w.p, s: w.s, op, edge: mapAt(im, im.e, uc, tc), d };
 }
 
-// The glow set: mist on the ground, fireflies, petals, and in Act II the Wilis as veiled columns of mist.
+// Stratified samples over the picture and past it (a jittered grid, so no clumps and no gaps at home; sparser and
+// bigger outside). Each takes the colour under it, its place in the volume, the brush direction (along the edge,
+// across the luminance gradient) and how much it stretches along it.
+function sampleImage(im, idx) {
+  const P = PAINTINGS[idx], r = rng(1841 + idx), a = [], M = margins(idx);
+  const lum = (x, y) => { x = clamp(x, 0, im.cw - 1); y = clamp(y, 0, im.ch - 1); const o = (y * im.cw + x) * 4; return (0.3 * im.px[o] + 0.59 * im.px[o + 1] + 0.11 * im.px[o + 2]) / 255; };
+  const gx = Math.round(Math.sqrt(P.n * P.aspect)), gy = Math.round(P.n / gx);
+  let nIn = 0;
+  for (let j = Math.floor(-M.top * gy); j < Math.ceil((1 + M.bot) * gy); j++) for (let i = Math.floor(-M.u * gx); i < Math.ceil((1 + M.u) * gx); i++) {
+    const u = (i + r()) / gx, t = (j + r()) / gy, inside = u >= 0 && u <= 1 && t >= 0 && t <= 1;
+    if (!inside && r() > OUT_KEEP) continue;
+    const w = worldAt(im, idx, u, t, 1 + (r() - 0.5) * 0.03);
+    if (w.op < 0.02 || w.s < 0.1) continue;
+    const uc = mirror(u), tc = mirror(t), c = colAt(im, uc, tc), v = 1 - tc;
+    const x = Math.floor(uc * im.cw), y = Math.floor(tc * im.ch), d = 2;
+    const sx = lum(x + d, y - d) + 2 * lum(x + d, y) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x - d, y) - lum(x - d, y + d);
+    const sy = lum(x - d, y + d) + 2 * lum(x, y + d) + lum(x + d, y + d) - lum(x - d, y - d) - 2 * lum(x, y - d) - lum(x + d, y - d);
+    const mag = Math.hypot(sx, sy), step = w.edge > 0.07 && t <= 1;
+    const ang = Math.atan2(sy, sx) + Math.PI / 2, an = step ? 1 : clamp(1 - mag * 1.6, 0.4, 1);
+    const L = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], green = c[1] > c[0] * 1.02 && c[1] > c[2] * 1.1;
+    const size = (inside ? 1 : 1 / Math.sqrt(OUT_KEEP)) * (step ? 0.55 : 1);
+    a.push(w.p[0], w.p[1], w.p[2], c[0], c[1], c[2], r() * 100, A.paint,
+      w.d < 0.04 ? 0.05 : (green ? 0.6 : 0.15) * (0.4 + v) * (L > 0.1 ? 1 : 0.3), w.s, ang, an, w.op, size);
+    if (inside) nIn++;
+  }
+  return { a, nIn };
+}
+
+// The same volume as a displaced grid (Light, and the far fill under the splats in Full). Per vertex: position, the
+// picture place (u, t), (opacity, tear): tear grows where neighbouring vertices sit at very different distances.
+const MX = 200, MY = 120;
+function buildMesh(im, idx) {
+  const M = margins(idx), E = PAINTINGS[idx].home, v = new Float32Array(MX * MY * 7), dist = new Float32Array(MX * MY);
+  for (let y = 0; y < MY; y++) for (let x = 0; x < MX; x++) {
+    const u = lerp(-M.u, 1 + M.u, x / (MX - 1)), t = lerp(-M.top, 1 + M.bot, y / (MY - 1)), w = worldAt(im, idx, u, t), k = y * MX + x;
+    v.set([w.p[0], w.p[1], w.p[2], u, t, w.op, 0], k * 7);
+    dist[k] = Math.hypot(w.p[0] - E[0], w.p[1] - E[1], w.p[2] - E[2]);
+  }
+  for (let y = 0; y < MY; y++) for (let x = 0; x < MX; x++) {
+    const k = y * MX + x; let m = 0;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const xx = x + a, yy = y + b; if (xx < 0 || yy < 0 || xx >= MX || yy >= MY) continue;
+      const o = dist[yy * MX + xx]; m = Math.max(m, Math.abs(o - dist[k]) / Math.min(o, dist[k]));
+    }
+    v[k * 7 + 6] = clamp(m / 0.3, 0, 1);
+  }
+  const ix = new Uint16Array((MX - 1) * (MY - 1) * 6);
+  let n = 0;
+  for (let y = 0; y < MY - 1; y++) for (let x = 0; x < MX - 1; x++) { const k = y * MX + x; ix.set([k, k + 1, k + MX, k + 1, k + MX + 1, k + MX], n); n += 6; }
+  return { v, ix };
+}
+
+// The glow set: mist on the ground, fireflies, petals, and in Act II the Wilis as veiled columns of mist. G: where the
+// stage floor of the act's volume lies, so the glow stands on it.
 function buildGlow(idx) {
-  const a = [], r = rng(77 + idx);
-  const add = (p, c, k0, anim, ex = 0, q = p) => { const k = Math.pow(k0, 0.6); a.push(p[0], p[1], p[2], c[0] * k, c[1] * k, c[2] * k, r() * 100, anim, ex, q[0], q[1], q[2]); };
+  const a = [], r = rng(77 + idx), G = idx === 0 ? [0, 2.1, 2.5] : [0, 2.0, 2.5];
+  const add = (p0, c, k0, anim, ex = 0, q0 = p0) => {
+    const k = Math.pow(k0, 0.6), p = p0.map((x, i) => x + G[i]), q = anim === A.wili ? q0.map((x, i) => x + G[i]) : q0;
+    a.push(p[0], p[1], p[2], c[0] * k, c[1] * k, c[2] * k, r() * 100, anim, ex, q[0], q[1], q[2], 1, 1);
+  };
   if (idx === 0) {
-    for (let i = 0; i < 320; i++) add([(r() - 0.5) * 14, 0.5 + r() * 2, 1 - r() * 3], r() < 0.6 ? [1, 0.94, 0.82] : [0.95, 0.8, 0.4], 0.5, A.fall, 4 + r() * 4);
-    for (let i = 0; i < 1500; i++) add([(r() - 0.5) * 18, r() * 1.2, 2 - r() * 6], [0.9, 0.8, 0.6], 0.04, A.drift);
+    for (let i = 0; i < 320; i++) add([(r() - 0.5) * 14, 0.5 + r() * 2, 1 - r() * 8], r() < 0.6 ? [1, 0.94, 0.82] : [0.95, 0.8, 0.4], 0.5, A.fall, 4 + r() * 4);
+    for (let i = 0; i < 1800; i++) add([(r() - 0.5) * 20, r() * 1.2, 2 - r() * 16], [0.9, 0.8, 0.6], 0.04, A.drift);
     return a;
   }
-  for (let i = 0; i < 2500; i++) add([(r() - 0.5) * 18, r() * 1.2, 2.5 - r() * 8], [0.6, 0.7, 0.92], 0.05, A.drift);
-  for (let i = 0; i < 240; i++) add([(r() - 0.5) * 14, 0.6 + r() * 3, 2 - r() * 5], [0.86, 0.95, 1.0], 1.8, A.fly);
+  for (let i = 0; i < 2800; i++) add([(r() - 0.5) * 20, r() * 1.2, 2.5 - r() * 18], [0.6, 0.7, 0.92], 0.05, A.drift);
+  for (let i = 0; i < 240; i++) add([(r() - 0.5) * 14, 0.6 + r() * 3, 2 - r() * 10], [0.86, 0.95, 1.0], 1.8, A.fly);
   // The Wilis: no limbs, a column of mist and a long veil from the crown, each a little different, never in a row.
   // aP: scattered among the graves and trees (scene 9); aQ: drifting on a long diagonal (scene 10).
-  const place = (o, yaw, s, x, y, z) => { const c = Math.cos(yaw), sn = Math.sin(yaw); return [o[0] + (x * c + z * sn) * s, o[1] + y * s, o[2] + (-x * sn + z * c) * s]; };
+  const place3 = (o, yaw, s, x, y, z) => { const c = Math.cos(yaw), sn = Math.sin(yaw); return [o[0] + (x * c + z * sn) * s, o[1] + y * s, o[2] + (-x * sn + z * c) * s]; };
   for (let fig = 0; fig < 13; fig++) {
     const giselle = fig === 12, t = fig / 11;
     const PA = giselle ? [3.6, 0.6, 0.9] : [lerp(-6.5, 6.0, (fig * 0.618) % 1), 0.7 + r() * 0.6, 1.4 - r() * 2.4];
     const PB = giselle ? [2.6, 0.6, 1.2] : [lerp(-6.0, 3.0, t), 0.9 + t * 0.2 + r() * 0.2, lerp(-0.8, 1.6, t)];
     const s = (fig === 0 ? 1.15 : 0.9 + 0.2 * r()) * 1.35, lean = (r() - 0.5) * 0.3, veil = 0.8 + 0.6 * r(), k0 = 0.7 + 0.5 * r();
     const yawA = (r() - 0.5) * 1.2, yawB = 0.9 + (r() - 0.5) * 0.3;
-    const put = (x, y, z, k, fl, trail) => add(place(PA, yawA, s, x, y, z), [0.78, 0.88, 1.0], k * k0, A.wili, fig + clamp(fl, 0, 0.95), place(PB, yawB, s, x, y, z - trail));
+    const put = (x, y, z, k, fl, trail) => add(place3(PA, yawA, s, x, y, z), [0.78, 0.88, 1.0], k * k0, A.wili, fig + clamp(fl, 0, 0.95), place3(PB, yawB, s, x, y, z - trail));
     for (let i = 0; i < 380; i++) { const t2 = r(), rad = (0.07 + 0.32 * (1 - t2) ** 2) * Math.sqrt(r()), an = r() * TAU; put(Math.cos(an) * rad + lean * t2, t2 * 1.68, Math.sin(an) * rad * 0.8, 0.1 + 0.1 * t2, 0.15 + 0.75 * (1 - t2), 0.35 * (1 - t2)); }
     for (let i = 0; i < 40; i++) { const an = r() * TAU, b = r() * TAU, rr = 0.08 * Math.cbrt(r()); put(lean + Math.cos(an) * Math.sin(b) * rr, 1.66 + Math.cos(b) * rr, Math.sin(an) * Math.sin(b) * rr, 0.28, 0.05, 0); }
     for (let i = 0; i < 480 * veil; i++) { const uu = r() * 2 - 1, v = r(); put(uu * (0.12 + 0.42 * v) + lean * (1 - v), 1.78 - v * 1.66, -0.08 - 0.35 * v * v - 0.04 * uu * uu, 0.08 + 0.06 * (1 - v), 0.35 + 0.6 * v, 0.9 * v * v); }
@@ -201,27 +240,34 @@ function pack(arr, seed) {
 }
 
 // ---------- Shaders ----------
+// Weighted blending: nearer surfaces outweigh farther ones by distance from the eye, so where they overlap the front
+// one wins instead of the two averaging into a ghost.
+const WT = 'float wt(float d) { return clamp(pow(12.0 / max(d, 0.1), 3.0), 0.05, 400.0); }';
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2) in vec3 aS; layout(location=3) in vec3 aQ;   // aS: seed, motion kind, extra
+layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
-uniform vec2 uCanvas;   // the painting's width and height in metres
+uniform vec2 uCanvas;   // the picture's width and height in metres
 uniform float uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
-out vec3 vC; out float vO;
+out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
+${WT}
 void main() {
   float seed = aS.x, ex = aS.z, t = uT, L = 1.0, sz = 1.0;
-  vUV = vec2(0.0); vR = vec2(0.0); vAng = vec2(1.0, 0.0); vAn = 1.0; vLod = 0.0;
+  vUV = vec2(0.0); vR = vec2(0.0); vAng = vec2(1.0, 0.0); vAn = 1.0; vLod = 0.0; vF = 1.0;
   int k = int(aS.y + 0.5);
   vec3 p = aP;
-  if (k == 0) {            // paint: where on the painting this splat came from, then leaves stir and points loosen
+  if (k == 0) {            // paint: where on the picture this splat came from, then leaves stir, points drift and shimmer
     vec3 q = uHome + (aP - uHome) / aQ.x;
     vUV = vec2(q.x / uCanvas.x + 0.5, 1.0 - q.y / uCanvas.y);
     vAng = vec2(cos(aQ.y), sin(aQ.y)); vAn = aQ.z;
     float w = sin(t * 0.8 + p.x * 0.5 + p.y * 0.7) + 0.5 * sin(t * 1.9 + seed * 9.0);
-    p.x += w * 0.025 * ex * uMotion; p.y += w * 0.012 * ex * uMotion;
+    p.x += w * 0.025 * ex * aQ.x * uMotion; p.y += w * 0.012 * ex * aQ.x * uMotion;
+    p += vec3(sin(t * 0.23 + seed * 5.0), sin(t * 0.31 + seed * 7.0), 0.0) * 0.012 * aQ.x * uMotion;
     vec3 dir = vec3(h1(seed + 1.1) - 0.5, h1(seed + 2.3) - 0.3, h1(seed + 3.7) - 0.5);
     p += dir * uScatter * (0.3 + 1.6 * h1(seed + 4.4));
+    L = 1.0 + 0.14 * uMotion * sin(t * 1.7 + seed * 37.0) * step(0.85, h1(seed + 9.1));
   } else if (k == 3) {     // petals fall and drift
     float ph = fract(seed * 7.31 + t * (0.04 + 0.03 * h1(seed)));
     p.y = aP.y + ex * (1.0 - ph) - 1.0; p.x += sin(t * 0.8 + seed * 30.0) * 0.4 + ph * 1.5; p.z += cos(t * 0.6 + seed * 12.0) * 0.3;
@@ -248,7 +294,7 @@ void main() {
     vec3 dir = normalize(vec3(h1(seed + 1.1) - 0.5, h1(seed + 2.3) * 0.8, h1(seed + 3.7) - 0.5) + 1e-3);
     p += dir * sc * (3.0 + 9.0 * h1(seed + 4.4)) + vec3(0.0, sc * 2.0, 0.0);
   }
-  // The curtain lands: the painting starts gathered round the walker and spreads out to its places.
+  // The curtain lands: the world starts gathered round the walker and spreads out to its places.
   if (uArrive > 0.001) {
     float a = smoothstep(0.0, 1.0, uArrive * 1.5 - h1(seed + 5.5) * 0.5);
     vec3 d = p - uEye, sw = vec3(sin(seed * 7.0), cos(seed * 3.0), sin(seed * 5.0)) * 1.5;
@@ -258,8 +304,8 @@ void main() {
   gl_Position = uVP * vec4(p, 1.0);
   float wc = max(gl_Position.w, 0.4), ps;
   if (k == 0) {
-    // A splat as wide as about two sample spacings on its layer, stretched along the brush (the same area either way).
-    float dw = uSpacing * aQ.x / sqrt(vAn);
+    // A splat as wide as about two sample spacings at its depth, stretched along the brush (the same area either way).
+    float dw = uSpacing * aQ.x * aO.y / sqrt(vAn);
     ps = clamp(dw * uFocal / wc, 1.0, 64.0);
     dw = ps * wc / uFocal;                                       // what is actually drawn, if the size was capped
     vR = vec2(0.5 * dw / (aQ.x * uCanvas.x), 0.5 * dw / (aQ.x * uCanvas.y));
@@ -269,19 +315,23 @@ void main() {
   }
   gl_PointSize = ps;
   float vis = uForm * min(1.0, ps);   // below a pixel a point dims instead of shrinking
-  vC = aC * L * vis;
-  vO = vis;
-  // Nearer layers outweigh farther ones (weighted blending), so where layers part under parallax the front one wins
-  // instead of the two averaging into a ghost.
-  if (k == 0) { float wz = exp2(aP.z * 0.8); vC *= wz; vO *= wz; }
+  if (k == 0) {
+    // Past the picture the world fades into darkness (colour) and thins (coverage); close to the eye it dissolves, so
+    // the walker passes through leaves instead of into a wall.
+    float op = aO.x, nf = smoothstep(0.5, 2.2, gl_Position.w);
+    vC = aC; vF = sqrt(op) * L;
+    vO = vis * nf * sqrt(op) * wt(gl_Position.w);
+  } else {
+    vC = aC * L * vis; vO = vis;
+  }
 }`;
-// Paint splats: an elliptical Gaussian along the brush, each pixel taking the painting under it (a touch of the
-// splat's own colour keeps it painterly); colour weighted by coverage, alpha the coverage, so the print divides back to
-// the painting's true colours however many overlap. Glow points: plain additive light.
+// Paint splats: an elliptical Gaussian along the brush, each pixel taking the picture under it (a touch of the splat's
+// own colour keeps it painterly); colour weighted by coverage, alpha the coverage, so the print divides back to the
+// picture's true colours however many overlap. Glow points: plain additive light.
 const PF = `#version 300 es
 precision mediump float;
 uniform highp float uPaint; uniform sampler2D uTex;
-in vec3 vC; in float vO; in vec2 vUV, vR, vAng; in float vAn, vLod;
+in vec3 vC; in float vO, vF; in vec2 vUV, vR, vAng; in float vAn, vLod;
 out vec4 o;
 void main() {
   vec2 q = gl_PointCoord * 2.0 - 1.0;
@@ -289,35 +339,42 @@ void main() {
     vec2 a = vec2(dot(q, vAng), dot(q, vec2(-vAng.y, vAng.x)) / vAn);
     float r = dot(a, a); if (r > 1.0) discard;
     float e = exp(-r * 3.0) * vO;
-    vec3 c = mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC / max(vO, 1e-3), 0.12);
-    o = vec4(c * e, e);
+    vec3 c = mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC, 0.12);
+    o = vec4(c * e * vF, e);
   } else {
     float r = dot(q, q); if (r > 1.0) discard;
     o = vec4(vC * exp(-r * 2.5), 0.0);
   }
 }`;
-// The plate: the painting as one textured quad. Full: far back and blurred, it fills what the layers uncover.
-// Light: on the canvas plane and sharp, it is the painting.
+// The mesh: the volume as one displaced grid. uFlat > 0: every vertex pushed back onto one far surface (the blurred fill
+// under the splats in Full, whatever a step uncovers); 0: the true depths (Light), torn where the tear passes uCull.
 const LV = `#version 300 es
-uniform mat4 uVP; uniform vec3 uHome; uniform vec2 uCanvas, uUV0, uUV1; uniform float uS;
-out vec2 vT;
+layout(location=0) in vec3 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec2 aE;
+uniform mat4 uVP; uniform vec3 uHome; uniform vec2 uCanvas; uniform float uFlat;
+out vec2 vT; out float vOp, vTear, vW;
 void main() {
-  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-  vT = mix(uUV0, uUV1, c);
-  vec3 q = vec3((vT.x - 0.5) * uCanvas.x, (1.0 - vT.y) * uCanvas.y, 0.0);
-  gl_Position = uVP * vec4(uHome + (q - uHome) * uS, 1.0);
+  vT = aUV; vOp = aE.x; vTear = aE.y;
+  vec3 p = aP;
+  if (uFlat > 0.0) { vec3 q = vec3((aUV.x - 0.5) * uCanvas.x, (1.0 - aUV.y) * uCanvas.y, 0.0); p = uHome + (q - uHome) * uFlat; }
+  gl_Position = uVP * vec4(p, 1.0); vW = gl_Position.w;
 }`;
 const LF = `#version 300 es
 precision mediump float;
-uniform sampler2D uTex; uniform float uWt, uBias;
-in vec2 vT; out vec4 o;
-void main() { o = vec4(texture(uTex, vT, uBias).rgb * uWt, uWt); }`;
+uniform sampler2D uTex; uniform float uWt, uBias, uCull;
+in vec2 vT; in float vOp, vTear, vW; out vec4 o;
+${WT}
+void main() {
+  if (vTear > uCull) discard;
+  float f = sqrt(vOp), w = wt(vW) * uWt * f * smoothstep(0.5, 2.2, vW);
+  o = vec4(texture(uTex, vT, uBias).rgb * w * f, w);
+}`;
 const FS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 const ZF = `#version 300 es
 precision mediump float; out vec4 o; void main() { o = vec4(0.0); }`;
-// Haze in front of the painting: a short march through the box between the canvas and the viewer, a mist layer on the
-// ground, value noise for the banks; the key light falls through a branch gobo, so it shows as shafts.
+// Haze through the world: a march out to 40 m (steps denser near the eye), a mist layer on the ground, value noise for
+// the banks; the key light falls through a branch gobo, so it shows as shafts. Far off it thickens into the darkness
+// the world fades into.
 const FG = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uTan; uniform vec3 uEye, uFw, uR, uU, uSun, uSunC, uAmb, uGlowP, uGlowC;
@@ -330,34 +387,33 @@ float vnoise(vec3 x) {
              mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 float dens(vec3 p) {
-  float h = max(p.y - 0.2, 0.0);
+  float h = max(p.y - 2.0, 0.0);
   float lay = uMist * exp(-h / 1.1) + 0.2 * exp(-h / 5.0);
   vec3 q = p * vec3(0.2, 0.4, 0.2) + vec3(uTime * 0.05, 0.0, uTime * 0.03);
   float n = vnoise(q) * 0.6 + vnoise(q * 2.7) * 0.4;
-  return lay * (0.15 + 1.5 * n * n) * uDens * smoothstep(-7.0, -5.0, p.z) * smoothstep(3.5, 1.5, p.z);
+  return lay * (0.15 + 1.5 * n * n) * uDens * smoothstep(-45.0, -30.0, p.z) * smoothstep(15.0, 11.0, p.z);
 }
 void main() {
   vec2 ndc = gl_FragCoord.xy / uRes * 2.0 - 1.0;
   ndc.x += uShift;   // the lens shift that keeps the subject clear of a side panel
   vec3 rd = normalize(uFw + uR * ndc.x * uTan.x + uU * ndc.y * uTan.y);
-  float mu = max(dot(rd, uSun), 0.0);
-  float t0 = rd.z < -0.05 ? max(0.3, (uEye.z - 3.5) / -rd.z) : 0.3, t1 = rd.z < -0.05 ? (uEye.z + 6.5) / -rd.z : 12.0;
-  float dt = max(t1 - t0, 0.5) / uSteps, T = 1.0;
+  float mu = max(dot(rd, uSun), 0.0), T = 1.0;
   float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));   // interleaved jitter
   vec3 acc = vec3(0.0);
   for (int i = 0; i < 16; i++) {
     if (float(i) >= uSteps) break;
-    vec3 p = uEye + rd * (t0 + (float(i) + j) * dt);
+    float x = (float(i) + j) / uSteps, dt = max(80.0 * x / uSteps, 0.3);
+    vec3 p = uEye + rd * (0.3 + 40.0 * x * x);
     float de = dens(p);
     vec2 g2 = p.xz + uSun.xz / max(uSun.y, 0.25) * (10.0 - p.y);
     float gobo = smoothstep(0.42, 0.75, vnoise(vec3(g2 * 0.45, 1.0)) * 0.65 + vnoise(vec3(g2 * 1.5, 5.0)) * 0.35);
     vec3 g = p - uGlowP;
-    vec3 c = uAmb + uSunC * (0.05 + uShaft * gobo * (0.3 + 1.3 * pow(mu, 4.0))) + uGlowC / (1.0 + dot(g, g) * 0.12);
-    acc += T * de * c * dt * 0.05; T *= exp(-de * dt * 0.06);
+    vec3 c = uAmb + uSunC * (0.05 + uShaft * gobo * (0.3 + 1.3 * pow(mu, 4.0))) + uGlowC / (1.0 + dot(g, g) * 0.05);
+    acc += T * de * c * dt * 0.03; T *= exp(-de * dt * 0.035);
   }
   o = vec4(acc, T);
 }`;
-// The print: the painting's mean colour where its splats cover, graded by the light of the moment (tint, then a
+// The print: the picture's mean colour where its splats cover, graded by the light of the moment (tint, then a
 // contrast power that deepens the night), the haze over it, rolled off below white, a vignette and a fixed grain.
 const CF = `#version 300 es
 precision highp float;
@@ -369,7 +425,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec4 f = texture(uFogT, gl_FragCoord.xy / (uFd * uFogSize));
   vec4 pts = texture(uPts, gl_FragCoord.xy / uPtsSize);
-  vec3 paint = pts.rgb / max(pts.a, 1e-3);
+  vec3 paint = pts.rgb / max(pts.a, 1e-4);
   vec3 g = paint * uTint;
   float l = dot(g, vec3(0.3, 0.59, 0.11));
   g = mix(vec3(l), g, 1.0 + 0.25 * (uTint.r - uTint.b));   // warm light lifts the colour, cold light drains it
@@ -382,9 +438,8 @@ void main() {
     float band = exp(-pow((uv.y - 0.36) / 0.15, 2.0));
     g = mix(g, g * grade + vec3(0.34, 0.16, 0.06) * band, uSky * sky);
   }
-  // Any coverage at all is the painting (the far plate always lies under the splats), so thin spots where layers
-  // part show the plate instead of darkening toward the ground colour.
-  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 400.0)) * f.a + f.rgb;
+  // Coverage: thin cover (the fading run-on past the picture) sinks into the ground colour, the darkness.
+  vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 40.0)) * f.a + f.rgb;
   c = 1.0 - exp(-c * uExp);
   c *= 1.0 - uVig * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
   float gr = hash(floor(gl_FragCoord.xy)) - 0.5;
@@ -416,11 +471,12 @@ const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-// The camera at scene position s (0 = first scene, 10 = last), with the visitor's look offset and a breath.
+// The camera at scene position s (0 = first scene, 10 = last), with the visitor's look offset and a breath. Between
+// two scenes it walks an eased path; from Act I to Act II it rises and draws back while one world gives way to the other.
 function cameraAt(s, yaw, pitch, t) {
-  const i = clamp(Math.floor(s), 0, SCENES.length - 2), f = clamp(s - i, 0, 1), a = SCENES[i], b = SCENES[i + 1];
-  const pull = Math.sin(Math.PI * f) * (i === 6 ? 3 : 1.2);   // the camera draws back a little between scenes
-  const e = a.eye.map((x, k) => lerp(x, b.eye[k], f) + (k === 2 ? pull : 0));
+  const i = clamp(Math.floor(s), 0, SCENES.length - 2), f0 = clamp(s - i, 0, 1), f = f0 * f0 * (3 - 2 * f0), a = SCENES[i], b = SCENES[i + 1];
+  const arc = Math.sin(Math.PI * f0), pull = arc * (i === 6 ? 4 : 0.4);
+  const e = a.eye.map((x, k) => lerp(x, b.eye[k], f) + (k === 2 ? pull : k === 1 ? pull * 0.3 : 0));
   const l = a.look.map((x, k) => lerp(x, b.look[k], f));
   e[0] += Math.sin(t * 0.21) * 0.05; e[1] += Math.sin(t * 0.17) * 0.03;
   let d = sub3(l, e);
@@ -433,28 +489,38 @@ function cameraAt(s, yaw, pitch, t) {
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
   const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF);
-  // Per act: the painting as a mipmapped texture and its pixels, the splats (built only for Full, once), the glow set.
+  // Per act: the picture as a mipmapped texture, its pixels and depth, the splats (built only for Full, once), the
+  // mesh (always, it is small), the glow set.
   const vao = (arr, seed) => {
     const { data, n } = pack(arr, seed), va = gl.createVertexArray(), b = gl.createBuffer();
     gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    [[0, 0], [1, 12], [2, 24], [3, 36]].forEach(([loc, off]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, STRIDE * 4, off); });
+    [[0, 0, 3], [1, 12, 3], [2, 24, 3], [3, 36, 3], [4, 48, 2]].forEach(([loc, off, k]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, k, gl.FLOAT, false, STRIDE * 4, off); });
     gl.bindVertexArray(null);
     return { va, n };
   };
-  const acts = [0, 1].map((i) => ({ paint: { va: null, n: 0 }, glow: vao(buildGlow(i), 31 + i), tex: null, im: null }));
-  const build = () => { if (T.splat) acts.forEach((a, i) => { if (a.im && !a.paint.va) a.paint = vao(sampleImage(a.im, i), 7 + i); }); };
+  const meshVao = ({ v, ix }) => {
+    const va = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer();
+    gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    [[0, 0, 3], [1, 12, 2], [2, 20, 2]].forEach(([loc, off, k]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, k, gl.FLOAT, false, 28, off); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { va, n: ix.length };
+  };
+  const acts = [0, 1].map((i) => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, glow: vao(buildGlow(i), 31 + i), tex: null, im: null }));
+  const build = () => { if (T.splat) acts.forEach((a, i) => { if (a.im && !a.paint.va) { const s = sampleImage(a.im, i); a.paint = { ...vao(s.a, 7 + i), nIn: s.nIn }; } }); };
+  const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
   PAINTINGS.forEach((P, i) => {
-    const img = new Image();
-    img.onload = () => {
+    Promise.all([load(P.src), load(P.depth)]).then(([img, dimg]) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      // Mirrored: past the picture's edges the world goes on as the picture's mirror image (see worldAt).
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
-      acts[i].tex = t; acts[i].texW = img.naturalWidth; acts[i].im = readImage(img, i);
+      acts[i].tex = t; acts[i].texW = img.naturalWidth; acts[i].im = readImage(img, dimg, i);
+      acts[i].mesh = meshVao(buildMesh(acts[i].im, i));
       build();
-    };
-    img.src = P.src;
+    }).catch(() => {});
     if (onStep) onStep(i);
   });
   const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0), PL = finish(gl, PL0);
@@ -513,7 +579,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const V = [xr[0], yu[0], z[0], 0, xr[1], yu[1], z[1], 0, xr[2], yu[2], z[2], 0, -dot3(xr, cam.e), -dot3(yu, cam.e), -dot3(z, cam.e), 1];
     VP = mul(persp(fov, aspect, 0.1, 400, shift), V);
     const fwd = z.map((x) => -x);
-    const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.9;
+    const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.5;
 
     const U = PP.U;
     const points = (a, i, paint) => {
@@ -524,7 +590,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         const P = PAINTINGS[i];
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
-        gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / n)); gl.uniform1f(U.uFocal, focal);
+        gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
       } else gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1));
       gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
@@ -535,20 +601,23 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uMotion, st.calm ? 0 : 1); gl.uniform1f(U.uWili, wili);
       gl.uniform1f(U.uWiliB, smoothstep(0.68, 0.8, p)); gl.uniform1f(U.uScatter, scatter);
     };
-    // The plate: Full far back and blurred under the splats, Light on the canvas plane as the painting itself.
-    const plate = (a, i) => {
-      if (!a.tex) return;
-      const Q = PL.U, P = PAINTINGS[i], full = T.splat, s = full ? (P.home[2] - PLATE_Z) / P.home[2] : 1;
+    // The mesh: the blurred far fill (both modes), then in Light the volume itself.
+    const mesh = (a, i) => {
+      if (!a.mesh) return;
+      const Q = PL.U, P = PAINTINGS[i];
       gl.useProgram(PL.p);
-      gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]); gl.uniform1f(Q.uS, s);
-      const o = full ? 0.6 : 0.2;
-      gl.uniform2f(Q.uUV0, -o, -o); gl.uniform2f(Q.uUV1, 1 + o, 1 + o);
-      gl.uniform1f(Q.uWt, (full ? 0.15 : 1) * form[i]); gl.uniform1f(Q.uBias, full ? 2.5 : 0);
+      gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0);
-      gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindVertexArray(a.mesh.va);
+      const pass = (flat, wt, bias, cull) => {
+        gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * form[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
+        gl.drawElements(gl.TRIANGLES, a.mesh.n, gl.UNSIGNED_SHORT, 0);
+      };
+      pass(P.far * 1.1 / P.home[2], 0.3, 2.5, 2);
+      if (!T.splat) pass(0, 4, 0, 0.5);
     };
 
-    // 1. The paintings: the plate, then the splats, with a short long-exposure while things move, none when calm.
+    // 1. The worlds: the mesh, then the splats, with a short long-exposure while things move, none when calm.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
     const decay = st.calm || !fmt.hdr || fresh || !T.splat ? 0 : (st.moving ? 0.6 : 0.3);
     fresh = false;
@@ -556,7 +625,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ.p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    acts.forEach((a, i) => { if (form[i] >= 0.003) plate(a, i); });
+    acts.forEach((a, i) => { if (form[i] >= 0.003) mesh(a, i); });
     if (T.splat) { common(); acts.forEach((a, i) => { if (form[i] >= 0.003) points(a, i, true); }); }
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
     // 2. Haze at a fraction of the size.
@@ -568,7 +637,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.uniform3fv(F.uSun, L.sun); gl.uniform3fv(F.uSunC, L.sunC); gl.uniform3fv(F.uAmb, L.amb);
     // One glow: the low sun at the castle side in Act I; a moon glow over the lake in Act II,
     // brighter as the Wilis rise.
-    const gp = p < 0.4 ? [-5.5, 6.5, -2] : [2.24, 7.3, -2], gk = p < 0.4 ? 0.35 : 0.3 + 0.4 * wili;
+    const gp = p < 0.4 ? [-5.5, 8.5, -14] : [2.24, 9.3, -12], gk = p < 0.4 ? 0.35 : 0.3 + 0.4 * wili;
     gl.uniform3fv(F.uGlowP, gp); gl.uniform3fv(F.uGlowC, p < 0.4 ? [1.0 * gk, 0.75 * gk, 0.4 * gk] : [0.6 * gk, 0.72 * gk, 1.0 * gk]);
     gl.uniform1f(F.uTime, st.calm ? 0 : st.t); gl.uniform1f(F.uSteps, T.steps); gl.uniform1f(F.uDens, L.dens); gl.uniform1f(F.uMist, L.mist); gl.uniform1f(F.uShaft, L.shaft);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -597,13 +666,11 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const sx = (x / w * 0.5 + 0.5) * innerWidth, sy = (0.5 - y / w * 0.5) * innerHeight;
     return sx < 0 || sy < 0 || sx > innerWidth || sy > innerHeight ? null : [sx, sy];
   }
-  // A place on a painting (act, u from the left, t from the top) as the world point its splats sit on, so a marker
-  // stays on its object at every camera. Light: the canvas plane.
+  // A place on a picture (act, u from the left, t from the top) as the world point its splats (Full) or its mesh
+  // (Light) sit on, so a marker stays on its object at every camera. Before the depth map has loaded: mid depth.
   function anchor(i, u, t) {
-    const q = on(i, u, t), a = acts[i];
-    if (!T.splat || !a.im) return q;
-    const E = PAINTINGS[i].home, z = depthAt(a.im, u, t), s = (E[2] - z) / E[2];
-    return [E[0] + (q[0] - E[0]) * s, E[1] + (q[1] - E[1]) * s, z];
+    const a = acts[i];
+    return a.im ? worldAt(a.im, i, u, t).p : place(i, u, t, toDist(i, 0.4)).p;
   }
   // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
   function stepDown() {
