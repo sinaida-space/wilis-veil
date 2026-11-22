@@ -112,11 +112,12 @@ export const VERSIONS = [
     symbols: 'On the Opéra’s page, Giselle and Bathilde both love Albrecht, and the page sets a free spirit beside a lucid observer. Jealousy and revenge run through both women. The page names maternal love, friendship and passion, and describes two sides of love: its beauty and its destructive power.',
     design: 'The Opéra credits Inger with choreography and set design, Bregje van Balen with costumes, Tom Visser with lighting, Greet Van Poek with dramaturgy and Grégoire Hetzel with a new score.',
     sources: [W('Opéra national de Paris, Giselle 2027 (official)', 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle'), W('Opéra national de Paris, Johan Inger (official)', 'https://www.operadeparis.fr/en/artists/johan-inger'), W('Nederlands Dans Theater, Johan Inger', 'https://www.ndt.nl/en/meet/choreographers/johan-inger/')],
-    trailer: { id: 'ozQCj7DoQBA', channel: 'Opéra national de Paris', note: 'Johan Inger talks about his Giselle.' } },
+    trailer: { id: 'ozQCj7DoQBA', channel: 'Opéra national de Paris', note: 'Johan Inger talks about his Giselle.' },
+    page: { t: 'Photos and videos on the Opéra’s Giselle page', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle#media' } },
 ];
 
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'],
-  trailer: 'Video', none: 'No official video found', official: 'Official channel',
+  trailer: 'Materials', none: 'No official video found', official: 'Official channel',
   notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims' };
 
@@ -160,14 +161,16 @@ function build() {
 
 // The trailer slot: the notice until Play is pressed. The player is created only then.
 function videoHTML(v) {
-  if (!v.trailer) return `<p class="vs-none">${t(UI.none)}</p>`;
+  if (!v.trailer) return `<p class="vs-none">${t(UI.none)}</p>${pageHTML(v)}`;
   const tr = v.trailer;
   return `<div class="vs-video" data-yt="${esc(tr.id)}">
       <div class="vs-notice"><p>${t(UI.notice)}</p>
       <p class="vs-acts"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">${t(UI.privacy)}${NB}↗</a><button type="button" class="vs-play">${UI.play}</button></p></div>
     </div>
-    <p class="vs-chan">${t(`${UI.official} · ${tr.channel}`)}${tr.note ? `<br>${t(tr.note)}` : ''}</p>`;
+    <p class="vs-chan">${t(`${UI.official} · ${tr.channel}`)}${tr.note ? `<br>${t(tr.note)}` : ''}</p>${pageHTML(v)}`;
 }
+// A link to the house's own page of photos and videos, where it has one.
+const pageHTML = (v) => (v.page ? `<p class="vs-chan"><a href="${esc(v.page.u)}" target="_blank" rel="noopener">${t(v.page.t)}${NB}↗</a></p>` : '');
 function play(box) {
   if (!box || box.querySelector('iframe')) return;
   const f = document.createElement('iframe');

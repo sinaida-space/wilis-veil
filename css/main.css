@@ -1406,3 +1406,10 @@ html.reduce .pel-fig img { transition: none; }
   .pel-room:not(#pel-auditorium) .pel-fig img { filter: grayscale(1) contrast(1.06) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
   .pel-room:not(#pel-auditorium) .pel-fig figcaption { color: rgba(242, 240, 236, 0.72); text-align: center; max-width: 60ch; margin: 10px auto 0; }
 }
+/* Her rule: a heading is never smaller than the body text it heads. Room labels match the body; fact headings sit above it. */
+.pel-room > h3 { font-size: 15px; line-height: 20px; }
+.pel-room .pel-sp h4, .pel-room .atlas-card h5, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
+.sm-body h3 { font-size: 15px; line-height: 20px; }
+.mn-nav .mn-h { font-size: 16px; line-height: 22px; }
+.lc .lc-cols h3 { font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; margin: 0 0 8px; }
+.lc .lc-foot h3, .lc .lc-verdict h3 { font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; }
