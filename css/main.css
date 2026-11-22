@@ -1378,9 +1378,9 @@ html.reduce .pel-fig img { transition: none; }
 @media (max-width: 560px) {
   .act-credit { position: fixed; bottom: auto; top: calc(122px + env(safe-area-inset-top)); left: var(--gutter); right: auto; margin: 0; text-align: left; max-width: 72%; }
 }
-/* Gate: each graphics mode carries its own one-line description under its name. */
-.gate .seg-t { display: block; }
-.gate .seg-sub { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; opacity: 0.8; }
+/* Gate: each option's description sits under its button, on the same two columns. */
+.gate .seg-notes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; margin-top: 10px; }
+.gate .seg-notes p { margin: 0; padding-right: 16px; font-size: 13px; line-height: 18px; color: var(--pg); }
 /* Lifar's claims, last spread: a Swiss grid poster of what the sources show. Four columns, hairline rules, grey pictures of one height. */
 .lc-poster { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; row-gap: 36px; }
 .lp-cell { border-top: 2px solid var(--pi); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
