@@ -243,6 +243,8 @@ function closeOverlays() {
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 menuBtn.addEventListener('click', openMenu);
+// Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
+document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](); } });
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');
@@ -397,7 +399,11 @@ async function init() {
     if (!smithCue) { smithCue = document.createElement('button'); smithCue.type = 'button'; smithCue.className = 'sc-smith'; lineEl.after(smithCue);
       smithCue.addEventListener('click', () => { const p = document.querySelector('.lp-host .lp-smith'); if (p) p.click(); }); }
     smithCue.hidden = !sm; if (sm) smithCue.textContent = /Marian Smith/.test(sm.title) ? 'Marian Smith’s lens' : `Smith: ${nb(sm.title)}`;   // DRAFT D3
-    prevB.disabled = i === 0; nextB.disabled = i === ANCHORS.length - 1;
+    prevB.disabled = i === 0;
+    // Journey pass: the last scene's Next leads on to the visitor's programme, so the walk never ends on a dead button.
+    const last = i === ANCHORS.length - 1;
+    nextB.disabled = false; nextB.dataset.end = last ? '1' : '';
+    nextB.innerHTML = `${last ? 'Your Giselle' : 'Next'} <span aria-hidden="true">→</span>`;   // DRAFT
     spots.render(i, SCENES[i].act);
     renderMore(i);
     map.set(i); labels.render(i); floor = bar.querySelector('.sc-map').getBoundingClientRect().top;
@@ -435,7 +441,7 @@ async function init() {
     if (reduced) { fadeGoal = i; return; }   // calm: a short fade instead of the flight
     progTarget = ANCHORS[i];
   }
-  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) step(+b.dataset.step); });
+  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) { if (b.dataset.end === '1') PG.open(b); else step(+b.dataset.step); } });
 
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
   let wheelAcc = 0, lock = 0;

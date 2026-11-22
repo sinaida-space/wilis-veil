@@ -67,7 +67,7 @@ function programme() {
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
     ${D.hasAnswers() ? D.cardHTML() : ''}
     <section class="pg-plates"><h3>Images seen <span class="pg-n">${st.p.length} of${NB}${PLATES.length}</span></h3><ol>${plates}</ol></section>
-    <div class="pg-actions"><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
+    <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
 // Marian Smith's note on the "Your Giselle" card (DRAFT N7): chosen by the last Scholar's lens point the visitor
@@ -96,7 +96,7 @@ function card() {
     </div>
     <div class="pg-stamps">${stampsAll(true)}</div>
     ${D.cardHTML()}
-    <div class="pg-actions"><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
+    <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
 function render() { if (root) root.innerHTML = st.s.length >= TOTAL ? card() : programme(); }

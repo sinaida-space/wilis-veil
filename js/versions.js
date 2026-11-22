@@ -120,6 +120,13 @@ export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this se
   notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims' };
 
+// A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
+let MEDIA = null;
+import('./media.js').then((m) => { MEDIA = m.MEDIA || null; }).catch(() => {});
+function figHTML(id) {
+  const m = MEDIA && Array.isArray(MEDIA.versions) ? MEDIA.versions.find((x) => x.factId === id) : null;
+  return m ? `<figure class="lc-fig vs-fig"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><figcaption>${t([m.caption, m.credit].filter(Boolean).join('. '))}</figcaption></figure>` : '';
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(s));
 export const versionName = (id) => { const v = VERSIONS.find((x) => x.id === id); return v ? `${v.name}, ${v.year}` : id; };
@@ -177,6 +184,7 @@ function show(i, focus) {
   const v = VERSIONS[idx], H = UI.heads;
   const p = root.querySelector('.vs-panel');
   p.innerHTML = `<p class="vs-k">${t(`${v.place} · ${v.year}`)}</p><h2 id="vs-h" tabindex="-1">${t(v.name)}</h2>
+    ${figHTML(v.id)}
     <div class="vs-grid">
       <section><h3>${H[0]}</h3><p>${t(v.maker)}</p></section>
       <section><h3>${H[1]}</h3><p>${t(v.why)}</p></section>
