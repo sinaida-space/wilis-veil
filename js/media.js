@@ -18,12 +18,12 @@ export const MEDIA = {
     { index: 5, src: M('rue-facade'), alt: 'A photograph of the corner of the Salle Le Peletier: a tall arched door, gas lamps and the covered arcade along a cobbled street.', caption: 'The Salle Le Peletier from the street, photographed about 1870', credit: PD },
   ],
   backstage: [
-    { index: 0, src: M('bs-plan'), alt: 'A pencil plan of stage machinery: a sailing ship drawn over the timber frame that would carry it across the stage.', caption: 'Plan of stage machinery for a ship, anonymous, 19th century', credit: 'Bibliothèque nationale de France. ' + PD },
-    { index: 1, src: M('bs-plan2'), alt: 'A second pencil plan of the same ship machinery, seen from the side.', caption: 'Plan of stage machinery, side view, anonymous, 19th century', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 0, src: M('bs-section'), alt: 'An engraved cross-section of a stage: the flies and their drums above, the stage floor, and the cellars with their machinery below.', caption: 'A cross-section of a stage: a frame and a ceiling rigged, from Moynet’s L’envers du théâtre, 1888', credit: 'M. J. Moynet, L’envers du théâtre, Paris, Hachette, 1888. ' + PD },
+    { index: 1, src: M('bs-flies'), alt: 'An engraving of the first fly gallery above a stage during a performance: ropes, drums and a stagehand on the walkway.', caption: 'The first fly gallery during a performance, from Moynet’s L’envers du théâtre, 1888', credit: 'M. J. Moynet, L’envers du théâtre, Paris, Hachette, 1888. ' + PD },
     { index: 2, src: M('bs-ciceri'), alt: 'A brown ink sketch of a stage set: tall trees around a clearing.', caption: 'Set sketch by Pierre-Luc-Charles Ciceri', credit: 'Bibliothèque nationale de France. ' + PD },
     { index: 3, src: 'assets/acts/giselle-1841-act1.webp', alt: 'The Act I set of Giselle in 1841: cottages under tall trees and a castle on a hill.', caption: 'The Act I set of 1841, engraved by Collignon and Timms', credit: 'Bibliothèque nationale de France. Public domain' },
-    { index: 4, src: M('bs-walkyrie'), alt: 'A press illustration of the Opéra’s stagehands working the machinery that carries the Valkyries through the air.', caption: 'Stage machinery for the ride of the Valkyries at the Paris Opéra, drawn by Paul Destez, 1893', credit: 'Bibliothèque nationale de France. ' + PD },
     { index: 5, src: M('bs-livry'), alt: 'A photograph of the dancer Emma Livry in a white romantic tutu.', caption: 'Emma Livry, photographed by Nadar (Gaspard-Félix Tournachon), about 1859', credit: PD },
+    { index: 4, src: M('bs-trap'), alt: 'An engraving of a stagehand under the stage working a trap, a dark opening in the floor above him.', caption: 'A trap under the stage, from Moynet’s L’envers du théâtre, 1888', credit: 'M. J. Moynet, L’envers du théâtre, Paris, Hachette, 1888. ' + PD },
   ],
   pit: [
     { index: 0, src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in a dark coat.', caption: 'Adolphe Adam, lithograph by Nicolas-Eustache Maurin, 1840', credit: PD },

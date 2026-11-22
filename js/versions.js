@@ -194,7 +194,7 @@ function show(i, focus) {
       <section><h3>${H[2]}</h3><p>${t(v.symbols)}</p></section>
       <section><h3>${H[3]}</h3><p>${t(v.design)}</p></section>
     </div>
-    <div class="vs-media"><h3>${UI.trailer}</h3>${videoHTML(v)}</div>
+    ${v.trailer || v.page ? `<div class="vs-media"><h3>${UI.trailer}</h3>${videoHTML(v)}</div>` : ''}
     <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${v.sources.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
     ${v.lifar ? `<button type="button" class="vs-claims">${t(UI.claims)}${NB}→</button>` : ''}</div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
