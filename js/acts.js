@@ -616,8 +616,11 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * form[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
         gl.drawElements(gl.TRIANGLES, a.mesh.n, gl.UNSIGNED_SHORT, 0);
       };
-      pass(P.far * 1.1 / P.home[2], 0.3, 2.5, 2);
-      if (!T.splat) pass(0, 4, 0, 0.5);
+      // The far fill carries enough weight to cover on its own, so nothing behind a torn step is ever black; the
+      // relief at true depth lies under the splats in Full too (light enough that any splat outweighs it), so a gap
+      // between splats or a dissolved near splat shows the picture at its own depth.
+      pass(P.far * 1.1 / P.home[2], 2.0, 2.5, 2);
+      pass(0, T.splat ? 0.12 : 4, T.splat ? 0.5 : 0, 0.5);
     };
 
     // 1. The worlds: the mesh, then the splats, with a short long-exposure while things move, none when calm.
