@@ -79,7 +79,7 @@ const css = `
 .mx-back { background-color: #050505; background-image: repeating-linear-gradient(45deg, #262626 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, #1a1a1a 0 1px, transparent 1px 9px); display: grid; place-items: center; }
 .mx-back svg { width: 46%; height: auto; max-height: 70%; }
 .mx-card.done { border-color: #f6f6f6; }
-.mx-card.done .mx-front { outline: 2px solid #cd0000; outline-offset: -2px; }
+.mx-card.done .mx-front { outline: 2px solid #f2f0ec; outline-offset: -2px; }
 .mx-foot { min-height: 44px; margin: 0; font-size: 15px; line-height: 1.4; color: #f6f6f6; text-align: center; display: flex; align-items: center; justify-content: center; }
 .mx-end { position: absolute; inset: 0; background: #050505; border: 1px solid #737373; padding: 16px; overflow: auto; }
 .mx-end[hidden] { display: none; }
@@ -107,8 +107,8 @@ const css = `
 }
 @font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
-// Card back: a veil of fine diagonals with a lily in one red line.
-const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#cd0000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+// Card back: a veil of fine diagonals with a lily in one pale line.
+const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#f2f0ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M30 16C23 30 23 42 30 52C37 42 37 30 30 16Z"/><path d="M30 52C17 47 10 36 8 25C20 28 28 38 30 52Z"/>' +
   '<path d="M30 52C43 47 50 36 52 25C40 28 32 38 30 52Z"/><path d="M30 52V70"/><path d="M30 62C24 60 21 57 20 54"/></svg>';
 
