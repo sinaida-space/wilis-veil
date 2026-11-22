@@ -310,6 +310,10 @@ void main() {
     dw = ps * wc / uFocal;                                       // what is actually drawn, if the size was capped
     vR = vec2(0.5 * dw / (aQ.x * uCanvas.x), 0.5 * dw / (aQ.x * uCanvas.y));
     vLod = log2(max(2.0 * vR.x * uTexW / ps, 1.0));             // texels per pixel: the mip that keeps it crisp
+    // Past the picture's edge the mirrored run-on is only foliage and haze: a deep mip and dimmer, so no object (the
+    // cross, a figure, a word) is ever seen doubled in its own mirror image.
+    float outD = max(max(-vUV.x, vUV.x - 1.0), max(-vUV.y, vUV.y - 1.0));
+    vLod += clamp(outD * 150.0, 0.0, 6.0);
   } else {
     ps = clamp(uSize * sz / wc, 1.0, 8.0);
   }
@@ -319,7 +323,7 @@ void main() {
     // Past the picture the world fades into darkness (colour) and thins (coverage); close to the eye it dissolves, so
     // the walker passes through leaves instead of into a wall.
     float op = aO.x, nf = smoothstep(1.2, 4.5, gl_Position.w) * (1.0 - smoothstep(30.0, 64.0, ps));   // near and oversized splats fade, so walking in passes through the picture instead of into blots
-    vC = aC; vF = sqrt(op) * L;
+    vC = aC; vF = sqrt(op) * L * (1.0 - 0.7 * smoothstep(0.0, 0.18, max(max(-vUV.x, vUV.x - 1.0), max(-vUV.y, vUV.y - 1.0))));
     vO = vis * nf * sqrt(op) * wt(gl_Position.w);
   } else {
     vC = aC * L * vis; vO = vis;
@@ -366,7 +370,9 @@ ${WT}
 void main() {
   if (vTear > uCull) discard;
   float f = sqrt(vOp), w = wt(vW) * uWt * f * smoothstep(0.5, 2.2, vW);
-  o = vec4(texture(uTex, vT, uBias).rgb * w * f, w);
+  float outD = max(max(-vT.x, vT.x - 1.0), max(-vT.y, vT.y - 1.0));
+  vec3 c = texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
+  o = vec4(c * w * f, w);
 }`;
 const FS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
