@@ -72,7 +72,7 @@ export const SECTIONS = [
       },
       {
         h: "François Debret’s theatre",
-        body: "François Debret, an architect who had also restored the Basilica of Saint-Denis, received a budget of 900,000 francs. He converted the Hôtel de Choiseul, state property since 1793, and reused sets, stage machinery and woodwork from the rue de Richelieu theatre. The hall opened on 16 August 1821, seven months behind schedule, with room for 1,800 spectators. Its facade, according to Donnet, measured 180 feet across, with two storeys of nine arches each.",
+        body: "François Debret, an architect who had also restored the Basilica of Saint-Denis, took on the conversion of the Hôtel de Choiseul, state property since 1793, and reused sets, stage machinery and woodwork from the rue de Richelieu theatre. The hall opened on 16 August 1821, seven months behind schedule, with room for 1,800 spectators. Its facade, according to Donnet, measured 180 feet across, with two storeys of nine arches each.",
         sources: [S.opera, S.donnet],
       },
       {

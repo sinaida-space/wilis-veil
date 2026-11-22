@@ -23,7 +23,7 @@ window.giselle = function giselle() {
 };
 console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0ec; background: #000; padding: 8px 14px;');
 console.log(
-  '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist based in Prague.\n' +
+  '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
   'Type giselle() for a line from the libretto. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #c4c1bb; background: #000; padding: 8px 14px;');
