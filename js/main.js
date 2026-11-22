@@ -83,20 +83,7 @@ function openPoster() {
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
   if (restore && restore.e) { enter(); return; }
-  if (document.documentElement.dataset.midnight === '1') { midnight(); return; }   // set by js/eggs.js, 00:00 to 03:59
   pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
-}
-// The Wilis' hour: the walk offers to start in Act II, under the moon (DRAFT strings).
-function midnight() {
-  const d = document.createElement('section');
-  d.className = 'mid'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-labelledby', 'mid-h');
-  d.innerHTML = `<p id="mid-h" class="mid-h" tabindex="-1">It is the Wilis’ hour. The forest is${NB}open.</p>
-    <div class="mid-go"><button type="button" data-mid="forest">Start in${NB}the forest</button><button type="button" data-mid="dawn">Start at${NB}dawn</button></div>`;
-  document.body.append(d);
-  const done = (forest) => { d.remove(); if (forest) { enter(); prog = progTarget = EDGE; } else pel.open('plan'); };
-  d.addEventListener('click', (e) => { const b = e.target.closest('[data-mid]'); if (b) done(b.dataset.mid === 'forest'); });
-  d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } e.stopPropagation(); });
-  d.querySelector('button').focus({ preventScroll: true });
 }
 // Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
 // Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.

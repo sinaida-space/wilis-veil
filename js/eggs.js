@@ -1,12 +1,8 @@
 /* Wili's Veil: hidden things. DRAFT strings.
- *   1. midnight flag (document.documentElement.dataset.midnight = '1' between 00:00 and 03:59)
  *   2. console greeting and a hidden giselle() command
  *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
  * Hints: the console greeting names giselle(); humans.txt names the lily.
  */
-const hourNow = new Date().getHours();
-if (hourNow >= 0 && hourNow < 4) document.documentElement.dataset.midnight = '1';
-
 // ---- 2. Console ----
 const LINES = [
   'Giselle, a village girl, dies of a broken heart when she learns that Albrecht is a duke, promised to another.',
