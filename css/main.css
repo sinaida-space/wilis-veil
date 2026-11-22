@@ -1374,3 +1374,7 @@ html.reduce .pel-fig img { transition: none; }
 @media (min-width: 721px) and (orientation: landscape) {
   body:has(.pel.risen:not([hidden])) .shell-brand { color: #0b0b0b; text-shadow: none; }
 }
+/* Phone: the painting credit moves to the top band under the lens buttons, above the stage labels (z 3 under the scene bar's 4), so it never covers a label. */
+@media (max-width: 560px) {
+  .act-credit { position: fixed; bottom: auto; top: calc(122px + env(safe-area-inset-top)); left: var(--gutter); right: auto; margin: 0; text-align: left; max-width: 72%; }
+}
