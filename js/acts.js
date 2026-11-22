@@ -318,7 +318,7 @@ void main() {
   if (k == 0) {
     // Past the picture the world fades into darkness (colour) and thins (coverage); close to the eye it dissolves, so
     // the walker passes through leaves instead of into a wall.
-    float op = aO.x, nf = smoothstep(0.5, 2.2, gl_Position.w);
+    float op = aO.x, nf = smoothstep(1.2, 4.5, gl_Position.w) * (1.0 - smoothstep(30.0, 64.0, ps));   // near and oversized splats fade, so walking in passes through the picture instead of into blots
     vC = aC; vF = sqrt(op) * L;
     vO = vis * nf * sqrt(op) * wt(gl_Position.w);
   } else {
@@ -473,7 +473,8 @@ const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 // The camera at scene position s (0 = first scene, 10 = last), with the visitor's look offset and a breath. Between
 // two scenes it walks an eased path; from Act I to Act II it rises and draws back while one world gives way to the other.
-function cameraAt(s, yaw, pitch, t) {
+// walk: metres the visitor has walked along the view (forward +, back -), kept level so the horizon stays put.
+function cameraAt(s, yaw, pitch, t, walk = 0) {
   const i = clamp(Math.floor(s), 0, SCENES.length - 2), f0 = clamp(s - i, 0, 1), f = f0 * f0 * (3 - 2 * f0), a = SCENES[i], b = SCENES[i + 1];
   const arc = Math.sin(Math.PI * f0), pull = arc * (i === 6 ? 4 : 0.4);
   const e = a.eye.map((x, k) => lerp(x, b.eye[k], f) + (k === 2 ? pull : k === 1 ? pull * 0.3 : 0));
@@ -483,6 +484,8 @@ function cameraAt(s, yaw, pitch, t) {
   const len = Math.hypot(...d), cy = Math.cos(yaw), sy = Math.sin(yaw);
   d = [d[0] * cy + d[2] * sy, d[1] / len + pitch, -d[0] * sy + d[2] * cy];
   d[1] *= len;
+  const hl = Math.hypot(d[0], d[2]) || 1;
+  e[0] += (d[0] / hl) * walk; e[2] += (d[2] / hl) * walk;
   return { e, l: [e[0] + d[0], e[1] + d[1], e[2] + d[2]] };
 }
 
@@ -572,7 +575,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const wili = p < 0.632 ? smoothstep(0.5, 0.632, p) * 0.6 : (p < 0.813 ? lerp(0.6, 1, smoothstep(0.66, 0.8, p)) : 1 - smoothstep(0.88, 0.99, p));
     const act = form[1] > 0.5 ? 1 : 0;
     if (act !== credited && onCredit) { credited = act; onCredit(PAINTINGS[act].credit); }
-    cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t);
+    cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0);
     const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2), focal = h / 2 / tn;
     const z = (() => { const d = sub3(cam.e, cam.l), l = Math.hypot(...d); return d.map((x) => x / l); })();
     const xr = (() => { const c = cross3([0, 1, 0], z), l = Math.hypot(...c); return c.map((x) => x / l); })(), yu = cross3(z, xr);

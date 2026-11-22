@@ -59,6 +59,8 @@ let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCue = -2;
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
+let walk = 0, walkT = 0;
+const WALK = [-2.5, 5.5];   // metres back and forward from where a scene stands
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -264,7 +266,7 @@ document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preve
 // The one controls line, in the walk and in the menu.
 // DRAFT (pass 32): the digits jump to the four Act II stations.
 // DRAFT (n2): says plainly what moves the walk.
-const HINT = coarse ? 'Swipe up for the next scene · drag to look around' : 'Scroll down for the next scene · ↓ ↑ also work · ← → to look · M for sound';
+const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk in and on · ← → to look · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
 // After the Act I card and the orientation, the stage stays clear for a few seconds before the first question slip,
 // so the visitor sees the cottage, the road and the castle first (N4).
@@ -445,13 +447,20 @@ async function init() {
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) { if (b.dataset.end === '1') PG.open(b); else step(+b.dataset.step); } });
 
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
-  let wheelAcc = 0, lock = 0;
+  // Walking: the wheel, Up/Down (W/S) and a vertical drag on a phone move the visitor through the picture's depth.
+  // Past the far end of the walk the next scene comes; back past the start, the previous one.
+  let lock = 0;
+  function walkBy(m) {
+    if (time < lock) return;
+    walkT += m;
+    if (walkT > WALK[1] + 1.2) { walkT = 0; lock = time + 0.9; step(1); }
+    else if (walkT < WALK[0] - 1.2) { walkT = 0; lock = time + 0.9; step(-1); }
+  }
   addEventListener('wheel', (e) => {
     if (e.target.closest && e.target.closest('.sm')) return;   // the note panel scrolls on its own
     if (pel.covering || !entered || menuOpen() || PG.isOpen()) return;
     const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
-    wheelAcc += e.deltaY * k;
-    if (Math.abs(wheelAcc) > 80 && time > lock) { step(Math.sign(wheelAcc)); lock = time + 0.8; wheelAcc = 0; }
+    walkBy(e.deltaY * k * 0.012);
   }, { passive: true });
   let downX = 0, downY = 0;
   canvas.addEventListener('pointerdown', (e) => {
@@ -466,7 +475,7 @@ async function init() {
     ptr.down = false;
     const dx = e.clientX - downX, dy = e.clientY - downY;
     if (Math.hypot(dx, dy) < 8) { open = false; spots.close(false); return; }   // a tap on the scene closes the print and the card
-    if (ptr.type === 'touch' && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.3) step(dy < 0 ? 1 : -1);   // swipe up: the next scene
+
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -476,6 +485,7 @@ async function init() {
     const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
     ptr.lx = e.clientX; ptr.ly = e.clientY;
     look.dragYaw = clamp(look.dragYaw - dx * 0.003, -0.5, 0.5);
+    if (ptr.type === 'touch' && Math.abs(dy) > Math.abs(dx)) walkBy(-dy * 0.03);   // drag up: walk in
     if (ptr.type !== 'touch') look.dragPitch = clamp(look.dragPitch + dy * 0.002, -0.2, 0.2);
   });
   addEventListener('keydown', (e) => {
@@ -487,8 +497,9 @@ async function init() {
     const d = /^Digit([1-4])$/.exec(e.code);
     if (d) { jump(7 + (+d[1] - 1)); return; }
     // Down walks forward, as the wheel does; W and S keep the game-pad sense.
-    if (['ArrowDown', 'KeyW', 'PageDown'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(1); }
-    else if (['ArrowUp', 'KeyS', 'PageUp'].includes(e.code)) { e.preventDefault(); if (!e.repeat) step(-1); }
+    if (e.code === 'PageDown') { e.preventDefault(); if (!e.repeat) step(1); }
+    else if (e.code === 'PageUp') { e.preventDefault(); if (!e.repeat) step(-1); }
+    else if (['ArrowDown', 'KeyW', 'ArrowUp', 'KeyS'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
     else if (['ArrowLeft', 'ArrowRight'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
@@ -532,6 +543,8 @@ async function init() {
     if (Math.abs(ti - s) < 2e-4 && Math.abs(sv) < 2e-3) { s = ti; sv = 0; }
     prog = lastProg = progAt(s);
     const moving = Math.abs(ti - s) > 0.004;
+    walkBy(((keys.has('ArrowDown') || keys.has('KeyW') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyS') ? 1 : 0)) * dt * 3.2);
+    walk += (clamp(walkT, WALK[0], WALK[1]) - walk) * (1 - Math.exp(-dt * (calm() ? 10 : 3)));
     look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * dt * 0.8, -0.5, 0.5);
     const hover = ptr.type !== 'touch' && !calm() ? 1 : 0;
     const yawT = look.dragYaw + look.keyYaw - ptr.x * 0.05 * hover, pitchT = -look.dragPitch + ptr.y * 0.03 * hover;
@@ -547,10 +560,10 @@ async function init() {
     if (spots.open) { const r = spots.el.getBoundingClientRect(); avoid.push(r); if (wide) rw = innerWidth - r.left; }
     const shiftGoal = -(lw - rw) / innerWidth;
     lensShift = reduced ? shiftGoal : lensShift + (shiftGoal - lensShift) * (1 - Math.exp(-dt * 3));
-    acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
+    acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, walk, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
     // The scene under the camera: the bar, the glowing points, the print.
     const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
-    if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; renderBar(i); }
+    if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; walkT = 0; renderBar(i); }
     spots.frame(here && entered, avoid);
     labels.frame(here && entered && !guide.busy, avoid, floor);
     if (entered && !pel.covering) guide.tick(here, i, time, reduced, dust.arrive < 0.15);
