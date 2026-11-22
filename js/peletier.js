@@ -745,8 +745,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
-        + `<p class="pel-motifs-h">${PIT_UI.findH}</p><p class="pel-gnote">${PIT_UI.findQ}</p><button type="button" class="pel-find" data-find="1">${PIT_UI.start}</button>`
-        + `<div class="pel-fopts" role="group" aria-label="${PIT_UI.findH}">${PHRASE.map((t, i) => `<button type="button" data-pick="${i}" disabled aria-pressed="false">${t}</button>`).join('')}</div><p class="pel-fres" aria-live="polite"></p></div>` : '')
+        + '</div>' : '')
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };

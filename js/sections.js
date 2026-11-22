@@ -150,7 +150,7 @@ export const SECTIONS = [
         sources: [S.petipa, S.urista],
       },
       {
-        h: "Music that speaks",
+        h: "Familiar tunes",
         body: "The musicologist Marian Smith argues that the first Giselle behaved much more like an opera than most productions today suggest, with mime scenes whose music imitated speech (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234). In Smith’s reading of Adam’s score, two instruments argue for Albert and his squire Wilfrid, and a high, trembling violin figure is Giselle’s laughter at the start of the mad scene (Smith, 2000, pp. 178, 183, as cited in Urista, 2011, pp. 19–20). Smith also hears two sound worlds in her notes for Pacific Northwest Ballet: a bright Act I, mostly in major keys, and an Act II of flat keys, unstable harmony, muted strings, tremolo, harmonics and low brass.",
         sources: [S.smith2000, S.hibberd, S.urista, S.pnb],
       },

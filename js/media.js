@@ -27,6 +27,12 @@ export const MEDIA = {
   ],
   pit: [
     { index: 0, src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in a dark coat.', caption: 'Adolphe Adam, lithograph by Nicolas-Eustache Maurin, 1840', credit: PD },
+    { index: 1, src: M('pit-giselle'), alt: 'A printed piano score page: six systems of music for Giselle’s entrance.', caption: 'Giselle’s entrance in the first printed piano score, 1841', credit: 'Adam, Giselle, piano reduction by Cornette, Paris, 1841. Bibliothèque nationale de France, Gallica. Public domain' },
+    { index: 2, src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Valse favorite de Giselle, a tune sold as sheet music in 1841', credit: 'Bibliothèque nationale de France. ' + PD },
+    { index: 3, src: M('pit-sources'), alt: 'A printed piano score page of Act I, six systems of music.', caption: 'A page of Act I in the first printed piano score, 1841', credit: 'Adam, Giselle, piano reduction by Cornette, Paris, 1841. Bibliothèque nationale de France, Gallica. Public domain' },
+    { index: 5, src: M('pit-love'), alt: 'A printed piano score page: the love scene of Act I, marked Andante.', caption: 'The love scene, Andante, in the first printed piano score, 1841', credit: 'Adam, Giselle, piano reduction by Cornette, Paris, 1841. Bibliothèque nationale de France, Gallica. Public domain' },
+    { index: 6, src: M('pit-wilis'), alt: 'A printed piano score page from Act II: the apparition of Myrtha.', caption: 'The apparition of Myrtha in the first printed piano score, 1841', credit: 'Adam, Giselle, piano reduction by Cornette, Paris, 1841. Bibliothèque nationale de France, Gallica. Public domain' },
+    { index: 7, src: 'assets/acts/giselle-1841-act1.webp', alt: 'The Act I set of Giselle in 1841: cottages under tall trees and a castle on a hill.', caption: 'The Act I set of 1841, with the road the hunting party comes down, engraved by Collignon and Timms', credit: 'Bibliothèque nationale de France. Public domain' },
     { index: 4, src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'Pas des vendanges from Giselle, danced by Carlotta Grisi and Lucien Petipa', credit: 'New York Public Library. ' + PD },
   ],
   lifar: [

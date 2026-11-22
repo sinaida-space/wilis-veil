@@ -39,7 +39,7 @@ export const LAYERS = [
     body: 'In scene XI Giselle, shaken by Hilarion’s proof, leans against a tree and seems about to fall. In scene XII Bathilde shows her engagement ring and calls Albert her fiancé. Giselle seizes the sword and is about to fall on its point when Berthe tears it away. Giselle then dances, remembers her steps with Albert and dies in Berthe’s arms. Albert takes up the sword to kill himself, and the Prince disarms him. Marian Smith says in Macaulay’s Q&A that the scene’s link to Donizetti’s opera Lucia di Lammermoor is hard to miss, and that Adam wrote prayer music for it, an imagined wedding in the manner of Lucia’s, which was dropped before the first night.',
     refs: ['src-gautier-1882', 'src-macaulay-qa', 'src-urista-2011'] },
 
-  { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Music that speaks',
+  { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Familiar tunes',
     body: 'The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside the dancers’ mime, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19).',
     refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
   // ---------- Act II: the forest (the 1910 photograph of Pavlova and Mordkin) ----------
