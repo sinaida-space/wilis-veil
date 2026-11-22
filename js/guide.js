@@ -27,7 +27,7 @@ const ORIENT = (coarse) => [
 const UI = {
   begin: 'Begin', cont: 'Continue', any: (coarse) => (coarse ? 'Tap or swipe up to continue' : 'Scroll, click or press Enter to continue'),
   how: 'How this works', of: (i, n) => `${i} of${NB}${n}`, skip: 'Skip', next: 'Next', start: 'Start walking',
-  labels: 'What you see', map: 'Scene map', act: ['Act I', 'Act II'],
+  map: 'Scene map', act: ['Act I', 'Act II'],
   dot: (i, title) => (i < 7 ? `Act I, scene ${i + 1} of 7: ${title}` : `Act II, scene ${i - 6} of 4: ${title}`),
   nextIs: (t) => `Next: ${t}`, end: 'The end of the ballet',
 };
@@ -61,61 +61,45 @@ export function initMap({ bar, titles, onJump }) {
   };
 }
 
-// ---------- "What you see": leader-line labels on the stage ----------
-export function initLabels({ acts, toggleHost }) {
+// ---------- The story orbs: the things on the stage (js/labels.js) as glowing orbs, no text over the picture ----------
+// Each orb opens a small card with the object's story and its sources. Only labels with a story become orbs.
+export function initLabels({ acts }) {
   const host = document.createElement('div'); host.className = 'gl-host';
   document.body.append(host);
-  // D3: a label with a story (labels.js `story: { title, body, refs }`) opens a small card; without one it stays a label.
   const card = document.createElement('section');
   card.className = 'lp-card gl-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'gl-h');
   document.body.append(card);
-  let from = null;
+  let from = null, items = [];
   const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const closeCard = () => { if (card.hidden) return; card.hidden = true; if (from && from.isConnected) from.focus({ preventScroll: true }); };
+  const closeCard = () => { if (card.hidden) return; card.hidden = true; items.forEach((x) => x.el.setAttribute('aria-expanded', 'false')); if (from && from.isConnected) from.focus({ preventScroll: true }); };
   function openStory(L, btn) {
-    const S = L.story; from = btn;
+    const S = L.story; from = btn; btn.classList.add('found'); btn.setAttribute('aria-expanded', 'true');
     const paras = (Array.isArray(S.body) ? S.body : String(S.body || '').split(/\n\s*\n/)).filter((t) => t.trim()).map((t) => `<p class="lp-body">${escH(nb(t.trim()))}</p>`).join('');
     const refs = (S.refs || []).map((r) => (typeof r === 'string' ? `<li>${escH(nb(r))}</li>` : `<li>${r.u ? `<a href="${escH(r.u)}" target="_blank" rel="noopener">${escH(nb(r.t || r.u))} ↗</a>` : escH(nb(r.t || ''))}</li>`)).join('');
-    card.innerHTML = `<header><p class="lp-tag">${UI.labels}</p><button type="button" class="lp-x">Close</button></header><h2 id="gl-h" tabindex="-1">${escH(nb(S.title || L.text))}</h2>${paras}${refs ? `<h3>Sources</h3><ul class="lp-refs">${refs}</ul>` : ''}`;
+    card.innerHTML = `<header><p class="lp-tag">${escH(L.text)}</p><button type="button" class="lp-x">Close</button></header><h2 id="gl-h" tabindex="-1">${escH(nb(S.title || L.text))}</h2>${paras}${refs ? `<h3>Sources</h3><ul class="lp-refs">${refs}</ul>` : ''}`;
     card.hidden = false; card.querySelector('h2').focus({ preventScroll: true });
   }
   card.addEventListener('click', (e) => { if (e.target.closest('.lp-x')) closeCard(); });
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCard(); } });
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'gl-toggle'; btn.textContent = UI.labels;
-  toggleHost.append(btn);
-  let on = store.get('wv-labels') !== 'off', items = [];
-  const show = () => { btn.setAttribute('aria-pressed', String(on)); host.classList.toggle('off', !on); };
-  btn.addEventListener('click', () => { on = !on; store.set('wv-labels', on ? 'on' : 'off'); show(); });
-  show();
   return {
-    // The labels of scene i, for the visible list (screen readers get them through the toggle's description).
     render(i) {
       closeCard(); host.replaceChildren();
-      items = LABELS.filter((L) => L.scenes.includes(i)).map((L) => {
-        const el = document.createElement('div');
-        el.className = 'gl' + (L.down ? ' down' : ''); el.hidden = true;
-        el.innerHTML = `<span class="gl-ring" aria-hidden="true"></span><span class="gl-line" aria-hidden="true"></span>` + (L.story
-          ? `<button type="button" class="gl-txt" aria-haspopup="dialog">${nb(L.text)}</button>` : `<span class="gl-txt" aria-hidden="true">${nb(L.text)}</span>`);
-        if (L.story) el.lastChild.addEventListener('click', (e) => { if (!card.hidden && from === e.currentTarget) closeCard(); else openStory(L, e.currentTarget); });
+      items = LABELS.filter((L) => L.story && L.scenes.includes(i)).map((L) => {
+        const el = document.createElement('button');
+        el.type = 'button'; el.className = 'lp lp-story'; el.hidden = true;
+        el.setAttribute('aria-label', nb(L.text)); el.setAttribute('aria-haspopup', 'dialog'); el.setAttribute('aria-expanded', 'false');
+        el.addEventListener('click', () => { if (!card.hidden && from === el) closeCard(); else openStory(L, el); });
         host.append(el);
         return { el, L };
       });
-      btn.title = items.map((x) => x.L.text).join(' · ');
     },
     frame(here, avoid, floor) {
       for (const { el, L } of items) {
-        const q = on && here ? acts.project(acts.anchor(L.act, L.uv[0], L.uv[1])) : null;
-        const ok = q && q[1] < floor - 8 && !avoid.some((r) => q[0] > r.left - 8 && q[0] < r.right + 8 && q[1] > r.top - 8 && q[1] < r.bottom + 8);
-        if (ok && q[0] > 12 && q[0] < innerWidth - 12) {
-          el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`;
-          // The label stays on screen: centred over its line, pushed in at the edges.
-          const txt = el.lastChild, w = txt.offsetWidth, dx = Math.min(Math.max(-w / 2, 8 - q[0]), innerWidth - 8 - q[0] - w);
-          txt.style.transform = `translateX(${dx.toFixed(1)}px)`;
-        } else if (!el.hidden) el.hidden = true;
+        const q = here ? acts.project(acts.anchor(L.act, L.uv[0], L.uv[1])) : null;
+        const ok = q && q[1] < floor - 8 && q[0] > 12 && q[0] < innerWidth - 12 && !avoid.some((r) => q[0] > r.left - 8 && q[0] < r.right + 8 && q[1] > r.top - 8 && q[1] < r.bottom + 8);
+        if (ok) { el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!el.hidden) el.hidden = true;
       }
     },
-    get button() { return btn; },
   };
 }
 

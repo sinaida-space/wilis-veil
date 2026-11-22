@@ -52,8 +52,10 @@ let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage unavailable */ }
 const keep = (id) => { found.add(id); try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ } };
 
-// The Scholar's lens: layers of type 'Smith' show the tag "Marian Smith" and a diamond marker (css .lp-smith).
-const tagOf = (L) => (L.type === 'Smith' ? 'Marian Smith' : L.type);
+// Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
+// (libretto, history, productions). The orb carries no name; the card says who and cites the source.
+const EXPERT = (L) => L.type === 'Smith' || L.type === 'Interpretation';
+const tagOf = (L) => (EXPERT(L) ? 'What experts say' : 'The story');   // DRAFT
 export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   const host = document.createElement('div'); host.className = 'lp-host'; document.body.append(host);
   const count = document.createElement('p'); count.className = 'lp-count'; document.getElementById('scenes').append(count);
@@ -61,27 +63,6 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   card.className = 'lp-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'lp-h');
   document.body.append(card);
   let items = [], from = null, scene = -1, daisyBtn = null, petals = 0, total = 0;
-  // D3: Marian Smith made visible. A one-time introduction chip, and a "Smith's lens" toggle that lifts her diamonds.
-  const SMITH = { lens: 'Smith’s lens', chipH: 'Marian Smith’s lens', chipP: 'A music historian of the 1841 Paris Giselle and author of Ballet and Opera in the Age of Giselle (2000). The diamonds mark her points.', ok: 'Got it' };   // DRAFT D3
-  const st = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
-  const lens = document.createElement('button');
-  lens.type = 'button'; lens.className = 'gl-toggle lp-lens'; lens.textContent = SMITH.lens;
-  let lensOn = st.get('wv-smith-lens') === 'on';
-  const paintLens = () => { lens.setAttribute('aria-pressed', String(lensOn)); document.body.classList.toggle('smith-lens', lensOn); };
-  lens.addEventListener('click', () => { lensOn = !lensOn; st.set('wv-smith-lens', lensOn ? 'on' : 'off'); paintLens(); });
-  paintLens();
-  const chip = document.createElement('div');
-  chip.className = 'sm-chip'; chip.hidden = true; chip.setAttribute('role', 'status');
-  chip.innerHTML = `<span class="dia" aria-hidden="true"></span><b>${nb(SMITH.chipH)}</b><button type="button">${SMITH.ok}</button><p>${nb(SMITH.chipP)}</p>`;
-  document.body.append(chip);
-  let chipT = 0;
-  const hideChip = () => { chip.hidden = true; clearTimeout(chipT); };
-  chip.querySelector('button').addEventListener('click', hideChip);
-  function introSmith() {
-    if (st.get('wv-smith-intro')) return;
-    st.set('wv-smith-intro', '1'); chip.hidden = false; chipT = setTimeout(hideChip, 12000);
-  }
-
   function close(back = true) {
     if (card.hidden) return;
     card.hidden = true; items.forEach((it) => it.el.setAttribute('aria-expanded', 'false'));
@@ -116,7 +97,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     const L = it.data;
     keep(it.id); it.el.classList.add('found'); it.el.setAttribute('aria-expanded', 'true'); renderCount();
     const refs = (L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">${esc(cite(r))}</a></li>`).join('');
-    show(`<header><p class="lp-tag${L.type === 'Smith' ? ' lp-tag-smith' : ''}">${esc(tagOf(L))}</p><button type="button" class="lp-x">${UI.close}</button></header>
+    show(`<header><p class="lp-tag">${esc(tagOf(L))}</p><button type="button" class="lp-x">${UI.close}</button></header>
       <h2 id="lp-h" tabindex="-1">${esc(nb(L.title))}</h2><p class="lp-body">${esc(nb(L.body))}</p>
       ${refs ? `<h3>${UI.refs}</h3><ul class="lp-refs">${refs}</ul>` : ''}`, it.el);
   }
@@ -161,14 +142,13 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     host.textContent = ''; items = [];
     // The stage pictures' own anchors (js/stage-uv.js) win over the uv set on the earlier paintings.
     const at = (L) => STAGE_UV[L.id] || L;
-    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: L.type === 'Smith' }));
+    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: EXPERT(L) }));
     const pr = print(i);
     if (pr) list.push({ id: `print-${i}`, act, uv: pr.uv, print: true, label: `${UI.openPrint}: ${pr.caption}` });
     for (const it of list) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${it.smith ? ' lp-smith' : ''}${found.has(it.id) ? ' found' : ''}`;
+      b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${it.smith ? ' lp-exp' : ''}${found.has(it.id) ? ' found' : ''}`;
       b.setAttribute('aria-label', nb(it.label)); b.setAttribute('aria-expanded', 'false'); b.hidden = true;
-      if (it.smith) b.innerHTML = '<span class="lp-name" aria-hidden="true">Marian Smith</span>';
       b.addEventListener('click', () => {
         if (it.print) { keep(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
         if (!card.hidden && from === b) close(); else openLayer(it);
@@ -184,8 +164,6 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       host.append(daisyBtn);
     }
     renderCount();
-    if (!lens.isConnected) { const bar = document.querySelector('.tg-bar'); if (bar) bar.prepend(lens); }
-    if (!list.some((it) => it.smith)) hideChip();
   }
   // Every frame: place the points while the walk rests at the scene; hide them while it moves.
   function frame(here, avoid) {
@@ -195,7 +173,6 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       if (q && !under) { el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!el.hidden) el.hidden = true;
     };
     items.forEach((it) => place(it.el, it.act, it.uv));
-    if (here && !document.querySelector('.ac.on, .or.on') && items.some((it) => it.smith && !it.el.hidden)) introSmith();
     if (daisyBtn) place(daisyBtn, DAISY_AT.act, DAISY_AT.uv);
     count.hidden = !here;
   }

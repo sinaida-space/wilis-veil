@@ -367,10 +367,9 @@ async function init() {
   // ---------- The scene bar: Previous, where you are, what happens here, Next ----------
   const bar = $('scenes'), prevB = bar.querySelector('.sc-prev'), nextB = bar.querySelector('.sc-next');
   const posEl = bar.querySelector('.sc-pos'), titleEl = bar.querySelector('.sc-title'), lineEl = bar.querySelector('.sc-line');
-  let shown = -1, open = false, floor = innerHeight, smithCue = null;
+  let shown = -1, open = false, floor = innerHeight;
   const map = initMap({ bar, titles: TITLES, onJump: (i) => jump(i) });
-  const tgBar = document.createElement('div'); tgBar.className = 'tg-bar'; document.body.append(tgBar);
-  const labels = initLabels({ acts, toggleHost: tgBar });
+  const labels = initLabels({ acts });
   guide = initGuide({ coarse, chip, mapEl: bar.querySelector('.sc-map'), onDone: () => { quietUntil = performance.now() + 8000; canvas.focus({ preventScroll: true }); } });
   addEventListener('resize', () => { floor = bar.querySelector('.sc-map').getBoundingClientRect().top; });
   const sOf = (p) => {
@@ -384,11 +383,6 @@ async function init() {
     posEl.textContent = a1 ? `Act${NB}I · ${i + 1} of${NB}7` : `Act${NB}II · ${i - 6} of${NB}4`;
     titleEl.textContent = TITLES[i];
     lineEl.textContent = LINES[i];
-    // D3: the scene line names Marian Smith's point where the scene has one.
-    const sm = LAYERS.find((L) => L.type === 'Smith' && L.scenes.includes(i));
-    if (!smithCue) { smithCue = document.createElement('button'); smithCue.type = 'button'; smithCue.className = 'sc-smith'; lineEl.after(smithCue);
-      smithCue.addEventListener('click', () => { const p = document.querySelector('.lp-host .lp-smith'); if (p) p.click(); }); }
-    smithCue.hidden = !sm; if (sm) smithCue.textContent = /Marian Smith/.test(sm.title) ? 'Marian Smith’s lens' : `Smith: ${nb(sm.title)}`;   // DRAFT D3
     prevB.disabled = i === 0;
     // Journey pass: the last scene's Next leads on to the visitor's programme, so the walk never ends on a dead button.
     const last = i === ANCHORS.length - 1;
