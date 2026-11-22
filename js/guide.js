@@ -15,7 +15,7 @@ const store = {
 // DRAFT strings.
 const ACT_CARDS = [
   { kick: 'Act I', title: 'A valley in Germany, among the hills of Thuringia, at harvest time',
-    line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht, a nobleman in disguise.' },
+    line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht (Albert in Gautier’s libretto), a nobleman in disguise.' },
   { kick: 'Act II', title: 'Night in a moonlit forest beside a pond',
     line: 'Giselle has died. Her grave lies in this forest, and at midnight the Wilis dance here: brides who died before their wedding day.' },
 ];

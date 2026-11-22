@@ -70,6 +70,20 @@ function programme() {
     <div class="pg-actions"><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
+// Marian Smith's note on the "Your Giselle" card (DRAFT N7): chosen by the last Scholar's lens point the visitor
+// opened (spots.js keeps found ids in localStorage 'wv-found'); the opera line when none was opened.
+const SMITH_NOTE = {
+  opera: `Marian Smith’s note: the${NB}first Giselle of${NB}1841 “behaved like opera,” with mime scenes that modern stagings often cut (Smith, 2000, p.${NB}167, as${NB}cited in${NB}Hibberd, 2002, p.${NB}234).`,
+  music: `Marian Smith’s note: Adam’s orchestra told much of${NB}the${NB}story, down to${NB}Giselle’s laughter in${NB}the${NB}violins (Smith, 2000, p.${NB}183, as${NB}cited in${NB}Urista, 2011, p.${NB}20).`,
+  sources: `Marian Smith’s note: Petipa’s Giselle stayed far closer to${NB}the${NB}Paris original of${NB}1841 than long assumed (Smith and${NB}Fullington, Pacific Northwest Ballet essay).`,
+};
+const SMITH_GROUP = { 'smith-intro': 'opera', 'smith-opera': 'opera', 'smith-feisty': 'opera', 'smith-berthe': 'opera', 'smith-hunt': 'opera',
+  'smith-peasant': 'music', 'smith-laughter': 'music', 'smith-two-worlds': 'music', 'smith-myrtha': 'music', 'smith-mirror': 'sources', 'smith-petipa': 'sources' };
+function smithNote() {
+  let ids = []; try { ids = JSON.parse(localStorage.getItem('wv-found') || '[]'); } catch (e) { /* storage unavailable */ }
+  const last = ids.filter((id) => SMITH_GROUP[id]).pop();
+  return SMITH_NOTE[last ? SMITH_GROUP[last] : 'opera'];
+}
 function card() {
   const date = new Date(st.d || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/ /g, NB);
   return `<div class="pg-sheet pg-card">${head()}
@@ -78,6 +92,7 @@ function card() {
       <p class="pg-count">Every station stamped, ${date}.</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. Salle Le${NB}Peletier, 1841.</p>
       <p>${st.p.length} of${NB}${PLATES.length} images seen.</p>
+      <p class="pg-smith">${smithNote()}</p>
     </div>
     <div class="pg-stamps">${stampsAll(true)}</div>
     ${D.cardHTML()}

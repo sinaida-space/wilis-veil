@@ -21,11 +21,23 @@ export const STAGE_UV = {
   'brides-heine': { uv: [0.62, 0.82], act: 2 },          // the line of Wilis
   'lost-comic-scene': { uv: [0.27, 0.7], act: 2 },       // the arch in the trees, the path into the forest
   'myrtha-rosemary': { uv: [0.3, 0.8], act: 2 },         // the Wili at the head of the line
-  'ek-asylum': { uv: [0.62, 0.5], act: 2 },              // the far trees
+  'ek-asylum': { uv: [0.62, 0.58], act: 2 },             // the far trees (N7: clear of the phone's “What you see” toggle)
   'albert-at-grave': { uv: [0.07, 0.74], act: 2 },       // Albrecht by the cross
   'hilarion-lake-cross': { uv: [0.48, 0.73], act: 2 },   // the lake on the backdrop
   'first-light': { uv: [0.6, 0.3], act: 2 },             // the sky over the lake
   'albert-dies': { uv: [0.14, 0.78], act: 2 },           // Giselle beside him
+  // N7, the Scholar's lens (Marian Smith): one point per scene
+  'smith-intro': { uv: [0.52, 0.42], act: 1 },           // the middle trees under the castle hill
+  'smith-opera': { uv: [0.36, 0.7], act: 1 },            // the road onto the stage
+  'smith-feisty': { uv: [0.5, 0.62], act: 1 },           // the clearing behind Giselle and Loys
+  'smith-berthe': { uv: [0.24, 0.66], act: 1 },          // the tree by the cottage
+  'smith-hunt': { uv: [0.34, 0.6], act: 1 },             // the road the hunt comes down
+  'smith-peasant': { uv: [0.66, 0.66], act: 1 },         // the floor before the great tree
+  'smith-laughter': { uv: [0.46, 0.7], act: 1 },         // centre stage
+  'smith-two-worlds': { uv: [0.45, 0.45], act: 2 },      // the far trees over the lake
+  'smith-myrtha': { uv: [0.42, 0.68], act: 2 },          // the clearing before the Wilis
+  'smith-mirror': { uv: [0.14, 0.62], act: 2 },          // Albrecht at the grave
+  'smith-petipa': { uv: [0.4, 0.55], act: 2 },           // the clearing at dawn
 };
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

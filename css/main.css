@@ -1107,6 +1107,13 @@ body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility:
 .lp.found::before { inset: 16px; opacity: 0.75; }
 .lp.found::after { animation: none; opacity: 0.35; }
 .lp-print::after { border-radius: 2px; }
+/* N7, the Scholar's lens (Marian Smith): the same light, a diamond instead of a ring. */
+.lp-smith::before { inset: 15px; border-radius: 2px; transform: rotate(45deg); }
+.lp-smith::after { inset: 11px; border-radius: 2px; animation-name: lp-ring-d; }
+.lp-smith.found::before { inset: 17px; }
+@keyframes lp-ring-d { from { transform: rotate(45deg) scale(0.6); opacity: 1; } to { transform: rotate(45deg) scale(1.5); opacity: 0; } }
+html.reduce .lp-smith::after { transform: rotate(45deg); }
+.lp-tag-smith::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 1px; border: 1px solid currentColor; transform: rotate(45deg); }
 .lp:focus-visible, .dz-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
 @keyframes lp-pulse { 50% { transform: scale(0.8); opacity: 0.8; } }
 @keyframes lp-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
@@ -1271,3 +1278,12 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
 .yg-chip.ghost { border-style: dashed; }
 html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: none; }
 .or-ring.round { border-radius: 50%; }
+
+/* N7: the Act I credit sits over the treetops on a wide screen, clear of Loys's hut; on a phone it returns while the question slip is folded. */
+@media (min-width: 561px) and (min-height: 521px) {
+  body:not(.in-forest) .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 7 + env(safe-area-inset-top)); margin: 0; }
+}
+@media (max-width: 560px) {
+  body:has(.dq.on.dock:not([hidden])) .act-credit { visibility: visible; }
+  .sm-on .act-credit { visibility: hidden !important; }
+}

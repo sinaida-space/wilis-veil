@@ -52,6 +52,8 @@ let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage unavailable */ }
 const keep = (id) => { found.add(id); try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ } };
 
+// The Scholar's lens: layers of type 'Smith' show the tag "Marian Smith" and a diamond marker (css .lp-smith).
+const tagOf = (L) => (L.type === 'Smith' ? 'Marian Smith' : L.type);
 export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   const host = document.createElement('div'); host.className = 'lp-host'; document.body.append(host);
   const count = document.createElement('p'); count.className = 'lp-count'; document.getElementById('scenes').append(count);
@@ -94,7 +96,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     const L = it.data;
     keep(it.id); it.el.classList.add('found'); it.el.setAttribute('aria-expanded', 'true'); renderCount();
     const refs = (L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">${esc(cite(r))}</a></li>`).join('');
-    show(`<header><p class="lp-tag">${esc(L.type)}</p><button type="button" class="lp-x">${UI.close}</button></header>
+    show(`<header><p class="lp-tag${L.type === 'Smith' ? ' lp-tag-smith' : ''}">${esc(tagOf(L))}</p><button type="button" class="lp-x">${UI.close}</button></header>
       <h2 id="lp-h" tabindex="-1">${esc(nb(L.title))}</h2><p class="lp-body">${esc(nb(L.body))}</p>
       ${refs ? `<h3>${UI.refs}</h3><ul class="lp-refs">${refs}</ul>` : ''}`, it.el);
   }
@@ -139,12 +141,12 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     host.textContent = ''; items = [];
     // The stage pictures' own anchors (js/stage-uv.js) win over the uv set on the earlier paintings.
     const at = (L) => STAGE_UV[L.id] || L;
-    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${L.type}: ${L.title}` }));
+    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: L.type === 'Smith' }));
     const pr = print(i);
     if (pr) list.push({ id: `print-${i}`, act, uv: pr.uv, print: true, label: `${UI.openPrint}: ${pr.caption}` });
     for (const it of list) {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${found.has(it.id) ? ' found' : ''}`;
+      b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${it.smith ? ' lp-smith' : ''}${found.has(it.id) ? ' found' : ''}`;
       b.setAttribute('aria-label', nb(it.label)); b.setAttribute('aria-expanded', 'false'); b.hidden = true;
       b.addEventListener('click', () => {
         if (it.print) { keep(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
