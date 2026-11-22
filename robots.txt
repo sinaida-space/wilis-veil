@@ -1,4 +1,4 @@
-# Wilis' Veil. Every crawler, AI crawlers included, is welcome.
+# Wili's Veil. Every crawler, AI crawlers included, is welcome.
 User-agent: *
 Allow: /
 

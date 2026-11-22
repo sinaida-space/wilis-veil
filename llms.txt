@@ -1,4 +1,4 @@
-# Wilis’ Veil
+# Wili’s Veil
 
 > An interactive guide to the ballet Giselle (Paris Opéra, 1841), made by Sinaida Krivchenko, a new media artist based in Prague. A walk through a village and a moonlit forest, with the choices every production of Giselle has to make.
 

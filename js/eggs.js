@@ -1,4 +1,4 @@
-/* Wilis' Veil: hidden things. DRAFT strings.
+/* Wili's Veil: hidden things. DRAFT strings.
  *   1. midnight flag (document.documentElement.dataset.midnight = '1' between 00:00 and 03:59)
  *   2. console greeting and a hidden giselle() command
  *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
@@ -21,7 +21,7 @@ window.giselle = function giselle() {
   console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #c4c1bb; background: #000; padding: 6px 10px;');
   return '♪';
 };
-console.log('%cWilis’ Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0ec; background: #000; padding: 8px 14px;');
+console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0ec; background: #000; padding: 8px 14px;');
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist based in Prague.\n' +
   'https://sinaida.eu\n' +

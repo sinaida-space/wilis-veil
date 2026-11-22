@@ -1,4 +1,4 @@
-/* Wilis' Veil: ambient sound. Everything is synthesised live with the Web Audio API, no audio files.
+/* Wili's Veil: ambient sound. Everything is synthesised live with the Web Audio API, no audio files.
  *
  * API
  *   Sound.init()            call only after a user gesture; does nothing unless localStorage 'wv-sound' === 'on'
