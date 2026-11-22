@@ -6,6 +6,7 @@ const PD = 'Public domain, via Wikimedia Commons';
 export const MEDIA = {
   auditorium: [
     { index: 0, src: M('aud-hall'), alt: 'An engraving of the Salle Le Peletier during a performance: tiers of boxes full of spectators around a lit stage.', caption: 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858', credit: PD },
+    { index: 1, src: M('aud-foyer'), alt: 'A lithograph of the Foyer de la Danse: dancers in full skirts among gentlemen in dark coats under a chandelier, with a key of named portraits below.', caption: 'The Foyer de la Danse of the Paris Opéra, lithograph after Eugène Lami, 1841', credit: PD },
     { index: 2, src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Valse favorite de Giselle, danced by Carlotta Grisi and Lucien Petipa, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
   ],
   rue: [
@@ -13,6 +14,8 @@ export const MEDIA = {
     { index: 1, src: M('rue-section'), alt: 'An architectural drawing: the facade of the Salle Le Peletier above a long section through the hall and stage.', caption: 'Elevation and long section of the Salle Le Peletier, after Alexis Donnet', credit: PD },
     { index: 2, src: M('rue-bayaderes'), alt: 'A print of the opening night: a full house of boxes facing a brightly lit stage set.', caption: 'The opening of the Salle Le Peletier with Catel’s Les Bayadères, 16 August 1821, print by B. Drouot', credit: 'Bibliothèque nationale de France. ' + PD },
     { index: 3, src: M('ver-grisi'), alt: 'A portrait print of Carlotta Grisi as Giselle, holding flowers, in a dress with a dark bodice.', caption: 'Carlotta Grisi in the title role of Giselle, engraved by John Henry Robinson, 1842', credit: PD },
+    { index: 4, src: M('rue-fire'), alt: 'An engraving of the Salle Le Peletier burning at night: firemen spray water over the arched facade while a crowd watches from the street.', caption: 'The fire at the Salle Le Peletier, October 1873', credit: PD },
+    { index: 5, src: M('rue-facade'), alt: 'A photograph of the corner of the Salle Le Peletier: a tall arched door, gas lamps and the covered arcade along a cobbled street.', caption: 'The Salle Le Peletier from the street, photographed about 1870', credit: PD },
   ],
   backstage: [
     { index: 0, src: M('bs-plan'), alt: 'A pencil plan of stage machinery: a sailing ship drawn over the timber frame that would carry it across the stage.', caption: 'Plan of stage machinery for a ship, anonymous, 19th century', credit: 'Bibliothèque nationale de France. ' + PD },
