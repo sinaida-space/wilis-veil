@@ -2,7 +2,7 @@
 import * as A from './album.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
-import { openReader } from './reader.js';
+import { openReader, setReaderNav } from './reader.js';
 import { initFoyer } from './versions.js';
 import { LINES as RAW_LINES, SCENE_MORE, SRC, UI as MUI, initStories, srcList } from './more.js';
 import * as D from './dialogue.js';
@@ -233,14 +233,20 @@ const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
   ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), start: home,
+  walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };
+// D3: the menu is reachable from every page (the frame sits above the paper pages); a route closes what is open on top.
+function closeOverlays() {
+  document.querySelectorAll('.lc, .vs, .pg, .rd, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
+}
+setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 menuBtn.addEventListener('click', openMenu);
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');
-  if (b) { closeMenu(false); ROUTES[b.dataset.go](); }
+  if (b) { closeMenu(false); closeOverlays(); ROUTES[b.dataset.go](); }
 });
 menu.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
@@ -369,9 +375,10 @@ async function init() {
   // ---------- The scene bar: Previous, where you are, what happens here, Next ----------
   const bar = $('scenes'), prevB = bar.querySelector('.sc-prev'), nextB = bar.querySelector('.sc-next');
   const posEl = bar.querySelector('.sc-pos'), titleEl = bar.querySelector('.sc-title'), lineEl = bar.querySelector('.sc-line');
-  let shown = -1, open = false, floor = innerHeight;
+  let shown = -1, open = false, floor = innerHeight, smithCue = null;
   const map = initMap({ bar, titles: TITLES, onJump: (i) => jump(i) });
-  const labels = initLabels({ acts, toggleHost: document.body });
+  const tgBar = document.createElement('div'); tgBar.className = 'tg-bar'; document.body.append(tgBar);
+  const labels = initLabels({ acts, toggleHost: tgBar });
   guide = initGuide({ coarse, chip, mapEl: bar.querySelector('.sc-map'), onDone: () => { quietUntil = performance.now() + 8000; canvas.focus({ preventScroll: true }); } });
   addEventListener('resize', () => { floor = bar.querySelector('.sc-map').getBoundingClientRect().top; });
   const sOf = (p) => {
@@ -385,6 +392,11 @@ async function init() {
     posEl.textContent = a1 ? `Act${NB}I · ${i + 1} of${NB}7` : `Act${NB}II · ${i - 6} of${NB}4`;
     titleEl.textContent = TITLES[i];
     lineEl.textContent = LINES[i];
+    // D3: the scene line names Marian Smith's point where the scene has one.
+    const sm = LAYERS.find((L) => L.type === 'Smith' && L.scenes.includes(i));
+    if (!smithCue) { smithCue = document.createElement('button'); smithCue.type = 'button'; smithCue.className = 'sc-smith'; lineEl.after(smithCue);
+      smithCue.addEventListener('click', () => { const p = document.querySelector('.lp-host .lp-smith'); if (p) p.click(); }); }
+    smithCue.hidden = !sm; if (sm) smithCue.textContent = /Marian Smith/.test(sm.title) ? 'Marian Smith’s lens' : `Smith: ${nb(sm.title)}`;   // DRAFT D3
     prevB.disabled = i === 0; nextB.disabled = i === ANCHORS.length - 1;
     spots.render(i, SCENES[i].act);
     renderMore(i);

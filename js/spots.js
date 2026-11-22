@@ -61,6 +61,26 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   card.className = 'lp-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'lp-h');
   document.body.append(card);
   let items = [], from = null, scene = -1, daisyBtn = null, petals = 0, total = 0;
+  // D3: Marian Smith made visible. A one-time introduction chip, and a "Smith's lens" toggle that lifts her diamonds.
+  const SMITH = { lens: 'Smith’s lens', chipH: 'Marian Smith’s lens', chipP: 'A music historian of the 1841 Paris Giselle and author of Ballet and Opera in the Age of Giselle (2000). The diamonds mark her points.', ok: 'Got it' };   // DRAFT D3
+  const st = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
+  const lens = document.createElement('button');
+  lens.type = 'button'; lens.className = 'gl-toggle lp-lens'; lens.textContent = SMITH.lens;
+  let lensOn = st.get('wv-smith-lens') === 'on';
+  const paintLens = () => { lens.setAttribute('aria-pressed', String(lensOn)); document.body.classList.toggle('smith-lens', lensOn); };
+  lens.addEventListener('click', () => { lensOn = !lensOn; st.set('wv-smith-lens', lensOn ? 'on' : 'off'); paintLens(); });
+  paintLens();
+  const chip = document.createElement('div');
+  chip.className = 'sm-chip'; chip.hidden = true; chip.setAttribute('role', 'status');
+  chip.innerHTML = `<span class="dia" aria-hidden="true"></span><b>${nb(SMITH.chipH)}</b><button type="button">${SMITH.ok}</button><p>${nb(SMITH.chipP)}</p>`;
+  document.body.append(chip);
+  let chipT = 0;
+  const hideChip = () => { chip.hidden = true; clearTimeout(chipT); };
+  chip.querySelector('button').addEventListener('click', hideChip);
+  function introSmith() {
+    if (st.get('wv-smith-intro')) return;
+    st.set('wv-smith-intro', '1'); chip.hidden = false; chipT = setTimeout(hideChip, 12000);
+  }
 
   function close(back = true) {
     if (card.hidden) return;
@@ -148,6 +168,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${it.smith ? ' lp-smith' : ''}${found.has(it.id) ? ' found' : ''}`;
       b.setAttribute('aria-label', nb(it.label)); b.setAttribute('aria-expanded', 'false'); b.hidden = true;
+      if (it.smith) b.innerHTML = '<span class="lp-name" aria-hidden="true">Marian Smith</span>';
       b.addEventListener('click', () => {
         if (it.print) { keep(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
         if (!card.hidden && from === b) close(); else openLayer(it);
@@ -163,6 +184,8 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       host.append(daisyBtn);
     }
     renderCount();
+    if (!lens.isConnected) { const bar = document.querySelector('.tg-bar'); if (bar) bar.prepend(lens); }
+    if (!list.some((it) => it.smith)) hideChip();
   }
   // Every frame: place the points while the walk rests at the scene; hide them while it moves.
   function frame(here, avoid) {
@@ -172,6 +195,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       if (q && !under) { el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!el.hidden) el.hidden = true;
     };
     items.forEach((it) => place(it.el, it.act, it.uv));
+    if (here && !document.querySelector('.ac.on, .or.on') && items.some((it) => it.smith && !it.el.hidden)) introSmith();
     if (daisyBtn) place(daisyBtn, DAISY_AT.act, DAISY_AT.uv);
     count.hidden = !here;
   }

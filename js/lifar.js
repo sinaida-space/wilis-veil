@@ -50,7 +50,7 @@ export const CLAIMS = [
   },
   {
     id: 'paris', short: 'Russia changed Giselle',
-    claim: 'Russia rewrote Giselle. Paris remembered it whole.',
+    claim: 'The Giselle that came back to Paris from Russia in 1910 was not the ballet Paris had seen in 1841.',   // DRAFT D3
     for: 'The Opéra says the ballet left Paris in the 1860s and came back from Russia more romantic, with its everyday scenes cut. Doug Fullington, a dance historian at Pacific Northwest Ballet who reads Stepanov notation, finds many changes in the ensemble dances.',
     against: 'Fullington suggests that Jules Perrot, who made Giselle’s dances in Paris, may have begun some changes himself. The Justamant manuscript, a French ballet master’s record of the ballet, is undated, so what counts as the original is uncertain.',
     sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Petipa Society', 'https://petipasociety.com/giselle')],

@@ -10,7 +10,28 @@ let root = null, idx = 0, lastFocus = null, live = null;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(s));
 const links = (list) => `<ul class="lc-src">${list.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>`;
-const TOTAL = CLAIMS.length + 1;
+const TOTAL = CLAIMS.length + 2;   // the context, seven claims, the verdict page (D3)
+const END = TOTAL - 1;
+// D3 DRAFT strings for the vote and the verdict page.
+const D3 = { ask: 'Weigh the claim first, then vote to see the evidence on both sides.', endK: 'After seven claims', endH: 'Your verdict',
+  tally: (y, n, o, left) => `${y} convincing · ${n} not convinced · ${o} open${left ? ` · ${left} to${NB}go` : ''}`,
+  none: 'No vote', saysFor: 'For', saysAgainst: 'Against', hall: 'Back to the hall', next: 'Next room: Auditorium', again: 'Claim 1 again' };
+let NAV = null, MEDIA = null;
+export function setReaderNav(fn) { NAV = fn; }
+import('./media.js').then((m) => { MEDIA = m.MEDIA || m.default || null; }).catch(() => {});
+// The image for a claim from js/media.js (MEDIA.lifar, matched by factId = claim id or by index), or nothing.
+function figHTML(id, i) {
+  const list = MEDIA && Array.isArray(MEDIA.lifar) ? MEDIA.lifar : [];
+  const m = list.find((x) => x && (x.factId === id || x.index === i));
+  if (!m || !m.src) return '';
+  return `<figure class="lc-fig"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><figcaption>${t([m.caption, m.credit].filter(Boolean).join('. '))}</figcaption></figure>`;
+}
+const first = (s) => { const m = String(s).match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s); };
+function counts() {
+  const v = CLAIMS.map((c) => verdict(c.id));
+  return { y: v.filter((x) => x === 'yes').length, n: v.filter((x) => x === 'no').length, o: v.filter((x) => x === 'open').length, left: v.filter((x) => !x).length };
+}
+const tallyText = () => { const k = counts(); return D3.tally(k.y, k.n, k.o, k.left); };
 
 function build() {
   root = document.createElement('div');
@@ -30,7 +51,13 @@ function build() {
   root.addEventListener('click', (e) => {
     const v = e.target.closest('[data-verdict]'); if (!v) return;
     const c = CLAIMS[idx - 1]; setVerdict(c.id, v.dataset.verdict); paintVerdict(c.id);
-    live.textContent = ''; setTimeout(() => { live.textContent = UI.saved; }, 60);
+    live.textContent = ''; setTimeout(() => { live.textContent = `${UI.saved} ${tallyText()}`; }, 60);
+  });
+  root.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goto]'); if (!g) return;
+    const k = g.dataset.goto;
+    if (k === 'first') { show(1, true); return; }
+    close(); if (NAV) NAV(k);
   });
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
@@ -61,13 +88,26 @@ function contextHTML() {
 function claimHTML(c, n) {
   return `<p class="lc-k">${UI.claim} ${n} ${UI.of}${NB}${CLAIMS.length}</p>
     <h2 id="lc-h" class="lc-claim" tabindex="-1">${t(c.claim)}</h2><p class="lc-by">${t(BY)}</p>
-    <div class="lc-cols"><section><h3>${UI.for}</h3><p>${t(c.for)}</p></section><section><h3>${UI.against}</h3><p>${t(c.against)}</p></section></div>
-    <div class="lc-foot"><h3>${UI.sources}</h3>${links(c.sources)}</div>
-    <div class="lc-verdict" role="group" aria-labelledby="lc-vh"><h3 id="lc-vh">${UI.verdict}</h3>${VERDICTS.map(([v, l]) => `<button type="button" data-verdict="${v}" aria-pressed="false">${t(l)}</button>`).join('')}</div>`;
+    ${figHTML(c.id, n - 1)}
+    <div class="lc-verdict" role="group" aria-labelledby="lc-vh"><h3 id="lc-vh">${UI.verdict}</h3>${VERDICTS.map(([v, l]) => `<button type="button" data-verdict="${v}" aria-pressed="false">${t(l)}</button>`).join('')}</div>
+    <p class="lc-ask">${t(D3.ask)}</p><p class="lc-tally" aria-hidden="true"></p>
+    <div class="lc-cols" hidden><section><h3>${UI.for}</h3><p>${t(c.for)}</p></section><section><h3>${UI.against}</h3><p>${t(c.against)}</p></section></div>
+    <div class="lc-foot lc-ev" hidden><h3>${UI.sources}</h3>${links(c.sources)}</div>`;
 }
 function paintVerdict(id) {
   const v = verdict(id);
   root.querySelectorAll('[data-verdict]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.verdict === v)));
+  // A vote reveals the evidence on both sides and the running tally.
+  root.querySelectorAll('.lc-cols, .lc-ev').forEach((el) => { el.hidden = !v; });
+  const ask = root.querySelector('.lc-ask'); if (ask) ask.hidden = !!v;
+  const tl = root.querySelector('.lc-tally'); if (tl) tl.textContent = v ? tallyText() : '';
+}
+function endHTML() {
+  const label = (v) => (VERDICTS.find((x) => x[0] === v) || [0, D3.none])[1];
+  const rows = CLAIMS.map((c) => `<li><b>${t(c.short)}</b><span class="v">${t(label(verdict(c.id)))}</span><p>${D3.saysFor}: ${t(first(c.for))}</p><p>${D3.saysAgainst}: ${t(first(c.against))}</p></li>`).join('');
+  return `<p class="lc-k">${t(D3.endK)}</p><h2 id="lc-h" class="lc-claim lc-title" tabindex="-1">${t(D3.endH)}</h2>
+    <p class="lc-lede">${t(tallyText())}</p><ol class="lc-end-list">${rows}</ol>
+    <div class="lc-end-go"><button type="button" data-goto="hall">${t(D3.hall)}</button><button type="button" data-goto="auditorium">${t(D3.next)}</button><button type="button" data-goto="first">${t(D3.again)}</button></div>`;
 }
 
 function show(i, focus) {
@@ -75,12 +115,13 @@ function show(i, focus) {
   const dir = n >= idx ? 1 : -1;
   idx = n;
   const sp = root.querySelector('.lc-spread');
-  sp.className = `lc-spread ${idx ? 'is-claim' : 'is-context'}`;
-  sp.innerHTML = idx ? claimHTML(CLAIMS[idx - 1], idx) : contextHTML();
-  if (idx) paintVerdict(CLAIMS[idx - 1].id);
+  const claim = idx > 0 && idx < END;
+  sp.className = `lc-spread ${claim ? 'is-claim' : idx ? 'is-end' : 'is-context'}`;
+  sp.innerHTML = claim ? claimHTML(CLAIMS[idx - 1], idx) : idx ? endHTML() : contextHTML();
+  if (claim) paintVerdict(CLAIMS[idx - 1].id);
   sp.style.setProperty('--dir', dir);
   sp.classList.add('lc-enter');
-  root.querySelector('.lc-pos').textContent = idx ? `${idx} / ${CLAIMS.length}` : '';
+  root.querySelector('.lc-pos').textContent = claim ? `${idx} / ${CLAIMS.length}` : '';
   root.querySelectorAll('.lc-dots li').forEach((d, k) => d.classList.toggle('on', k === idx));
   root.querySelector('.lc-prev').disabled = idx === 0;
   root.querySelector('.lc-next').disabled = idx === TOTAL - 1;
@@ -89,10 +130,11 @@ function show(i, focus) {
 }
 
 function trap(e) {
-  const f = [...root.querySelectorAll('button:not([disabled]), a[href]')].filter((x) => x.offsetParent);
+  const shell = document.querySelector('.shell');   // the frame (wordmark, Sound, Menu) stays in reach (D3)
+  const f = [...(shell ? shell.querySelectorAll('button, a[href]') : []), ...root.querySelectorAll('button:not([disabled]), a[href]')].filter((x) => x.offsetParent);
   if (!f.length) return;
   const first = f[0], last = f[f.length - 1];
-  if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  if (e.shiftKey && (document.activeElement === first || !f.includes(document.activeElement))) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 

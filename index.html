@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="data:,">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wilis’ Veil</title>
 <meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
@@ -55,7 +57,7 @@
 
 <!-- The frame: the wordmark home, the sound toggle and the menu. One place for every way out. -->
 <header class="shell" inert>
-  <a class="shell-mark" href="./" aria-label="Wilis’ Veil: play Until dawn" title="Wilis’ Veil: play Until dawn">Wilis’ Veil</a><!-- DRAFT pass 32: the wordmark opens the game; Menu holds the way home -->
+  <div class="shell-brand"><button type="button" class="shell-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="shell-mark" href="./" aria-label="Wilis’ Veil: back to the start">Wilis’&#8202;Veil</a></div><!-- DRAFT D3: the lily opens the game (js/eggs.js listens for [data-egg]); the wordmark goes home -->
   <div class="shell-r">
     <button id="snd" type="button" aria-pressed="false" aria-keyshortcuts="M">Sound <span class="snd-state">off</span></button>
     <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
@@ -173,30 +175,44 @@
     <header class="mn-head"><span>Wilis’ Veil</span><button type="button" class="mn-close">Close</button></header>
     <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
     <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">The walk</h3>
       <ul>
-        <li><button type="button" data-go="hall">Le&nbsp;Peletier <span class="mn-sub">· The theatre</span></button></li>
+        <li><button type="button" data-go="walk">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></button></li>
         <li><button type="button" data-go="act1" data-nav="act1">Act&nbsp;I <span class="mn-sub">· The village</span></button></li>
         <li><button type="button" data-go="act2" data-nav="act2">Act&nbsp;II <span class="mn-sub">· The forest</span></button></li>
         <li><button type="button" data-go="guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></button></li>
-        <li><button type="button" data-go="versions">Versions</button></li>
+      </ul>
+      <h3 class="mn-h">Le&nbsp;Peletier rooms</h3>
+      <ul class="mn-rooms">
+        <li><button type="button" data-go="hall">The&nbsp;hall <span class="mn-sub">· The theatre</span></button></li>
+        <li><button type="button" data-go="versions">Foyer <span class="mn-sub">· Versions</span></button></li>
+        <li><button type="button" data-go="archive">Archive <span class="mn-sub">· Lifar’s claims</span></button></li>
         <li><button type="button" data-go="auditorium">Auditorium <span class="mn-sub">· Premiere night</span></button></li>
         <li><button type="button" data-go="pit">Orchestra pit <span class="mn-sub">· Adam’s score</span></button></li>
         <li><button type="button" data-go="backstage">Backstage <span class="mn-sub">· Machinery</span></button></li>
         <li><button type="button" data-go="rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost theatre</span></button></li>
-        <li><button type="button" data-go="programme" aria-haspopup="dialog">Programme</button></li>
-        <li><a href="sources.html">Sources</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><button type="button" data-go="start">Start again</button></li>
       </ul>
     </nav>
     <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><button type="button" data-go="programme" aria-haspopup="dialog">Programme</button></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+        <li><button type="button" data-go="start">Start again</button></li>
+      </ul>
       <h3>Settings</h3>
       <button id="mn-motion" class="mn-toggle" type="button" aria-pressed="false">Reduce motion</button>
       <h3>Controls</h3>
       <p class="mn-hint" data-hint></p>
-      <h3>Text</h3>
-      <p><a class="mn-text" href="text.html">Read as&nbsp;text</a></p>
     </div>
+    <footer class="mn-foot"><!-- DRAFT D3 -->
+      <p>Wilis’ Veil · Version 26.11.21</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
   </div>
 </div>
 <div id="cards" class="cards"></div>

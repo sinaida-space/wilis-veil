@@ -670,31 +670,9 @@ function makeDust() {
   };
 }
 
-// The cover: paper, a dark spine with the title, a dancer twice (motion-blurred, and sharper for the hover),
-// grain over everything, and GISELLE set vertically as large as the cover allows. Black and white only.
-const BOOK_SVG = `<svg viewBox="0 0 64 92" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="bk-blur" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="2.6 0.9"/></filter>
-    <filter id="bk-soft" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="0.9 0.5"/></filter>
-    <filter id="bk-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.32"/></filter>
-    <symbol id="bk-fig" viewBox="0 0 64 92"><g fill="#111" stroke="#111" stroke-linecap="round">
-      <circle cx="22" cy="21" r="3.3" stroke="none"/>
-      <path d="M20.5 25 L23.5 25 L25 38 L19 38 Z" stroke="none"/>
-      <path d="M21 27 Q13 22 9 13 M24 27 Q31 22 33 12" fill="none" stroke-width="1.6"/>
-      <path d="M18.5 37 Q9 44 5 54 Q22 58 39 54 Q35 44 25.5 37 Z" stroke="none" opacity="0.85"/>
-      <path d="M20 55 L18.5 80 M24 55 L27 79" fill="none" stroke-width="1.8"/>
-    </g></symbol>
-  </defs>
-  <rect width="64" height="92" fill="#e9e7e2"/>
-  <use href="#bk-fig" class="bk-blur" filter="url(#bk-blur)" transform="translate(4 2)"/>
-  <use href="#bk-fig" class="bk-sharp" filter="url(#bk-soft)" transform="translate(4 2)"/>
-  <text class="bk-title" transform="translate(60.5 88) rotate(-90)" font-size="24" font-weight="900" textLength="84" lengthAdjust="spacingAndGlyphs" fill="#0b0b0b">GISELLE</text>
-  <rect width="4.5" height="92" fill="#0b0b0b"/>
-  <text transform="translate(3.4 60) rotate(-90)" font-size="3.4" font-weight="700" textLength="28" lengthAdjust="spacingAndGlyphs" fill="#e9e7e2">GISELLE</text>
-  <rect width="64" height="92" filter="url(#bk-grain)"/>
-  <rect x="0.25" y="0.25" width="63.5" height="91.5" fill="none" stroke="#0b0b0b" stroke-width="0.5"/>
-</svg>`;
+// The book on the Archive table (D3): the old drawn cover after a 1959 poster is gone. Until the real print arrives in
+// js/media.js (MEDIA.archive, factId 'book'), the slot is a plain paper cover with a thin ink rule.
+const BOOK_PLAIN = '<span class="bk-plain" aria-hidden="true"></span>';
 
 
 export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
@@ -724,16 +702,43 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     return { el, p, ph, room, lp, ln, dot, along };
   });
   list.querySelectorAll('[data-room]').forEach((b) => b.style.setProperty('--t', `var(--tint-${b.dataset.room})`));
-  // The book on the Archive table: a closed cover standing on the table, after Hofmann's 1959 Giselle poster
-  // (a blurred, grainy figure beside a huge vertical grotesque). Static; on hover the figure slowly comes into focus.
+  // The book on the Archive table: a closed cover standing on the table (a slot for the real print, see BOOK_PLAIN).
   const BOOK = [-18.3, 9.75, -26.65], bookTag = document.createElement('button');
   bookTag.type = 'button'; bookTag.tabIndex = -1; bookTag.className = 'pel-tag room pel-booktag'; bookTag.setAttribute('aria-label', 'Open the book');
-  bookTag.innerHTML = BOOK_SVG;
+  bookTag.innerHTML = BOOK_PLAIN;
   bookTag.addEventListener('click', (e) => { e.stopPropagation(); if (onBook) onBook(root.querySelector('.pel-book')); });
   tagBox.appendChild(bookTag);
 
   // ---------- The four reading rooms, built from SECTIONS (js/sections.js) ----------
   const secPanels = {};
+  // D3: room figures from js/media.js (D2): MEDIA[room] = [{ factId | index, src, alt, caption, credit, ref }].
+  // A spread shows the entry whose factId matches the spread's id or whose index matches its position; none, no figure.
+  let MEDIA = null;
+  import('./media.js').then((m) => {
+    MEDIA = m.MEDIA || m.default || null; Object.keys(secPanels).forEach((k) => renderSec(k));
+    const bk = MEDIA && Array.isArray(MEDIA.archive) && MEDIA.archive.find((x) => x && x.factId === 'book' && x.src);
+    if (bk) { const im = new Image(); im.src = bk.src; im.alt = ''; im.decoding = 'async'; bookTag.replaceChildren(im); }
+  }).catch(() => {});
+  function mediaFor(k, sp, i) {
+    const list = MEDIA && Array.isArray(MEDIA[k]) ? MEDIA[k] : [];
+    return list.find((x) => x && x.src && ((sp.id != null && x.factId === sp.id) || x.index === i)) || null;
+  }
+  function paintFig(P, k, sp) {
+    let fig = P.el.querySelector('.pel-fig');
+    if (!fig) {
+      fig = document.createElement('figure'); fig.className = 'pel-fig'; fig.hidden = true;
+      fig.innerHTML = '<div class="fr"><img alt=""><img alt=""></div><figcaption></figcaption>';
+      P.el.querySelector('.pel-sp').before(fig);
+    }
+    const m = mediaFor(k, sp, P.i);
+    if (!m) { fig.hidden = true; return; }
+    const [a, b] = fig.querySelectorAll('img'), cur = a.classList.contains('on') ? a : b, nxt = cur === a ? b : a;
+    fig.querySelector('figcaption').textContent = [m.caption, m.credit].filter(Boolean).join('. ');
+    if (cur.getAttribute('src') === m.src && cur.classList.contains('on')) { fig.hidden = false; return; }
+    nxt.alt = m.alt || ''; cur.alt = '';
+    nxt.onload = () => { nxt.classList.add('on'); cur.classList.remove('on'); };
+    nxt.src = m.src; fig.hidden = false;
+  }
   for (const k of Object.keys(SEC_NAME)) {
     const s = document.createElement('section');
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
@@ -796,6 +801,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (sp.h) { const h = document.createElement('h4'); h.textContent = sp.h; box.appendChild(h); }
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
+    paintFig(P, k, sp);
     if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // pass 23: the theatre atlas replaces the floor-plan morph
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';

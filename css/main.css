@@ -560,13 +560,10 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel .pel-book { display: block; margin: -8px 0 20px; padding-bottom: 2px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--pi); }
 /* Pass 15a: the book is a closed cover standing on the Archive table (Hofmann 1959: blurred figure, vertical grotesque). */
 .pel-tag.pel-booktag { z-index: 1; padding: 0; background: none; line-height: 0; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.55); }
-.pel-tag.pel-booktag svg { display: block; width: 58px; height: auto; font-family: var(--font); }
+.pel-tag.pel-booktag img { display: block; width: 58px; height: auto; }
 .pel-tag.pel-booktag.on:hover, .pel-tag.pel-booktag:focus-visible { background: none; }
 .pel-tag.pel-booktag:focus-visible { outline: 2px solid #0b0b0b; outline-offset: 3px; }
-.pel-booktag .bk-sharp { opacity: 0; transition: opacity 1.8s ease; }
-.pel-booktag:hover .bk-sharp, .pel-booktag:focus-visible .bk-sharp { opacity: 0.85; }
 @media (max-width: 760px) { .pel-tag.pel-booktag svg { width: 46px; } }
-@media (prefers-reduced-motion: reduce) { html:not(.full) .pel-booktag .bk-sharp { transition: none; } }
 .pg-n { float: right; font-weight: 400; color: var(--pg); }
 
 /* The reader: a book page. Running head, chapter list, one measure of text, a margin column. */
@@ -1287,3 +1284,88 @@ html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: non
   body:has(.dq.on.dock:not([hidden])) .act-credit { visibility: visible; }
   .sm-on .act-credit { visibility: hidden !important; }
 }
+
+/* ---------- D3: the lily mark, the global frame over every page, the menu footer ---------- */
+.shell { z-index: 12; }
+.mn { z-index: 13; }
+.shell-brand { display: flex; align-items: center; gap: 6px; }
+.shell .shell-lily { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 44px; padding: 0; margin-left: -6px; }
+.shell-lily .lily { width: 22px; height: 28px; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); transition: transform 0.4s ease; }
+.shell-lily:hover .lily, .shell-lily:focus-visible .lily { transform: rotate(-6deg); }
+.lily .o { stroke-width: 1.15; }
+.lily .h { stroke-width: 0.6; }
+.lily .a { fill: currentColor; stroke: none; }
+/* The wordmark: Inter, set a touch lighter and tighter, the apostrophe closed up with a hair space. */
+.shell .shell-mark { font-size: 15px; font-weight: 700; letter-spacing: -0.018em; font-kerning: normal; font-feature-settings: "kern" 1, "case" 1; }
+body:has(.pel:not([hidden])) .shell-lily .lily { filter: none; }
+html.reduce .shell-lily .lily { transition: none; }
+/* Over the paper pages (claims, versions, programme, reader) the frame stays: ink on a paper band, content starts below it. */
+body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; border-bottom: 1px solid rgba(11, 11, 11, 0.2); }
+body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden]), .rd:not([hidden])) .shell::before { display: none; }
+body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden]), .rd:not([hidden])) .shell-lily .lily { filter: none; }
+.lc, .vs, .pg, .rd { padding-top: calc(45px + env(safe-area-inset-top)); }
+/* Menu: groups and the footer strip. */
+.mn-h { margin: 0; padding: 8px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.mn-nav ul + .mn-h { margin-top: 28px; }
+.mn-rooms li button { font-size: clamp(18px, 2.1vw, 26px) !important; }
+.mn-links { list-style: none; margin: 0 0 8px; padding: 0; }
+.mn-links li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
+.mn-links a, .mn-links button { display: block; width: 100%; min-height: 44px; padding: 12px 0; font-weight: 600; }
+.mn-foot { grid-column: 1 / 13; grid-row: 9; display: flex; flex-wrap: wrap; gap: 4px 32px; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 12px; line-height: 18px; color: var(--pg); }
+.mn-foot p { margin: 0; }
+.mn-foot a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- D3: Marian Smith made visible ---------- */
+.lp-smith::before { inset: 12px; }
+.lp-smith::after { inset: 8px; }
+.lp-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -4px; white-space: nowrap; padding: 1px 6px; font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.06em; color: #f2f0ec; background: rgba(5, 5, 5, 0.72); pointer-events: none; }
+.lp-smith:not(:hover):not(:focus-visible) .lp-name { opacity: 0.82; }
+.smith-lens .lp:not(.lp-smith) { opacity: 0.35; }
+.smith-lens .lp-smith::before { inset: 10px; box-shadow: 0 0 22px 9px rgba(255, 244, 220, 0.6); }
+.smith-lens .lp-smith .lp-name { opacity: 1; }
+.tg-bar { position: fixed; z-index: 4; top: calc(var(--bl) * 8 + env(safe-area-inset-top)); right: calc(var(--gutter) + env(safe-area-inset-right)); display: flex; gap: 8px; pointer-events: none; }
+.tg-bar .gl-toggle { position: relative; top: auto; right: auto; pointer-events: auto; }
+.gl-toggle.lp-lens::before { border-radius: 1px; transform: rotate(45deg) scale(0.85); }
+.sm-chip { position: fixed; z-index: 5; left: calc(var(--gutter) + env(safe-area-inset-left)); top: calc(var(--bl) * 8 + 44px + env(safe-area-inset-top)); max-width: min(26rem, calc(100vw - 2 * var(--gutter)));
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; padding: 10px 12px; background: #f2f0ec; color: #0b0b0b; border-top: 2px solid #0b0b0b; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font-size: 13px; line-height: 18px; }
+.sm-chip[hidden] { display: none; }
+.sm-chip .dia { width: 9px; height: 9px; border: 1.5px solid currentColor; transform: rotate(45deg) translateY(-1px); grid-row: 1; }
+.sm-chip b { font-weight: 700; }
+.sm-chip p { grid-column: 2 / 4; margin: 0; color: #3a3833; }
+.sm-chip button { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sm-chip :focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
+.sc-smith { display: inline-block; margin-top: 2px; padding: 0; font: inherit; font-size: 13px; line-height: 18px; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.sc-smith::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 1px; border: 1px solid currentColor; transform: rotate(45deg); }
+.sc-smith[hidden] { display: none; }
+
+/* ---------- D3: clickable "What you see" labels ---------- */
+.gl-host { pointer-events: none; }
+button.gl-txt { pointer-events: auto; font: inherit; font-size: 11px; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(242, 240, 236, 0.6); min-height: 24px; }
+button.gl-txt:hover { background: rgba(5, 5, 5, 0.9); }
+button.gl-txt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- D3: the room figures (crossfade), claims flow, archive slot ---------- */
+.pel-fig { position: relative; margin: 0 0 16px; }
+.pel-fig[hidden] { display: none; }
+.pel-fig .fr { position: relative; aspect-ratio: 4 / 3; background: #e2e0db; overflow: hidden; }
+.pel-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(1.04); opacity: 0; transition: opacity 0.7s ease; }
+.pel-fig img.on { opacity: 1; }
+.pel-fig figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--pg); }
+html.reduce .pel-fig img { transition: none; }
+.lc-fig { margin: 0 0 24px; max-width: 34rem; }
+.lc-fig img { display: block; width: 100%; height: auto; filter: grayscale(1); }
+.lc-fig figcaption { margin-top: 6px; font-size: 12px; color: var(--pg); }
+.lc-cols[hidden] { display: none; }
+.lc-ask { margin: 24px 0 0; font-size: 15px; line-height: 22px; color: var(--pg); }
+.lc-tally { margin: 12px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; }
+.lc-verdict button { min-height: 44px; }
+.lc-end-list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--pi); }
+.lc-end-list li { padding: 12px 0; border-bottom: 1px solid rgba(11, 11, 11, 0.25); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+.lc-end-list b { font-size: 17px; line-height: 22px; }
+.lc-end-list .v { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.lc-end-list p { grid-column: 1 / 3; margin: 0; font-size: 14px; line-height: 20px; color: var(--pg); }
+.lc-end-go { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 28px; }
+.lc-end-go button { min-height: 44px; font-weight: 700 !important; border-bottom: 1px solid var(--pi) !important; }
+.pel-booktag .bk-plain { display: block; width: 58px; height: 84px; background: #e9e7e2; border: 1px solid #0b0b0b; }
+.pel-booktag img { display: block; width: 58px; height: auto; }
+.scenes .sc-smith { grid-column: 1 / -1; justify-self: center; text-align: center; max-width: 100%; }

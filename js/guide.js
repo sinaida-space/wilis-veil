@@ -63,8 +63,24 @@ export function initMap({ bar, titles, onJump }) {
 
 // ---------- "What you see": leader-line labels on the stage ----------
 export function initLabels({ acts, toggleHost }) {
-  const host = document.createElement('div'); host.className = 'gl-host'; host.setAttribute('aria-hidden', 'true');
+  const host = document.createElement('div'); host.className = 'gl-host';
   document.body.append(host);
+  // D3: a label with a story (labels.js `story: { title, body, refs }`) opens a small card; without one it stays a label.
+  const card = document.createElement('section');
+  card.className = 'lp-card gl-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'gl-h');
+  document.body.append(card);
+  let from = null;
+  const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const closeCard = () => { if (card.hidden) return; card.hidden = true; if (from && from.isConnected) from.focus({ preventScroll: true }); };
+  function openStory(L, btn) {
+    const S = L.story; from = btn;
+    const paras = (Array.isArray(S.body) ? S.body : String(S.body || '').split(/\n\s*\n/)).filter((t) => t.trim()).map((t) => `<p class="lp-body">${escH(nb(t.trim()))}</p>`).join('');
+    const refs = (S.refs || []).map((r) => (typeof r === 'string' ? `<li>${escH(nb(r))}</li>` : `<li>${r.u ? `<a href="${escH(r.u)}" target="_blank" rel="noopener">${escH(nb(r.t || r.u))} ↗</a>` : escH(nb(r.t || ''))}</li>`)).join('');
+    card.innerHTML = `<header><p class="lp-tag">${UI.labels}</p><button type="button" class="lp-x">Close</button></header><h2 id="gl-h" tabindex="-1">${escH(nb(S.title || L.text))}</h2>${paras}${refs ? `<h3>Sources</h3><ul class="lp-refs">${refs}</ul>` : ''}`;
+    card.hidden = false; card.querySelector('h2').focus({ preventScroll: true });
+  }
+  card.addEventListener('click', (e) => { if (e.target.closest('.lp-x')) closeCard(); });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCard(); } });
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'gl-toggle'; btn.textContent = UI.labels;
   toggleHost.append(btn);
@@ -75,11 +91,13 @@ export function initLabels({ acts, toggleHost }) {
   return {
     // The labels of scene i, for the visible list (screen readers get them through the toggle's description).
     render(i) {
-      host.replaceChildren();
+      closeCard(); host.replaceChildren();
       items = LABELS.filter((L) => L.scenes.includes(i)).map((L) => {
         const el = document.createElement('div');
         el.className = 'gl' + (L.down ? ' down' : ''); el.hidden = true;
-        el.innerHTML = `<span class="gl-ring"></span><span class="gl-line"></span><span class="gl-txt">${nb(L.text)}</span>`;
+        el.innerHTML = `<span class="gl-ring" aria-hidden="true"></span><span class="gl-line" aria-hidden="true"></span>` + (L.story
+          ? `<button type="button" class="gl-txt" aria-haspopup="dialog">${nb(L.text)}</button>` : `<span class="gl-txt" aria-hidden="true">${nb(L.text)}</span>`);
+        if (L.story) el.lastChild.addEventListener('click', (e) => { if (!card.hidden && from === e.currentTarget) closeCard(); else openStory(L, e.currentTarget); });
         host.append(el);
         return { el, L };
       });
