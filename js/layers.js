@@ -77,7 +77,7 @@ export const LAYERS = [
   { id: 'smith-opera', act: 1, scenes: [1], uv: [0.36, 0.7], type: 'Smith', title: 'A ballet that behaved like opera',
     body: 'Marian Smith argues that most modern productions hide how much the first Giselle “behaved like opera” (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234). Smith observes that modern stagings cut mime and action scenes, so the airs parlants and speech-like passages of Adam’s score slip by unnoticed or meet the wrong mime (Smith, 2000, chapter 6, as cited in Hibberd, 2002, p. 234).',
     refs: ['src-smith-2000', 'src-hibberd-2002'] },
-  { id: 'smith-feisty', act: 1, scenes: [2], uv: [0.5, 0.62], type: 'Smith', title: 'A Giselle who answers back',
+  { id: 'smith-feisty', act: 1, scenes: [2], uv: [0.5, 0.62], type: 'Smith', title: 'A girl with a\u00a0temper',
     body: 'Marian Smith and Doug Fullington write in their Pacific Northwest Ballet essay that the Giselle of the early sources is feistier than the heroine of many modern stagings. In scene IV of Gautier’s libretto Giselle laughs in Hilarion’s face and turns her back on him.',
     refs: ['src-pnb-giselle', 'src-gautier-1882'] },
   { id: 'smith-berthe', act: 1, scenes: [3], uv: [0.24, 0.66], type: 'Smith', title: 'Giselle doubts the tale',
