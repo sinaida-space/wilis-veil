@@ -505,11 +505,29 @@ const Sound = (() => {
     strings: (bus, f, t, d, v) => stringVoice(bus, f, t, d, v * 1.3),
     flute: (bus, f, t, d, v) => fluteLead(bus, f, t, d, v),
   };
-  function playMotif(name) {
+  // A 78 rpm record: narrow band (300 Hz to 3 kHz), a slow wow from a wobbling delay, and surface crackle under the music.
+  let crackleBuf = null;
+  function gramoBus() {
+    if (!crackleBuf) {
+      const n = ctx.sampleRate * 3; crackleBuf = ctx.createBuffer(1, n, ctx.sampleRate); const d = crackleBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.012 + (Math.random() < 0.0006 ? (Math.random() * 2 - 1) * 0.6 : 0);
+    }
+    const bus = ctx.createGain(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter(), dl = ctx.createDelay(0.05);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(), out = ctx.createGain(), cr = ctx.createBufferSource(), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = 300; lp.type = 'lowpass'; lp.frequency.value = 3000; lp.Q.value = 0.9;
+    pk.type = 'peaking'; pk.frequency.value = 1400; pk.gain.value = 5; dl.delayTime.value = 0.012;
+    lfo.frequency.value = 0.55; lg.gain.value = 0.0016; lfo.connect(lg); lg.connect(dl.delayTime);
+    cr.buffer = crackleBuf; cr.loop = true; cf.type = 'highpass'; cf.frequency.value = 900; cg.gain.value = 0.5;
+    cr.connect(cf); cf.connect(cg); cg.connect(bus);
+    bus.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(dl); dl.connect(out); out.gain.value = 1.6; out.connect(dry);
+    const t = ctx.currentTime; lfo.start(t); cr.start(t);
+    return { bus, nodes: [bus, hp, lp, pk, dl, lg, out, cf, cg, lfo, cr], srcs: [lfo, cr] };
+  }
+  function playMotif(name, opts = {}) {
     const m = MOTIFS[name], T = THEMES[name];
     if (!m || !m.notes || !T || !canPlay()) return Promise.resolve(0);
     stopMotif();
-    const E = ensBus(0.85, 0.3), bus = E.bus; motifBus = E; bus.gain.value = 1;   // light reverb
+    const E = opts.gramo ? gramoBus() : ensBus(0.85, 0.3), bus = E.bus; motifBus = E; bus.gain.value = 1;   // light reverb, or the record
     const q = T.q, ev = [], P = (s) => p435(T.tonic + s), A = (s) => p435(T.tonic - 24 + s);
     let beat = 0;
     m.notes.forEach(([semi, beats], k) => {
@@ -544,13 +562,27 @@ const Sound = (() => {
     const sec = total * q + 0.3;
     return new Promise((res) => {
       setTimeout(() => {
-        reserve -= 14; E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(sec);
+        reserve -= 14; (E.srcs || []).forEach((x) => { try { x.stop(); } catch (e) { /* stopped */ } }); E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(sec);
       }, (sec + 1.8) * 1000);
     });
   }
   function stopMotif() {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
     motifTimers.forEach(clearTimeout); motifTimers = [];
     if (motifBus && ctx) { const b = motifBus.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
+  }
+
+  // The gramophone in Lifar's claims: Adam's three motifs in turn as old records, a short silence between sides, until stopped.
+  let recordOn = false, recordGen = 0;
+  async function record(on) {
+    if (on === recordOn) return;
+    recordOn = on; const gen = ++recordGen;
+    if (!on) { stopMotif(); return; }
+    const sides = ['giselle', 'love', 'wilis'].filter((k) => MOTIFS[k] && MOTIFS[k].notes);
+    for (let k = 0; recordOn && gen === recordGen && sides.length; k++) {
+      const sec = await playMotif(sides[k % sides.length], { gramo: true });
+      if (!recordOn || gen !== recordGen) break;
+      await new Promise((r) => setTimeout(r, sec ? 2500 : 4000));
+    }
   }
 
   // ---- Scene cues: one slow ambient variation per plot scene, laid over the act layers ----
@@ -756,7 +788,7 @@ const Sound = (() => {
   }
 
   return {
-    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, playing: () => !!motifBus,
+    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, playing: () => !!motifBus,
     useMotifs: (b) => { useMotifs = !!b; },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level

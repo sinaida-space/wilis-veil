@@ -89,7 +89,6 @@ function lifar() {
   body += `<dl>${CONTEXT.facts.map(([k, v]) => `<dt>${t(k)}</dt><dd>${t(v)}</dd>`).join('')}</dl>${links(CONTEXT.sources)}`;
   body += CLAIMS.map((c, i) => `<h3 id="claim-${c.id}">${t(LUI.claim)} ${i + 1} ${t(LUI.of)} ${CLAIMS.length}: ${t(c.short)}</h3><blockquote><p>${t(c.claim)}</p></blockquote>`
     + `<h4>${t(LUI.for)}</h4>${paras(c.for)}<h4>${t(LUI.against)}</h4>${paras(c.against)}<h4>${t(LUI.sources)}</h4>${links(c.sources)}`).join('');
-  body += `<h4>${t(LUI.verdict)}</h4><p>On the walk you can mark each claim: ${VERDICTS.map((v) => t(v[1])).join(', ')}.</p>`;
   section('lifar', `${CONTEXT.kicker}`, kids, body);
 }
 

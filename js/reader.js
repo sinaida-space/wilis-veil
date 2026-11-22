@@ -1,21 +1,21 @@
 // Lifar's claims: a Swiss typographic sequence opened from the book cover on the Archive table.
 // Spread 0 sets the context; spreads 1 to 7 each hold one claim, set huge, then For and Against with sources,
-// then a tap-only verdict kept in 'wv-dialogue' (dialogue.js) and shown on the Your Giselle card.
+// then For and Against side by side. The last spread is a Swiss grid poster: what the sources show, one cell per claim.
+// While the sequence is open, Adam's motifs play as 78 rpm records (Sound.record in sound.js).
 // Navigation: ← → / PageUp PageDown / Home End, a horizontal swipe, or the Previous and Next buttons. Esc closes.
-import { CONTEXT, CLAIMS, BY, VERDICTS, UI } from './lifar.js';
-import { nb, verdict, setVerdict } from './dialogue.js';
+import { CONTEXT, CLAIMS, BY, UI } from './lifar.js';
+import { nb } from './dialogue.js';
 
 const NB = ' ';
 let root = null, idx = 0, lastFocus = null, live = null;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(s));
 const links = (list) => `<ul class="lc-src">${list.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>`;
-const TOTAL = CLAIMS.length + 2;   // the context, seven claims, the verdict page (D3)
+const TOTAL = CLAIMS.length + 2;   // the context, seven claims, the facts poster
 const END = TOTAL - 1;
-// D3 DRAFT strings for the vote and the verdict page.
-const D3 = { ask: 'Weigh the claim first, then vote to see the evidence on both sides.', endK: 'After seven claims', endH: 'Your verdict',
-  tally: (y, n, o, left) => `${y} convincing · ${n} not convinced · ${o} open${left ? ` · ${left} to${NB}go` : ''}`,
-  none: 'No vote', saysFor: 'For', saysAgainst: 'Against', hall: 'Back to the hall', next: 'Next room: Auditorium', again: 'Claim 1 again' };
+// DRAFT strings for the facts poster.
+const D3 = { said: 'Lifar', endK: 'Seven claims, checked', endH: 'What the sources show', hall: 'Back to the hall', next: 'Next room: Auditorium', again: 'Claim 1 again' };
+const record = (on) => { try { if (typeof Sound !== 'undefined' && Sound.record) Sound.record(on); } catch (e) { /* no sound */ } };
 let NAV = null, MEDIA = null;
 export function setReaderNav(fn) { NAV = fn; }
 import('./media.js').then((m) => { MEDIA = m.MEDIA || m.default || null; }).catch(() => {});
@@ -26,12 +26,7 @@ function figHTML(id, i) {
   if (!m || !m.src) return '';
   return `<figure class="lc-fig"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><figcaption>${t([m.caption, m.credit].filter(Boolean).join('. '))}</figcaption></figure>`;
 }
-const first = (s) => { const m = String(s).match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s); };
-function counts() {
-  const v = CLAIMS.map((c) => verdict(c.id));
-  return { y: v.filter((x) => x === 'yes').length, n: v.filter((x) => x === 'no').length, o: v.filter((x) => x === 'open').length, left: v.filter((x) => !x).length };
-}
-const tallyText = () => { const k = counts(); return D3.tally(k.y, k.n, k.o, k.left); };
+const imgOf = (id, i) => { const list = MEDIA && Array.isArray(MEDIA.lifar) ? MEDIA.lifar : []; return list.find((x) => x && (x.factId === id || x.index === i)) || null; };
 
 function build() {
   root = document.createElement('div');
@@ -47,12 +42,7 @@ function build() {
   document.body.append(root);
   root.querySelector('.lc-close').addEventListener('click', close);
   root.querySelector('.lc-prev').addEventListener('click', () => show(idx - 1, true));
-  root.querySelector('.lc-next').addEventListener('click', () => show(idx + 1, true));
-  root.addEventListener('click', (e) => {
-    const v = e.target.closest('[data-verdict]'); if (!v) return;
-    const c = CLAIMS[idx - 1]; setVerdict(c.id, v.dataset.verdict); paintVerdict(c.id);
-    live.textContent = ''; setTimeout(() => { live.textContent = `${UI.saved} ${tallyText()}`; }, 60);
-  });
+  root.querySelector('.lc-next').addEventListener('click', () => { if (idx === END) { close(); if (NAV) NAV('auditorium'); } else show(idx + 1, true); });
   root.addEventListener('click', (e) => {
     const g = e.target.closest('[data-goto]'); if (!g) return;
     const k = g.dataset.goto;
@@ -89,24 +79,17 @@ function claimHTML(c, n) {
   return `<p class="lc-k">${UI.claim} ${n} ${UI.of}${NB}${CLAIMS.length}</p>
     <h2 id="lc-h" class="lc-claim" tabindex="-1">${t(c.claim)}</h2><p class="lc-by">${t(BY)}</p>
     ${figHTML(c.id, n - 1)}
-    <div class="lc-verdict" role="group" aria-labelledby="lc-vh"><h3 id="lc-vh">${UI.verdict}</h3>${VERDICTS.map(([v, l]) => `<button type="button" data-verdict="${v}" aria-pressed="false">${t(l)}</button>`).join('')}</div>
-    <p class="lc-ask">${t(D3.ask)}</p><p class="lc-tally" aria-hidden="true"></p>
-    <div class="lc-cols" hidden><section><h3>${UI.for}</h3><p>${t(c.for)}</p></section><section><h3>${UI.against}</h3><p>${t(c.against)}</p></section></div>
-    <div class="lc-foot lc-ev" hidden><h3>${UI.sources}</h3>${links(c.sources)}</div>`;
-}
-function paintVerdict(id) {
-  const v = verdict(id);
-  root.querySelectorAll('[data-verdict]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.verdict === v)));
-  // A vote reveals the evidence on both sides and the running tally.
-  root.querySelectorAll('.lc-cols, .lc-ev').forEach((el) => { el.hidden = !v; });
-  const ask = root.querySelector('.lc-ask'); if (ask) ask.hidden = !!v;
-  const tl = root.querySelector('.lc-tally'); if (tl) tl.textContent = v ? tallyText() : '';
+    <div class="lc-cols"><section><h3>${UI.for}</h3><p>${t(c.for)}</p></section><section><h3>${UI.against}</h3><p>${t(c.against)}</p></section></div>
+    <div class="lc-foot lc-ev"><h3>${UI.sources}</h3>${links(c.sources)}</div>`;
 }
 function endHTML() {
-  const label = (v) => (VERDICTS.find((x) => x[0] === v) || [0, D3.none])[1];
-  const rows = CLAIMS.map((c) => `<li><b>${t(c.short)}</b><span class="v">${t(label(verdict(c.id)))}</span><p>${D3.saysFor}: ${t(first(c.for))}</p><p>${D3.saysAgainst}: ${t(first(c.against))}</p></li>`).join('');
+  const cells = CLAIMS.map((c, i) => {
+    const m = imgOf(c.id, i);
+    const img = m && m.src ? `<img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async">` : '';
+    return `<li class="lp-cell">${img}<p class="lp-claim">${t(D3.said)}: ${t(c.short)}</p><h3>${t(c.fact || '')}</h3>${m ? `<small>${t(m.caption || '')}</small>` : ''}</li>`;
+  }).join('');
   return `<p class="lc-k">${t(D3.endK)}</p><h2 id="lc-h" class="lc-claim lc-title" tabindex="-1">${t(D3.endH)}</h2>
-    <p class="lc-lede">${t(tallyText())}</p><ol class="lc-end-list">${rows}</ol>
+    <ol class="lc-poster">${cells}</ol>
     <div class="lc-end-go"><button type="button" data-goto="hall">${t(D3.hall)}</button><button type="button" data-goto="auditorium">${t(D3.next)}</button><button type="button" data-goto="first">${t(D3.again)}</button></div>`;
 }
 
@@ -118,13 +101,12 @@ function show(i, focus) {
   const claim = idx > 0 && idx < END;
   sp.className = `lc-spread ${claim ? 'is-claim' : idx ? 'is-end' : 'is-context'}`;
   sp.innerHTML = claim ? claimHTML(CLAIMS[idx - 1], idx) : idx ? endHTML() : contextHTML();
-  if (claim) paintVerdict(CLAIMS[idx - 1].id);
   sp.style.setProperty('--dir', dir);
   sp.classList.add('lc-enter');
   root.querySelector('.lc-pos').textContent = claim ? `${idx} / ${CLAIMS.length}` : '';
   root.querySelectorAll('.lc-dots li').forEach((d, k) => d.classList.toggle('on', k === idx));
   root.querySelector('.lc-prev').disabled = idx === 0;
-  root.querySelector('.lc-next').disabled = idx === TOTAL - 1;
+  const nx = root.querySelector('.lc-next'); nx.disabled = false; nx.textContent = idx === END ? D3.next : UI.next;
   root.scrollTop = 0;
   if (focus) root.querySelector('#lc-h').focus({ preventScroll: true });
 }
@@ -141,11 +123,11 @@ function trap(e) {
 export function openReader(from, at) {
   lastFocus = from || document.activeElement;
   if (!root) build();
-  root.hidden = false;
+  root.hidden = false; record(true);
   show(at ?? idx, true);
 }
 function close() {
-  root.hidden = true;
+  root.hidden = true; record(false);
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
 }
 window.__lc = { open: (i) => openReader(null, i) };   // dev hook (remove before release)

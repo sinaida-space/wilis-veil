@@ -1381,3 +1381,18 @@ html.reduce .pel-fig img { transition: none; }
 /* Gate: each graphics mode carries its own one-line description under its name. */
 .gate .seg-t { display: block; }
 .gate .seg-sub { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; opacity: 0.8; }
+/* Lifar's claims, last spread: a Swiss grid poster of what the sources show. Four columns, hairline rules, grey pictures of one height. */
+.lc-poster { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; row-gap: 36px; }
+.lp-cell { border-top: 2px solid var(--pi); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.lp-cell img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; filter: grayscale(1) contrast(1.05); background: rgba(11, 11, 11, 0.06); }
+.lp-cell h3 { margin: 4px 0 0; font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+.lp-cell p { margin: 0; font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.lp-cell small { font-size: 11px; line-height: 15px; color: var(--pg); }
+.lp-cell:first-child { grid-column: span 2; grid-row: span 2; }
+.lp-cell:first-child img { aspect-ratio: 4 / 3.4; }
+.lp-cell:first-child h3 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1; }
+@media (max-width: 900px) { .lc-poster { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 28px; } .lp-cell:first-child { grid-row: auto; } .lp-cell h3 { font-size: 18px; line-height: 21px; } .lp-cell p { font-size: 14px; line-height: 20px; } }
+.lp-cell h3 { text-transform: none; font-size: 19px; line-height: 23px; font-weight: 700; letter-spacing: -0.02em; }
+.lp-cell .lp-claim { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--pg); }
+.lp-cell:first-child h3 { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.05; }
+@media (max-width: 900px) { .lp-cell h3 { font-size: 16px; line-height: 20px; } }

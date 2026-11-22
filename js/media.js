@@ -30,16 +30,18 @@ export const MEDIA = {
     { index: 4, src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'Pas des vendanges from Giselle, danced by Carlotta Grisi and Lucien Petipa', credit: 'New York Public Library. ' + PD },
   ],
   lifar: [
-    { factId: 'perrot', src: M('lif-apollon'), alt: 'Serge Lifar in a short tunic at the centre of four dancers who bend around him.', caption: 'Serge Lifar in Apollon musagète, 1928, photograph by Sasha', credit: 'Bibliothèque nationale de France. ' + PD },
+    { factId: 'perrot', src: M('lif-perrot'), alt: 'A coloured lithograph: Carlotta Grisi and Jules Perrot dance a polka in folk costume before onion domes.', caption: 'Carlotta Grisi and Jules Perrot dance La Polka at Her Majesty’s Theatre, lithograph by Joseph Bouvier, 1844', credit: 'British Museum. ' + PD },
+    { factId: 'story', src: M('lif-stgeorges'), alt: 'A studio photograph of Jules-Henri Vernoy de Saint-Georges, standing, in a long dark coat.', caption: 'Jules-Henri Vernoy de Saint-Georges, photographed by the Carjat studio, 1860s to 1880s', credit: 'Paris Musées. CC0' },
+    { factId: 'vila', src: M('lif-heine'), alt: 'A painted portrait of the young Heinrich Heine, arms folded on the back of a chair.', caption: 'Heinrich Heine, painted by Moritz Daniel Oppenheim, 1831', credit: PD },
     { factId: 'paris', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
-    { factId: 'pointe', src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Carlotta Grisi and Lucien Petipa in Giselle, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
+    { factId: 'pointe', src: M('lif-sylphide'), alt: 'A lithograph of Marie Taglioni as the Sylphide, winged, balanced on the tip of one foot.', caption: 'Marie Taglioni as the Sylphide, lithograph after Faustin Herr, 1832', credit: PD },
     { factId: 'motifs', src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in a dark coat.', caption: 'Adolphe Adam, lithograph by Nicolas-Eustache Maurin, 1840', credit: PD },
     { factId: 'act2', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
   ],
   versions: [
     { factId: 'coralli', src: M('aud-valse'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dancing a waltz in their Act I costumes.', caption: 'Valse favorite de Giselle, danced by Carlotta Grisi and Lucien Petipa, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
     { factId: 'fokine', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
-    { factId: 'lifar', src: M('lif-apollon'), alt: 'Serge Lifar in a short tunic at the centre of four dancers who bend around him.', caption: 'Serge Lifar in Apollon musagète, 1928, photograph by Sasha', credit: 'Bibliothèque nationale de France. ' + PD },
+    { factId: 'lifar', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
   ],
   archive: [
     { factId: 'book', src: M('arc-costume'), alt: 'A coloured costume plate of Carlotta Grisi as Giselle in a yellow skirt and laced bodice.', caption: 'Carlotta Grisi’s costume for Giselle, Martinet, 1841', credit: 'Bibliothèque nationale de France. ' + PD },
