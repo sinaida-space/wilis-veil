@@ -1279,9 +1279,9 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
 html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: none; }
 .or-ring.round { border-radius: 50%; }
 
-/* N7: the Act I credit sits over the treetops on a wide screen, clear of Loys's hut; on a phone it returns while the question slip is folded. */
+/* N7: the credit (inside the scene bar, so only in the acts; body keeps in-forest there) sits at the top right on a wide screen, clear of every stage object; on a phone it returns while the question slip is folded. */
 @media (min-width: 561px) and (min-height: 521px) {
-  body:not(.in-forest) .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 7 + env(safe-area-inset-top)); margin: 0; }
+  .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 14 + env(safe-area-inset-top)); margin: 0; }
 }
 @media (max-width: 560px) {
   body:has(.dq.on.dock:not([hidden])) .act-credit { visibility: visible; }
