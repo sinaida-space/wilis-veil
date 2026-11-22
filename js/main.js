@@ -60,7 +60,7 @@ let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCu
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 let walk = 0, walkT = 0;
-const WALK = [-2.5, 5.5];   // metres back and forward from where a scene stands
+const WALK = [-2.5, 1.5];   // metres back and forward from where a scene stands: forward only as far as the source picture stays sharp (about 1.15x)
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
