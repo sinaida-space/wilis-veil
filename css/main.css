@@ -1378,3 +1378,6 @@ html.reduce .pel-fig img { transition: none; }
 @media (max-width: 560px) {
   .act-credit { position: fixed; bottom: auto; top: calc(122px + env(safe-area-inset-top)); left: var(--gutter); right: auto; margin: 0; text-align: left; max-width: 72%; }
 }
+/* Gate: each graphics mode carries its own one-line description under its name. */
+.gate .seg-t { display: block; }
+.gate .seg-sub { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; opacity: 0.8; }
