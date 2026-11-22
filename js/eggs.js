@@ -1,11 +1,9 @@
 /* Wilis' Veil: hidden things. DRAFT strings.
  *   1. midnight flag (document.documentElement.dataset.midnight = '1' between 00:00 and 03:59)
  *   2. console greeting and a hidden giselle() command
- *   3. "Until dawn": click the wordmark in the frame to open a small rhythm game (canvas 2D, built only when opened)
- * Hints: the console greeting names giselle(); humans.txt names the wordmark game.
+ *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
+ * Hints: the console greeting names giselle(); humans.txt names the lily.
  */
-
-// ---- 1. Midnight flag: synchronous, before anything else ----
 const hourNow = new Date().getHours();
 if (hourNow >= 0 && hourNow < 4) document.documentElement.dataset.midnight = '1';
 
@@ -27,372 +25,218 @@ console.log('%cWilis’ Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0e
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist based in Prague.\n' +
   'https://sinaida.eu\n' +
-  'Type giselle() for a line from the libretto. The wordmark in the frame has a secret that lasts until dawn.',
+  'Type giselle() for a line from the libretto. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #c4c1bb; background: #000; padding: 8px 14px;');
 
-// ---- 3. Until dawn ----
-// A full-screen window. Same language as the acts: the Friedrich painting sampled into dim points, veiled columns of
-// glowing mist for Myrtha and the Wilis, Albrecht as a soft silhouette of particles, a moon glow, and a real dawn.
-// The beat target is a ring of mist closing on Albrecht's feet. Canvas 2D, no libraries, nothing loads until opened.
+// ---- 3. Pairs ----
+// Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line DRAFT
+// caption taken from the site's sourced texts. Plain DOM and CSS, no libraries; images load only when the game opens.
+const PAIRS = [
+  { id: 'act1', src: 'assets/acts/giselle-1841-act1.webp', fit: 'cover', pos: '30% 50%', alt: 'Engraving of the Act I village, 1841',
+    cap: 'The Act I village of the 1841 premiere, engraved by Collignon and Timms', ref: 'src-collignon-1841' },
+  { id: 'act2', src: 'assets/acts/giselle-1910-act2.webp', fit: 'cover', pos: '50% 50%', alt: 'Photograph of the Act II forest, 1910',
+    cap: 'Anna Pavlova and Mikhail Mordkin in the Act II forest, 1910', ref: 'src-sayre-1910' },
+  { id: 'grisi', src: 'archive/1842-grisi-giselle-chalon-robinson-lithograph.webp', fit: 'cover', pos: '50% 30%', alt: 'Lithograph of Carlotta Grisi as Giselle, 1842',
+    cap: 'Carlotta Grisi, the first Giselle, 1841', ref: 'src-opera-19c' },
+  { id: 'spess', src: 'archive/1917-spessivtseva-bain-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Olga Spessivtseva, 1917',
+    cap: 'Olga Spessivtseva, whose Giselle survives on a 1932 film', ref: 'src-macaulay-qa' },
+  { id: 'markova', src: 'archive/1948-markova-van-vechten-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Alicia Markova, 1948',
+    cap: 'Alicia Markova, judged the dominant Giselle from 1934 to 1959', ref: 'src-macaulay-qa' },
+  { id: 'albrecht', bg: '#0b0b0b', src: 'assets/albrecht.webp', fit: 'contain', pos: '50% 50%', alt: 'Albrecht cut from the 1841 print Valse favorite',
+    cap: 'Albrecht, from the 1841 print Valse favorite, danced by Grisi and Petipa', ref: 'src-valse-1841' },
+];
+const T = {
+  title: 'Pairs',
+  purpose: 'Find the pairs from Giselle’s history',
+  win: 'All six pairs found. Each one is a page of Giselle’s history.',
+  facts: 'What you found',
+};
 const css = `
-.ud { position: fixed; inset: 0; z-index: 40; background: #050505; color: #f6f6f6; font-family: var(--font, system-ui, sans-serif);
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden;
+.mx { position: fixed; inset: 0; z-index: 40; background: #050505; color: #f6f6f6; font-family: var(--font, system-ui, sans-serif);
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; overflow: hidden;
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-.ud * { box-sizing: border-box; }
-.ud-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.ud h2, .ud h3, .ud-pix { font-family: "UdPixel", "Geist Pixel", monospace; font-weight: 400; letter-spacing: .02em; }
-.ud h2 { font-size: 20px; margin: 0; }
-.ud button { font: inherit; font-size: 15px; color: #f6f6f6; background: #050505; border: 1px solid #737373; min-height: 44px; padding: 0 18px;
-  cursor: pointer; text-align: center; touch-action: manipulation; }
-.ud button:hover { background: #f6f6f6; color: #050505; }
-.ud button:focus-visible, 
-.ud-x { padding: 0 14px !important; font-family: "UdPixel", "Geist Pixel", monospace !important; }
-.ud-hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; visibility: hidden; }
-.ud-hud.on { visibility: visible; }
-.ud-clock { font-size: 22px; font-variant-numeric: tabular-nums; min-width: 6ch; }
-.ud-str { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; max-width: 260px; font-size: 14px; color: #999; }
-.ud-bar-t { flex: 1 1 auto; height: 8px; border: 1px solid #737373; position: relative; }
-.ud-bar-f { position: absolute; inset: 0 auto 0 0; background: #f6f6f6; width: 100%; }
-.ud-stage { position: relative; min-height: 0; border: 1px solid #262626; background: #000; touch-action: manipulation; outline: none; }
-.ud-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ud-panel { position: absolute; left: 12px; right: 12px; bottom: 12px; max-height: calc(100% - 24px); overflow: auto; background: #050505; border: 1px solid #737373; padding: 16px; }
-.ud-panel[hidden] { display: none; }
-.ud-panel h3 { font-size: 20px; margin: 0 0 8px; }
-.ud-panel p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; }
-.ud-panel ul { margin: 0 0 14px; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; color: #c9c9c9; }
-.ud-panel li { padding-left: 14px; position: relative; margin-bottom: 4px; }
-.ud-panel li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; background: #999; }
-.ud-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.ud-row button { flex: 1 1 140px; }
-.ud-primary { background: #f6f6f6 !important; color: #050505 !important; }
-.ud-primary:hover { background: #c9c9c9 !important; }
-.ud-foot { min-height: 40px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #999; text-align: center; padding-top: 8px; }
-.ud .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-height: 660px) { .ud-panel { padding: 12px; } .ud-panel h3 { font-size: 18px; margin-bottom: 6px; } .ud-panel p { font-size: 14px; margin-bottom: 8px; line-height: 1.4; } .ud-panel ul { font-size: 13px; margin-bottom: 10px; line-height: 1.4; } .ud-panel li { margin-bottom: 2px; } }
-@font-face { font-family: "UdPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
+.mx * { box-sizing: border-box; }
+.mx-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.mx h2, .mx-pix { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; letter-spacing: .02em; }
+.mx h2 { font-size: 22px; margin: 0; }
+.mx button { font: inherit; font-size: 15px; color: #f6f6f6; background: #050505; border: 1px solid #737373; min-height: 44px; padding: 0 16px;
+  cursor: pointer; touch-action: manipulation; }
+.mx button:hover { background: #f6f6f6; color: #050505; }
+.mx button:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
+.mx-btns { display: flex; gap: 8px; }
+.mx-btns button, .mx-end button { font-family: "PgPixel", "Geist Pixel", monospace; }
+.mx-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0; font-size: 14px; color: #999; }
+.mx-stats { font-variant-numeric: tabular-nums; color: #cccccc; white-space: nowrap; }
+.mx-area { position: relative; min-height: 0; display: grid; place-items: center; }
+.mx-grid { display: grid; gap: 10px; width: 100%; height: 100%; max-width: 860px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+.mx-card { position: relative; padding: 0 !important; min-height: 0 !important; border: 1px solid #737373; background: #050505; perspective: 700px; overflow: visible; }
+.mx-card:hover { background: #050505 !important; border-color: #f6f6f6; }
+.mx-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s ease; }
+.mx-card.up .mx-in { transform: rotateY(180deg); }
+.mx-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.mx-front { transform: rotateY(180deg); background: #f6f6f6; }
+.mx-front img { width: 100%; height: 100%; display: block; }
+.mx-back { background-color: #050505; background-image: repeating-linear-gradient(45deg, #262626 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, #1a1a1a 0 1px, transparent 1px 9px); display: grid; place-items: center; }
+.mx-back svg { width: 46%; height: auto; max-height: 70%; }
+.mx-card.done { border-color: #f6f6f6; }
+.mx-card.done .mx-front { outline: 2px solid #cd0000; outline-offset: -2px; }
+.mx-foot { min-height: 44px; margin: 0; font-size: 15px; line-height: 1.4; color: #f6f6f6; text-align: center; display: flex; align-items: center; justify-content: center; }
+.mx-end { position: absolute; inset: 0; background: #050505; border: 1px solid #737373; padding: 16px; overflow: auto; }
+.mx-end[hidden] { display: none; }
+.mx-end h3 { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; font-size: 20px; margin: 0 0 8px; }
+.mx-end p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
+.mx-end ul { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; line-height: 1.45; }
+.mx-end li { padding: 0 0 6px 14px; position: relative; }
+.mx-end li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; background: #999; }
+.mx-end a { color: #f6f6f6; text-underline-offset: 3px; }
+.mx-end a:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
+.mx-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.mx-row button { flex: 1 1 140px; }
+.mx-primary { background: #f6f6f6 !important; color: #050505 !important; }
+.mx .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 560px) and (orientation: portrait) { .mx-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; } .mx h2 { font-size: 20px; } }
+@media (max-width: 360px) { .mx { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); } .mx button { padding: 0 12px; } }
+@media (max-height: 560px) { .mx-sub { display: none; } .mx-foot { min-height: 32px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .mx-in { transform: none !important; transition: none; }
+  .mx-face { transition: opacity .35s ease; backface-visibility: visible; -webkit-backface-visibility: visible; }
+  .mx-front { transform: none; opacity: 0; }
+  .mx-back { opacity: 1; }
+  .mx-card.up .mx-front { opacity: 1; }
+  .mx-card.up .mx-back { opacity: 0; }
+}
+@font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
-
-const DURATION = 75;           // seconds of play, midnight to sunrise
-const Q = 0.8;                 // one beat of the Wilis theme in sound.js (q = 0.8 s); the phrase is 14 beats
-const LEAD = 0.3;              // sound.js starts a phrase 0.3 s after the call
-const FIRST = 2;               // first scored beat index
-const WIN = 0.18;              // seconds either side of a beat
-const PHRASE = 14 * Q;
-const WIN_LINE = 'The sun rises, the Wilis fade into the morning, and Albrecht lives.';
-const LOSE_LINE = 'His strength is gone, and the forest lets him rest. Dawn is still out there; try again.';
-const TAU = Math.PI * 2;
+// Card back: a veil of fine diagonals with a lily in one red line.
+const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#cd0000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M30 16C23 30 23 42 30 52C37 42 37 30 30 16Z"/><path d="M30 52C17 47 10 36 8 25C20 28 28 38 30 52Z"/>' +
+  '<path d="M30 52C43 47 50 36 52 25C40 28 32 38 30 52Z"/><path d="M30 52V70"/><path d="M30 62C24 60 21 57 20 54"/></svg>';
 
 let open = false;
 
 function openGame(returnFocus) {
   if (open) return;
   open = true;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prevFocus = returnFocus && returnFocus.focus ? returnFocus : document.activeElement;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   const root = document.createElement('div');
-  root.className = 'ud'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'ud-t');
+  root.className = 'mx'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'mx-t');
   root.innerHTML = `
-    <div class="ud-bar"><h2 id="ud-t">Until dawn</h2><button type="button" class="ud-x" aria-label="Close the game, back to the guide">Close ×</button></div>
-    <div class="ud-hud" aria-hidden="true"><span class="ud-clock ud-pix">00:00</span><span class="ud-str"><span>Strength</span><span class="ud-bar-t"><span class="ud-bar-f"></span></span></span></div>
-    <div class="ud-stage" tabindex="-1" role="button" aria-label="Dance. Tap or press Space on each beat.">
-      <canvas></canvas>
-      <section class="ud-panel ud-intro" aria-labelledby="ud-i">
-        <h3 id="ud-i">Act II, midnight</h3>
-        <p>Myrtha, Queen of the Wilis, commands Albrecht to&nbsp;dance until he&nbsp;dies. Keep him dancing in&nbsp;time with the music until the sun rises.</p>
-        <ul><li>Tap, or press Space, as the ring of mist closes on Albrecht’s feet.</li><li>Each missed beat drains his strength. At zero he falls.</li><li>With sound on, the Wilis theme keeps the time. Without it, follow the ring.</li></ul>
-        <div class="ud-row"><button type="button" class="ud-primary ud-start">Start</button></div>
-      </section>
-      <section class="ud-panel ud-end" aria-labelledby="ud-e" hidden>
-        <h3 id="ud-e"></h3><p class="ud-endmsg"></p>
-        <div class="ud-row"><button type="button" class="ud-primary ud-again">Play again</button><button type="button" class="ud-back">Back to the guide</button></div>
-      </section>
+    <div class="mx-bar"><h2 id="mx-t">${T.title}</h2>
+      <div class="mx-btns"><button type="button" class="mx-again">Play again</button><button type="button" class="mx-x" aria-label="Close the game, back to the guide">Close ×</button></div></div>
+    <p class="mx-sub"><span>${T.purpose}</span><span class="mx-stats mx-pix"><span class="mx-moves">Moves 0</span> · <span class="mx-time">0:00</span></span></p>
+    <div class="mx-area">
+      <div class="mx-grid" role="group" aria-label="Twelve cards. Arrow keys move, Enter turns a card."></div>
+      <section class="mx-end" hidden aria-labelledby="mx-e"><h3 id="mx-e" tabindex="-1">${T.win}</h3><p class="mx-res"></p><p>${T.facts}</p><ul class="mx-list"></ul>
+        <div class="mx-row"><button type="button" class="mx-primary mx-again2">Play again</button><button type="button" class="mx-close2">Close</button></div></section>
     </div>
-    <div class="ud-foot"><span class="ud-cap">Esc closes the game.</span></div>
-    <div class="sr" aria-live="polite" id="ud-live"></div>`;
+    <p class="mx-foot" aria-hidden="true"></p>
+    <div class="sr" role="status" aria-live="polite"></div>`;
   document.body.appendChild(root);
+  const $ = (s) => root.querySelector(s);
+  const grid = $('.mx-grid'), movesEl = $('.mx-moves'), timeEl = $('.mx-time'), foot = $('.mx-foot'), live = $('.sr'), end = $('.mx-end');
 
-  const $ = (q) => root.querySelector(q);
-  const stage = $('.ud-stage'), canvas = $('canvas'), g = canvas.getContext('2d');
-  const hud = $('.ud-hud'), clockEl = $('.ud-clock'), barF = $('.ud-bar-f'), live = $('#ud-live'), cap = $('.ud-cap');
-  const intro = $('.ud-intro'), end = $('.ud-end'), startBtn = $('.ud-start'), againBtn = $('.ud-again'), backBtn = $('.ud-back'), closeBtn = $('.ud-x');
-  const soundOn = () => typeof Sound !== 'undefined' && document.getElementById('snd')?.getAttribute('aria-pressed') === 'true';
+  let cards = [], up = [], matched = 0, moves = 0, busy = false, t0 = 0, tick = 0, timer = 0, finished = false, focusAt = 0;
+  const cols = () => getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const say = (s) => { live.textContent = ''; setTimeout(() => { live.textContent = s; }, 30); };
+  const label = (c, i) => 'Card ' + (i + 1) + ' of 12, ' + (c.up ? c.p.alt : 'face down');
+  const paint = (c, i) => { c.el.setAttribute('aria-label', c.done ? label(c, i) + ', matched' : label(c, i)); c.el.classList.toggle('up', c.up); c.el.classList.toggle('done', c.done); };
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const setFocus = (i) => { focusAt = i; cards.forEach((c, k) => { c.el.tabIndex = k === i ? 0 : -1; }); };
 
-  // ---- seeded randomness so the scene is the same every time ----
-  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-
-  // ---- sprites: soft glows, made once ----
-  const sprite = (r, gg, b) => {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, `rgba(${r},${gg},${b},1)`); gr.addColorStop(0.35, `rgba(${r},${gg},${b},.4)`); gr.addColorStop(1, `rgba(${r},${gg},${b},0)`);
-    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
-  };
-  const S = { ice: sprite(170, 196, 238), paper: sprite(248, 240, 224), gold: sprite(255, 214, 140), moon: sprite(214, 226, 250), dark: sprite(0, 0, 0) };
-
-  // ---- the painting (Friedrich, The Abbey in the Oakwood, 1809-1810, public domain), loaded only now ----
-  const img = new Image(); let imgOk = false; const ARCH_X = 0.496;
-  img.onload = () => { imgOk = true; layout(); }; img.onerror = () => {};
-  img.src = 'assets/acts/friedrich-abbey-oakwood.webp';
-
-  // ---- figures as particle sets in local coordinates: u across (-1..1), v up (0..1) ----
-  function column(n, veilN) {
-    const a = [];
-    for (let i = 0; i < n; i++) { const v = Math.pow(rnd(), 0.8); a.push({ u: gauss() * (0.16 + 0.5 * (1 - v)), v, s: rnd(), z: 0, a: 0.5 + 0.5 * rnd(), size: 0.7 + rnd() * 0.9, veil: 0 }); }
-    for (let i = 0; i < 18; i++) a.push({ u: gauss() * 0.1, v: 0.9 + rnd() * 0.1, s: rnd(), a: 1, size: 0.7, veil: 0 });            // crown
-    for (let i = 0; i < veilN; i++) { const v = 0.92 - rnd() * 0.55; a.push({ u: 0.15 + (0.92 - v) * 0.9 + gauss() * 0.1, v, s: rnd(), a: 0.6 + 0.4 * rnd(), size: 0.7 + rnd() * 0.6, veil: 1 }); }   // the long veil
-    return a;
-  }
-  const myrtha = column(300, 110);
-  const wilisCols = [[0.08, 0.3, 0.7], [0.84, 0.34, 0.74], [0.68, 0.26, 0.69], [0.93, 0.27, 0.7]].map(([x, hh, at], i) => ({ x, h: hh, ph: i * 1.7, p: column(120, 40), at }));
-  // Albrecht: particles sampled from the ink of an 1841 lithograph (Lucien Petipa), cut to a soft-edged alpha mask at assets/albrecht.webp.
-  let dancer = [], dImg = null, dAR = 0.28;
-  const dI = new Image();
-  dI.onload = () => {
-    try {
-      const c = document.createElement('canvas'); c.width = dI.naturalWidth; c.height = dI.naturalHeight; dAR = c.width / c.height;
-      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(dI, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
-      for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) { const al = d[(j * c.width + i) * 4 + 3] / 255; if (al > 0.18 && rnd() < 0.2 + 0.8 * al) dancer.push({ u: (i + rnd()) / c.width, v: (j + rnd()) / c.height, a: 0.45 + 0.55 * al, size: 0.7 + rnd() * 0.7 }); }
-      dImg = true;
-    } catch (e) { dancer = []; }
-  };
-  dI.src = 'assets/albrecht.webp';
-  const stars = Array.from({ length: 60 }, () => ({ x: rnd(), y: rnd() * 0.5, a: 0.3 + 0.7 * rnd(), p: rnd() * 6 }));
-  const mists = Array.from({ length: 16 }, () => ({ x: rnd(), y: 0.7 + rnd() * 0.18, s: 0.35 + rnd() * 0.5, v: (rnd() - 0.5) * 0.02, a: 0.05 + rnd() * 0.06 }));
-  const dust = Array.from({ length: 36 }, () => ({ x: rnd(), y: rnd(), v: 0.01 + rnd() * 0.03, p: rnd() * 6 }));
-
-  // ---- layout: canvas size, painting layers (night and dawn tints, built once per size) ----
-  let w = 0, h = 0, dpr = 1, layers = null, quality = 1, arch = null;   // arch: the abbey window on screen
-  function layout() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const r = stage.getBoundingClientRect(); w = Math.max(1, Math.round(r.width * dpr)); h = Math.max(1, Math.round(r.height * dpr));
-    canvas.width = w; canvas.height = h; layers = null;
-    if (!imgOk) return;
-    try {
-      // The painting as jittered soft splats: random positions (no grid), varied sizes, colour taken from under each one.
-      const cell = Math.max(3, Math.round(5 * dpr)), pw = Math.ceil(w / 2), ph = Math.ceil(h / 2);
-      const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / sc, sh = h / sc;
-      const tmp = document.createElement('canvas'); tmp.width = pw; tmp.height = ph; const tx = tmp.getContext('2d', { willReadFrequently: true });
-      const cx = w < h ? img.naturalWidth * ARCH_X - sw / 2 : (img.naturalWidth - sw) / 2;   // portrait: centred on the abbey arch
-      const sx0 = Math.max(0, Math.min(img.naturalWidth - sw, cx)), sy0 = (img.naturalHeight - sh) * 0.7;
-      tx.drawImage(img, sx0, sy0, sw, sh, 0, 0, pw, ph);
-      arch = { x: (img.naturalWidth * ARCH_X - sx0) * sc, y: (img.naturalHeight * 0.44 - sy0) * sc };   // the Gothic window, about 0.44 down the canvas
-      const px = tx.getImageData(0, 0, pw, ph).data;
-      const mkC = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-      const [nc, nx] = mkC(), [dc, dx] = mkC();
-      let sum = 0; for (let q = 0; q < px.length; q += 16) sum += (0.3 * px[q] + 0.59 * px[q + 1] + 0.11 * px[q + 2]) / 255; const mean = sum / (px.length / 16);
-      const N = Math.round(w * h / (cell * cell) * 2), T0 = [80, 118, 200, 2, 4, 12], T1 = [290, 245, 175, 18, 12, 6];
-      const TM = [150, 168, 212, 34, 40, 56];   // night: the pale sky behind the ruin turns to moonlight, so the dark tracery reads
-      const skyR = Math.min(w * 0.42, h * 0.5);   // moonlight only in the sky around the abbey, so the ruin stands as a silhouette and the trees stay dark
-      const inSky = (X, Y, lum) => { const dx = (X - arch.x) / skyR, dy = (Y - arch.y) / (skyR * 0.8); return lum > mean + 0.22 && dx * dx + dy * dy < 1; };
-      const splat = (x, X, Y, r, t, l) => {
-        const gr = x.createRadialGradient(X, Y, 0, X, Y, r), col = `${Math.min(255, t[0] * l + t[3]) | 0},${Math.min(255, t[1] * l + t[4]) | 0},${Math.min(255, t[2] * l + t[5]) | 0}`;
-        gr.addColorStop(0, `rgba(${col},.8)`); gr.addColorStop(0.5, `rgba(${col},.35)`); gr.addColorStop(1, `rgba(${col},0)`);
-        x.fillStyle = gr; x.fillRect(X - r, Y - r, r * 2, r * 2);
-      };
-      for (let n = 0; n < N; n++) {
-        const X = rnd() * w, Y = rnd() * h, o = ((Y / 2 | 0) * pw + (X / 2 | 0)) * 4;
-        const lum = (0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]) / 255, l = Math.max(0, Math.min(1, 0.42 + (lum - mean) * 3.4)) * 0.85;
-        const r = cell * (0.4 + rnd() * rnd() * 0.9);
-        splat(nx, X, Y, r, inSky(X, Y, lum) ? TM : T0, inSky(X, Y, lum) ? Math.min(1, l * 1.15) : l * 0.92); splat(dx, X, Y, r, T1, l);
-      }
-      for (const [c, x] of [[nc, nx], [dc, dx]]) {
-        x.globalCompositeOperation = 'destination-in';                                    // the sky thins out toward the top
-        const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,.3)'); gr.addColorStop(0.45, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-        x.fillStyle = gr; x.fillRect(0, 0, w, h);
-      }
-      layers = { night: nc, dawn: dc };
-    } catch (e) { layers = null; }
-  }
-  const ro = new ResizeObserver(() => layout()); ro.observe(stage);
-  layout();
-
-  // ---- game state ----
-  let state = 'intro', t0 = 0, last = 0, raf = 0, strength = 1, judged = FIRST, hits = new Set(), jump = 0, bloom = 0, shade = 0, streak = 0;
-  let phraseAt = 0, endAt = 0, lastLive = 0, lastClock = '', lastStr = -1, frames = 0, slow = 0, soundRun = false;
-  let dawnK = 0, wilisK = 1;                       // dawn light 0..1, the Wilis' presence 1..0
-  const beatT = (k) => LEAD + Q * k;
-  const say = (t) => { live.textContent = t; };
-
-  function showPanel(p) { intro.hidden = p !== intro; end.hidden = p !== end; }
-
-  function begin() {
-    state = 'play'; strength = 1; judged = FIRST; hits = new Set(); streak = 0; jump = 0; bloom = 0; shade = 0; dawnK = 0; wilisK = 1; 
-    t0 = performance.now() / 1000; lastLive = 0; phraseAt = 0; soundRun = soundOn();
-    showPanel(null); hud.classList.add('on'); hud.setAttribute('aria-hidden', 'false');
-    cap.textContent = soundRun ? 'Tap or press Space on the beat. The Wilis theme keeps the time.' : 'Tap or press Space as the ring closes on his feet.';
-    say('Dance. Tap or press Space on each beat.'); stage.focus({ preventScroll: true });
-  }
-  function finish(won) {
-    state = won ? 'won' : 'lost'; endAt = performance.now() / 1000;
-    if (typeof Sound !== 'undefined' && soundRun) { try { Sound.stopMotif(); } catch (e) { /* ignore */ } }
-    say(won ? WIN_LINE : LOSE_LINE);
-  }
-  function showEnd() {
-    const won = state === 'won'; state = won ? 'wonend' : 'lostend';
-    $('#ud-e').textContent = won ? 'Dawn' : 'Rest now'; $('.ud-endmsg').textContent = won ? WIN_LINE : LOSE_LINE;
-    againBtn.textContent = 'Play again'; showPanel(end); hud.classList.remove('on'); hud.setAttribute('aria-hidden', 'true');
-    cap.textContent = 'Esc closes the game.'; againBtn.focus();
+  function deal() {
+    clearTimeout(timer); clearInterval(tick);
+    grid.textContent = ''; end.hidden = true; grid.style.visibility = '';
+    const deck = PAIRS.concat(PAIRS).map((p) => ({ p, up: false, done: false }));
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    cards = deck; up = []; matched = 0; moves = 0; busy = false; t0 = 0; finished = false;
+    movesEl.textContent = 'Moves 0'; timeEl.textContent = '0:00'; foot.textContent = '';
+    cards.forEach((c, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mx-card'; b.dataset.i = i;
+      b.innerHTML = '<span class="mx-in"><span class="mx-face mx-back">' + LILY + '</span><span class="mx-face mx-front"></span></span>';
+      const img = new Image(); img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; img.src = c.p.src;
+      img.style.objectFit = c.p.fit; img.style.objectPosition = c.p.pos; img.draggable = false;
+      if (c.p.bg) b.querySelector('.mx-front').style.background = c.p.bg;
+      b.querySelector('.mx-front').appendChild(img);
+      c.el = b; paint(c, i); b.addEventListener('click', () => flip(i)); grid.appendChild(b);
+    });
+    setFocus(0);
   }
 
-  function tap() {
-    if (state !== 'play') return;
-    const el = performance.now() / 1000 - t0, k = Math.round((el - LEAD) / Q);
-    if (k >= FIRST && !hits.has(k) && Math.abs(el - beatT(k)) <= WIN) { hits.add(k); streak++; strength = Math.min(1, strength + 0.03); jump = 1; bloom = 1; }
-    else { strength -= 0.04; streak = 0; shade = 1; }
-  }
-
-  function frame(ts) {
-    raf = requestAnimationFrame(frame);
-    const now = ts / 1000, dt = Math.min(0.05, now - last); last = now;
-    // quality guard: if the first seconds run slow, thin the particle sets
-    if (++frames > 30 && frames < 150 && dt > 0.034) slow++; if (frames === 150 && slow > 50) quality = 0.55;
-    const el = state === 'play' ? performance.now() / 1000 - t0 : 0;
-    if (state === 'play') {
-      if (soundRun && el >= phraseAt - LEAD) { phraseAt += PHRASE; try { Sound.playMotif('wilis'); } catch (e) { /* silent */ } }
-      while (el > beatT(judged) + WIN) { if (!hits.has(judged)) { strength -= 0.1; streak = 0; shade = 1; } judged++; }
-      if (strength <= 0) { strength = 0; finish(false); }
-      else if (el >= DURATION) finish(true);
-      dawnK = smooth(0.74, 0.98, el / DURATION); wilisK = 1 - smooth(0.82, 0.99, el / DURATION);
-      const hh = Math.floor(el / DURATION * 4), mm = Math.floor((el / DURATION * 4 - hh) * 60 / 5) * 5, cl = '0' + hh + ':' + (mm < 10 ? '0' : '') + mm;
-      if (cl !== lastClock) { lastClock = cl; clockEl.textContent = cl; }
-      const sp = Math.round(strength * 100); if (sp !== lastStr) { lastStr = sp; barF.style.width = sp + '%'; }
-      if (el - lastLive > 15) { lastLive = el; say('Strength ' + sp + ' percent. ' + cl); }
-    } else if (state === 'won') {
-      dawnK = Math.min(1, dawnK + dt * 0.5); wilisK = Math.max(0, wilisK - dt * 0.6); if (performance.now() / 1000 - endAt > 3) showEnd();
-    } else if (state === 'lost') {
-      dawnK = Math.max(0, dawnK - dt * 0.4); strength = 0; barF.style.width = '0%'; if (performance.now() / 1000 - endAt > 2.2) showEnd();
-    } else if (state === 'intro' || state === 'lostend') { dawnK = Math.max(0, dawnK - dt * 0.3); }
-    draw(el, dt, now);
-  }
-
-  const spr = (im, x, y, s, a) => { g.globalAlpha = a; g.drawImage(im, x - s / 2, y - s / 2, s, s); };
-  const mix = (a, b, k) => Math.round(a + (b - a) * k);
-
-  function draw(el, dt, now) {
-    const k = dawnK, calm = reduce ? 0 : 1, T = now;
-    // sky: deep blue-black to a pale, warm morning
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, `rgb(${mix(2, 70, k)},${mix(4, 82, k)},${mix(10, 120, k)})`);
-    sky.addColorStop(0.7, `rgb(${mix(6, 232, k)},${mix(10, 190, k)},${mix(22, 130, k)})`);
-    sky.addColorStop(1, `rgb(${mix(2, 70, k)},${mix(3, 52, k)},${mix(6, 46, k)})`);
-    g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    // stars
-    g.fillStyle = '#dfe8ff';
-    for (const st of stars) { g.globalAlpha = st.a * (1 - k) * (calm ? 0.7 + 0.3 * Math.sin(T * 1.3 + st.p) : 0.8); g.fillRect(st.x * w, st.y * h, dpr * 1.2, dpr * 1.2); }
-    // moon glow, no hard edge
-    g.globalCompositeOperation = 'lighter';
-    spr(S.moon, w * 0.76, h * 0.13, w * 0.9, 0.34 * (1 - k)); spr(S.moon, w * 0.76, h * 0.13, w * 0.2, 0.7 * (1 - k));
-    // dawn: a wide warm light on the horizon that lifts the whole scene
-    if (k > 0.001) { spr(S.gold, w * 0.5, h * 0.72, w * 2.4, 0.75 * k); spr(S.gold, w * 0.5, h * 0.5, w * 1.6, 0.25 * k); }
-    // the painting, as points
-    g.globalCompositeOperation = 'source-over';
-    if (layers) { g.globalAlpha = 1 - k; g.drawImage(layers.night, 0, 0); g.globalAlpha = 0.9 * k; g.drawImage(layers.dawn, 0, 0); }
-    g.globalCompositeOperation = 'lighter';
-    // moonlight through the abbey window, so the ruin reads at night
-    if (arch) { spr(S.moon, arch.x, arch.y, h * 0.42, 0.2 * (1 - k)); spr(S.ice, arch.x, arch.y, h * 0.09, 0.3 * (1 - k)); }
-    // ground mist
-    for (const m of mists) {
-      m.x += (calm ? m.v * dt : 0); if (m.x > 1.3) m.x = -0.3; if (m.x < -0.3) m.x = 1.3;
-      spr(S.ice, m.x * w, m.y * h, m.s * w, m.a * (1 - k)); spr(S.gold, m.x * w, m.y * h, m.s * w, m.a * k * 1.4);
+  function flip(i) {
+    const c = cards[i];
+    if (busy || finished || c.up || c.done) return;
+    if (!t0) { t0 = performance.now(); tick = setInterval(() => { timeEl.textContent = fmt((performance.now() - t0) / 1000); }, 500); }
+    c.up = true; up.push(i); paint(c, i); setFocus(i);
+    if (up.length < 2) { say(label(c, i)); return; }
+    moves++; movesEl.textContent = 'Moves ' + moves;
+    const [a, b] = up; up = [];
+    if (cards[a].p === cards[b].p) {
+      cards[a].done = cards[b].done = true; matched++; paint(cards[a], a); paint(cards[b], b);
+      foot.textContent = cards[a].p.cap; say('Match. ' + cards[a].p.cap + '. ' + matched + ' of 6 pairs found.');
+      if (matched === PAIRS.length) setTimeout(finish, 900);
+    } else {
+      busy = true; say('No match. ' + label(cards[a], a) + ' and ' + label(cards[b], b) + '. Turning back.');
+      timer = setTimeout(() => {
+        cards[a].up = cards[b].up = false; paint(cards[a], a); paint(cards[b], b); busy = false; say('Cards turned back.');
+      }, 1000);
     }
-    // the Wilis and Myrtha: veiled columns of mist
-    const unit = Math.min(w, h * 0.62), step = quality < 1 ? 2 : 1;
-    const drawCol = (p, cx, foot, H, ph, a0, wide) => {
-      for (let i = 0; i < p.length; i += step) {
-        const q = p[i], sway = calm * Math.sin(T * 0.7 + q.s * 6 + ph + q.v * 3) * 0.05 * q.v;
-        const x = cx + (q.u * wide + sway * wide + (q.veil ? calm * Math.sin(T * 0.9 + ph + q.v * 4) * 0.05 * wide : 0)) * H * 0.22;
-        const y = foot - q.v * H + calm * Math.sin(T * 0.8 + q.s * 9) * 2 * dpr;
-        spr(S.ice, x, y, (7 + q.size * 11) * dpr * (H / (h * 0.5)) * 1.3, q.a * a0 * 0.34);
-      }
-    };
-    const ax = (arch ? arch.x : w * 0.5) + Math.min(w * 0.17, h * 0.1), ay = h * 0.8;   // Albrecht stands off the arch axis, the window stays clear
-    drawCol(myrtha, w * 0.22, h * 0.72, h * 0.5, 0.3, 0.8 * wilisK * (state === 'lost' ? 0.7 : 1), 1.9);
-    for (const c of wilisCols) drawCol(c.p, c.x * w, h * c.at, h * c.h, c.ph, 0.5 * wilisK, 1.8);
-    // the beat: a ring of mist closing on Albrecht's feet
-    const R = Math.min(w * 0.3, h * 0.2), ry = 0.26;
-    let near = 0;
-    if (state === 'play' || state === 'intro') {
-      let until = 0.9 * Q + 0;
-      if (state === 'play') { let kk = Math.max(FIRST, Math.ceil((el - LEAD) / Q - 0.2)); until = beatT(kk) - el; if (until > Q) until = Q; near = hits.has(kk) ? 0 : Math.max(0, 1 - Math.abs(until) / WIN); }
-      else until = ((Q - (now % Q)) % Q);
-      const p = Math.max(0, Math.min(1, until / Q)), rr = R * (1 + 1.5 * p);
-      g.lineWidth = (1.5 + near * 2.5) * dpr;
-      g.strokeStyle = `rgba(230,236,250,${0.15 + 0.5 * (1 - p)})`; g.beginPath(); g.ellipse(ax, ay, rr, rr * ry, 0, 0, TAU); g.stroke();
-      g.strokeStyle = `rgba(250,244,230,${0.3 + 0.6 * near})`; g.lineWidth = (1 + near * 2) * dpr; g.beginPath(); g.ellipse(ax, ay, R, R * ry, 0, 0, TAU); g.stroke();
-      spr(S.ice, ax, ay, R * 2.4 * (1 + 0.1 * p), 0.16 + 0.3 * near);
-    }
-    bloom = Math.max(0, bloom - dt * 2.4); shade = Math.max(0, shade - dt * 3);
-    if (bloom > 0) { g.lineWidth = 2 * dpr; g.strokeStyle = `rgba(250,244,230,${bloom * 0.8})`; g.beginPath(); g.ellipse(ax, ay, R * (1 + 0.8 * (1 - bloom)), R * ry * (1 + 0.8 * (1 - bloom)), 0, 0, TAU); g.stroke(); spr(S.gold, ax, ay - h * 0.05, R * 2.6, bloom * 0.45); }
-    // Albrecht: the lithograph's ink as particles. On each good beat he lifts and turns (a squeeze across his axis); low strength sinks, leans and fades him.
-    jump = Math.max(0, jump - dt * 3);
-    const H = h * 0.46, W = H * dAR, tired = 1 - strength, sag = 1 - smooth(0.08, 0.5, strength);
-    const lift = reduce ? 0 : Math.sin(jump * Math.PI), sway = reduce ? 0 : Math.sin(T * 1.6), turn = reduce ? 0 : lift * 0.28;
-    g.globalCompositeOperation = 'source-over'; spr(S.dark, ax, ay - H * 0.5, H * 1.1, 0.3 * (1 - k * 0.5)); g.globalCompositeOperation = 'lighter';
-    const dim = (1 - shade * 0.4) * (1 - 0.55 * sag) * (1 - 0.2 * tired), sz0 = (2.6 * dpr) * (H / (h * 0.3)) * 0.75;
-    const baseY = ay + H * 0.04 * sag - H * 0.12 * lift, sc = 1 - 0.1 * sag;
-    for (const d of dancer) {
-      const vy = 1 - d.v, lean = sag * 0.14 * (vy * vy) + sway * 0.012 * vy;           // spent: the head bows forward
-      const x = ax + ((d.u - 0.55) * (1 - turn) + lean) * W * sc + (reduce ? 0 : Math.sin(T * 2 + d.v * 9) * 0.0015 * W * vy), y = baseY - vy * H * sc * (1 - 0.06 * sag);
-      spr(S.paper, x, y, sz0 * (0.65 + d.size * 0.5), Math.min(1, d.a) * 0.7 * dim);
-    }
-    // the Wilis' dust and a floor of light
-    for (const d of dust) { d.y -= calm * d.v * dt; if (d.y < -0.05) d.y = 1.05; spr(S.ice, (d.x + calm * Math.sin(T * 0.4 + d.p) * 0.02) * w, d.y * h, 5 * dpr, 0.5 * wilisK * (1 - k)); }
-    // a misstep dims the whole scene for a moment (no flash)
-    g.globalCompositeOperation = 'source-over';
-    if (shade > 0) { g.globalAlpha = shade * 0.22; g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }
-    if (state === 'lost' || state === 'lostend') { g.globalAlpha = Math.min(0.45, (state === 'lost' ? (performance.now() / 1000 - endAt) / 2.2 : 1) * 0.45); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }
-    g.globalAlpha = 1;
   }
 
-  // ---- input ----
-  const primary = () => (state === 'intro' ? startBtn : againBtn);
+  function finish() {
+    finished = true; clearInterval(tick);
+    const secs = (performance.now() - t0) / 1000; timeEl.textContent = fmt(secs);
+    $('.mx-res').textContent = 'Done in ' + moves + ' moves, ' + fmt(secs) + '.';
+    const ul = $('.mx-list'); ul.textContent = '';
+    PAIRS.forEach((p) => {
+      const li = document.createElement('li'); li.append(p.cap + '. ');
+      const a = document.createElement('a'); a.href = 'sources.html#' + p.ref; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Source'; li.appendChild(a); ul.appendChild(li);
+    });
+    end.hidden = false; foot.textContent = ''; $('#mx-e').focus(); say(T.win + ' ' + $('.mx-res').textContent);
+  }
+
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
-    if (e.key === 'Tab') {
-      const f = [...root.querySelectorAll('button')].filter((b) => !b.closest('[hidden]'));
+    if (e.key === 'Tab') {                                   // keep Tab inside the window
+      const f = [...root.querySelectorAll('button:not([disabled]), a[href]')].filter((n) => n.tabIndex >= 0 && n.offsetParent !== null && !n.closest('[hidden]'));
       if (!f.length) return;
-      const i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      const first = f[0], last = f[f.length - 1];
+      if (!root.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       return;
     }
-    const onBtn = e.target.closest && e.target.closest('button');
-    if (state !== 'play' && onBtn) { e.stopPropagation(); return; }                 // Space / Enter on a focused button: native click
-    if (e.key === ' ' || e.code === 'Space' || e.key === 'Enter') {
-      e.preventDefault(); e.stopPropagation();
-      if (e.repeat) return;
-      if (state === 'play') tap(); else if (state === 'intro') begin(); else if (state === 'wonend' || state === 'lostend') restart();
-      return;
+    const onCard = document.activeElement && document.activeElement.classList.contains('mx-card');
+    if (onCard && !finished) {
+      const n = cols(); let i = +document.activeElement.dataset.i, k = null;
+      if (e.key === 'ArrowRight') k = Math.min(11, i + 1); else if (e.key === 'ArrowLeft') k = Math.max(0, i - 1);
+      else if (e.key === 'ArrowDown') k = Math.min(11, i + n); else if (e.key === 'ArrowUp') k = Math.max(0, i - n);
+      else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = 11;
+      if (k !== null) { e.preventDefault(); setFocus(k); cards[k].el.focus(); }
     }
-    e.stopPropagation();
+    e.stopPropagation();                                     // nothing under the window hears the keys
   };
-  const restart = () => { showPanel(null); begin(); };
+  const again = () => { deal(); cards[0].el.focus(); say('New game. Twelve cards, face down.'); };
   window.addEventListener('keydown', onKey, true);
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.ud-panel')) return; e.preventDefault(); if (state === 'play') tap(); });
-  startBtn.addEventListener('click', begin);
-  againBtn.addEventListener('click', restart);
-  backBtn.addEventListener('click', () => close());
-  closeBtn.addEventListener('click', () => close());
+  $('.mx-again').addEventListener('click', again); $('.mx-again2').addEventListener('click', again);
+  $('.mx-x').addEventListener('click', () => close()); $('.mx-close2').addEventListener('click', () => close());
 
   function close() {
-    cancelAnimationFrame(raf); ro.disconnect();
-    if (typeof Sound !== 'undefined' && soundRun) { try { Sound.stopMotif(); } catch (e) { /* ignore */ } }
+    clearTimeout(timer); clearInterval(tick);
     window.removeEventListener('keydown', onKey, true);
     root.remove(); style.remove(); open = false;
-    if (returnFocus && returnFocus.focus) returnFocus.focus();
+    if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus();
   }
-  last = performance.now() / 1000; raf = requestAnimationFrame(frame);
-  startBtn.focus();
+  deal(); cards[0].el.focus();
 }
+window.openGame = openGame;
+export { openGame };
 
-// Capture phase: the wordmark normally goes home (main.js); here it opens the game first.
-function wire() {
-  const mark = document.querySelector('.shell-mark');
-  if (!mark) return;
-  mark.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); openGame(mark); }, true);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+// The lily in the frame (data-egg) opens the game. Delegated, so it works whenever the lily is added.
+document.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('[data-egg]');
+  if (!el) return;
+  e.preventDefault(); e.stopImmediatePropagation(); openGame(el);
+}, true);
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Théophile Gautier, "Le Spectre de la rose", 1837) */
