@@ -5,6 +5,8 @@
 // the hunt and the harvest on the 1845 Beautés de l’Opéra vignettes). js/spots.js prefers these over layers.js.
 export const STAGE_UV = {
   // Act I: the village of 1841
+  'why-they-dance': { uv: [0.41, 0.8], act: 2 },   // the line of Wilis on the right of the 1910 photograph
+  'moon-phase': { uv: [0.53, 0.5], act: 2 },   // the night sky over the lake
   'wili-wings': { uv: [0.7, 0.4], act: 2, at: { 8: [0.44, 0.2] } },   // Myrtha's wings on the 1844 Fleury print
   'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
   'castle-prince': { uv: [0.585, 0.21], act: 1, at: { 4: [0.47, 0.47] } },        // the castle on the hill

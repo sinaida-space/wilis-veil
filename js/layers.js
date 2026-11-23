@@ -158,4 +158,7 @@ export const LAYERS = [
   { id: 'wili-wings', act: 2, scenes: [8], uv: [0.7, 0.4], type: 'History', title: 'Wings, then grass',
     body: 'The first Wilis had wings. A lithograph of the original Myrtha, Adèle Dumilâtre, shows her winged, and so do pictures of Giselle from the mid-19th century. Most stagings today drop them. English National Ballet keeps them in Mary Skeaping’s production of 1971, and dresses its Wilis in green-tinged white, as if just risen from the forest floor; Giselle alone is in pure white. The company traces the green to Anna Pavlova, whose Wilis in 1910 wore the colour of damp grass (English National Ballet, 2024).',
     refs: ['src-enb-skeaping-2024'] },
+  { id: 'why-they-dance', act: 2, scenes: [7], uv: [0.2, 0.4], type: 'History', title: 'Why the\u00a0dead brides dance',
+    body: 'Heine gives the Wilis a reason. The love of dancing they could not satisfy in life stays in their dead hearts and feet, so they cannot lie still. He explains the belief itself as grief: when people saw brides die in bloom, they could not accept that youth and beauty end so suddenly, and came to believe the bride still seeks her lost joys after death. He sets the Wilis beside Goethe’s Bride of Corinth and, further back, ancient tales told by Aelian and Philostratus in which the bride is a lamia, and he notes that the worst turns of folk tales tend to break out at weddings (Heine, 1837, pp. 170–172).',
+    refs: ['src-heine-1837'] },
 ];
