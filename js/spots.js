@@ -11,7 +11,7 @@ export const FIXTURE = [
   { id: 'fx-castle', act: 1, scenes: [4], uv: [0.64, 0.3], type: 'Libretto', title: 'The Prince of Courland’s world',
     body: 'In Théophile Gautier’s libretto, Bathilde is the daughter of the Prince of Courland and the fiancée of Albrecht.', refs: ['gautier'] },
   { id: 'fx-procession', act: 1, scenes: [1, 2], uv: [0.42, 0.66], type: 'History', title: 'The set of 1841',
-    body: 'At the premiere in 1841 Pierre Ciceri’s set put Giselle’s cottage on one side of the stage and Loys’s hut on the other, with the road to the castle between them.', refs: ['src-collignon-1841'] },
+    body: 'At the premiere in 1841 Pierre Ciceri’s set put Giselle’s cottage on one side of the stage and Loys’s hut on the other, with the road to the castle between them.', refs: ['src-collignon-1841', 'src-beautes-1845'] },
   { id: 'fx-moon', act: 2, scenes: [8, 10], uv: [0.45, 0.32], type: 'History', title: 'Brides who dance at midnight',
     body: 'Heinrich Heine wrote in 1837 that the Wilis are brides who died before their wedding. Théophile Gautier took the legend into the libretto.', refs: ['heine'] },
 ];

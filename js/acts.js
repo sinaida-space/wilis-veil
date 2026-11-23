@@ -30,10 +30,10 @@ export const TIERS = [
 // estimated from). depth: the depth map; near, far: the distance from home (metres) of the nearest and the farthest
 // value in it (the map holds relative inverse depth, so distance = 1 / lerp(1 / far, 1 / near, d)).
 const W = 16;
-// Credits are DRAFT (facts from the photo-research handoff n1).
+// Credits are DRAFT.
 export const PAINTINGS = [
-  { src: 'assets/acts/giselle-1841-act1.webp', depth: 'assets/acts/act1-depth.webp', aspect: 1280 / 638, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
-    credit: 'Act I set of the 1841 premiere, engraving by Collignon and Timms. Bibliothèque nationale de France. Public domain.' },
+  { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
+    credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
     credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
@@ -47,6 +47,13 @@ export const PAINTINGS = [
     credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public domain.' },
   { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 7, far: 50, n: 120000,
     credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public domain.' },
+  // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
+  { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 7, far: 45, n: 120000,
+    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+  { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 7, far: 45, n: 120000,
+    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+  { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 7, far: 45, n: 120000,
+    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
 // A home for the new pictures: centred, far enough back that the picture's width fills the view.
@@ -82,10 +89,10 @@ export const SCENES = [
   { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, pic: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
   { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, pic: 0, print: null },              // two doors: on the stage between them
   { ...stand(2, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.5]), act: 0, pic: 2, print: null },              // Giselle and Loys: the waltz under the tree
-  { ...stand(0, [0.38, 0.95, 5, 1.2], [0.13, 0.55, 0.48]), act: 0, pic: 0, print: [0.06, 0.72] },   // the cottage: Berthe's warning
-  { ...stand(0, [0.46, 0.7, 12, 1.0], [0.585, 0.22, 0.02]), act: 0, pic: 0, print: [0.7, 0.34] },   // up the road toward the castle: the hunt
-  { ...stand(4, [0.5, 0.9, 4, 0.8], [0.45, 0.58, 0.45]), act: 0, pic: 4, print: null },             // the centre of the stage: the harvest
-  { ...stand(0, [0.7, 0.95, 4.5, 1.1], [0.6, 0.75, 0.5]), act: 0, pic: 0, print: [0.5, 0.86] },     // the centre again: the sword, the mad scene
+  { ...stand(4, [0.5, 0.9, 4, 0.8], [0.45, 0.58, 0.45]), act: 0, pic: 4, print: [0.2, 0.7] },   // the cottage: Berthe's warning
+  { ...stand(8, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.4]), act: 0, pic: 8, print: [0.8, 0.6] },   // up the road toward the castle: the hunt
+  { ...stand(7, [0.5, 0.9, 4, 0.8], [0.5, 0.45, 0.4]), act: 0, pic: 7, print: null },             // the centre of the stage: the harvest
+  { ...stand(9, [0.5, 0.9, 4, 0.8], [0.45, 0.6, 0.4]), act: 0, pic: 9, print: [0.2, 0.75] },     // the centre again: the sword, the mad scene
   { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
   { ...stand(5, [0.5, 0.8, 4, 0.8], [0.5, 0.25, 0.35]), act: 1, pic: 5, print: null },           // among the Wilis: Myrtha
   { ...stand(6, [0.5, 0.85, 4, 0.8], [0.5, 0.3, 0.35]), act: 1, pic: 6, print: null },           // the path into the forest: Albrecht

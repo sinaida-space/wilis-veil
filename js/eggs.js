@@ -28,8 +28,8 @@ console.log(
 // Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line DRAFT
 // caption taken from the site's sourced texts. Plain DOM and CSS, no libraries; images load only when the game opens.
 const PAIRS = [
-  { id: 'act1', src: 'assets/acts/giselle-1841-act1.webp', fit: 'cover', pos: '30% 50%', alt: 'Engraving of the Act I village, 1841',
-    cap: 'The Act I village of the 1841 premiere, engraved by Collignon and Timms', ref: 'src-collignon-1841' },
+  { id: 'act1', src: 'assets/acts/act-village-1845.webp', fit: 'cover', pos: '50% 50%', alt: 'Engraving of Giselle’s village, 1845',
+    cap: 'Giselle’s village, a vignette by Jules Collignon, 1845', ref: 'src-beautes-1845' },
   { id: 'act2', src: 'assets/acts/giselle-1910-act2.webp', fit: 'cover', pos: '50% 50%', alt: 'Photograph of the Act II forest, 1910',
     cap: 'Anna Pavlova and Mikhail Mordkin in the Act II forest, 1910', ref: 'src-sayre-1910' },
   { id: 'grisi', src: 'archive/1842-grisi-giselle-chalon-robinson-lithograph.webp', fit: 'cover', pos: '50% 30%', alt: 'Lithograph of Carlotta Grisi as Giselle, 1842',
