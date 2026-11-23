@@ -136,4 +136,7 @@ export const LAYERS = [
   { id: 'wili-skirts', act: 2, scenes: [8], uv: [0.16, 0.3], type: 'Productions', title: 'Skirts that touch the\u00a0ground',
     body: 'Costume shops still cut the Wilis’ tutus to a rule. At Boston Ballet, whose Giselle is dressed in Peter Farmer’s designs, the skirts are longer than a usual Romantic tutu and reach the ribbons of the pointe shoes, so that in a high arabesque the hem touches the floor. Only Giselle wears pure white there, because she is new to the forest; the other Wilis wear grey tulle and bodices wrapped in ivy (Boston Ballet, n.d.).',
     refs: ['src-bostonballet-costumes'] },
+  { id: 'moon-phase', act: 2, scenes: [7], uv: [0.84, 0.3], type: 'Libretto', title: 'Which moon?',
+    body: 'Gautier sets Act II in the blue light of a very bright moon over the grave. In scene II midnight strikes in the distance, the hour when the Wilis go to their ball, and they dance on until the first rays of the sun. A moon that is bright at midnight and still up towards dawn is, by plain astronomy, full or nearly so: a full moon rises around sunset, stands highest near midnight and sets around sunrise. Act I is the grape harvest, so the libretto points to a full moon at harvest time, though Gautier never names a date (Gautier, 1882; NASA, n.d.).',
+    refs: ['src-gautier-1882', 'src-nasa-moon'] },
 ];
