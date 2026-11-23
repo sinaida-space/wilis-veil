@@ -152,4 +152,7 @@ export const LAYERS = [
   { id: 'whose-orchestra', act: 2, scenes: [9], uv: [0.62, 0.3], type: 'Productions', title: 'Whose orchestra?',
     body: 'What you hear in the theatre is rarely Adam’s own orchestration. Nigel Gaynor, music director and principal conductor of Queensland Ballet, says that most companies today play arrangements with more drama and intensity than Adam’s scoring. His own keeps the traditions, among them the famous viola solo of Act II. Every company that stages Giselle chooses its version of the score as well as of the steps (Queensland Ballet, 2022).',
     refs: ['src-qb-music'] },
+  { id: 'many-versions', act: 2, scenes: [9], uv: [0.3, 0.4], type: 'Productions', title: 'One Giselle, many versions',
+    body: 'No company dances the Giselle of 1841 exactly. Coralli and Perrot made it in Paris; Henri Justamant notated the Paris staging in the 1860s; Marius Petipa reworked it in St Petersburg, and his version was written down in Stepanov notation around 1900. Each later staging keeps, cuts or rewrites what came down, and so does the score. Pacific Northwest Ballet’s staging draws on both notations, and Marian Smith and Doug Fullington write about a new edition of Adam’s score built from its 1841 sources (Urista, 2011; Smith & Fullington, n.d.; Fullington & Smith, 2024).',
+    refs: ['src-urista-2011', 'src-pnb-giselle', 'src-houghton-sergeev', 'src-takte-2024'] },
 ];
