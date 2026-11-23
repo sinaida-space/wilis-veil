@@ -142,7 +142,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     host.textContent = ''; items = [];
     // The stage pictures' own anchors (js/stage-uv.js) win over the uv set on the earlier paintings.
     const at = (L) => STAGE_UV[L.id] || L;
-    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: EXPERT(L) }));
+    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: (at(L).at && at(L).at[i]) || at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: EXPERT(L) }));
     const pr = print(i);
     if (pr) list.push({ id: `print-${i}`, act, uv: pr.uv, print: true, label: `${UI.openPrint}: ${pr.caption}` });
     for (const it of list) {
