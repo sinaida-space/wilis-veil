@@ -401,7 +401,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .pel-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; line-height: 1; padding: 3px 5px; background: var(--pp); opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s 0.5s; }
 .pel-tag.on { opacity: 1; visibility: visible; transition: opacity 0.5s ease, visibility 0s; }
-.pel-tag.room { font-weight: 600 !important; pointer-events: auto; }
+.pel-tag.room { font-weight: 600 !important; pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 1px var(--pi); }   /* framed: the rooms read as buttons */
 .pel-tag.room.on:hover, .pel-tag.room.hot { background: var(--pi); color: var(--pp); }
 .pel-tag.cap { color: var(--pg); font-size: 11px; background: transparent; }
 
@@ -1112,6 +1112,12 @@ body:has(.sm:not([hidden])) .dq, body:has(.sm:not([hidden])) .hint { visibility:
 .lp-exp::after { inset: 6px; border-color: rgba(220, 232, 255, 0.8); box-shadow: 0 0 0 4px rgba(220, 232, 255, 0.14); animation-duration: 3.8s; }
 @keyframes lp-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
 html.reduce .lp::before, html.reduce .lp::after { animation: none; }
+/* Contrast on light prints: a dark hairline under the glow, so a point reads on cream paper as well as on night. */
+.lp::before { box-shadow: 0 0 0 1px rgba(24, 16, 8, 0.55), 0 0 18px 6px rgba(255, 236, 200, 0.45); }
+.act-ii .lp::before { box-shadow: 0 0 0 1px rgba(8, 12, 24, 0.55), 0 0 18px 6px rgba(190, 215, 255, 0.45); }
+/* Hover: the point grows and its ring holds still, so it is clear it can be clicked. */
+.lp:hover::before { animation: none; transform: scale(1.35); }
+.lp:hover::after { animation: none; opacity: 1; transform: scale(1.1); }
 .dz-btn svg { display: block; margin: auto; fill: #f7f3ea; opacity: 0.85; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6)); }
 .dz-btn svg circle { fill: #e9c548; }
 .dz-btn:hover svg { opacity: 1; }

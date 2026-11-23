@@ -63,6 +63,15 @@ export function initMap({ bar, titles, onJump }) {
 
 // ---------- The story orbs: the things on the stage (js/labels.js) as glowing orbs, no text over the picture ----------
 // Each orb opens a small card with the object's story and its sources. Only labels with a story become orbs.
+// Found orbs are kept with the scene notes' found list (js/spots.js reads the same key), and each change asks the
+// scene counter to recount.
+const FOUND = 'wv-found', orbId = (L) => `orb:${L.text}`;
+const foundSet = () => { try { return new Set(JSON.parse(localStorage.getItem(FOUND) || '[]')); } catch (e) { return new Set(); } };
+function keepOrb(L) {
+  const f = foundSet(); f.add(orbId(L));
+  try { localStorage.setItem(FOUND, JSON.stringify([...f])); } catch (e) { /* storage unavailable */ }
+  dispatchEvent(new Event('wv-found'));
+}
 export function initLabels({ acts }) {
   const host = document.createElement('div'); host.className = 'gl-host';
   document.body.append(host);
@@ -73,7 +82,7 @@ export function initLabels({ acts }) {
   const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const closeCard = () => { if (card.hidden) return; card.hidden = true; items.forEach((x) => x.el.setAttribute('aria-expanded', 'false')); if (from && from.isConnected) from.focus({ preventScroll: true }); };
   function openStory(L, btn) {
-    const S = L.story; from = btn; btn.classList.add('found'); btn.setAttribute('aria-expanded', 'true');
+    const S = L.story; from = btn; btn.classList.add('found'); btn.setAttribute('aria-expanded', 'true'); keepOrb(L);
     const paras = (Array.isArray(S.body) ? S.body : String(S.body || '').split(/\n\s*\n/)).filter((t) => t.trim()).map((t) => `<p class="lp-body">${escH(nb(t.trim()))}</p>`).join('');
     const refs = (S.refs || []).map((r) => (typeof r === 'string' ? `<li>${escH(nb(r))}</li>` : `<li>${r.u ? `<a href="${escH(r.u)}" target="_blank" rel="noopener">${escH(nb(r.t || r.u))} ↗</a>` : escH(nb(r.t || ''))}</li>`)).join('');
     card.innerHTML = `<header><p class="lp-tag">${escH(L.text)}</p><button type="button" class="lp-x">Close</button></header><h2 id="gl-h" tabindex="-1">${escH(nb(S.title || L.text))}</h2>${paras}${refs ? `<h3>Sources</h3><ul class="lp-refs">${refs}</ul>` : ''}`;
@@ -84,14 +93,16 @@ export function initLabels({ acts }) {
   return {
     render(i) {
       closeCard(); host.replaceChildren();
+      const seen = foundSet();
       items = LABELS.filter((L) => L.story && L.scenes.includes(i)).map((L) => {
         const el = document.createElement('button');
-        el.type = 'button'; el.className = 'lp lp-story'; el.hidden = true;
+        el.type = 'button'; el.className = `lp lp-story${seen.has(orbId(L)) ? ' found' : ''}`; el.hidden = true;
         el.setAttribute('aria-label', nb(L.text)); el.setAttribute('aria-haspopup', 'dialog'); el.setAttribute('aria-expanded', 'false');
         el.addEventListener('click', () => { if (!card.hidden && from === el) closeCard(); else openStory(L, el); });
         host.append(el);
         return { el, L };
       });
+      dispatchEvent(new Event('wv-found'));
     },
     frame(here, avoid, floor) {
       for (const { el, L } of items) {

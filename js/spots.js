@@ -50,7 +50,8 @@ export const UI = {
 const KEY = 'wv-found';
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage unavailable */ }
-const keep = (id) => { found.add(id); try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ } };
+// Merge with what is stored: js/guide.js keeps the story orbs under the same key.
+const keep = (id) => { found.add(id); try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach((x) => found.add(x)); localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ } };
 
 // Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
 // (libretto, history, productions). The orb carries no name; the card says who and cites the source.
@@ -59,6 +60,7 @@ const tagOf = (L) => (EXPERT(L) ? 'What experts say' : 'The story');   // DRAFT
 export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   const host = document.createElement('div'); host.className = 'lp-host'; document.body.append(host);
   const count = document.createElement('p'); count.className = 'lp-count'; document.getElementById('scenes').append(count);
+  addEventListener('wv-found', () => renderCount());
   const card = document.createElement('section');
   card.className = 'lp-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'lp-h');
   document.body.append(card);
@@ -133,8 +135,10 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   }
 
   // ---------- Per scene ----------
+  // The story orbs on the stage objects (js/guide.js) count too: every glowing point in the scene is one to find.
   function renderCount() {
-    const n = items.length, f = items.filter((it) => found.has(it.id)).length;
+    const orbs = [...document.querySelectorAll('.gl-host .lp-story')];
+    const n = items.length + orbs.length, f = items.filter((it) => found.has(it.id)).length + orbs.filter((o) => o.classList.contains('found')).length;
     count.textContent = n ? UI.count(f, n) : '';
   }
   function render(i, act) {
