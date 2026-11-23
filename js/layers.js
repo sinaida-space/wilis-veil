@@ -142,4 +142,14 @@ export const LAYERS = [
   { id: 'reading-mime', act: 1, scenes: [3], uv: [0.8, 0.36], type: 'Productions', title: 'Reading the\u00a0mime',
     body: 'At its premiere in 1841 Giselle was billed as a ballet-pantomime, and nearly half of it is still action and mime. A few gestures unlock it. Giselle points to her ring finger: she is engaged. She rolls her hands above her head: she loves to dance. She clasps her hands to her chest: she loves Albrecht. Berthe’s warning is the longest mime passage in the ballet. In Pacific Northwest Ballet’s staging she says, in gesture: listen well, over there in the dark night the earth opens, and phantoms come out (Royal Ballet and Opera, n.d.; Pacific Northwest Ballet, 2026).',
     refs: ['src-rbo-essentials', 'src-pnb-mime'] },
+  // ---------- Music and instruments (pass 34, DRAFT) ----------
+  { id: 'horn-distance', act: 1, scenes: [4], uv: [0.86, 0.3], type: 'History', title: 'A\u00a0horn in\u00a0the\u00a0distance',
+    body: 'Adam gives the hunt its own motif, played on a horn as if from far away. It is a stock sound of the hunt in ballet music, heard again in Swan Lake. Like Adam’s other motifs, it helps drive the action and sets the mood for the mime (Royal Ballet and Opera, n.d.).',
+    refs: ['src-rbo-essentials'] },
+  { id: 'love-theme-breaks', act: 1, scenes: [6], uv: [0.9, 0.7], type: 'History', title: 'The love theme breaks',
+    body: 'Adam writes a sweet, harmonious motif for Giselle and Albrecht. When the deception comes out it returns, broken into fragments and altered chromatically (Royal Ballet and Opera, n.d.).',
+    refs: ['src-rbo-essentials'] },
+  { id: 'whose-orchestra', act: 2, scenes: [9], uv: [0.62, 0.3], type: 'Productions', title: 'Whose orchestra?',
+    body: 'What you hear in the theatre is rarely Adam’s own orchestration. Nigel Gaynor, music director and principal conductor of Queensland Ballet, says that most companies today play arrangements with more drama and intensity than Adam’s scoring. His own keeps the traditions, among them the famous viola solo of Act II. Every company that stages Giselle chooses its version of the score as well as of the steps (Queensland Ballet, 2022).',
+    refs: ['src-qb-music'] },
 ];
