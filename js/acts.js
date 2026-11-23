@@ -9,8 +9,10 @@
 // pixel is unprojected from the act's home eye into a real volume, so the scene cameras stand INSIDE the world.
 // Full: the volume as textured Gaussian splats: each carries its own patch of the picture, is stretched along the local
 // brush direction (the image gradient), shimmers and drifts a little. Past the picture's edges the world goes on
-// (mirrored colour and depth, the ground running on toward the walker) and fades into darkness and haze, so no edge of
-// the picture is ever seen. Splats on a depth step are shrunk, so foreground and background part cleanly.
+// (mirrored colour and depth, the ground running on toward the walker) into the stage box round every set, so no edge
+// of the picture is ever seen. Splats on a depth step are shrunk, so foreground and background part cleanly.
+// One stage: all eleven sets stand in the same place. A scene change dissolves one set into dust while the next
+// unfolds out of it, its depth gathered into pop-up paper layers (see popup and buildShell).
 // Light: the same volume as one displaced mesh (torn at depth steps), with the same haze, light and glow particles.
 import { clamp, lerp, smoothstep } from './math.js';
 
@@ -37,28 +39,32 @@ export const PAINTINGS = [
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
     credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
-  { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 7, far: 45, n: 120000,
+  { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
     credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public domain.' },
-  { src: 'assets/acts/act-dawn-1845.webp', depth: 'assets/acts/act-dawn-1845-depth.webp', aspect: 1400 / 1686, act: 1, near: 7, far: 50, n: 120000,
+  { src: 'assets/acts/act-dawn-1845.webp', depth: 'assets/acts/act-dawn-1845-depth.webp', aspect: 1400 / 1686, act: 1, near: 5, far: 50, n: 120000,
     credit: 'Mlle Carlotta Grisi dans Giselle, anonymous lithograph, 1845. New York Public Library. Public domain.' },
-  { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 7, far: 45, n: 120000,
+  { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public domain.' },
-  { src: 'assets/acts/act-myrtha-1844.webp', depth: 'assets/acts/act-myrtha-1844-depth.webp', aspect: 2715 / 3380, act: 1, near: 7, far: 50, n: 120000,
+  { src: 'assets/acts/act-myrtha-1844.webp', depth: 'assets/acts/act-myrtha-1844-depth.webp', aspect: 2715 / 3380, act: 1, near: 5, far: 50, n: 120000,
     credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public domain.' },
-  { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 7, far: 50, n: 120000,
+  { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 5, far: 50, n: 120000,
     credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public domain.' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
-  { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 7, far: 45, n: 120000,
+  { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
-  { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 7, far: 45, n: 120000,
+  { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 5, far: 45, n: 120000,
     credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
-  { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 7, far: 45, n: 120000,
+  { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
-// A home for the new pictures: centred, far enough back that the picture's width fills the view.
-PAINTINGS.forEach((P) => { if (!P.home) { const ht = W / P.aspect; P.home = [0, ht * 0.45, 19]; } });
+// A home for the new pictures: centred, close enough that the picture's width fills a wide screen (16:10), so the set
+// fills the frame and its run-on stays at the edges of the view.
+PAINTINGS.forEach((P) => { if (!P.home) { const ht = W / P.aspect; P.home = [0, ht * 0.5, 11.5]; } });
 const HT = PAINTINGS.map((P) => W / P.aspect);
+// The stage floor under each set (the hinge its pop-up layers fold on): the foot of the picture seen 1.6 times as far
+// as the picture plane, about where its ground meets the front of the set.
+const FLOOR = PAINTINGS.map((P) => P.home[1] * (1 - 1.6));
 // How far the world runs on past the picture, in picture heights (it has faded out by FADE).
 const FADE = 0.42, OUT_KEEP = 0.45;
 const margins = (i) => ({ u: FADE / PAINTINGS[i].aspect, top: FADE, bot: FADE * 1.3 });
@@ -99,16 +105,17 @@ export const SCENES = [
   { ...stand(3, [0.5, 0.88, 4, 0.8], [0.45, 0.62, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn over the lake, the cross
 ];
 
-// ---------- One path through every print ----------
-// The prints stand one behind the other along a single path (z falls as you walk on), GAP metres apart, in the order
-// the scenes use them. Each print keeps its own frame; OFF moves it to its place on the path. Between two prints the
-// path runs between rows of wings cut from the act's own prints (buildFlats).
-const GAP = 34;
+// ---------- One stage ----------
+// Every print is a set on the same stage, in the same place, as on a real stage where the scenery changes and the
+// house stays: no corridor between prints. A scene change dissolves one set into mist and gathers the next out of it,
+// its paper layers unfolding from the floor like a pop-up book. Around the sets stands the stage box (buildShell): its
+// floor, wings, borders and back wall wear the current print, blurred, so from any place on the rails and any turn
+// of the view the frame is full.
 export const OFF = PAINTINGS.map(() => [0, 0, 0]);
-const ORDER = [];
-SCENES.forEach((S) => { if (!ORDER.includes(S.pic)) ORDER.push(S.pic); });
-ORDER.forEach((p, k) => { OFF[p] = [0, 0, -GAP * k]; });
-SCENES.forEach((S) => { const o = OFF[S.pic]; S.eye = S.eye.map((x, k) => x + o[k]); S.look = S.look.map((x, k) => x + o[k]); });
+// How far the view may turn off the rails (radians), and how far the visitor may walk along it (metres): soft limits,
+// so a drag still answers but never looks past the box.
+const YAW_MAX = 0.32, PITCH_MAX = 0.14, WALK_MIN = -2.5, WALK_MAX = 3.5;
+const soft = (x, m) => m * Math.tanh(x / m);
 const tr = (M, o) => mul(M, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o[0], o[1], o[2], 1]);
 
 // ---------- Light per moment ----------
@@ -166,8 +173,12 @@ const colAt = (im, u, t) => { const x = clamp(Math.floor(u * im.cw), 0, im.cw - 
 
 // The world at a place on the picture, inside it or past its edges: the point, its s, how much of it shows (op: 1 on
 // the picture, fading to 0 FADE picture heights out, a little dimmer far back) and its depth step (edge).
+// Pop-up: the print's depth gathered into a few paper layers standing one behind another, each keeping a little of
+// its own relief; between two layers the paper steps back (the Light mesh tears there, the splats shrink).
+const LAYERS = 5, POP = 0.55;
+const popup = (d) => { const x = d * LAYERS, k = Math.floor(x), f = x - k; return lerp(d, (k + smoothstep(0.25, 0.75, f)) / LAYERS, POP); };
 function worldAt(im, i, u, t, jit = 1) {
-  const uc = mirror(u), tc = mirror(t), d = mapAt(im, im.z, uc, tc);
+  const uc = mirror(u), tc = mirror(t), d = popup(mapAt(im, im.z, uc, tc));
   let w = place(i, u, t, toDist(i, d) * jit);
   if (t > 1) {   // below the picture the ground runs on toward the walker: the bottom row's height, held level
     const E = PAINTINGS[i].home, b = place(i, u, 1, toDist(i, mapAt(im, im.z, uc, 0.998))), qy = (1 - t) * HT[i];
@@ -270,51 +281,27 @@ export function buildPrint(img, dimg, i) {
   return { im: { z: im.z, e: im.e, zw: im.zw, zh: im.zh, cw: im.cw, ch: im.ch }, mesh, paint: { data: pk.data, n: pk.n, nIn: s.nIn } };
 }
 
-// The path's own world is built from the prints themselves. Each piece is a foreground object cut out of one of the
-// act's prints with its depth map (the nearest layer of a crop: a tree, a cottage, a tomb, a group of figures), given
-// its relief from the depth, and set down beside the path at its own scale and turn; the placing is procedural, the
-// drawing is the print's. Every point is a stroke of the print's ink, light on the dark. aS.z: height share for the wind.
-// imgs: per print, { px, z, cw, ch } read small; Act I takes the Act I prints, Act II the Act II prints.
-export function buildFlats(act, imgs) {
-  const a = [], r = rng(410 + act), K = act === 0 ? [0, 5] : [6, 9];
-  const z0 = -GAP * K[0] + 16, z1 = -GAP * K[1] - 40;
-  const tint = act === 0 ? [1.0, 0.9, 0.74] : [0.78, 0.86, 1.0];
-  const piece = (im, side, zc) => {
-    const cwid = Math.floor(im.cw * (0.28 + r() * 0.17)), chei = Math.floor(im.ch * (0.5 + r() * 0.3));
-    const cx0 = Math.floor(r() * (im.cw - cwid)), cy0 = im.ch - chei - Math.floor(r() * im.ch * 0.1);
-    // The crop's nearest layer: points nearer than its 60th percentile of depth (the maps hold inverse depth).
-    const ds = []; for (let y = 0; y < chei; y += 4) for (let x = 0; x < cwid; x += 4) ds.push(im.z[(cy0 + y) * im.cw + cx0 + x]);
-    ds.sort((p, q) => p - q); const cut = ds[Math.floor(ds.length * 0.6)] || 0.5, span = Math.max(0.05, (ds[ds.length - 1] || 1) - cut);
-    const Hm = 6 + r() * 5, Wm = Hm * cwid / chei, R = 2 + r() * 2.5, flip = r() < 0.5 ? -1 : 1;
-    const yaw = side * (0.35 + r() * 0.6), cs = Math.cos(yaw), sn = Math.sin(yaw);
-    const xc = side * (9 + Wm * 0.5 + r() * 6), keep = Math.min(1, 1100 / (cwid * chei * 0.25));
-    for (let y = 0; y < chei; y++) for (let x = 0; x < cwid; x++) {
-      const k0 = (cy0 + y) * im.cw + cx0 + x, d = im.z[k0]; if (d < cut) continue;
-      const o = k0 * 4, l = (im.px[o] * 0.3 + im.px[o + 1] * 0.59 + im.px[o + 2] * 0.11) / 255, ink = 1 - l;
-      if (ink < 0.28 || r() > keep * ink * 1.6) continue;
-      const lx = ((x + r() - 0.5) / cwid - 0.5) * Wm * flip, ly = (1 - (y + r() - 0.5) / chei) * Hm, lz = -((d - cut) / span) * R + R * 0.5;
-      const k = 0.15 + 0.35 * ink;
-      a.push(xc + lx * cs - lz * sn, ly, zc + lx * sn + lz * cs, tint[0] * (0.7 + 0.3 * im.px[o] / 255) * k, tint[1] * (0.7 + 0.3 * im.px[o + 1] / 255) * k, tint[2] * (0.7 + 0.3 * im.px[o + 2] / 255) * k, r() * 100, 10, 0.25 * ly / Hm, 0.8, 0, 0, 1, 1);
-    }
-  };
-  let pick = 0;
-  for (let z = z0; z > z1; z -= 5 + r() * 3) for (const side of [-1, 1]) { const im = imgs[pick++ % imgs.length]; if (im) piece(im, side, z + (r() - 0.5) * 3); }
-  return a;
-}
 
-// Reads a print small (for the wings) and builds one act's wings, shuffled for tiers. Runs in the worker or here.
-export function readSmall(img, dimg, w = 360) {
-  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, cw = w, ch = Math.round(w * ih / iw);
-  const cv = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(cw, ch);
-  cv.width = cw; cv.height = ch;
-  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
-  const px = cx.getImageData(0, 0, cw, ch).data;
-  cx.drawImage(dimg, 0, 0, cw, ch); const dd = cx.getImageData(0, 0, cw, ch).data, z = new Float32Array(cw * ch);
-  for (let k = 0; k < cw * ch; k++) z[k] = dd[k * 4] / 255;
-  return { px, z, cw, ch };
+// The stage box: floor, wings, borders and back wall as one closed grid round every set and every camera. It carries
+// no picture of its own: each vertex takes the colour of the current print seen from the print's home, blurred deep,
+// so the print runs on into the box as its own light and colour, never as a doubled object.
+const BOX = { x: 40, y0: -25, y1: 40, z0: -75, z1: 35 }, BN = 24;
+function buildShell() {
+  const v = [], ix = [];
+  const face = (o, a, b) => {
+    const base = v.length / 3;
+    for (let j = 0; j <= BN; j++) for (let i = 0; i <= BN; i++) v.push(o[0] + a[0] * i / BN + b[0] * j / BN, o[1] + a[1] * i / BN + b[1] * j / BN, o[2] + a[2] * i / BN + b[2] * j / BN);
+    for (let j = 0; j < BN; j++) for (let i = 0; i < BN; i++) { const k = base + j * (BN + 1) + i; ix.push(k, k + 1, k + BN + 1, k + 1, k + BN + 2, k + BN + 1); }
+  };
+  const { x, y0, y1, z0, z1 } = BOX, X = 2 * x, Y = y1 - y0, Z = z1 - z0;
+  face([-x, y0, z0], [X, 0, 0], [0, Y, 0]);   // back wall
+  face([-x, y0, z1], [X, 0, 0], [0, Y, 0]);   // the house side
+  face([-x, y0, z0], [0, 0, Z], [0, Y, 0]);   // wings
+  face([x, y0, z0], [0, 0, Z], [0, Y, 0]);
+  face([-x, y0, z0], [X, 0, 0], [0, 0, Z]);   // floor
+  face([-x, y1, z0], [X, 0, 0], [0, 0, Z]);   // borders
+  return { v: new Float32Array(v), ix: new Uint16Array(ix) };
 }
-export const flatSources = (act) => PAINTINGS.filter((P) => P.act === act).map((P) => [P.src, P.depth]);
-export function packFlats(act, imgs) { return pack(buildFlats(act, imgs), 51 + act); }
 
 // Shuffle whole points so that any prefix is an even sample: a lower tier draws the first n.
 function pack(arr, seed) {
@@ -370,7 +357,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2)
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
-uniform float uLift, uPathA, uMad, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
+uniform float uFloor, uLift, uPathA, uMad, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
@@ -436,8 +423,14 @@ void main() {
   // The act forms out of drifting dust, and lifts back into it when the other act takes over.
   float sc = 1.0 - uForm;
   if (sc > 0.001) {
+    if (k == 0) {
+      // A set's paper layers fold down onto the stage floor as it goes and unfold from it as it comes, like a pop-up
+      // page; each point keeps its own layer, so the fold moves whole sheets.
+      float fold = smoothstep(0.0, 1.0, sc) * 1.3, h = p.y - uFloor;
+      p.y = uFloor + h * cos(fold); p.z -= h * sin(fold);
+    }
     vec3 dir = normalize(vec3(h1(seed + 1.1) - 0.5, h1(seed + 2.3) * 0.8, h1(seed + 3.7) - 0.5) + 1e-3);
-    p += dir * sc * (3.0 + 9.0 * h1(seed + 4.4)) + vec3(0.0, sc * 2.0, 0.0);
+    p += dir * sc * sc * (1.0 + 3.0 * h1(seed + 4.4)) + vec3(0.0, sc * 0.8, 0.0);   // the dust it turns into
   }
   // The curtain lands: the world starts gathered round the walker and spreads out to its places.
   if (uArrive > 0.001) {
@@ -468,7 +461,7 @@ void main() {
     // Past the picture the world fades into darkness (colour) and thins (coverage); close to the eye it dissolves, so
     // the walker passes through leaves instead of into a wall.
     float op = aO.x, nf = smoothstep(1.2, 4.5, gl_Position.w) * (1.0 - smoothstep(30.0, 64.0, ps));   // near and oversized splats fade, so walking in passes through the picture instead of into blots
-    vC = aC; vF = sqrt(op) * L * (1.0 - 0.7 * smoothstep(0.0, 0.18, max(max(-vUV.x, vUV.x - 1.0), max(-vUV.y, vUV.y - 1.0))));
+    vC = aC; vF = sqrt(op) * L * (1.0 - 0.2 * smoothstep(0.0, 0.18, max(max(-vUV.x, vUV.x - 1.0), max(-vUV.y, vUV.y - 1.0))));
     // Seen from the side a print is only a relief: it dissolves as the view turns away from its own eye line, and the
     // path's world of points takes over.
     float ax = dot(normalize(p - uEye), normalize(p - uHome));
@@ -522,8 +515,29 @@ void main() {
   if (vTear > uCull) discard;
   float f = sqrt(vOp), w = wt(vW) * uWt * f * smoothstep(0.5, 2.2, vW);
   float outD = max(max(-vT.x, vT.x - 1.0), max(-vT.y, vT.y - 1.0));
-  vec3 c = live(hand(texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb, vT, uHand), vT, uHand) * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
+  vec3 c = live(hand(texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb, vT, uHand), vT, uHand) * (1.0 - 0.2 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
   o = vec4(c * w * f, w);
+}`;
+const SV = `#version 300 es
+layout(location=0) in vec3 aP;
+uniform mat4 uVP; uniform vec3 uHome; uniform vec2 uCanvas;
+out vec2 vT;
+void main() {
+  // The print as seen from its home, run on past its edges: anything beside or behind home folds back in front of it.
+  vec3 d = aP - uHome; float dz = min(d.z, -0.35 * length(d));
+  vec2 q = uHome.xy + d.xy * (uHome.z / -dz);
+  vT = vec2(q.x / uCanvas.x + 0.5, 1.0 - q.y / uCanvas.y);
+  gl_Position = uVP * vec4(aP, 1.0);
+}`;
+const SF = `#version 300 es
+precision mediump float;
+uniform sampler2D uTex; uniform float uWt, uHand;
+in vec2 vT; out vec4 o;
+${HAND}
+void main() {
+  vec2 m = 1.0 - abs(1.0 - mod(vT, 2.0));   // mirrored, as the texture wraps
+  vec3 c = live(hand(textureLod(uTex, vT, 7.0).rgb, m, uHand), m, uHand) * 0.8;
+  o = vec4(c * uWt, uWt);
 }`;
 const FS = `#version 300 es
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
@@ -632,6 +646,7 @@ const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // two scenes it walks an eased path; from Act I to Act II it rises and draws back while one world gives way to the other.
 // walk: metres the visitor has walked along the view (forward +, back -), kept level so the horizon stays put.
 function cameraAt(s, yaw, pitch, t, walk = 0) {
+  yaw = soft(yaw, YAW_MAX); pitch = soft(pitch, PITCH_MAX); walk = clamp(walk, WALK_MIN, WALK_MAX);
   const i = clamp(Math.floor(s), 0, SCENES.length - 2), f0 = clamp(s - i, 0, 1), f = f0 * f0 * (3 - 2 * f0), a = SCENES[i], b = SCENES[i + 1];
   const arc = Math.sin(Math.PI * f0), pull = arc * (i === 6 ? 4 : 0.4);
   const e = a.eye.map((x, k) => lerp(x, b.eye[k], f) + (k === 2 ? pull : k === 1 ? pull * 0.3 : 0));
@@ -648,7 +663,7 @@ function cameraAt(s, yaw, pitch, t, walk = 0) {
 
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
-  const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF);
+  const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF), PS0 = compile(gl, SV, SF);
   // Per act: the picture as a mipmapped texture, its pixels and depth, the splats (built only for Full, once), the
   // mesh (always, it is small), the glow set.
   const vao = (arr, seed) => {
@@ -668,24 +683,25 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   };
   const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
   const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
-  const paths = [{ va: null, n: 0 }, { va: null, n: 0 }];   // filled when the wings are built (makeFlats)
+  const paths = [{ va: null, n: 0 }, { va: null, n: 0 }];   // the old corridor of wings: no longer built (one stage now)
+  const shell = (() => {
+    const { v, ix } = buildShell(), va = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer();
+    gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { va, n: ix.length };
+  })();
   const build = () => { if (T.splat) acts.forEach((a) => { if (a.pk && !a.paint.va) { a.paint = { ...vao(a.pk), nIn: a.pk.nIn }; a.pk = null; } }); };
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
   // The worker builds; if module workers are missing, the same build runs here.
   let worker = null; const waiting = new Map();
   try {
     worker = new Worker(new URL('./build-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => { const key = data.flats !== undefined ? 'f' + data.flats : data.i, w = waiting.get(key); waiting.delete(key); if (w) (data.err ? w[1](data.err) : w[0](data)); };
+    worker.onmessage = ({ data }) => { const key = data.i, w = waiting.get(key); waiting.delete(key); if (w) (data.err ? w[1](data.err) : w[0](data)); };
     worker.onerror = () => { worker = null; waiting.forEach((w) => w[1]('worker')); waiting.clear(); };
   } catch (e) { worker = null; }
   const abs = (u) => new URL(u, location.href).href;
-  // The wings of both acts: the act's prints read small, cut into flats (buildFlats), uploaded when ready.
-  const flatsReady = (act, pk) => { paths[act] = vao(pk); };
-  [0, 1].forEach((act) => {
-    const srcs = flatSources(act).map(([u, d]) => [abs(u), abs(d)]);
-    if (worker) { waiting.set('f' + act, [(d) => flatsReady(act, d.pk), () => {}]); worker.postMessage({ flats: act, srcs }); return; }
-    Promise.all(srcs.map(([u, d]) => Promise.all([load(u), load(d)]))).then((ims) => flatsReady(act, packFlats(act, ims.map(([im, dm]) => readSmall(im, dm)))));
-  });
   const make = (i) => {
     const P = PAINTINGS[i];
     if (worker) return new Promise((res, rej) => { waiting.set(i, [res, rej]); worker.postMessage({ i, src: abs(P.src), depth: abs(P.depth) }); });
@@ -708,7 +724,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     }).catch(() => { acts[i].asked = false; });
   };
   [0, 1].forEach((i) => { want(i); if (onStep) onStep(i); });
-  const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0), PL = finish(gl, PL0);
+  const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0), PL = finish(gl, PL0), PS = finish(gl, PS0);
 
   // Targets: allocated once, at the largest size this screen can show at the tier's pixel ratio, so a resize
   // (the phone toolbar, a rotation) never reallocates. The float check runs only here.
@@ -786,6 +802,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
         gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0); gl.uniform1f(U.uMad, P.src.includes('act-mad-') ? madA : 0);
         gl.uniformMatrix4fv(U.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(U.uEye, sub3(cam.e, OFF[i]));
+        gl.uniform1f(U.uFloor, FLOOR[i]);
       } else {
         gl.uniformMatrix4fv(U.uVP, false, tr(VP, gOff)); gl.uniform3fv(U.uEye, sub3(cam.e, gOff)); gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uMad, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
       const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
@@ -825,6 +842,16 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ.p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    // The stage box first: it only shows where no set covers, so the frame is never black.
+    gl.useProgram(PS.p);
+    gl.uniformMatrix4fv(PS.U.uVP, false, VP); gl.bindVertexArray(shell.va); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(PS.U.uTex, 0);
+    if (PS.U.uLT) gl.uniform1f(PS.U.uLT, st.calm ? 0 : st.t);
+    acts.forEach((a, i) => {
+      if (pf[i] < 0.003 || !a.tex) return;
+      gl.uniform3fv(PS.U.uHome, PAINTINGS[i].home); gl.uniform2f(PS.U.uCanvas, W, HT[i]); gl.uniform1f(PS.U.uHand, PAINTINGS[i].act === 0 ? 1 : 0);
+      gl.uniform1f(PS.U.uWt, 0.12 * pf[i]); gl.bindTexture(gl.TEXTURE_2D, a.tex);
+      gl.drawElements(gl.TRIANGLES, shell.n, gl.UNSIGNED_SHORT, 0);
+    });
     acts.forEach((a, i) => { if (pf[i] >= 0.003) mesh(a, i); });
     if (T.splat) { common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true); }); }
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
@@ -860,7 +887,6 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.uniform1f(U.uLift, lerp(SCENES[si].eye[1], SCENES[sn].eye[1], smoothstep(0, 1, sf)) - 3.2);
     // At a scene the print leads and the pieces stay dim wings; walking between scenes they come up to full.
     gl.uniform1f(U.uPathA, si === sn ? 0.3 : 0.3 + 0.7 * Math.sin(Math.PI * smoothstep(0.05, 0.95, sf)));
-    [0, 1].forEach((i) => { const set = paths[i], n = Math.floor(set.n * (T.splat ? 1 : 0.5)); if (form[i] < 0.003 || !n) return; gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]); gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n); });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
   }
   // World point -> CSS pixels, or null when behind the camera or off screen.
