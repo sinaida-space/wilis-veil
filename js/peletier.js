@@ -465,101 +465,54 @@ void main() {
 }`;
 const GV = `#version 300 es
 void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
-// Curtain to dust: a curtain of points in the proscenium falls, then breaks up from the centre and flies at the
-// viewer, amber for Act I; for Act II it scatters into blue mist and a few fireflies.
+// The curtain, all points, set in screen space as a halftone: a regular grid of dots whose size carries the velvet's
+// folds (big dots on the lit crests, small in the valleys), in the one red. The dots gather out of drifting grains, top
+// first; the curtain parts like an Italian curtain, each half drawn up and out to its top outer corner in a swag; then
+// the drapes break into the act's dust (amber for Act I) or blue mist and fireflies (Act II) that rush past the viewer.
 const DV = `#version 300 es
-layout(location=0) in vec3 aP; layout(location=1) in vec2 aS;     // seed, kind (0 dust, 1 mist, 2 firefly)
-uniform mat4 uVP; uniform vec3 uEye, uTint; uniform float uT, uAct, uDpr;
-out vec3 vC; out float vA;
+layout(location=0) in vec3 aP; layout(location=1) in vec2 aS;     // aP.xy: the dot's place on the screen (-1..1); aS: seed, kind
+uniform vec3 uTint; uniform float uT, uAct, uCell, uAsp;
+out vec3 vC; out float vA, vK;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
   float seed = aS.x, kind = uAct > 0.5 ? aS.y : 0.0, h = h1(seed), h2 = h1(seed + 2.3), h3 = h1(seed + 4.9);
-  vec3 p = aP;
-  float fall = smoothstep(0.0, 0.85, uT - h * 0.15);                 // the curtain comes down
-  p.y += (1.0 - fall) * (1.0 - fall) * 15.0;
-  float fold = 0.55 + 0.45 * sin(aP.x * 2.4);                         // light on the folds
-  float del = length(vec2(aP.x / 6.5, (aP.y - 7.0) / 7.0)) * 0.5 + h2 * 0.3;
-  float s = clamp((uT - 1.0 - del) / 1.9, 0.0, 1.0), e = s * s;
-  vec3 toEye = uEye - aP;
-  vec3 jit = vec3(h - 0.5, h2 - 0.5, h3 - 0.5);
-  float size = 2.2, alpha = (1.0 - smoothstep(0.6, 1.0, s)) * 0.55;
+  vec2 jit = vec2(h - 0.5, h2 - 0.5), P = aP.xy;
+  float side = P.x < 0.0 ? -1.0 : 1.0, u = abs(P.x), v = P.y * 0.5 + 0.5;
+  // The folds: a few soft waves across the width that wander a little down the drop.
+  float fold = 0.6 * sin(P.x * uAsp * 9.0 + 0.7 * sin(P.y * 2.3)) + 0.4 * sin(P.x * uAsp * 21.0 + 1.3 + P.y * 0.8);
+  float shade = 0.5 + 0.5 * fold;
+  // 1. Gathering.
+  float g = smoothstep(0.0, 1.0, (uT - (1.0 - v) * 0.35 - h * 0.25) / 0.7);
+  // 2. Parting: the inner hem travels furthest, the outer top hardly moves; the swag sags between corner and hem.
+  float op = smoothstep(0.0, 1.0, (uT - 1.5 - (1.0 - u) * 0.2) / 1.0);
+  float k = op * (1.0 - 0.6 * u * v);
+  vec2 C = vec2(side * 1.06, 1.06);
+  vec2 q = C + (P - C) * vec2(mix(1.0, 0.2, k), mix(1.0, 0.42, k));
+  q.y -= k * 0.22 * sin(3.14159 * u) * (1.0 - v);
+  shade *= mix(1.0, 0.55 + 0.45 * sin(P.x * 40.0 + P.y * 6.0), k * 0.6);   // gathered cloth bunches into tight folds
+  vec2 p = mix(P * 1.5 + jit * 1.4, q, g);
+  // 3. Breaking: from the centre outward the dots lift off as the act's grains and rush past the viewer.
+  float del = length(q * vec2(0.6, 0.4)) * 0.4 + h2 * 0.4;
+  float s = clamp((uT - 2.55 - del) / 1.1, 0.0, 1.0), e = s * s;
+  p = p * (1.0 + e * 1.8) + jit * 0.5 * s;
   vec3 tc = uAct > 0.5 ? mix(uTint, vec3(0.55, 0.78, 1.0), 0.6) * 1.5 : uTint * 1.4;   // Act II: moonlit blue, not grey
-  vec3 col = mix(vec3(0.95, 0.16, 0.12) * fold, tc, smoothstep(0.0, 0.18, s));   // starts as the velvet's own sheen
-  if (kind < 0.5) {                                                   // dust: a rush toward the viewer, a little rising
-    p += toEye * e * (0.75 + 0.2 * h) + jit * vec3(9.0, 6.0, 3.0) * s + vec3(0.0, 2.0, 0.0) * e;
-  } else if (kind < 1.5) {                                            // mist: drifts apart slowly, large and faint
-    p += jit * vec3(14.0, 5.0, 6.0) * s + toEye * 0.3 * s;
-    size = mix(2.2, 34.0 + 30.0 * h3, smoothstep(0.1, 0.7, s)); alpha *= mix(0.7, 0.02, smoothstep(0.0, 0.35, s)); col = mix(col, tc * 0.9, smoothstep(0.0, 0.25, s));
-  } else {                                                            // fireflies: wander toward the viewer and flicker
-    p += toEye * 0.55 * s + vec3(sin(uT * 3.0 + seed * 20.0), cos(uT * 2.3 + seed * 13.0), 0.0) * 1.2 * s + jit * 5.0 * s;
-    col = mix(col, vec3(0.86, 0.93, 0.8), smoothstep(0.1, 0.5, s));
-    size = 3.0; alpha *= 0.6 + 0.4 * sin(uT * 9.0 + seed * 50.0);
-    alpha *= 1.0 + smoothstep(0.1, 0.4, s) * 0.8;
-  }
-  gl_Position = uVP * vec4(p, 1.0);
-  float w = max(gl_Position.w, 0.1);
-  gl_PointSize = clamp(size * uDpr * 14.0 / w, 1.0, kind > 0.5 && kind < 1.5 ? 80.0 : 18.0);
-  vA = alpha * fall * smoothstep(0.4, 2.5, w) * (1.0 - smoothstep(2.9, 3.4, uT)) * smoothstep(0.0, 0.06, s);   // grains show only as the velvet breaks
+  vec3 red = mix(vec3(0.5, 0.0, 0.0), vec3(0.804, 0.0, 0.0), shade);
+  vec3 col = mix(red, tc, smoothstep(0.0, 0.2, s));
+  float size = uCell * mix(0.3 + 0.85 * shade, 0.6 + 2.0 * e, smoothstep(0.0, 0.25, s)), alpha = 1.0 - smoothstep(0.55, 1.0, s);
+  if (kind > 0.5 && kind < 1.5) { size = mix(size, uCell * (6.0 + 6.0 * h3), smoothstep(0.1, 0.7, s)); alpha *= mix(1.0, 0.05, smoothstep(0.0, 0.35, s)); }
+  else if (kind > 1.5) { col = mix(col, vec3(0.86, 0.93, 0.8), smoothstep(0.1, 0.5, s)); alpha *= mix(1.0, 0.6 + 0.4 * sin(uT * 9.0 + seed * 50.0), s); }
+  gl_Position = vec4(p, 0.0, 1.0);
+  gl_PointSize = clamp(size, 1.0, 96.0);
+  vA = alpha * smoothstep(0.0, 0.25, g) * (1.0 - smoothstep(3.6, 4.0, uT));
+  vK = mix(1.0, 0.25, smoothstep(0.0, 0.3, s));   // the cloth covers; the grains only glow
   vC = col;
 }`;
 const DF = `#version 300 es
 precision mediump float;
-in vec3 vC; in float vA; out vec4 o;
-void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard; float a = vA * exp(-r * 3.0); o = vec4(vC * a, a * 0.3); }`;
+in vec3 vC; in float vA, vK; out vec4 o;
+void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard; float a = vA * mix(exp(-r * 2.5), 1.0 - smoothstep(0.7, 1.0, r), vK); o = vec4(vC * a, a * vK); }`;
 
 
-// The house curtain: deep red velvet, the one red of the walk. Screen-space cloth: fold heights from a few sines,
-// a normal from their slope, a pile sheen that brightens where the cloth turns away from the eye (velvet is lit at
-// grazing angles, dark face on), a combed streak along the fall of the pile, dark cores in the valleys, footlights
-// from below. It drops, settles, then dithers away from the centre as the dust takes over.
-const VF = `#version 300 es
-precision highp float;
-uniform vec2 uRes; uniform float uT;
-out vec4 o;
-float h21(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
-float fold(float x, float y) {   // height of the cloth across the width; the folds wander a little down the drop
-  return 0.55 * sin(x * 7.3 + 0.9 * sin(x * 1.7 + y * 1.3)) + 0.3 * sin(x * 17.9 + 1.7 + y * 0.7 + sin(x * 3.1)) + 0.15 * sin(x * 43.0 + 4.1);
-}
-float bayer4(vec2 p) {
-  ivec2 i = ivec2(mod(p, 4.0));
-  int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-  return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0;
-}
-void main() {
-  vec2 uv = gl_FragCoord.xy / uRes;
-  float asp = uRes.x / uRes.y;
-  float fall = 1.0 - pow(1.0 - smoothstep(0.0, 0.8, uT), 2.0);
-  float hem = 1.0 - fall * 1.04 + 0.018 * sin(clamp((uT - 0.78) / 0.4, 0.0, 1.0) * 3.14159);   // lands, gives, settles
-  float below = hem - uv.y;
-  if (below > 0.0) {                                   // under the hem: its shadow on the stage, then nothing
-    float sh = (1.0 - smoothstep(0.0, 0.05, below)) * 0.55 * (1.0 - smoothstep(0.9, 1.1, uT));
-    if (sh < 0.004) discard;
-    o = vec4(0.0, 0.0, 0.0, sh); return;
-  }
-  float x = (uv.x - 0.5) * asp + 0.012 * sin(uT * 2.6 + uv.y * 3.0) * (1.0 - fall);   // in screen heights; sways while falling
-  float y = uv.y - hem;
-  const float A = 0.03, e = 0.002;                     // fold depth (screen heights) and the slope step
-  float f = fold(x, y);
-  float d = (fold(x + e, y) - fold(x - e, y)) / (2.0 * e);
-  vec3 n = normalize(vec3(-A * d, 0.0, 1.0));
-  // The pile: fine fibres, combed down the drop in uneven streaks (crushed velvet), read only in the sheen.
-  float streak = h21(vec2(floor(gl_FragCoord.x / 2.0), floor(gl_FragCoord.y / 9.0))) * 0.5 + h21(floor(gl_FragCoord.xy)) * 0.5;
-  float graze = clamp(abs(n.x) / 0.38, 0.0, 1.0);      // how far the cloth turns from the eye
-  float sheen = pow(graze, 2.0) * (0.7 + 0.6 * streak);
-  vec3 L = normalize(vec3(-0.35, -0.55, 0.76));        // footlights, a little from the left
-  float dif = 0.35 + 0.65 * max(dot(n, L), 0.0);
-  float ao = 0.45 + 0.55 * smoothstep(-0.95, 0.8, f);  // dark cores in the valleys
-  float lamp = mix(1.15, 0.5, smoothstep(0.0, 1.0, uv.y));   // footlights warm the lower cloth
-  vec3 deep = vec3(0.13, 0.0, 0.012), red = vec3(0.804, 0.0, 0.0), lit = vec3(1.0, 0.3, 0.24);
-  vec3 col = (deep + red * dif * 0.3) * ao * lamp + lit * sheen * 0.75 * lamp;
-  col *= mix(0.55, 1.0, smoothstep(0.0, 0.025, y));    // the weighted hem, a shade darker
-  col *= 1.0 - 0.35 * smoothstep(0.75, 1.0, uv.y);     // the top in the dark of the flies
-  // Gone from the centre outward, in dither steps (never a blur), as the dust leaves the cloth.
-  float r = length(vec2((uv.x - 0.5) * asp * 0.75, uv.y - 0.5));
-  float gone = clamp((uT - 1.0 - r * 0.9 - h21(floor(gl_FragCoord.xy / 6.0)) * 0.22) / 0.45, 0.0, 1.0);
-  if (gone > bayer4(floor(gl_FragCoord.xy / 2.0))) discard;
-  o = vec4(col, 1.0);
-}`;
 
 // ---------- Sampling the building into points ----------
 function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -602,20 +555,19 @@ function samplePoints({ F, L }, N) {
   }
   return { data: out, count: n };
 }
-// The curtain in the proscenium: x, y, z, seed, kind.
-function curtainPoints(N) {
-  const R = rng(1873), out = new Float32Array(N * 5);
-  for (let i = 0; i < N; i++) {
-    const x = -6.6 + 13.2 * R(), top = 8.1 + Math.sqrt(Math.max(0, 42.25 - x * x)), y = 1 + (top - 1) * Math.pow(R(), 0.85);
+// The curtain's halftone grid in screen space: x, y (-1..1), 0, seed, kind. rows dots down the screen, square cells.
+function curtainPoints(rows, asp) {
+  const cols = Math.round(rows * asp), N = rows * cols, R = rng(1873), out = new Float32Array(N * 5);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const k = R(), kind = k < 0.03 ? 2 : (k < 0.45 ? 1 : 0);
-    out.set([x, y, 11.0 + 0.2 * Math.sin(x * 2.4), R(), kind], i * 5);
+    out.set([((x + 0.5) / cols) * 2 - 1, ((y + 0.5) / rows) * 2 - 1, 0, R(), kind], (y * cols + x) * 5);
   }
-  return out;
+  return { d: out, n: N };
 }
 
 // The overlay that carries the curtain's dust over the world while the theatre fades away.
 function makeDust() {
-  let cv = null, gl = null, P, U = {}, VP_, VU = {}, va, n = 0, raf = 0, t0 = 0, act = 0, view = null, tint = [1, 1, 1];
+  let cv = null, gl = null, P, U = {}, va, n = 0, raf = 0, t0 = 0, act = 0, view = null, tint = [1, 1, 1];
   const prog = (vs, fs) => {
     const p = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -631,14 +583,15 @@ function makeDust() {
     document.body.appendChild(cv);
     gl = cv.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, depth: false });
     if (!gl) return;
-    P = prog(DV, DF); VP_ = prog(GV, VF);
-    ['uRes', 'uT'].forEach((k) => { VU[k] = gl.getUniformLocation(VP_, k); });
-    ['uVP', 'uEye', 'uTint', 'uT', 'uAct', 'uDpr'].forEach((k) => { U[k] = gl.getUniformLocation(P, k); });
+    P = prog(DV, DF);
+    ['uTint', 'uT', 'uAct', 'uCell', 'uAsp'].forEach((k) => { U[k] = gl.getUniformLocation(P, k); });
     va = gl.createVertexArray();
   }
+  let rows = 0, asp = 0;
   function size(count) {
-    if (count === n) return;
-    n = count; const d = curtainPoints(n);
+    const r = count >= 18000 ? 96 : 64, a = Math.round((innerWidth / innerHeight) * 100) / 100;
+    if (r === rows && a === asp) return;
+    rows = r; asp = a; const g = curtainPoints(rows, asp), d = g.d; n = g.n;
     gl.bindVertexArray(va); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
@@ -651,9 +604,8 @@ function makeDust() {
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (!v.VP) return;
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (t < 2.4) { gl.useProgram(VP_); gl.uniform2f(VU.uRes, w, h); gl.uniform1f(VU.uT, t); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    gl.useProgram(P); gl.uniformMatrix4fv(U.uVP, false, v.VP); gl.uniform3fv(U.uEye, v.e); gl.uniform3fv(U.uTint, tint);
-    gl.uniform1f(U.uT, t); gl.uniform1f(U.uAct, act); gl.uniform1f(U.uDpr, dpr * (h / dpr) / 800);
+    gl.useProgram(P); gl.uniform3fv(U.uTint, tint);
+    gl.uniform1f(U.uT, t); gl.uniform1f(U.uAct, act); gl.uniform1f(U.uCell, h / rows); gl.uniform1f(U.uAsp, w / h);
     gl.bindVertexArray(va); gl.drawArrays(gl.POINTS, 0, n);
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; if (cv) { cv.hidden = true; gl && gl.clear(gl.COLOR_BUFFER_BIT); } }
@@ -663,7 +615,7 @@ function makeDust() {
       if (!cv) init(); if (!gl) return false;
       act = k === 'act2' ? 1 : 0; tint = hex(TINT[k]); view = getView; size(count);
       cv.hidden = false; t0 = performance.now(); cancelAnimationFrame(raf);
-      const tick = (now) => { const t = (now - t0) / 1000; if (t > 3.4) { stop(); return; } frame(t); raf = requestAnimationFrame(tick); };
+      const tick = (now) => { const t = (now - t0) / 1000; if (t > 4.0) { stop(); return; } frame(t); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
       return true;
     },
@@ -1109,11 +1061,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (isReduced() || !gl) { out(650); return; }
     curtain = true;
     if (typeof Sound !== 'undefined' && typeof Sound.swell === 'function') Sound.swell();
-    dust.start(k, () => ({ VP, e: cam.e }), level === 0 ? 6000 : (level === 1 ? 12000 : 18000));
+    dust.start(k, () => ({ VP, e: cam.e }), level === 0 ? 9000 : (level === 1 ? 18000 : 30000));
     settle(k);
     const fromPlan = phase === 'plan';
     if (!isLight()) { play('act', {}); if (fromPlan) anim.keys[0] = planKey(); }
-    curtainT = setTimeout(() => { anim = null; out(1300); }, 1050);
+    curtainT = setTimeout(() => { anim = null; out(1300); }, 2200);
   }
   // One continuous move: the world's own dust (Act I) or mist and fireflies (Act II) starts where the curtain's
   // grains land, crowded round the walker, and settles into the ambient drift while the overlay fades.
