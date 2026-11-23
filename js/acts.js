@@ -268,6 +268,7 @@ const WT = 'float wt(float d) { return clamp(pow(12.0 / max(d, 0.1), 3.0), 0.05,
 // (sky blue above, leaf greens through the middle, warm earth below, ochre and rose patches for costumes and flowers).
 // The ink stays dark because the wash multiplies the paper; a print that already has colour keeps its own.
 const HAND = `
+uniform highp float uLT;   // Act I clock: cloud shadows pass over the print
 float hn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5), b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5);
   float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5), d = fract(sin(dot(i + 1.0, vec2(127.1, 311.7))) * 43758.5);
@@ -288,13 +289,23 @@ vec3 hand(vec3 c, vec2 u, float k) {
   float mid = smoothstep(0.08, 0.32, l) * (1.0 - smoothstep(0.62, 0.9, l));
   vec3 tinted = l * mix(mix(vec3(1.0), paper, smoothstep(0.55, 0.9, l)), w * 1.3, mid);
   return mix(c, tinted, k * (1.0 - smoothstep(0.06, 0.2, sat)));
-}`;
+}
+// Living print (Act I): cloud shadows drift across the field, a warm sun patch follows them.
+vec3 live(vec3 c, vec2 u, float k) {
+  if (k < 0.01) return c;
+  vec2 m = u * vec2(2.2, 1.6) + vec2(uLT * 0.035, uLT * 0.008);
+  float cl = hn(m) * 0.65 + hn(m * 2.3 + 4.1) * 0.35;
+  float sh = smoothstep(0.42, 0.72, cl);
+  vec3 sun = c * vec3(1.06, 1.03, 0.94);
+  return mix(c, mix(sun, c * vec3(0.8, 0.84, 0.92), sh), k * 0.8);
+}
+`;
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2) in vec3 aS; layout(location=3) in vec3 aQ;   // aS: seed, motion kind, extra
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
-uniform float uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
+uniform float uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
@@ -314,6 +325,13 @@ void main() {
     vec3 dir = vec3(h1(seed + 1.1) - 0.5, h1(seed + 2.3) - 0.3, h1(seed + 3.7) - 0.5);
     p += dir * uScatter * (0.3 + 1.6 * h1(seed + 4.4));
     L = 1.0 + 0.14 * uMotion * sin(t * 1.7 + seed * 37.0) * step(0.85, h1(seed + 9.1));
+    if (uLive > 0.0) {   // Act I: a gust rolls across the picture every few seconds, bending the upper (leafy) part most
+      float gx = fract(t * 0.06) * 1.8 - 0.4, g = exp(-pow((vUV.x - gx) * 3.5, 2.0));
+      float top = 1.0 - smoothstep(0.15, 0.7, vUV.y), fl = 0.5 + h1(seed + 6.6);
+      p.x += g * top * fl * 0.07 * aQ.x * uLive * uMotion;
+      p.y += g * top * fl * 0.025 * aQ.x * uLive * uMotion * sin(t * 4.0 + seed * 20.0);
+      L *= 1.0 + 0.12 * g * top * uLive * uMotion;
+    }
   } else if (k == 3) {     // petals fall and drift
     float ph = fract(seed * 7.31 + t * (0.04 + 0.03 * h1(seed)));
     p.y = aP.y + ex * (1.0 - ph) - 1.0; p.x += sin(t * 0.8 + seed * 30.0) * 0.4 + ph * 1.5; p.z += cos(t * 0.6 + seed * 12.0) * 0.3;
@@ -390,7 +408,7 @@ void main() {
     vec2 a = vec2(dot(q, vAng), dot(q, vec2(-vAng.y, vAng.x)) / vAn);
     float r = dot(a, a); if (r > 1.0) discard;
     float e = exp(-r * 3.0) * vO;
-    vec3 c = hand(mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC, 0.12), vUV, uHand);
+    vec3 c = live(hand(mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC, 0.12), vUV, uHand), vUV, uHand);
     o = vec4(c * e * vF, e);
   } else {
     float r = dot(q, q); if (r > 1.0) discard;
@@ -419,7 +437,7 @@ void main() {
   if (vTear > uCull) discard;
   float f = sqrt(vOp), w = wt(vW) * uWt * f * smoothstep(0.5, 2.2, vW);
   float outD = max(max(-vT.x, vT.x - 1.0), max(-vT.y, vT.y - 1.0));
-  vec3 c = hand(texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb, vT, uHand) * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
+  vec3 c = live(hand(texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb, vT, uHand), vT, uHand) * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
   o = vec4(c * w * f, w);
 }`;
 const FS = `#version 300 es
@@ -657,8 +675,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
-        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0);
-      } else gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1));
+        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0);
+      } else { gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
       const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
       gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
@@ -666,7 +684,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const common = () => {
       gl.useProgram(PP.p);
       gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, cam.e);
-      gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uMotion, st.calm ? 0 : 1); gl.uniform1f(U.uWili, wili);
+      gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uLT, st.calm ? 0 : st.t); gl.uniform1f(U.uMotion, st.calm ? 0 : 1); gl.uniform1f(U.uWili, wili);
       gl.uniform1f(U.uWiliB, smoothstep(0.68, 0.8, p)); gl.uniform1f(U.uScatter, scatter);
     };
     // The mesh: the blurred far fill (both modes), then in Light the volume itself.
@@ -675,7 +693,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       const Q = PL.U, P = PAINTINGS[i];
       gl.useProgram(PL.p);
       gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(Q.uLT, st.calm ? 0 : st.t);
       gl.bindVertexArray(a.mesh.va);
       const pass = (flat, wt, bias, cull) => {
         gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * pf[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
