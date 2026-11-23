@@ -155,4 +155,7 @@ export const LAYERS = [
   { id: 'many-versions', act: 2, scenes: [9], uv: [0.3, 0.4], type: 'Productions', title: 'One Giselle, many versions',
     body: 'No company dances the Giselle of 1841 exactly. Coralli and Perrot made it in Paris; Henri Justamant notated the Paris staging in the 1860s; Marius Petipa reworked it in St Petersburg, and his version was written down in Stepanov notation around 1900. Each later staging keeps, cuts or rewrites what came down, and so does the score. Pacific Northwest Ballet’s staging draws on both notations, and Marian Smith and Doug Fullington write about a new edition of Adam’s score built from its 1841 sources (Urista, 2011; Smith & Fullington, n.d.; Fullington & Smith, 2024).',
     refs: ['src-urista-2011', 'src-pnb-giselle', 'src-houghton-sergeev', 'src-takte-2024'] },
+  { id: 'wili-wings', act: 2, scenes: [8], uv: [0.7, 0.4], type: 'History', title: 'Wings, then grass',
+    body: 'The first Wilis had wings. A lithograph of the original Myrtha, Adèle Dumilâtre, shows her winged, and so do pictures of Giselle from the mid-19th century. Most stagings today drop them. English National Ballet keeps them in Mary Skeaping’s production of 1971, and dresses its Wilis in green-tinged white, as if just risen from the forest floor; Giselle alone is in pure white. The company traces the green to Anna Pavlova, whose Wilis in 1910 wore the colour of damp grass (English National Ballet, 2024).',
+    refs: ['src-enb-skeaping-2024'] },
 ];
