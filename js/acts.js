@@ -287,7 +287,7 @@ export function buildFlats(act, imgs) {
     ds.sort((p, q) => p - q); const cut = ds[Math.floor(ds.length * 0.6)] || 0.5, span = Math.max(0.05, (ds[ds.length - 1] || 1) - cut);
     const Hm = 6 + r() * 5, Wm = Hm * cwid / chei, R = 2 + r() * 2.5, flip = r() < 0.5 ? -1 : 1;
     const yaw = side * (0.35 + r() * 0.6), cs = Math.cos(yaw), sn = Math.sin(yaw);
-    const xc = side * (9 + Wm * 0.5 + r() * 6), keep = Math.min(1, 3200 / (cwid * chei * 0.25));
+    const xc = side * (9 + Wm * 0.5 + r() * 6), keep = Math.min(1, 1100 / (cwid * chei * 0.25));
     for (let y = 0; y < chei; y++) for (let x = 0; x < cwid; x++) {
       const k0 = (cy0 + y) * im.cw + cx0 + x, d = im.z[k0]; if (d < cut) continue;
       const o = k0 * 4, l = (im.px[o] * 0.3 + im.px[o + 1] * 0.59 + im.px[o + 2] * 0.11) / 255, ink = 1 - l;
