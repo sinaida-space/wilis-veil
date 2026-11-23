@@ -873,7 +873,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   --tint-act2: #8fa5c2;        /* moon blue */
   --tint-foyer: #c3a0a4;       /* rose */
   --tint-archive: #a68e70;     /* sepia */
-  --tint-auditorium: #bea464;  /* old gold */
+  --tint-auditorium: #b5736a;  /* red velvet, apart from the amber of Act I */
   --tint-rue: #93a98b;         /* gas green */
   --tint-backstage: #a39dbb;   /* lavender */
   --tint-pit: #a99a58;         /* brass */
@@ -1176,6 +1176,9 @@ body:has(.pel.risen:not([hidden])) .shell { color: #f2f0ec; text-shadow: 0 0 6px
 /* The notes panel above the credit and the count; they step aside while it is open. */
 .sm { z-index: 2; padding-bottom: 28px; }
 .sm-on .act-credit, .sm-on .lp-count { visibility: hidden; }
+/* Any notes card hides the credit, so the two plates never stack out of line; the credit wraps evenly. */
+body:has(.lp-card:not([hidden])) .act-credit { visibility: hidden; }
+.act-credit, .lp-card p { text-wrap: pretty; }
 @media (max-width: 560px) {
   .act-credit { max-width: 48%; }
   /* The question slip covers the lower left: the count moves up under the frame while it is shown. */
@@ -1394,3 +1397,6 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 @keyframes yg-ping { 0% { box-shadow: 0 0 0 0 rgba(242, 240, 236, 0.75); } 100% { box-shadow: 0 0 0 14px rgba(242, 240, 236, 0); } }
 .yg-chip.ping { animation: yg-ping 0.9s ease-out 3; border-color: #f2f0ec; }
 @media (prefers-reduced-motion: reduce) { .yg-chip.ping { animation: none; } }
+
+/* The names on the plan stand bare, no frame round them. Focus rings stay for the keyboard. */
+.pel-tag.room, .pel-tag.room.hot, .pel-tag.lead { box-shadow: none; }

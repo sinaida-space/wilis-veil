@@ -35,27 +35,27 @@ const W = 16;
 // Credits are DRAFT.
 export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
-    credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+    credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
-    credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
+    credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public\u00a0domain.' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public domain.' },
+    credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public\u00a0domain.' },
   { src: 'assets/acts/act-dawn-1845.webp', depth: 'assets/acts/act-dawn-1845-depth.webp', aspect: 1400 / 1686, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Mlle Carlotta Grisi dans Giselle, anonymous lithograph, 1845. New York Public Library. Public domain.' },
+    credit: 'Mlle Carlotta Grisi dans Giselle, anonymous lithograph, 1845. New York Public Library. Public\u00a0domain.' },
   { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public domain.' },
+    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public\u00a0domain.' },
   { src: 'assets/acts/act-myrtha-1844.webp', depth: 'assets/acts/act-myrtha-1844-depth.webp', aspect: 2715 / 3380, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public domain.' },
+    credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public\u00a0domain.' },
   { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public domain.' },
+    credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public\u00a0domain.' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
   { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
   { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
   { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public domain.' },
+    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
 // A home for the new pictures: centred, close enough that the picture's width fills a wide screen (16:10), so the set
