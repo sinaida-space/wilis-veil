@@ -264,6 +264,31 @@ function pack(arr, seed) {
 // Weighted blending: nearer surfaces outweigh farther ones by distance from the eye, so where they overlap the front
 // one wins instead of the two averaging into a ghost.
 const WT = 'float wt(float d) { return clamp(pow(12.0 / max(d, 0.1), 3.0), 0.05, 400.0); }';
+// Act I is hand-coloured, the way prints of the 1840s were sold: loose watercolour washes laid over the engraved lines
+// (sky blue above, leaf greens through the middle, warm earth below, ochre and rose patches for costumes and flowers).
+// The ink stays dark because the wash multiplies the paper; a print that already has colour keeps its own.
+const HAND = `
+float hn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5), b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5);
+  float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5), d = fract(sin(dot(i + 1.0, vec2(127.1, 311.7))) * 43758.5);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+vec3 hand(vec3 c, vec2 u, float k) {
+  if (k <= 0.0) return c;
+  float l = dot(c, vec3(0.3, 0.59, 0.11)), sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  float n = hn(u * vec2(6.0, 5.0)) * 0.65 + hn(u * vec2(15.0, 13.0) + 3.1) * 0.35, m = hn(u * vec2(3.0, 2.5) + 7.7);
+  vec3 sky = vec3(0.70, 0.80, 0.92), leaf = mix(vec3(0.46, 0.62, 0.30), vec3(0.32, 0.50, 0.34), n);
+  vec3 earth = mix(vec3(0.78, 0.62, 0.40), vec3(0.62, 0.50, 0.34), n), dress = mix(vec3(0.92, 0.74, 0.40), vec3(0.90, 0.56, 0.52), m);
+  // Mid tones (foliage, figures, ground) take the washes; bright open paper stays a warm cream, a little blue in the
+  // sky; the deep ink stays ink. The height only leans the choice, so the colour follows the drawing more than a band.
+  float lower = clamp(smoothstep(0.45, 0.95, u.y) + (n - 0.5) * 0.6, 0.0, 1.0);
+  vec3 w = mix(leaf, earth, lower);
+  w = mix(w, dress, 0.8 * smoothstep(0.6, 0.76, m) * smoothstep(0.3, 0.55, u.y));
+  w = mix(vec3(dot(w, vec3(0.3, 0.59, 0.11))), w, 0.75);
+  vec3 paper = mix(vec3(1.02, 0.96, 0.84), sky * 1.18, (1.0 - smoothstep(0.15, 0.4, u.y)) * 0.6);
+  float mid = smoothstep(0.08, 0.32, l) * (1.0 - smoothstep(0.62, 0.9, l));
+  vec3 tinted = l * mix(mix(vec3(1.0), paper, smoothstep(0.55, 0.9, l)), w * 1.3, mid);
+  return mix(c, tinted, k * (1.0 - smoothstep(0.06, 0.2, sat)));
+}`;
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2) in vec3 aS; layout(location=3) in vec3 aQ;   // aS: seed, motion kind, extra
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
@@ -355,16 +380,17 @@ void main() {
 // picture's true colours however many overlap. Glow points: plain additive light.
 const PF = `#version 300 es
 precision mediump float;
-uniform highp float uPaint; uniform sampler2D uTex;
+uniform highp float uPaint; uniform sampler2D uTex; uniform float uHand;
 in vec3 vC; in float vO, vF; in vec2 vUV, vR, vAng; in float vAn, vLod;
 out vec4 o;
+${HAND}
 void main() {
   vec2 q = gl_PointCoord * 2.0 - 1.0;
   if (uPaint > 0.5) {
     vec2 a = vec2(dot(q, vAng), dot(q, vec2(-vAng.y, vAng.x)) / vAn);
     float r = dot(a, a); if (r > 1.0) discard;
     float e = exp(-r * 3.0) * vO;
-    vec3 c = mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC, 0.12);
+    vec3 c = hand(mix(textureLod(uTex, vUV + q * vR, vLod).rgb, vC, 0.12), vUV, uHand);
     o = vec4(c * e * vF, e);
   } else {
     float r = dot(q, q); if (r > 1.0) discard;
@@ -385,14 +411,15 @@ void main() {
 }`;
 const LF = `#version 300 es
 precision mediump float;
-uniform sampler2D uTex; uniform float uWt, uBias, uCull;
+uniform sampler2D uTex; uniform float uWt, uBias, uCull, uHand;
 in vec2 vT; in float vOp, vTear, vW; out vec4 o;
 ${WT}
+${HAND}
 void main() {
   if (vTear > uCull) discard;
   float f = sqrt(vOp), w = wt(vW) * uWt * f * smoothstep(0.5, 2.2, vW);
   float outD = max(max(-vT.x, vT.x - 1.0), max(-vT.y, vT.y - 1.0));
-  vec3 c = texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
+  vec3 c = hand(texture(uTex, vT, uBias + clamp(outD * 150.0, 0.0, 6.0)).rgb, vT, uHand) * (1.0 - 0.7 * smoothstep(0.0, 0.18, outD));   // the run-on: blurred, never a mirrored object
   o = vec4(c * w * f, w);
 }`;
 const FS = `#version 300 es
@@ -630,6 +657,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
+        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0);
       } else gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1));
       const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
       gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
@@ -647,7 +675,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       const Q = PL.U, P = PAINTINGS[i];
       gl.useProgram(PL.p);
       gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0);
       gl.bindVertexArray(a.mesh.va);
       const pass = (flat, wt, bias, cull) => {
         gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * pf[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
