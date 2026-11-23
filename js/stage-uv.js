@@ -7,6 +7,7 @@ export const STAGE_UV = {
   // Act I: the village of 1841
   'why-they-dance': { uv: [0.41, 0.8], act: 2 },   // the line of Wilis on the right of the 1910 photograph
   'moon-phase': { uv: [0.53, 0.5], act: 2 },   // the night sky over the lake
+  'how-wilis-flew': { uv: [0.6, 0.6], act: 2, at: { 8: [0.6, 0.51] } },   // the hem of Myrtha's skirt, where the stage car would carry her
   'wili-wings': { uv: [0.7, 0.4], act: 2, at: { 8: [0.44, 0.2] } },   // Myrtha's wings on the 1844 Fleury print
   'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
   'castle-prince': { uv: [0.585, 0.21], act: 1, at: { 4: [0.47, 0.47] } },        // the castle on the hill
@@ -22,9 +23,9 @@ export const STAGE_UV = {
   'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },       // Giselle at centre stage
   // Act II: the forest of 1910
   'marble-cross': { uv: [0.03, 0.62], act: 2 },          // the cross lettered GISELLE
-  'brides-heine': { uv: [0.62, 0.82], act: 2 },          // the line of Wilis
+  'brides-heine': { uv: [0.62, 0.82], act: 2, at: { 8: [0.12, 0.33] } },   // the line of Wilis; Fleury print: the cross behind Myrtha
   'lost-comic-scene': { uv: [0.27, 0.7], act: 2 },       // the arch in the trees, the path into the forest
-  'myrtha-rosemary': { uv: [0.3, 0.8], act: 2 },         // the Wili at the head of the line
+  'myrtha-rosemary': { uv: [0.3, 0.8], act: 2, at: { 8: [0.33, 0.27] } },   // the Wili at the head of the line; Fleury print: Myrtha's hands
   'ek-asylum': { uv: [0.62, 0.58], act: 2 },             // the far trees (N7: clear of the phone's “What you see” toggle)
   'albert-at-grave': { uv: [0.07, 0.74], act: 2 },       // Albrecht by the cross
   'hilarion-lake-cross': { uv: [0.48, 0.73], act: 2 },   // the lake on the backdrop
