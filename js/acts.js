@@ -45,6 +45,8 @@ export const PAINTINGS = [
     credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public domain.' },
   { src: 'assets/acts/act-myrtha-1844.webp', depth: 'assets/acts/act-myrtha-1844-depth.webp', aspect: 2715 / 3380, act: 1, near: 7, far: 50, n: 120000,
     credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public domain.' },
+  { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 7, far: 50, n: 120000,
+    credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public domain.' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
 // A home for the new pictures: centred, far enough back that the picture's width fills the view.
@@ -86,7 +88,7 @@ export const SCENES = [
   { ...stand(0, [0.7, 0.95, 4.5, 1.1], [0.6, 0.75, 0.5]), act: 0, pic: 0, print: [0.5, 0.86] },     // the centre again: the sword, the mad scene
   { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
   { ...stand(5, [0.5, 0.8, 4, 0.8], [0.5, 0.25, 0.35]), act: 1, pic: 5, print: null },           // among the Wilis: Myrtha
-  { ...stand(1, [0.4, 0.85, 7.5, 0.8], [0.27, 0.6, 0.25]), act: 1, pic: 1, print: null },           // the path into the forest: Albrecht
+  { ...stand(6, [0.5, 0.85, 4, 0.8], [0.5, 0.3, 0.35]), act: 1, pic: 6, print: null },           // the path into the forest: Albrecht
   { ...stand(3, [0.5, 0.88, 4, 0.8], [0.45, 0.62, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn over the lake, the cross
 ];
 
