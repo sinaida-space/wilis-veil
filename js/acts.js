@@ -370,7 +370,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2)
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
-uniform float uLift, uPathA, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
+uniform float uLift, uPathA, uMad, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
@@ -396,6 +396,16 @@ void main() {
       p.x += g * top * fl * 0.07 * aQ.x * uLive * uMotion;
       p.y += g * top * fl * 0.025 * aQ.x * uLive * uMotion * sin(t * 4.0 + seed * 20.0);
       L *= 1.0 + 0.12 * g * top * uLive * uMotion;
+    }
+    if (uMad > 0.0) {    // the mad scene: the print loses its hold. Fits come and go; in a fit the lines tremble, bands of the
+                         // picture slip sideways, and a quarter of the points drift off as a double, as if seen through tears.
+      float fit = 0.25 + 0.75 * pow(max(0.0, sin(t * 0.45)), 6.0), m = uMad * uMotion * aQ.x;
+      p.xy += vec2(sin(t * 23.0 + seed * 91.0), sin(t * 19.0 + seed * 57.0)) * 0.012 * m * fit;
+      float band = floor(vUV.y * 22.0), jump = floor(t * 3.0);
+      p.x += (h1(band * 7.1 + jump) - 0.5) * 0.16 * m * fit * step(0.72, h1(band + jump * 3.3));
+      float twin = step(h1(seed + 12.7), 0.25);
+      p.x += twin * sin(t * 0.37) * 0.22 * m;
+      L *= mix(1.0, 0.55, twin * uMad) * (1.0 + 0.25 * fit * uMad * step(0.9, h1(seed + 5.5)));
     }
   } else if (k == 3) {     // petals fall and drift
     float ph = fract(seed * 7.31 + t * (0.04 + 0.03 * h1(seed)));
@@ -748,6 +758,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     // Each picture's share at this point of the walk: between two scenes on different prints, the old cloud lifts
     // into dust while the new one gathers from it.
     const si = clamp(Math.floor(st.s), 0, SCENES.length - 1), sf = clamp(st.s - si, 0, 1), sn = Math.min(si + 1, SCENES.length - 1);
+    const MAD = 6, madA = si === MAD ? 1 - smoothstep(0, 0.5, sf) : sn === MAD ? smoothstep(0.5, 1, sf) : 0;   // how far into the mad scene the walk is
     const pa = SCENES[si].pic, pb = SCENES[sn].pic, pf = PAINTINGS.map(() => 0);
     if (pa === pb) pf[pa] = 1; else { pf[pa] = 1 - smoothstep(0.35, 0.85, sf); pf[pb] = smoothstep(0.15, 0.6, sf); }
     const gOff = OFF[pa].map((x, k) => lerp(x, OFF[pb][k], smoothstep(0, 1, sf)));
@@ -773,10 +784,10 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
-        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0);
+        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0); gl.uniform1f(U.uMad, P.src.includes('act-mad-') ? madA : 0);
         gl.uniformMatrix4fv(U.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(U.uEye, sub3(cam.e, OFF[i]));
       } else {
-        gl.uniformMatrix4fv(U.uVP, false, tr(VP, gOff)); gl.uniform3fv(U.uEye, sub3(cam.e, gOff)); gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
+        gl.uniformMatrix4fv(U.uVP, false, tr(VP, gOff)); gl.uniform3fv(U.uEye, sub3(cam.e, gOff)); gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uMad, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
       const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
       gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
