@@ -1,9 +1,10 @@
-// The printed programme: an 1841 Opéra programme set on a 1959 grid. Visiting a station puts its round stamp in
+// The printed programme: an 1841 Opéra programme set on a 1959 grid. Visiting a station ticks its place in
 // the programme (grey ink), opening an image in the lightbox ticks it under Images seen. When every station is
 // stamped, the programme turns into the "Your Giselle" card, a page to print or save.
 // Progress stays on this device: localStorage 'wv-programme' = { s: station indices, r: rooms, p: plate srcs, d: date }.
 import { ARCHIVE } from './archive.js';
 import * as D from './dialogue.js';
+import { openVersion } from './versions.js';
 
 const KEY = 'wv-programme', NB = ' ';
 const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
@@ -26,20 +27,8 @@ const stationName = (i) => TITLES[i];
 const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} images seen`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// A round rubber stamp: two rings, the house and the year along the edge, the station in the middle.
-function stamp(label, seed, on) {
-  const rot = ((seed * 37) % 23) - 11;
-  return `<svg class="pg-stamp${on ? ' on' : ''}" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(${rot} 32 32)">`
-    + `<circle cx="32" cy="32" r="29" class="o"/>`
-    + (on ? `<circle cx="32" cy="32" r="20.5" class="i"/><text class="ring"><textPath href="#pg-arc">WILIS’ VEIL · LE PELETIER · 1841 ·</textPath></text><text x="32" y="36.2" class="mid">${label}</text>` : '')
-    + '</g></svg>';
-}
-function stampsAll(big) {
-  let h = '', k = 0;
-  ACTS.forEach(([, , n, rn]) => { for (let i = 0; i < n; i++, k++) h += stamp(`${rn}.${i + 1}`, k + 3, st.s.includes(k)); });
-  ROOMS.forEach(([id, , ab], j) => { if (big && st.r.includes(id)) h += stamp(ab, j + 20, true); });
-  return h;
-}
+// A plain tick box per place, filled once visited.
+function stamp(label, seed, on) { return `<span class="pg-tick${on ? ' on' : ''}" aria-hidden="true"></span>`; }
 
 function head() {
   return `<header class="pg-head"><span>Académie royale de${NB}musique · Salle Le${NB}Peletier</span><button type="button" class="pg-close">Close</button></header>`;
@@ -50,18 +39,18 @@ function programme() {
     acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
     for (let i = 0; i < n; i++, k++) {
       const on = st.s.includes(k);
-      acts += `<li><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
+      acts += `<li><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
     }
     acts += '</ol></section>';
   });
-  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><span>${name}<span class="sr">, ${on ? 'stamped' : 'not stamped yet'}</span></span>${stamp(ab, j + 20, on)}</li>`; }).join('');
+  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span>${stamp(ab, j + 20, on)}</li>`; }).join('');
   const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span><span>${esc(p.caption)}<span class="sr">, ${on ? 'seen' : 'not seen yet'}</span></span></li>`; }).join('');
   return `<div class="pg-sheet">${head()}
     <h2 id="pg-title" class="pg-title" tabindex="-1">Programme</h2>
     <div class="pg-meta">
       <p class="pg-count">${counts()}</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. First performed on${NB}28${NB}June${NB}1841.</p>
-      <p class="pg-note">Each station you visit stamps its place here. Each image you open is ticked under Images${NB}seen.</p>
+      <p class="pg-note">Each station you visit is ticked here. Each image you open is ticked under Images${NB}seen.</p>
     </div>
     ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
@@ -89,12 +78,11 @@ function card() {
   return `<div class="pg-sheet pg-card">${head()}
     <h2 id="pg-title" class="pg-title" tabindex="-1">Your Giselle</h2>
     <div class="pg-meta">
-      <p class="pg-count">Every station stamped, ${date}.</p>
+      <p class="pg-count">Every station visited, ${date}.</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. Salle Le${NB}Peletier, 1841.</p>
       <p>${st.p.length} of${NB}${PLATES.length} images seen.</p>
       <p class="pg-smith">${smithNote()}</p>
     </div>
-    <div class="pg-stamps">${stampsAll(true)}</div>
     ${D.cardHTML()}
     <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
@@ -125,7 +113,7 @@ function stampStation(i) {
   const done = st.s.length >= TOTAL;
   if (done && !st.d) st.d = new Date().toISOString();
   save();
-  say(done ? 'Every station stamped. Your Giselle is in the programme.' : `Stamped: ${stationName(i)}. ${st.s.length} of ${TOTAL} stations.`);
+  say(done ? 'Every station visited. Your Giselle is in the programme.' : `Visited: ${stationName(i)}. ${st.s.length} of ${TOTAL} stations.`);
   if (!root.hidden) render();
 }
 // Called every frame of the walk: a station counts once you stand at it.
@@ -148,6 +136,8 @@ export function init(list) {
   document.body.append(defs, root, live);
   document.querySelectorAll('[data-prog]').forEach((b) => b.addEventListener('click', () => open(b)));
   root.addEventListener('click', (e) => {
+    const vb = e.target.closest('.dq-ver');
+    if (vb) { const id = vb.dataset.ver; close(); openVersion(id, document.querySelector('[data-prog]')); return; }
     if (e.target.closest('.pg-close')) close();
     else if (e.target.closest('.pg-print')) print();
     else if (e.target.closest('.pg-clear')) { D.clear(); render(); root.querySelector('.pg-title').focus(); }

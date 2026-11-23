@@ -551,7 +551,12 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pg-plates li { break-inside: avoid; display: grid; grid-template-columns: 12px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(11, 11, 11, 0.18); font-size: 12px; line-height: 1.4; color: var(--pg); }
 .pg-plates li.on { color: var(--pi); }
 .pg-tick { width: 10px; height: 10px; margin-top: 3px; border: 1px solid currentColor; box-sizing: border-box; }
-.pg-plates li.on .pg-tick { background: currentColor; }
+.pg-plates li.on .pg-tick, .pg-sec .pg-tick.on { background: currentColor; }
+.pg-sec .pg-tick { width: 14px; height: 14px; flex: none; color: var(--pg); }
+.pg-next { list-style: none; margin: 0 0 1.2em; padding: 0; display: grid; gap: 0.6em; }
+.pg-next li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25em 0.8em; }
+.pg-next small { opacity: 0.7; }
+.pg-canon { border-top: 1px solid currentColor; padding-top: 0.8em; margin: 1.2em 0; }
 .pg-actions { grid-column: 1 / 13; display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid var(--pi); padding-top: 10px; font-size: 13px; font-weight: 600; }
 .pg-card .pg-stamps { grid-column: 4 / 13; display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 20px 16px; }
 .pg-card .pg-stamp { width: 88px; height: 88px; }
