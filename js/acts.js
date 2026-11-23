@@ -102,7 +102,7 @@ export const SCENES = [
 // ---------- One path through every print ----------
 // The prints stand one behind the other along a single path (z falls as you walk on), GAP metres apart, in the order
 // the scenes use them. Each print keeps its own frame; OFF moves it to its place on the path. Between two prints the
-// path runs through a world of points (buildPath): trees, cottages, grass, in Act II birches, mist and graves.
+// path runs between rows of wings cut from the act's own prints (buildFlats).
 const GAP = 34;
 export const OFF = PAINTINGS.map(() => [0, 0, 0]);
 const ORDER = [];
@@ -270,57 +270,51 @@ export function buildPrint(img, dimg, i) {
   return { im: { z: im.z, e: im.e, zw: im.zw, zh: im.zh, cw: im.cw, ch: im.ch }, mesh, paint: { data: pk.data, n: pk.n, nIn: s.nIn } };
 }
 
-// The path's own world, all points, drawn like the prints' line work: trunks and branches as dotted strokes, crowns as
-// shells of leaves, cottages as outlines, grass in tufts, a pale path down the middle. Act I warm and green; Act II
-// silver birches, low crosses and drifting mist. aS.z: height share (the wind bends the top most); aQ.x: point size.
-function buildPath(act) {
+// The path's own world is built from the prints themselves. Each piece is a foreground object cut out of one of the
+// act's prints with its depth map (the nearest layer of a crop: a tree, a cottage, a tomb, a group of figures), given
+// its relief from the depth, and set down beside the path at its own scale and turn; the placing is procedural, the
+// drawing is the print's. Every point is a stroke of the print's ink, light on the dark. aS.z: height share for the wind.
+// imgs: per print, { px, z, cw, ch } read small; Act I takes the Act I prints, Act II the Act II prints.
+export function buildFlats(act, imgs) {
   const a = [], r = rng(410 + act), K = act === 0 ? [0, 5] : [6, 9];
   const z0 = -GAP * K[0] + 16, z1 = -GAP * K[1] - 40;
-  const put = (x, y, z, c, k, h, sz = 1) => a.push(x, y, z, c[0] * k, c[1] * k, c[2] * k, r() * 100, 10, h, sz, 0, 0, 1, 1);
-  const line = (p, q, n, c, k, h0, h1, j = 0.05) => { for (let i = 0; i < n; i++) { const t = r(); put(lerp(p[0], q[0], t) + (r() - 0.5) * j, lerp(p[1], q[1], t) + (r() - 0.5) * j, lerp(p[2], q[2], t) + (r() - 0.5) * j, c, k, lerp(h0, h1, t)); } };
-  const leaf = act === 0 ? () => (r() < 0.7 ? [0.55, 0.68, 0.3] : [0.78, 0.7, 0.36]) : () => (r() < 0.7 ? [0.62, 0.74, 0.95] : [0.85, 0.9, 1.0]);
-  const bark = act === 0 ? [0.62, 0.46, 0.28] : [0.85, 0.9, 1.0];
-  const tree = (x, z, H) => {
-    const lean = (r() - 0.5) * 0.15 * H, top = [x + lean, H * 0.5, z];
-    line([x, 0, z], top, Math.round(H * 30), bark, 0.35, 0, 0.5, 0.18);
-    const nb = 3 + Math.floor(r() * 3);
-    for (let b = 0; b < nb; b++) { const an = r() * TAU, l = H * (0.2 + r() * 0.2); line([top[0], H * (0.35 + r() * 0.15), z], [top[0] + Math.cos(an) * l, H * (0.6 + r() * 0.2), z + Math.sin(an) * l], Math.round(l * 18), bark, 0.3, 0.4, 0.8, 0.08); }
-    if (act === 1 && r() < 0.5) return;   // half the forest is bare in the moonlight
-    const blobs = 3 + Math.floor(r() * 4), R = H * 0.22;
-    for (let b = 0; b < blobs; b++) {
-      const cx = top[0] + (r() - 0.5) * H * 0.4, cy = H * (0.62 + r() * 0.25), cz = z + (r() - 0.5) * H * 0.4, rr = R * (0.6 + r() * 0.5);
-      for (let i = 0; i < 140; i++) { const u = r() * 2 - 1, an = r() * TAU, sq = Math.sqrt(1 - u * u), k = rr * (0.8 + 0.2 * r()); put(cx + Math.cos(an) * sq * k, cy + u * k * 0.8, cz + Math.sin(an) * sq * k, leaf(), act === 0 ? 0.45 : 0.3, 0.6 + 0.4 * (u * 0.5 + 0.5)); }
+  const tint = act === 0 ? [1.0, 0.9, 0.74] : [0.78, 0.86, 1.0];
+  const piece = (im, side, zc) => {
+    const cwid = Math.floor(im.cw * (0.28 + r() * 0.17)), chei = Math.floor(im.ch * (0.5 + r() * 0.3));
+    const cx0 = Math.floor(r() * (im.cw - cwid)), cy0 = im.ch - chei - Math.floor(r() * im.ch * 0.1);
+    // The crop's nearest layer: points nearer than its 60th percentile of depth (the maps hold inverse depth).
+    const ds = []; for (let y = 0; y < chei; y += 4) for (let x = 0; x < cwid; x += 4) ds.push(im.z[(cy0 + y) * im.cw + cx0 + x]);
+    ds.sort((p, q) => p - q); const cut = ds[Math.floor(ds.length * 0.6)] || 0.5, span = Math.max(0.05, (ds[ds.length - 1] || 1) - cut);
+    const Hm = 6 + r() * 5, Wm = Hm * cwid / chei, R = 2 + r() * 2.5, flip = r() < 0.5 ? -1 : 1;
+    const yaw = side * (0.35 + r() * 0.6), cs = Math.cos(yaw), sn = Math.sin(yaw);
+    const xc = side * (9 + Wm * 0.5 + r() * 6), keep = Math.min(1, 3200 / (cwid * chei * 0.25));
+    for (let y = 0; y < chei; y++) for (let x = 0; x < cwid; x++) {
+      const k0 = (cy0 + y) * im.cw + cx0 + x, d = im.z[k0]; if (d < cut) continue;
+      const o = k0 * 4, l = (im.px[o] * 0.3 + im.px[o + 1] * 0.59 + im.px[o + 2] * 0.11) / 255, ink = 1 - l;
+      if (ink < 0.28 || r() > keep * ink * 1.6) continue;
+      const lx = ((x + r() - 0.5) / cwid - 0.5) * Wm * flip, ly = (1 - (y + r() - 0.5) / chei) * Hm, lz = -((d - cut) / span) * R + R * 0.5;
+      const k = 0.15 + 0.35 * ink;
+      a.push(xc + lx * cs - lz * sn, ly, zc + lx * sn + lz * cs, tint[0] * (0.7 + 0.3 * im.px[o] / 255) * k, tint[1] * (0.7 + 0.3 * im.px[o + 1] / 255) * k, tint[2] * (0.7 + 0.3 * im.px[o + 2] / 255) * k, r() * 100, 10, 0.25 * ly / Hm, 0.8, 0, 0, 1, 1);
     }
   };
-  const cottage = (x, z, w, d, h) => {
-    const c = [0.85, 0.72, 0.5], k = 0.32, P = (px, py, pz) => [x + px, py, z + pz];
-    const C = [[-w, 0, -d], [w, 0, -d], [w, 0, d], [-w, 0, d]];
-    C.forEach((p, i) => { const q = C[(i + 1) % 4]; line(P(...p), P(q[0], 0, q[2]), Math.round(w * 30), c, k, 0, 0, 0.03); line(P(p[0], h, p[2]), P(q[0], h, q[2]), Math.round(w * 30), c, k, 0, 0, 0.03); line(P(...p), P(p[0], h, p[2]), Math.round(h * 30), c, k, 0, 0, 0.03); });
-    [-d, d].forEach((zz) => { line(P(-w, h, zz), P(0, h + w * 0.9, zz), 50, c, k, 0, 0, 0.03); line(P(w, h, zz), P(0, h + w * 0.9, zz), 50, c, k, 0, 0, 0.03); });
-    line(P(0, h + w * 0.9, -d), P(0, h + w * 0.9, d), Math.round(d * 40), c, k, 0, 0, 0.03);
-    for (let i = 0; i < 260; i++) { const t = r(), s2 = r() < 0.5 ? -1 : 1, zz = (r() * 2 - 1) * d; put(x + s2 * w * (1 - t), h + w * 0.9 * t, z + zz, [0.75, 0.62, 0.4], 0.2, 0); }   // the thatch
-    const wx = x + (x < 0 ? w : -w), wy = h * 0.55, wl = h * 0.18;   // a lit window toward the path
-    for (let i = 0; i < 70; i++) put(wx, wy + (r() - 0.5) * wl, z + (r() - 0.5) * wl, [1.0, 0.75, 0.4], 0.9, 0);
-  };
-  const cross = (x, z) => { const c = [0.9, 0.94, 1.0]; line([x, 0, z], [x, 1.5, z], 50, c, 0.5, 0, 0, 0.02); line([x - 0.45, 1.1, z], [x + 0.45, 1.1, z], 30, c, 0.5, 0, 0, 0.02); };
-  for (let z = z0; z > z1; z -= 4 + r() * 3) {
-    for (const side of [-1, 1]) {
-      const x = side * (6 + r() * 4), x2 = side * (14 + r() * 10);
-      if (act === 0 && r() < 0.16) cottage(side * (11 + r() * 3), z, 2 + r(), 2.5 + r(), 3 + r());
-      else tree(x, z + (r() - 0.5) * 2, 7 + r() * 7);
-      if (r() < 0.7) tree(x2, z + (r() - 0.5) * 3, 9 + r() * 8);
-      if (act === 1 && r() < 0.25) cross(side * (3.5 + r() * 2), z + r() * 2);
-    }
-  }
-  const len = z0 - z1;
-  for (let i = 0; i < len * 14; i++) { const z = z0 - r() * len, x = (r() - 0.5) * 3.2; put(x, 0.02, z, act === 0 ? [0.9, 0.8, 0.6] : [0.7, 0.78, 0.95], 0.22, 0); }   // the path
-  for (let i = 0; i < len * 22; i++) {   // grass in tufts either side
-    const z = z0 - r() * len, sd = r() < 0.5 ? -1 : 1, x = sd * (1.8 + r() * 20), h = 0.2 + r() * 0.4, c = act === 0 ? [0.5, 0.66, 0.28] : [0.55, 0.66, 0.9];
-    for (let j = 0; j < 4; j++) { const t = r(); put(x + (r() - 0.5) * 0.15 + t * 0.06, t * h, z + (r() - 0.5) * 0.15, c, 0.3, t * 0.6); }
-  }
-  if (act === 1) for (let i = 0; i < len * 10; i++) put((r() - 0.5) * 40, r() * 1.6, z0 - r() * len, [0.7, 0.8, 1.0], 0.06, 0.2, 3);   // mist
+  let pick = 0;
+  for (let z = z0; z > z1; z -= 5 + r() * 3) for (const side of [-1, 1]) { const im = imgs[pick++ % imgs.length]; if (im) piece(im, side, z + (r() - 0.5) * 3); }
   return a;
 }
+
+// Reads a print small (for the wings) and builds one act's wings, shuffled for tiers. Runs in the worker or here.
+export function readSmall(img, dimg, w = 360) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, cw = w, ch = Math.round(w * ih / iw);
+  const cv = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(cw, ch);
+  cv.width = cw; cv.height = ch;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
+  const px = cx.getImageData(0, 0, cw, ch).data;
+  cx.drawImage(dimg, 0, 0, cw, ch); const dd = cx.getImageData(0, 0, cw, ch).data, z = new Float32Array(cw * ch);
+  for (let k = 0; k < cw * ch; k++) z[k] = dd[k * 4] / 255;
+  return { px, z, cw, ch };
+}
+export const flatSources = (act) => PAINTINGS.filter((P) => P.act === act).map((P) => [P.src, P.depth]);
+export function packFlats(act, imgs) { return pack(buildFlats(act, imgs), 51 + act); }
 
 // Shuffle whole points so that any prefix is an even sample: a lower tier draws the first n.
 function pack(arr, seed) {
@@ -376,7 +370,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2)
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
-uniform float uLift, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
+uniform float uLift, uPathA, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
@@ -424,7 +418,7 @@ void main() {
     p.x += sin(t * 0.9 + p.z * 0.25 + seed * 2.0) * 0.14 * ex * uMotion;
     p.z += cos(t * 0.7 + p.x * 0.2 + seed) * 0.06 * ex * uMotion;
     float dd = distance(p, uEye);
-    L = 3.2 * (1.0 - smoothstep(30.0, 75.0, dd)) * smoothstep(0.6, 2.2, dd) * (0.9 + 0.1 * sin(t * 1.3 + seed * 17.0) * uMotion); sz = 2.6 * aQ.x;
+    L = 3.2 * uPathA * (1.0 - smoothstep(30.0, 75.0, dd)) * smoothstep(0.6, 2.2, dd) * (0.9 + 0.1 * sin(t * 1.3 + seed * 17.0) * uMotion); sz = 2.6 * aQ.x;
   } else if (k == 9) {     // mist drifts along the ground
     p += vec3(sin(t * 0.13 + seed * 40.0), 0.15 * sin(t * 0.21 + seed * 13.0), cos(t * 0.11 + seed * 27.0)) * 1.0;
     L = 0.6 + 0.4 * sin(t * 1.0 + seed * 30.0) * uMotion; sz = 3.0;
@@ -664,17 +658,24 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   };
   const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
   const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
-  const paths = [0, 1].map((i) => vao(buildPath(i), 51 + i));
+  const paths = [{ va: null, n: 0 }, { va: null, n: 0 }];   // filled when the wings are built (makeFlats)
   const build = () => { if (T.splat) acts.forEach((a) => { if (a.pk && !a.paint.va) { a.paint = { ...vao(a.pk), nIn: a.pk.nIn }; a.pk = null; } }); };
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
   // The worker builds; if module workers are missing, the same build runs here.
   let worker = null; const waiting = new Map();
   try {
     worker = new Worker(new URL('./build-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => { const w = waiting.get(data.i); waiting.delete(data.i); if (w) (data.err ? w[1](data.err) : w[0](data)); };
+    worker.onmessage = ({ data }) => { const key = data.flats !== undefined ? 'f' + data.flats : data.i, w = waiting.get(key); waiting.delete(key); if (w) (data.err ? w[1](data.err) : w[0](data)); };
     worker.onerror = () => { worker = null; waiting.forEach((w) => w[1]('worker')); waiting.clear(); };
   } catch (e) { worker = null; }
   const abs = (u) => new URL(u, location.href).href;
+  // The wings of both acts: the act's prints read small, cut into flats (buildFlats), uploaded when ready.
+  const flatsReady = (act, pk) => { paths[act] = vao(pk); };
+  [0, 1].forEach((act) => {
+    const srcs = flatSources(act).map(([u, d]) => [abs(u), abs(d)]);
+    if (worker) { waiting.set('f' + act, [(d) => flatsReady(act, d.pk), () => {}]); worker.postMessage({ flats: act, srcs }); return; }
+    Promise.all(srcs.map(([u, d]) => Promise.all([load(u), load(d)]))).then((ims) => flatsReady(act, packFlats(act, ims.map(([im, dm]) => readSmall(im, dm)))));
+  });
   const make = (i) => {
     const P = PAINTINGS[i];
     if (worker) return new Promise((res, rej) => { waiting.set(i, [res, rej]); worker.postMessage({ i, src: abs(P.src), depth: abs(P.depth) }); });
@@ -846,6 +847,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     [0, 1].forEach((i) => { if (form[i] >= 0.003) points(null, i, false); });
     gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, cam.e); gl.uniform1f(U.uPaint, 0); gl.uniform1f(U.uLive, 0);
     gl.uniform1f(U.uLift, lerp(SCENES[si].eye[1], SCENES[sn].eye[1], smoothstep(0, 1, sf)) - 3.2);
+    // At a scene the print leads and the pieces stay dim wings; walking between scenes they come up to full.
+    gl.uniform1f(U.uPathA, si === sn ? 0.3 : 0.3 + 0.7 * Math.sin(Math.PI * smoothstep(0.05, 0.95, sf)));
     [0, 1].forEach((i) => { const set = paths[i], n = Math.floor(set.n * (T.splat ? 1 : 0.5)); if (form[i] < 0.003 || !n) return; gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]); gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n); });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
   }
