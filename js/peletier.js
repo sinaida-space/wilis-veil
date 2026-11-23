@@ -252,14 +252,13 @@ const GLOW = {
   auditorium: [[0, 8, -4], 12], rue: [[0, 4, -38], 14], backstage: [[0, 20, 25], 11], pit: [[0, 1.5, 7], 5],
 };
 // Visible labels (DRAFT strings, listed in the handoff). [text, point, phase, room, label point in the hall, wrap]
-const CALL = 27;   // plan units from the axis to the callout rows, just past the outer walls
+const CALL = 23.5;   // plan units from the axis to the callout rows, just past the outer walls
 const TAGS = [
-  // On the plan the room names stand outside the building, one row above and one below, each with a leader to its room.
+  // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
   ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Act I', [0, 0, 18], 'plan', 'act1', [CALL, 0, 18]],
-  ['Foyer de la danse', [0, 0, 45.6], 'plan', 'foyer', [CALL, 0, 45.6]],
-  ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 22]],
-  ['Act II', [0, 0, 32.5], 'plan', 'act2', [-CALL, 0, 34]],
-  ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-31, 0, -13.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
+  ['Act II', [0, 0, 32.5], 'plan', 'act2', [CALL, 0, 32.5]], ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46], 1],
+  ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
+  ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
   ['Act I', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]], ['Act II', [3, 3.6, 31], 'hall', 'act2', [11.5, 11.8, 10.4]],
   ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
@@ -880,7 +879,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   function planKey() {
     const W = innerWidth, H = innerHeight, r = planBox.getBoundingClientRect(), pt = r.height > r.width * 1.05;   // the plan turns with its box, not with the window
     const nx0 = (r.left / W) * 2 - 1, nx1 = (r.right / W) * 2 - 1, ny0 = 1 - (r.bottom / H) * 2, ny1 = 1 - (r.top / H) * 2;
-    const ext = pt ? [90, 99] : [99, 90], f = 20, tf = Math.tan((f * Math.PI) / 360);   // across the axis: the building plus the two callout rows
+    const ext = pt ? [74, 99] : [99, 74], f = 20, tf = Math.tan((f * Math.PI) / 360);   // across the axis: the building plus the two callout rows
     const k = Math.max(1e-3, Math.min(((nx1 - nx0) * (W / H)) / ext[0], (ny1 - ny0) / ext[1]));   // a collapsed box must not blow the camera away
     return { e: [0, 1 / (k * tf), 2.5], t: [0, 0, 2.5], f, fog: 0, up: pt ? [0, 0, 1] : [1, 0, 0], sx: (nx0 + nx1) / 2, sy: (ny0 + ny1) / 2 };
   }

@@ -920,7 +920,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 }
 @media (max-width: 600px) {
   .pel[data-phase="plan"] .pel-tag.room { font-size: 11px; padding: 2px 4px; }
-  .pel-tag.room:not(.lead)[data-room="pit"], .pel-tag.room:not(.lead)[data-room="backstage"] { display: none; }   /* the small plan keeps six names; the list carries all eight */
+  .pel-tag.call { display: none; }   /* the small plan carries no names, so nothing sits on its lines; the list under it names all eight */
 }
 
 /* pass 21: the room titles fit the reading panel at every width */
