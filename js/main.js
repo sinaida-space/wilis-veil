@@ -60,7 +60,7 @@ let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCu
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
 let walk = 0, walkT = 0;
-const WALK = [-2.5, 1.5];   // metres back and forward from where a scene stands: forward only as far as the source picture stays sharp (about 1.15x)
+const WALK = [-2.5, 2.5];   // metres back and forward along the scene's path: as far as the print stays sharp
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -253,7 +253,7 @@ document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preve
 // The one controls line, in the walk and in the menu.
 // DRAFT (pass 32): the digits jump to the four Act II stations.
 // DRAFT (n2): says plainly what moves the walk.
-const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk in and on · ← → to look · M for sound';
+const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk in and back · ← → to look · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
 // After the Act I card and the orientation, the stage stays clear for a few seconds before the first question slip,
 // so the visitor sees the cottage, the road and the castle first (N4).
@@ -430,12 +430,10 @@ async function init() {
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
   // Walking: the wheel, Up/Down (W/S) and a vertical drag on a phone move the visitor through the picture's depth.
   // Past the far end of the walk the next scene comes; back past the start, the previous one.
-  let lock = 0;
+  // The walk is a path through the scene's print: in and back, never past its ends (they give a little and ease
+  // back). The next print comes only with Next or the scene dots, so walking never jumps.
   function walkBy(m) {
-    if (time < lock) return;
-    walkT += m;
-    if (walkT > WALK[1] + 1.2) { walkT = 0; lock = time + 0.9; step(1); }
-    else if (walkT < WALK[0] - 1.2) { walkT = 0; lock = time + 0.9; step(-1); }
+    walkT = clamp(walkT + m, WALK[0] - 0.5, WALK[1] + 0.5);
   }
   addEventListener('wheel', (e) => {
     if (e.target.closest && e.target.closest('.sm')) return;   // the note panel scrolls on its own
@@ -525,7 +523,8 @@ async function init() {
     prog = lastProg = progAt(s);
     const moving = Math.abs(ti - s) > 0.004;
     walkBy(((keys.has('ArrowDown') || keys.has('KeyW') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyS') ? 1 : 0)) * dt * 3.2);
-    walk += (clamp(walkT, WALK[0], WALK[1]) - walk) * (1 - Math.exp(-dt * (calm() ? 10 : 3)));
+    if (!keys.size) walkT += (clamp(walkT, WALK[0], WALK[1]) - walkT) * (1 - Math.exp(-dt * 4));   // the ends ease back
+    walk += (walkT - walk) * (1 - Math.exp(-dt * (calm() ? 10 : 3)));
     look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * dt * 0.8, -0.5, 0.5);
     const hover = ptr.type !== 'touch' && !calm() ? 1 : 0;
     const yawT = look.dragYaw + look.keyYaw - ptr.x * 0.05 * hover, pitchT = -look.dragPitch + ptr.y * 0.03 * hover;

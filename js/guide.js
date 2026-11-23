@@ -20,7 +20,7 @@ const ACT_CARDS = [
     line: 'Giselle has died. Her grave lies in this forest, and at midnight the Wilis dance here: brides who died before their wedding day.' },
 ];
 const ORIENT = (coarse) => [
-  { target: 'map', text: `The ballet in two acts and 11 scenes. ${coarse ? 'Drag up' : 'Scroll down'} to walk into the picture; walk on and the next scene comes. The dots show where you are, and ${coarse ? 'a tap' : 'a click'} on one goes there.` },
+  { target: 'map', text: `The ballet in two acts and 11 scenes. ${coarse ? 'Drag up' : 'Scroll down'} to walk into the picture and back. Next and the dots change the scene; the dots show where you are, and ${coarse ? 'a tap' : 'a click'} on one goes there.` },
   { target: 'point', text: 'Glowing points on the stage open stories. Questions in the walk ask what you think.' },
   { target: 'chip', text: 'Your Giselle collects your answers. Menu › How this works shows these notes again.' },
 ];

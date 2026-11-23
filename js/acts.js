@@ -36,7 +36,15 @@ export const PAINTINGS = [
     credit: 'Act I set of the 1841 premiere, engraving by Collignon and Timms. Bibliothèque nationale de France. Public domain.' },
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
     credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain.' },
+  // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
+  { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 7, far: 45, n: 120000,
+    credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public domain.' },
+  { src: 'assets/acts/act-dawn-1845.webp', depth: 'assets/acts/act-dawn-1845-depth.webp', aspect: 1400 / 1686, act: 1, near: 7, far: 50, n: 120000,
+    credit: 'Mlle Carlotta Grisi dans Giselle, anonymous lithograph, 1845. New York Public Library. Public domain.' },
 ];
+PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
+// A home for the new pictures: centred, far enough back that the picture's width fills the view.
+PAINTINGS.forEach((P) => { if (!P.home) { const ht = W / P.aspect; P.home = [0, ht * 0.45, 19]; } });
 const HT = PAINTINGS.map((P) => W / P.aspect);
 // How far the world runs on past the picture, in picture heights (it has faded out by FADE).
 const FADE = 0.42, OUT_KEEP = 0.45;
@@ -65,17 +73,17 @@ const stand = (i, eye, look) => {
   return { eye: [e[0], e[1] + eye[3], e[2]], look: l };
 };
 export const SCENES = [
-  { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
-  { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, print: null },              // two doors: on the stage between them
-  { ...stand(0, [0.55, 0.97, 4.5, 1.0], [0.62, 0.78, 0.53]), act: 0, print: null },         // Giselle and Loys: the daisy
-  { ...stand(0, [0.38, 0.95, 5, 1.2], [0.13, 0.55, 0.48]), act: 0, print: [0.06, 0.72] },   // the cottage: Berthe's warning
-  { ...stand(0, [0.46, 0.7, 12, 1.0], [0.585, 0.22, 0.02]), act: 0, print: [0.7, 0.34] },   // up the road toward the castle: the hunt
-  { ...stand(0, [0.48, 0.93, 5, 1.4], [0.5, 0.7, 0.35]), act: 0, print: null },             // the centre of the stage: the harvest
-  { ...stand(0, [0.7, 0.95, 4.5, 1.1], [0.6, 0.75, 0.5]), act: 0, print: [0.5, 0.86] },     // the centre again: the sword, the mad scene
-  { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, print: [0.13, 0.92] },   // the grave and the cross
-  { ...stand(1, [0.6, 0.95, 4.2, 0.9], [0.62, 0.8, 0.55]), act: 1, print: null },           // among the Wilis: Myrtha
-  { ...stand(1, [0.4, 0.85, 7.5, 0.8], [0.27, 0.6, 0.25]), act: 1, print: null },           // the path into the forest: Albrecht
-  { ...stand(1, [0.55, 0.75, 14, 0.8], [0.6, 0.45, 0.0]), act: 1, print: [0.62, 0.4] },     // past the Wilis to the lake: dawn
+  { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, pic: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
+  { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, pic: 0, print: null },              // two doors: on the stage between them
+  { ...stand(2, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.5]), act: 0, pic: 2, print: null },              // Giselle and Loys: the waltz under the tree
+  { ...stand(0, [0.38, 0.95, 5, 1.2], [0.13, 0.55, 0.48]), act: 0, pic: 0, print: [0.06, 0.72] },   // the cottage: Berthe's warning
+  { ...stand(0, [0.46, 0.7, 12, 1.0], [0.585, 0.22, 0.02]), act: 0, pic: 0, print: [0.7, 0.34] },   // up the road toward the castle: the hunt
+  { ...stand(0, [0.48, 0.93, 5, 1.4], [0.5, 0.7, 0.35]), act: 0, pic: 0, print: null },             // the centre of the stage: the harvest
+  { ...stand(0, [0.7, 0.95, 4.5, 1.1], [0.6, 0.75, 0.5]), act: 0, pic: 0, print: [0.5, 0.86] },     // the centre again: the sword, the mad scene
+  { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
+  { ...stand(1, [0.6, 0.95, 4.2, 0.9], [0.62, 0.8, 0.55]), act: 1, pic: 1, print: null },           // among the Wilis: Myrtha
+  { ...stand(1, [0.4, 0.85, 7.5, 0.8], [0.27, 0.6, 0.25]), act: 1, pic: 1, print: null },           // the path into the forest: Albrecht
+  { ...stand(3, [0.5, 0.88, 4, 0.8], [0.45, 0.62, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn over the lake, the cross
 ];
 
 // ---------- Light per moment ----------
@@ -515,10 +523,13 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.bindVertexArray(null);
     return { va, n: ix.length };
   };
-  const acts = [0, 1].map((i) => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, glow: vao(buildGlow(i), 31 + i), tex: null, im: null }));
+  const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
+  const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
   const build = () => { if (T.splat) acts.forEach((a, i) => { if (a.im && !a.paint.va) { const s = sampleImage(a.im, i); a.paint = { ...vao(s.a, 7 + i), nIn: s.nIn }; } }); };
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
-  PAINTINGS.forEach((P, i) => {
+  // A picture loads (and builds its splats) when the walk comes near it, so only the prints in use cost memory.
+  const want = (i) => {
+    const P = PAINTINGS[i]; if (!P || acts[i].asked) return; acts[i].asked = true;
     Promise.all([load(P.src), load(P.depth)]).then(([img, dimg]) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -529,9 +540,9 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       acts[i].tex = t; acts[i].texW = img.naturalWidth; acts[i].im = readImage(img, dimg, i);
       acts[i].mesh = meshVao(buildMesh(acts[i].im, i));
       build();
-    }).catch(() => {});
-    if (onStep) onStep(i);
-  });
+    }).catch(() => { acts[i].asked = false; });
+  };
+  [0, 1].forEach((i) => { want(i); if (onStep) onStep(i); });
   const PP = finish(gl, P0), PZ = finish(gl, PZ0), PFg = finish(gl, PFg0), PC = finish(gl, PC0), PL = finish(gl, PL0);
 
   // Targets: allocated once, at the largest size this screen can show at the tier's pixel ratio, so a resize
@@ -557,7 +568,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     fresh = true;
   }
-  let fresh = true, VP = null, cam = null, cw = 0, ch = 0, credited = -1;
+  let fresh = true, VP = null, cam = null, cw = 0, ch = 0, credited = -1, cur = 0;
   alloc();
 
   function size() {
@@ -579,8 +590,14 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       : p < 0.9 ? mixLight(LIGHT.dusk, LIGHT.night, smoothstep(0.36, 0.44, p)) : mixLight(LIGHT.night, LIGHT.dawn, smoothstep(0.88, 1, p));
     const form = [1 - smoothstep(0.35, 0.43, p), smoothstep(0.37, 0.445, p)];
     const wili = p < 0.632 ? smoothstep(0.5, 0.632, p) * 0.6 : (p < 0.813 ? lerp(0.6, 1, smoothstep(0.66, 0.8, p)) : 1 - smoothstep(0.88, 0.99, p));
-    const act = form[1] > 0.5 ? 1 : 0;
-    if (act !== credited && onCredit) { credited = act; onCredit(PAINTINGS[act].credit); }
+    // Each picture's share at this point of the walk: between two scenes on different prints, the old cloud lifts
+    // into dust while the new one gathers from it.
+    const si = clamp(Math.floor(st.s), 0, SCENES.length - 1), sf = clamp(st.s - si, 0, 1), sn = Math.min(si + 1, SCENES.length - 1);
+    const pa = SCENES[si].pic, pb = SCENES[sn].pic, pf = PAINTINGS.map(() => 0);
+    if (pa === pb) pf[pa] = 1; else { pf[pa] = 1 - smoothstep(0.25, 0.6, sf); pf[pb] = smoothstep(0.4, 0.75, sf); }
+    for (let k = -1; k <= 2; k++) { const j = clamp(si + k, 0, SCENES.length - 1); want(SCENES[j].pic); }
+    cur = sf < 0.5 ? pa : pb;
+    if (cur !== credited && onCredit) { credited = cur; onCredit(PAINTINGS[cur].credit); }
     cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0);
     const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2), focal = h / 2 / tn;
     const z = (() => { const d = sub3(cam.e, cam.l), l = Math.hypot(...d); return d.map((x) => x / l); })();
@@ -592,7 +609,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
 
     const U = PP.U;
     const points = (a, i, paint) => {
-      const set = paint ? a.paint : a.glow, n = paint ? Math.floor(set.n * T.pts) : set.n;
+      const set = paint ? a.paint : glows[i], n = paint ? Math.floor(set.n * T.pts) : set.n;
       if (!n || !set.va) return;
       gl.uniform1f(U.uPaint, paint ? 1 : 0);
       if (paint) {
@@ -601,7 +618,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
       } else gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1));
-      gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]);
+      const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
+      gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
     };
     const common = () => {
@@ -619,7 +637,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0);
       gl.bindVertexArray(a.mesh.va);
       const pass = (flat, wt, bias, cull) => {
-        gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * form[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
+        gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * pf[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
         gl.drawElements(gl.TRIANGLES, a.mesh.n, gl.UNSIGNED_SHORT, 0);
       };
       // The far fill carries enough weight to cover on its own, so nothing behind a torn step is ever black; the
@@ -637,8 +655,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ.p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    acts.forEach((a, i) => { if (form[i] >= 0.003) mesh(a, i); });
-    if (T.splat) { common(); acts.forEach((a, i) => { if (form[i] >= 0.003) points(a, i, true); }); }
+    acts.forEach((a, i) => { if (pf[i] >= 0.003) mesh(a, i); });
+    if (T.splat) { common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true); }); }
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
     // 2. Haze at a fraction of the size.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbF); gl.viewport(0, 0, fw, fh);
@@ -667,12 +685,12 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     // 4. The glow set straight onto the print: mist, fireflies, petals, the Wilis.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     common();
-    acts.forEach((a, i) => { if (form[i] >= 0.003) points(a, i, false); });
+    [0, 1].forEach((i) => { if (form[i] >= 0.003) points(null, i, false); });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
   }
   // World point -> CSS pixels, or null when behind the camera or off screen.
   function project(q) {
-    if (!VP) return null;
+    if (!VP || !q) return null;
     const x = VP[0] * q[0] + VP[4] * q[1] + VP[8] * q[2] + VP[12], y = VP[1] * q[0] + VP[5] * q[1] + VP[9] * q[2] + VP[13], w = VP[3] * q[0] + VP[7] * q[1] + VP[11] * q[2] + VP[15];
     if (w < 0.2) return null;
     const sx = (x / w * 0.5 + 0.5) * innerWidth, sy = (0.5 - y / w * 0.5) * innerHeight;
@@ -680,8 +698,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   }
   // A place on a picture (act, u from the left, t from the top) as the world point its splats (Full) or its mesh
   // (Light) sit on, so a marker stays on its object at every camera. Before the depth map has loaded: mid depth.
-  function anchor(i, u, t) {
-    const a = acts[i];
+  function anchor(_act, u, t) {
+    const i = cur, a = acts[i];
     return a.im ? worldAt(a.im, i, u, t).p : place(i, u, t, toDist(i, 0.4)).p;
   }
   // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
@@ -693,7 +711,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   }
   // The graphics choice (the gate, the menu): the one place a tier reallocates; Full builds its splats once.
   function retier(t) { Object.assign(T, t); alloc(); build(); }
-  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0) + a.glow.n); } };
+  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n)); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
