@@ -252,7 +252,7 @@ document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preve
 // The one controls line, in the walk and in the menu.
 // DRAFT (pass 32): the digits jump to the four Act II stations.
 // DRAFT (n2): says plainly what moves the walk.
-const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk in and back · ← → to look · M for sound';
+const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk · the mouse or ← → to look around · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
 // After the Act I card and the orientation, the stage stays clear for a few seconds before the first question slip,
 // so the visitor sees the cottage, the road and the castle first (N4).
@@ -463,6 +463,7 @@ async function init() {
   canvas.addEventListener('pointercancel', release);
   addEventListener('pointermove', (e) => {
     ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; ptr.moved = time;
+    ptr.over = e.target === canvas;   // the head turns only while the pointer is on the scene, never over a panel or a button
     if (!ptr.down || e.pointerId !== ptr.id) return;
     const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
     ptr.lx = e.clientX; ptr.ly = e.clientY;
@@ -470,6 +471,7 @@ async function init() {
     if (ptr.type === 'touch' && Math.abs(dy) > Math.abs(dx)) walkBy(-dy * 0.03);   // drag up: walk in
     if (ptr.type !== 'touch') look.dragPitch = clamp(look.dragPitch + dy * 0.002, -0.2, 0.2);
   });
+  addEventListener('mouseout', (e) => { if (!e.relatedTarget) ptr.over = false; });   // the pointer left the window
   addEventListener('keydown', (e) => {
     if (pel.covering || menuOpen() || PG.isOpen()) return;   // the theatre and the panels have their own keys
     if (e.code === 'KeyH') { hud.hidden = !hud.hidden; return; }
@@ -533,7 +535,7 @@ async function init() {
     }
     walk = 0;
     look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) - (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0)) * dt * 1.4, -1.2, 1.2);
-    const hover = ptr.type !== 'touch' && !calm() ? 1 : 0;
+    const hover = ptr.type !== 'touch' && ptr.over && !calm() ? 1 : 0;
     // The mouse turns the head: still in the middle of the screen, up to about 70 degrees toward either edge.
     const hx = Math.sign(ptr.x) * smoothstep(0.3, 1, Math.abs(ptr.x)), hy = Math.sign(ptr.y) * smoothstep(0.4, 1, Math.abs(ptr.y));
     const yawT = clamp(look.dragYaw + look.keyYaw - hx * 1.2 * hover, -1.25, 1.25), pitchT = -look.dragPitch + hy * 0.22 * hover;
