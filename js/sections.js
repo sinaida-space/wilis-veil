@@ -30,23 +30,6 @@ const S = {
   hibberd: { t: "Hibberd, S. (2002), review of Smith (2000), Current Musicology, 74, 228–236", u: "https://doi.org/10.7916/cm.v0i74.4918" },
   takte: { t: "Fullington, D., & Smith, M. (2024), Meticulous revision: Giselle on a firm footing at last, [t]akte 2/2024", u: "https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm" },
   pnb: { t: "Pacific Northwest Ballet, Giselle: notes by Marian Smith", u: "https://www.pnb.org/repertory/giselle/" },
-  // Stage lighting (comment 57). Each claim below is stated by the text it cites; practitioners are quoted as their own words.
-  penzel: { t: "Penzel, F. (1978), Theatre lighting before electricity, Wesleyan University Press, publisher’s summary (Project MUSE, open access)", u: "https://doi.org/10.1353/book.77792" },
-  aps: { t: "Poffenberger, L. (2018), November 9, 1825: Public demonstration of the limelight, APS News", u: "https://www.aps.org/apsnews/2018/11/1825-public-demonstration-the-limelight" },
-  brit: { t: "Cruse, W., & Britannica editors, “Stagecraft: Electrification”, Encyclopaedia Britannica", u: "https://www.britannica.com/art/stagecraft/Electrification" },
-  led: { t: "Pierce, J. R. (2018), Charge of the LED brigade, American Theatre", u: "https://www.americantheatre.org/2018/06/19/charge-of-the-led-brigade/" },
-  opGiselle: { t: "Opéra national de Paris, Giselle, production page, season 2025–2026", u: "https://www.operadeparis.fr/en/season-25-26/ballet/giselle" },
-  baker: { t: "Boston Ballet, “Get to know Brandon Stirling Baker, Lighting Director”", u: "https://www.bostonballet.org/stories/brandon-stirling-baker-lighting-design/" },
-  fuller: { t: "JSTOR Daily (2023), The serpentine career of Loïe Fuller", u: "https://daily.jstor.org/the-serpentine-career-of-loie-fuller/" },
-  jwa: { t: "Fippin, C., “Jean Rosenthal”, Shalvi/Hyman Encyclopedia of Jewish Women, Jewish Women’s Archive", u: "https://jwa.org/encyclopedia/article/rosenthal-jean" },
-  wcftr: { t: "Wisconsin Center for Film and Theater Research (2013), Jean Rosenthal, first lady of lighting", u: "https://wcftr.commarts.wisc.edu/?p=115" },
-  tipton: { t: "MacArthur Foundation (2008), Jennifer Tipton, Class of 2008", u: "https://www.macfound.org/fellows/class-of-2008/jennifer-tipton" },
-  rboWright: { t: "Royal Ballet and Opera, Giselle, cast and creatives", u: "https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details" },
-  opInger: { t: "Opéra national de Paris, Giselle 2027, production page", u: "https://www.operadeparis.fr/en/season-26-27/ballet/giselle" },
-  visser: { t: "Opéra national de Paris, Tom Visser, biography", u: "https://www.operadeparis.fr/en/artists/tom-visser" },
-  khanCo: { t: "Akram Khan Company, Giselle, English National Ballet", u: "https://www.akramkhancompany.net/productions/giselle-english-national-ballet/" },
-  henderson: { t: "Royal Ballet and Opera, Mark Henderson, biography", u: "https://www.rbo.org.uk/people/mark-henderson" },
-  semper: { t: "Semperoper Dresden, Giselle by David Dawson", u: "https://www.semperoper.de/en/whats-on/schedule/stid/giselle/60810.html" },
 };
 
 export const SECTIONS = [
@@ -116,7 +99,6 @@ export const SECTIONS = [
   },
   {
     id: "backstage",
-    // Lighting spreads (comment 57) are DRAFT until the author approves every sentence.
     title: "Backstage, 1841",
     color: "backstage",
     spreads: [
@@ -126,19 +108,9 @@ export const SECTIONS = [
         sources: [S.donnet],
       },
       {
-        h: "Before gas",
-        body: "The publisher’s summary of Frederick Penzel’s history of theatre lighting before electricity says that Italian theatres had coloured lighting displays as early as the sixteenth century, and that lighting was adjusted to create moods and reinforce the action. Gaslight, the summary adds, was first generally used in theatres in 1817.",
-        sources: [S.penzel],
-      },
-      {
         h: "Light from gas",
         body: "The Opéra’s history says the Salle Le Peletier’s gas lighting, deep stage and large stage housing gave designers new conditions that shaped the repertoire. The dance historian Jane Pritchard links the supernatural mood of Act II to that lighting, which made moonlight and ghostly effects stronger. The same flame was a risk. Water tanks above the proscenium, pumps and two lightning rods are listed by Donnet among the fire precautions.",
         sources: [S.opera19, S.skeaping, S.donnet],
-      },
-      {
-        h: "Limelight",
-        body: "Goldsworthy Gurney’s limelight played a flame of oxygen and hydrogen on a piece of lime and gave a brilliant white light. The American Physical Society dates its public demonstration to 9 November 1825. The earliest known use at a public performance lit a magician’s show in Kent on 3 October 1836, and Covent Garden Theatre lit its stage with it the following year. By the 1860s and 1870s limelight was common in theatres around the world, and it brought the spotlight to the stage.",
-        sources: [S.aps],
       },
       {
         h: "Ciceri, the painter of moonlight",
@@ -151,16 +123,6 @@ export const SECTIONS = [
         sources: [S.gautier, S.mac],
       },
       {
-        h: "Dawn and moon",
-        body: "Gautier’s libretto opens Act I on a grape harvest at first light: “il fait à peine jour”, it is barely day. In Act II, “la lueur bleue d’une lune très-vive”, the blue glow of a very bright moon, lights a scene “d’un aspect froid et vaporeux”, cold and misty. The Paris Opéra describes the two acts as a tangible daytime world and a nocturnal, dreamlike one, and says that the machinery and the lighting, with the gauze curtains, created an impression of illusion and mystery. Serge Lifar, as the Opéra quotes him, called Cicéri, who designed the sets of the first production, “a great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”.",
-        sources: [S.gautier, S.opGiselle],
-      },
-      {
-        h: "Hope, then a cold afterlife",
-        body: "Brandon Stirling Baker, lighting director at Boston Ballet, describes the two acts of Giselle in an interview on the company’s site. Act I, in his words, needed an aesthetic “filled with hope, sunlight, and humanity”, inspired by a storybook romance. Act II “transforms this storybook aesthetic into a cold afterlife lacking any sense of natural color”. He calls the contrast of colour “a very important detail” that “directly matched the choreography” of the ballet.",
-        sources: [S.baker],
-      },
-      {
         h: "How the Wilis appeared",
         body: "The Royal Ballet and Opera says the Wilis materialise at midnight. Doug Fullington lists in Alastair Macaulay’s Q&A the stage business that the Justamant and Stepanov notations share: Myrtha enters through a trap in the stage floor and crosses the stage on a mechanism that Justamant calls a chariot, and Giselle rises out of a trap. Marian Smith adds that in Justamant, Myrtha’s veil disappears below the stage as soon as she reaches stage level.",
         sources: [S.rbo, S.mac],
@@ -169,41 +131,6 @@ export const SECTIONS = [
         h: "The cost of the flame",
         body: "In 1862 the costume of the young dancer Emma Livry caught fire on the stage of the Opéra, and she died after a long agony. The historian Chloé d’Arcy follows how the press turned her death into a myth, and how little legal responsibility fell on the theatre’s management, at a time when fire was a constant risk in theatres.",
         sources: [S.livryRev],
-      },
-      {
-        h: "Electric light at the Opéra",
-        body: "Britannica’s history of stage lighting credits the Paris Opéra with the earliest electric arc effect, a beam of sunlight, as early as 1846, and with the earliest spotlight: an arc lamp and reflector in a hood, with a lens and a shutter. After Edison’s practical incandescent lamp of 1879, gas was quickly discarded, and within one year the Opéra introduced the new system. Adolphe Appia and Edward Gordon Craig then imagined the stage as a volume of space bathed in a continuous play of light.",
-        sources: [S.brit],
-      },
-      {
-        h: "Colour at a click",
-        body: "Nick Holonyak Jr. invented the light-emitting diode in 1962 while he was working for General Electric, and LEDs began to reach stages around 2007 and 2008, Jerald Raymond Pierce reports in American Theatre. An incandescent lamp changes colour through a gel placed in front of it, and an LED changes colour digitally. “We’ve never had a source before that instantly changes color,” the lighting designer Michael Lincoln told him.",
-        sources: [S.led],
-      },
-      {
-        h: "Loïe Fuller paints with light",
-        body: "JSTOR Daily tells how the American dancer Loïe Fuller worked constantly on the light devices and slides that projected colour over her huge gowns, with glass, gelatines and chemical tints. She received a United States patent for a gown with curved hand-held rods, and the French Astronomical Society made her a member “for her contributions to investigations about light”.",
-        sources: [S.fuller],
-      },
-      {
-        h: "Jean Rosenthal",
-        body: "Jean Rosenthal began working with Martha Graham in 1929, as a student, and their collaboration lasted until her death in 1969, records the Wisconsin Center for Film and Theater Research, which holds her papers. She also lit for the New York City Ballet, Jerome Robbins and the Metropolitan Opera. Carol Fippin calls her a pioneer of theatre lighting design and quotes her: “Light is quite tactile to me. It has shape and dimension.” Brandon Stirling Baker of Boston Ballet names her as the lighting designer of Serenade in 1948.",
-        sources: [S.wcftr, S.jwa, S.baker],
-      },
-      {
-        h: "Jennifer Tipton",
-        body: "The MacArthur Foundation, naming Jennifer Tipton a Fellow in 2008, praised her “painterly lighting that evokes mood and sculpts movement” and said she pioneered the use of white light in theatre and dance. In Twyla Tharp’s In the Upper Room (1986), her white lights and fog let dancers enter from upstage and seem to materialise out of nowhere. The Royal Ballet credits her with the original lighting of Peter Wright’s Giselle, re-created by David Finn.",
-        sources: [S.tipton, S.rboWright],
-      },
-      {
-        h: "Who lights the Giselles on this site",
-        body: "Mark Henderson lit Akram Khan’s Giselle for English National Ballet, and Royal Ballet and Opera lists his Laurence Olivier Awards for lighting in 1992, 1994, 2000, 2002, 2010 and 2016, and a Tony Award in 2006. Bert Dalhuysen designed the lighting for David Dawson’s Giselle in Dresden. For Johan Inger’s Giselle at the Paris Opéra in 2027, the light is by Tom Visser.",
-        sources: [S.khanCo, S.henderson, S.semper, S.opInger],
-      },
-      {
-        h: "Tom Visser",
-        body: "The Paris Opéra’s biography says Tom Visser was born into a theatrical family and grew up in the Irish countryside. He began working on musical theatre at 18 and moved into contemporary dance at 24. He has created original lighting for Alexander Ekman, Johan Inger, Crystal Pite, Stijn Celis and Medhi Walerski among others, and has worked with Nederlands Dans Theater, the Royal Ballet, the Paris Opéra and the Royal Swedish Ballet. Since 2016 he has also made his own art installations and interactive media.",
-        sources: [S.visser],
       },
     ],
   },

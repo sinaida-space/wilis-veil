@@ -1,4 +1,4 @@
-// The light of Giselle (comment 57): a score in the middle of the Backstage room. Rows are productions, columns are the
+// The light of Giselle (comment 57): a score in the middle of the Backstage room. Rows are productions, columns are the
 // two acts. Every line is stated by the text it links to; designers and critics speak in their own words. DRAFT copy.
 // Tapping an act relights the points of the stage in that act's gaslight tint (an event peletier.js listens to).
 
@@ -25,61 +25,61 @@ const YT = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 // act: 1 or 2 puts a line in that act's column; 0 spans both.
 export const LIGHT = {
-  title: 'The light of Giselle',
-  lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. Below, what the sources say about the light of Giselle, from the gas of 1841 to Paris in 2027.',
+  title: 'The light of Giselle',
+  lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. Below, what the sources say about the light of Giselle, from the gas of 1841 to Paris in 2027.',
   acts: ['Act I, day', 'Act II, moonlight'],
   rows: [
-    { year: '1841', name: 'Paris Opéra', who: 'Sets by Cicéri, gas lighting',
+    { year: '1841', name: 'Paris Opéra', who: 'Sets by Cicéri, gas lighting',
       lines: [
-        { act: 1, t: 'Act I opens on a grape harvest: “il fait à peine jour”, it is barely day.', s: [SRC.gautier] },
-        { act: 2, t: '“La lueur bleue d’une lune très-vive”, the blue glow of a very bright moon, lights a scene “d’un aspect froid et vaporeux”, cold and misty.', s: [SRC.gautier] },
-        { act: 2, t: 'Jane Pritchard links the supernatural mood of Act II to the gas lighting of the Salle Le Peletier, which made moonlight and ghostly effects stronger.', s: [SRC.enb, SRC.opera19] },
-        { act: 2, t: 'Serge Lifar, as the Opéra quotes him, called Cicéri “a great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”.', s: [SRC.opera] },
-        { act: 2, t: 'In the Opéra’s synopsis, the first light of day forces the ghosts to flee.', s: [SRC.opera] },
+        { act: 1, t: 'Act I opens on a grape harvest: “il fait à peine jour”, it is barely day.', s: [SRC.gautier] },
+        { act: 2, t: '“La lueur bleue d’une lune très-vive”, the blue glow of a very bright moon, lights a scene “d’un aspect froid et vaporeux”, cold and misty.', s: [SRC.gautier] },
+        { act: 2, t: 'Jane Pritchard links the supernatural mood of Act II to the gas lighting of the Salle Le Peletier, which made moonlight and ghostly effects stronger.', s: [SRC.enb, SRC.opera19] },
+        { act: 2, t: 'Serge Lifar, as the Opéra quotes him, called Cicéri “a great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”.', s: [SRC.opera] },
+        { act: 2, t: 'In the Opéra’s synopsis, the first light of day forces the ghosts to flee.', s: [SRC.opera] },
       ],
       watch: { u: YT('rqm-JMVe1Pc'), t: 'Paris Opéra trailer' } },
-    { year: '1846 to 1880', name: 'Paris Opéra', who: 'From the arc lamp to electric light',
+    { year: '1846 to 1880', name: 'Paris Opéra', who: 'From the arc lamp to electric light',
       lines: [
-        { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, in 1846, and with the earliest spotlight. Within one year of Edison’s lamp of 1879, the Opéra introduced electric light.', s: [SRC.brit] },
+        { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, in 1846, and with the earliest spotlight. Within one year of Edison’s lamp of 1879, the Opéra introduced electric light.', s: [SRC.brit] },
       ] },
-    { year: '1985', name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
+    { year: '1985', name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
       lines: [
-        { act: 0, t: 'Naming Tipton a Fellow in 2008, the MacArthur Foundation praised her “painterly lighting that evokes mood and sculpts movement” and said she pioneered white light in theatre and dance.', s: [SRC.rbo, SRC.mac] },
+        { act: 0, t: 'Naming Tipton a Fellow in 2008, the MacArthur Foundation praised her “painterly lighting that evokes mood and sculpts movement” and said she pioneered white light in theatre and dance.', s: [SRC.rbo, SRC.mac] },
       ],
-      watch: { u: YT('ynbDOO6qoeo'), t: 'Royal Ballet and Opera trailer' } },
-    { year: '1997', name: 'Boris Eifman, Red Giselle', who: 'Production design by Slava Okunev',
+      watch: { u: YT('ynbDOO6qoeo'), t: 'Royal Ballet and Opera trailer' } },
+    { year: '1997', name: 'Boris Eifman, Red Giselle', who: 'Production design by Slava Okunev',
       lines: [
-        { act: 0, t: 'Misha Berson saw a shifting environment of moving mirrors, splashes of bright colour and “imaginative, eerie lighting effects”.', s: [SRC.seattle] },
+        { act: 0, t: 'Misha Berson saw a shifting environment of moving mirrors, splashes of bright colour and “imaginative, eerie lighting effects”.', s: [SRC.seattle] },
       ],
       watch: { u: YT('K7-eMk3WkF8'), t: 'Eifman Ballet video' } },
-    { year: '2008', name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
+    { year: '2008', name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
       lines: [], watch: { u: YT('gaY-2sUUcqA'), t: 'Semperoper excerpt' }, s: [SRC.semper] },
-    { year: '2011', name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
+    { year: '2011', name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
       lines: [
-        { act: 0, t: 'In Marian Smith’s notes for the company, every element of the ballet, the lighting among them, helps communicate the contrast between the real world and the unreal one.', s: [SRC.pnb] },
+        { act: 0, t: 'In Marian Smith’s notes for the company, every element of the ballet, the lighting among them, helps communicate the contrast between the real world and the unreal one.', s: [SRC.pnb] },
       ],
       watch: { u: YT('2F2ULPppCGE'), t: 'Pacific Northwest Ballet video' } },
-    { year: '2016', name: 'Akram Khan, English National Ballet', who: 'Lighting by Mark Henderson',
+    { year: '2016', name: 'Akram Khan, English National Ballet', who: 'Lighting by Mark Henderson',
       lines: [
-        { act: 0, t: 'The lighting “bathes the dancers in ruby reds, heavy chiaroscuro, and strong conelike spots of thick, misty air”, writes the NYU Ballet Center reviewer.', s: [SRC.nyu] },
-        { act: 0, t: 'Vera Liber calls it “dark, murky and disturbing”.', s: [SRC.btg] },
+        { act: 0, t: 'The lighting “bathes the dancers in ruby reds, heavy chiaroscuro, and strong conelike spots of thick, misty air”, writes the NYU Ballet Center reviewer.', s: [SRC.nyu] },
+        { act: 0, t: 'Vera Liber calls it “dark, murky and disturbing”.', s: [SRC.btg] },
       ],
       watch: { u: YT('EHPT8IglL0s'), t: 'English National Ballet trailer' } },
-    { year: '2019', name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
+    { year: '2019', name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
       lines: [
-        { act: 0, t: 'Marina Harss writes that when the clock strikes midnight, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
+        { act: 0, t: 'Marina Harss writes that when the clock strikes midnight, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
       ],
       watch: { u: YT('xFFuKfyhVuE'), t: 'Bolshoi Theatre video' } },
-    { year: 'Boston', name: 'Boston Ballet', who: 'Brandon Stirling Baker, lighting director, in his own words',
+    { year: 'Boston', name: 'Boston Ballet', who: 'Brandon Stirling Baker, lighting director, in his own words',
       lines: [
-        { act: 1, t: '“Filled with hope, sunlight, and humanity”, inspired by a storybook romance.', s: [SRC.baker] },
-        { act: 2, t: '“A cold afterlife lacking any sense of natural color.” The contrast, he says, “directly matched the choreography”.', s: [SRC.baker] },
+        { act: 1, t: '“Filled with hope, sunlight, and humanity”, inspired by a storybook romance.', s: [SRC.baker] },
+        { act: 2, t: '“A cold afterlife lacking any sense of natural color.” The contrast, he says, “directly matched the choreography”.', s: [SRC.baker] },
       ] },
-    { year: '2027', name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
+    { year: '2027', name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
       lines: [
-        { act: 0, t: 'The Opéra’s biography says Visser began in musical theatre at 18, moved into contemporary dance at 24, and has lit work by Crystal Pite, Alexander Ekman and Inger.', s: [SRC.inger, SRC.visser] },
+        { act: 0, t: 'The Opéra’s biography says Visser began in musical theatre at 18, moved into contemporary dance at 24, and has lit work by Crystal Pite, Alexander Ekman and Inger.', s: [SRC.inger, SRC.visser] },
       ],
-      watch: { u: YT('ozQCj7DoQBA'), t: 'Johan Inger on his Giselle' } },
+      watch: { u: YT('ozQCj7DoQBA'), t: 'Johan Inger on his Giselle' } },
   ],
 };
 
@@ -110,7 +110,7 @@ function init() {
   if (!panel) return;
   const el = build(), wide = matchMedia('(min-width: 721px) and (orientation: landscape), (min-width: 901px)');
   let act = 0;
-  const place = () => { if (wide.matches) panel.parentNode.insertBefore(el, panel); else panel.querySelector('.pel-sp').before(el); el.classList.toggle('in', !wide.matches); };
+  const place = () => { if (wide.matches) panel.parentNode.insertBefore(el, panel); else panel.querySelector('.pel-sp').after(el); el.classList.toggle('in', !wide.matches); };   // on a phone after the pages, so Previous and Next keep their meaning
   const relight = (a) => {
     act = act === a ? 0 : a;
     el.dataset.act = act;
