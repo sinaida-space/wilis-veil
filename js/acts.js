@@ -126,11 +126,11 @@ const STRIDE = 14;
 // The picture's pixels and its depth map (relative inverse depth, snapped at steps) with the local depth range (a
 // step detector), read once.
 function readImage(img, dimg, idx) {
-  const P = PAINTINGS[idx], cw = 1024, ch = Math.round(cw / P.aspect), cv = document.createElement('canvas');
+  const P = PAINTINGS[idx], cw = 1024, ch = Math.round(cw / P.aspect), cv = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
   cv.width = cw; cv.height = ch;
   const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, cw, ch);
   const px = cx.getImageData(0, 0, cw, ch).data;
-  const zw = dimg.naturalWidth, zh = dimg.naturalHeight; cv.width = zw; cv.height = zh;
+  const zw = dimg.naturalWidth || dimg.width, zh = dimg.naturalHeight || dimg.height; cv.width = zw; cv.height = zh;
   cx.drawImage(dimg, 0, 0); const dd = cx.getImageData(0, 0, zw, zh).data;
   const z = new Float32Array(zw * zh), e = new Float32Array(zw * zh);
   for (let k = 0; k < zw * zh; k++) z[k] = dd[k * 4] / 255;
@@ -249,6 +249,13 @@ function buildGlow(idx) {
     for (let i = 0; i < 480 * veil; i++) { const uu = r() * 2 - 1, v = r(); put(uu * (0.12 + 0.42 * v) + lean * (1 - v), 1.78 - v * 1.66, -0.08 - 0.35 * v * v - 0.04 * uu * uu, 0.08 + 0.06 * (1 - v), 0.35 + 0.6 * v, 0.9 * v * v); }
   }
   return a;
+}
+
+// Everything a print needs, built off the main thread (js/build-worker.js), so the gate and the walk never stall.
+// im keeps only what worldAt reads; paint is the packed splat cloud (uploaded only in Full).
+export function buildPrint(img, dimg, i) {
+  const im = readImage(img, dimg, i), mesh = buildMesh(im, i), s = sampleImage(im, i), pk = pack(s.a, 7 + i);
+  return { im: { z: im.z, e: im.e, zw: im.zw, zh: im.zh, cw: im.cw, ch: im.ch }, mesh, paint: { data: pk.data, n: pk.n, nIn: s.nIn } };
 }
 
 // Shuffle whole points so that any prefix is an even sample: a lower tier draws the first n.
@@ -567,7 +574,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   // Per act: the picture as a mipmapped texture, its pixels and depth, the splats (built only for Full, once), the
   // mesh (always, it is small), the glow set.
   const vao = (arr, seed) => {
-    const { data, n } = pack(arr, seed), va = gl.createVertexArray(), b = gl.createBuffer();
+    const { data, n } = arr.data ? arr : pack(arr, seed), va = gl.createVertexArray(), b = gl.createBuffer();
     gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     [[0, 0, 3], [1, 12, 3], [2, 24, 3], [3, 36, 3], [4, 48, 2]].forEach(([loc, off, k]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, k, gl.FLOAT, false, STRIDE * 4, off); });
     gl.bindVertexArray(null);
@@ -583,20 +590,34 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   };
   const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
   const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
-  const build = () => { if (T.splat) acts.forEach((a, i) => { if (a.im && !a.paint.va) { const s = sampleImage(a.im, i); a.paint = { ...vao(s.a, 7 + i), nIn: s.nIn }; } }); };
+  const build = () => { if (T.splat) acts.forEach((a) => { if (a.pk && !a.paint.va) { a.paint = { ...vao(a.pk), nIn: a.pk.nIn }; a.pk = null; } }); };
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
+  // The worker builds; if module workers are missing, the same build runs here.
+  let worker = null; const waiting = new Map();
+  try {
+    worker = new Worker(new URL('./build-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { const w = waiting.get(data.i); waiting.delete(data.i); if (w) (data.err ? w[1](data.err) : w[0](data)); };
+    worker.onerror = () => { worker = null; waiting.forEach((w) => w[1]('worker')); waiting.clear(); };
+  } catch (e) { worker = null; }
+  const abs = (u) => new URL(u, location.href).href;
+  const make = (i) => {
+    const P = PAINTINGS[i];
+    if (worker) return new Promise((res, rej) => { waiting.set(i, [res, rej]); worker.postMessage({ i, src: abs(P.src), depth: abs(P.depth) }); });
+    return Promise.all([load(P.src), load(P.depth)]).then(([img, dimg]) => ({ img, ...buildPrint(img, dimg, i) }));
+  };
   // A picture loads (and builds its splats) when the walk comes near it, so only the prints in use cost memory.
   const want = (i) => {
-    const P = PAINTINGS[i]; if (!P || acts[i].asked) return; acts[i].asked = true;
-    Promise.all([load(P.src), load(P.depth)]).then(([img, dimg]) => {
+    if (!PAINTINGS[i] || acts[i].asked) return; acts[i].asked = true;
+    make(i).then(({ img, im, mesh, paint }) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       // Mirrored: past the picture's edges the world goes on as the picture's mirror image (see worldAt).
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
-      acts[i].tex = t; acts[i].texW = img.naturalWidth; acts[i].im = readImage(img, dimg, i);
-      acts[i].mesh = meshVao(buildMesh(acts[i].im, i));
+      acts[i].tex = t; acts[i].texW = img.naturalWidth || img.width; acts[i].im = im;
+      if (img.close) img.close();
+      acts[i].mesh = meshVao(mesh); acts[i].pk = paint;
       build();
     }).catch(() => { acts[i].asked = false; });
   };
