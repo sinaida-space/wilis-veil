@@ -1400,3 +1400,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 
 /* The names on the plan stand bare, no frame round them. Focus rings stay for the keyboard. */
 .pel-tag.room, .pel-tag.room.hot, .pel-tag.lead { box-shadow: none; }
+
+/* The pit's orchestra: five sections to bring forward, two columns on a phone. */
+.pel-sections { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); margin-top: 6px; }
+.pel-orch { margin-top: 8px; }
