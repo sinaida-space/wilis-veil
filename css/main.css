@@ -1380,3 +1380,12 @@ html.reduce .pel-fig img { transition: none; }
 .wings.out span { transform: translateY(-101%); transition: transform 360ms cubic-bezier(0.6, 0, 0.8, 0.3) calc(var(--i) * 26ms); }
 .wings.in, .wings.shut { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .wings span { transition: none !important; } }
+
+/* Le Peletier plan: the frame sits on the plan's own 40 px margin, so Menu ends on the room panel's right edge,
+   and the panel starts below the frame's 44 px touch row instead of under it. */
+body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-inset-left)); padding-right: calc(40px + env(safe-area-inset-right)); }
+.pel-room { top: calc(var(--g) + 28px); }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  body:has(.pel:not([hidden])) .shell { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
+  .pel-room { top: auto; }
+}
