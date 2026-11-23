@@ -77,7 +77,7 @@ export const SECTIONS = [
       },
       {
         h: "The first gas on a French stage",
-        body: "Gas lamps lit the scenery of Isouard’s Aladin ou La Lampe merveilleuse in 1822, according to the Opéra’s history. Barry Daniels, a theatre historian who studied the Opéra’s archives, found that the gas was not ready until the end of January 1822. The Miroir des Spectacles of 17 February 1822, which Daniels quotes, found that the darkness extending into the house did not yet seem fully opaque. Donnet’s survey lists gas for the foyer, the vestibule and the hall chandelier as well.",
+        body: "Gas lamps lit the scenery of Aladin ou La Lampe merveilleuse, with music by Nicolo and Benincori, in 1822, according to the Opéra’s history. Barry Daniels, a theatre historian who studied the Opéra’s archives, found that the gas was not ready until the end of January 1822. The Miroir des Spectacles of 17 February 1822, which Daniels quotes, found that the darkness extending into the house did not yet seem fully opaque. Donnet’s survey lists gas for the foyer, the vestibule and the hall chandelier as well.",
         sources: [S.opera, S.daniels, S.donnet],
       },
       {

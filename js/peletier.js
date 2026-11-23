@@ -312,7 +312,7 @@ const PIT_UI = {
   start: 'Play the three themes', again: 'Play them again',
   pick: 'Which one was the Wilis’ theme?',
   silent: 'Sound is off. Turn it on with the sound switch to play the themes.',
-  right: 'Yes, that slow, sinking phrase is the Wilis’ theme. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.',
+  right: 'Yes, that slow, sinking phrase is the Wilis’ theme. The dance historian Poesio, as Dawn Urista cites him, points out that it returns in the mad scene, where Giselle hears it as if her name were being called (Urista, 2011).',
   wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
 };
 
