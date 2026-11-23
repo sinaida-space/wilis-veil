@@ -133,4 +133,7 @@ export const LAYERS = [
   { id: 'stepanov-notes', act: 2, scenes: [10], uv: [0.24, 0.34], type: 'History', title: 'Steps written in\u00a0notes',
     body: 'In 1892 Vladimir Stepanov published a way to write movement with musical notes, changed in shape but keeping their time values. The Mariinsky recorded its repertory in it under its régisseur Nikolai Sergeev, Giselle among it: one sheet of 1903 notates the Act I pas de deux for Agrippina Vaganova and Anatoly Obukhov. Sergeev took the notations west after the Revolution and restaged ballets from them until 1951. Today they are at Harvard’s Houghton Library, and they are among the sources of the reconstructions of Giselle in our time (Houghton Library, n.d.; Macaulay et al., 2020).',
     refs: ['src-houghton-sergeev', 'src-macaulay-qa'] },
+  { id: 'wili-skirts', act: 2, scenes: [8], uv: [0.16, 0.3], type: 'Productions', title: 'Skirts that touch the\u00a0ground',
+    body: 'Costume shops still cut the Wilis’ tutus to a rule. At Boston Ballet, whose Giselle is dressed in Peter Farmer’s designs, the skirts are longer than a usual Romantic tutu and reach the ribbons of the pointe shoes, so that in a high arabesque the hem touches the floor. Only Giselle wears pure white there, because she is new to the forest; the other Wilis wear grey tulle and bodices wrapped in ivy (Boston Ballet, n.d.).',
+    refs: ['src-bostonballet-costumes'] },
 ];
