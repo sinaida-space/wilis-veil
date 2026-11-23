@@ -59,8 +59,9 @@ let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCue = -2;
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
-let walk = 0, walkT = 0;
-const WALK = [-2.5, 2.5];   // metres back and forward along the scene's path: as far as the print stays sharp
+let walk = 0, walkT = 0, crossing = false, wsc = 0, crossC = 0, lastWalkIn = 0;
+const WALK = [-2.5, 1.5];   // metres back and forward along the scene's path: as far as the print stays sharp
+const CROSS = 5;   // metres of walking that carry you from the end of one scene's path into the next print
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -430,10 +431,27 @@ async function init() {
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
   // Walking: the wheel, Up/Down (W/S) and a vertical drag on a phone move the visitor through the picture's depth.
   // Past the far end of the walk the next scene comes; back past the start, the previous one.
-  // The walk is a path through the scene's print: in and back, never past its ends (they give a little and ease
-  // back). The next print comes only with Next or the scene dots, so walking never jumps.
+  // The walk is one path through the act: each print's own stretch, then a crossing where the old print lifts into
+  // dust and the next one gathers, so walking on never jumps. The acts are joined by Next (or a firm push at the end).
   function walkBy(m) {
-    walkT = clamp(walkT + m, WALK[0] - 0.5, WALK[1] + 0.5);
+    if (!m) return;
+    lastWalkIn = performance.now();
+    if (!crossing) wsc = idxOf(progTarget);
+    walkT += m;
+    const i = wsc, sameAct = (a, b) => (a <= 6) === (b <= 6);
+    if (walkT > WALK[1] && i + 1 < ANCHORS.length && sameAct(i, i + 1) && !reduced && !guide.busy) {
+      crossing = true; crossC = (walkT - WALK[1]) / CROSS;   // past the far end the walk carries on into the next print
+      if (crossC >= 1) { wsc = i + 1; walkT = WALK[0] + (crossC - 1) * CROSS; crossC = 0; progTarget = ANCHORS[wsc]; }
+      else progTarget = progAt(i + crossC);
+    } else if (walkT < WALK[0] && i > 0 && sameAct(i, i - 1) && !reduced && !guide.busy) {
+      crossing = true; crossC = -(WALK[0] - walkT) / CROSS;   // back past the start: into the previous print, at its far end
+      if (crossC <= -1) { wsc = i - 1; walkT = WALK[1] + (crossC + 1) * CROSS; crossC = 0; progTarget = ANCHORS[wsc]; }
+      else progTarget = progAt(i + crossC);
+    } else {
+      crossC = 0;
+      if (walkT > WALK[1] + 1.2 && i + 1 < ANCHORS.length && !sameAct(i, i + 1)) { walkT = WALK[1]; step(1); return; }   // the end of Act I: a firm push opens Act II
+      walkT = clamp(walkT, WALK[0] - 0.5, WALK[1] + 1.3);
+    }
   }
   addEventListener('wheel', (e) => {
     if (e.target.closest && e.target.closest('.sm')) return;   // the note panel scrolls on its own
@@ -523,8 +541,17 @@ async function init() {
     prog = lastProg = progAt(s);
     const moving = Math.abs(ti - s) > 0.004;
     walkBy(((keys.has('ArrowDown') || keys.has('KeyW') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyS') ? 1 : 0)) * dt * 3.2);
-    if (!keys.size) walkT += (clamp(walkT, WALK[0], WALK[1]) - walkT) * (1 - Math.exp(-dt * 4));   // the ends ease back
-    walk += (walkT - walk) * (1 - Math.exp(-dt * (calm() ? 10 : 3)));
+    // Halfway between two prints with no more input: the walk settles on the nearer one.
+    if (crossing && crossC !== 0 && performance.now() - lastWalkIn > 450) {
+      if (crossC > 0) { if (crossC >= 0.5) { wsc += 1; walkT = WALK[0]; } else walkT = WALK[1]; }
+      else if (crossC <= -0.5) { wsc -= 1; walkT = WALK[1]; } else walkT = WALK[0];
+      crossC = 0; progTarget = ANCHORS[wsc];
+    }
+    if (crossing && crossC === 0 && Math.abs(s - wsc) < 1e-3) crossing = false;
+    if (!keys.size && !crossing) walkT += (clamp(walkT, WALK[0], WALK[1]) - walkT) * (1 - Math.exp(-dt * 4));   // the ends ease back
+    // Between two prints the camera's place on the path follows the glide: from the far end of one path to the near end of the next.
+    const sf = s - Math.floor(s), wGoal = crossing && sf > 1e-4 ? lerp(WALK[1], WALK[0], sf) : walkT;
+    walk += (wGoal - walk) * (1 - Math.exp(-dt * (calm() ? 10 : crossing ? 6 : 3)));
     look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * dt * 0.8, -0.5, 0.5);
     const hover = ptr.type !== 'touch' && !calm() ? 1 : 0;
     const yawT = look.dragYaw + look.keyYaw - ptr.x * 0.05 * hover, pitchT = -look.dragPitch + ptr.y * 0.03 * hover;
@@ -543,7 +570,7 @@ async function init() {
     acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, walk, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
     // The scene under the camera: the bar, the glowing points, the print.
     const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
-    if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; walkT = 0; renderBar(i); }
+    if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; if (!crossing) walkT = 0; renderBar(i); }
     spots.frame(here && entered, avoid);
     labels.frame(here && entered && !guide.busy, avoid, floor);
     if (entered && !pel.covering) guide.tick(here, i, time, reduced, dust.arrive < 0.15);
