@@ -78,7 +78,7 @@ export function initLabels({ acts }) {
   const card = document.createElement('section');
   card.className = 'lp-card gl-card'; card.hidden = true; card.tabIndex = -1; card.setAttribute('role', 'dialog'); card.setAttribute('aria-labelledby', 'gl-h');
   document.body.append(card);
-  let from = null, items = [];
+  let from = null, items = [], cur = -1;
   const escH = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const closeCard = () => { if (card.hidden) return; card.hidden = true; items.forEach((x) => x.el.setAttribute('aria-expanded', 'false')); if (from && from.isConnected) from.focus({ preventScroll: true }); };
   function openStory(L, btn) {
@@ -93,6 +93,7 @@ export function initLabels({ acts }) {
   return {
     render(i) {
       closeCard(); host.replaceChildren();
+      cur = i;
       const seen = foundSet();
       items = LABELS.filter((L) => L.story && L.scenes.includes(i)).map((L) => {
         const el = document.createElement('button');
@@ -106,7 +107,8 @@ export function initLabels({ acts }) {
     },
     frame(here, avoid, floor) {
       for (const { el, L } of items) {
-        const q = here ? acts.project(acts.anchor(L.act, L.uv[0], L.uv[1])) : null;
+        const uv = (L.at && L.at[cur]) || L.uv;   // scenes with their own print carry their own anchor
+        const q = here ? acts.project(acts.anchor(L.act, uv[0], uv[1])) : null;
         const ok = q && q[1] < floor - 8 && q[0] > 12 && q[0] < innerWidth - 12 && !avoid.some((r) => q[0] > r.left - 8 && q[0] < r.right + 8 && q[1] > r.top - 8 && q[1] < r.bottom + 8);
         if (ok) { el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!el.hidden) el.hidden = true;
       }

@@ -10,7 +10,7 @@ export const STAGE_UV = {
   'how-wilis-flew': { uv: [0.6, 0.6], act: 2, at: { 8: [0.6, 0.51] } },   // the hem of Myrtha's skirt, where the stage car would carry her
   'wili-wings': { uv: [0.7, 0.4], act: 2, at: { 8: [0.44, 0.2] } },   // Myrtha's wings on the 1844 Fleury print
   'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
-  'castle-prince': { uv: [0.585, 0.21], act: 1, at: { 4: [0.47, 0.47] } },        // the castle on the hill
+  'castle-prince': { uv: [0.6, 0.3], act: 1, at: { 4: [0.47, 0.47] } },        // the castle hill, below the castle orb
   'gas-ciceri': { uv: [0.68, 0.3], act: 1 },             // Ciceri's painted backdrop, the hillside
   'cottage-sides': { uv: [0.14, 0.78], act: 1 },         // the cottage door
   'speaking-music': { uv: [0.6, 0.74], act: 1 },         // Giselle and Loys at centre stage
@@ -22,7 +22,7 @@ export const STAGE_UV = {
   'creole-father': { uv: [0.8, 0.89], act: 1, at: { 4: [0.2, 0.86], 5: [0.2, 0.84] } },          // the bench by the hut
   'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },       // Giselle at centre stage
   // Act II: the forest of 1910
-  'marble-cross': { uv: [0.03, 0.62], act: 2 },          // the cross lettered GISELLE
+  'marble-cross': { uv: [0.07, 0.74], act: 2, at: { 9: [0.12, 0.44] } },          // the foot of the cross lettered GISELLE (the cross orb sits on its arms)
   'brides-heine': { uv: [0.62, 0.82], act: 2, at: { 8: [0.12, 0.33] } },   // the line of Wilis; Fleury print: the cross behind Myrtha
   'lost-comic-scene': { uv: [0.27, 0.7], act: 2 },       // the arch in the trees, the path into the forest
   'myrtha-rosemary': { uv: [0.3, 0.8], act: 2, at: { 8: [0.33, 0.27] } },   // the Wili at the head of the line; Fleury print: Myrtha's hands
