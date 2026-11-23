@@ -221,19 +221,20 @@ function build(lite) {
 // actors' rooms and the administration), so it is kept as a room of this site, not as a claim about the hall.
 // Picking areas: on the plan (y 0) and in the hall (a floor at height y). x0, x1, z0, z1[, y]
 const ROOMS = {
-  act1: { plan: [[-11.5, 11.5, 8.6, 26]], hall: [[-ST.x, ST.x, 8.6, 26, ST.floor]] },
+  act1: { plan: [[-11.5, 11.5, ST.z0, 26]], hall: [[-ST.x, ST.x, 8.6, 26, ST.floor]] },
   act2: { plan: [[-11.5, 11.5, 26, ST.z1]], hall: [[-ST.x, ST.x, 26, ST.z1, ST.floor]] },
   foyer: { plan: [[-11, 11, ST.z1 + 1, 50.5]], hall: [[-11, 11, ST.z1 + 1, 50.5, ST.floor]] },
   archive: { plan: [[-FX, -12, -32.2, -21.6]], hall: [[-FX, -12, -32.2, -21.6, 8.8]] },
-  auditorium: { plan: [[-15, 15, -20, 5.4]], hall: [[-15, 15, -20, 5.4, 0]] },
-  pit: { plan: [[-7.5, 7.5, 5.4, 8.6]], hall: [[-7.5, 7.5, 5.4, 8.6, 0]] },
+  auditorium: { plan: [[-15, 15, -20, 2.5]], hall: [[-15, 15, -20, 5.4, 0]] },
+  // On the plan the pit takes the whole gap between the tiers and the stage, so the finger finds it.
+  pit: { plan: [[-9, 9, 2.5, ST.z0]], hall: [[-7.5, 7.5, 5.4, 8.6, 0]] },
   backstage: { plan: [[-ST.x, -11.5, 11.5, ST.z1], [11.5, ST.x, 11.5, ST.z1]], hall: [[-ST.x, ST.x, 11.5, ST.z1, 17]] },
   rue: { plan: [[-FX - 4, FX + 4, -46, -32.4]], hall: [[-FX - 4, FX + 4, -46, -32.4, 0]] },
 };
 // Gaslight tints, one per section (the same values as the --tint-* tokens in css/main.css). Muted, never neon, no red.
 const TINT = {
   act1: '#c9a46c', act2: '#8fa5c2', foyer: '#c3a0a4', archive: '#a68e70',
-  auditorium: '#bea464', rue: '#93a98b', backstage: '#a39dbb', pit: '#a99a58',
+  auditorium: '#b5736a', rue: '#93a98b', backstage: '#a39dbb', pit: '#a99a58',
 };
 const SEC = ['', 'act1', 'act2', 'foyer', 'archive', 'auditorium', 'rue', 'backstage', 'pit'];   // section ids on the points
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -254,10 +255,11 @@ const GLOW = {
 };
 // Visible labels (DRAFT strings, listed in the handoff). [text, point, phase, room, label point in the hall, wrap]
 const CALL = 23.5;   // plan units from the axis to the callout rows, just past the outer walls
+const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the widest line of the building, and GAP px clear of it
 const TAGS = [
   // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
   ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Act I', [0, 0, 18], 'plan', 'act1', [CALL, 0, 18]],
-  ['Act II', [0, 0, 32.5], 'plan', 'act2', [CALL, 0, 32.5]], ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46], 1],
+  ['Act II', [0, 0, 32.5], 'plan', 'act2', [CALL, 0, 32.5]], ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
   ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
   ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
   ['Act I', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]], ['Act II', [3, 3.6, 31], 'hall', 'act2', [11.5, 11.8, 10.4]],
@@ -719,7 +721,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     const W = innerWidth, H = innerHeight, r = planBox.getBoundingClientRect(), pt = r.height > r.width * 1.05;   // the plan turns with its box, not with the window
     const nx0 = (r.left / W) * 2 - 1, nx1 = (r.right / W) * 2 - 1, ny0 = 1 - (r.bottom / H) * 2, ny1 = 1 - (r.top / H) * 2;
     const ext = pt ? [74, 99] : [99, 74], f = 20, tf = Math.tan((f * Math.PI) / 360);   // across the axis: the building plus the two callout rows
-    const k = Math.max(1e-3, Math.min(((nx1 - nx0) * (W / H)) / ext[0], (ny1 - ny0) / ext[1]));   // a collapsed box must not blow the camera away
+    // Across the axis the building takes 2 * OUT units and each row of names its own pixels; the scale leaves room for both.
+    let row = 0; for (const t of tags) if (t.call) row = Math.max(row, pt ? t.el.offsetWidth : t.el.offsetHeight);
+    const rowN = (4 * (row + GAP + 2)) / H, aW = (nx1 - nx0) * (W / H), aH = ny1 - ny0;
+    const k = Math.max(1e-3, Math.min(pt ? (aW - rowN) / (2 * OUT) : aW / ext[0], pt ? aH / ext[1] : (aH - rowN) / (2 * OUT), aW / ext[0], aH / ext[1]));   // a collapsed box must not blow the camera away
     return { e: [0, 1 / (k * tf), 2.5], t: [0, 0, 2.5], f, fog: 0, up: pt ? [0, 0, 1] : [1, 0, 0], sx: (nx0 + nx1) / 2, sy: (ny0 + ny1) / 2 };
   }
   // The hall view sits beside the rooms list: right of its column on a wide screen, above the sheet on a phone.
@@ -844,6 +849,26 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
     if (show === 'plan') { const r = planBox.getBoundingClientRect(); x0 = r.left; x1 = r.right; y0 = r.top; y1 = r.bottom; }
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
+    // The plan names: each stands wholly outside the building, past the facade (its widest line) and GAP px clear of it,
+    // on one of two rows. Each row is then laid out as a whole: in order, never touching, inside the plan box.
+    const callPos = new Map();
+    if (show === 'plan' && M) {
+      const rows = {};
+      for (const t of tags) {
+        if (!t.call || !t.el.offsetWidth) continue;
+        const hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2, c = proj([0, 0, t.lp[2]]), e = proj([(t.lp[0] < 0 ? -1 : 1) * OUT, 0, t.lp[2]]);
+        let ux = e[0] - c[0], uy = e[1] - c[1]; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+        const off = GAP + Math.abs(ux) * hw + Math.abs(uy) * hh;
+        (rows[t.lp[0] < 0 ? 'a' : 'b'] ||= []).push({ t, sx: e[0] + ux * off, sy: e[1] + uy * off, hw, hh, h: Math.abs(uy) >= Math.abs(ux) });
+      }
+      for (const r of Object.values(rows)) {
+        const P = r[0].h ? 'sx' : 'sy', S = r[0].h ? 'hw' : 'hh', lo = r[0].h ? x0 : y0, hi = r[0].h ? x1 : y1, sp = 16;
+        r.sort((p, q) => p[P] - q[P]);
+        for (let i = 0; i < r.length; i++) r[i][P] = Math.max(r[i][P], lo + r[i][S], i ? r[i - 1][P] + r[i - 1][S] + r[i][S] + sp : -Infinity);
+        for (let i = r.length - 1; i >= 0; i--) r[i][P] = Math.min(r[i][P], hi - r[i][S], i < r.length - 1 ? r[i + 1][P] - r[i + 1][S] - r[i][S] - sp : Infinity);
+        for (const q of r) callPos.set(q.t, q);
+      }
+    }
     for (const t of tags) {
       let vis = t.ph === show && M && t.el.offsetWidth > 0, a = null;   // a name the phone css hides takes its leader with it
       if (t.along) { const b = planBox.getBoundingClientRect(); t.el.classList.toggle('along', b.width > b.height * 1.05); }   // the street runs with the plan, not with the window   // the street runs up the page on a wide plan: the name runs with it, inside the street
@@ -851,16 +876,23 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
         a = proj(t.ph === 'plan' ? [t.p[0], 0, t.p[2]] : t.p);
         const l = t.lp ? proj(t.lp) : a, hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
         let sx = Math.min(Math.max(l[0], x0 + hw), x1 - hw), sy = Math.min(Math.max(l[1], y0 + hh), y1 - hh);
-        for (let pass = 0; pass < 3; pass++) for (const q of placed) {
+        if (t.call && callPos.has(t)) { const q = callPos.get(t); sx = q.sx; sy = q.sy; }
+        if (!t.call) for (let pass = 0; pass < 3; pass++) for (const q of placed) {
           if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) {
             if (t.call) sx = sx >= q.x ? q.x + q.hw + hw + 8 : q.x - q.hw - hw - 8;   // a callout row steps sideways, it keeps its row
             else sy = sy >= q.y ? q.y + q.hh + hh + 4 : q.y - q.hh - hh - 4;
           }
         }
-        vis = a[2] > 0.5 && l[2] > 0.5 && sy - hh >= y0 - 1 && sy + hh <= y1 + 1 && sx > 8 && sx < W - 8;
+        if (t.along && t.ph === 'plan') {   // the street name lives inside the street; where the street is shorter than the name, the list below carries it
+          const s0 = proj([-FX, 0, t.p[2]]), s1 = proj([FX, 0, t.p[2]]), len = t.el.classList.contains('along') ? t.el.offsetHeight : t.el.offsetWidth;
+          if (len > Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) - 2 * GAP) a[2] = 0;
+        }
+        vis = a[2] > 0.5 && l[2] > 0.5 && sx - hw >= x0 - 1 && sx + hw <= x1 + 1 && sy - hh >= y0 - 1 && sy + hh <= y1 + 1 && sx > 8 && sx < W - 8;
         if (vis) { t.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; placed.push({ x: sx, y: sy, hw, hh }); }
         if (vis && t.ln) {
-          t.ln.setAttribute('x1', a[0].toFixed(1)); t.ln.setAttribute('y1', a[1].toFixed(1)); t.ln.setAttribute('x2', sx.toFixed(1)); t.ln.setAttribute('y2', sy.toFixed(1));
+          // The leader stops just short of the name, so it never runs through the letters.
+          const dx = a[0] - sx, dy = a[1] - sy, k = Math.min(dx ? (hw + 5) / Math.abs(dx) : Infinity, dy ? (hh + 4) / Math.abs(dy) : Infinity), ex = k < 1 ? sx + dx * k : a[0], ey = k < 1 ? sy + dy * k : a[1];
+          t.ln.setAttribute('x1', a[0].toFixed(1)); t.ln.setAttribute('y1', a[1].toFixed(1)); t.ln.setAttribute('x2', ex.toFixed(1)); t.ln.setAttribute('y2', ey.toFixed(1));
           t.dot.setAttribute('cx', a[0].toFixed(1)); t.dot.setAttribute('cy', a[1].toFixed(1));
         }
       }
@@ -990,6 +1022,17 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   // Picking: a ray from the eye to each room's floor (on the plan, the page).
   function pick(ev) {
     if (!basis || anim || (phase !== 'plan' && phase !== 'hall')) return null;
+    if (phase === 'plan') {   // a leader is part of its name: anywhere within reach of the line or its dot picks that room
+      let near = null, nd = 10;
+      for (const t of tags) {
+        if (!t.call || !t.ln.classList.contains('on')) continue;
+        const ax = +t.ln.getAttribute('x1'), ay = +t.ln.getAttribute('y1'), bx = +t.ln.getAttribute('x2'), by = +t.ln.getAttribute('y2');
+        const vx = bx - ax, vy = by - ay, u = Math.max(0, Math.min(1, ((ev.clientX - ax) * vx + (ev.clientY - ay) * vy) / (vx * vx + vy * vy || 1)));
+        const d = Math.hypot(ev.clientX - ax - vx * u, ev.clientY - ay - vy * u);
+        if (d < nd) { nd = d; near = t.room; }
+      }
+      if (near) return near;
+    }
     const rect = cv.getBoundingClientRect(), px = ((ev.clientX - rect.left) / rect.width) * 2 - 1, py = 1 - ((ev.clientY - rect.top) / rect.height) * 2;
     const b = basis, dx = ((px - b.sx) * b.aspect) / b.f, dy = (py - b.sy) / b.f;
     const d = [0, 1, 2].map((i) => b.fw[i] + b.r[i] * dx + b.u[i] * dy);
