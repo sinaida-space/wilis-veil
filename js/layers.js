@@ -170,4 +170,7 @@ export const LAYERS = [
   { id: 'heart-not-in-sources', act: 1, scenes: [3], uv: [0.6, 0.4], type: 'History', title: 'A weak heart nobody wrote down',
     body: 'Almost every Giselle today shows a first sign of her weak heart during the waltz with Albrecht. The old sources do not. Doug Fullington finds no heart episode there in Justamant’s notation of the Paris staging or in the Stepanov notation, and Marian Smith finds none in the Titus manuscript of 1842. Alastair Macaulay calls it a standard part of performance and wonders when it came in (Macaulay et al., 2020). In the story, Smith notes, the weak heart lives mostly in Berthe’s warnings to everyone around her.',
     refs: ['src-macaulay-qa'] },
+  { id: 'sylph-wings', act: 2, scenes: [9], uv: [0.69, 0.36], type: 'History', title: 'Wings borrowed from a\u00a0sylph',
+    body: 'The wings came from La Sylphide. In 1832 Filippo Taglioni made the Sylph, a spirit of the air, for his daughter Marie, and pointe work became her unearthly lightness. Achille Devéria’s lithograph shows her skimming between rose bushes with peacock-eyed wings at her back. Her costume, a fashionable dress of the early 1830s with a bell skirt and low neck, became the uniform of the ballerina (Victoria and Albert Museum, n.d.). Nine years later the Wilis came on stage in the same kind of dress, wings included, as Emma Harding does here as their queen (English National Ballet, 2024).',
+    refs: ['src-vam-taglioni', 'src-enb-skeaping-2024'] },
 ];
