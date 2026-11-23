@@ -22,7 +22,9 @@ export const ARCHIVE = {
   b1: [
     { src: 'archive/1844-night-dancers-waltzes-cover-nypl.webp', w: 826, h: 1200, caption: 'The Night Dancers Waltzes, cover · Anonymous · 1844' },
   ],
-  b2: [],
+  b2: [
+    { src: 'archive/1836-die-willy-lyser-nypl.webp', w: 759, h: 504, caption: 'Die Willy · Johann Peter Lyser · 1836' },
+  ],
   b3: [],
   b4: [
     { src: 'archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', w: 879, h: 1200, caption: 'Mlle Carlotta Grisi dans Giselle · Anonymous · 1845' },
