@@ -226,11 +226,18 @@ export function initGuide({ coarse, chip, mapEl, onDone }) {
   });
   addEventListener('resize', place);
 
-  // Arrival: the first time the walk rests, the Act I card (once a session, when the walk starts at scene 1), then
-  // the orientation (once, remembered). Menu › How this works asks for the orientation again.
+  // Arrival: the Act I card comes from arrive(); the first time the walk rests, the orientation (once, remembered). Menu › How this works asks for the orientation again.
   let want = false, restSince = -1;
   return {
     act,
+    // Entering Act I: the act card comes up at once, before the print is revealed (once a session). Closing it
+    // shows the print; the orientation follows from tick() once the walk rests, if it has not been seen.
+    arrive() {
+      if (store.sget('wv-act1')) return;
+      store.sset('wv-act1', '1');
+      act(0, () => { card.classList.remove('first'); onDone(); });
+      card.classList.add('first');
+    },
     want() { want = true; },
     get busy() { return !card.hidden || at >= 0; },
     // A step of the walk while a card is up: an act card closes; the orientation keeps the walk still.
@@ -241,7 +248,6 @@ export function initGuide({ coarse, chip, mapEl, onDone }) {
       if (restSince < 0) restSince = now;
       const t = now - restSince;
       if (!(t > 6 || (settled && t > (calm ? 0.2 : 0.8)))) return;
-      if (i === 0 && !store.sget('wv-act1')) { store.sset('wv-act1', '1'); act(0, () => { if (!store.get('wv-guide')) orient(); else onDone(); }); return; }
       if (want || !store.get('wv-guide')) { want = false; orient(); }
     },
     place,
