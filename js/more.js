@@ -50,7 +50,7 @@ export const SCENE_MORE = [
   ], s: ['gautier', 'rbo', 'pnb'] },
   { p: [
     'In Gautier’s libretto the lover is Albert, Duke of Silesia, who lives in the village disguised as the peasant Loys. Hilarion, the gamekeeper, is his rival for Giselle.',
-    'The musicologist Marian Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue in the orchestra: two instruments answer each other while Wilfrid begs Albert to drop the disguise, until Albert sends him away (Smith, 2000, p. 178, as cited in Urista, 2011, p. 19). Smith adds in Alastair Macaulay’s Q&A that the 1842 rehearsal score has Wilfrid question Albert’s costume, and that their argument returns at the grave in Act II.',
+    'The musicologist Marian Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue in the orchestra: two instruments answer each other while Wilfrid begs Albert to drop the disguise, until Albert sends him away (Smith, 2000, p. 178, as cited in Urista, 2011, p. 20). Smith adds in Alastair Macaulay’s Q&A that the 1842 rehearsal score has Wilfrid question Albert’s costume, and that their argument returns at the grave in Act II.',
   ], s: ['gautier', 'smith2000', 'urista', 'mac'] },
   { p: [
     'Giselle’s love of dancing has a literary source. In Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, a Spanish girl of fifteen loves the ball too much, catches a chill when she leaves it in the early morning, and dies.',
@@ -74,11 +74,11 @@ export const SCENE_MORE = [
     'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and takes up his sword, and is about to fall on its point when her mother Berthe tears it from her. Giselle then dances until she is exhausted, and she dies.',
     'Marian Smith notes in Alastair Macaulay’s Q&A that Gautier’s open letter to Heine, printed in La Presse on 5 July 1841, has the sword’s point pierce Giselle’s heart before it is snatched away. Smith adds that the Titus and Justamant manuscripts show that Giselle did not stab herself in performance, and in her reading Giselle dies because Albert breaks her heart.',
     'English National Ballet’s article on Mary Skeaping states that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Alastair Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
-    'Marian Smith hears Giselle’s voice in Adam’s score: a high, trembling figure in the violins at the start of the mad scene is her laughter (Smith, 2000, p. 183, as cited in Urista, 2011, p. 20). Dawn Urista notes that Henri Justamant’s notation of the 1860s also has Giselle laugh foolishly at this point.',
+    'Marian Smith hears Giselle’s voice in Adam’s score: a high, trembling figure in the violins at the start of the mad scene is her laughter (Smith, 2000, p. 183, as cited in Urista, 2011, p. 21). Dawn Urista notes that Henri Justamant’s notation of the 1860s also has Giselle laugh foolishly at this point.',
   ], s: ['gautier', 'mac', 'skeaping', 'smith2000', 'urista'] },
   { p: [
     'Act II is set in a forest beside a pond, lit by the moon. Gautier’s libretto gives Giselle’s grave a cross of white marble.',
-    'A review of Fanny Elssler in the Morning Herald of 1842, quoted by Macaulay, already mentions “the pale glimmer of the moon”.',
+    'A review of Fanny Elssler in the Morning Herald of 1843, quoted by Macaulay, already mentions “the pale glimmer of the moon”.',
     'Some productions say Giselle lies in unconsecrated ground because she took her life. Peter Wright, quoted in Macaulay’s Q&A, said suicide was a mortal sin that denied her a Christian burial in hallowed ground. Marian Smith calls that idea “fan fiction”, according to Macaulay.',
     'Pacific Northwest Ballet’s Giselle has no cross on the grave. Doug Fullington, quoted in Macaulay’s Q&A, says the cross was seen as “too religious”, and the grave is modelled on the one designed for Dutch National Opera & Ballet.',
     'Marian Smith says in Alastair Macaulay’s Q&A that Act II first opened with a comic scene. Gamekeepers camp and drink in the woods, Hilarion warns them, they take off their caps at Giselle’s grave, count the midnight chimes on their fingers and leap away from the will-o’-the-wisps. Smith and Doug Fullington write for Pacific Northwest Ballet that light scenes often leavened serious operas and ballets at the Paris Opéra.',
@@ -102,24 +102,24 @@ export const SCENE_MORE = [
 // ---------- The Giselles: dancers through time ----------
 export const GISELLES = [
   { id: 'grisi', name: 'Carlotta Grisi', sub: '1840s', kicker: 'Paris and London · 1840s', p: [
-    'Macaulay writes that in the 1840s Fanny Elssler made the mad scene more powerful than Carlotta Grisi did.',
-    'In London, Fanny Elssler danced Giselle in a season when Grisi was unavailable, according to English National Ballet. Macaulay, after Ivor Guest, dates Elssler’s London debut in the role to 30 March 1843.',
-  ], img: { f: '1844-grisi-la-giselle-nypl.webp', alt: 'Print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries.', cap: 'Carlotta Grisi as Giselle, print, 1844. New York Public Library. Public domain.' }, s: ['mac', 'skeaping'] },
+    'Macaulay, after the scholar John Chapman, notes that French critics praised Grisi for seeming to dance for dance’s sake, while Elssler was the great actress of the day.',
+    'At the Opéra, Macaulay notes, Grisi danced the title role through the 1840s. In London, at Her Majesty’s Theatre, Fanny Elssler first danced it on 30 March 1843, coached by Jules Perrot (after Ivor Guest).',
+  ], img: { f: '1844-grisi-la-giselle-nypl.webp', alt: 'Print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries.', cap: 'Carlotta Grisi as Giselle, print, 1844. New York Public Library. Public domain.' }, s: ['mac'] },
   { id: 'elssler', name: 'Fanny Elssler', sub: '1843 to 1850', kicker: 'London, Milan and Moscow', p: [
     'Fanny Elssler danced Giselle in London in 1843, in Milan on 15 February 1844 in a three-act version, and at the Bolshoi in Moscow in 1850.',
     'A Moscow critic wrote in 1850 that Elssler was the first dancer to have made the end of Giselle intelligible to him. English National Ballet’s article on Mary Skeaping states that Elssler’s dramatic interpretation is the basis of every present-day mad scene.',
   ], s: ['mac', 'skeaping'] },
   { id: 'pavlova', name: 'Anna Pavlova', sub: '1899 to 1903', kicker: 'St Petersburg', p: [
     'Anna Pavlova first danced Zulme, one of the two soloist Wilis, in 1899. Doug Fullington dates her debut in the role to 26 September 1899, when she took over from Lubov Petipa, while Keith Money’s biography, cited by Macaulay, places it earlier that month. In 1901 she danced Zulme again, with Lubov Egorova as Moyna.',
-    'Doug Fullington notes in Macaulay’s Q&A that the Stepanov notation names Pavlova as Giselle in Act I and as Zulme in Act II. Pavlova first danced Giselle in 1903, in Marius Petipa’s last revival.',
+    'Doug Fullington notes in Macaulay’s Q&A that the Stepanov notation names Pavlova as Giselle in Act I and as Zulme in Act II. Pavlova first danced Giselle on 30 April 1903.',
   ], img: null, s: ['mac'] },
   { id: 'spessivtseva', name: 'Olga Spessivtseva', sub: 'Red Giselle', kicker: 'A Giselle on film and on stage', p: [
-    'A film of Giselle from 1932 shows Olga Spessivtseva in the role, and Macaulay uses it as evidence of how the ballet was danced.',
+    'In London in 1932 Spessivtseva danced Giselle with Anton Dolin in Nicholas Sergueyev’s staging for the Camargo Society; Macaulay notes that a silent film survives of parts of her Act I.',
     'Macaulay also reports that the mime Anton Dolin used in Act II, which he reportedly learned from Spessivtseva, runs “Do you remember, when we plucked the marguerite, and danced”.',
-    'Boris Eifman’s ballet Red Giselle, premiered on 28 January 1997, follows Spessivtseva’s life, according to the company’s page: a Mariinsky and Paris Opéra star who emigrated and ended in a sanatorium for the mentally ill.',
+    'Boris Eifman’s ballet Red Giselle, premiered on 28 January 1997, follows Spessivtseva’s life, according to the company’s page: a dancer who lived through the revolution, emigrated from Russia and ended up in a sanatorium.',
   ], img: { f: '1917-spessivtseva-bain-loc.webp', alt: 'Portrait photograph of the ballerina Olga Spessivtseva, 1917.', cap: 'Olga Spessivtseva, 1917. Bain News Service, Library of Congress, via Wikimedia Commons. Public domain.' }, s: ['mac', 'eifman'] },
   { id: 'markova', name: 'Alicia Markova', sub: '1934 to 1959', kicker: 'London', p: [
-    'Macaulay judges that Alicia Markova was the dominant Giselle of the era from 1934 to 1959.',
+    'Alicia Markova danced Giselle until 1959. Macaulay calls her interpretation legendary and influential, and notes that films of it survive from 1940 into the 1950s.',
   ], img: { f: '1948-markova-van-vechten-loc.webp', alt: 'Portrait photograph of the ballerina Alicia Markova by Carl Van Vechten, 1948.', cap: 'Alicia Markova, photograph by Carl Van Vechten, 1948. Library of Congress (LCCN2004663270), via Wikimedia Commons. Public domain.' }, s: ['mac'] },
   { id: 'fracci', name: 'Carla Fracci', sub: '1969', kicker: 'American Ballet Theatre on film', p: [
     'A 1969 film of American Ballet Theatre’s Giselle shows Erik Bruhn and Carla Fracci. Alastair Macaulay finds it at least fairly clear there that Albrecht makes a choice between the cross and Giselle.',
@@ -130,8 +130,8 @@ export const GISELLES = [
 export const BEHIND = [
   { id: 'sources', name: 'Where the story came from', sub: 'Heine, Hugo, Gautier', kicker: 'The literary sources', p: [
     'Giselle has two literary parents. Heinrich Heine described the Willis in his essay Elementargeister, in Der Salon (volume 3, Hamburg, 1837): brides who died before their wedding and who dance a man to death.',
-    'Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, tells of a fifteen-year-old Spanish girl who loved the ball too much and died after leaving it. Gautier drew inspiration from it, according to Macaulay’s Q&A.',
-    'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre (Charpentier, 1882), where it is credited as written with Jules-Henri Vernoy de Saint-Georges and Jean Coralli.',
+    'Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, mourns a fifteen-year-old Spanish girl who loved to dance and died after a ball. Gautier drew inspiration from it, according to Macaulay’s Q&A.',
+    'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre (Charpentier, 1882), where it is credited as written in collaboration with Saint-Georges and Coralli.',
   ], s: ['heine', 'hugo', 'gautier', 'mac'] },
   { id: 'smith', name: 'What Marian Smith showed', sub: 'Ballet and opera in Giselle’s Paris', kicker: 'Musicology · Smith, 2000', p: [
     'The musicologist Marian Smith, whose 2000 book Ballet and Opera in the Age of Giselle won the de la Torre Bueno Prize for dance scholarship, studies ballet and opera at the Paris Opéra side by side. Sarah Hibberd’s review in Current Musicology gives her central argument: in the 1830s and 1840s the long partnership of opera and ballet at the Opéra had not yet ended, and audiences followed the conventions of both (Smith, 2000, pp. xiii–xiv, as cited in Hibberd, 2002, p. 228).',
@@ -141,7 +141,7 @@ export const BEHIND = [
     'Marian Smith’s fourth chapter traces how words entered a silent genre through signs on stage, the printed libretto, instrumental recitative and the air parlant. By the 1830s, in Smith’s account, words were sinking out of sight in ballet scores, and composers wrote more new music in place of borrowed tunes (Smith, 2000, p. 97, as cited in Hibberd, 2002, pp. 231–232).',
     'Marian Smith’s fifth chapter studies three works in which singers and dancers shared one drama: Auber’s opera La Muette de Portici (1828), whose heroine Fenella is mute and mimes her role, Auber’s Le Dieu et la bayadère (1830), written with Marie Taglioni in mind, and Halévy’s opera-ballet La Tentation (1832) (Smith, 2000, chapter 5, pp. 124–166, as cited in Hibberd, 2002, pp. 232–233).',
     'Marian Smith’s last chapter argues that the first Giselle behaved much more like an opera than most productions today suggest. Sarah Hibberd sums up how, in Smith’s account, later stagings cut mime and action scenes, let the speaking tunes slip by unnoticed and put the dancer’s virtuosity above the plot (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234).',
-    'Marian Smith’s book closes with Gautier and Saint-Georges’s libretto for Giselle in French with her English translation (Smith, 2000, pp. 227–238, as cited in Urista, 2011, p. 12). Maribeth Clark’s review in the Cambridge Opera Journal lists Smith’s evidence: rehearsal and performance scores, libretti, production books, costume lists and sketches (Clark, 2001, p. 191).',
+    'Marian Smith’s book prints the 1841 libretto of Gautier and Saint-Georges on pages 227 to 238, which Dawn Urista uses for her synopsis (Urista, 2011, p. 13). Maribeth Clark’s review in the Cambridge Opera Journal lists Smith’s evidence: rehearsal and performance scores, libretti, production books, costume lists and sketches (Clark, 2001, p. 191).',
   ], s: ['smith2000', 'hibberd', 'clark', 'urista'] },
 ]
 
