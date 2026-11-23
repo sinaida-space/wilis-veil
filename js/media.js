@@ -42,6 +42,7 @@ export const MEDIA = {
     { factId: 'act2', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
   ],
   versions: [
+    { factId: 'coralli', src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'The first Giselle and Albert: Carlotta Grisi and Lucien Petipa in the Pas des vendanges, about 1841', credit: 'New York Public Library. ' + PD },
     { factId: 'fokine', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
     { factId: 'lifar', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
   ],
