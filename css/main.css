@@ -401,7 +401,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .pel-tag { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; line-height: 1; padding: 3px 5px; background: var(--pp); opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s 0.5s; }
 .pel-tag.on { opacity: 1; visibility: visible; transition: opacity 0.5s ease, visibility 0s; }
-.pel-tag.room { font-weight: 600 !important; pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 1px var(--pi); }   /* framed: the rooms read as buttons */
+.pel-tag.room { font-weight: 600 !important; padding: 7px 12px 6px; pointer-events: auto; cursor: pointer; box-shadow: inset 0 0 0 1px var(--pi); }   /* framed: the rooms read as buttons */
 .pel-tag.room.on:hover, .pel-tag.room.hot { background: var(--pi); color: var(--pp); }
 .pel-tag.cap { color: var(--pg); font-size: 11px; background: transparent; }
 
