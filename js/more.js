@@ -104,7 +104,7 @@ export const GISELLES = [
   { id: 'grisi', name: 'Carlotta Grisi', sub: '1840s', kicker: 'Paris and London · 1840s', p: [
     'Macaulay writes that in the 1840s Fanny Elssler made the mad scene more powerful than Carlotta Grisi did.',
     'In London, Fanny Elssler danced Giselle in a season when Grisi was unavailable, according to English National Ballet. Macaulay, after Ivor Guest, dates Elssler’s London debut in the role to 30 March 1843.',
-  ], img: { f: '1842-grisi-giselle-chalon-robinson-lithograph.webp', alt: 'Lithograph of Carlotta Grisi in the title role of Giselle, 1842.', cap: 'Carlotta Grisi in the title role of Giselle, lithograph by John Henry Robinson after Alfred Edward Chalon, 1842. Gallica (BnF) via Wikimedia Commons. Public domain.' }, s: ['mac', 'skeaping'] },
+  ], img: { f: '1844-grisi-la-giselle-nypl.webp', alt: 'Print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries.', cap: 'Carlotta Grisi as Giselle, print, 1844. New York Public Library. Public domain.' }, s: ['mac', 'skeaping'] },
   { id: 'elssler', name: 'Fanny Elssler', sub: '1843 to 1850', kicker: 'London, Milan and Moscow', p: [
     'Fanny Elssler danced Giselle in London in 1843, in Milan on 15 February 1844 in a three-act version, and at the Bolshoi in Moscow in 1850.',
     'A Moscow critic wrote in 1850 that Elssler was the first dancer to have made the end of Giselle intelligible to him. English National Ballet’s article on Mary Skeaping states that Elssler’s dramatic interpretation is the basis of every present-day mad scene.',

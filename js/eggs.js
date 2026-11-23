@@ -32,7 +32,7 @@ const PAIRS = [
     cap: 'Giselle’s village, a vignette by Jules Collignon, 1845', ref: 'src-beautes-1845' },
   { id: 'act2', src: 'assets/acts/giselle-1910-act2.webp', fit: 'cover', pos: '50% 50%', alt: 'Photograph of the Act II forest, 1910',
     cap: 'Anna Pavlova and Mikhail Mordkin in the Act II forest, 1910', ref: 'src-sayre-1910' },
-  { id: 'grisi', src: 'archive/1842-grisi-giselle-chalon-robinson-lithograph.webp', fit: 'cover', pos: '50% 30%', alt: 'Lithograph of Carlotta Grisi as Giselle, 1842',
+  { id: 'grisi', src: 'archive/1844-grisi-la-giselle-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle, 1844',
     cap: 'Carlotta Grisi, the first Giselle, 1841', ref: 'src-opera-19c' },
   { id: 'spess', src: 'archive/1917-spessivtseva-bain-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Olga Spessivtseva, 1917',
     cap: 'Olga Spessivtseva, whose Giselle survives on a 1932 film', ref: 'src-macaulay-qa' },
