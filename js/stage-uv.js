@@ -27,8 +27,8 @@ export const STAGE_UV = {
   'lost-comic-scene': { uv: [0.27, 0.7], act: 2 },       // the arch in the trees, the path into the forest
   'myrtha-rosemary': { uv: [0.3, 0.8], act: 2, at: { 8: [0.33, 0.27] } },   // the Wili at the head of the line; Fleury print: Myrtha's hands
   'ek-asylum': { uv: [0.62, 0.58], act: 2 },             // the far trees (N7: clear of the phone's “What you see” toggle)
-  'albert-at-grave': { uv: [0.07, 0.74], act: 2 },       // Albrecht by the cross
-  'hilarion-lake-cross': { uv: [0.48, 0.73], act: 2 },   // the lake on the backdrop
+  'albert-at-grave': { uv: [0.07, 0.74], act: 2, at: { 9: [0.18, 0.55] } },       // Albrecht by the cross
+  'hilarion-lake-cross': { uv: [0.48, 0.73], act: 2, at: { 9: [0.93, 0.22] } },   // the lake on the backdrop
   'first-light': { uv: [0.6, 0.3], act: 2 },             // the sky over the lake
   'albert-dies': { uv: [0.14, 0.78], act: 2 },           // Giselle beside him
   // N7, the Scholar's lens (Marian Smith): one point per scene
