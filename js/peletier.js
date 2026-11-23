@@ -252,11 +252,14 @@ const GLOW = {
   auditorium: [[0, 8, -4], 12], rue: [[0, 4, -38], 14], backstage: [[0, 20, 25], 11], pit: [[0, 1.5, 7], 5],
 };
 // Visible labels (DRAFT strings, listed in the handoff). [text, point, phase, room, label point in the hall, wrap]
+const CALL = 27;   // plan units from the axis to the callout rows, just past the outer walls
 const TAGS = [
-  ['Act I', [0, 0, 18], 'plan', 'act1'], ['Act II', [0, 0, 32.5], 'plan', 'act2'],
-  ['Foyer de la danse', [0, 0, 45.6], 'plan', 'foyer', null, 1], ['Archive', [-20.6, 0, -26.8], 'plan', 'archive'],
-  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium'], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
-  ['Orchestra', [0, 0, 7], 'plan', 'pit'], ['Backstage', [13.7, 0, 25], 'plan', 'backstage', null, 1],
+  // On the plan the room names stand outside the building, one row above and one below, each with a leader to its room.
+  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Act I', [0, 0, 18], 'plan', 'act1', [CALL, 0, 18]],
+  ['Foyer de la danse', [0, 0, 45.6], 'plan', 'foyer', [CALL, 0, 45.6]],
+  ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 22]],
+  ['Act II', [0, 0, 32.5], 'plan', 'act2', [-CALL, 0, 34]],
+  ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-31, 0, -13.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
   ['Act I', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]], ['Act II', [3, 3.6, 31], 'hall', 'act2', [11.5, 11.8, 10.4]],
   ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
@@ -694,12 +697,12 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   leads.setAttribute('class', 'pel-leads'); tagBox.appendChild(leads);
   const tags = TAGS.map(([text, p, ph, room, lp, wrap, along]) => {
     const el = document.createElement(room ? 'button' : 'span');
-    el.className = 'pel-tag' + (room ? ' room' : ' cap') + (lp ? ' lead' : '') + (wrap ? ' wrap' : ''); el.textContent = text;
+    el.className = 'pel-tag' + (room ? ' room' : ' cap') + (lp ? (ph === 'plan' ? ' call' : ' lead') : '') + (wrap ? ' wrap' : ''); el.textContent = text;
     if (room) { el.type = 'button'; el.tabIndex = -1; el.dataset.room = room; el.style.setProperty('--t', `var(--tint-${room})`); }
     tagBox.appendChild(el);
     let ln = null, dot = null;
-    if (lp) { ln = document.createElementNS(SVG, 'line'); dot = document.createElementNS(SVG, 'circle'); dot.setAttribute('r', '2'); leads.append(ln, dot); }
-    return { el, p, ph, room, lp, ln, dot, along };
+    if (lp) { ln = document.createElementNS(SVG, 'line'); dot = document.createElementNS(SVG, 'circle'); dot.setAttribute('r', '2'); if (ph === 'plan') { ln.classList.add('call'); dot.classList.add('call'); } leads.append(ln, dot); }
+    return { el, p, ph, room, lp, ln, dot, along, call: !!lp && ph === 'plan' };
   });
   list.querySelectorAll('[data-room]').forEach((b) => b.style.setProperty('--t', `var(--tint-${b.dataset.room})`));
   // The book on the Archive table: a closed cover standing on the table (a slot for the real print, see BOOK_PLAIN).
@@ -877,7 +880,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   function planKey() {
     const W = innerWidth, H = innerHeight, r = planBox.getBoundingClientRect(), pt = r.height > r.width * 1.05;   // the plan turns with its box, not with the window
     const nx0 = (r.left / W) * 2 - 1, nx1 = (r.right / W) * 2 - 1, ny0 = 1 - (r.bottom / H) * 2, ny1 = 1 - (r.top / H) * 2;
-    const ext = pt ? [64, 99] : [99, 64], f = 20, tf = Math.tan((f * Math.PI) / 360);
+    const ext = pt ? [90, 99] : [99, 90], f = 20, tf = Math.tan((f * Math.PI) / 360);   // across the axis: the building plus the two callout rows
     const k = Math.max(1e-3, Math.min(((nx1 - nx0) * (W / H)) / ext[0], (ny1 - ny0) / ext[1]));   // a collapsed box must not blow the camera away
     return { e: [0, 1 / (k * tf), 2.5], t: [0, 0, 2.5], f, fog: 0, up: pt ? [0, 0, 1] : [1, 0, 0], sx: (nx0 + nx1) / 2, sy: (ny0 + ny1) / 2 };
   }
@@ -1004,14 +1007,17 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (show === 'plan') { const r = planBox.getBoundingClientRect(); x0 = r.left; x1 = r.right; y0 = r.top; y1 = r.bottom; }
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
     for (const t of tags) {
-      let vis = t.ph === show && M, a = null;
-      if (t.along) t.el.classList.toggle('along', !pt);   // the street runs up the page on a wide plan: the name runs with it, inside the street
+      let vis = t.ph === show && M && t.el.offsetWidth > 0, a = null;   // a name the phone css hides takes its leader with it
+      if (t.along) { const b = planBox.getBoundingClientRect(); t.el.classList.toggle('along', b.width > b.height * 1.05); }   // the street runs with the plan, not with the window   // the street runs up the page on a wide plan: the name runs with it, inside the street
       if (vis) {
         a = proj(t.ph === 'plan' ? [t.p[0], 0, t.p[2]] : t.p);
         const l = t.lp ? proj(t.lp) : a, hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
         let sx = Math.min(Math.max(l[0], x0 + hw), x1 - hw), sy = Math.min(Math.max(l[1], y0 + hh), y1 - hh);
         for (let pass = 0; pass < 3; pass++) for (const q of placed) {
-          if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) sy = sy >= q.y ? q.y + q.hh + hh + 4 : q.y - q.hh - hh - 4;
+          if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) {
+            if (t.call) sx = sx >= q.x ? q.x + q.hw + hw + 8 : q.x - q.hw - hw - 8;   // a callout row steps sideways, it keeps its row
+            else sy = sy >= q.y ? q.y + q.hh + hh + 4 : q.y - q.hh - hh - 4;
+          }
         }
         vis = a[2] > 0.5 && l[2] > 0.5 && sy - hh >= y0 - 1 && sy + hh <= y1 + 1 && sx > 8 && sx < W - 8;
         if (vis) { t.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; placed.push({ x: sx, y: sy, hw, hh }); }

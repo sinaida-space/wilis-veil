@@ -445,6 +445,8 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-leads line { stroke: rgba(232, 230, 225, 0.55); stroke-width: 1; }
 .pel-leads circle { fill: #e8e6e1; }
 .pel-leads .on { opacity: 1; }
+.pel-leads line.call { stroke: var(--pi); stroke-opacity: 0.5; }
+.pel-leads circle.call { fill: var(--pi); }
 .pel-tag.lead { background: rgba(10, 10, 11, 0.78); color: #e8e6e1; font-size: 11.5px; padding: 4px 6px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.5); }
 .pel-tag.lead.room.on:hover, .pel-tag.lead.room.hot { background: #e8e6e1; color: #0b0b0b; }
 .pel-tag.wrap { white-space: normal; max-width: 6.2em; text-align: center; line-height: 1.15; }
