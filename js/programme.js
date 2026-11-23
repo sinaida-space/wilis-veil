@@ -65,7 +65,7 @@ function programme() {
     </div>
     ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
-    ${D.hasAnswers() ? D.cardHTML() : ''}
+    ${D.cardHTML()}
     <section class="pg-plates"><h3>Images seen <span class="pg-n">${st.p.length} of${NB}${PLATES.length}</span></h3><ol>${plates}</ol></section>
     <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
@@ -109,10 +109,13 @@ function trap(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 export const isOpen = () => !!root && !root.hidden;
-export function open(from) {
+// open(from, 'yours') lands on the visitor's own answers ("Your Giselle") instead of the top of the programme.
+export function open(from, at) {
   lastFocus = from || document.activeElement;
   render(); root.hidden = false; root.scrollTop = 0;
-  root.querySelector('.pg-title').focus({ preventScroll: true });
+  const slot = at === 'yours' && root.querySelector('.pg-slot h3');
+  if (slot) { slot.tabIndex = -1; slot.scrollIntoView({ block: 'start' }); slot.focus({ preventScroll: true }); }
+  else root.querySelector('.pg-title').focus({ preventScroll: true });
 }
 function close() { root.hidden = true; if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
 

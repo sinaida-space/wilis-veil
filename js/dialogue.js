@@ -61,7 +61,7 @@ export const DIRECT = {
     ['refuse', 'Giselle does not forgive', 'In Dada Masilo’s Giselle, first staged in 2017, she refuses forgiveness.', 'Masilo 2017', ['masilo'], 'You have Giselle refuse to forgive.'],
   ] },
 };
-export const UI = { kicker: 'A question', whyAsk: 'There is no right answer. Your answer goes into your own programme card, “Your Giselle”, kept on this device.', whyDir: 'There is no right answer. You choose, then see which productions chose the same. Your choice goes into “Your Giselle”.', whyFrame: 'There is no right answer. This answer and the one at the end of the walk are set side by side on your card, “Your Giselle”.', later: 'Later', seeIt: 'See it', keptIn: 'Kept in “Your Giselle”.', talk: 'Talk it over with whoever you went to the ballet with. Where do your answers differ, and why?', reading: 'Your reading', path: 'Productions that took your turns', direct: 'You direct', pair: 'Two versions', skip: 'Skip', go: 'Continue', same: 'Productions that chose the same', kept: 'Kept in “Your Giselle”.',
+export const UI = { kicker: 'A question', whyAsk: 'There is no right answer. Your answer goes into your own programme card, “Your Giselle”, kept on this device.', whyDir: 'There is no right answer. You choose, then see which productions chose the same. Your choice goes into “Your Giselle”.', whyFrame: 'There is no right answer. This answer and the one at the end of the walk are set side by side on your card, “Your Giselle”.', later: 'Later', seeIt: 'See it', keptIn: 'Kept in “Your Giselle”.', keptWhere: 'Find it any time: the “Your Giselle” button at the top left, or Menu › Your Giselle.', talk: 'Talk it over with whoever you went to the ballet with. Where do your answers differ, and why?', reading: 'Your reading', path: 'Productions that took your turns', direct: 'You direct', pair: 'Two versions', skip: 'Skip', go: 'Continue', same: 'Productions that chose the same', kept: 'Kept in “Your Giselle”: the button at the top left, or Menu › Your Giselle.',
   before: 'Before the walk you chose', card: 'Your choices', empty: 'The choices you make will be set here.', stations: 'At the stations', director: 'As director',
   other: 'In other versions', fold: 'Later', unfold: 'Answer', listening: 'By ear', wilis: 'The Wilis’ theme', found: 'Found it', heard: { giselle: 'Chose Giselle’s own theme', love: 'Chose the love theme' }, versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
 
@@ -130,7 +130,7 @@ function hide() {
   panel.classList.remove('on'); panel.hidden = true;
 }
 function kept() {
-  panel.innerHTML = `<p class="dq-k">${t(UI.keptIn)}</p><div class="dq-acts"><button type="button" class="dq-see">${UI.seeIt}</button><button type="button" class="dq-skip dq-go">${UI.go}</button></div>`;
+  panel.innerHTML = `<p class="dq-k">${t(UI.keptIn)}</p><p class="dq-why">${t(UI.keptWhere)}</p><div class="dq-acts"><button type="button" class="dq-see">${UI.seeIt}</button><button type="button" class="dq-skip dq-go">${UI.go}</button></div>`;
   if (panel.contains(document.activeElement)) document.getElementById('scene').focus({ preventScroll: true });
   showing = { kind: 'kept' };
   say(UI.kept);

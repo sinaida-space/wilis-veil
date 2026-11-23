@@ -220,7 +220,7 @@ function walkTo(p) {
 const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
   ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
-  act1: () => walkTo(0), programme: () => PG.open(menuBtn), start: home,
+  act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
@@ -336,8 +336,15 @@ async function init() {
   const chip = document.createElement('button');
   chip.type = 'button'; chip.className = 'yg-chip'; chip.hidden = true;
   document.body.append(chip);
-  const showChip = () => { const n = D.answerCount(); chip.hidden = !n; chip.textContent = `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}`; };
-  chip.addEventListener('click', () => PG.open(chip));
+  // Always there during the walk, so the answers a question card keeps have a place you can see (comment 53).
+  let chipN = D.answerCount();
+  const showChip = () => {
+    const n = D.answerCount(); chip.hidden = false;
+    chip.textContent = n ? `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}` : 'Your Giselle';
+    if (n > chipN) { chip.classList.remove('ping'); void chip.offsetWidth; chip.classList.add('ping'); }
+    chipN = n;
+  };
+  chip.addEventListener('click', () => PG.open(chip, 'yours'));
   addEventListener('wv:dialogue', showChip); showChip();
   // Phone: a question slip folds to its kicker line after a few seconds untouched, so the glowing points show; a tap
   // on the kicker opens it again. Only questions fold (they carry answer buttons), never a revealed fact.

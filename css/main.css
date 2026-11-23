@@ -1389,3 +1389,8 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
   body:has(.pel:not([hidden])) .shell { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
   .pel-room { top: auto; }
 }
+
+/* Your Giselle: a ring of light runs round the button when a question card has just kept an answer in it. */
+@keyframes yg-ping { 0% { box-shadow: 0 0 0 0 rgba(242, 240, 236, 0.75); } 100% { box-shadow: 0 0 0 14px rgba(242, 240, 236, 0); } }
+.yg-chip.ping { animation: yg-ping 0.9s ease-out 3; border-color: #f2f0ec; }
+@media (prefers-reduced-motion: reduce) { .yg-chip.ping { animation: none; } }
