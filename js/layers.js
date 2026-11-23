@@ -139,4 +139,7 @@ export const LAYERS = [
   { id: 'moon-phase', act: 2, scenes: [7], uv: [0.84, 0.3], type: 'Libretto', title: 'Which moon?',
     body: 'Gautier sets Act II in the blue light of a very bright moon over the grave. In scene II midnight strikes in the distance, the hour when the Wilis go to their ball, and they dance on until the first rays of the sun. A moon that is bright at midnight and still up towards dawn is, by plain astronomy, full or nearly so: a full moon rises around sunset, stands highest near midnight and sets around sunrise. Act I is the grape harvest, so the libretto points to a full moon at harvest time, though Gautier never names a date (Gautier, 1882; NASA, n.d.).',
     refs: ['src-gautier-1882', 'src-nasa-moon'] },
+  { id: 'reading-mime', act: 1, scenes: [3], uv: [0.8, 0.36], type: 'Productions', title: 'Reading the\u00a0mime',
+    body: 'At its premiere in 1841 Giselle was billed as a ballet-pantomime, and nearly half of it is still action and mime. A few gestures unlock it. Giselle points to her ring finger: she is engaged. She rolls her hands above her head: she loves to dance. She clasps her hands to her chest: she loves Albrecht. Berthe’s warning is the longest mime passage in the ballet. In Pacific Northwest Ballet’s staging she says, in gesture: listen well, over there in the dark night the earth opens, and phantoms come out (Royal Ballet and Opera, n.d.; Pacific Northwest Ballet, 2026).',
+    refs: ['src-rbo-essentials', 'src-pnb-mime'] },
 ];
