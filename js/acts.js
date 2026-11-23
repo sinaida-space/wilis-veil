@@ -99,6 +99,18 @@ export const SCENES = [
   { ...stand(3, [0.5, 0.88, 4, 0.8], [0.45, 0.62, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn over the lake, the cross
 ];
 
+// ---------- One path through every print ----------
+// The prints stand one behind the other along a single path (z falls as you walk on), GAP metres apart, in the order
+// the scenes use them. Each print keeps its own frame; OFF moves it to its place on the path. Between two prints the
+// path runs through a world of points (buildPath): trees, cottages, grass, in Act II birches, mist and graves.
+const GAP = 34;
+export const OFF = PAINTINGS.map(() => [0, 0, 0]);
+const ORDER = [];
+SCENES.forEach((S) => { if (!ORDER.includes(S.pic)) ORDER.push(S.pic); });
+ORDER.forEach((p, k) => { OFF[p] = [0, 0, -GAP * k]; });
+SCENES.forEach((S) => { const o = OFF[S.pic]; S.eye = S.eye.map((x, k) => x + o[k]); S.look = S.look.map((x, k) => x + o[k]); });
+const tr = (M, o) => mul(M, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o[0], o[1], o[2], 1]);
+
 // ---------- Light per moment ----------
 // tint: the grade over the painting; con: contrast (a power on the graded colour); sun: where the key light comes from
 // (shafts in the haze); glow: one soft source.
@@ -258,6 +270,58 @@ export function buildPrint(img, dimg, i) {
   return { im: { z: im.z, e: im.e, zw: im.zw, zh: im.zh, cw: im.cw, ch: im.ch }, mesh, paint: { data: pk.data, n: pk.n, nIn: s.nIn } };
 }
 
+// The path's own world, all points, drawn like the prints' line work: trunks and branches as dotted strokes, crowns as
+// shells of leaves, cottages as outlines, grass in tufts, a pale path down the middle. Act I warm and green; Act II
+// silver birches, low crosses and drifting mist. aS.z: height share (the wind bends the top most); aQ.x: point size.
+function buildPath(act) {
+  const a = [], r = rng(410 + act), K = act === 0 ? [0, 5] : [6, 9];
+  const z0 = -GAP * K[0] + 16, z1 = -GAP * K[1] - 40;
+  const put = (x, y, z, c, k, h, sz = 1) => a.push(x, y, z, c[0] * k, c[1] * k, c[2] * k, r() * 100, 10, h, sz, 0, 0, 1, 1);
+  const line = (p, q, n, c, k, h0, h1, j = 0.05) => { for (let i = 0; i < n; i++) { const t = r(); put(lerp(p[0], q[0], t) + (r() - 0.5) * j, lerp(p[1], q[1], t) + (r() - 0.5) * j, lerp(p[2], q[2], t) + (r() - 0.5) * j, c, k, lerp(h0, h1, t)); } };
+  const leaf = act === 0 ? () => (r() < 0.7 ? [0.55, 0.68, 0.3] : [0.78, 0.7, 0.36]) : () => (r() < 0.7 ? [0.62, 0.74, 0.95] : [0.85, 0.9, 1.0]);
+  const bark = act === 0 ? [0.62, 0.46, 0.28] : [0.85, 0.9, 1.0];
+  const tree = (x, z, H) => {
+    const lean = (r() - 0.5) * 0.15 * H, top = [x + lean, H * 0.5, z];
+    line([x, 0, z], top, Math.round(H * 30), bark, 0.35, 0, 0.5, 0.18);
+    const nb = 3 + Math.floor(r() * 3);
+    for (let b = 0; b < nb; b++) { const an = r() * TAU, l = H * (0.2 + r() * 0.2); line([top[0], H * (0.35 + r() * 0.15), z], [top[0] + Math.cos(an) * l, H * (0.6 + r() * 0.2), z + Math.sin(an) * l], Math.round(l * 18), bark, 0.3, 0.4, 0.8, 0.08); }
+    if (act === 1 && r() < 0.5) return;   // half the forest is bare in the moonlight
+    const blobs = 3 + Math.floor(r() * 4), R = H * 0.22;
+    for (let b = 0; b < blobs; b++) {
+      const cx = top[0] + (r() - 0.5) * H * 0.4, cy = H * (0.62 + r() * 0.25), cz = z + (r() - 0.5) * H * 0.4, rr = R * (0.6 + r() * 0.5);
+      for (let i = 0; i < 140; i++) { const u = r() * 2 - 1, an = r() * TAU, sq = Math.sqrt(1 - u * u), k = rr * (0.8 + 0.2 * r()); put(cx + Math.cos(an) * sq * k, cy + u * k * 0.8, cz + Math.sin(an) * sq * k, leaf(), act === 0 ? 0.45 : 0.3, 0.6 + 0.4 * (u * 0.5 + 0.5)); }
+    }
+  };
+  const cottage = (x, z, w, d, h) => {
+    const c = [0.85, 0.72, 0.5], k = 0.32, P = (px, py, pz) => [x + px, py, z + pz];
+    const C = [[-w, 0, -d], [w, 0, -d], [w, 0, d], [-w, 0, d]];
+    C.forEach((p, i) => { const q = C[(i + 1) % 4]; line(P(...p), P(q[0], 0, q[2]), Math.round(w * 30), c, k, 0, 0, 0.03); line(P(p[0], h, p[2]), P(q[0], h, q[2]), Math.round(w * 30), c, k, 0, 0, 0.03); line(P(...p), P(p[0], h, p[2]), Math.round(h * 30), c, k, 0, 0, 0.03); });
+    [-d, d].forEach((zz) => { line(P(-w, h, zz), P(0, h + w * 0.9, zz), 50, c, k, 0, 0, 0.03); line(P(w, h, zz), P(0, h + w * 0.9, zz), 50, c, k, 0, 0, 0.03); });
+    line(P(0, h + w * 0.9, -d), P(0, h + w * 0.9, d), Math.round(d * 40), c, k, 0, 0, 0.03);
+    for (let i = 0; i < 260; i++) { const t = r(), s2 = r() < 0.5 ? -1 : 1, zz = (r() * 2 - 1) * d; put(x + s2 * w * (1 - t), h + w * 0.9 * t, z + zz, [0.75, 0.62, 0.4], 0.2, 0); }   // the thatch
+    const wx = x + (x < 0 ? w : -w), wy = h * 0.55, wl = h * 0.18;   // a lit window toward the path
+    for (let i = 0; i < 70; i++) put(wx, wy + (r() - 0.5) * wl, z + (r() - 0.5) * wl, [1.0, 0.75, 0.4], 0.9, 0);
+  };
+  const cross = (x, z) => { const c = [0.9, 0.94, 1.0]; line([x, 0, z], [x, 1.5, z], 50, c, 0.5, 0, 0, 0.02); line([x - 0.45, 1.1, z], [x + 0.45, 1.1, z], 30, c, 0.5, 0, 0, 0.02); };
+  for (let z = z0; z > z1; z -= 4 + r() * 3) {
+    for (const side of [-1, 1]) {
+      const x = side * (6 + r() * 4), x2 = side * (14 + r() * 10);
+      if (act === 0 && r() < 0.16) cottage(side * (11 + r() * 3), z, 2 + r(), 2.5 + r(), 3 + r());
+      else tree(x, z + (r() - 0.5) * 2, 7 + r() * 7);
+      if (r() < 0.7) tree(x2, z + (r() - 0.5) * 3, 9 + r() * 8);
+      if (act === 1 && r() < 0.25) cross(side * (3.5 + r() * 2), z + r() * 2);
+    }
+  }
+  const len = z0 - z1;
+  for (let i = 0; i < len * 14; i++) { const z = z0 - r() * len, x = (r() - 0.5) * 3.2; put(x, 0.02, z, act === 0 ? [0.9, 0.8, 0.6] : [0.7, 0.78, 0.95], 0.22, 0); }   // the path
+  for (let i = 0; i < len * 22; i++) {   // grass in tufts either side
+    const z = z0 - r() * len, sd = r() < 0.5 ? -1 : 1, x = sd * (1.8 + r() * 20), h = 0.2 + r() * 0.4, c = act === 0 ? [0.5, 0.66, 0.28] : [0.55, 0.66, 0.9];
+    for (let j = 0; j < 4; j++) { const t = r(); put(x + (r() - 0.5) * 0.15 + t * 0.06, t * h, z + (r() - 0.5) * 0.15, c, 0.3, t * 0.6); }
+  }
+  if (act === 1) for (let i = 0; i < len * 10; i++) put((r() - 0.5) * 40, r() * 1.6, z0 - r() * len, [0.7, 0.8, 1.0], 0.06, 0.2, 3);   // mist
+  return a;
+}
+
 // Shuffle whole points so that any prefix is an even sample: a lower tier draws the first n.
 function pack(arr, seed) {
   const n = arr.length / STRIDE, src = Float32Array.from(arr), out = new Float32Array(arr.length), idx = new Uint32Array(n), r = rng(seed);
@@ -312,7 +376,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2)
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
-uniform float uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
+uniform float uLift, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
@@ -355,6 +419,12 @@ void main() {
     p.y += 0.05 * sin(t * 0.6 + fig * 1.7) * uMotion - (1.0 - rise) * 1.3;
     float breath = 0.5 + 0.5 * sin(t * (0.35 + 0.2 * h1(fig + 0.5)) + fig * 2.1 + p.y * 1.5);
     L = rise * mix(1.0, 0.3 + 0.7 * breath, uMotion) * (0.5 + 0.5 * h1(seed * 3.1)); sz = 1.6;
+  } else if (k == 10) {    // the path's world: the wind bends the tops, everything fades into the dark with distance
+    p.y += uLift;   // its ground sits a walker's height under the eye, whatever the print's scale
+    p.x += sin(t * 0.9 + p.z * 0.25 + seed * 2.0) * 0.14 * ex * uMotion;
+    p.z += cos(t * 0.7 + p.x * 0.2 + seed) * 0.06 * ex * uMotion;
+    float dd = distance(p, uEye);
+    L = 3.2 * (1.0 - smoothstep(30.0, 75.0, dd)) * smoothstep(0.6, 2.2, dd) * (0.9 + 0.1 * sin(t * 1.3 + seed * 17.0) * uMotion); sz = 2.6 * aQ.x;
   } else if (k == 9) {     // mist drifts along the ground
     p += vec3(sin(t * 0.13 + seed * 40.0), 0.15 * sin(t * 0.21 + seed * 13.0), cos(t * 0.11 + seed * 27.0)) * 1.0;
     L = 0.6 + 0.4 * sin(t * 1.0 + seed * 30.0) * uMotion; sz = 3.0;
@@ -395,7 +465,10 @@ void main() {
     // the walker passes through leaves instead of into a wall.
     float op = aO.x, nf = smoothstep(1.2, 4.5, gl_Position.w) * (1.0 - smoothstep(30.0, 64.0, ps));   // near and oversized splats fade, so walking in passes through the picture instead of into blots
     vC = aC; vF = sqrt(op) * L * (1.0 - 0.7 * smoothstep(0.0, 0.18, max(max(-vUV.x, vUV.x - 1.0), max(-vUV.y, vUV.y - 1.0))));
-    vO = vis * nf * sqrt(op) * wt(gl_Position.w);
+    // Seen from the side a print is only a relief: it dissolves as the view turns away from its own eye line, and the
+    // path's world of points takes over.
+    float ax = dot(normalize(p - uEye), normalize(p - uHome));
+    vO = vis * nf * sqrt(op) * wt(gl_Position.w) * smoothstep(0.8, 0.94, ax);
   } else {
     vC = aC * L * vis; vO = vis;
   }
@@ -426,13 +499,14 @@ void main() {
 // under the splats in Full, whatever a step uncovers); 0: the true depths (Light), torn where the tear passes uCull.
 const LV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec2 aE;
-uniform mat4 uVP; uniform vec3 uHome; uniform vec2 uCanvas; uniform float uFlat;
+uniform mat4 uVP; uniform vec3 uHome, uEye; uniform vec2 uCanvas; uniform float uFlat;
 out vec2 vT; out float vOp, vTear, vW;
 void main() {
   vT = aUV; vOp = aE.x; vTear = aE.y;
   vec3 p = aP;
   if (uFlat > 0.0) { vec3 q = vec3((aUV.x - 0.5) * uCanvas.x, (1.0 - aUV.y) * uCanvas.y, 0.0); p = uHome + (q - uHome) * uFlat; }
   gl_Position = uVP * vec4(p, 1.0); vW = gl_Position.w;
+  vOp *= smoothstep(0.8, 0.94, dot(normalize(p - uEye), normalize(p - uHome)));   // off axis the relief dissolves
 }`;
 const LF = `#version 300 es
 precision mediump float;
@@ -590,6 +664,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   };
   const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
   const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
+  const paths = [0, 1].map((i) => vao(buildPath(i), 51 + i));
   const build = () => { if (T.splat) acts.forEach((a) => { if (a.pk && !a.paint.va) { a.paint = { ...vao(a.pk), nIn: a.pk.nIn }; a.pk = null; } }); };
   const load = (src) => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = src; });
   // The worker builds; if module workers are missing, the same build runs here.
@@ -673,7 +748,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     // into dust while the new one gathers from it.
     const si = clamp(Math.floor(st.s), 0, SCENES.length - 1), sf = clamp(st.s - si, 0, 1), sn = Math.min(si + 1, SCENES.length - 1);
     const pa = SCENES[si].pic, pb = SCENES[sn].pic, pf = PAINTINGS.map(() => 0);
-    if (pa === pb) pf[pa] = 1; else { pf[pa] = 1 - smoothstep(0.25, 0.6, sf); pf[pb] = smoothstep(0.4, 0.75, sf); }
+    if (pa === pb) pf[pa] = 1; else { pf[pa] = 1 - smoothstep(0.35, 0.85, sf); pf[pb] = smoothstep(0.15, 0.6, sf); }
+    const gOff = OFF[pa].map((x, k) => lerp(x, OFF[pb][k], smoothstep(0, 1, sf)));
     for (let k = -1; k <= 2; k++) { const j = clamp(si + k, 0, SCENES.length - 1); want(SCENES[j].pic); }
     cur = sf < 0.5 ? pa : pb;
     if (cur !== credited && onCredit) { credited = cur; onCredit(PAINTINGS[cur].credit); }
@@ -684,7 +760,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const V = [xr[0], yu[0], z[0], 0, xr[1], yu[1], z[1], 0, xr[2], yu[2], z[2], 0, -dot3(xr, cam.e), -dot3(yu, cam.e), -dot3(z, cam.e), 1];
     VP = mul(persp(fov, aspect, 0.1, 400, shift), V);
     const fwd = z.map((x) => -x);
-    const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.5;
+    const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.12;
 
     const U = PP.U;
     const points = (a, i, paint) => {
@@ -697,7 +773,9 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
         gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0);
-      } else { gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
+        gl.uniformMatrix4fv(U.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(U.uEye, sub3(cam.e, OFF[i]));
+      } else {
+        gl.uniformMatrix4fv(U.uVP, false, tr(VP, gOff)); gl.uniform3fv(U.uEye, sub3(cam.e, gOff)); gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
       const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
       gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
@@ -713,7 +791,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       if (!a.mesh) return;
       const Q = PL.U, P = PAINTINGS[i];
       gl.useProgram(PL.p);
-      gl.uniformMatrix4fv(Q.uVP, false, VP); gl.uniform3fv(Q.uHome, P.home); gl.uniform2f(Q.uCanvas, W, HT[i]);
+      gl.uniformMatrix4fv(Q.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(Q.uHome, P.home); gl.uniform3fv(Q.uEye, sub3(cam.e, OFF[i])); gl.uniform2f(Q.uCanvas, W, HT[i]);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(Q.uLT, st.calm ? 0 : st.t);
       gl.bindVertexArray(a.mesh.va);
       const pass = (flat, wt, bias, cull) => {
@@ -766,6 +844,9 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     common();
     [0, 1].forEach((i) => { if (form[i] >= 0.003) points(null, i, false); });
+    gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, cam.e); gl.uniform1f(U.uPaint, 0); gl.uniform1f(U.uLive, 0);
+    gl.uniform1f(U.uLift, lerp(SCENES[si].eye[1], SCENES[sn].eye[1], smoothstep(0, 1, sf)) - 3.2);
+    [0, 1].forEach((i) => { const set = paths[i], n = Math.floor(set.n * (T.splat ? 1 : 0.5)); if (form[i] < 0.003 || !n) return; gl.uniform1f(U.uForm, form[i]); gl.uniform1f(U.uArrive, st.arrive[i]); gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n); });
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
   }
   // World point -> CSS pixels, or null when behind the camera or off screen.
@@ -780,7 +861,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   // (Light) sit on, so a marker stays on its object at every camera. Before the depth map has loaded: mid depth.
   function anchor(_act, u, t) {
     const i = cur, a = acts[i];
-    return a.im ? worldAt(a.im, i, u, t).p : place(i, u, t, toDist(i, 0.4)).p;
+    const q = a.im ? worldAt(a.im, i, u, t).p : place(i, u, t, toDist(i, 0.4)).p;
+    return [q[0] + OFF[i][0], q[1] + OFF[i][1], q[2] + OFF[i][2]];
   }
   // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
   function stepDown() {
@@ -791,7 +873,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   }
   // The graphics choice (the gate, the menu): the one place a tier reallocates; Full builds its splats once.
   function retier(t) { Object.assign(T, t); alloc(); build(); }
-  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n)); } };
+  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n), paths.map((g) => g.n)); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

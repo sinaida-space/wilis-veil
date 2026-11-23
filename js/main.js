@@ -59,9 +59,7 @@ let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
 let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCue = -2;
 let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
-let walk = 0, walkT = 0, crossing = false, wsc = 0, crossC = 0, lastWalkIn = 0;
-const WALK = [-2.5, 1.5];   // metres back and forward along the scene's path: as far as the print stays sharp
-const CROSS = 5;   // metres of walking that carry you from the end of one scene's path into the next print
+let walk = 0, lastWalkIn = 0;
 const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
 const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
 const keys = new Set();
@@ -429,29 +427,16 @@ async function init() {
   bar.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b && !b.disabled) { if (b.dataset.end === '1') PG.open(b); else step(+b.dataset.step); } });
 
   // ---------- Input: scroll and swipe step through the scenes, a drag looks around ----------
-  // Walking: the wheel, Up/Down (W/S) and a vertical drag on a phone move the visitor through the picture's depth.
-  // Past the far end of the walk the next scene comes; back past the start, the previous one.
-  // The walk is one path through the act: each print's own stretch, then a crossing where the old print lifts into
-  // dust and the next one gathers, so walking on never jumps. The acts are joined by Next (or a firm push at the end).
+  // Walking: the wheel, Up/Down (W/S) and a vertical drag on a phone move the visitor along the path; the mouse,
+  // Left/Right (A/D) and a sideways drag turn the head.
+  // One continuous path: every input moves the visitor along it, a scene is a place on it (ANCHORS). Reduced motion
+  // steps from scene to scene instead. Resting near a scene settles on it (see the frame), nothing jumps.
+  let walkAcc = 0;
   function walkBy(m) {
-    if (!m) return;
+    if (!m || guide.busy) return;
     lastWalkIn = performance.now();
-    if (!crossing) wsc = idxOf(progTarget);
-    walkT += m;
-    const i = wsc, sameAct = (a, b) => (a <= 6) === (b <= 6);
-    if (walkT > WALK[1] && i + 1 < ANCHORS.length && sameAct(i, i + 1) && !reduced && !guide.busy) {
-      crossing = true; crossC = (walkT - WALK[1]) / CROSS;   // past the far end the walk carries on into the next print
-      if (crossC >= 1) { wsc = i + 1; walkT = WALK[0] + (crossC - 1) * CROSS; crossC = 0; progTarget = ANCHORS[wsc]; }
-      else progTarget = progAt(i + crossC);
-    } else if (walkT < WALK[0] && i > 0 && sameAct(i, i - 1) && !reduced && !guide.busy) {
-      crossing = true; crossC = -(WALK[0] - walkT) / CROSS;   // back past the start: into the previous print, at its far end
-      if (crossC <= -1) { wsc = i - 1; walkT = WALK[1] + (crossC + 1) * CROSS; crossC = 0; progTarget = ANCHORS[wsc]; }
-      else progTarget = progAt(i + crossC);
-    } else {
-      crossC = 0;
-      if (walkT > WALK[1] + 1.2 && i + 1 < ANCHORS.length && !sameAct(i, i + 1)) { walkT = WALK[1]; step(1); return; }   // the end of Act I: a firm push opens Act II
-      walkT = clamp(walkT, WALK[0] - 0.5, WALK[1] + 1.3);
-    }
+    if (reduced) { walkAcc += m; if (Math.abs(walkAcc) > 1.5) { step(Math.sign(walkAcc)); walkAcc = 0; } return; }
+    progTarget = progAt(clamp(sOf(progTarget) + m / 10, 0, ANCHORS.length - 1));
   }
   addEventListener('wheel', (e) => {
     if (e.target.closest && e.target.closest('.sm')) return;   // the note panel scrolls on its own
@@ -481,7 +466,7 @@ async function init() {
     if (!ptr.down || e.pointerId !== ptr.id) return;
     const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
     ptr.lx = e.clientX; ptr.ly = e.clientY;
-    look.dragYaw = clamp(look.dragYaw - dx * 0.003, -0.5, 0.5);
+    look.dragYaw = clamp(look.dragYaw - dx * 0.004, -1.2, 1.2);
     if (ptr.type === 'touch' && Math.abs(dy) > Math.abs(dx)) walkBy(-dy * 0.03);   // drag up: walk in
     if (ptr.type !== 'touch') look.dragPitch = clamp(look.dragPitch + dy * 0.002, -0.2, 0.2);
   });
@@ -497,7 +482,7 @@ async function init() {
     if (e.code === 'PageDown') { e.preventDefault(); if (!e.repeat) step(1); }
     else if (e.code === 'PageUp') { e.preventDefault(); if (!e.repeat) step(-1); }
     else if (['ArrowDown', 'KeyW', 'ArrowUp', 'KeyS'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
-    else if (['ArrowLeft', 'ArrowRight'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
+    else if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
@@ -541,20 +526,17 @@ async function init() {
     prog = lastProg = progAt(s);
     const moving = Math.abs(ti - s) > 0.004;
     walkBy(((keys.has('ArrowDown') || keys.has('KeyW') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('KeyS') ? 1 : 0)) * dt * 3.2);
-    // Halfway between two prints with no more input: the walk settles on the nearer one.
-    if (crossing && crossC !== 0 && performance.now() - lastWalkIn > 450) {
-      if (crossC > 0) { if (crossC >= 0.5) { wsc += 1; walkT = WALK[0]; } else walkT = WALK[1]; }
-      else if (crossC <= -0.5) { wsc -= 1; walkT = WALK[1]; } else walkT = WALK[0];
-      crossC = 0; progTarget = ANCHORS[wsc];
+    // Resting close to a scene, the walk settles on it, so its glowing points and its text come up.
+    if (!keys.size && !ptr.down && performance.now() - lastWalkIn > 700) {
+      const st0 = sOf(progTarget), near = Math.round(st0);
+      if (Math.abs(st0 - near) < 0.22 && Math.abs(st0 - near) > 1e-4) progTarget = ANCHORS[near];
     }
-    if (crossing && crossC === 0 && Math.abs(s - wsc) < 1e-3) crossing = false;
-    if (!keys.size && !crossing) walkT += (clamp(walkT, WALK[0], WALK[1]) - walkT) * (1 - Math.exp(-dt * 4));   // the ends ease back
-    // Between two prints the camera's place on the path follows the glide: from the far end of one path to the near end of the next.
-    const sf = s - Math.floor(s), wGoal = crossing && sf > 1e-4 ? lerp(WALK[1], WALK[0], sf) : walkT;
-    walk += (wGoal - walk) * (1 - Math.exp(-dt * (calm() ? 10 : crossing ? 6 : 3)));
-    look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * dt * 0.8, -0.5, 0.5);
+    walk = 0;
+    look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) - (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0)) * dt * 1.4, -1.2, 1.2);
     const hover = ptr.type !== 'touch' && !calm() ? 1 : 0;
-    const yawT = look.dragYaw + look.keyYaw - ptr.x * 0.05 * hover, pitchT = -look.dragPitch + ptr.y * 0.03 * hover;
+    // The mouse turns the head: still in the middle of the screen, up to about 70 degrees toward either edge.
+    const hx = Math.sign(ptr.x) * smoothstep(0.3, 1, Math.abs(ptr.x)), hy = Math.sign(ptr.y) * smoothstep(0.4, 1, Math.abs(ptr.y));
+    const yawT = clamp(look.dragYaw + look.keyYaw - hx * 1.2 * hover, -1.25, 1.25), pitchT = -look.dragPitch + hy * 0.22 * hover;
     const e = 1 - Math.exp(-dt * (calm() ? 12 : 4));
     yaw += (yawT - yaw) * e; pitch += (pitchT - pitch) * e;
     setAct(prog < EDGE - 0.02 ? 'act1' : 'act2');
@@ -570,7 +552,7 @@ async function init() {
     acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, walk, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
     // The scene under the camera: the bar, the glowing points, the print.
     const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
-    if (i !== shown) { shown = i; open = false; look.dragYaw = look.keyYaw = look.dragPitch = 0; if (!crossing) walkT = 0; renderBar(i); }
+    if (i !== shown) { shown = i; open = false; renderBar(i); }
     spots.frame(here && entered, avoid);
     labels.frame(here && entered && !guide.busy, avoid, floor);
     if (entered && !pel.covering) guide.tick(here, i, time, reduced, dust.arrive < 0.15);
