@@ -40,12 +40,12 @@ export const SECTIONS = [
     spreads: [
       {
         h: "A hall built for looking",
-        body: "Alexis Donnet, an architect who recorded the Paris theatres in his survey, counted 41 boxes on each tier of the Salle Le Peletier, with the top tier opening into an amphitheatre for about 200 spectators at the back. In the parterre, the first two rows by the stage were numbered stalls, and women were not admitted to them. The Opéra’s own history calls the house a centre of upper-class Parisian social life. In a ring of boxes, every box faces the stage and every other box across the hall.",
+        body: "Alexis Donnet, who recorded the Paris theatres in his survey, counted 41 boxes on each tier of the Salle Le Peletier, with an amphitheatre in the fourth tier and a fifth row of boxes above it. In the parterre, the first two rows by the stage were numbered stalls, and women were not admitted to them. The Opéra’s own history calls the house a centre of upper-class Parisian social life. In a ring of boxes, every box faces the stage and every other box across the hall.",
         sources: [S.donnet, S.operaFocus],
       },
       {
         h: "The foyer behind the stage",
-        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul, whose garden the theatre was built on. Louis-Désiré Véron, who ran the Opéra for his own profit from 1831 to 1835, belonged to the world that made this custom normal. Eugène Lami, a painter of Paris society, drew the room in 1841, the year of Giselle.",
+        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The theatre was built on the garden of the Hôtel de Choiseul, which housed its dependencies. Louis-Désiré Véron, who ran the Opéra for his own profit from 1831 to 1835, belonged to the world that made this custom normal. A print after Eugène Lami shows the room.",
         sources: [S.opera, S.donnet, S.veron, S.lami],
       },
       {
@@ -55,7 +55,7 @@ export const SECTIONS = [
       },
       {
         h: "Bayreuth turns the hall around",
-        body: "Richard Wagner, the composer who built his own theatre for his Ring cycle, opened the Bayreuth Festspielhaus on 13 August 1876. Its auditorium is fan-shaped, modelled on the ancient amphitheatre, with steeply rising seats. The traditional side boxes were removed to avoid a hierarchy among the audience, and Wagner was reportedly the first to keep the hall dark during the performance. The orchestra pit sinks in steps and runs under the stage, out of sight.",
+        body: "Richard Wagner, the composer who built his own theatre for his Ring cycle, opened the Bayreuth Festspielhaus on 13 August 1876. Its auditorium is fan-shaped, modelled on the ancient amphitheatre. The traditional side boxes were removed to avoid a hierarchy among the audience, and Wagner was reportedly the first to keep the hall dark during the performance. The orchestra pit sinks in steps and runs under the stage, out of sight.",
         sources: [S.bayreuth],
       },
     ],
@@ -76,14 +76,14 @@ export const SECTIONS = [
         sources: [S.opera, S.donnet],
       },
       {
-        h: "The first gas on a French stage",
+        h: "Gas on the stage of the Opéra",
         body: "Gas lamps lit the scenery of Aladin ou La Lampe merveilleuse, with music by Nicolo and Benincori, in 1822, according to the Opéra’s history. Barry Daniels, a theatre historian who studied the Opéra’s archives, found that the gas was not ready until the end of January 1822. The Miroir des Spectacles of 17 February 1822, which Daniels quotes, found that the darkness extending into the house did not yet seem fully opaque. Donnet’s survey lists gas for the foyer, the vestibule and the hall chandelier as well.",
         sources: [S.opera, S.daniels, S.donnet],
       },
       {
         h: "What premiered here",
         body: "Philippe Taglioni staged La Sylphide here, which the Opéra’s history calls the first ballet entirely danced on pointe. Giselle followed on 28 June 1841. Among the operas, Rossini’s Guillaume Tell, Meyerbeer’s Robert le Diable and Halévy’s La Juive were first heard in this hall, and Verdi’s Don Carlos in 1867. The Opéra counts the French version of Wagner’s Tannhäuser, given here in 1861, among its box-office failures.",
-        sources: [S.opera19, S.opera],
+        sources: [S.opera19, S.opera, S.petipa, S.rbo],
       },
       {
         h: "The fire",
@@ -92,7 +92,7 @@ export const SECTIONS = [
       },
       {
         h: "After the ashes",
-        body: "Charles Garnier was an unknown architect of 35 when he won the competition for a new Opéra in 1860, chosen from 171 projects. His building took fifteen years, was interrupted by the Franco-Prussian War, and opened on 5 January 1875. The ruins of rue Le Peletier were demolished in March 1875, as a print by Léon Leymonnerye records.",
+        body: "Charles Garnier was an unknown architect of 35 when he won the competition for a new Opéra in 1860, chosen from 171 projects. His building took fifteen years, was interrupted by the Franco-Prussian War, and opened on 5 January 1875.",
         sources: [S.opera19, S.opera],
       },
     ],
@@ -119,7 +119,7 @@ export const SECTIONS = [
       },
       {
         h: "Giselle’s sets",
-        body: "Gautier’s printed libretto credits the decoration to Cicéri. Its stage direction for Act II sets a forest on the edge of a pond, with birches, aspens and weeping willows bending to the ground, and a white marble cross under a cypress, lit by a bright blue moon. Doug Fullington notes in Alastair Macaulay’s Q&A that the Justamant notation puts Giselle’s cottage stage right and Albert’s stage left.",
+        body: "Gautier’s printed libretto credits the decoration to Cicéri. Its stage direction for Act II sets a forest on the edge of a pond, with birches, aspens and weeping willows bending to the ground, and a white marble cross under a cypress, lit by a bright blue moon. In Alastair Macaulay’s Q&A, Marian Smith notes that Giselle’s cottage and grave stand stage right and Albrecht’s cottage stage left.",
         sources: [S.gautier, S.mac],
       },
       {
@@ -179,7 +179,7 @@ export const SECTIONS = [
       },
       {
         h: "Hilarion, the hunt and eleven borrowed bars",
-        body: "Alastair Macaulay counts the gamekeeper Hilarion and the Courland hunting party among the characters with motifs of their own. The critic Escudier, writing in La France musicale in 1841, called Adam’s score a real tour de force. Ivor Guest, as cited by Macaulay, notes that its only recognised borrowings are eight bars from a song by Loïse Puget and three from the Huntsmen’s Chorus in Weber’s Euryanthe.",
+        body: "Alastair Macaulay counts Hilarion and the Courland hunting party among the characters with motifs of their own. The critic Escudier, writing in La France musicale in 1841, called Adam’s score a real tour de force. Ivor Guest, as cited by Macaulay, notes that its only recognised borrowings are eight bars from a song by Loïse Puget and three from the Huntsmen’s Chorus in Weber’s Euryanthe.",
         sources: [S.mac],
       },
     ],
