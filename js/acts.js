@@ -670,12 +670,14 @@ void main() { gl_Position = uVP * vec4(aP, 1.0); }`;
 const BF = `#version 300 es
 precision mediump float; uniform vec4 uC; out vec4 o; void main() { o = uC; }`;
 const FLOCK = Array.from({ length: 11 }, (_, k) => ({ ph: k * 0.37, dx: ((k * 7) % 11) / 11 - 0.5, dy: ((k * 5) % 7) / 7, z: -14 - ((k * 3) % 5) * 2.5, sp: 0.9 + ((k * 13) % 7) / 20, fl: 5 + (k % 4) }));
-function flock(t, ht, out) {
+// bat: the Act II night, a few bats flitting in jagged loops instead of a flock in line.
+function flock(t, ht, out, bat = false) {
   let n = 0;
   const loop = 70, x0 = ((t * 0.9 + 28) % loop) - loop / 2;
-  for (const b of FLOCK) {
-    const cx = x0 * b.sp + b.dx * 9, cy = ht * 0.82 + b.dy * 2.2 + Math.sin(t * 0.4 + b.ph * 3) * 0.5, cz = b.z;
-    const glide = Math.sin(t * 0.23 + b.ph) > 0.4, a = glide ? 0.18 : Math.sin(t * b.fl + b.ph * 9) * 0.55, span = 0.42, th = 0.05;
+  for (const b of bat ? FLOCK.slice(0, 5) : FLOCK) {
+    const cx = bat ? Math.sin(t * 0.21 * b.sp + b.ph * 5) * 7 + Math.sin(t * 1.7 + b.ph * 11) * 0.8 : x0 * b.sp + b.dx * 9;
+    const cy = bat ? ht * 0.55 + b.dy * 2.5 + Math.sin(t * 0.9 * b.sp + b.ph * 7) * 1.2 + Math.sin(t * 2.3 + b.ph) * 0.3 : ht * 0.82 + b.dy * 2.2 + Math.sin(t * 0.4 + b.ph * 3) * 0.5, cz = bat ? b.z * 0.5 : b.z;
+    const glide = !bat && Math.sin(t * 0.23 + b.ph) > 0.4, a = glide ? 0.18 : Math.sin(t * (bat ? 14 : b.fl) + b.ph * 9) * (bat ? 0.7 : 0.55), span = bat ? 0.55 : 0.42, th = bat ? 0.14 : 0.05;
     for (const sd of [-1, 1]) {
       const tip = [cx + sd * span * Math.cos(a), cy + span * Math.sin(a) * 0.9, cz], mid = [cx + sd * span * 0.45, cy + span * 0.28 * Math.sin(a) + 0.06, cz];
       out.set([cx, cy, cz, mid[0], mid[1], mid[2], mid[0], mid[1] - th, cz, mid[0], mid[1], mid[2], tip[0], tip[1], tip[2], mid[0], mid[1] - th, cz], n); n += 18;
@@ -1016,10 +1018,10 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
     // 3b. Birds over the village by day, ink on the sky, gone by dusk and in the forest.
-    const birdA = (1 - smoothstep(0.26, 0.34, p)) * (PAINTINGS[cur].act === 0 ? 1 : 0) * (st.calm ? 0 : 1);
+    const night = PAINTINGS[cur].act === 1, birdA = (night ? smoothstep(0.42, 0.47, p) * (1 - smoothstep(0.86, 0.92, p)) * 0.9 : 1 - smoothstep(0.26, 0.34, p)) * (st.calm ? 0 : 1);
     if (birdA > 0.01) {
-      const nv = flock(st.t, HT[cur], birdV);
-      gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.U.uVP, false, tr(VP, OFF[cur])); gl.uniform4f(PB.U.uC, 0.09 * birdA, 0.08 * birdA, 0.07 * birdA, 0.8 * birdA);
+      const nv = flock(st.t, HT[cur], birdV, night), ink = night ? [0.02, 0.025, 0.05] : [0.09, 0.08, 0.07];
+      gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.U.uVP, false, tr(VP, OFF[cur])); gl.uniform4f(PB.U.uC, ink[0] * birdA, ink[1] * birdA, ink[2] * birdA, 0.8 * birdA);
       gl.bindVertexArray(birdVa); gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, birdV, 0, nv * 3);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, nv); gl.disable(gl.BLEND);
     }
