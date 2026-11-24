@@ -10,7 +10,8 @@ const GAP = 1.7;        // metres between flats
 const W = 10;           // width of the proscenium opening
 const D = 15;           // the seat: distance of the eye from the front flat
 const GX = matchMedia('(pointer: coarse)').matches ? 560 : 960;   // points across one print: dense enough to read the engraving's lines
-const CHANGE = 1.9;     // seconds for a set to leave or arrive
+const CHANGE = 1.9;     // seconds for a set to leave
+const BUILD = 3.6;      // seconds for a set to gather out of its points while the text is read
 const TOP = 7.4;        // height of the opening under the valance
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,7 +24,7 @@ const FV = `#version 300 es
 layout(location=0) in vec4 aA;   // u, v, depth, flat
 layout(location=1) in float aS;  // seed
 uniform mat4 uVP; uniform sampler2D uTex;
-uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch;
+uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch, uBuild, uSetAct, uActMix;
 uniform vec3 uEye, uRay;
 uniform vec3 uTint;
 out vec4 vC; out float vR, vOut;
@@ -43,6 +44,17 @@ void main() {
   float gust = 0.55 + 0.45 * sin(uWind * 0.45 - p.x * 0.35);
   p.x += leaf * gust * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 3.1 + aS * 40.0) * 0.4) * 0.13;
   p.y += leaf * gust * sin(uWind * 2.3 + aS * 23.0) * 0.05;
+  // Assembly while the visitor reads: the far flats first, the front wings last. Act I: the points come in on the wind
+  // from the left, across the village, lifting and settling. Act II: they rise out of the ground, as the Wilis rise from
+  // their graves at midnight, the lowest first.
+  float bd = (1.0 - k / float(${K - 1})) * 0.32 + fract(aS * 7.13) * 0.22 + uSetAct * (1.0 - v) * 0.18;
+  float b = ease((uBuild * 1.2 - bd) / 0.42);
+  vec3 wind = p + vec3(-${W.toFixed(1)} * 1.3 - fract(aS * 3.7) * 5.0, 0.8 + sin(aS * 50.0) * 1.6, fract(aS * 11.0) * 2.0 - 1.0);
+  vec3 rise = vec3(p.x + (fract(aS * 9.1) - 0.5) * 0.5, -1.2 - fract(aS * 4.3) * 2.0, p.z);
+  vec3 from = mix(wind, rise, uSetAct);
+  vec3 curl = vec3(0.0, sin(b * 3.14159) * (fract(aS * 5.3) - 0.3) * 0.9, 0.0) * (1.0 - uSetAct)
+            + vec3(sin(b * 6.2832 + aS * 9.0) * 0.18, 0.0, 0.0) * uSetAct;   // a gust's lift; a slow sway as they rise
+  p = mix(from, p, b) + curl * (1.0 - b);
   // The machinery: the front wings slide off sideways, everything else flies up; the front flats move first.
   float tk = ease((uMove - k * 0.07) / 0.72);
   float wing = smoothstep(0.18, 0.3, abs(u - 0.5)) * step(k, 1.5);
@@ -66,10 +78,14 @@ void main() {
   gl_Position = uVP * vec4(p, 1.0);
   gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 24.0) * (1.0 + loose);
   float shade = 1.0 - k * 0.07;
-  float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz);
+  float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
   float ink = pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25);
-  vec3 cream = uTint * ink * shade + loose * vec3(0.35);
+  // Colour as context: Act I in full daylight, warm and bright; Act II in the white of the Wilis' tutus under blue
+  // moonlight, the brightest lines white, the rest sinking into blue.
+  vec3 day = mix(vec3(0.95, 0.6, 0.3), vec3(1.0, 0.94, 0.8), smoothstep(0.25, 0.85, ink)) * 1.12;
+  vec3 night = mix(vec3(0.28, 0.42, 0.95), vec3(0.94, 0.97, 1.0), smoothstep(0.45, 0.95, ink));
+  vec3 cream = mix(day, night, uActMix) * ink * shade + loose * vec3(0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
 }`;
@@ -227,9 +243,9 @@ addEventListener('pointermove', (e) => {
 });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
 
-// The scene title runs up the left edge at the largest size that fits the height below the header.
+// The scene title runs up the left edge, one size for all scenes: the longest title fits the height below the header.
 function fitTitle() {
-  const t = $('title'), len = Math.max(8, t.textContent.length);
+  const t = $('title'), len = Math.max(...TITLES.slice(0, SCENES.length).map((x) => x.length));   // one size for every scene
   const T = Math.min((innerHeight - 64 - 24) / (len * 0.56), innerWidth * 0.16, innerHeight * 0.3);
   t.parentElement.style.setProperty('--T', `${Math.round(T)}px`);
 }
@@ -248,7 +264,7 @@ async function go(n) {
   curPic = S.pic;
   const next = await getSet(S.pic);
   if (curPic !== S.pic) return;
-  out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0;
+  out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0; cur.build = calm ? 1 : 0; cur.act = S.act ? 1 : 0;
   $('load').hidden = true; document.documentElement.classList.add('ready');
   getSet(SCENES[(si + 1) % SCENES.length].pic); getSet(SCENES[(si - 1 + SCENES.length) % SCENES.length].pic);   // the next and previous sets wait in the flies
 }
@@ -303,9 +319,10 @@ function frame(now) {
     // The sets: the incoming one behind, the outgoing one in front while it leaves.
     gl.useProgram(PF.p);
     gl.uniformMatrix4fv(PF.U.uVP, false, VP); gl.uniform1f(PF.U.uPx, px); gl.uniform1f(PF.U.uSp, W / GX);
-    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray);
+    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uActMix, actMix); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray);
     const draw = (s, move) => {
       if (move >= 1) return;
+      gl.uniform1f(PF.U.uBuild, s.build ?? 1); gl.uniform1f(PF.U.uSetAct, s.act ?? 0);
       gl.uniform1f(PF.U.uH, s.H); gl.uniform1f(PF.U.uSc, s.sc); gl.uniform1f(PF.U.uMove, move);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform1i(PF.U.uTex, 0);
       gl.bindVertexArray(s.va);
@@ -315,9 +332,10 @@ function frame(now) {
         gl.uniform1f(PF.U.uShadow, 0); gl.drawArrays(gl.POINTS, o, n);
       }
     };
-    const outMove = out ? ease(changeT / CHANGE) * 1.0001 : 1, inMove = out ? 1 - ease((changeT - CHANGE * 0.3) / CHANGE) : 0;
-    draw(cur, calm ? 0 : inMove);
-    if (out && !calm) draw(out, outMove);
+    const outMove = out ? ease(changeT / CHANGE) * 1.0001 : 1;
+    if (changeT > CHANGE * 0.25) cur.build = Math.min(1, (cur.build ?? 1) + dt / BUILD);   // the old set clears first
+    draw(cur, 0);
+    if (out && !calm) { const ob = out.build; out.build = 1; draw(out, outMove); out.build = ob; }
     if (out && changeT > CHANGE * 1.6) out = null;
     // The house: curtains, frame, footlights, motes.
     gl.useProgram(PD.p);
