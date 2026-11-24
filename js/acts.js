@@ -853,7 +853,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       // relief at true depth lies under the splats in Full too (light enough that any splat outweighs it), so a gap
       // between splats or a dissolved near splat shows the picture at its own depth.
       pass(P.far * 1.1 / P.home[2], 2.0, 2.5, 2);
-      pass(0, T.splat ? 0.12 : 4, T.splat ? 0.5 : 0, 0.5);
+      pass(0, T.splat ? 0.12 : 4, T.splat ? 0.5 : 0, T.splat ? 0.15 : 0.5);   // under the splats only gentle slopes: a stretched sheet reads as spikes
     };
 
     // 1. The worlds: the mesh, then the splats, with a short long-exposure while things move, none when calm.
