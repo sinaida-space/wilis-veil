@@ -10,8 +10,8 @@ const GAP = 1.7;        // metres between flats
 const W = 10;           // width of the proscenium opening
 const D = 15;           // the seat: distance of the eye from the front flat
 const GX = matchMedia('(pointer: coarse)').matches ? 560 : 960;   // points across one print: dense enough to read the engraving's lines
-const CHANGE = 1.9;     // seconds for a set to leave
-const BUILD = 3.6;      // seconds for a set to gather out of its points while the text is read
+const CHANGE = 1.1;     // seconds for a set to leave
+const BUILD = 2.2;      // seconds for a set to gather out of its points while the text is read
 const TOP = 7.4;        // height of the opening under the valance
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -76,7 +76,7 @@ void main() {
   vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
   if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
   gl_Position = uVP * vec4(p, 1.0);
-  gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 24.0) * (1.0 + loose);
+  gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 6.0) * (1.0 + loose);   // close up the points stay fine grains, so the engraving reads as lines, never as blots
   float shade = 1.0 - k * 0.07;
   float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
@@ -333,7 +333,7 @@ function frame(now) {
       }
     };
     const outMove = out ? ease(changeT / CHANGE) * 1.0001 : 1;
-    if (changeT > CHANGE * 0.25) cur.build = Math.min(1, (cur.build ?? 1) + dt / BUILD);   // the old set clears first
+    if (changeT > CHANGE * 0.15) cur.build = Math.min(1, (cur.build ?? 1) + dt / BUILD);   // the old set clears first
     draw(cur, 0);
     if (out && !calm) { const ob = out.build; out.build = 1; draw(out, outMove); out.build = ob; }
     if (out && changeT > CHANGE * 1.6) out = null;
