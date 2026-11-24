@@ -205,18 +205,24 @@ const decor = buildDecor();
 
 // ---------- State ----------
 let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = performance.now();
-const look2 = { x: 0, y: 0, tx: 0, ty: 0 };
-// The walk: 0 = in the seat, 1 = deep in the set, behind the last wing. Wheel, arrow keys or a drag up.
-const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 };
-addEventListener('wheel', (e) => { walk.t = Math.min(1, Math.max(0, walk.t + e.deltaY * 0.0012)); }, { passive: true });
+// The walk: 0 = in the seat, 1 = deep in the set, behind the last wing. Wheel, arrow keys, or a vertical drag on touch.
+// The orbit: drag sideways to turn round the print, so the flats part like the wings of a paper theatre (mouse: up and
+// down tilts it). Points stir only under a pressed finger or button, so no ring follows the cursor.
+const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 }, orbit = { y: 0, p: 0, ty: 0, tp: 0 };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+addEventListener('wheel', (e) => { walk.t = clamp(walk.t + e.deltaY * 0.0012, 0, 1); }, { passive: true });
 let drag = null;
-cv.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, w: walk.t }; });
-addEventListener('pointerup', () => { drag = null; });
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, w: walk.t, oy: orbit.ty, op: orbit.tp }; cv.setPointerCapture(e.pointerId); });
+addEventListener('pointerup', () => { drag = null; touch.on = false; });
+addEventListener('pointercancel', () => { drag = null; touch.on = false; });
 addEventListener('pointermove', (e) => {
-  touch.on = true; touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
-  if (drag && e.pointerType !== 'mouse') walk.t = Math.min(1, Math.max(0, drag.w + (drag.y - e.clientY) / (innerHeight * 0.8)));
+  touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
+  if (!drag) return;
+  touch.on = true;
+  orbit.ty = clamp(drag.oy + (e.clientX - drag.x) / box.w * 2.2, -1.15, 1.15);
+  if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 1.2, -0.25, 0.45);
+  else walk.t = clamp(drag.w + (drag.y - e.clientY) / (innerHeight * 0.8), 0, 1);
 });
-cv.addEventListener('pointerleave', () => { touch.on = false; });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
 
 // The scene title runs up the left edge at the largest size that fits the height below the header.
@@ -246,7 +252,6 @@ async function go(n) {
 $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
 addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') walk.t = Math.min(1, walk.t + 0.1); if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
-addEventListener('pointermove', (e) => { look2.tx = Math.max(-1, Math.min(1, ((e.clientX - box.x) / box.w - 0.5) * 2)); look2.ty = Math.max(-1, Math.min(1, ((e.clientY - box.y) / box.h - 0.5) * 2)); });
 
 // The stage box: right of the text column in landscape, below it in portrait, so no line of text ever sits on the print.
 const box = { x: 0, y: 0, w: 1, h: 1 };
@@ -273,19 +278,19 @@ function frame(now) {
   if (cur) {
     changeT += dt;
     actMix += ((SCENES[si].act ? 1 : 0) - actMix) * Math.min(1, dt * 0.8);
-    look2.x += (look2.tx - look2.x) * Math.min(1, dt * 2); look2.y += (look2.ty - look2.y) * Math.min(1, dt * 2);
+    orbit.y += (orbit.ty - orbit.y) * Math.min(1, dt * 3); orbit.p += (orbit.tp - orbit.p) * Math.min(1, dt * 3);
     const H = TOP, asp = cv.width / cv.height;
     // The seat: far enough back that the whole proscenium fits; a phone sits further back.
     const fov = 0.62, fit = Math.max(1, (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, (TOP + 0.8) / (2 * Math.tan(fov / 2) * D)), dist = D * fit;
-    const br = calm ? 0 : Math.sin(t * 0.25) * 0.15;
-    const sx = 0;   // the stage has its own box beside the text (layout)
+    const br = calm ? 0 : Math.sin(t * 0.25) * 0.04;   // a slow breath, so the print never stands quite still
     walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
     touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
     const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
     document.body.style.setProperty('--walk', wv.toFixed(3));
-    const ez = dist + (deep - dist) * wv, ex = (sx + look2.x * 1.6 + br) * (1 - wv) + look2.x * 0.8 * wv;
-    const eye = [ex, H * 0.5 + 0.6 - look2.y * 0.6 - wv * 1.2, ez];
-    const at = [ex * (1 - wv) + look2.x * 3 * wv, H * 0.5 + 0.4 * (1 - wv) - wv * 1.0 - look2.y * wv, ez - 12];
+    // Orbit round the middle of the set; walking in brings the eye towards it and past the front flats.
+    const piv = [0, H * 0.5, -(K - 1) * GAP * 0.5], R = (dist - piv[2]) * (1 - wv) + 1.2 * wv, yw = orbit.y + br, pt = orbit.p;
+    const eye = [piv[0] + Math.sin(yw) * Math.cos(pt) * R, piv[1] + Math.sin(pt) * R + 0.4 * (1 - wv), piv[2] + Math.cos(yw) * Math.cos(pt) * R];
+    const at = [piv[0] - Math.sin(yw) * 6 * wv, piv[1] - wv * 0.6, piv[2] - Math.cos(yw) * 6 * wv];
     const VP = mul(persp(fov, asp, 0.05, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
     // The pointer's ray, for touch.
     const fz = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), rx = norm(cross(fz, [0, 1, 0])), ry = cross(rx, fz), th = Math.tan(fov / 2);
@@ -319,7 +324,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag up to walk into the print, touch it to stir the points.';
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways to turn round the print, up to walk into it.';
 layout();
 go(0).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
