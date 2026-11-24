@@ -668,7 +668,7 @@ const Sound = (() => {
   // A change waits CUE_SETTLE ms (a fast glide skips the scenes it passes), then crosses over CUE_XF seconds with
   // equal-power curves. At most one slot fades in and one fades out; any older slot is cut within a second.
   // While a cue plays, the act layers keep their drones, birds and wind but leave the melodic phrases to the cue.
-  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, CUE_PACE = 0.45;   // CUE_PACE shortens the rests between phrases
+  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, FLOW_REST = [2.5, 5];   // FLOW_REST: the breath between phrases (s)
   const MINOR = (s) => { const pc = ((s % 12) + 12) % 12; return pc === 4 || pc === 9 || pc === 11 ? s - 1 : s; };   // major 3rd, 6th, 7th down a semitone
   // Original figures, not quotations: a horn call in the hunting manner, a peasant dance tune, dawn bell fragments.
   const HORN_CALL = [[0, 1], [4, 0.5], [7, 1.5], [null, 0.5], [7, 0.5], [4, 0.5], [0, 2]];
@@ -685,7 +685,15 @@ const Sound = (() => {
   // Play a figure into a slot. Notes are created just in time on timers, so a slot that is freed leaves nothing queued.
   // o: root (MIDI of the motif's tonic), beat (s per quarter), vel, voice, map (semitone transform), cents (random
   // detune spread), keep (chance a note sounds), delay (s), under: [voice, semitones, vel] doubling notes of a beat or more.
+  // Each phrase is answered once (unless o.once): the same theme an octave lower and softer, so a theme runs on for
+  // twice its length. Notes overlap their neighbours (legato) so the line moves without gaps.
   function cuePhrase(S, notes, o) {
+    const t1 = cuePass(S, notes, o);
+    const t = o.once ? t1 : cuePass(S, notes, Object.assign({}, o, { delay: t1 + 0.4, root: o.root - 12, vel: o.vel * 0.75, under: null }));
+    S.until = Math.max(S.until || 0, performance.now() / 1000 + t);
+    return t;
+  }
+  function cuePass(S, notes, o) {
     let t = 0.3 + (o.delay || 0);
     notes.forEach(([semi, beats]) => {
       const d = beats * o.beat, start = t; t += d;
@@ -694,8 +702,8 @@ const Sound = (() => {
       S.later(() => {
         if (!S.alive || hidden || muted) return;
         const at = ctx.currentTime + 0.12;
-        o.voice(S.bus, f, at, d * 1.1, o.vel);
-        if (o.under && d >= o.beat * 0.9) o.under[0](S.bus, f * Math.pow(2, o.under[1] / 12), at, d * 1.2, o.under[2]);
+        o.voice(S.bus, f, at, d * 1.5, o.vel);
+        if (o.under && d >= o.beat * 0.9) o.under[0](S.bus, f * Math.pow(2, o.under[1] / 12), at, d * 1.6, o.under[2]);
       }, start * 1000);
     });
     return t;
@@ -717,7 +725,7 @@ const Sound = (() => {
       phrase: (S) => cuePhrase(S, N('wilis'), { root: 62, beat: 1.3, vel: 0.03, voice: V.tone('clar', { lp: 3 }) }) },
     { name: 'Horns: a distant horn call and its echo (original figure)', wet: 0.95,
       drone: [[38, 0.02], [50, 0.012]], every: [14, 22],
-      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.034, voice: h }); cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1 }); } },
+      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.034, voice: h, once: true }); cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1, once: true }); } },
     { name: 'Harvest and the reveal: a dance tune in bells, then flute, turning minor and out of tune', wet: 0.55,
       drone: [[50, 0.018], [57, 0.012]], every: [12, 18],
       start: (S) => { const g = S.drone(51, 0); g.gain.setTargetAtTime(0.011, ctx.currentTime + 14, 8); },   // E-flat creeps in against D
@@ -726,7 +734,7 @@ const Sound = (() => {
     { name: 'The sword and the mad scene: the love theme in pieces, out of tune, slowing to silence', wet: 0.8,
       drone: [[50, 0.02], [57, 0.013]], every: [11, 17],
       start: (S) => S.droneBus.gain.setTargetAtTime(0, ctx.currentTime + 20, 14),
-      phrase: (S, n) => { if (n < 4) cuePhrase(S, N('love'), { root: 74, beat: 0.9 * Math.pow(1.3, n), vel: 0.034 * (1 - n * 0.18), voice: n % 2 ? V.pad : V.flute, keep: 0.75 - n * 0.12, cents: 30 + n * 15 }); } },
+      phrase: (S, n) => { if (n < 4) cuePhrase(S, N('love'), { root: 74, beat: 0.9 * Math.pow(1.3, n), vel: 0.034 * (1 - n * 0.18), voice: n % 2 ? V.pad : V.flute, keep: 0.75 - n * 0.12, cents: 30 + n * 15, once: true }); } },
     { name: 'The grave: the Wilis\' theme high and cold in glass bells, a hollow open fifth', wet: 0.85,
       drone: [[57, 0.011], [64, 0.007]], every: [16, 24],
       phrase: (S) => cuePhrase(S, N('wilis'), { root: 86, beat: 1.2, vel: 0.022, voice: V.bell }) },
@@ -755,6 +763,16 @@ const Sound = (() => {
       const tick = (id) => { S.ticks.delete(id); if (S.dying || !S.alive) return; if (!hidden && !muted) fn(); const n = setTimeout(() => tick(n), rnd(min, max) * 1000); S.ticks.add(n); };
       const id = setTimeout(() => tick(id), first * 1000); S.ticks.add(id);
     };
+    // Phrases follow one another: the next starts a short breath (FLOW_REST s) after the last one ends.
+    S.flow = (fn, first) => {
+      const go = () => {
+        if (S.dying || !S.alive) return;
+        if (!hidden && !muted) fn();
+        const left = Math.max(0, (S.until || 0) - performance.now() / 1000), id = setTimeout(() => { S.ticks.delete(id); go(); }, (left + rnd(FLOW_REST[0], FLOW_REST[1])) * 1000);
+        S.ticks.add(id);
+      };
+      const id = setTimeout(() => { S.ticks.delete(id); go(); }, first * 1000); S.ticks.add(id);
+    };
     S.out = ctx.createGain(); S.out.gain.value = 0;
     const d = ctx.createGain(), w = ctx.createGain(), breath = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
     d.gain.value = 1 - C.wet * 0.5; w.gain.value = C.wet;
@@ -770,7 +788,7 @@ const Sound = (() => {
     };
     C.drone.forEach(([m, lv]) => S.drone(m, lv));
     if (C.start) C.start(S);
-    S.every(() => { C.phrase(S, S.n); S.n++; }, C.every[0] * CUE_PACE, C.every[1] * CUE_PACE, 1.5);
+    S.flow(() => { C.phrase(S, S.n); S.n++; }, 1.5);
     cueSlots.push(S); return S;
   }
   function cueFree(S) {
@@ -794,7 +812,7 @@ const Sound = (() => {
     if (want >= 0) {
       S = cueSlots.find((s) => s.i === want && s.alive && s !== out);
       if (S) {                                                       // moving back onto a cue still fading: bring it back
-        clearTimeout(S.end); S.dying = false; S.every(() => { CUES[S.i].phrase(S, S.n); S.n++; }, CUES[S.i].every[0] * CUE_PACE, CUES[S.i].every[1] * CUE_PACE, 3);
+        clearTimeout(S.end); S.dying = false; S.flow(() => { CUES[S.i].phrase(S, S.n); S.n++; }, 3);
       } else S = cueSlot(want);
       epFade(S.out.gain, CUE_LEVEL, CUE_XF);
     }
