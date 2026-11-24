@@ -87,10 +87,11 @@ function place(i, u, t, dist) {
 // READ keeps every eye close to home, so the picture itself stays legible and the depth only adds parallax.
 const READ = 0.15;
 const stand = (i, eye, look) => {
+  const det = [look[0], look[1]];   // the detail the scene is about, as authored (the walk goes toward it)
   eye = [lerp(0.5, eye[0], READ * 2), lerp(0.5, eye[1], READ * 2), eye[2] * READ, eye[3] * READ];
   look = [lerp(0.5, look[0], 0.55), lerp(0.5, look[1], 0.7)];   // keep the frame on the picture, never past its edge
   const e = place(i, eye[0], eye[1], eye[2]).p, l = place(i, look[0], look[1], PAINTINGS[i].home[2]).p;   // look at the picture plane, so the frame matches the picture
-  return { eye: [e[0], e[1] + eye[3], e[2]], look: l };
+  return { eye: [e[0], e[1] + eye[3], e[2]], look: l, det };
 };
 export const SCENES = [
   { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, pic: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
@@ -130,6 +131,7 @@ export const OFF = PAINTINGS.map(() => [0, 0, 0]);
     sc.eye = [sc.eye[0] + o[0], sc.eye[1] + o[1], sc.eye[2] + o[2]];
     sc.look = [sc.look[0] + o[0], sc.look[1] + o[1], sc.look[2] + o[2]];
     sc.deep = depth;
+    const q = on(sc.pic, sc.det[0], sc.det[1]); sc.D = [q[0] + o[0], q[1] + o[1], q[2] + o[2]];
     prev = [sc.eye[0], sc.eye[1], sc.eye[2] - depth];
   });
 }
@@ -677,12 +679,19 @@ const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // The camera at scene position s (0 = first scene, 10 = last), with the visitor's look offset and a breath. Between
 // two scenes it walks an eased path; from Act I to Act II it rises and draws back while one world gives way to the other.
 // walk: metres the visitor has walked along the view (forward +, back -), kept level so the horizon stays put.
-function cameraAt(s, yaw, pitch, t, walk = 0) {
+// dwell (0..1): how long the visitor has stayed in this scene. The longer, the further the eye goes into the print
+// toward the scene's detail (GO metres at most), the view settling on it.
+const GO = 2.6;
+function cameraAt(s, yaw, pitch, t, walk = 0, dwell = 0) {
   yaw = soft(yaw, YAW_MAX); pitch = soft(pitch, PITCH_MAX); walk = clamp(walk, WALK_MIN, WALK_MAX);
   const i = clamp(Math.floor(s), 0, SCENES.length - 2), f0 = clamp(s - i, 0, 1), f = f0 * f0 * (3 - 2 * f0), a = SCENES[i], b = SCENES[i + 1];
   const e = a.eye.map((x, k) => lerp(x, b.eye[k], f));
   const l = a.look.map((x, k) => lerp(x, b.look[k], f));
   const deep = lerp(a.deep, b.deep, f) * DEEP; e[2] -= deep; l[2] -= deep;
+  if (dwell > 0) {
+    const D = a.D.map((x, k) => lerp(x, b.D[k], f)), g = sub3(D, e), gl = Math.hypot(...g), go = Math.min(GO * dwell, gl * 0.45);
+    for (let k = 0; k < 3; k++) { e[k] += (g[k] / gl) * go; l[k] = lerp(l[k], D[k], dwell * 0.8); }
+  }
   e[0] += Math.sin(t * 0.21) * 0.05; e[1] += Math.sin(t * 0.17) * 0.03;
   let d = sub3(l, e);
   const len = Math.hypot(...d), cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -803,6 +812,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     fresh = true;
   }
+  let dwellV = 0, dwellT = 0;
   let fresh = true, VP = null, cam = null, cw = 0, ch = 0, credited = -1, cur = 0;
   alloc();
 
@@ -836,7 +846,12 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     cur = sf < 0.5 ? pa : pb;
     if (cur !== credited && onCredit) { credited = cur; onCredit(PAINTINGS[cur].credit); }
     DEEP = T.splat ? 1 : 0.35;
-    cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0);
+    // The dwell clock: rises over DWELL seconds while the walk rests on a scene, falls fast once it moves on.
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - (dwellT || now)); dwellT = now;
+    const resting = Math.abs(st.s - Math.round(st.s)) < 0.002 && !st.moving;
+    dwellV = resting ? Math.min(1, dwellV + dt / 16) : Math.max(0, dwellV - dt / 0.8);
+    const dw = st.calm ? 0 : dwellV * dwellV * (3 - 2 * dwellV);
+    cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0, dw);
     const aspect = w / h;
     let tn = Math.tan(0.9 * (w < h ? 1.25 : 1) / 2);
     // Inside the print: the frame never shows past the engraving. Per print in view, the view is turned (and, where
