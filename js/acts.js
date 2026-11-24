@@ -686,6 +686,35 @@ function flock(t, ht, out, bat = false) {
   return n / 3;
 }
 
+// Veils over the Act II forest (comment 66e): three long gauze ribbons drift low between the trees, billowing, faded
+// at their ends and edges. Each is a strip of two bands (edge, middle, edge) with a per-vertex alpha, added onto the print.
+const VV = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in float aA; uniform mat4 uVP; out float vA;
+void main() { vA = aA; gl_Position = uVP * vec4(aP, 1.0); }`;
+const VF = `#version 300 es
+precision mediump float; uniform vec4 uC; in float vA; out vec4 o; void main() { o = uC * vA; }`;
+const VEILS = [{ ph: 0.0, y: 0.22, z: -7, len: 7, sp: 0.35 }, { ph: 2.1, y: 0.34, z: -9.5, len: 9, sp: 0.25 }, { ph: 4.3, y: 0.16, z: -11, len: 6, sp: 0.3 }], VSEG = 28;
+function veils(t, ht, out) {
+  let n = 0;
+  const put = (x, y, z, a) => { out[n++] = x; out[n++] = y; out[n++] = z; out[n++] = a; };
+  for (const v of VEILS) {
+    const loop = 40, cx = ((t * v.sp + v.ph * 9) % loop) - loop / 2;
+    const at = (s) => {
+      const x = cx + (s - 0.5) * v.len, y = ht * v.y + Math.sin(s * 3.2 + t * 0.45 + v.ph) * 0.6 + Math.sin(s * 9 + t * 1.1) * 0.06;
+      const w = (0.9 + 0.45 * Math.sin(t * 0.6 + s * 5 + v.ph)) * Math.sin(Math.PI * s), a = Math.pow(Math.sin(Math.PI * s), 1.5);
+      return [x, y, v.z + Math.sin(s * 2 + t * 0.3) * 0.8, w, a];
+    };
+    for (let k = 0; k < VSEG; k++) {
+      const A = at(k / VSEG), B = at((k + 1) / VSEG);
+      for (const sd of [1, -1]) {
+        put(A[0], A[1], A[2], A[4]); put(A[0], A[1] + sd * A[3], A[2], 0); put(B[0], B[1], B[2], B[4]);
+        put(B[0], B[1], B[2], B[4]); put(A[0], A[1] + sd * A[3], A[2], 0); put(B[0], B[1] + sd * B[3], B[2], 0);
+      }
+    }
+  }
+  return n / 4;
+}
+
 // ---------- The renderer ----------
 function compile(gl, vs, fs) {
   const p = gl.createProgram();
@@ -763,6 +792,9 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
   const ANISO = gl.getExtension('EXT_texture_filter_anisotropic');
   const PB = finish(gl, compile(gl, BV, BF)), birdBuf = gl.createBuffer(), birdVa = gl.createVertexArray(), birdV = new Float32Array(FLOCK.length * 36);
+  const PV2 = finish(gl, compile(gl, VV, VF)), veilBuf = gl.createBuffer(), veilVa = gl.createVertexArray(), veilV = new Float32Array(VEILS.length * VSEG * 12 * 4);
+  gl.bindVertexArray(veilVa); gl.bindBuffer(gl.ARRAY_BUFFER, veilBuf); gl.bufferData(gl.ARRAY_BUFFER, veilV.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
   gl.bindVertexArray(birdVa); gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferData(gl.ARRAY_BUFFER, birdV.byteLength, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF), PS0 = compile(gl, SV, SF);
@@ -1024,6 +1056,13 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.U.uVP, false, tr(VP, OFF[cur])); gl.uniform4f(PB.U.uC, ink[0] * birdA, ink[1] * birdA, ink[2] * birdA, 0.8 * birdA);
       gl.bindVertexArray(birdVa); gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, birdV, 0, nv * 3);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, nv); gl.disable(gl.BLEND);
+    }
+    // 3c. Veils drifting low through the night forest, pale as the moonlight.
+    if (night && birdA > 0.01) {
+      const nv = veils(st.t, HT[cur], veilV), va = 0.2 * birdA;
+      gl.useProgram(PV2.p); gl.uniformMatrix4fv(PV2.U.uVP, false, tr(VP, OFF[cur])); gl.uniform4f(PV2.U.uC, 0.55 * va, 0.65 * va, 0.8 * va, 0);
+      gl.bindVertexArray(veilVa); gl.bindBuffer(gl.ARRAY_BUFFER, veilBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, veilV, 0, nv * 4);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, nv); gl.disable(gl.BLEND);
     }
     // 4. The glow set straight onto the print: mist, fireflies, petals, the Wilis.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
