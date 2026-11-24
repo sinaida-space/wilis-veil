@@ -96,7 +96,7 @@ export const SCENES = [
   { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, pic: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
   { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, pic: 0, print: null },              // two doors: on the stage between them
   { ...stand(0, [0.65, 0.9, 4, 0.5], [0.82, 0.86, 0.5]), act: 0, pic: 0, print: null, step: 0.8 },   // the petals: Giselle and Loys in the village, further in
-  { ...stand(4, [0.5, 0.9, 4, 0.8], [0.45, 0.58, 0.45]), act: 0, pic: 4, print: [0.2, 0.7] },   // the cottage: Berthe's warning
+  { ...stand(0, [0.62, 0.9, 4, 0.6], [0.18, 0.6, 0.5]), act: 0, pic: 0, print: [0.3, 0.82], step: 0.4 },   // Berthe's warning: a turn to the left, to her cottage
   { ...stand(8, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.4]), act: 0, pic: 8, print: [0.8, 0.6] },   // up the road toward the castle: the hunt
   { ...stand(7, [0.5, 0.9, 4, 0.8], [0.5, 0.45, 0.4]), act: 0, pic: 7, print: null },             // the centre of the stage: the harvest
   { ...stand(9, [0.5, 0.9, 4, 0.8], [0.45, 0.6, 0.4]), act: 0, pic: 9, print: [0.2, 0.75] },     // the centre again: the sword, the mad scene

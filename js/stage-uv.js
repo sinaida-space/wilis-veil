@@ -1,7 +1,7 @@
 // Where the layer notes (js/layers.js) sit on the two stage pictures of the acts (js/acts.js): Act I, the 1841
 // premiere set engraved by Collignon and Timms; Act II, the 1910 photograph of Pavlova and Mordkin.
 // { [layerId]: { uv: [u, t], act } }: u from the left, t from the top (0..1); act as in layers.js (1 = Act I,
-// 2 = Act II); at: { [scene]: uv } for a scene that walks in its own print (Berthe on the 1847 Night Dancers cover,
+// 2 = Act II); at: { [scene]: uv } for a scene that walks in its own print or looks another way across one (Berthe at her cottage,
 // the hunt and the harvest on the 1845 Beautés de l’Opéra vignettes). js/spots.js prefers these over layers.js.
 export const STAGE_UV = {
   // Act I: the village of 1841
@@ -15,12 +15,15 @@ export const STAGE_UV = {
   'cottage-sides': { uv: [0.14, 0.78], act: 1 },         // the cottage door
   'speaking-music': { uv: [0.6, 0.74], act: 1 },         // Giselle and Loys at centre stage
   'daisy-test': { uv: [0.62, 0.84], act: 1 },            // Giselle and Loys, closer
-  'berthe-warning': { uv: [0.13, 0.6], act: 1, at: { 3: [0.15, 0.52] } },         // the cottage window
+  'berthe-warning': { uv: [0.13, 0.6], act: 1 },         // the cottage window
   'prince-knew-berthe': { uv: [0.47, 0.5], act: 1, at: { 4: [0.9, 0.68] } },     // the road up to the castle
   'potter-father': { uv: [0.19, 0.45], act: 1, at: { 4: [0.8, 0.42] } },         // the cottage gable
   'harvest-crown': { uv: [0.48, 0.84], act: 1, at: { 5: [0.5, 0.34] } },         // the centre of the stage floor
   'creole-father': { uv: [0.8, 0.89], act: 1, at: { 4: [0.2, 0.86], 5: [0.2, 0.84] } },          // the bench by the hut
   'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },       // Giselle at centre stage
+  'reading-mime': { uv: [0.8, 0.36], act: 1, at: { 3: [0.48, 0.62] } },          // Berthe's scene in the village: the path before the cottage
+  'heart-not-in-sources': { uv: [0.6, 0.4], act: 1, at: { 3: [0.2, 0.4] } },     // the cottage roof
+  'willy-1836': { uv: [0.4, 0.25], act: 1, at: { 3: [0.38, 0.28] } },            // the crown of the great tree
   // Act II: the forest of 1910
   'fx-moon': { uv: [0.45, 0.32], act: 2, at: { 8: [0.48, 0.4], 10: [0.42, 0.3] } },   // forest prints: the moonlit sky through the trees
   'danced-to-death': { uv: [0.3, 0.4], act: 2, at: { 9: [0.45, 0.5] } },   // forest prints: the path into the forest
@@ -45,7 +48,7 @@ export const STAGE_UV = {
   'smith-intro': { uv: [0.52, 0.42], act: 1 },           // the middle trees under the castle hill
   'smith-opera': { uv: [0.36, 0.7], act: 1 },            // the road onto the stage
   'smith-feisty': { uv: [0.5, 0.62], act: 1 },           // the clearing behind Giselle and Loys
-  'smith-berthe': { uv: [0.24, 0.66], act: 1, at: { 3: [0.38, 0.5] } },          // the tree by the cottage
+  'smith-berthe': { uv: [0.24, 0.66], act: 1 },          // the tree by the cottage
   'smith-hunt': { uv: [0.34, 0.6], act: 1, at: { 4: [0.06, 0.46] } },             // the road the hunt comes down
   'smith-peasant': { uv: [0.66, 0.66], act: 1, at: { 5: [0.82, 0.6] } },         // the floor before the great tree
   'smith-laughter': { uv: [0.46, 0.7], act: 1 },         // centre stage
