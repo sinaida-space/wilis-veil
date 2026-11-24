@@ -38,8 +38,11 @@ void main() {
   vec3 col = textureLod(uTex, vec2(u, v), 0.0).rgb;
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
   // Wind in the leaves: dark masses high on the flats sway a little.
-  float leaf = smoothstep(0.55, 0.25, lum) * smoothstep(0.8, 0.15, v);
-  p.x += leaf * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 2.9 + p.y) * 0.4) * 0.06;
+  // A gust travels across the print from the left, so the foliage stirs in waves; the ground and the figures stay still.
+  float leaf = smoothstep(0.6, 0.2, lum) * smoothstep(0.85, 0.1, v) * (0.6 + 0.4 * fract(aS * 17.0));
+  float gust = 0.55 + 0.45 * sin(uWind * 0.45 - p.x * 0.35);
+  p.x += leaf * gust * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 3.1 + aS * 40.0) * 0.4) * 0.13;
+  p.y += leaf * gust * sin(uWind * 2.3 + aS * 23.0) * 0.05;
   // The machinery: the front wings slide off sideways, everything else flies up; the front flats move first.
   float tk = ease((uMove - k * 0.07) / 0.72);
   float wing = smoothstep(0.18, 0.3, abs(u - 0.5)) * step(k, 1.5);
@@ -51,7 +54,7 @@ void main() {
   // Touch: the points round the pointer's ray give way and glow, then settle back.
   vec3 rp = p - uEye, perp = rp - uRay * dot(rp, uRay);
   float near = uTouch * smoothstep(1.1, 0.0, length(perp)) * step(0.0, dot(rp, uRay));
-  p += normalize(perp + vec3(1e-4)) * near * 0.55 + vec3(0.0, 0.0, near * 0.4);
+  p += normalize(perp + vec3(1e-4)) * near * 0.18;   // a soft give under the finger, no glow
   // Walking in: a flat the eye comes close to breaks into dust and lets it pass.
   float gapz = uEye.z - p.z;
   float pass = 1.0 - smoothstep(0.4, 2.2, gapz);
@@ -67,7 +70,6 @@ void main() {
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
   float ink = pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25);
   vec3 cream = uTint * ink * shade + loose * vec3(0.35);
-  cream += near * vec3(0.5, 0.45, 0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
 }`;
@@ -192,8 +194,6 @@ function buildDecor() {
   const P = [], C = [], Z = [];
   const put = (x, y, z, c, sz, kind) => { P.push(x, y, z); C.push(...c); Z.push(sz, kind); };
   const half = W / 2, top = TOP + 0.4;
-  // Footlights along the front of the stage.
-  for (let i = 0; i < 28; i++) put(-half + 0.3 + (i / 27) * (W - 0.6), -0.45, 1.25, [0.95, 0.9, 0.8, 1], 0.3, 1);
   // Motes in the light.
   for (let i = 0; i < 380; i++) put((Math.random() - 0.5) * W * 0.95, Math.random() * 9, -Math.random() * 6 + 0.6, [0.9, 0.88, 0.82, 0.45], 0.04, 2);
   const va = gl.createVertexArray(); gl.bindVertexArray(va);
@@ -219,8 +219,8 @@ addEventListener('pointermove', (e) => {
   touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
   if (!drag) return;
   touch.on = true;
-  orbit.ty = clamp(drag.oy + (e.clientX - drag.x) / box.w * 2.2, -1.15, 1.15);
-  if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 1.2, -0.25, 0.45);
+  orbit.ty = clamp(drag.oy + (e.clientX - drag.x) / box.w * 1.1, -0.6, 0.6);
+  if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 0.6, -0.12, 0.3);
   else walk.t = clamp(drag.w + (drag.y - e.clientY) / (innerHeight * 0.8), 0, 1);
 });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
@@ -234,6 +234,7 @@ function fitTitle() {
 addEventListener('resize', fitTitle);
 async function go(n) {
   si = (n + SCENES.length) % SCENES.length;
+  orbit.ty = 0; orbit.tp = 0; walk.t = 0;   // every scene opens square on, from the seat
   const S = SCENES[si];
   $('title').textContent = TITLES[si];
   fitTitle();
@@ -247,7 +248,7 @@ async function go(n) {
   if (curPic !== S.pic) return;
   out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0;
   $('load').hidden = true; document.documentElement.classList.add('ready');
-  getSet(SCENES[(si + 1) % SCENES.length].pic);   // the next set waits in the flies
+  getSet(SCENES[(si + 1) % SCENES.length].pic); getSet(SCENES[(si - 1 + SCENES.length) % SCENES.length].pic);   // the next and previous sets wait in the flies
 }
 $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
