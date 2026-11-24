@@ -101,7 +101,10 @@ function render(item) {
     if (item.kind === 'last' && label(IMPRESSION, st.first)) pre = `<p class="dq-pre">${t(`${UI.before} “${label(IMPRESSION, st.first)}”.`)}</p>`;
   } else if (item.kind === 'ask') { q = ASK[item.i].q; body = buttons(ASK[item.i].options); }
   else if (item.kind === 'direct') { kicker = DIRECT[item.k].kicker || UI.direct; q = DIRECT[item.k].q; body = buttons(DIRECT[item.k].options); }
-  panel.className = `dq dq-${item.kind}`;
+  // Two answer columns on a phone hold about sixteen characters each; a longer run glued by non-breaking spaces
+  // ("her and deceives her") would be split mid-word, so such a card keeps one column.
+  const glued = Math.max(...[...body.matchAll(/class="dq-opt[^>]*>([^<]*)</g)].map((m) => Math.max(...m[1].replace(/&nbsp;/g, '\u00a0').split(' ').map((r) => r.length))), 0);
+  panel.className = `dq dq-${item.kind}${glued > 16 ? ' dq-one' : ''}`;
   panel.innerHTML = `<button type="button" class="dq-fold" aria-expanded="true">${t(UI.unfold)}</button><p class="dq-k">${t(kicker)}</p>${pre}<h2 id="dq-q" class="dq-q">${t(q)}</h2>
     <div class="dq-opts" role="group" aria-labelledby="dq-q">${body}</div>
     <p class="dq-why">${t(item.kind === 'first' || item.kind === 'last' ? UI.whyFrame : item.kind === 'direct' ? UI.whyDir : UI.whyAsk)}</p>
