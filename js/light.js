@@ -119,7 +119,7 @@ function init() {
   };
   el.addEventListener('click', (e) => {
     if (e.target.closest('a')) return;
-    const b = e.target.closest('[data-act]');
+    const b = e.target.closest('button[data-act]');   // only the act buttons relight; reading a cell changes nothing
     const a = b && +b.dataset.act;
     if (a === 1 || a === 2) relight(a);
   });
