@@ -55,6 +55,26 @@ const Sound = (() => {
     // Ties merged. Bb4 is tied on into bar 9 (not read). Certainty: medium (ties at bars 5-6 and 6-7, across the system break).
     wilis: { name: "Myrtha / the Wilis (Act II)", act: 'act2', verified: true, certainty: 'medium',
       notes: [[0, 2], [4, 2], [2, 1], [0, 2], [-1, 1], [-3, 1], [-3, 2], [-5, 1]] },
+    // Source: same edition, PDF p. 25 (printed p. 15), "Valse", All.o con moto, 3/4, key signature D major (2 sharps),
+    // right hand, bars 2-5 (bar 1 is a rest). Tonic = D5 as written. Bar 2 rest, G#5-A5 twice; bar 3 D6 F#5 G5 (trill);
+    // bar 4 A5, G#5-A5 twice; bar 5 D6 F#5. Certainty: medium (the 16th-plus-8th rhythm of the pairs is read, not sure).
+    valse: { name: 'Valse (Act I)', act: 'act1', verified: true, certainty: 'medium',
+      notes: [[6, 0.25], [7, 0.5], [null, 0.25], [6, 0.25], [7, 0.5], [null, 0.25],
+              [12, 0.5], [null, 0.5], [4, 0.5], [null, 0.5], [5, 1],
+              [7, 0.5], [null, 0.5], [6, 0.25], [7, 0.5], [null, 0.25], [6, 0.25], [7, 0.5], [null, 0.25],
+              [12, 0.5], [null, 0.5], [4, 1]] },
+    // Source: same edition, PDF p. 32 (printed p. 22), No. 5 "La Chasse", Allegro "(Bruit de chasse)", 6/8, D major,
+    // left hand, horn call in thirds, top voice, bars 1-3. Tonic = D4 as written. Bar 1 E4 (dotted quarter) F#4, rest, D4;
+    // bar 2 the same; bar 3 E4, rest, F#4, A4 (quarter), F#4. Certainty: low-medium (ledger lines read at scan resolution).
+    chasse: { name: 'The hunt (La Chasse, Act I)', act: 'act1', verified: true, certainty: 'low',
+      notes: [[2, 1.5], [4, 0.5], [null, 0.5], [0, 0.5],
+              [2, 1.5], [4, 0.5], [null, 0.5], [0, 0.5],
+              [2, 0.5], [null, 0.5], [4, 0.5], [7, 1], [4, 0.5]] },
+    // Source: same edition, PDF p. 104 (printed p. 94), No. 15 "Grand pas de deux", Andante, common time, C major,
+    // right hand, bars 1-2. Tonic = C5 as written. Bar 1 C4 (tied into a 16th) E4 G4 B4, C5 (tied into a 16th) B4 C5 E5;
+    // bar 2 G5 (dotted half), A-flat5. Certainty: low (B4 against C5 and the flat in bar 2 are the least sure).
+    pdd: { name: 'Grand pas de deux, Andante (Act II)', act: 'act2', verified: true, certainty: 'low',
+      notes: [[-12, 1.25], [-8, 0.25], [-5, 0.25], [-1, 0.25], [0, 1.25], [-1, 0.25], [0, 0.25], [4, 0.25], [7, 3], [8, 1]] },
   };
   // Original ambient figures used by default (D major pentatonic for Act I, D minor-ish for Act II).
   const FIGURES = {
