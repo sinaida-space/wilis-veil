@@ -634,9 +634,11 @@ void main() {
 const CF = `#version 300 es
 precision highp float;
 uniform sampler2D uPts, uFogT; uniform vec2 uRes, uPtsSize, uFogSize; uniform float uFd;
-uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon, uSky;
+uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon, uSky, uNight, uCloud;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec4 f = texture(uFogT, gl_FragCoord.xy / (uFd * uFogSize));
@@ -653,6 +655,12 @@ void main() {
     vec3 grade = mix(vec3(1.4, 0.95, 0.68), vec3(0.8, 0.92, 1.2), smoothstep(0.3, 0.85, uv.y));
     float band = exp(-pow((uv.y - 0.36) / 0.15, 2.0));
     g = mix(g, g * grade + vec3(0.34, 0.16, 0.06) * band, uSky * sky);
+  }
+  // Night (comment 66e): thin clouds pass the moon, so slow soft shadows drift across the forest from the left.
+  if (uNight > 0.0) {
+    vec2 q = uv * vec2(1.6, 1.0) + vec2(-uCloud * 0.022, uCloud * 0.004);
+    float cl = vnoise(q * 1.7) * 0.65 + vnoise(q * 4.1 + 3.7) * 0.35;
+    g *= 1.0 - uNight * 0.3 * smoothstep(0.45, 0.8, cl);
   }
   // Coverage: thin cover (the fading run-on past the picture) sinks into the ground colour, the darkness.
   vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 40.0)) * f.a + f.rgb;
@@ -1046,7 +1054,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.uniform1i(C.uPts, 0); gl.uniform1i(C.uFogT, 1);
     gl.uniform2f(C.uRes, w, h); gl.uniform2f(C.uPtsSize, TW, TH); gl.uniform2f(C.uFogSize, Math.ceil(TW / fd), Math.ceil(TH / fd)); gl.uniform1f(C.uFd, fd);
     gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg); gl.uniform1f(C.uCon, L.con); gl.uniform1f(C.uSky, L.sky);
-    gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade);
+    gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade); gl.uniform1f(C.uNight, form[1]); gl.uniform1f(C.uCloud, st.calm ? 0 : st.t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
     // 3b. Birds over the village by day, ink on the sky, gone by dusk and in the forest.
