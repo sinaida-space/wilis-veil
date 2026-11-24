@@ -155,7 +155,6 @@ export function init(list) {
     say(`Image seen. ${st.p.length} of ${PLATES.length}.`);
   });
   // Dev hook for screenshots (remove before release): fill n stations and m plates.
-  window.__pg = { fill(n, m = 0) { st.s = [...Array(n).keys()]; st.r = n > 5 ? ['hall', 'foyer'] : []; st.p = PLATES.slice(0, m).map((p) => p.src); st.d = n >= TOTAL ? new Date().toISOString() : null; save(); render(); }, open, get total() { return PLATES.length; } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.
