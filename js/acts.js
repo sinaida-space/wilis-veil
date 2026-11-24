@@ -659,6 +659,7 @@ function finish(gl, p) {
 // Column-major matrices. sx: a horizontal lens shift in clip space (content moves left by sx).
 function persp(fovy, a, n, f, sx = 0) { const t = 1 / Math.tan(fovy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, sx, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
 function mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -813,8 +814,9 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const fs = st.s - Math.floor(st.s), scatter = st.calm ? 0 : Math.sin(Math.PI * clamp(fs, 0, 1)) * 0.12;
 
     const U = PP.U;
-    const points = (a, i, paint) => {
-      const set = paint ? a.paint : glows[i], n = paint ? Math.floor(set.n * T.pts) : set.n;
+    // mem: a set drawn as a memory inside another one: { off, form, share } (where it stands, how gathered, how many splats).
+    const points = (a, i, paint, mem = null) => {
+      const set = paint ? a.paint : glows[i], n = paint ? Math.floor(set.n * T.pts * (mem ? mem.share : 1)) : set.n;
       if (!n || !set.va) return;
       gl.uniform1f(U.uPaint, paint ? 1 : 0);
       if (paint) {
@@ -822,12 +824,13 @@ export function createActs(gl, { tier, onStep, onCredit }) {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(U.uTex, 0);
         gl.uniform3fv(U.uHome, P.home); gl.uniform2f(U.uCanvas, W, HT[i]); gl.uniform1f(U.uTexW, a.texW);
         gl.uniform1f(U.uSpacing, 2.1 * Math.sqrt(W * HT[i] / (set.nIn * T.pts))); gl.uniform1f(U.uFocal, focal);
-        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0); gl.uniform1f(U.uMad, P.src.includes('act-mad-') ? madA : 0);
-        gl.uniformMatrix4fv(U.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(U.uEye, sub3(cam.e, OFF[i]));
+        gl.uniform1f(U.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(U.uLive, P.act === 0 ? 1 : 0); gl.uniform1f(U.uMad, mem ? 1 : P.src.includes('act-mad-') ? madA : 0);
+        const o = mem ? mem.off : OFF[i];
+        gl.uniformMatrix4fv(U.uVP, false, tr(VP, o)); gl.uniform3fv(U.uEye, sub3(cam.e, o));
         gl.uniform1f(U.uFloor, FLOOR[i]);
       } else {
         gl.uniformMatrix4fv(U.uVP, false, tr(VP, gOff)); gl.uniform3fv(U.uEye, sub3(cam.e, gOff)); gl.uniform1f(U.uLive, 0); gl.uniform1f(U.uMad, 0); gl.uniform1f(U.uSize, (h / 900) * 20 * (w < h ? 1.2 : 1)); }
-      const fa = paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
+      const fa = mem ? mem.form : paint ? pf[i] : form[i], ar = st.arrive[paint ? PAINTINGS[i].act : i];
       gl.uniform1f(U.uForm, fa); gl.uniform1f(U.uArrive, ar);
       gl.bindVertexArray(set.va); gl.drawArrays(gl.POINTS, 0, n);
     };
@@ -875,7 +878,17 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.drawElements(gl.TRIANGLES, shell.n, gl.UNSIGNED_SHORT, 0);
     });
     acts.forEach((a, i) => { if (pf[i] >= 0.003) mesh(a, i); });
-    if (T.splat) { common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true); }); }
+    if (T.splat) {
+      common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true); });
+      // The mad scene remembers: as Giselle relives the daisy and the dance with Loys, the village of the first scenes
+      // gathers half-way out of the dust behind the harvest crowd, a third of its splats, strongest in a fit, and
+      // trembling with the same fits; it never quite forms, and it lifts again as the walk leaves the scene.
+      const v = acts[0], mp = SCENES[MAD].pic;
+      if (madA > 0.01 && v.paint && v.paint.va && !st.calm) {
+        const fit = 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(st.t * 0.45)), 6);
+        points(v, 0, true, { off: add3(OFF[mp], [0, 0.4, -6]), form: madA * (0.45 + 0.25 * fit), share: 0.35 });
+      }
+    }
     gl.bindVertexArray(null); gl.disable(gl.BLEND);
     // 2. Haze at a fraction of the size.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbF); gl.viewport(0, 0, fw, fh);
