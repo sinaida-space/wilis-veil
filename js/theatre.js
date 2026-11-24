@@ -23,15 +23,18 @@ const FV = `#version 300 es
 layout(location=0) in vec4 aA;   // u, v, depth, flat
 layout(location=1) in float aS;  // seed
 uniform mat4 uVP; uniform sampler2D uTex;
-uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc;
+uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch;
+uniform vec3 uEye, uRay;
 uniform vec3 uTint;
 out vec4 vC; out float vR, vOut;
 float ease(float x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
 void main() {
   float u = aA.x, v = aA.y, k = aA.w;
-  float z = -k * ${GAP.toFixed(2)}, s = (${D.toFixed(1)} - z) / ${D.toFixed(1)};   // a flat further back is cut larger, so from the seat the print lines up
+  float z = -k * ${GAP.toFixed(2)}, s = (${D.toFixed(1)} - z) / ${D.toFixed(1)};
+  float rel = (aA.z - (1.0 - (k + 0.5) / ${K.toFixed(1)})) * ${K.toFixed(1)};   // where the point sits inside its flat's slice of depth
+  float zr = z + rel * ${(GAP * 0.75).toFixed(2)};   // a flat has relief of its own, so walking past it shows volume   // a flat further back is cut larger, so from the seat the print lines up
   // uH: the print's height on stage; the ground line stands on the floor, scaled round the seat's eye height.
-  vec3 p = vec3((u - 0.5) * ${W.toFixed(1)} * uSc * s, ${(TOP/2).toFixed(2)} + ((1.0 - v) * uH - ${(TOP/2).toFixed(2)}) * s, z);
+  vec3 p = vec3((u - 0.5) * ${W.toFixed(1)} * uSc * s, ${(TOP/2).toFixed(2)} + ((1.0 - v) * uH - ${(TOP/2).toFixed(2)}) * s, zr);
   vec3 col = textureLod(uTex, vec2(u, v), 0.0).rgb;
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
   // Wind in the leaves: dark masses high on the flats sway a little.
@@ -45,18 +48,27 @@ void main() {
   float loose = step(aS, 0.18) * sin(3.14159 * tk);
   vec3 n = vec3(fract(aS * 131.1) - 0.5, -0.4 - fract(aS * 71.7), fract(aS * 33.3) - 0.5);
   p += n * loose * 1.6 * uDust;
+  // Touch: the points round the pointer's ray give way and glow, then settle back.
+  vec3 rp = p - uEye, perp = rp - uRay * dot(rp, uRay);
+  float near = uTouch * smoothstep(1.1, 0.0, length(perp)) * step(0.0, dot(rp, uRay));
+  p += normalize(perp + vec3(1e-4)) * near * 0.55 + vec3(0.0, 0.0, near * 0.4);
+  // Walking in: a flat the eye comes close to breaks into dust and lets it pass.
+  float gapz = uEye.z - p.z;
+  float pass = 1.0 - smoothstep(0.4, 2.2, gapz);
+  p += n * pass * 2.5 * uWalk;
   // The proscenium masks the set: what lies outside the opening, seen from the seat, is in the flies or the wings.
   vec2 f = vec2(p.x / s, ${(TOP/2).toFixed(2)} + (p.y - ${(TOP/2).toFixed(2)}) / s);
-  vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y));
+  vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
   if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
   gl_Position = uVP * vec4(p, 1.0);
   gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 24.0) * (1.0 + loose);
   float shade = 1.0 - k * 0.07;
-  float a = 1.0 - smoothstep(0.75, 1.0, tk);
+  float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
   float ink = pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25);
   vec3 cream = uTint * ink * shade + loose * vec3(0.35);
-  vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a) : vec4(cream, a);
+  cream += near * vec3(0.5, 0.45, 0.35);
+  vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
 }`;
 const FF = `#version 300 es
@@ -194,6 +206,17 @@ const decor = buildDecor();
 // ---------- State ----------
 let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = performance.now();
 const look2 = { x: 0, y: 0, tx: 0, ty: 0 };
+// The walk: 0 = in the seat, 1 = deep in the set, behind the last wing. Wheel, arrow keys or a drag up.
+const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 };
+addEventListener('wheel', (e) => { walk.t = Math.min(1, Math.max(0, walk.t + e.deltaY * 0.0012)); }, { passive: true });
+let drag = null;
+cv.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, w: walk.t }; });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', (e) => {
+  touch.on = true; touch.nx = (e.clientX / innerWidth) * 2 - 1; touch.ny = 1 - (e.clientY / innerHeight) * 2;
+  if (drag && e.pointerType !== 'mouse') walk.t = Math.min(1, Math.max(0, drag.w + (drag.y - e.clientY) / (innerHeight * 0.8)));
+});
+cv.addEventListener('pointerleave', () => { touch.on = false; });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
 
 // The scene title runs up the left edge at the largest size that fits the height below the header.
@@ -221,7 +244,7 @@ async function go(n) {
 }
 $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') walk.t = Math.min(1, walk.t + 0.1); if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
 addEventListener('pointermove', (e) => { look2.tx = (e.clientX / innerWidth - 0.5) * 2; look2.ty = (e.clientY / innerHeight - 0.5) * 2; });
 
 function size() {
@@ -244,14 +267,23 @@ function frame(now) {
     const fov = 0.62, fit = Math.max(1, (asp > 1 ? W * 1.85 : W + 1) / (2 * Math.tan(fov / 2) * asp * D) * 1.02), dist = D * fit;
     const br = calm ? 0 : Math.sin(t * 0.25) * 0.15;
     const sx = asp > 1 ? -W * 0.2 : 0;   // landscape: the stage stands right, the title column on the left
-    const eye = [sx + look2.x * 1.6 + br, H * 0.5 + 0.6 - look2.y * 0.6, dist], at = [sx + look2.x * 0.4, H * 0.5 + (asp > 1 ? 1.6 : 0.3), -2];   // landscape: the stage sits low, under the details
-    const VP = mul(persp(fov, asp, 0.5, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
+    walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
+    touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
+    const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
+    document.body.style.setProperty('--walk', wv.toFixed(3));
+    const ez = dist + (deep - dist) * wv, ex = (sx + look2.x * 1.6 + br) * (1 - wv) + look2.x * 0.8 * wv;
+    const eye = [ex, H * 0.5 + 0.6 - look2.y * 0.6 - wv * 1.2, ez];
+    const at = [ex * (1 - wv) + look2.x * 3 * wv, H * 0.5 + (asp > 1 ? 1.6 : 0.3) * (1 - wv) - wv * 1.0 - look2.y * wv, ez - 12];
+    const VP = mul(persp(fov, asp, 0.05, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
+    // The pointer's ray, for touch.
+    const fz = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), rx = norm(cross(fz, [0, 1, 0])), ry = cross(rx, fz), th = Math.tan(fov / 2);
+    const ray = norm([0, 1, 2].map((i) => fz[i] + rx[i] * touch.nx * th * asp + ry[i] * touch.ny * th));
     const tint = TIN[0].map((a, i) => a + (TIN[1][i] - a) * actMix);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     // The sets: the incoming one behind, the outgoing one in front while it leaves.
     gl.useProgram(PF.p);
     gl.uniformMatrix4fv(PF.U.uVP, false, VP); gl.uniform1f(PF.U.uPx, px); gl.uniform1f(PF.U.uSp, W / GX);
-    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uDust, calm ? 0 : 1);
+    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray);
     const draw = (s, move) => {
       if (move >= 1) return;
       gl.uniform1f(PF.U.uH, s.H); gl.uniform1f(PF.U.uSc, s.sc); gl.uniform1f(PF.U.uMove, move);
@@ -275,6 +307,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag up to walk into the print, touch it to stir the points.';
 go(0).catch((e) => { $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
 

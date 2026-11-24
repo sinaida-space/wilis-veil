@@ -9,7 +9,7 @@
 <style>
 /* The paper theatre uses the site's own system (css/main.css): the vertical title, the details beside it, the shell. */
 canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.pt { position: fixed; inset: 0; pointer-events: none; }
+.pt { position: fixed; inset: 0; pointer-events: none; opacity: calc(1 - var(--walk, 0) * 0.9); }   /* the page steps back as you walk in */
 .pt .title { top: calc(64px + env(safe-area-inset-top)); }   /* --T is fitted to the scene title by js/theatre.js */
 .pt .details { pointer-events: auto; }
 .pt-credit { margin-top: calc(var(--bl) * 2); font-size: var(--small); line-height: 18px; color: var(--silver); max-width: 34ch; }
@@ -30,6 +30,7 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
   <h1 class="title" id="title" aria-live="polite">Dawn on the hill</h1>
   <div class="details">
     <p class="lede"><span id="act">Act I</span> · <span id="count">Scene 1 of 11</span><br>Paper theatre, a&nbsp;prototype</p>
+    <p class="pt-credit" id="hint">Scroll or ↑ to walk into the print, move over it to touch it.</p>
     <p class="pt-credit" id="credit"></p>
   </div>
 </main>
