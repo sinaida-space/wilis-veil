@@ -8,6 +8,7 @@ export const STAGE_UV = {
   'why-they-dance': { uv: [0.41, 0.8], act: 2 },   // the line of Wilis on the right of the 1910 photograph
   'moon-phase': { uv: [0.53, 0.5], act: 2 },   // the night sky over the lake
   'how-wilis-flew': { uv: [0.6, 0.6], act: 2, at: { 8: [0.52, 0.62] } },   // the hem of Myrtha's skirt, where the stage car would carry her
+  'wili-hops': { uv: [0.42, 0.72], act: 2 },
   'wili-wings': { uv: [0.7, 0.4], act: 2, at: { 8: [0.83, 0.6] } },   // Myrtha's wings on the 1844 Fleury print
   'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
   'castle-prince': { uv: [0.6, 0.3], act: 1, at: { 4: [0.47, 0.47] } },        // the castle hill, below the castle orb
