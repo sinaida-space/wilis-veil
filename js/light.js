@@ -33,7 +33,7 @@ export const LIGHT = {
       lines: [
         { act: 1, t: 'Gautier opens Act I on a grape harvest: “il fait à peine jour”, it is barely day.', s: [SRC.gautier] },
         { act: 2, t: '“La lueur bleue d’une lune très-vive”, the blue glow of a very bright moon, lights a scene “d’un aspect froid et vaporeux”, cold and misty.', s: [SRC.gautier] },
-        { act: 2, t: 'The dance historian Jane Pritchard links the supernatural mood of Act II to the gas lighting of the Salle Le Peletier, which made moonlight and ghostly effects stronger.', s: [SRC.enb, SRC.opera19] },
+        { act: 2, t: 'Archive consultant Jane Pritchard, quoted by English National Ballet, ties the supernatural of Act II to the introduction of gas lighting in the theatre, which “enhanced the sense of moonlight and ghostly effects”.', s: [SRC.enb] },
         { act: 2, t: 'Serge Lifar called Cicéri “a great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”, as the Opéra quotes him.', s: [SRC.opera] },
         { act: 2, t: 'In the synopsis of the Paris Opéra, the first light of day forces the ghosts to flee.', s: [SRC.opera] },
       ],
@@ -70,12 +70,12 @@ export const LIGHT = {
         { act: 0, t: 'When the clock strikes midnight, Marina Harss writes, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
       ],
       watch: { u: YT('xFFuKfyhVuE'), t: 'Bolshoi Theatre video' } },
-    { year: 'Boston', name: 'Boston Ballet', who: 'Brandon Stirling Baker, lighting director, in his own words',
+    { year: 'Interview', name: 'Boston Ballet', who: 'Brandon Stirling Baker, lighting director, in his own words',
       lines: [
         { act: 1, t: 'An aesthetic “filled with hope, sunlight, and humanity”, inspired by a storybook romance.', s: [SRC.baker] },
         { act: 2, t: '“A cold afterlife lacking any sense of natural color.” The contrast, he says, “directly matched the choreography”.', s: [SRC.baker] },
       ] },
-    { year: '2027', name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
+    { year: '2027', name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser. Announced for the Palais Garnier, 25 June to 14 July 2027',
       lines: [
         { act: 0, t: 'The Opéra’s biography says Visser began in musical theatre at 18, moved into contemporary dance at 24, and has lit work by Crystal Pite, Alexander Ekman and Inger.', s: [SRC.inger, SRC.visser] },
       ],

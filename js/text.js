@@ -11,6 +11,7 @@ import { THEATRES, GROUPS } from './atlas.js';
 import { LINES, SCENE_MORE, GISELLES, BEHIND, srcList, UI as MUI } from './more.js';
 import { FIRST, LAST, ASK, DIRECT, UI as DUI, nb } from './dialogue.js';
 import { LAYERS } from './layers.js';
+import { LIGHT } from './light.js';
 
 const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -97,6 +98,15 @@ function lifar() {
 
 
 // ---------- The theatre atlas: theatres in four groups ----------
+// ---------- The light of Giselle, the score in Backstage ----------
+function lightScore() {
+  const actName = (a) => (a ? LIGHT.acts[a - 1] : 'Both acts');
+  const body = LIGHT.rows.map((r) => `<h3>${t(r.year)} · ${t(r.name)}</h3><p>${t(r.who)}</p>`
+    + r.lines.map((l) => `<p><strong>${t(actName(l.act))}.</strong> ${t(l.t)}</p>`).join('')
+    + links([...r.lines.flatMap((l) => l.s || []), ...(r.s || [])].filter((x, i, a) => a.indexOf(x) === i))
+    + (r.watch ? `<p><a href="${esc(r.watch.u)}" rel="noopener">${t(r.watch.t)}${NB}↗</a></p>` : '')).join('');
+  section('light', LIGHT.title, [], `<p>${t(LIGHT.lede)}</p>${body}`);
+}
 function atlas() {
   const kids = GROUPS.map((g) => ({ id: `atlas-${g.id}`, title: g.name }));
   const body = GROUPS.map((g) => `<h3 id="atlas-${g.id}">${t(g.name)}</h3><p>${t(g.blurb)}</p>` + THEATRES.filter((x) => x.g === g.id).map((x) =>
@@ -117,7 +127,7 @@ function sources() {
   section('sources', 'Sources and picture credits', [], `<p>Every link, licence and picture credit is listed on <a href="sources.html">the sources page</a>.</p>`);
 }
 
-walk(); choices(); theatre(); atlas(); versions();
+walk(); choices(); theatre(); lightScore(); atlas(); versions();
 sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
 sequence('behind', 'Behind the story', 'Romanticism, ballet blanc, the literary sources and related ballets, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
 sequence('smith', 'What Marian Smith showed', 'Marian Smith’s findings on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
