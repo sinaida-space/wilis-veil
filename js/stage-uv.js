@@ -20,7 +20,8 @@ export const STAGE_UV = {
   'potter-father': { uv: [0.19, 0.45], act: 1, at: { 4: [0.8, 0.42] } },         // the cottage gable
   'harvest-crown': { uv: [0.48, 0.84], act: 1, at: { 5: [0.5, 0.34] } },         // the centre of the stage floor
   'creole-father': { uv: [0.8, 0.89], act: 1, at: { 4: [0.2, 0.86], 5: [0.2, 0.84] } },          // the bench by the hut
-  'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },       // Giselle at centre stage
+  'sword-mad-scene': { uv: [0.62, 0.72], act: 1 },
+  'curse-mime': { uv: [0.4, 0.64], act: 1 },                // the crowd at Giselle's left       // Giselle at centre stage
   'reading-mime': { uv: [0.8, 0.36], act: 1, at: { 3: [0.48, 0.62] } },          // Berthe's scene in the village: the path before the cottage
   'heart-not-in-sources': { uv: [0.6, 0.4], act: 1, at: { 3: [0.2, 0.4] } },     // the cottage roof
   'willy-1836': { uv: [0.4, 0.25], act: 1, at: { 3: [0.38, 0.28] } },            // the crown of the great tree
