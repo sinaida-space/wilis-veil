@@ -25,10 +25,10 @@ export const SETTING = {
   rows: [
     { id: 'coralli', where: 'A valley in Germany', t: 'A village of vine-growers at harvest time in Act I, a forest by a pond at night in Act II.', s: [SRC.gautier] },
     { id: 'wright', where: 'The Rhineland', t: 'The Royal Ballet’s synopsis heads Act I “A Rhineland village”.', s: [SRC.rbo] },
-    { id: 'ek', where: 'An asylum', t: 'Act II moves from the graveyard of the Wilis to a mental institution, and the Wilis become patients.', s: [SRC.goldner] },
+    { id: 'ek', where: 'A mental institution', t: 'Act II moves from the graveyard of the Wilis to a mental institution, and the Wilis become mental patients.', s: [SRC.goldner] },
     { id: 'dth', where: 'Louisiana', t: 'Arthur Mitchell set the ballet in pre-Civil War Louisiana, among free people of colour who could own property.', s: [SRC.parry] },
     { id: 'eifman', where: 'Revolutionary Russia', t: 'The story follows the dancer Olga Spessivtseva through the revolution and emigration to a sanatorium.', s: [SRC.eifman] },
-    { id: 'khan', where: 'By a wall', t: 'A divided world: migrant Outcasts who live by a huge wall, and the Landlords who exploit them.', s: [SRC.enb] },
+    { id: 'khan', where: 'By a wall', t: 'A divided world: migrant Outcasts separated by a high wall from their hopes of a livelihood, and the Landlords who exploit them.', s: [SRC.enb] },
     { id: 'masilo', where: 'Rural South Africa', t: 'Masilo set the story in rural South Africa, so the work meets different cultures and traditions.', s: [SRC.btg] },
   ],
 };
