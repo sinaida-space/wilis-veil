@@ -530,11 +530,22 @@ void main() {
 // under the splats in Full, whatever a step uncovers); 0: the true depths (Light), torn where the tear passes uCull.
 const LV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aUV; layout(location=2) in vec2 aE;
-uniform mat4 uVP; uniform vec3 uHome, uEye; uniform vec2 uCanvas; uniform float uFlat;
+uniform mat4 uVP; uniform vec3 uHome, uEye; uniform vec2 uCanvas; uniform float uFlat, uWind;
+uniform sampler2D uTex;
 out vec2 vT; out float vOp, vTear, vW;
 void main() {
   vT = aUV; vOp = aE.x; vTear = aE.y;
   vec3 p = aP;
+  // Wind (comment 66e): the dark masses of the print above the ground (leaves, branches) sway in slow gusts; the
+  // ground, the sky and the torn edges stay still.
+  if (uWind > 0.0) {
+    float lum = dot(textureLod(uTex, aUV, 3.0).rgb, vec3(0.3, 0.59, 0.11));
+    float leaf = smoothstep(0.62, 0.3, lum) * smoothstep(0.92, 0.5, aUV.y) * (1.0 - aE.y);
+    float gust = 0.45 + 0.55 * smoothstep(-0.3, 0.9, sin(uWind * 0.31 + aP.x * 0.06));
+    float sway = sin(uWind * 1.35 + aP.x * 0.35 + aP.y * 0.6) * 0.6 + sin(uWind * 3.1 + aP.x * 1.3 + aP.y) * 0.4;
+    p.x += leaf * gust * sway * 0.07 * (1.2 - aUV.y);
+    p.y += leaf * gust * sin(uWind * 2.2 + aP.x * 0.9) * 0.025;
+  }
   if (uFlat > 0.0) { vec3 q = vec3((aUV.x - 0.5) * uCanvas.x, (1.0 - aUV.y) * uCanvas.y, 0.0); p = uHome + (q - uHome) * uFlat; }
   gl_Position = uVP * vec4(p, 1.0); vW = gl_Position.w;
   vOp *= smoothstep(0.8, 0.94, dot(normalize(p - uEye), normalize(p - uHome)));   // off axis the relief dissolves
@@ -651,6 +662,28 @@ void main() {
   o = vec4(clamp(c * (1.0 + 2.0 * gr * uGrain) * uFade, 0.0, 1.0), 1.0);
 }`;
 
+// Birds over the village by day (comment 66e): a small flock drawn as ink strokes, two thin wings each, flapping and
+// gliding on a slow loop across the sky behind the picture plane. Built on the CPU each frame (a few dozen vertices).
+const BV = `#version 300 es
+layout(location=0) in vec3 aP; uniform mat4 uVP;
+void main() { gl_Position = uVP * vec4(aP, 1.0); }`;
+const BF = `#version 300 es
+precision mediump float; uniform vec4 uC; out vec4 o; void main() { o = uC; }`;
+const FLOCK = Array.from({ length: 11 }, (_, k) => ({ ph: k * 0.37, dx: ((k * 7) % 11) / 11 - 0.5, dy: ((k * 5) % 7) / 7, z: -14 - ((k * 3) % 5) * 2.5, sp: 0.9 + ((k * 13) % 7) / 20, fl: 5 + (k % 4) }));
+function flock(t, ht, out) {
+  let n = 0;
+  const loop = 70, x0 = ((t * 0.9 + 28) % loop) - loop / 2;
+  for (const b of FLOCK) {
+    const cx = x0 * b.sp + b.dx * 9, cy = ht * 0.82 + b.dy * 2.2 + Math.sin(t * 0.4 + b.ph * 3) * 0.5, cz = b.z;
+    const glide = Math.sin(t * 0.23 + b.ph) > 0.4, a = glide ? 0.18 : Math.sin(t * b.fl + b.ph * 9) * 0.55, span = 0.42, th = 0.05;
+    for (const sd of [-1, 1]) {
+      const tip = [cx + sd * span * Math.cos(a), cy + span * Math.sin(a) * 0.9, cz], mid = [cx + sd * span * 0.45, cy + span * 0.28 * Math.sin(a) + 0.06, cz];
+      out.set([cx, cy, cz, mid[0], mid[1], mid[2], mid[0], mid[1] - th, cz, mid[0], mid[1], mid[2], tip[0], tip[1], tip[2], mid[0], mid[1] - th, cz], n); n += 18;
+    }
+  }
+  return n / 3;
+}
+
 // ---------- The renderer ----------
 function compile(gl, vs, fs) {
   const p = gl.createProgram();
@@ -727,6 +760,9 @@ function inPrint(e, d, i, tn, aspect, shift) {
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
   const ANISO = gl.getExtension('EXT_texture_filter_anisotropic');
+  const PB = finish(gl, compile(gl, BV, BF)), birdBuf = gl.createBuffer(), birdVa = gl.createVertexArray(), birdV = new Float32Array(FLOCK.length * 36);
+  gl.bindVertexArray(birdVa); gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferData(gl.ARRAY_BUFFER, birdV.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF), PS0 = compile(gl, SV, SF);
   // Per act: the picture as a mipmapped texture, its pixels and depth, the splats (built only for Full, once), the
   // mesh (always, it is small), the glow set.
@@ -911,7 +947,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       const Q = PL.U, P = PAINTINGS[i];
       gl.useProgram(PL.p);
       gl.uniformMatrix4fv(Q.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(Q.uHome, P.home); gl.uniform3fv(Q.uEye, sub3(cam.e, OFF[i])); gl.uniform2f(Q.uCanvas, W, HT[i]);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(Q.uLT, st.calm ? 0 : st.t);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(Q.uTex, 0); gl.uniform1f(Q.uHand, P.act === 0 ? 1 : 0); gl.uniform1f(Q.uLT, st.calm ? 0 : st.t); gl.uniform1f(Q.uWind, st.calm ? 0 : 0.001 + st.t);
       gl.bindVertexArray(a.mesh.va);
       const pass = (flat, wt, bias, cull) => {
         gl.uniform1f(Q.uFlat, flat); gl.uniform1f(Q.uWt, wt * pf[i]); gl.uniform1f(Q.uBias, bias); gl.uniform1f(Q.uCull, cull);
@@ -979,6 +1015,14 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
+    // 3b. Birds over the village by day, ink on the sky, gone by dusk and in the forest.
+    const birdA = (1 - smoothstep(0.26, 0.34, p)) * (PAINTINGS[cur].act === 0 ? 1 : 0) * (st.calm ? 0 : 1);
+    if (birdA > 0.01) {
+      const nv = flock(st.t, HT[cur], birdV);
+      gl.useProgram(PB.p); gl.uniformMatrix4fv(PB.U.uVP, false, tr(VP, OFF[cur])); gl.uniform4f(PB.U.uC, 0.09 * birdA, 0.08 * birdA, 0.07 * birdA, 0.8 * birdA);
+      gl.bindVertexArray(birdVa); gl.bindBuffer(gl.ARRAY_BUFFER, birdBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, birdV, 0, nv * 3);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, nv); gl.disable(gl.BLEND);
+    }
     // 4. The glow set straight onto the print: mist, fireflies, petals, the Wilis.
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     common();
