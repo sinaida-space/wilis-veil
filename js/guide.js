@@ -152,6 +152,7 @@ export function initGuide({ coarse, chip, mapEl, onDone }) {
   let downY = 0;
   card.addEventListener('pointerdown', (e) => { downY = e.clientY; });
   card.addEventListener('pointerup', (e) => { if (downY - e.clientY > 40) closeCard(); });
+  card.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); if (e.deltaY > 8 && card.classList.contains('on')) closeCard(); }, { passive: false });   // the hint says Scroll
   card.addEventListener('keydown', (e) => {
     if (e.code === 'KeyM') return;
     if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); closeCard(); }
