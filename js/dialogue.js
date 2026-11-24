@@ -62,7 +62,7 @@ export const DIRECT = {
   ] },
 };
 export const UI = { kicker: 'A question', whyAsk: 'There is no right answer. Your answer goes into your own programme card, “Your Giselle”, kept on this device.', whyDir: 'There is no right answer. You choose, then see which productions chose the same. Your choice goes into “Your Giselle”.', whyFrame: 'There is no right answer. This answer and the one at the end of the walk are set side by side on your card, “Your Giselle”.', later: 'Later', seeIt: 'See it', keptIn: 'Kept in “Your Giselle”.', keptWhere: 'Find it any time: the “Your Giselle” button at the top left, or Menu › Your Giselle.', talk: 'Talk it over with whoever you went to the ballet with. Where do your answers differ, and why?', reading: 'Your reading', path: 'Productions that took your turns', direct: 'You direct', pair: 'Two versions', skip: 'Skip', go: 'Continue', same: 'Productions that chose the same', kept: 'Kept in “Your Giselle”: the button at the top left, or Menu › Your Giselle.',
-  before: 'Before the walk you chose', card: 'Your choices', empty: 'The choices you make will be set here.', stations: 'At the stations', director: 'As director',
+  before: 'Before the walk you chose', card: 'Your Giselle', seeNext: 'Versions to see next', seeNextWhy: 'These productions took the same turns in the story as you did. Open one to read why it was made and what it changes.', canonH: 'Where every Giselle comes from', canon: 'The Petipa Society calls Marius Petipa’s St Petersburg revival, staged five times between 1884 and 1903, the definitive version of Giselle, the one from which all modern productions derive. The Royal Ballet and Opera names Petipa as the choreographer of Giselle as we know it today, who adapted the 1841 production by Jean Coralli and Jules Perrot.', empty: 'The choices you make will be set here.', stations: 'At the stations', director: 'As director',
   other: 'In other versions', fold: 'Later', unfold: 'Answer', listening: 'By ear', wilis: 'The Wilis’ theme', found: 'Found it', heard: { giselle: 'Chose Giselle’s own theme', love: 'Chose the love theme' }, versions: 'Two versions', moves: 'Which moves you', shared: 'Shared with', skipped: 'Skipped', clear: 'Clear my answers', cleared: 'Your answers are cleared.' };
 
 let st = { first: null, last: null, q: {}, dir: {}, lifar: {}, theme: null, d: null };
@@ -221,32 +221,30 @@ function reading() {
     ...Object.entries(DIRECT).map(([k, d]) => { const o = d.options.find((x) => x[0] === st.dir[k]); return [d.at, o ? o[5] : '']; })].sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   const parts = [said(FIRST.options, st.first), ...mid, said(LAST.options, st.last)].filter(Boolean);
   if (!parts.length) return '';
-  // The productions that took the same turns as you, most shared first.
-  const tally = {};
-  for (const [k, d] of Object.entries(DIRECT)) { const o = d.options.find((x) => x[0] === st.dir[k]); if (o) for (const id of o[4]) tally[id] = (tally[id] || 0) + 1; }
-  const near = Object.entries(tally).sort((x, y) => y[1] - x[1]);
-  const path = near.length ? `<h4>${t(UI.path)}</h4><ul class="pg-ans">${near.map(([id, n]) => `<li><span>${t(`${n} of${NB}${Object.keys(DIRECT).length} turns`)}</span><b>${t(versionName(id))}</b></li>`).join('')}</ul>` : '';
-  return `<h4>${t(UI.reading)}</h4><p class="pg-read">${parts.map(t).join(' ')}</p>${path}<p class="pg-talk">${t(UI.talk)}</p>`;
+  return `<h4>${t(UI.reading)}</h4><p class="pg-read">${parts.map(t).join(' ')}</p><p class="pg-talk">${t(UI.talk)}</p>`;
 }
-// The productions closest to the visitor's Giselle: those that took the most of the same turns.
-function closest() {
+// Versions to see next: the productions that took the most of the visitor's turns, up to three, each a button
+// that opens its panel. Then the canonical version every staging descends from. Strings are DRAFT.
+function nextVersions() {
   const tally = {};
   for (const [k, d] of Object.entries(DIRECT)) { const o = d.options.find((x) => x[0] === st.dir[k]); if (o) for (const id of o[4]) tally[id] = (tally[id] || 0) + 1; }
-  const top = Math.max(0, ...Object.values(tally));
-  if (!top) return '';
-  const names = Object.keys(tally).filter((id) => tally[id] === top).map(versionName);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  const near = Object.entries(tally).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  if (!near.length) return '';
   const n = Object.keys(DIRECT).length;
-  return `<p class="pg-near">${t(`Your Giselle is closest to ${list}: ${names.length > 1 ? 'each' : 'it'} took ${top} of ${n} of your turns.`)}</p>`;
+  return `<h4>${t(UI.seeNext)}</h4><p class="pg-note">${t(UI.seeNextWhy)}</p><ul class="pg-next">${near.map(([id, k]) => `<li><button type="button" class="dq-ver" data-ver="${id}">${t(versionName(id))}${NB}→</button><small>${t(`Shares ${k} of${NB}your ${n}${NB}turns`)}</small></li>`).join('')}</ul>`;
+}
+function canon() {
+  return `<div class="pg-canon"><h4>${t(UI.canonH)}</h4><p>${t(UI.canon)}</p><p><button type="button" class="dq-ver" data-ver="petipa">${t(versionName('petipa'))}${NB}→</button></p></div>`;
 }
 export function cardHTML() {
   const rows = [];
-  const cl = closest(); if (cl) rows.push(cl);
+  const rd = reading(); if (rd) rows.push(rd);
+  const nv = nextVersions(); if (nv) rows.push(nv);
+  rows.push(canon());
   const imp = (opts, id) => (id && id !== 'skip' ? t(label(opts, id)) : `<span class="pg-none">${t(id === 'skip' ? UI.skipped : 'Not answered yet.')}</span>`);
   if (st.first || st.last) {
     rows.push(`<div class="pg-pair"><div><h4>${t(FIRST.kicker)}</h4><p>${imp(FIRST.options, st.first)}</p></div><div><h4>${t(LAST.kicker)}</h4><p>${imp(LAST.options, st.last)}</p></div></div>`);
   }
-  const rd = reading(); if (rd) rows.push(rd);
   const asks = Object.keys(ASK).filter((i) => i in st.q).map((i) => `<li><span>${t(TITLES[i])}</span><b>${st.q[i] === 'skip' ? t(UI.skipped) : t(label(ASK[i].options, st.q[i]) || '')}</b></li>`);
   if (asks.length) rows.push(`<h4>${t(UI.stations)}</h4><ul class="pg-ans">${asks.join('')}</ul>`);
   const dirs = Object.entries(DIRECT).filter(([k]) => st.dir[k]).map(([k, d]) => {
@@ -257,7 +255,7 @@ export function cardHTML() {
   if (st.theme) rows.push(`<h4>${t(UI.listening)}</h4><ul class="pg-ans"><li><span>${t(UI.wilis)}</span><b>${t(st.theme.right ? UI.found : (UI.heard[st.theme.pick] || UI.skipped))}</b></li></ul>`);
   const lc = LC.filter((c) => st.lifar[c.id]).map((c) => `<li><span>${t(c.short)}</span><b>${t(label(VERDICTS, st.lifar[c.id]) || '')}</b></li>`);
   if (lc.length) rows.push(`<h4>${t(LCUI.kicker)}</h4><ul class="pg-ans">${lc.join('')}</ul>`);
-  if (!rows.length) return `<section class="pg-slot"><h3>${t(UI.card)}</h3><p>${t(UI.empty)}</p></section>`;
+  if (rows.length === 1) return `<section class="pg-slot"><h3>${t(UI.card)}</h3><p>${t(UI.empty)}</p>${rows[0]}</section>`;
   return `<section class="pg-slot pg-answers"><h3>${t(UI.card)}</h3>${rows.join('')}<button type="button" class="pg-clear">${t(UI.clear)}</button></section>`;
 }
 
