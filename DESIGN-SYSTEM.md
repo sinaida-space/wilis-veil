@@ -2,6 +2,8 @@
 
 Wili’s Veil follows Armin Hofmann’s poster for Giselle (Basel, 1959): a black ground, a light grotesque set large, the title as the main event, small details beside it and one soft image glowing to the right. The pages that hold text follow the Swiss magazine page of the same school: paper and ink on a 12-column grid with thin rules.
 
+The poster is an icon of graphic design then and now: its title is set in Akzidenz-Grotesk, and Poster House calls it perhaps Hofmann’s most enduring poster. MoMA holds a copy ([moma.org/collection/works/6775](https://www.moma.org/collection/works/6775)); sources are listed under Design on `sources.html`.
+
 Every value below lives in `css/tokens.css`. `css/main.css` imports that file and uses only its variables. A new colour, size or font starts as a token there, with a line in this document.
 
 ## Two grounds
