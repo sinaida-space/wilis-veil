@@ -662,6 +662,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   }
   fillSections(STUB);
   import('./sections.js').then((m) => fillSections(m.SECTIONS || m.default)).catch(() => {});
+  import('./light.js').catch(() => {});   // the light of Giselle: a score in the middle of Backstage
+  // Relight: light.js asks for an act's tint on the Backstage points; it eases over 0.9 s, at once under reduced motion.
+  const BASE_BK = TINT.backstage, toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  let relit = null;
+  addEventListener('wv:light', (e) => {
+    const to = hex((e.detail && e.detail.tint) || BASE_BK), from = hex(TINT.backstage);
+    relit = { from, to, t0: performance.now(), dur: isReduced() ? 0 : 900 }; need = true;
+  });
 
   function initGL() {
     gl = cv.getContext('webgl2', { antialias: true, alpha: false, depth: false });
@@ -896,6 +904,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       cam = sample(a.keys, uu); a.onU && a.onU(uu); need = true; moved = true;
       if (k >= 1) { anim = null; a.done && a.done(); }
       if (!anim && queued && !exiting && !curtain) { const q = queued; queued = null; go(q); }   // a room tapped mid-flight
+    }
+    if (relit) {
+      const k = relit.dur ? Math.min(1, (now - relit.t0) / relit.dur) : 1, u = ease(k), c = relit.from.map((v, i) => lerp(v, relit.to[i], u));
+      TINT.backstage = toHex(c); tintArr.set(c, SEC.indexOf('backstage') * 3); need = true;
+      if (k >= 1) relit = null;
     }
     const live = !!gl && !isReduced() && rise > 0.001;            // the dust breathes: draw every frame (every other on Light)
     odd = !odd;
