@@ -28,7 +28,7 @@ export const UI = { more: 'More about this scene', close: 'Close', giselles: 'Th
   foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Behind the story', credit: 'Picture' };
 
 export const LINES = [
-  'A vine-growers’ village in the hills of Thuringia at harvest time. Tap the glowing light for a print of the first Giselle.',
+  'The first scene of Gautier’s 1841 libretto. Tap the glowing light for a print of the first Giselle.',
   'Giselle lives in one cottage. Albrecht lives in another, disguised as the peasant Loys.',
   'Giselle plucks daisies to find out whether Loys loves her, and the test turns out well.',
   'Berthe, Giselle’s mother, worries about her delicate daughter. Tap the light for a print.',

@@ -14,10 +14,10 @@ const store = {
 
 // DRAFT strings.
 const ACT_CARDS = [
-  { kick: 'Act I', title: 'A valley in Germany, among the hills of Thuringia, at harvest time',
+  { kick: 'Act I', title: 'Daylight, among the living',
     line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht (Albert in Gautier’s libretto), a nobleman in disguise.' },
-  { kick: 'Act II', title: 'Night in a moonlit forest beside a pond',
-    line: 'Giselle has died. Her grave lies in this forest, and at midnight the Wilis dance here: brides who died before their wedding day.' },
+  { kick: 'Act II', title: 'Night, among the dead',
+    line: 'Giselle has died. At midnight the Wilis rise around her grave: brides who died before their wedding day.' },
 ];
 const ORIENT = (coarse) => [
   { target: 'map', text: `The ballet in two acts and 11 scenes. ${coarse ? 'Drag up' : 'Scroll down'} to walk into the picture and back. Next and the dots change the scene; the dots show where you are, and ${coarse ? 'a tap' : 'a click'} on one goes there.` },

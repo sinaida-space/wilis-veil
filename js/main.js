@@ -289,8 +289,8 @@ const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|h
 // DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
 // DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the stage pictures.
 const LINES = [
-  coarse ? 'A vine-growers’ village in the hills of Thuringia at harvest time. Tap a glowing point for its story, then swipe up for the next scene.'
-    : 'A vine-growers’ village in the hills of Thuringia at harvest time. Click a glowing point for its story, then scroll down for the next scene.',
+  coarse ? 'The first scene of Gautier’s 1841 libretto. Tap a glowing point for its story, then swipe up for the next scene.'
+    : 'The first scene of Gautier’s 1841 libretto. Click a glowing point for its story, then scroll down for the next scene.',
   RAW_LINES[1],
   'Giselle plucks a daisy to find out whether Loys loves her, and the test turns out well.',
   'Berthe, Giselle’s mother, worries about her delicate daughter.',

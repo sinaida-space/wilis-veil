@@ -126,9 +126,11 @@ export const VERSIONS = [
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'],
   trailer: 'Materials', none: 'No official video found', official: 'Official channel',
   notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
-  privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims' };
+  privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Through a prism', prismNote: 'One lens, every version side by side. A name opens that version.', all: 'Every version' };
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
+import { PRISMS, brief } from './prisms.js';
+import { LIGHT } from './light.js';
 let MEDIA = null;
 import('./media.js').then((m) => { MEDIA = m.MEDIA || null; }).catch(() => {});
 function figHTML(id) {
@@ -147,7 +149,7 @@ function build() {
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'vs-h');
   root.innerHTML = `<div class="vs-sheet">
     <header class="vs-head"><span>Foyer de${NB}la${NB}danse · ${UI.title}</span><span class="vs-pos" aria-hidden="true"></span><button type="button" class="vs-close">${UI.close}</button></header>
-    <nav class="vs-toc" aria-label="${UI.title}"><ol>${VERSIONS.map((v, i) => `<li><button type="button" data-i="${i}">${t(v.name)} <span>${t(v.year)}</span></button></li>`).join('')}</ol></nav>
+    <nav class="vs-toc" aria-label="${UI.title}"><p class="vs-tl">${UI.prism}</p><ul class="vs-prisms">${PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}">${t(q.name)}</button></li>`).join('')}</ul><p class="vs-tl">${UI.all}</p><ol>${VERSIONS.map((v, i) => `<li><button type="button" data-i="${i}">${t(v.name)} <span>${t(v.year)}</span></button></li>`).join('')}</ol></nav>
     <article class="vs-panel"></article>
     <footer class="vs-nav"><button type="button" class="vs-prev">${UI.prev}</button><button type="button" class="vs-next">${UI.next}</button></footer>
   </div>`;
@@ -156,6 +158,8 @@ function build() {
   root.querySelector('.vs-prev').addEventListener('click', () => show(idx - 1, true));
   root.querySelector('.vs-next').addEventListener('click', () => show(idx + 1, true));
   root.addEventListener('click', (e) => {
+    const q = e.target.closest('[data-prism]'); if (q) { prism(q.dataset.prism, true); return; }
+    const g = e.target.closest('[data-go]'); if (g) { show(VERSIONS.findIndex((v) => v.id === g.dataset.go), true); return; }
     const b = e.target.closest('.vs-toc button'); if (b) { show(+b.dataset.i, true); return; }
     if (e.target.closest('.vs-play')) { play(e.target.closest('.vs-video')); return; }
     if (e.target.closest('.vs-claims') && onClaims) { const from = lastFocus; close(); onClaims(from); }
@@ -189,6 +193,30 @@ function play(box) {
   f.focus();
 }
 
+// A prism: one lens across every version (js/prisms.js).
+const srcHTML = (list) => (list && list.length ? `<ul class="lc-src">${list.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>` : '');
+function prism(key, focus) {
+  const q = PRISMS.find((x) => x.key === key) || PRISMS[0];
+  const p = root.querySelector('.vs-panel');
+  let rows = '';
+  if (q.light) {
+    rows = LIGHT.rows.map((r) => `<li class="pr-row"><p class="pr-who"><b>${t(r.name)}</b> <span>${t(r.year)}</span></p><p class="pr-where">${t(r.who)}</p><p>${t(r.lines.map((l) => l.t).slice(0, 2).join(' '))}</p>${srcHTML([...new Map(r.lines.flatMap((l) => l.s || []).map((w) => [w.u, w])).values()])}</li>`).join('');
+  } else {
+    const list = q.rows || VERSIONS.filter((v) => v[q.field]).map((v) => ({ id: v.id, t: brief(v[q.field]), s: v.sources }));
+    rows = list.map((r) => { const v = VERSIONS.find((x) => x.id === r.id); if (!v) return '';
+      return `<li class="pr-row"><p class="pr-who"><button type="button" data-go="${v.id}"><b>${t(v.name)}</b> <span>${t(v.year)}</span>${NB}→</button></p>${r.where ? `<p class="pr-where">${t(r.where)}</p>` : ''}<p>${t(r.t)}</p>${q.rows ? srcHTML(r.s) : ''}</li>`; }).join('');
+  }
+  p.innerHTML = `<p class="vs-k">${t(UI.prism)}</p><h2 id="vs-h" tabindex="-1">${t(q.name)}</h2>
+    <p class="pr-lede">${t(q.lede)}</p>${q.lede_s ? srcHTML(q.lede_s) : ''}<p class="pr-note">${t(UI.prismNote)}</p>
+    <ol class="pr-rows${q.key === 'where' ? ' pr-map' : ''}">${rows}</ol>`;
+  p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
+  root.querySelectorAll('.vs-toc button').forEach((b) => { if (b.dataset.prism === q.key) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  root.querySelector('.vs-pos').textContent = '';
+  root.scrollTop = 0; p.scrollTop = 0;
+  if (focus) root.querySelector('#vs-h').focus({ preventScroll: true });
+}
+export function openPrism(key, from) { lastFocus = from || document.activeElement; if (!root) build(); root.hidden = false; prism(key, true); }
+
 function show(i, focus) {
   idx = (i + VERSIONS.length) % VERSIONS.length;
   const v = VERSIONS[idx], H = UI.heads;
@@ -205,7 +233,8 @@ function show(i, focus) {
     <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${v.sources.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
     ${v.lifar ? `<button type="button" class="vs-claims">${t(UI.claims)}${NB}→</button>` : ''}</div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
-  root.querySelectorAll('.vs-toc button').forEach((b, k) => { if (k === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  root.querySelectorAll('.vs-toc button[data-i]').forEach((b, k) => { if (k === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  root.querySelectorAll('.vs-toc button[data-prism]').forEach((b) => b.removeAttribute('aria-current'));
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${VERSIONS.length}`;
   root.scrollTop = 0;
   if (focus) root.querySelector('#vs-h').focus({ preventScroll: true });
@@ -236,8 +265,9 @@ function close() {
 // The list in the Foyer room panel: one button per production.
 export function initFoyer(list, openClaims) {
   onClaims = openClaims;
-  list.innerHTML = VERSIONS.map((v) => `<li><button type="button" data-ver="${v.id}"><b>${t(v.name)}</b> <span>${t(v.year)}</span></button></li>`).join('');
-  list.addEventListener('click', (e) => { const b = e.target.closest('[data-ver]'); if (b) openVersion(b.dataset.ver, b); });
+  list.innerHTML = PRISMS.map((q) => `<li class="vs-fp"><button type="button" data-prism="${q.key}"><b>${t(q.name)}</b> <span>${t(UI.prism)}</span></button></li>`).join('')
+    + VERSIONS.map((v) => `<li><button type="button" data-ver="${v.id}"><b>${t(v.name)}</b> <span>${t(v.year)}</span></button></li>`).join('');
+  list.addEventListener('click', (e) => { const q = e.target.closest('[data-prism]'); if (q) { openPrism(q.dataset.prism, q); return; } const b = e.target.closest('[data-ver]'); if (b) openVersion(b.dataset.ver, b); });
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.
