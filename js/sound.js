@@ -26,7 +26,8 @@ const Sound = (() => {
   const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
   const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
-  const ACT2_AT = 0.45;              // progress where Act I hands over to Act II
+  const ACT2_AT = 0.45;
+  const DRONE_LEVEL = 0.35;          // comment 66f: less hum, the place itself (birds, leaves, water, night insects) carries the scene              // progress where Act I hands over to Act II
 
   // ---- Motifs from Adam's score. [semitones above the motif's tonic or null for a rest, beats (quarter = 1)] ----
   // Only transcribed motifs (notes !== null) ever play. Each surfaces rarely (MOTIF_CHANCE per phrase), stretched 3-6x.
@@ -180,6 +181,24 @@ const Sound = (() => {
     o.connect(g); g.connect(bus);
     const end = env(g, t, 0.08, vel, 0.04, 0.22);
     o.start(t); o.stop(end); claim([o, g], end);
+  }
+  // Cuckoo or owl: a round sine note with a soft onset and a slight fall (len in seconds).
+  function coo(bus, t, f, vel, len = 0.28) {
+    if (!room()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.02, t); o.frequency.exponentialRampToValueAtTime(f * 0.97, t + len);
+    lp.type = 'lowpass'; lp.frequency.value = f * 3; o.connect(lp); lp.connect(g); g.connect(bus);
+    const end = env(g, t, 0.06, vel, len * 0.6, len * 0.6);
+    o.start(t); o.stop(end); claim([o, g, lp], end);
+  }
+  // Cricket: a high tone chopped into a quick burst of pulses.
+  function cricket(bus, t, f, vel) {
+    if (!room()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), m = ctx.createGain(), am = ctx.createOscillator(), ad = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f; am.type = 'square'; am.frequency.value = rnd(28, 40); ad.gain.value = 0.5; m.gain.value = 0.5;
+    am.connect(ad); ad.connect(m.gain); o.connect(m); m.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.01); g.gain.setTargetAtTime(0, t + 0.07, 0.02);
+    const end = t + 0.2; o.start(t); am.start(t); o.stop(end); am.stop(end); claim([o, g, m, am, ad], end);
   }
   // Ghost sigh: sine glissando with a long swell, a breath in noise on top.
   function ghostSigh(bus, t, f0) {
@@ -396,24 +415,36 @@ const Sound = (() => {
       L.root = 62;                                                   // D4
       [[38, 0.016], [45, 0.012], [50, 0.012], [54, 0.009]].forEach(([m, lv]) => {   // D2 A2 D3 F#3, kept low: the themes carry the scene
         const g = ctx.createGain(), lp = ctx.createBiquadFilter(), f = mtof(m);
-        g.gain.value = lv; lp.type = 'lowpass'; lp.frequency.value = 650; lp.connect(g); g.connect(L.bus); L.nodes.push(g, lp);
+        g.gain.value = lv * DRONE_LEVEL; lp.type = 'lowpass'; lp.frequency.value = 650; lp.connect(g); g.connect(L.bus); L.nodes.push(g, lp);
         const a = L.osc('sine', f, lp), b = L.osc('triangle', f, lp); a.detune.value = 4; b.detune.value = -5;
-        L.lfo(g.gain, rnd(0.04, 0.09), lv * 0.5);
+        L.lfo(g.gain, rnd(0.04, 0.09), lv * 0.5 * DRONE_LEVEL);
       });
+      // Leaves: high pink noise in slow gusts, the same wind the trees of the print move in.
+      { const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.6; g.gain.value = 0.018;
+        n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g); L.lfo(g.gain, 0.06, 0.016); L.lfo(bp.frequency, 0.04, 900); }
+      // A stream below the village: a low murmur and small drops.
+      { const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 1.2; g.gain.value = 0.012;
+        n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g); L.lfo(g.gain, 0.21, 0.004); }
+      L.every(() => { const t = ctx.currentTime + 0.05; for (let i = 0; i < 3; i++) { const f = rnd(700, 1300); chirp(L.bus, t + i * rnd(0.05, 0.2), f, f * rnd(1.4, 1.9), 0.008); } }, 0.8, 2.2);
+      // A cuckoo far off, a falling minor third, sometimes twice.
+      L.every(() => { const t = ctx.currentTime + 0.1, f = rnd(640, 700), k = Math.random() < 0.5 ? 2 : 1;
+        for (let i = 0; i < k; i++) { coo(L.out, t + i * 0.9, f, 0.035); coo(L.out, t + i * 0.9 + 0.32, f * 0.84, 0.03); } }, 18, 40);
       const bellBus = ctx.createGain(); bellBus.gain.value = 1; bellBus.connect(L.out); L.nodes.push(bellBus);
       L.every(() => { const m = 62 + pick([0, 2, 4, 7, 9, 12, 14]); bellVoice(bellBus, mtof(m + 12), ctx.currentTime + 0.1, 0.022, 6); }, 9, 20);   // distant harvest bells
       const birdHP = ctx.createBiquadFilter(); birdHP.type = 'highpass'; birdHP.frequency.value = 1500; birdHP.connect(L.out); L.nodes.push(birdHP);
       L.every(() => {                                                // a small flock of chirps
         const k = 2 + ((Math.random() * 3) | 0), base = rnd(2400, 3800);
-        for (let i = 0; i < k; i++) { const f0 = base * rnd(0.9, 1.15); chirp(birdHP, ctx.currentTime + 0.1 + i * rnd(0.18, 0.32), f0, f0 * rnd(1.15, 1.5), 0.016); }
-      }, 3, 8);
+        for (let i = 0; i < k; i++) { const f0 = base * rnd(0.9, 1.15); chirp(birdHP, ctx.currentTime + 0.1 + i * rnd(0.18, 0.32), f0, f0 * rnd(1.15, 1.5), 0.026); }
+      }, 1.5, 5);
       L.every(() => {                                                // a songbird: a rising run, a trill, a call and its answer
         const t0 = ctx.currentTime + 0.1, base = rnd(2200, 3200), seq = pick([[1, 1.12, 1.26, 1.26, 1.5], [1.5, 1.26, 1.5, 1.26, 1, 1], [1, 1.19, 1.5, 1.19, 1.5, 1.78]]);
         let t = t0;
-        seq.forEach((r) => { chirp(birdHP, t, base * r, base * r * rnd(1.08, 1.3), 0.02); t += rnd(0.09, 0.15); });
+        seq.forEach((r) => { chirp(birdHP, t, base * r, base * r * rnd(1.08, 1.3), 0.032); t += rnd(0.09, 0.15); });
         for (let i = 0; i < 6; i++) { chirp(birdHP, t, base * 1.5, base * 1.62, 0.014); t += 0.06; }   // the trill
         t += 0.5; chirp(birdHP, t, base * 0.8, base * 1.1, 0.016); chirp(birdHP, t + 0.25, base * 0.85, base * 1.2, 0.014);
-      }, 7, 15);
+      }, 4, 10);
       L.every(() => L.phrase(FIGURES.act1, true), 14, 30);
     });
 
@@ -431,6 +462,7 @@ const Sound = (() => {
       L.lfo(g2.gain, 0.031, 0.014); L.lfo(b2.frequency, 0.052, 260);
       // very low drone, D1 and A1
       [[26, 0.03], [33, 0.018]].forEach(([m, lv]) => {
+        lv *= DRONE_LEVEL;
         const g = ctx.createGain(); g.gain.value = lv; g.connect(L.bus); L.nodes.push(g);
         const a = L.osc('sine', mtof(m), g), b = L.osc('triangle', mtof(m), g); a.detune.value = 3; b.detune.value = -4;
         L.lfo(g.gain, 0.05, lv * 0.35);
@@ -445,6 +477,14 @@ const Sound = (() => {
         vg.gain.setTargetAtTime(rnd(0.05, 0.11), t, 2.4);              // swell in
         vg.gain.setTargetAtTime(0.0, t + rnd(5, 8), 3.2);              // fade back to breath
       }, 11, 22);
+      // Night insects: crickets in short pulsed bursts, a little apart, so they answer each other.
+      L.every(() => { const t = ctx.currentTime + 0.05, f = rnd(4000, 4700), k = 3 + ((Math.random() * 4) | 0);
+        for (let i = 0; i < k; i++) cricket(L.bus, t + i * 0.13, f, 0.012); }, 0.7, 2.4);
+      // An owl: a low hoot, a pause, two more.
+      L.every(() => { const t = ctx.currentTime + 0.1, f = rnd(360, 410);
+        coo(L.out, t, f, 0.03, 0.5); coo(L.out, t + 0.9, f * 0.96, 0.022, 0.25); coo(L.out, t + 1.25, f * 0.96, 0.026, 0.6); }, 20, 45);
+      // The pond: a slow lap and a drop now and then.
+      L.every(() => { const f = rnd(500, 900); chirp(L.bus, ctx.currentTime + 0.05, f, f * rnd(1.6, 2.2), 0.01); }, 2, 6);
       L.every(() => ghostSigh(L.bus, ctx.currentTime + 0.2, mtof(pick([62, 65, 69, 74, 77]))), 14, 28);
       L.every(() => L.phrase(FIGURES.act2, false), 14, 28);
     });
@@ -456,7 +496,7 @@ const Sound = (() => {
     if (scene === 'theatre') return { plan: 0, theatre: 1, act1: 0, act2: 0, street: 0 };
     if (scene === 'street') return { plan: 0, theatre: 0.1, act1: 0, act2: 0, street: 1 };
     const s = scene === 'act2' ? Math.max(smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress), 0.999) : smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress);
-    return { plan: 0, theatre: 0.12 * (1 - s), act1: 1 - s, act2: s, street: 0 };
+    return { plan: 0, theatre: 0.04 * (1 - s), act1: 1 - s, act2: s, street: 0 };
   }
   function applyMix(tc) {
     if (!ready) return;
@@ -690,8 +730,7 @@ const Sound = (() => {
   // While a cue plays, the act layers keep their drones, birds and wind but leave the melodic phrases to the cue.
   const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, FLOW_REST = [2.5, 5];   // FLOW_REST: the breath between phrases (s)
   const MINOR = (s) => { const pc = ((s % 12) + 12) % 12; return pc === 4 || pc === 9 || pc === 11 ? s - 1 : s; };   // major 3rd, 6th, 7th down a semitone
-  // Original figures, not quotations: a horn call in the hunting manner, a peasant dance tune, dawn bell fragments.
-  const HORN_CALL = [[0, 1], [4, 0.5], [7, 1.5], [null, 0.5], [7, 0.5], [4, 0.5], [0, 2]];
+  // Original figures, not quotations: a peasant dance tune, dawn bell fragments.
   const HARVEST = [[0, 0.5], [2, 0.5], [4, 0.5], [7, 1], [4, 0.5], [2, 0.5], [0, 1], [null, 0.5], [7, 0.5], [9, 0.5], [7, 0.5], [4, 0.5], [2, 1.5]];
   const DAWN_BELLS = [[[0, 1], [4, 1], [7, 2]], [[7, 1], [4, 1], [2, 1], [0, 3]], [[12, 1.5], [7, 1.5], [4, 3]]];
   const V = {
@@ -732,20 +771,20 @@ const Sound = (() => {
   const CUES = [
     { name: 'Dawn on the hill: Giselle\'s entrance, slow, on a flute over a D major drone', wet: 0.6,
       drone: [[50, 0.02], [57, 0.014]], every: [16, 26],
-      phrase: (S, n) => cuePhrase(S, n % 2 ? N('giselle').slice(8) : N('giselle').slice(0, 8), { root: 74, beat: 0.9, vel: 0.04, voice: V.flute }) },
+      phrase: (S, n) => cuePhrase(S, n % 2 ? [...N('valse'), [null, 1], ...N('giselle')] : [...N('giselle'), [null, 1.5], ...N('valse')], { root: 74, beat: 0.9, vel: 0.04, voice: V.flute }) },
     { name: 'Two doors: the love theme, tender, flute with a soft pad an octave below', wet: 0.55,
       drone: [[50, 0.018], [54, 0.011], [57, 0.013]], every: [18, 26],
       phrase: (S) => cuePhrase(S, N('love'), { root: 74, beat: 0.95, vel: 0.038, voice: V.flute, under: [V.pad, -12, 0.022] }) },
     { name: 'The petals: love theme fragments in high bells, left open on the dominant', wet: 0.7,
       drone: [[45, 0.016], [52, 0.011]], every: [13, 20],
-      phrase: (S, n) => cuePhrase(S, n % 2 ? N('love').slice(2, 10) : N('love').slice(0, 7), { root: 86, beat: 1.1, vel: 0.028, voice: V.bell }) },
+      phrase: (S, n) => cuePhrase(S, n % 2 ? [...N('love').slice(2), [null, 1], ...N('love').slice(0, 7)] : N('love'), { root: 86, beat: 1.1, vel: 0.028, voice: V.bell }) },
     { name: 'Berthe\'s warning: the Wilis\' theme low and slow on a clarinet, ghost sighs', wet: 0.75,
       drone: [[38, 0.028], [45, 0.016]], every: [18, 28],
       start: (S) => S.every(() => ghostSigh(S.bus, ctx.currentTime + 0.2, mtof(pick([69, 74]))), 22, 34, 9),
       phrase: (S) => cuePhrase(S, N('wilis'), { root: 62, beat: 1.3, vel: 0.03, voice: V.tone('clar', { lp: 3 }) }) },
-    { name: 'Horns: a distant horn call and its echo (original figure)', wet: 0.95,
+    { name: 'Horns: Adam\'s hunt call (La Chasse) and its echo', wet: 0.95,
       drone: [[38, 0.02], [50, 0.012]], every: [14, 22],
-      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.034, voice: h, once: true }); cuePhrase(S, HORN_CALL, { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1, once: true }); } },
+      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, N('chasse'), { root: 62, beat: 0.7, vel: 0.034, voice: h, once: true }); cuePhrase(S, N('chasse'), { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1, once: true }); } },
     { name: 'Harvest and the reveal: a dance tune in bells, then flute, turning minor and out of tune', wet: 0.55,
       drone: [[50, 0.018], [57, 0.012]], every: [12, 18],
       start: (S) => { const g = S.drone(51, 0); g.gain.setTargetAtTime(0.011, ctx.currentTime + 14, 8); },   // E-flat creeps in against D
@@ -763,7 +802,8 @@ const Sound = (() => {
       phrase: (S) => { timpVoice(S.bus, mtof(38), ctx.currentTime + 0.2, 0.06); cuePhrase(S, N('wilis'), { root: 62, beat: 0.9, vel: 0.03, voice: V.strings, under: [V.tone('clar'), 12, 0.018] }); } },
     { name: 'Albrecht\'s entrance: the love theme in minor, low strings in the dark', wet: 0.75,
       drone: [[38, 0.024], [41, 0.011], [45, 0.014]], every: [18, 26],
-      phrase: (S) => cuePhrase(S, N('love'), { root: 50, beat: 1.1, vel: 0.034, voice: V.strings, map: MINOR, under: [V.pad, 12, 0.014] }) },
+      phrase: (S, n) => (n % 2 ? cuePhrase(S, [...N('pdd'), [null, 1], ...N('love')], { root: 62, beat: 1.0, vel: 0.03, voice: V.strings, under: [V.pad, -12, 0.012] })
+        : cuePhrase(S, [...N('love'), [null, 1.5], ...N('pdd')], { root: 50, beat: 1.1, vel: 0.034, voice: V.strings, map: MINOR, under: [V.pad, 12, 0.014] })) },
     { name: 'Dawn and the ending: a soft A to D cadence, then bells as the light returns', wet: 0.7,
       drone: [[50, 0.016], [57, 0.012], [62, 0.008]], every: [11, 18],
       start: (S) => { const t = ctx.currentTime + 1.5; [57, 61, 64].forEach((m) => padVoice(S.bus, mtof(m), t, 4, 0.02)); [50, 54, 57, 62].forEach((m) => padVoice(S.bus, mtof(m), t + 4.5, 10, 0.018)); },
@@ -798,7 +838,7 @@ const Sound = (() => {
     d.gain.value = 1 - C.wet * 0.5; w.gain.value = C.wet;
     S.out.connect(d); d.connect(dry); S.out.connect(w); w.connect(wetIn);
     S.bus = ctx.createGain(); S.bus.connect(S.out);
-    S.droneBus = ctx.createGain(); S.droneBus.connect(breath); breath.connect(S.bus);
+    S.droneBus = ctx.createGain(); S.droneBus.gain.value = DRONE_LEVEL; S.droneBus.connect(breath); breath.connect(S.bus);
     lfo.frequency.value = rnd(0.04, 0.07); depth.gain.value = 0.18; lfo.connect(depth); depth.connect(breath.gain); lfo.start();   // the drone breathes
     S.srcs.push(lfo); S.nodes.push(S.out, d, w, S.bus, S.droneBus, breath, lfo, depth);
     S.drone = (m, lv) => {
