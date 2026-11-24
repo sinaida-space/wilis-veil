@@ -244,7 +244,7 @@ function sampleImage(im, idx) {
 
 // The same volume as a displaced grid (Light, and the far fill under the splats in Full). Per vertex: position, the
 // picture place (u, t), (opacity, tear): tear grows where neighbouring vertices sit at very different distances.
-const MX = 200, MY = 120;
+const MX = 320, MY = 192;   // under 65,536 vertices (16-bit indices)
 function buildMesh(im, idx) {
   const M = margins(idx), E = PAINTINGS[idx].home, v = new Float32Array(MX * MY * 7), dist = new Float32Array(MX * MY);
   for (let y = 0; y < MY; y++) for (let x = 0; x < MX; x++) {
@@ -726,6 +726,7 @@ function inPrint(e, d, i, tn, aspect, shift) {
 
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
+  const ANISO = gl.getExtension('EXT_texture_filter_anisotropic');
   const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF), PS0 = compile(gl, SV, SF);
   // Per act: the picture as a mipmapped texture, its pixels and depth, the splats (built only for Full, once), the
   // mesh (always, it is small), the glow set.
@@ -779,6 +780,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      if (ANISO) gl.texParameterf(gl.TEXTURE_2D, ANISO.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));   // the ink stays sharp on the slanted ground
       // Mirrored: past the picture's edges the world goes on as the picture's mirror image (see worldAt).
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
       acts[i].tex = t; acts[i].texW = img.naturalWidth || img.width; acts[i].im = im;
@@ -842,6 +844,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const MAD = 6, madA = si === MAD ? 1 - smoothstep(0, 0.5, sf) : sn === MAD ? smoothstep(0.5, 1, sf) : 0;   // how far into the mad scene the walk is
     const pa = SCENES[si].pic, pb = SCENES[sn].pic, pf = PAINTINGS.map(() => 0);
     if (pa === pb) pf[pa] = 1; else { pf[pa] = 1 - smoothstep(0.35, 0.85, sf); pf[pb] = smoothstep(0.15, 0.6, sf); }
+    // Splats only carry the change of print (the dust); on a print the sharp relief leads (comment 66d: blur, speed).
+    const dust = !T.splat || pa === pb ? 0 : Math.sin(Math.PI * smoothstep(0.1, 0.9, sf));
     const gOff = OFF[pa].map((x, k) => lerp(x, OFF[pb][k], smoothstep(0, 1, sf)));
     for (let k = -1; k <= 2; k++) { const j = clamp(si + k, 0, SCENES.length - 1); want(SCENES[j].pic); }
     cur = sf < 0.5 ? pa : pb;
@@ -916,13 +920,13 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       // The far fill carries enough weight to cover on its own, so nothing behind a torn step is ever black; the
       // relief at true depth lies under the splats in Full too (light enough that any splat outweighs it), so a gap
       // between splats or a dissolved near splat shows the picture at its own depth.
-      pass(P.far * 1.1 / P.home[2], 2.0, 2.5, 2);
-      pass(0, T.splat ? 0.12 : 4, T.splat ? 0.5 : 0, T.splat ? 0.15 : 0.5);   // under the splats only gentle slopes: a stretched sheet reads as spikes
+      pass(P.far * 1.1 / P.home[2], 2.0, lerp(1.0, 2.5, dust), 2);
+      pass(0, lerp(4, 0.12, dust), lerp(-0.6, 0.5, dust), lerp(0.8, 0.15, dust));   // under the splats only gentle slopes: a stretched sheet reads as spikes
     };
 
     // 1. The worlds: the mesh, then the splats, with a short long-exposure while things move, none when calm.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
-    const decay = st.calm || !fmt.hdr || fresh || !T.splat ? 0 : (st.moving ? 0.6 : 0.3);
+    const decay = st.calm || !fmt.hdr || fresh || dust < 0.05 ? 0 : (st.moving ? 0.6 : 0.3) * dust;
     fresh = false;
     gl.bindVertexArray(null);
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ.p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -939,8 +943,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.drawElements(gl.TRIANGLES, shell.n, gl.UNSIGNED_SHORT, 0);
     });
     acts.forEach((a, i) => { if (pf[i] >= 0.003) mesh(a, i); });
-    if (T.splat) {
-      common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true); });
+    if (T.splat && dust > 0.01) {
+      common(); acts.forEach((a, i) => { if (pf[i] >= 0.003) points(a, i, true, { off: OFF[i], form: pf[i], share: dust }); });
       // The mad scene remembers: as Giselle relives the daisy and the dance with Loys, the village of the first scenes
       // gathers half-way out of the dust behind the harvest crowd, a third of its splats, strongest in a fit, and
       // trembling with the same fits; it never quite forms, and it lifts again as the walk leaves the scene.
