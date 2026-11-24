@@ -490,7 +490,9 @@ async function init() {
     // Down walks forward, as the wheel does; W and S keep the game-pad sense.
     if (e.code === 'PageDown') { e.preventDefault(); if (!e.repeat) step(1); }
     else if (e.code === 'PageUp') { e.preventDefault(); if (!e.repeat) step(-1); }
-    else if (['ArrowDown', 'KeyW', 'ArrowUp', 'KeyS'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
+    else if (['ArrowDown', 'KeyW', 'ArrowUp', 'KeyS'].includes(e.code)) {   // a tap walks a quarter scene; holding keeps walking
+      e.preventDefault(); if (!e.repeat) walkBy(e.code === 'ArrowDown' || e.code === 'KeyW' ? 2.5 : -2.5); keys.add(e.code);
+    }
     else if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
