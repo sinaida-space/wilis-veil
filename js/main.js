@@ -497,7 +497,7 @@ async function init() {
   addEventListener('blur', () => keys.clear());
 
   // ---------- Frame ----------
-  let s = sOf(prog), sv = 0, lastProg = prog, yaw = 0, pitch = 0, raf = 0;
+  let s = sOf(prog), sv = 0, lastProg = prog, yaw = 0, pitch = 0, raf = 0, warmed = false;
   // Steady frames or fewer points: a slow second (after the first two in a scene) drops a step. Never upward,
   // never a reallocation, so the step itself cannot hitch.
   function adapt(dt) {
@@ -521,7 +521,13 @@ async function init() {
     }
     D.frame(prog, ANCHORS, entered && !pel.covering, Math.abs(progTarget - prog) < 0.004);
     walkline.style.transform = `scaleX(${prog.toFixed(4)})`;
-    if (pel.covering) { perf.since = time + 1; return; }   // the theatre covers the world: it rests
+    if (pel.covering) {   // the theatre covers the world: it rests
+      perf.since = time + 1;
+      // Once, as soon as the first two prints are built: one hidden frame of the walk, so the GPU prepares every
+      // program the walk uses here, under the theatre, and the first frame after Begin does not stall.
+      if (!warmed && acts.loaded) { warmed = true; acts.draw({ s: 0, prog: 0, t: 4, calm: true, yaw: 0, pitch: 0, arrive: [0, 0], moving: false, fade: 1 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
+      return;
+    }
     time += dt;
     if (!reduced) mtime += dt;   // Light keeps its drifting particles; reduced motion stops them
     // Reduced motion: fade out, move, fade in.

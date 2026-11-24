@@ -1010,7 +1010,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
   }
   // The graphics choice (the gate, the menu): the one place a tier reallocates; Full builds its splats once.
   function retier(t) { Object.assign(T, t); alloc(); build(); }
-  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps} ×${T.dpr}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n), paths.map((g) => g.n)); } };
+  return { draw, project, anchor, stepDown, retier, get loaded() { return [0, 1].every((i) => acts[i].mesh && (!T.splat || acts[i].paint.va)); }, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps} ×${T.dpr}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n), paths.map((g) => g.n)); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
