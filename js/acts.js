@@ -41,14 +41,15 @@ export const PAINTINGS = [
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
     credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public\u00a0domain.' },
-  { src: 'assets/acts/act-dawn-1845.webp', depth: 'assets/acts/act-dawn-1845-depth.webp', aspect: 1400 / 1686, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Mlle Carlotta Grisi dans Giselle, anonymous lithograph, 1845. New York Public Library. Public\u00a0domain.' },
+  // Act II: the forest of Les Beautés de l'Opéra (1845), the same book as Act I, so both acts are one hand.
+  { src: 'assets/acts/act-clearing-1845.webp', depth: 'assets/acts/act-clearing-1845-depth.webp', aspect: 1600 / 984, act: 1, near: 5, far: 50, n: 130000,
+    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
   { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public\u00a0domain.' },
-  { src: 'assets/acts/act-myrtha-1844.webp', depth: 'assets/acts/act-myrtha-1844-depth.webp', aspect: 2715 / 3380, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Madlle. Fleury, Myrtha in Giselle, lithograph, 1844. New York Public Library. Public\u00a0domain.' },
-  { src: 'assets/acts/act-wilis-1847.webp', depth: 'assets/acts/act-wilis-1847-depth.webp', aspect: 3205 / 4469, act: 1, near: 5, far: 50, n: 120000,
-    credit: 'Miss Emma Harding as Queen of the Wilis, in The Phantom Dancers, lithograph, 1847. New York Public Library. Public\u00a0domain.' },
+  { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', aspect: 1600 / 990, act: 1, near: 5, far: 50, n: 130000,
+    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+  { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, act: 1, near: 5, far: 50, n: 130000,
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
   { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
@@ -94,15 +95,15 @@ const stand = (i, eye, look) => {
 export const SCENES = [
   { ...stand(0, [0.5, 0.52, 3, 0], [0.5, 0.42, 0.05]), act: 0, pic: 0, print: [0.4, 0.56] },         // the village: under the arch of leaves
   { ...stand(0, [0.5, 0.9, 5.5, 1.3], [0.5, 0.6, 0.3]), act: 0, pic: 0, print: null },              // two doors: on the stage between them
-  { ...stand(2, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.5]), act: 0, pic: 2, print: null },              // Giselle and Loys: the waltz under the tree
+  { ...stand(0, [0.65, 0.9, 4, 0.5], [0.82, 0.86, 0.5]), act: 0, pic: 0, print: null },              // the petals: Giselle and Loys in the village, further in
   { ...stand(4, [0.5, 0.9, 4, 0.8], [0.45, 0.58, 0.45]), act: 0, pic: 4, print: [0.2, 0.7] },   // the cottage: Berthe's warning
   { ...stand(8, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.4]), act: 0, pic: 8, print: [0.8, 0.6] },   // up the road toward the castle: the hunt
   { ...stand(7, [0.5, 0.9, 4, 0.8], [0.5, 0.45, 0.4]), act: 0, pic: 7, print: null },             // the centre of the stage: the harvest
   { ...stand(9, [0.5, 0.9, 4, 0.8], [0.45, 0.6, 0.4]), act: 0, pic: 9, print: [0.2, 0.75] },     // the centre again: the sword, the mad scene
   { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
-  { ...stand(5, [0.5, 0.8, 4, 0.8], [0.5, 0.25, 0.35]), act: 1, pic: 5, print: null },           // among the Wilis: Myrtha
-  { ...stand(6, [0.5, 0.85, 4, 0.8], [0.5, 0.3, 0.35]), act: 1, pic: 6, print: null },           // the path into the forest: Albrecht
-  { ...stand(3, [0.5, 0.88, 4, 0.8], [0.45, 0.62, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn over the lake, the cross
+  { ...stand(5, [0.52, 0.85, 4, 0.8], [0.55, 0.58, 0.4]), act: 1, pic: 5, print: null },           // among the Wilis: the clearing under the trees where they gather, the lake behind
+  { ...stand(6, [0.55, 0.85, 4, 0.8], [0.55, 0.52, 0.35]), act: 1, pic: 6, print: null },           // Albrecht and his squire on the path, the cross across the pond
+  { ...stand(3, [0.5, 0.88, 4, 0.8], [0.53, 0.55, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn: Giselle in the light of the clearing, Albrecht reaching for her, the cross on the left
 ];
 
 // ---------- One stage ----------
@@ -111,7 +112,27 @@ export const SCENES = [
 // its paper layers unfolding from the floor like a pop-up book. Around the sets stands the stage box (buildShell): its
 // floor, wings, borders and back wall wear the current print, blurred, so from any place on the rails and any turn
 // of the view the frame is full.
+// The path into the picture: the walk only goes forward. Scenes on the same set are stations deeper along it, STEP
+// metres apart, between its paper layers. The next set is placed EXIT metres ahead of the last station of the one
+// before, so the walk carries on forward through the dissolve: the old set lifts as the visitor passes into it and
+// the new one gathers in front. OFF moves each set to its place on the path; eyes and looks are in world space.
+const STEP = 1.8, EXIT = 9;
+// Light draws each set as one displaced sheet, which tears when the eye goes in among its layers: it walks a third as deep.
+let DEEP = 1;
 export const OFF = PAINTINGS.map(() => [0, 0, 0]);
+{
+  let prev = null, depth = 0;
+  SCENES.forEach((sc, j) => {
+    const same = prev && SCENES[j - 1].pic === sc.pic;
+    depth = same ? depth + STEP : 0;
+    if (!same && prev) { const o = OFF[sc.pic]; for (let k = 0; k < 3; k++) o[k] = prev[k] - sc.eye[k] + (k === 2 ? -EXIT : 0); }
+    const o = OFF[sc.pic];
+    sc.eye = [sc.eye[0] + o[0], sc.eye[1] + o[1], sc.eye[2] + o[2]];
+    sc.look = [sc.look[0] + o[0], sc.look[1] + o[1], sc.look[2] + o[2]];
+    sc.deep = depth;
+    prev = [sc.eye[0], sc.eye[1], sc.eye[2] - depth];
+  });
+}
 // How far the view may turn off the rails (radians), and how far the visitor may walk along it (metres): soft limits,
 // so a drag still answers but never looks past the box.
 const YAW_MAX = 0.32, PITCH_MAX = 0.14, WALK_MIN = -2.5, WALK_MAX = 3.5;
@@ -648,9 +669,9 @@ const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function cameraAt(s, yaw, pitch, t, walk = 0) {
   yaw = soft(yaw, YAW_MAX); pitch = soft(pitch, PITCH_MAX); walk = clamp(walk, WALK_MIN, WALK_MAX);
   const i = clamp(Math.floor(s), 0, SCENES.length - 2), f0 = clamp(s - i, 0, 1), f = f0 * f0 * (3 - 2 * f0), a = SCENES[i], b = SCENES[i + 1];
-  const arc = Math.sin(Math.PI * f0), pull = arc * (i === 6 ? 4 : 0.4);
-  const e = a.eye.map((x, k) => lerp(x, b.eye[k], f) + (k === 2 ? pull : k === 1 ? pull * 0.3 : 0));
+  const e = a.eye.map((x, k) => lerp(x, b.eye[k], f));
   const l = a.look.map((x, k) => lerp(x, b.look[k], f));
+  const deep = lerp(a.deep, b.deep, f) * DEEP; e[2] -= deep; l[2] -= deep;
   e[0] += Math.sin(t * 0.21) * 0.05; e[1] += Math.sin(t * 0.17) * 0.03;
   let d = sub3(l, e);
   const len = Math.hypot(...d), cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -781,6 +802,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     for (let k = -1; k <= 2; k++) { const j = clamp(si + k, 0, SCENES.length - 1); want(SCENES[j].pic); }
     cur = sf < 0.5 ? pa : pb;
     if (cur !== credited && onCredit) { credited = cur; onCredit(PAINTINGS[cur].credit); }
+    DEEP = T.splat ? 1 : 0.35;
     cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0);
     const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2), focal = h / 2 / tn;
     const z = (() => { const d = sub3(cam.e, cam.l), l = Math.hypot(...d); return d.map((x) => x / l); })();
@@ -844,11 +866,11 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     // The stage box first: it only shows where no set covers, so the frame is never black.
     gl.useProgram(PS.p);
-    gl.uniformMatrix4fv(PS.U.uVP, false, VP); gl.bindVertexArray(shell.va); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(PS.U.uTex, 0);
+    gl.bindVertexArray(shell.va); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(PS.U.uTex, 0);
     if (PS.U.uLT) gl.uniform1f(PS.U.uLT, st.calm ? 0 : st.t);
     acts.forEach((a, i) => {
       if (pf[i] < 0.003 || !a.tex) return;
-      gl.uniform3fv(PS.U.uHome, PAINTINGS[i].home); gl.uniform2f(PS.U.uCanvas, W, HT[i]); gl.uniform1f(PS.U.uHand, PAINTINGS[i].act === 0 ? 1 : 0);
+      gl.uniformMatrix4fv(PS.U.uVP, false, tr(VP, OFF[i])); gl.uniform3fv(PS.U.uHome, PAINTINGS[i].home); gl.uniform2f(PS.U.uCanvas, W, HT[i]); gl.uniform1f(PS.U.uHand, PAINTINGS[i].act === 0 ? 1 : 0);
       gl.uniform1f(PS.U.uWt, 0.12 * pf[i]); gl.bindTexture(gl.TEXTURE_2D, a.tex);
       gl.drawElements(gl.TRIANGLES, shell.n, gl.UNSIGNED_SHORT, 0);
     });
@@ -860,7 +882,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     const F = PFg.U;
     gl.useProgram(PFg.p);
     gl.uniform2f(F.uRes, fw, fh); gl.uniform2f(F.uTan, tn * aspect, tn); gl.uniform1f(F.uShift, shift);
-    gl.uniform3fv(F.uEye, cam.e); gl.uniform3fv(F.uFw, fwd); gl.uniform3fv(F.uR, xr); gl.uniform3fv(F.uU, yu);
+    gl.uniform3fv(F.uEye, sub3(cam.e, gOff)); gl.uniform3fv(F.uFw, fwd);   // the haze travels with the set gl.uniform3fv(F.uR, xr); gl.uniform3fv(F.uU, yu);
     gl.uniform3fv(F.uSun, L.sun); gl.uniform3fv(F.uSunC, L.sunC); gl.uniform3fv(F.uAmb, L.amb);
     // One glow: the low sun at the castle side in Act I; a moon glow over the lake in Act II,
     // brighter as the Wilis rise.
