@@ -318,7 +318,8 @@ const PIT_UI = {
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',
   pick: 'Which one was the Wilis’ theme?',
-  silent: 'Sound is off. Turn it on with the sound switch to play the themes.',
+  silent: 'Sound is off.',
+  soundOn: 'Turn sound on and play',
   right: 'Yes, that slow, sinking phrase is the Wilis’ theme. The dance historian Poesio, as Dawn Urista cites him, points out that it returns in the mad scene, where Giselle hears it as if her name were being called (Urista, 2011).',
   wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
 };
@@ -617,6 +618,13 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
     });
   }
+  // Sound is off: say so, with a button that turns it on (the same switch as at the top) and tries again.
+  function silentMsg(res, retry) {
+    res.textContent = `${PIT_UI.silent} `;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pel-snd-on'; b.textContent = PIT_UI.soundOn;
+    b.addEventListener('click', () => { const sw = document.getElementById('snd'); if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click(); res.textContent = ''; setTimeout(retry, 150); });
+    res.append(b);
+  }
   // The orchestra: three themes in turn, and a section the visitor brings forward (Sound.focus). Tap again to hear everyone.
   function orchStopped(s) {
     Sound.orchestra(false);
@@ -628,7 +636,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (!on) { orchStopped(s); return; }
     s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     const ok = await Sound.orchestra(true);
-    if (!ok) { res.textContent = PIT_UI.silent; return; }
+    if (!ok) { silentMsg(res, () => orchToggle(s, btn)); return; }
     btn.setAttribute('aria-pressed', 'true'); btn.querySelector('.pm-t').textContent = ORCH_UI.stop;
   }
   function orchFocus(s, btn) {
@@ -653,7 +661,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       await new Promise((r) => setTimeout(r, 400));
     }
     start.disabled = false; finding = false;
-    if (silent) { res.textContent = PIT_UI.silent; return; }
+    if (silent) { silentMsg(res, () => findStart(s)); return; }
     if (s.hidden) return;
     opts.forEach((b) => { b.disabled = false; }); start.textContent = PIT_UI.again; res.textContent = PIT_UI.pick;
   }

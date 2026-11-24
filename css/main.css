@@ -1404,3 +1404,8 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 /* The pit's orchestra: five sections to bring forward, two columns on a phone. */
 .pel-sections { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); margin-top: 6px; }
 .pel-orch { margin-top: 8px; }
+
+/* Pit: the inline switch that turns sound on when it is off. */
+.pel .pel-ores .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
+.pel .pel-ores .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
+.pel .pel-ores .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
