@@ -1,3 +1,4 @@
+@import url("tokens.css");
 @font-face {
   font-family: "Inter";
   src: url("../fonts/Inter-var.woff2") format("woff2");
@@ -7,19 +8,6 @@
 
 /* After the idea of Hofmann's Giselle poster (1959): black ground, the title as the main event,
    small details beside it, the soft image of the Wilis glowing to the right. */
-:root {
-  --font: "Inter", system-ui, sans-serif;   /* the one font switch */
-  --ink: #000;
-  --paper: #f2f0ec;
-  --silver: #c4c1bb;
-  --grey: #95928d;
-  --bl: 8px;
-  --gutter: clamp(16px, 2.2vw, 36px);
-  --small: 13px;
-  --T: min(40vh, 21vw);                      /* the title's size */
-  --col: calc(var(--T) * 0.8);               /* the width of one title column */
-  --cols: 2;                                 /* desktop: one column per word */
-}
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -873,16 +861,6 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 }
 
 /* ---------- Pass 20A: the theatre in points and fog, a gaslight tint per section ---------- */
-:root {
-  --tint-act1: #c9a46c;        /* warm amber */
-  --tint-act2: #8fa5c2;        /* moon blue */
-  --tint-foyer: #c3a0a4;       /* rose */
-  --tint-archive: #a68e70;     /* sepia */
-  --tint-auditorium: #b5736a;  /* red velvet, apart from the amber of Act I */
-  --tint-rue: #93a98b;         /* gas green */
-  --tint-backstage: #a39dbb;   /* lavender */
-  --tint-pit: #a99a58;         /* brass */
-}
 .pel-tag.room.on:hover, .pel-tag.room.hot, .pel-tag.lead.room.on:hover, .pel-tag.lead.room.hot { background: var(--t, var(--pi)); color: #0b0b0b; }
 .pel-tag.room:focus-visible { outline-color: var(--t, var(--pi)); }
 .pel-rooms button { box-shadow: inset 0 0 0 transparent; transition: padding 0.25s ease, box-shadow 0.25s ease; }
