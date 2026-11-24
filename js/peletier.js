@@ -601,7 +601,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.querySelector('h3').textContent = SEC_NAME[k];
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
-      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const og = e.target.closest('[data-orch]');
       if (og && typeof Sound !== 'undefined' && Sound.orchestra) { orchToggle(s, og); return; }
       const fo = e.target.closest('[data-focus]');
@@ -782,6 +782,13 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     return k;
   };
 
+  const TURN = 0.045;
+  let turnT = 0, turnV = 0;
+  function orbit(c, a) {
+    if (!a) return c;
+    const d = sub(c.e, c.t), cs = Math.cos(a), sn = Math.sin(a);
+    return { ...c, e: [c.t[0] + d[0] * cs + d[2] * sn, c.e[1] + Math.sin(a * 2.3) * 0.4, c.t[2] - d[0] * sn + d[2] * cs] };
+  }
   function matrices(c, aspect) {
     const f = 1 / Math.tan((c.f * Math.PI) / 360), n = 0.2, fa = Math.max(700, Math.hypot(...sub(c.e, c.t)) * 1.6);   // the plan camera can stand far off on a small box
     let up = [0, 1, 0];
@@ -823,7 +830,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (!gl) return;
     resize(); targets(cv.width, cv.height);
     const w = cv.width, h = cv.height, fd = level === 0 ? 3 : 2, fw = Math.max(1, Math.round(w / fd)), fh = Math.max(1, Math.round(h / fd));
-    const m = matrices(cam, w / h); VP = m.M; basis = m;
+    // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
+    turnV += (turnT - turnV) * (isReduced() ? 1 : 0.05); if (Math.abs(turnT - turnV) > 1e-4) need = true;
+    const m = matrices(orbit(cam, turnV), w / h); VP = m.M; basis = m;
     const dark = sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
@@ -969,7 +978,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   function showPanel(k, on) {
     const panel = $(`pel-${k}`);
     if (!panel) return;
-    panel.hidden = !on;
+    panel.hidden = !on; turnT = 0;
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
