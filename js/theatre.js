@@ -1,0 +1,281 @@
+// Paper theatre (comment 67e): the prints of Giselle cut into layers by their depth maps and set up on a stage as
+// flats, the way a toy theatre of the 1840s stands its wings, borders and backcloth one behind the other. Every flat
+// is made of points of the print itself. A change of set works like the stage machinery: the wings slide off into
+// the side, the borders fly up, and the next set comes in the same way, shedding a little dust as it moves.
+import { PAINTINGS, SCENES } from './acts.js';
+import { TITLES } from './programme.js';
+
+const K = 5;            // flats per set, front (0) to backcloth (K - 1)
+const GAP = 1.7;        // metres between flats
+const W = 10;           // width of the proscenium opening
+const D = 15;           // the seat: distance of the eye from the front flat
+const GX = 440;         // points across one print
+const CHANGE = 1.9;     // seconds for a set to leave or arrive
+const TOP = 7.4;        // height of the opening under the valance
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+const $ = (id) => document.getElementById(id);
+
+// ---------- Shaders ----------
+const FV = `#version 300 es
+layout(location=0) in vec4 aA;   // u, v, depth, flat
+layout(location=1) in float aS;  // seed
+uniform mat4 uVP; uniform sampler2D uTex;
+uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc;
+uniform vec3 uTint;
+out vec4 vC; out float vR, vOut;
+float ease(float x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+void main() {
+  float u = aA.x, v = aA.y, k = aA.w;
+  float z = -k * ${GAP.toFixed(2)}, s = (${D.toFixed(1)} - z) / ${D.toFixed(1)};   // a flat further back is cut larger, so from the seat the print lines up
+  // uH: the print's height on stage; the ground line stands on the floor, scaled round the seat's eye height.
+  vec3 p = vec3((u - 0.5) * ${W.toFixed(1)} * uSc * s, ${(TOP/2).toFixed(2)} + ((1.0 - v) * uH - ${(TOP/2).toFixed(2)}) * s, z);
+  vec3 col = textureLod(uTex, vec2(u, v), 0.0).rgb;
+  float lum = dot(col, vec3(0.3, 0.59, 0.11));
+  // Wind in the leaves: dark masses high on the flats sway a little.
+  float leaf = smoothstep(0.55, 0.25, lum) * smoothstep(0.8, 0.15, v);
+  p.x += leaf * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 2.9 + p.y) * 0.4) * 0.06;
+  // The machinery: the front wings slide off sideways, everything else flies up; the front flats move first.
+  float tk = ease((uMove - k * 0.07) / 0.72);
+  float wing = smoothstep(0.18, 0.3, abs(u - 0.5)) * step(k, 1.5);
+  p += mix(vec3(0.0, uH * 1.35 + 4.0, 0.0), vec3(sign(u - 0.5) * ${W.toFixed(1)} * 0.8, 0.0, 0.0), wing) * tk;
+  // Dust: while a flat moves some of its points come loose and drift down in the light.
+  float loose = step(aS, 0.18) * sin(3.14159 * tk);
+  vec3 n = vec3(fract(aS * 131.1) - 0.5, -0.4 - fract(aS * 71.7), fract(aS * 33.3) - 0.5);
+  p += n * loose * 1.6 * uDust;
+  // The proscenium masks the set: what lies outside the opening, seen from the seat, is in the flies or the wings.
+  vec2 f = vec2(p.x / s, ${(TOP/2).toFixed(2)} + (p.y - ${(TOP/2).toFixed(2)}) / s);
+  vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y));
+  if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
+  gl_Position = uVP * vec4(p, 1.0);
+  gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 24.0) * (1.0 + loose);
+  float shade = 1.0 - k * 0.07;
+  float a = 1.0 - smoothstep(0.75, 1.0, tk);
+  // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
+  float ink = pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25);
+  vec3 cream = uTint * ink * shade + loose * vec3(0.35);
+  vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a) : vec4(cream, a);
+  vR = loose;
+}`;
+const FF = `#version 300 es
+precision mediump float;
+in vec4 vC; in float vR, vOut; out vec4 o;
+void main() {
+  if (vOut > 0.0) discard;
+  vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0;
+  if (r > 1.0) discard;
+  o = vec4(vC.rgb, vC.a * mix(1.0 - r * r * 0.5, 1.0 - r, vR));
+}`;
+// The theatre around the set: curtains, valance, footlights and motes in the gaslight.
+const DV = `#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec4 aC; layout(location=2) in vec2 aZ;   // size, kind
+uniform mat4 uVP; uniform float uPx, uT, uAct;
+out vec4 vC; flat out float vK;
+void main() {
+  vec3 p = aP; vec4 c = aC; float sz = aZ.x;
+  if (aZ.y > 1.5) {   // a mote: drifts slowly up through the light and wraps round
+    p.y = mod(p.y + uT * (0.08 + fract(aP.x * 7.3) * 0.12), 8.0) - 0.5;
+    p.x += sin(uT * 0.3 + aP.z * 2.0) * 0.3;
+    c.a *= smoothstep(-0.5, 1.5, p.y) * (1.0 - smoothstep(6.0, 8.5, p.y));
+  } else if (aZ.y > 0.5) {   // a footlight: a gas flame, flickering
+    float f = 0.82 + 0.18 * sin(uT * (9.0 + fract(aP.x * 3.1) * 7.0) + aP.x * 13.0);
+    sz *= f; c.rgb = mix(c.rgb, vec3(0.75, 0.8, 0.9), uAct) * f * 0.8;
+  }
+  gl_Position = uVP * vec4(p, 1.0);
+  gl_PointSize = clamp(uPx * sz / gl_Position.w, 1.0, 64.0);
+  vC = c; vK = aZ.y;
+}`;
+const DF = `#version 300 es
+precision mediump float;
+in vec4 vC; flat in float vK; out vec4 o;
+void main() {
+  vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0;
+  if (r > 1.0) discard;
+  float a = vK > 0.5 ? exp(-r * 3.5) : 1.0 - r * r * 0.4;   // flames and motes glow, cloth is solid
+  o = vec4(vC.rgb * (vK > 0.5 ? a : 1.0), vC.a * a);
+}`;
+
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const U = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; U[nm] = gl.getUniformLocation(p, nm); }
+  return { p, U };
+}
+// A full-screen veil of black: while a set moves the last frames stay a moment, so it leaves a blur like the dancer's.
+const QV = `#version 300 es
+void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); gl_Position = vec4(p, 0.0, 1.0); }`;
+const QF = `#version 300 es
+precision mediump float; uniform float uA; out vec4 o; void main() { o = vec4(0.0, 0.0, 0.0, uA); }`;
+const PF = prog(FV, FF), PD = prog(DV, DF), PQ = prog(QV, QF);
+
+// ---------- Matrices ----------
+function persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+function look(e, c) {
+  const z = norm([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+}
+function mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
+// ---------- A set: one print cut into flats ----------
+const img = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const sets = new Map();
+function getSet(pic) {
+  if (!sets.has(pic)) sets.set(pic, buildSet(pic));
+  return sets.get(pic);
+}
+async function buildSet(pic) {
+  const P = PAINTINGS[pic];
+  const [im, dm] = await Promise.all([img(P.src), img(P.depth)]);
+  const GY = Math.round(GX / P.aspect);
+  // The depth map read on a small canvas at the grid size.
+  const c = document.createElement('canvas'); c.width = GX; c.height = GY;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(dm, 0, 0, GX, GY);
+  const dpx = x.getImageData(0, 0, GX, GY).data;
+  const dv = new Float32Array(GX * GY); for (let i = 0; i < dv.length; i++) dv[i] = dpx[i * 4] / 255;
+  const sorted = Float32Array.from(dv).sort(), lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.floor(sorted.length * 0.98)];
+  // Each point goes to the flat its depth falls in; points are grouped by flat, backcloth first.
+  const by = Array.from({ length: K }, () => []);
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+    const d = Math.min(1, Math.max(0, (dv[j * GX + i] - lo) / (hi - lo || 1)));
+    const k = Math.min(K - 1, Math.floor((1 - d) * K));
+    by[k].push((i + 0.5) / GX, (j + 0.5) / GY, d, k);
+  }
+  const ranges = [], data = [], seed = [];
+  let n = 0;
+  for (let k = K - 1; k >= 0; k--) {
+    const a = by[k]; ranges[k] = [n, a.length / 4]; n += a.length / 4;
+    for (let q = 0; q < a.length; q++) data.push(a[q]);
+  }
+  for (let q = 0; q < n; q++) seed.push(Math.random());
+  const va = gl.createVertexArray(); gl.bindVertexArray(va);
+  const b0 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(seed), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const sc = Math.max(1, TOP / (W / P.aspect));   // a wide print is set larger to fill the opening; its sides go into the wings
+  return { va, ranges, tex, sc, H: (W / P.aspect) * sc, act: P.act ?? (pic === 1 ? 1 : 0) };
+}
+
+// ---------- The theatre round the set ----------
+function buildDecor() {
+  const P = [], C = [], Z = [];
+  const put = (x, y, z, c, sz, kind) => { P.push(x, y, z); C.push(...c); Z.push(sz, kind); };
+  const half = W / 2, top = TOP + 0.4;
+  // Footlights along the front of the stage.
+  for (let i = 0; i < 28; i++) put(-half + 0.3 + (i / 27) * (W - 0.6), -0.45, 1.25, [0.95, 0.9, 0.8, 1], 0.3, 1);
+  // Motes in the light.
+  for (let i = 0; i < 380; i++) put((Math.random() - 0.5) * W * 0.95, Math.random() * 9, -Math.random() * 6 + 0.6, [0.9, 0.88, 0.82, 0.45], 0.04, 2);
+  const va = gl.createVertexArray(); gl.bindVertexArray(va);
+  [[P, 3], [C, 4], [Z, 2]].forEach(([d, s], loc) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, s, gl.FLOAT, false, 0, 0); });
+  gl.bindVertexArray(null);
+  return { va, n: P.length / 3 };
+}
+const decor = buildDecor();
+
+// ---------- State ----------
+let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = performance.now();
+const look2 = { x: 0, y: 0, tx: 0, ty: 0 };
+const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
+
+// The scene title runs up the left edge at the largest size that fits the height below the header.
+function fitTitle() {
+  const t = $('title'), len = Math.max(8, t.textContent.length);
+  const T = Math.min((innerHeight - 64 - 24) / (len * 0.56), innerWidth * 0.16, innerHeight * 0.3);
+  t.parentElement.style.setProperty('--T', `${Math.round(T)}px`);
+}
+addEventListener('resize', fitTitle);
+async function go(n) {
+  si = (n + SCENES.length) % SCENES.length;
+  const S = SCENES[si];
+  $('title').textContent = TITLES[si];
+  fitTitle();
+  $('act').textContent = S.act ? 'Act II' : 'Act I';
+  $('count').textContent = `Scene ${si + 1} of ${SCENES.length}`;
+  $('credit').textContent = PAINTINGS[S.pic].credit;
+  if (S.pic === curPic) return;
+  curPic = S.pic;
+  const next = await getSet(S.pic);
+  if (curPic !== S.pic) return;
+  out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0;
+  $('load').hidden = true;
+  getSet(SCENES[(si + 1) % SCENES.length].pic);   // the next set waits in the flies
+}
+$('next').onclick = () => go(si + 1);
+$('prev').onclick = () => go(si - 1);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); });
+addEventListener('pointermove', (e) => { look2.tx = (e.clientX / innerWidth - 0.5) * 2; look2.ty = (e.clientY / innerHeight - 0.5) * 2; });
+
+function size() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+
+function frame(now) {
+  const t = (now - t0) / 1000, dt = Math.min(0.05, frame.last ? t - frame.last : 0); frame.last = t;
+  size(); gl.viewport(0, 0, cv.width, cv.height);
+  const moving = out && !calm && changeT < CHANGE * 1.4;
+  if (moving) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(PQ.p); gl.uniform1f(PQ.U.uA, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  else { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  if (cur) {
+    changeT += dt;
+    actMix += ((SCENES[si].act ? 1 : 0) - actMix) * Math.min(1, dt * 0.8);
+    look2.x += (look2.tx - look2.x) * Math.min(1, dt * 2); look2.y += (look2.ty - look2.y) * Math.min(1, dt * 2);
+    const H = TOP, asp = cv.width / cv.height;
+    // The seat: far enough back that the whole proscenium fits; a phone sits further back.
+    const fov = 0.62, fit = Math.max(1, (asp > 1 ? W * 1.85 : W + 1) / (2 * Math.tan(fov / 2) * asp * D) * 1.02), dist = D * fit;
+    const br = calm ? 0 : Math.sin(t * 0.25) * 0.15;
+    const sx = asp > 1 ? -W * 0.2 : 0;   // landscape: the stage stands right, the title column on the left
+    const eye = [sx + look2.x * 1.6 + br, H * 0.5 + 0.6 - look2.y * 0.6, dist], at = [sx + look2.x * 0.4, H * 0.5 + (asp > 1 ? 1.6 : 0.3), -2];   // landscape: the stage sits low, under the details
+    const VP = mul(persp(fov, asp, 0.5, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
+    const tint = TIN[0].map((a, i) => a + (TIN[1][i] - a) * actMix);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // The sets: the incoming one behind, the outgoing one in front while it leaves.
+    gl.useProgram(PF.p);
+    gl.uniformMatrix4fv(PF.U.uVP, false, VP); gl.uniform1f(PF.U.uPx, px); gl.uniform1f(PF.U.uSp, W / GX);
+    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uDust, calm ? 0 : 1);
+    const draw = (s, move) => {
+      if (move >= 1) return;
+      gl.uniform1f(PF.U.uH, s.H); gl.uniform1f(PF.U.uSc, s.sc); gl.uniform1f(PF.U.uMove, move);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform1i(PF.U.uTex, 0);
+      gl.bindVertexArray(s.va);
+      for (let k = K - 1; k >= 0; k--) {
+        const [o, n] = s.ranges[k]; if (!n) continue;
+        if (k < K - 1) { gl.uniform1f(PF.U.uShadow, 1); gl.drawArrays(gl.POINTS, o, n); }
+        gl.uniform1f(PF.U.uShadow, 0); gl.drawArrays(gl.POINTS, o, n);
+      }
+    };
+    const outMove = out ? ease(changeT / CHANGE) * 1.0001 : 1, inMove = out ? 1 - ease((changeT - CHANGE * 0.3) / CHANGE) : 0;
+    draw(cur, calm ? 0 : inMove);
+    if (out && !calm) draw(out, outMove);
+    if (out && changeT > CHANGE * 1.6) out = null;
+    // The house: curtains, frame, footlights, motes.
+    gl.useProgram(PD.p);
+    gl.uniformMatrix4fv(PD.U.uVP, false, VP); gl.uniform1f(PD.U.uPx, px); gl.uniform1f(PD.U.uT, calm ? 0 : t); gl.uniform1f(PD.U.uAct, actMix);
+    gl.bindVertexArray(decor.va); gl.drawArrays(gl.POINTS, 0, decor.n);
+    gl.bindVertexArray(null);
+  }
+  requestAnimationFrame(frame);
+}
+go(0).catch((e) => { $('load').textContent = 'The stage could not be set: ' + e.message; });
+requestAnimationFrame(frame);
+
+// Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.
