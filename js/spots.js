@@ -35,7 +35,7 @@ const DAYS = [
 ];
 export const UI = {
   count: (f, n) => `${f} of ${n} found in this scene`,
-  more: (coarse) => (coarse ? ' · swipe sideways for more' : ' · drag to look for more'),
+  more: (coarse) => (coarse ? ' · swipe sideways for\u00a0more' : ' · drag to look for\u00a0more'),
   close: 'Close',
   print: 'Print',
   openPrint: 'Open the print',

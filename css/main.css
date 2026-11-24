@@ -1490,3 +1490,5 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
   .pr-row > *, .pr-row > .pr-who { grid-column: 1; grid-row: auto; }
 }
 .vs-fp:last-of-type { margin-bottom: 12px; }
+/* Phone: the found counter wraps inside the gutters instead of running off the right edge. */
+@media (max-width: 720px) { .lp-count { white-space: normal; max-width: calc(100vw - 2 * var(--gutter)); } }
