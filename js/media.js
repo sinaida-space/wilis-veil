@@ -49,6 +49,8 @@ export const MEDIA = {
     { factId: 'coralli', src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'The first Giselle and Albert: Carlotta Grisi and Lucien Petipa in the Pas des vendanges, about 1841', credit: 'New York Public Library. ' + PD },
     { factId: 'fokine', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
     { factId: 'lifar', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 28 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
+    { factId: 'petipa', src: M('ver-petipa'), alt: 'Studio portrait of an elderly man with a white moustache, in a dark coat.', caption: 'Marius Petipa, photograph by an unknown photographer, about 1890 to 1895', credit: PD },
+    { factId: 'alonso', src: M('ver-alonso-1960'), alt: 'A ballerina in a long white tutu leans back in the arms of a dancer in a dark tunic.', caption: 'Alicia Alonso as Giselle with Royes Fernández, photograph by Annemarie Heinrich, about 1960', credit: 'Museo Nacional de Bellas Artes, Buenos Aires. ' + PD },
   ],
   archive: [
     { factId: 'book', src: M('ver-grisi'), alt: 'A print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries and a leafy staff.', caption: 'Carlotta Grisi as Giselle, print, 1844', credit: 'New York Public Library. ' + PD },
