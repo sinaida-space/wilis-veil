@@ -1444,3 +1444,6 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .lt.in .lt-y { font-size: 48px; }
 .lt.in .lt-c:empty { display: none; }
 .lt.in .lt-c { border-left-width: 3px; margin-bottom: 4px; }
+/* The pit's orchestra: five sections to bring forward, two columns on a phone. */
+.pel-sections { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); margin-top: 6px; }
+.pel-orch { margin-top: 8px; }

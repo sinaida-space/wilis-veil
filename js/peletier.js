@@ -304,6 +304,13 @@ const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
+const SECTIONS = [['strings', 'Strings'], ['winds', 'Flute'], ['harp', 'Harp'], ['low', 'Cellos and\u00a0basses'], ['timp', 'Timpani']];
+const ORCH_UI = {
+  h: 'Hear the sections',
+  note: 'A small orchestra, played by this page after the 1841 piano score, plays the three themes in\u00a0turn. Tap a section to bring it forward, and tap it again to hear everyone.',
+  play: 'Play the orchestra', stop: 'Stop the orchestra',
+};
+const ORCH_HTML = `<p class="pel-motifs-h">${ORCH_UI.h}</p><p class="pel-gnote">${ORCH_UI.note}</p><div class="pel-themes pel-orch"><button type="button" data-orch aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${ORCH_UI.play}</span></button></div><div class="pel-themes pel-sections" role="group" aria-label="Sections of the orchestra">${SECTIONS.map(([k, t]) => `<button type="button" data-focus="${k}" aria-pressed="false"><span class="pm-t">${t}</span></button>`).join('')}</div><p class="pel-fres pel-ores" aria-live="polite"></p>`;
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
   listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it played by the small orchestra of this page.',
@@ -586,7 +593,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
-        + '</div>' : '')
+        + ORCH_HTML + '</div>' : '')
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };
@@ -594,8 +601,13 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      const og = e.target.closest('[data-orch]');
+      if (og && typeof Sound !== 'undefined' && Sound.orchestra) { orchToggle(s, og); return; }
+      const fo = e.target.closest('[data-focus]');
+      if (fo && typeof Sound !== 'undefined' && Sound.focus) { orchFocus(s, fo); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
+        if (Sound.orchestra) orchStopped(s);
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
@@ -604,6 +616,25 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       const pk = e.target.closest('[data-pick]');
       if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
     });
+  }
+  // The orchestra: three themes in turn, and a section the visitor brings forward (Sound.focus). Tap again to hear everyone.
+  function orchStopped(s) {
+    Sound.orchestra(false);
+    const b = s.querySelector('[data-orch]'); if (b) { b.setAttribute('aria-pressed', 'false'); b.querySelector('.pm-t').textContent = ORCH_UI.play; }
+  }
+  async function orchToggle(s, btn) {
+    const on = btn.getAttribute('aria-pressed') !== 'true', res = s.querySelector('.pel-ores');
+    res.textContent = '';
+    if (!on) { orchStopped(s); return; }
+    s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    const ok = await Sound.orchestra(true);
+    if (!ok) { res.textContent = PIT_UI.silent; return; }
+    btn.setAttribute('aria-pressed', 'true'); btn.querySelector('.pm-t').textContent = ORCH_UI.stop;
+  }
+  function orchFocus(s, btn) {
+    const was = btn.getAttribute('aria-pressed') === 'true', k = was ? null : btn.dataset.focus;
+    Sound.focus(k);
+    s.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn && !was)));
   }
   // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
   let findOrder = null, finding = false;
@@ -947,6 +978,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
+    } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.orchestra) {
+      orchStopped(panel); if (Sound.focus) { Sound.focus(null); panel.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
+      Sound.stopMotif();
+    }
+    if (on) {
       panel.querySelector('h3').focus({ preventScroll: true });
     }
   }

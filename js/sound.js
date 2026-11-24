@@ -22,8 +22,9 @@
 const Sound = (() => {
   'use strict';
 
-  const MAX_TRANSIENT = 12;          // plus about 12 persistent sources: stays under ~24 voices
+  const MAX_TRANSIENT = 20;          // plus about 12 persistent sources: stays under ~24 voices
   const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
   const ACT2_AT = 0.45;              // progress where Act I hands over to Act II
 
@@ -62,7 +63,7 @@ const Sound = (() => {
   };
 
   let ctx = null, master, limiter, analyser, dry, wetIn, wet, reverb, noiseBuf;
-  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = true, active = 0, reserve = 0, motifLog = [], ready = false, motifTimers = [], motifBus = null;
+  let scene = 'theatre', progress = 0, muted = false, hidden = false, useMotifs = true, active = 0, reserve = 0, motifLog = [], ready = false;
   const layers = {};
 
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -268,7 +269,7 @@ const Sound = (() => {
       });
       const tune = () => {
         const t = ctx.currentTime + 0.2, k = 1 + rnd(-0.0014, 0.0014), P = (m) => p435(m) * k;
-        toneVoice(L.bus, P(69), t, 3.4, 0.03, TONE.oboe);                    // the A
+        toneVoice(L.bus, P(69), t, 3.4, 0.045, TONE.oboe);                    // the A
         toneVoice(L.bus, P(57), t + 1.1, 2, 0.02, TONE.clar);                // clarinet answers an octave down
         let ts = t + 1.9;
         [[55, 62], [62, 69], [69, 76]].forEach((pair) => {                  // G-D, D-A, A-E open fifths, sliding up from flat
@@ -285,9 +286,30 @@ const Sound = (() => {
         const n = 3 + ((Math.random() * 3) | 0), step = rnd(0.16, 0.34);
         for (let i = 0; i < n; i++) {
           const m = base + 12 * Math.floor(d / 7) + sc[((d % 7) + 7) % 7];
-          toneVoice(L.bus, p435(m), t, step * rnd(0.9, 1.3), 0.02, flute ? TONE.flute : TONE.clar);
+          toneVoice(L.bus, p435(m), t, step * rnd(0.9, 1.3), 0.03, flute ? TONE.flute : TONE.clar);
           t += step; d += dir * (Math.random() < 0.8 ? 1 : 2); if (Math.random() < 0.15) dir = -dir;
         }
+      };
+      const run = () => {                                                // a violin runs up or down a scale, quick and unmeasured
+        const sc = [0, 2, 4, 5, 7, 9, 11], up = Math.random() < 0.6, n = 7 + ((Math.random() * 6) | 0), base = pick([55, 62, 67]);
+        let t = ctx.currentTime + 0.1; const step = rnd(0.06, 0.1);
+        for (let i = 0; i < n; i++) {
+          const d = up ? i : n - 1 - i, m = base + 12 * Math.floor(d / 7) + sc[d % 7];
+          toneVoice(L.bus, p435(m), t, step * 1.6, 0.022, Object.assign({}, TONE.bow, { att: 0.05, rel: 0.12, vr: 6 })); t += step;
+        }
+      };
+      const trill = () => {                                              // a flute worries a note against its neighbour
+        const m = pick([76, 79, 81]), n = 8 + ((Math.random() * 8) | 0); let t = ctx.currentTime + 0.1;
+        for (let i = 0; i < n; i++) { toneVoice(L.bus, p435(m + (i % 2 ? 2 : 0)), t, 0.13, 0.02, TONE.flute); t += 0.085; }
+        toneVoice(L.bus, p435(m), t, 0.5, 0.022, TONE.flute);
+      };
+      const gliss = () => {                                              // the harp runs through its strings
+        const sc = [0, 2, 4, 5, 7, 9, 11], base = pick([45, 52, 57]), n = 9 + ((Math.random() * 6) | 0); let t = ctx.currentTime + 0.1;
+        for (let i = 0; i < n; i++) { harpPluck(L.bus, p435(base + 12 * Math.floor(i / 7) + sc[i % 7]), t, 0.04); t += rnd(0.05, 0.075); }
+      };
+      const oboeA = () => {                                              // the oboe calls the A twice, the way a leader does
+        const t = ctx.currentTime + 0.1;
+        toneVoice(L.bus, p435(69), t, 1.4, 0.034, TONE.oboe); toneVoice(L.bus, p435(69), t + 1.9, 2.2, 0.036, TONE.oboe);
       };
       const horn = () => toneVoice(L.bus, p435(pick([57, 53, 50])), ctx.currentTime + 0.1, rnd(2.5, 4), 0.03, TONE.horn);
       const timp = () => {                                               // taps converge on the pitch, as if tuning
@@ -295,20 +317,21 @@ const Sound = (() => {
         for (let i = 0; i < n; i++) { timpVoice(L.bus, f * Math.pow(2, -0.6 * (n - 1 - i) / 12), t, 0.07); t += rnd(0.4, 0.8); }
       };
       L.timers.push(setTimeout(() => { if (L.on && !hidden && !muted) tune(); }, 700));
-      L.every(tune, 22, 34); L.every(noodle, 3.5, 8); L.every(horn, 13, 24); L.every(timp, 10, 19);
+      L.every(tune, 10, 16); L.every(noodle, 1.3, 3.2); L.every(horn, 6, 12); L.every(timp, 5, 10);
+      L.every(run, 4, 9); L.every(trill, 5, 10); L.every(gliss, 7, 14); L.every(oboeA, 8, 14);
     });
 
     // Theatre: a large dim hall. Room tone, and a faint orchestra-tuning shimmer around A = 430-435 Hz (period nod).
     makeLayer('theatre', 0.85, (L) => {
       const n = L.noise('brown'), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
-      lp.type = 'lowpass'; lp.frequency.value = 260; hp.type = 'highpass'; hp.frequency.value = 35; g.gain.value = 0.16;
+      lp.type = 'lowpass'; lp.frequency.value = 260; hp.type = 'highpass'; hp.frequency.value = 35; g.gain.value = 0.07;
       n.connect(lp); lp.connect(hp); hp.connect(g); g.connect(L.bus); L.nodes.push(lp, hp, g);
       const air = L.noise('pink'), bp = ctx.createBiquadFilter(), ag = ctx.createGain();
       bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.4; ag.gain.value = 0.006;
       air.connect(bp); bp.connect(ag); ag.connect(L.bus); L.nodes.push(bp, ag);
       [430, 431.8, 433.4, 435, 215.5].forEach((f) => {
-        const sg = ctx.createGain(); sg.gain.value = 0.012; sg.connect(L.bus); L.nodes.push(sg);
-        const o = L.osc('sine', f, sg); L.lfo(sg.gain, rnd(0.03, 0.08), 0.008);
+        const sg = ctx.createGain(); sg.gain.value = 0.0025; sg.connect(L.bus); L.nodes.push(sg);
+        const o = L.osc('sine', f, sg); L.lfo(sg.gain, rnd(0.03, 0.08), 0.0016);
         L.every(() => { const base = f > 300 ? rnd(430, 435) : rnd(215, 217.5); o.frequency.setTargetAtTime(base, ctx.currentTime, 4); }, 7, 13);
       });
     });
@@ -351,7 +374,7 @@ const Sound = (() => {
     // Act I: warm, major, airy. Slow D-major drone, distant harvest bells, birds from tiny chirps.
     makeLayer('act1', 0.55, (L) => {
       L.root = 62;                                                   // D4
-      [[38, 0.05], [45, 0.04], [50, 0.04], [54, 0.03]].forEach(([m, lv]) => {   // D2 A2 D3 F#3
+      [[38, 0.016], [45, 0.012], [50, 0.012], [54, 0.009]].forEach(([m, lv]) => {   // D2 A2 D3 F#3, kept low: the themes carry the scene
         const g = ctx.createGain(), lp = ctx.createBiquadFilter(), f = mtof(m);
         g.gain.value = lv; lp.type = 'lowpass'; lp.frequency.value = 650; lp.connect(g); g.connect(L.bus); L.nodes.push(g, lp);
         const a = L.osc('sine', f, lp), b = L.osc('triangle', f, lp); a.detune.value = 4; b.detune.value = -5;
@@ -362,9 +385,16 @@ const Sound = (() => {
       const birdHP = ctx.createBiquadFilter(); birdHP.type = 'highpass'; birdHP.frequency.value = 1500; birdHP.connect(L.out); L.nodes.push(birdHP);
       L.every(() => {                                                // a small flock of chirps
         const k = 2 + ((Math.random() * 3) | 0), base = rnd(2400, 3800);
-        for (let i = 0; i < k; i++) { const f0 = base * rnd(0.9, 1.15); chirp(birdHP, ctx.currentTime + 0.1 + i * rnd(0.18, 0.32), f0, f0 * rnd(1.15, 1.5), 0.01); }
-      }, 6, 16);
-      L.every(() => L.phrase(FIGURES.act1, true), 38, 75);
+        for (let i = 0; i < k; i++) { const f0 = base * rnd(0.9, 1.15); chirp(birdHP, ctx.currentTime + 0.1 + i * rnd(0.18, 0.32), f0, f0 * rnd(1.15, 1.5), 0.016); }
+      }, 3, 8);
+      L.every(() => {                                                // a songbird: a rising run, a trill, a call and its answer
+        const t0 = ctx.currentTime + 0.1, base = rnd(2200, 3200), seq = pick([[1, 1.12, 1.26, 1.26, 1.5], [1.5, 1.26, 1.5, 1.26, 1, 1], [1, 1.19, 1.5, 1.19, 1.5, 1.78]]);
+        let t = t0;
+        seq.forEach((r) => { chirp(birdHP, t, base * r, base * r * rnd(1.08, 1.3), 0.02); t += rnd(0.09, 0.15); });
+        for (let i = 0; i < 6; i++) { chirp(birdHP, t, base * 1.5, base * 1.62, 0.014); t += 0.06; }   // the trill
+        t += 0.5; chirp(birdHP, t, base * 0.8, base * 1.1, 0.016); chirp(birdHP, t + 0.25, base * 0.85, base * 1.2, 0.014);
+      }, 7, 15);
+      L.every(() => L.phrase(FIGURES.act1, true), 14, 30);
     });
 
     // Act II: forest. Wind with slow gusts, ghost voices, very low drone, the Wilis' phrase in high fragile tones.
@@ -380,7 +410,7 @@ const Sound = (() => {
       w2.connect(b2); b2.connect(g2); g2.connect(L.bus); L.nodes.push(b2, g2);
       L.lfo(g2.gain, 0.031, 0.014); L.lfo(b2.frequency, 0.052, 260);
       // very low drone, D1 and A1
-      [[26, 0.07], [33, 0.04]].forEach(([m, lv]) => {
+      [[26, 0.03], [33, 0.018]].forEach(([m, lv]) => {
         const g = ctx.createGain(); g.gain.value = lv; g.connect(L.bus); L.nodes.push(g);
         const a = L.osc('sine', mtof(m), g), b = L.osc('triangle', mtof(m), g); a.detune.value = 3; b.detune.value = -4;
         L.lfo(g.gain, 0.05, lv * 0.35);
@@ -396,7 +426,7 @@ const Sound = (() => {
         vg.gain.setTargetAtTime(0.0, t + rnd(5, 8), 3.2);              // fade back to breath
       }, 11, 22);
       L.every(() => ghostSigh(L.bus, ctx.currentTime + 0.2, mtof(pick([62, 65, 69, 74, 77]))), 14, 28);
-      L.every(() => L.phrase(FIGURES.act2, false), 32, 62);
+      L.every(() => L.phrase(FIGURES.act2, false), 14, 28);
     });
   }
 
@@ -523,11 +553,28 @@ const Sound = (() => {
     const t = ctx.currentTime; lfo.start(t); cr.start(t);
     return { bus, nodes: [bus, hp, lp, pk, dl, lg, out, cf, cg, lfo, cr], srcs: [lfo, cr] };
   }
+  // Section groups: every voice of a theme goes through one of five group gains, so the visitor can bring a section forward.
+  const GROUPS = ['strings', 'winds', 'harp', 'low', 'timp'];
+  let focusKey = null;
+  const M = { timers: [], E: null }, B = { timers: [], E: null };   // the pit's theme, and the quiet theme bed under the rooms
+  function applyFocus(E, quick) {
+    if (!E || !E.groups) return;
+    GROUPS.forEach((k) => E.groups[k].gain.setTargetAtTime(!focusKey ? 1 : k === focusKey ? 1.7 : 0.16, ctx.currentTime, quick ? 0.02 : 0.25));
+  }
+  function stopTheme(S) {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
+    S.timers.forEach(clearTimeout); S.timers = [];
+    if (S.E && ctx) { const b = S.E.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
+  }
+  // opts: gramo (78 rpm record), bed (the quiet theme under the rooms, never stops the pit's theme), level (bus gain).
   function playMotif(name, opts = {}) {
-    const m = MOTIFS[name], T = THEMES[name];
+    const m = MOTIFS[name], T = THEMES[name], S = opts.bed ? B : M;
     if (!m || !m.notes || !T || !canPlay()) return Promise.resolve(0);
-    stopMotif();
-    const E = opts.gramo ? gramoBus() : ensBus(0.85, 0.3), bus = E.bus; motifBus = E; bus.gain.value = 1;   // light reverb, or the record
+    if (opts.bed) { if (M.E) return Promise.resolve(0); stopTheme(B); } else { stopTheme(M); stopTheme(B); }
+    const E = opts.gramo ? gramoBus() : ensBus(0.85, 0.3), bus = E.bus; S.E = E; bus.gain.value = opts.level || 1;   // light reverb, or the record
+    E.groups = {}; GROUPS.forEach((k) => { const g = ctx.createGain(); g.connect(bus); E.groups[k] = g; E.nodes.push(g); });
+    if (!opts.bed) applyFocus(E, true);
+    const light = !!opts.bed;                                          // the bed leaves out the pulsing accompaniment and the harp rolls: fewer voices
+    const GR = E.groups, grp = (v) => (v === 'strings' ? GR.strings : GR.winds);
     const q = T.q, ev = [], P = (s) => p435(T.tonic + s), A = (s) => p435(T.tonic - 24 + s);
     let beat = 0;
     m.notes.forEach(([semi, beats], k) => {
@@ -536,40 +583,69 @@ const Sound = (() => {
       beat += beats;
       if (semi === null) return;
       const d = len * q * (last ? 1 : (beats < 1 ? T.leg : Math.max(T.leg, 0.95))), v = 0.042 * (down ? 1.15 : 1);
-      ev.push([at, (t) => { LEAD[T.lead](bus, P(semi), t, d, v); LEAD[T.dbl[0]](bus, P(semi + T.dbl[1]), t, d, v * T.dbl[2]); }]);
+      ev.push([at, (t) => { LEAD[T.lead](grp(T.lead), P(semi), t, d, v); LEAD[T.dbl[0]](grp(T.dbl[0]), P(semi + T.dbl[1]), t, d, v * T.dbl[2]); }]);
     });
     const total = beat + T.end;
     T.chords.forEach(([cAt, tones, bass], i) => {
       const cEnd = i + 1 < T.chords.length ? T.chords[i + 1][0] : total, span = cEnd - cAt;
-      if (T.acc !== 'six8') ev.push([cAt, (t) => stringVoice(bus, A(bass) / 2, t, span * q, 0.03, { n: 3, bright: 2.4, att: 0.25, rel: 0.6 })]);   // cellos and basses hold
-      for (let e = cAt; e < cEnd - 0.01; e += 0.5) {
+      if (T.acc !== 'six8') ev.push([cAt, (t) => stringVoice(GR.low, A(bass) / 2, t, span * q, 0.03, { n: 3, bright: 2.4, att: 0.25, rel: 0.6 })]);   // cellos and basses hold
+      if (T.acc !== 'arp' && !light) tones.forEach((s, j) => ev.push([cAt + j * 0.25, (t) => harpPluck(GR.harp, A(s), t, 0.03)]));      // a light harp roll on each chord
+      for (let e = cAt; e < cEnd - 0.01; e += light && T.acc !== 'arp' ? 99 : 0.5) {
         const k = Math.round((e - cAt) * 2);
-        if (T.acc === 'pulse') ev.push([e, (t) => tones.forEach((s) => stringVoice(bus, A(s), t, q * 0.42, 0.011, { n: 2, att: 0.08, rel: 0.2, vib: 0 }))]);
+        if (T.acc === 'pulse') ev.push([e, (t) => tones.forEach((s) => stringVoice(GR.strings, A(s), t, q * 0.42, 0.011, { n: 2, att: 0.08, rel: 0.2, vib: 0 }))]);
         else if (T.acc === 'six8') {
-          if (k % 3 === 0) ev.push([e, (t) => stringVoice(bus, A(bass) / 2, t, q * 0.4, 0.03, { n: 3, bright: 2.4, att: 0.08, rel: 0.25, vib: 0 })]);
-          else ev.push([e, (t) => tones.forEach((s) => stringVoice(bus, A(s) / 2, t, q * 0.35, 0.011, { n: 2, att: 0.08, rel: 0.18, vib: 0 }))]);
+          if (k % 3 === 0) ev.push([e, (t) => stringVoice(GR.low, A(bass) / 2, t, q * 0.4, 0.03, { n: 3, bright: 2.4, att: 0.08, rel: 0.25, vib: 0 })]);
+          else ev.push([e, (t) => tones.forEach((s) => stringVoice(GR.strings, A(s) / 2, t, q * 0.35, 0.011, { n: 2, att: 0.08, rel: 0.18, vib: 0 }))]);
         } else {
           const seq = [bass - 12, tones[0] - 12, tones[1] - 12, tones[2] - 12, tones[0], tones[1]];
-          ev.push([e, (t) => harpPluck(bus, A(seq[k % 6]), t, 0.05)]);
+          ev.push([e, (t) => harpPluck(GR.harp, A(seq[k % 6]), t, 0.05)]);
         }
       }
     });
+    ev.push([0, (t) => timpVoice(GR.timp, A(T.chords[0][2]), t, 0.08)]);                                                    // a soft timpani note under the first and the last chord
+    ev.push([Math.max(0, total - T.end), (t) => timpVoice(GR.timp, A(T.chords[T.chords.length - 1][2]), t, 0.07)]);
     reserve += 14;
     const t0 = ctx.currentTime + 0.3;
-    ev.forEach(([b, fn]) => motifTimers.push(setTimeout(() => {          // created just ahead, so the voice count stays honest
-      if (canPlay()) fn(Math.max(ctx.currentTime + 0.02, t0 + b * q));
-    }, Math.max(0, (0.3 + b * q - 0.12) * 1000))));
+    ev.forEach(([bt, fn]) => S.timers.push(setTimeout(() => {          // created just ahead, so the voice count stays honest
+      if (canPlay() && S.E === E) fn(Math.max(ctx.currentTime + 0.02, t0 + bt * q));
+    }, Math.max(0, (0.3 + bt * q - 0.12) * 1000))));
     const sec = total * q + 0.3;
     return new Promise((res) => {
       setTimeout(() => {
-        reserve -= 14; (E.srcs || []).forEach((x) => { try { x.stop(); } catch (e) { /* stopped */ } }); E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (motifBus === E) motifBus = null; res(sec);
+        reserve -= 14; (E.srcs || []).forEach((x) => { try { x.stop(); } catch (e) { /* stopped */ } }); E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (S.E === E) S.E = null; res(sec);
       }, (sec + 1.8) * 1000);
     });
   }
-  function stopMotif() {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
-    motifTimers.forEach(clearTimeout); motifTimers = [];
-    if (motifBus && ctx) { const b = motifBus.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
+  const stopMotif = () => stopTheme(M);
+
+  // The theme bed: a theme is always somewhere under the rooms. In the theatre, Adam's three themes in turn, quietly,
+  // with a short rest between; in the acts the scene cues carry the melody. It waits for the pit's theme and the record.
+  let bedOn = false, bedTimer = 0, bedI = 0;
+  function bedStep() {
+    clearTimeout(bedTimer);
+    if (!bedOn || !ready) return;
+    const again = (s) => { bedTimer = setTimeout(bedStep, s * 1000); };
+    if (scene !== 'theatre' || cueCur || M.E || recordOn || !canPlay()) { again(2.5); return; }
+    playMotif(['love', 'giselle', 'wilis'][bedI++ % 3], { bed: true, level: BED_LEVEL }).then((sec) => again(sec ? rnd(2.5, 6) : 3));
   }
+  // The pit's orchestra: the three themes in turn until stopped; the visitor picks the section that comes forward.
+  let orchOn = false, orchGen = 0;
+  async function orchestra(on) {
+    if (on === orchOn) return orchOn;
+    if (!on) { orchOn = false; ++orchGen; stopTheme(M); return false; }
+    if (!canPlay()) return false;
+    orchOn = true; const gen = ++orchGen;
+    (async () => {
+      for (let k = 0; orchOn && gen === orchGen; k++) {
+        const sec = await playMotif(['giselle', 'love', 'wilis'][k % 3]);
+        if (!orchOn || gen !== orchGen) break;
+        if (!sec) { orchOn = false; break; }
+        await new Promise((r) => setTimeout(r, 900));
+      }
+    })();
+    return true;
+  }
+  function focus(k) { focusKey = GROUPS.includes(k) ? k : null; applyFocus(M.E); return focusKey; }
 
   // The gramophone in Lifar's claims: Adam's three motifs in turn as old records, a short silence between sides, until stopped.
   let recordOn = false, recordGen = 0;
@@ -592,7 +668,7 @@ const Sound = (() => {
   // A change waits CUE_SETTLE ms (a fast glide skips the scenes it passes), then crosses over CUE_XF seconds with
   // equal-power curves. At most one slot fades in and one fades out; any older slot is cut within a second.
   // While a cue plays, the act layers keep their drones, birds and wind but leave the melodic phrases to the cue.
-  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 0.9;
+  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, CUE_PACE = 0.45;   // CUE_PACE shortens the rests between phrases
   const MINOR = (s) => { const pc = ((s % 12) + 12) % 12; return pc === 4 || pc === 9 || pc === 11 ? s - 1 : s; };   // major 3rd, 6th, 7th down a semitone
   // Original figures, not quotations: a horn call in the hunting manner, a peasant dance tune, dawn bell fragments.
   const HORN_CALL = [[0, 1], [4, 0.5], [7, 1.5], [null, 0.5], [7, 0.5], [4, 0.5], [0, 2]];
@@ -694,7 +770,7 @@ const Sound = (() => {
     };
     C.drone.forEach(([m, lv]) => S.drone(m, lv));
     if (C.start) C.start(S);
-    S.every(() => { C.phrase(S, S.n); S.n++; }, C.every[0], C.every[1], 1.5);
+    S.every(() => { C.phrase(S, S.n); S.n++; }, C.every[0] * CUE_PACE, C.every[1] * CUE_PACE, 1.5);
     cueSlots.push(S); return S;
   }
   function cueFree(S) {
@@ -718,7 +794,7 @@ const Sound = (() => {
     if (want >= 0) {
       S = cueSlots.find((s) => s.i === want && s.alive && s !== out);
       if (S) {                                                       // moving back onto a cue still fading: bring it back
-        clearTimeout(S.end); S.dying = false; S.every(() => { CUES[S.i].phrase(S, S.n); S.n++; }, CUES[S.i].every[0], CUES[S.i].every[1], 3);
+        clearTimeout(S.end); S.dying = false; S.every(() => { CUES[S.i].phrase(S, S.n); S.n++; }, CUES[S.i].every[0] * CUE_PACE, CUES[S.i].every[1] * CUE_PACE, 3);
       } else S = cueSlot(want);
       epFade(S.out.gain, CUE_LEVEL, CUE_XF);
     }
@@ -750,7 +826,7 @@ const Sound = (() => {
       dry.connect(master); wetIn.connect(reverb); reverb.connect(wet); wet.connect(master);
       master.connect(limiter); limiter.connect(analyser); limiter.connect(ctx.destination);
       buildLayers(); ready = true;
-      applyMix(1.5); cueCommit();
+      applyMix(1.5); cueCommit(); bedOn = true; bedStep();
       master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, ctx.currentTime, 1.6);
       document.addEventListener('visibilitychange', onVisibility);
       if (document.hidden) onVisibility();
@@ -788,7 +864,7 @@ const Sound = (() => {
   }
 
   return {
-    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, playing: () => !!motifBus,
+    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
     useMotifs: (b) => { useMotifs = !!b; },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level
@@ -797,7 +873,7 @@ const Sound = (() => {
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 
