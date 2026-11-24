@@ -9,7 +9,7 @@ const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
 const W = 10;           // width of the proscenium opening
 const D = 15;           // the seat: distance of the eye from the front flat
-const GX = 440;         // points across one print
+const GX = matchMedia('(pointer: coarse)').matches ? 560 : 960;   // points across one print: dense enough to read the engraving's lines
 const CHANGE = 1.9;     // seconds for a set to leave or arrive
 const TOP = 7.4;        // height of the opening under the valance
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -213,7 +213,7 @@ let drag = null;
 cv.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, w: walk.t }; });
 addEventListener('pointerup', () => { drag = null; });
 addEventListener('pointermove', (e) => {
-  touch.on = true; touch.nx = (e.clientX / innerWidth) * 2 - 1; touch.ny = 1 - (e.clientY / innerHeight) * 2;
+  touch.on = true; touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
   if (drag && e.pointerType !== 'mouse') walk.t = Math.min(1, Math.max(0, drag.w + (drag.y - e.clientY) / (innerHeight * 0.8)));
 });
 cv.addEventListener('pointerleave', () => { touch.on = false; });
@@ -231,6 +231,7 @@ async function go(n) {
   const S = SCENES[si];
   $('title').textContent = TITLES[si];
   fitTitle();
+  requestAnimationFrame(layout);
   $('act').textContent = S.act ? 'Act II' : 'Act I';
   $('count').textContent = `Scene ${si + 1} of ${SCENES.length}`;
   $('credit').textContent = PAINTINGS[S.pic].credit;
@@ -239,16 +240,27 @@ async function go(n) {
   const next = await getSet(S.pic);
   if (curPic !== S.pic) return;
   out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0;
-  $('load').hidden = true;
+  $('load').hidden = true; document.documentElement.classList.add('ready');
   getSet(SCENES[(si + 1) % SCENES.length].pic);   // the next set waits in the flies
 }
 $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
 addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') walk.t = Math.min(1, walk.t + 0.1); if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
-addEventListener('pointermove', (e) => { look2.tx = (e.clientX / innerWidth - 0.5) * 2; look2.ty = (e.clientY / innerHeight - 0.5) * 2; });
+addEventListener('pointermove', (e) => { look2.tx = Math.max(-1, Math.min(1, ((e.clientX - box.x) / box.w - 0.5) * 2)); look2.ty = Math.max(-1, Math.min(1, ((e.clientY - box.y) / box.h - 0.5) * 2)); });
 
+// The stage box: right of the text column in landscape, below it in portrait, so no line of text ever sits on the print.
+const box = { x: 0, y: 0, w: 1, h: 1 };
+function layout() {
+  const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
+  const d = $('details').getBoundingClientRect(), top = 64;
+  if (innerWidth > innerHeight) { box.x = d.right + g * 1.5; box.y = top; }
+  else { box.x = d.left; box.y = d.bottom + g; }   // portrait: under the text, right of the title column
+  box.w = Math.max(1, innerWidth - box.x - g); box.h = Math.max(1, innerHeight - box.y - g);
+  Object.assign(cv.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
+}
+addEventListener('resize', layout);
 function size() {
-  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(box.w * dpr), h = Math.round(box.h * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
 
@@ -264,16 +276,16 @@ function frame(now) {
     look2.x += (look2.tx - look2.x) * Math.min(1, dt * 2); look2.y += (look2.ty - look2.y) * Math.min(1, dt * 2);
     const H = TOP, asp = cv.width / cv.height;
     // The seat: far enough back that the whole proscenium fits; a phone sits further back.
-    const fov = 0.62, fit = Math.max(1, (asp > 1 ? W * 1.85 : W + 1) / (2 * Math.tan(fov / 2) * asp * D) * 1.02), dist = D * fit;
+    const fov = 0.62, fit = Math.max(1, (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, (TOP + 0.8) / (2 * Math.tan(fov / 2) * D)), dist = D * fit;
     const br = calm ? 0 : Math.sin(t * 0.25) * 0.15;
-    const sx = asp > 1 ? -W * 0.2 : 0;   // landscape: the stage stands right, the title column on the left
+    const sx = 0;   // the stage has its own box beside the text (layout)
     walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
     touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
     const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
     document.body.style.setProperty('--walk', wv.toFixed(3));
     const ez = dist + (deep - dist) * wv, ex = (sx + look2.x * 1.6 + br) * (1 - wv) + look2.x * 0.8 * wv;
     const eye = [ex, H * 0.5 + 0.6 - look2.y * 0.6 - wv * 1.2, ez];
-    const at = [ex * (1 - wv) + look2.x * 3 * wv, H * 0.5 + (asp > 1 ? 1.6 : 0.3) * (1 - wv) - wv * 1.0 - look2.y * wv, ez - 12];
+    const at = [ex * (1 - wv) + look2.x * 3 * wv, H * 0.5 + 0.4 * (1 - wv) - wv * 1.0 - look2.y * wv, ez - 12];
     const VP = mul(persp(fov, asp, 0.05, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
     // The pointer's ray, for touch.
     const fz = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), rx = norm(cross(fz, [0, 1, 0])), ry = cross(rx, fz), th = Math.tan(fov / 2);
@@ -308,7 +320,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag up to walk into the print, touch it to stir the points.';
-go(0).catch((e) => { $('load').textContent = 'The stage could not be set: ' + e.message; });
+layout();
+go(0).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
 
 // Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.
