@@ -67,7 +67,7 @@ const HT = PAINTINGS.map((P) => W / P.aspect);
 // as the picture plane, about where its ground meets the front of the set.
 const FLOOR = PAINTINGS.map((P) => P.home[1] * (1 - 1.6));
 // How far the world runs on past the picture, in picture heights (it has faded out by FADE).
-const FADE = 0.42, OUT_KEEP = 0.45;
+const FADE = 0.12, OUT_KEEP = 0.45;
 const margins = (i) => ({ u: FADE / PAINTINGS[i].aspect, top: FADE, bot: FADE * 1.3 });
 const mirror = (x) => (x < 0 ? -x : x > 1 ? 2 - x : x);
 // Relative inverse depth (0 far .. 1 near) to metres from home.
@@ -693,6 +693,27 @@ function cameraAt(s, yaw, pitch, t, walk = 0) {
   return { e, l: [e[0] + d[0], e[1] + d[1], e[2] + d[2]] };
 }
 
+// The view (yaw al, pitch ph, half-height tangent tn) turned and narrowed so the whole frame lands on print i, seen
+// from e: each frame edge's angle has to stay inside the angle of the print's edge on its plane (the plane its home
+// looks at, held at least 2 m ahead). shift: the lens shift in clip space (the frame's centre moves by it).
+const MARGIN = 0.97;
+function inPrint(e, d, i, tn, aspect, shift) {
+  // The print's edges as a cone from its home: on a plane nearer or further than the picture plane they scale with it.
+  const o = OFF[i], hm = PAINTINGS[i].home, H = add3(hm, o), zP = Math.min(o[2], e[2] - 2), dz = e[2] - zP, sc = (H[2] - zP) / hm[2];
+  const at = (q, k) => H[k] + (q + o[k] - H[k]) * sc;
+  const xL = at(-W / 2, 0), xR = at(W / 2, 0), yB = at(0, 1), yT = at(HT[i], 1);
+  const tL = Math.atan2(xL - e[0], dz), tR = Math.atan2(xR - e[0], dz), tB = Math.atan2(yB - e[1], dz), tT = Math.atan2(yT - e[1], dz);
+  const off = (k) => ({ l: Math.atan((shift - 1) * aspect * tn * k), r: Math.atan((shift + 1) * aspect * tn * k), v: Math.atan(tn * k) });
+  let k = 1, f = off(1);
+  const kh = MARGIN * (tR - tL) / (f.r - f.l), kv = MARGIN * (tT - tB) / (2 * f.v);
+  if (kh < 1 || kv < 1) { k = Math.min(kh, kv); f = off(k); }
+  let al = Math.atan2(d[0], -d[2]), ph = Math.atan2(d[1], Math.hypot(d[0], d[2]));
+  const aLo = tL - f.l, aHi = tR - f.r, pLo = tB + f.v, pHi = tT - f.v;
+  al = aLo <= aHi ? clamp(al, aLo, aHi) : (aLo + aHi) / 2;
+  ph = pLo <= pHi ? clamp(ph, pLo, pHi) : (pLo + pHi) / 2;
+  return { al, ph, tn: tn * k };
+}
+
 export function createActs(gl, { tier, onStep, onCredit }) {
   const T = { ...tier };
   const P0 = compile(gl, PV, PF), PZ0 = compile(gl, FS, ZF), PFg0 = compile(gl, FS, FG), PC0 = compile(gl, FS, CF), PL0 = compile(gl, LV, LF), PS0 = compile(gl, SV, SF);
@@ -816,7 +837,19 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     if (cur !== credited && onCredit) { credited = cur; onCredit(PAINTINGS[cur].credit); }
     DEEP = T.splat ? 1 : 0.35;
     cam = cameraAt(st.s, st.yaw, st.pitch, st.calm ? 0 : st.t, st.walk || 0);
-    const fov = 0.9 * (w < h ? 1.25 : 1), aspect = w / h, tn = Math.tan(fov / 2), focal = h / 2 / tn;
+    const aspect = w / h;
+    let tn = Math.tan(0.9 * (w < h ? 1.25 : 1) / 2);
+    // Inside the print: the frame never shows past the engraving. Per print in view, the view is turned (and, where
+    // the print is narrower than the screen, narrowed) until all four frame edges fall on it; between two prints the
+    // two framings blend with the prints' shares.
+    {
+      const fit = (i) => inPrint(cam.e, sub3(cam.l, cam.e), i, tn, aspect, shift);
+      const A = fit(pa), B = pa === pb ? A : fit(pb), wb = pa === pb ? 0 : pf[pb] / Math.max(1e-3, pf[pa] + pf[pb]);
+      const al = lerp(A.al, B.al, wb), ph = lerp(A.ph, B.ph, wb), len = Math.hypot(...sub3(cam.l, cam.e));
+      tn = lerp(A.tn, B.tn, wb);
+      cam.l = [cam.e[0] + Math.cos(ph) * Math.sin(al) * len, cam.e[1] + Math.sin(ph) * len, cam.e[2] - Math.cos(ph) * Math.cos(al) * len];
+    }
+    const fov = 2 * Math.atan(tn), focal = h / 2 / tn;
     const z = (() => { const d = sub3(cam.e, cam.l), l = Math.hypot(...d); return d.map((x) => x / l); })();
     const xr = (() => { const c = cross3([0, 1, 0], z), l = Math.hypot(...c); return c.map((x) => x / l); })(), yu = cross3(z, xr);
     const V = [xr[0], yu[0], z[0], 0, xr[1], yu[1], z[1], 0, xr[2], yu[2], z[2], 0, -dot3(xr, cam.e), -dot3(yu, cam.e), -dot3(z, cam.e), 1];
