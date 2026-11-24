@@ -16,7 +16,7 @@ const store = {
 const ACT_CARDS = [
   { kick: 'Act I', title: 'Daylight, among the living',
     line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht (Albert in Gautier’s libretto), a nobleman in disguise.' },
-  { kick: 'Act II', title: 'Night, among the dead',
+  { kick: 'Act II', title: 'Night, among the spirits',
     line: 'Giselle has died. At midnight the Wilis rise around her grave: brides who died before their wedding day.' },
 ];
 const ORIENT = (coarse) => [
