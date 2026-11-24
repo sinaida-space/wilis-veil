@@ -38,9 +38,9 @@ export const LIGHT = {
         { act: 2, t: 'In the synopsis of the Paris Opéra, the first light of day forces the ghosts to flee.', s: [SRC.opera] },
       ],
       watch: { u: YT('rqm-JMVe1Pc'), t: 'Paris Opéra trailer' } },
-    { year: '1846 to 1880', name: 'Paris Opéra', who: 'From the arc lamp to electric light',
+    { year: 'From 1846', name: 'Paris Opéra', who: 'From the arc lamp to electric light',
       lines: [
-        { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, in 1846, and with the earliest spotlight. Within one year of Edison’s lamp of 1879, the Opéra introduced electric light.', s: [SRC.brit] },
+        { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, as early as 1846, and with the earliest spotlight. Within one year of Edison’s practical electric lamp of 1879, the Opéra took up the new system.', s: [SRC.brit] },
       ] },
     { year: '1985', name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
       lines: [
