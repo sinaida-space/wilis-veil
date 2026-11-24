@@ -35,6 +35,7 @@ const DAYS = [
 ];
 export const UI = {
   count: (f, n) => `${f} of ${n} found in this scene`,
+  more: (coarse) => (coarse ? ' · swipe sideways for more' : ' · drag to look for more'),
   close: 'Close',
   print: 'Print',
   openPrint: 'Open the print',
@@ -139,8 +140,9 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   function renderCount() {
     const orbs = [...document.querySelectorAll('.gl-host .lp-story')];
     const n = items.length + orbs.length, f = items.filter((it) => found.has(it.id)).length + orbs.filter((o) => o.classList.contains('found')).length;
-    count.textContent = n ? UI.count(f, n) : '';
+    count.textContent = n ? UI.count(f, n) + (offView ? UI.more(matchMedia('(pointer: coarse)').matches) : '') : '';
   }
+  let offView = false;   // some unfound points lie outside the frame: the count says to look around
   function render(i, act) {
     scene = i; close(false);
     host.textContent = ''; items = [];
@@ -177,6 +179,8 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       if (q && !under) { el.hidden = false; el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px)`; } else if (!el.hidden) el.hidden = true;
     };
     items.forEach((it) => place(it.el, it.act, it.uv));
+    const off = here && items.some((it) => it.el.hidden && !found.has(it.id));
+    if (off !== offView) { offView = off; renderCount(); }
     if (daisyBtn) place(daisyBtn, DAISY_AT.act, DAISY_AT.uv);
     count.hidden = !here;
   }

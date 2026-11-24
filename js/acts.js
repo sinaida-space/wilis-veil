@@ -135,9 +135,10 @@ export const OFF = PAINTINGS.map(() => [0, 0, 0]);
     prev = [sc.eye[0], sc.eye[1], sc.eye[2] - depth];
   });
 }
-// How far the view may turn off the rails (radians), and how far the visitor may walk along it (metres): soft limits,
+// How far the view may turn off the rails (radians; inPrint keeps the frame on the print, so these only shape the feel),
+// and how far the visitor may walk along it (metres): soft limits,
 // so a drag still answers but never looks past the box.
-const YAW_MAX = 0.32, PITCH_MAX = 0.14, WALK_MIN = -2.5, WALK_MAX = 3.5;
+const YAW_MAX = 0.6, PITCH_MAX = 0.3, WALK_MIN = -2.5, WALK_MAX = 3.5;
 const soft = (x, m) => m * Math.tanh(x / m);
 const tr = (M, o) => mul(M, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, o[0], o[1], o[2], 1]);
 
