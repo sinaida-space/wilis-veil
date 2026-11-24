@@ -927,15 +927,17 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     return [q[0] + OFF[i][0], q[1] + OFF[i][1], q[2] + OFF[i][2]];
   }
   // A step down: fewer splats and fog steps. The targets stay as they are, so nothing stalls.
+  // On a Retina screen the fill is the cost, not the number of splats: the resolution goes first (1.5, 1.25, then one
+  // pixel per CSS pixel), which soft splats hardly show; only then fewer splats and fog steps.
   function stepDown() {
-    const minPts = T.splat ? 0.3 : 0;
-    if (T.pts <= minPts && T.steps <= 6) return false;
-    T.pts = Math.max(minPts, T.pts * 0.7); T.steps = Math.max(6, T.steps - 2);
-    return true;
+    const minPts = T.splat ? 0.3 : 0, dpr = devicePixelRatio || 1;
+    if (T.dpr > 1 && dpr > 1) { T.dpr = T.dpr > 1.5 ? 1.5 : T.dpr > 1.25 ? 1.25 : 1; return true; }
+    if (T.pts > minPts || T.steps > 6) { T.pts = Math.max(minPts, T.pts * 0.7); T.steps = Math.max(6, T.steps - 2); return true; }
+    return false;
   }
   // The graphics choice (the gate, the menu): the one place a tier reallocates; Full builds its splats once.
   function retier(t) { Object.assign(T, t); alloc(); build(); }
-  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n), paths.map((g) => g.n)); } };
+  return { draw, project, anchor, stepDown, retier, get tier() { return `${T.name} ${Math.round(T.pts * 100)}% ${T.steps} ×${T.dpr}`; }, get size() { return [cw, ch]; }, get hdr() { return fmt.hdr; }, get count() { return acts.map((a) => (T.splat ? Math.floor(a.paint.n * T.pts) : 0)).concat(glows.map((g) => g.n), paths.map((g) => g.n)); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
