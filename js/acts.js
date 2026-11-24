@@ -279,11 +279,14 @@ function buildGlow(idx) {
   for (let i = 0; i < 2800; i++) add([(r() - 0.5) * 20, r() * 1.2, 2.5 - r() * 18], [0.6, 0.7, 0.92], 0.05, A.drift);
   for (let i = 0; i < 240; i++) add([(r() - 0.5) * 14, 0.6 + r() * 3, 2 - r() * 10], [0.86, 0.95, 1.0], 1.8, A.fly);
   // The Wilis: no limbs, a column of mist and a long veil from the crown, each a little different, never in a row.
-  // aP: scattered among the graves and trees (scene 9); aQ: drifting on a long diagonal (scene 10).
+  // aP: scattered among the graves and trees; aQ: drifting on a long diagonal (dawn). In between, at Myrtha's scene,
+  // the shader moves each figure whole onto a ring round her (uRing).
   const place3 = (o, yaw, s, x, y, z) => { const c = Math.cos(yaw), sn = Math.sin(yaw); return [o[0] + (x * c + z * sn) * s, o[1] + y * s, o[2] + (-x * sn + z * c) * s]; };
+  a.figA = [];
   for (let fig = 0; fig < 13; fig++) {
     const giselle = fig === 12, t = fig / 11;
     const PA = giselle ? [3.6, 0.6, 0.9] : [lerp(-6.5, 6.0, (fig * 0.618) % 1), 0.7 + r() * 0.6, 1.4 - r() * 2.4];
+    a.figA.push(PA[0] + G[0], PA[1] + G[1], PA[2] + G[2]);   // where each figure stands, for Myrtha's ring
     const PB = giselle ? [2.6, 0.6, 1.2] : [lerp(-6.0, 3.0, t), 0.9 + t * 0.2 + r() * 0.2, lerp(-0.8, 1.6, t)];
     const s = (fig === 0 ? 1.15 : 0.9 + 0.2 * r()) * 1.35, lean = (r() - 0.5) * 0.3, veil = 0.8 + 0.6 * r(), k0 = 0.7 + 0.5 * r();
     const yawA = (r() - 0.5) * 1.2, yawB = 0.9 + (r() - 0.5) * 0.3;
@@ -378,6 +381,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec3 aC; layout(location=2)
 layout(location=4) in vec2 aO;   // paint: opacity (the fade past the picture), size
 uniform mat4 uVP; uniform vec3 uEye, uHome;
 uniform vec2 uCanvas;   // the picture's width and height in metres
+uniform vec3 uFigA[13]; uniform float uRing;
 uniform float uFloor, uLift, uPathA, uMad, uLive, uT, uMotion, uSize, uForm, uArrive, uWili, uWiliB, uScatter, uPaint, uFocal, uSpacing, uTexW;
 out vec3 vC; out float vO, vF;
 out vec2 vUV, vR, vAng; out float vAn, vLod;
@@ -425,6 +429,12 @@ void main() {
   } else if (k == 7) {     // the Wilis rise out of the ground mist, drift from their places onto the diagonal, breathe and thin
     float fig = floor(ex), fl = fract(ex);
     p = mix(aP, aQ, smoothstep(0.0, 1.0, clamp(uWiliB * 1.4 - h1(fig) * 0.4, 0.0, 1.0)));
+    if (uRing > 0.001) {   // Myrtha's ring: she stands at the centre, the Wilis close round her in a slow circle, Giselle beside her
+      vec3 C = vec3(0.8, 2.75, 0.4);
+      float an = fig / 11.0 * 6.2832 + t * 0.12 * uMotion, ring = smoothstep(0.0, 1.0, clamp(uRing * 1.5 - h1(fig + 3.3) * 0.5, 0.0, 1.0));
+      vec3 at = fig < 0.5 ? C + vec3(0.0, 0.1, -0.6) : fig > 11.5 ? C + vec3(0.7, 0.0, 0.2) : C + vec3(cos(an) * 3.1, 0.0, sin(an) * 1.9);
+      p = mix(p, aP - uFigA[int(fig + 0.5)] + at, ring);
+    }
     float st = fig > 11.5 ? 0.62 : 0.04 + fig * 0.025, rise = smoothstep(st, st + 0.3, uWili);
     p.x += sin(t * 0.9 + p.y * 2.0 + seed * 3.0) * 0.14 * fl * uMotion;
     p.z += cos(t * 0.7 + p.y * 1.6 + fig) * 0.12 * fl * uMotion;
@@ -704,7 +714,8 @@ export function createActs(gl, { tier, onStep, onCredit }) {
     return { va, n: ix.length };
   };
   const acts = PAINTINGS.map(() => ({ paint: { va: null, n: 0, nIn: 1 }, mesh: null, tex: null, im: null, asked: false }));
-  const glows = [0, 1].map((i) => vao(buildGlow(i), 31 + i));
+  const g1 = buildGlow(1), FIG_A = new Float32Array(g1.figA);
+  const glows = [vao(buildGlow(0), 31), vao(g1, 32)];
   const paths = [{ va: null, n: 0 }, { va: null, n: 0 }];   // the old corridor of wings: no longer built (one stage now)
   const shell = (() => {
     const { v, ix } = buildShell(), va = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer();
@@ -839,6 +850,7 @@ export function createActs(gl, { tier, onStep, onCredit }) {
       gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uEye, cam.e);
       gl.uniform1f(U.uT, st.t); gl.uniform1f(U.uLT, st.calm ? 0 : st.t); gl.uniform1f(U.uMotion, st.calm ? 0 : 1); gl.uniform1f(U.uWili, wili);
       gl.uniform1f(U.uWiliB, smoothstep(0.68, 0.8, p)); gl.uniform1f(U.uScatter, scatter);
+      gl.uniform3fv(U['uFigA[0]'], FIG_A); gl.uniform1f(U.uRing, smoothstep(7.35, 7.9, st.s) * (1 - smoothstep(8.3, 8.85, st.s)));
     };
     // The mesh: the blurred far fill (both modes), then in Light the volume itself.
     const mesh = (a, i) => {
