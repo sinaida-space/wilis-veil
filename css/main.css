@@ -834,7 +834,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 /* The walk: links from a choice or a pair to its Foyer panels. */
 .dq-other { margin: 10px 0 0; font-size: 13px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .dq-other span { color: #57554f; }
-.dq-ver { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.dq-ver { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; min-height: 44px; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 760px) {
   .lc, .vs { --g: 16px; }
