@@ -9,6 +9,7 @@ const SRC = {
   opera19: L('Paris Opéra, the 19th century', 'https://www.operadeparis.fr/en/about/history/the-paris-opera-in-the-19th-century'),
   enb: L('English National Ballet, Skeaping', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   moynet: L('Moynet, L’envers du théâtre, 1888', 'https://archive.org/details/lenversdutht00moynuoft'),
+  figuier: L('Figuier, Les merveilles de la science, supplement', 'https://archive.org/details/b21496626_0005'),
   brit: L('Britannica, Stagecraft: Electrification', 'https://www.britannica.com/art/stagecraft/Electrification'),
   rbo: L('Royal Ballet and Opera, Giselle', 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details'),
   mac: L('MacArthur Foundation, Tipton', 'https://www.macfound.org/fellows/class-of-2008/jennifer-tipton'),
@@ -54,9 +55,12 @@ export const LIGHT = {
       lines: [
         { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, as early as 1846, and with the earliest spotlight. Within one year of Edison’s practical electric lamp of 1879, the Opéra took up the new system.', s: [SRC.brit] },
         { act: 0, t: 'Moynet calls the electric sun of Le Prophète at the Opéra the most dazzling sun effect of all: it blinds the audience.', s: [SRC.moynet] },
+        { act: 0, t: 'At the Opéra, Moynet writes, electric light was all but permanent: a room under the roof held batteries of forty to fifty cells, and wires ran to a cupboard on every level. Special staff ran the service.', s: [SRC.moynet] },
+        { act: 0, t: 'In 1886 Edison built a dynamo for the Opéra strong enough to feed a thousand incandescent lamps. Louis Figuier writes that it weighed about ten tonnes and stood in the cellars.', s: [SRC.figuier] },
       ],
       figs: [
-        { src: 'assets/light/soleil.webp', w: 700, h: 1124, alt: 'Engraving of a stagehand beside a cone of metal plates on a tripod, throwing out rays of light, with costumed extras behind him.', cap: 'A sun apparatus: a reflector and a cone of metal plates on a stand, lit by intense oxyhydrogen light. Moynet, 1888, fig. 53.' },
+        { src: 'assets/light/soleil.webp', glow: true, w: 700, h: 1124, alt: 'Engraving of a stagehand beside a cone of metal plates on a tripod, throwing out rays of light, with costumed extras behind him.', cap: 'A sun apparatus: a reflector and a cone of metal plates on a stand, lit by intense oxyhydrogen light. Moynet, 1888, fig. 53.' },
+        { src: 'assets/light/dynamo.webp', w: 760, h: 899, alt: 'Engraving of a heavy dynamo: two tall iron electromagnets over a horizontal armature on a cast-iron bed.', cap: 'Edison’s dynamo for the Opéra, 1886. Figuier, Les merveilles de la science, supplement, fig. 375.' },
       ] },
     { year: '1985', name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
       lines: [
@@ -117,7 +121,7 @@ function build() {
         + `<p class="lt-src">${links(r.s)}${r.watch ? ` <a class="lt-watch" href="${esc(r.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(r.watch.t)}&nbsp;↗</a>` : ''}</p></div>`
         + (one || two ? `<div class="lt-c" data-act="1">${one}</div><div class="lt-c" data-act="2">${two}</div>` : '')
         + (span ? `<div class="lt-c lt-span" data-act="0">${span}</div>` : '')
-        + (r.figs ? `<div class="lt-figs">${r.figs.map((f) => `<figure class="lt-fig"><img src="${esc(f.src)}" width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" loading="lazy" decoding="async"><figcaption>${esc(f.cap)}</figcaption></figure>`).join('')}</div>` : '') + '</article>';
+        + (r.figs ? `<div class="lt-figs">${r.figs.map((f) => `<figure class="lt-fig${f.glow ? ' glow' : ''}"><img src="${esc(f.src)}" width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" loading="lazy" decoding="async"><figcaption>${esc(f.cap)}</figcaption></figure>`).join('')}</div>` : '') + '</article>';
     }).join('');
   return el;
 }

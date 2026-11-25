@@ -1405,7 +1405,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
    After Hofmann's 1959 Giselle poster: white grotesque on black, one huge figure per row, thin rules, two act tints. */
 .lt { --lc: calc((100vw - 2 * var(--g) - 264px) / 12); position: absolute; z-index: 3; top: var(--g); bottom: var(--g);
   left: calc(var(--pel-colw, 25vw) + 24px); right: calc(var(--g) + 3 * (var(--lc)) + 48px + 24px);
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 240, 236, 0.35) transparent;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   color: var(--pp); background: linear-gradient(rgba(11, 11, 11, 0.5), rgba(11, 11, 11, 0.3)); text-shadow: 0 0 10px #0b0b0b, 0 0 2px #0b0b0b; border-top: 3px solid var(--tint-backstage); padding: 10px 20px 28px; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 .lt[hidden] { display: none; }
 .lt a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -1414,13 +1414,13 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .lt-title { margin: 6px 0 14px; font-size: clamp(40px, 4.6vw, 76px); font-weight: 800; letter-spacing: -0.05em; line-height: 0.9; }
 .lt-lede { margin: 0 0 16px; max-width: 52ch; }
 .lt-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: sticky; top: -10px; z-index: 1; margin: 0 -20px; padding: 10px 20px; background: rgba(11, 11, 11, 0.92); }
-.lt .lt-acts button { padding: 9px 10px 8px; font-weight: 600; text-align: left; box-shadow: inset 0 0 0 1px rgba(242, 240, 236, 0.6), inset 0 -3px 0 var(--at); transition: background-color 0.3s ease, color 0.3s ease; }
+.lt .lt-acts button { padding: 9px 0 8px; font-weight: 600; text-align: left; box-shadow: inset 0 -3px 0 var(--at); transition: background-color 0.3s ease, color 0.3s ease; }
 .lt-acts button[data-act="1"], .lt-c[data-act="1"] { --at: var(--tint-act1); }
 .lt-acts button[data-act="2"], .lt-c[data-act="2"] { --at: var(--tint-act2); }
-.lt .lt-acts button:hover { background: rgba(242, 240, 236, 0.1); }
-.lt .lt-acts button[aria-pressed="true"] { background: var(--at); color: var(--pi); }
+.lt .lt-acts button:hover { box-shadow: inset 0 -6px 0 var(--at); }
+.lt .lt-acts button[aria-pressed="true"] { background: var(--at); color: var(--pi); padding-left: 10px; }
 .lt-acts button::after { content: " · relight the stage"; font-weight: 400; opacity: 0.7; }
-.lt-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; border-top: 1px solid rgba(242, 240, 236, 0.55); padding: 10px 0 14px; }
+.lt-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; padding: 34px 0 6px; }
 .lt-y { grid-column: 1 / -1; font-size: clamp(44px, 5vw, 84px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.85; margin: 0 0 8px -0.04em; }
 .lt-who { grid-column: 1 / -1; margin-bottom: 8px; }
 .lt-who h5 { margin: 0; font-size: 15px; font-weight: 700; }
@@ -1428,8 +1428,8 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .lt-src { font-size: 11.5px; opacity: 0.8; }
 .lt-who .lt-src { margin-top: 3px; }
 .lt-watch { font-weight: 600; }
-.lt-c { border-left: 2px solid var(--at, rgba(242, 240, 236, 0.55)); padding-left: 10px; cursor: pointer; transition: opacity 0.4s ease; }
-.lt-c:empty { border-left-color: rgba(242, 240, 236, 0.15); cursor: default; }
+.lt-c { cursor: pointer; transition: opacity 0.4s ease; }
+.lt-c:empty { cursor: default; }
 .lt-span { grid-column: 1 / -1; cursor: default; margin-top: 8px; }
 .lt-line { margin: 0 0 8px; }
 .lt[data-act="1"] .lt-c[data-act="2"], .lt[data-act="2"] .lt-c[data-act="1"] { opacity: 0.35; }
@@ -1438,17 +1438,22 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .lt.in { text-shadow: none; position: static; inset: auto; margin: 22px 0 0; border-top: 3px solid var(--tint-backstage) !important; padding-top: 6px !important; padding: 0; color: var(--pi); background: none; border-top: 0; overflow: visible; font-size: 13px; }
 .lt.in .lt-title { font-size: 40px; }
 .lt.in .lt-acts { top: -10px; margin: 0 -16px; padding: 8px 16px; background: var(--pp); }
-.lt.in .lt-acts button { box-shadow: inset 0 0 0 1px var(--pi), inset 0 -3px 0 var(--at); }
+.lt.in .lt-acts button { box-shadow: inset 0 -3px 0 var(--at); }
 .lt.in .lt-acts button::after { content: none; }
-.lt.in .lt-row { border-top-color: var(--pi); grid-template-columns: 1fr; }
+.lt.in .lt-row { grid-template-columns: 1fr; padding-top: 26px; }
 .lt.in .lt-y { font-size: 48px; }
 .lt.in .lt-c:empty { display: none; }
-.lt.in .lt-c { border-left-width: 3px; margin-bottom: 4px; }
+.lt.in .lt-c { margin-bottom: 4px; }
 
 /* engravings in the light score: Moynet's stage, grey on paper, captions in the row's small type */
 .lt-figs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: flex-start; }
 .lt-fig { margin: 0; display: table; max-width: min(300px, 100%); }
-.lt-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; filter: grayscale(1) contrast(1.05); }
+.lt-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; filter: invert(1); mix-blend-mode: screen; }   /* engraved lines glow on the dark theatre, no paper boxes */
 .lt-fig figcaption { display: table-caption; caption-side: bottom; margin-top: 6px; font-size: 12px; line-height: 1.35; opacity: 0.85; text-wrap: pretty; }
 .lt.in .lt-fig { max-width: 100%; }
-.lt.in .lt-fig img { max-height: 420px; }
+.lt-fig.glow img { filter: none; }   /* a light-on-dark engraving: kept as drawn so its rays stay light */
+.lt.in .lt-fig img { max-height: 420px; filter: none; mix-blend-mode: multiply; }
+/* on a phone the two act columns stack, so each names its act in a small label instead of a rule */
+.lt.in .lt-c[data-act="1"]:not(:empty)::before { content: "Act I"; }
+.lt.in .lt-c[data-act="2"]:not(:empty)::before { content: "Act II"; }
+.lt.in .lt-c[data-act="1"]::before, .lt.in .lt-c[data-act="2"]::before { display: block; margin: 6px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--at); filter: brightness(0.7); }
