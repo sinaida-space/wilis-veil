@@ -5,6 +5,7 @@
 import { PAINTINGS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { LAYERS } from './layers.js';
+import { STAGE_UV } from './stage-uv.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
@@ -209,7 +210,7 @@ async function buildSet(pic) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   const sc = Math.max(1, TOP / (W / P.aspect));   // a wide print is set larger to fill the opening; its sides go into the wings
-  return { va, ranges, tex, sc, H: (W / P.aspect) * sc, act: P.act ?? (pic === 1 ? 1 : 0) };
+  return { va, ranges, tex, sc, H: (W / P.aspect) * sc, act: P.act ?? (pic === 1 ? 1 : 0), dv, GY, lo, hi };
 }
 
 // ---------- The theatre round the set ----------
@@ -276,15 +277,59 @@ function loadCites() {
   }).catch(() => (cites = {}));
 }
 function showNote(L) {
+  $('note').dataset.id = L ? L.id : '';
   $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>
     <ul class="tc-refs">${(L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">Source</a></li>`).join('')}</ul>` : '';
   $('more').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === L?.id)));
+  syncMarks();
   loadCites().then((c) => $('note').querySelectorAll('[data-ref]').forEach((a) => { if (c[a.dataset.ref]) a.textContent = c[a.dataset.ref]; }));
+}
+// Marks: each note that has a place on this print (the same anchors as the main walk, js/stage-uv.js) stands on the
+// stage as a small ring at that point, at its own depth, so it turns and moves with the set. A mark opens its note.
+let marks = [];
+function placeMarks(set) {
+  for (const m of marks) m.el.remove();
+  marks = [];
+  const S = SCENES[si];
+  for (const L of notesOf(si)) {
+    const a = STAGE_UV[L.id] || L;
+    if (a.act !== S.act + 1) continue;
+    const [u, v] = (a.at && a.at[si]) || a.uv;
+    const gx = Math.min(GX - 1, Math.floor(u * GX)), gy = Math.min(set.GY - 1, Math.floor(v * set.GY));
+    const d = Math.min(1, Math.max(0, (set.dv[gy * GX + gx] - set.lo) / (set.hi - set.lo || 1)));
+    const k = Math.min(K - 1, Math.floor((1 - d) * K)), z = -k * GAP, sk = (D - z) / D;
+    const rel = (d - (1 - (k + 0.5) / K)) * K;
+    const p = [(u - 0.5) * W * set.sc * sk, TOP / 2 + ((1 - v) * set.H - TOP / 2) * sk, z + rel * GAP * 0.75];
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'mk'; el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
+    el.onclick = () => showNote(L);
+    $('marks').append(el);
+    marks.push({ el, p, id: L.id });
+  }
+  syncMarks();
+}
+function syncMarks() {
+  const on = $('note').dataset.id;
+  for (const m of marks) m.el.setAttribute('aria-current', String(m.id === on));
+}
+function moveMarks(VP, show) {
+  for (const m of marks) {
+    const [x, y, z] = m.p, cx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], cy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+    const sx = (cx / cw + 1) / 2 * innerWidth, sy = (1 - cy / cw) / 2 * innerHeight;
+    const vis = show && cw > 0.5 && sx > box.x + 8 && sx < box.x + box.w - 8 && sy > box.y + 8 && sy < box.y + box.h - 8;
+    m.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+    m.el.classList.toggle('on', vis);
+    m.el.tabIndex = vis ? 0 : -1;
+  }
 }
 function fillText() {
   const N = notesOf(si);
   $('scene').textContent = sceneOf(N[0]);
   $('more').innerHTML = N.length > 1 ? N.map((l) => `<li><button type="button" data-id="${esc(l.id)}">${esc(l.title)}</button></li>`).join('') : '';
+  $('more').querySelectorAll('button').forEach((b) => {
+    b.onpointerenter = b.onfocus = () => marks.forEach((m) => m.el.classList.toggle('hl', m.id === b.dataset.id));
+    b.onpointerleave = b.onblur = () => marks.forEach((m) => m.el.classList.remove('hl'));
+  });
   $('more').querySelectorAll('button').forEach((b) => { b.onclick = () => { showNote(N.find((l) => l.id === b.dataset.id)); $('details').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; });
   showNote(N[0]);
   $('details').scrollTop = 0;
@@ -304,7 +349,7 @@ async function go(n) {
   curPic = S.pic;
   const next = await getSet(S.pic);
   if (curPic !== S.pic) return;
-  out = cur; cur = next; changeT = calm ? CHANGE * 3 : 0; cur.build = calm ? 1 : 0; cur.act = S.act ? 1 : 0;
+  out = cur; cur = next; placeMarks(next); changeT = calm ? CHANGE * 3 : 0; cur.build = calm ? 1 : 0; cur.act = S.act ? 1 : 0;
   $('load').hidden = true; document.documentElement.classList.add('ready');
   getSet(SCENES[(si + 1) % SCENES.length].pic); getSet(SCENES[(si - 1 + SCENES.length) % SCENES.length].pic);   // the next and previous sets wait in the flies
 }
@@ -388,6 +433,7 @@ function frame(now) {
     draw(cur, 0);
     if (out && !calm) { const ob = out.build; out.build = 1; draw(out, outMove); out.build = ob; }
     if (out && changeT > CHANGE * 1.6) out = null;
+    moveMarks(VP, cur.build > 0.95 && wv < 0.2 && !$('details').classList.contains('open'));
     // The house: curtains, frame, footlights, motes.
     gl.useProgram(PD.p);
     gl.uniformMatrix4fv(PD.U.uVP, false, VP); gl.uniform1f(PD.U.uPx, px); gl.uniform1f(PD.U.uT, calm ? 0 : t); gl.uniform1f(PD.U.uAct, actMix);
