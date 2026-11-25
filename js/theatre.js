@@ -29,6 +29,7 @@ uniform mat4 uVP; uniform sampler2D uTex;
 uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch, uBuild, uSetAct, uActMix;
 uniform vec3 uEye, uRay;
 uniform vec3 uTint;
+uniform vec2 uLv;   // the print's own black and white points (2nd and 98th percentile of its luminance)
 out vec4 vC; out float vR, vOut;
 float ease(float x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
 void main() {
@@ -39,7 +40,7 @@ void main() {
   // uH: the print's height on stage; the ground line stands on the floor, scaled round the seat's eye height.
   vec3 p = vec3((u - 0.5) * ${W.toFixed(1)} * uSc * s, ${(TOP/2).toFixed(2)} + ((1.0 - v) * uH - ${(TOP/2).toFixed(2)}) * s, zr);
   vec3 col = textureLod(uTex, vec2(u, v), 0.0).rgb;
-  float lum = dot(col, vec3(0.3, 0.59, 0.11));
+  float lum = clamp((dot(col, vec3(0.3, 0.59, 0.11)) - uLv.x) / max(uLv.y - uLv.x, 0.05), 0.0, 1.0);   // levels per print, so a grey photograph reads like a crisp engraving
   // Wind in the leaves: dark masses high on the flats sway a little.
   // A gust travels across the print from the left, so the foliage stirs in waves; the ground and the figures stay still.
   float leaf = smoothstep(0.6, 0.2, lum) * smoothstep(0.85, 0.1, v) * (0.6 + 0.4 * fract(aS * 17.0));
@@ -47,7 +48,7 @@ void main() {
   p.x += leaf * gust * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 3.1 + aS * 40.0) * 0.4) * 0.13;
   p.y += leaf * gust * sin(uWind * 2.3 + aS * 23.0) * 0.05;
   // Act II: the white of the tutus and veils breathes, a fine flutter in the brightest lines, as tulle stirs in the air.
-  float tulle = uActMix * smoothstep(0.6, 0.95, pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25));
+  float tulle = uActMix * smoothstep(0.6, 0.95, pow(clamp((0.96 - lum) / 0.84, 0.0, 1.0), 1.25));
   p += tulle * vec3(sin(uWind * 4.1 + aS * 60.0 + p.y * 3.0) * 0.022, sin(uWind * 3.3 + aS * 41.0 + p.x * 2.0) * 0.018, sin(uWind * 2.7 + aS * 17.0) * 0.03);
   // Assembly while the visitor reads: the far flats first, the front wings last. Act I: the points come in on the wind
   // from the left, across the village, lifting and settling. Act II: they rise out of the ground, as the Wilis rise from
@@ -85,7 +86,7 @@ void main() {
   float shade = 1.0 - k * 0.07;
   float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
-  float ink = pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25);
+  float ink = pow(clamp((0.96 - lum) / 0.84, 0.0, 1.0), 1.25);
   // Colour as context: Act I in full daylight, warm and bright; Act II in the white of the Wilis' tutus under blue
   // moonlight, the brightest lines white, the rest sinking into blue.
   vec3 day = mix(vec3(0.95, 0.6, 0.3), vec3(1.0, 0.94, 0.8), smoothstep(0.25, 0.85, ink)) * 1.12;
@@ -216,8 +217,15 @@ async function buildSet(pic) {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  // The print's levels: black and white points from a small copy, so every print uses the full range of the ink.
+  const lc = document.createElement('canvas'); lc.width = 256; lc.height = Math.max(1, Math.round(256 / P.aspect));
+  const lx = lc.getContext('2d', { willReadFrequently: true }); lx.drawImage(im, 0, 0, lc.width, lc.height);
+  const lp = lx.getImageData(0, 0, lc.width, lc.height).data, lu = new Float32Array(lp.length / 4);
+  for (let i = 0; i < lu.length; i++) lu[i] = (lp[i * 4] * 0.3 + lp[i * 4 + 1] * 0.59 + lp[i * 4 + 2] * 0.11) / 255;
+  lu.sort();
+  const lv = [lu[Math.floor(lu.length * 0.02)], lu[Math.floor(lu.length * 0.98)]];
   const sc = Math.max(1, TOP / (W / P.aspect));   // a wide print is set larger to fill the opening; its sides go into the wings
-  return { va, ranges, tex, sc, H: (W / P.aspect) * sc, act: P.act ?? (pic === 1 ? 1 : 0), dv, GY, lo, hi };
+  return { va, ranges, tex, sc, H: (W / P.aspect) * sc, act: P.act ?? (pic === 1 ? 1 : 0), dv, GY, lo, hi, lv };
 }
 
 // ---------- The theatre round the set ----------
@@ -426,7 +434,7 @@ function frame(now) {
     const draw = (s, move) => {
       if (move >= 1) return;
       gl.uniform1f(PF.U.uBuild, s.build ?? 1); gl.uniform1f(PF.U.uSetAct, s.act ?? 0);
-      gl.uniform1f(PF.U.uH, s.H); gl.uniform1f(PF.U.uSc, s.sc); gl.uniform1f(PF.U.uMove, move);
+      gl.uniform2fv(PF.U.uLv, s.lv); gl.uniform1f(PF.U.uH, s.H); gl.uniform1f(PF.U.uSc, s.sc); gl.uniform1f(PF.U.uMove, move);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform1i(PF.U.uTex, 0);
       gl.bindVertexArray(s.va);
       for (let k = K - 1; k >= 0; k--) {
