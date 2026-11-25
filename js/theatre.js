@@ -46,6 +46,9 @@ void main() {
   float gust = 0.55 + 0.45 * sin(uWind * 0.45 - p.x * 0.35);
   p.x += leaf * gust * (sin(uWind * 1.3 + p.x * 0.4 + p.y * 0.5) * 0.6 + sin(uWind * 3.1 + aS * 40.0) * 0.4) * 0.13;
   p.y += leaf * gust * sin(uWind * 2.3 + aS * 23.0) * 0.05;
+  // Act II: the white of the tutus and veils breathes, a fine flutter in the brightest lines, as tulle stirs in the air.
+  float tulle = uActMix * smoothstep(0.6, 0.95, pow(clamp((0.92 - lum) / 0.8, 0.0, 1.0), 1.25));
+  p += tulle * vec3(sin(uWind * 4.1 + aS * 60.0 + p.y * 3.0) * 0.022, sin(uWind * 3.3 + aS * 41.0 + p.x * 2.0) * 0.018, sin(uWind * 2.7 + aS * 17.0) * 0.03);
   // Assembly while the visitor reads: the far flats first, the front wings last. Act I: the points come in on the wind
   // from the left, across the village, lifting and settling. Act II: they rise out of the ground, as the Wilis rise from
   // their graves at midnight, the lowest first.
@@ -111,9 +114,13 @@ uniform mat4 uVP; uniform float uPx, uT, uAct;
 out vec4 vC; flat out float vK;
 void main() {
   vec3 p = aP; vec4 c = aC; float sz = aZ.x;
-  if (aZ.y > 1.5) {   // a mote: drifts slowly up through the light and wraps round
-    p.y = mod(p.y + uT * (0.08 + fract(aP.x * 7.3) * 0.12), 8.0) - 0.5;
-    p.x += sin(uT * 0.3 + aP.z * 2.0) * 0.3;
+  if (aZ.y > 1.5) {   // Act I: a leaf drifting down and swaying; Act II: a mote rising slowly through the moonlight
+    float dir = mix(-0.8, 1.0, uAct);
+    p.y = mod(p.y + dir * uT * (0.08 + fract(aP.x * 7.3) * 0.12), 8.0) - 0.5;
+    p.x += sin(uT * mix(0.9, 0.3, uAct) + aP.z * 2.0 + aP.x) * mix(0.55, 0.3, uAct);
+    p.z += sin(uT * 0.7 + aP.x * 3.0) * 0.2 * (1.0 - uAct);
+    c.rgb = mix(vec3(0.95, 0.62, 0.3), vec3(0.8, 0.88, 1.0), uAct);
+    sz *= mix(1.5, 1.0, uAct);
     c.a *= smoothstep(-0.5, 1.5, p.y) * (1.0 - smoothstep(6.0, 8.5, p.y));
   } else if (aZ.y > 0.5) {   // a footlight: a gas flame, flickering
     float f = 0.82 + 0.18 * sin(uT * (9.0 + fract(aP.x * 3.1) * 7.0) + aP.x * 13.0);
