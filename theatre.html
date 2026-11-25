@@ -56,22 +56,16 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .pt-credit { margin-top: var(--bl); font-size: var(--small); line-height: 18px; color: var(--grey); max-width: 40ch; }
 .tc-open { display: none; }
 .lxs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-/* The moon-crystal: warm light in Act I, the moon in Act II. Beams stay faint so the print reads through them. */
-.lx { --lx-c0: #f4d9a8; --lx-c1: #fff1d6; --lx-c2: #e3a95c; --lx-c3: #fffaf0; --lx-edge: #fff6e4; --lx-glow: #ffd08a; position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
-body.night .lx { --lx-c0: #9fb4d8; --lx-c1: #dfe9ff; --lx-c2: #6f86b8; --lx-c3: #f4f8ff; --lx-edge: #eef4ff; --lx-glow: #b9ccff; }
+/* The moon-crystal: a traced octahedron, warm light in Act I, the moon in Act II (js/lux.js). */
+.lx { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
 .lx.on { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
-.lx-rays { position: absolute; left: -340px; top: -30px; width: 680px; height: 400px; overflow: visible; mix-blend-mode: screen; }
-.lx-b { opacity: 0.07; transition: opacity 0.5s ease; animation: lx-sh 5s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1); }
-.lx.lit .lx-b { opacity: 0.12; }
-.lx.lit .lx-b.on { opacity: 0.55; animation: none; }
-@keyframes lx-sh { from { opacity: 0.04; } to { opacity: 0.1; } }
-.lx-gem { position: absolute; left: -22px; top: -26px; width: 44px; height: 52px; display: grid; place-items: center; pointer-events: auto; filter: drop-shadow(0 0 6px var(--lx-glow)); }
-.lx-gem svg { width: 22px; height: 34px; overflow: visible; }
+.lx.lx-off { display: none; }
+.lx-gem { position: absolute; left: -36px; top: -40px; width: 72px; height: 88px; display: block; pointer-events: auto; }
+.lx-gem canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lx-gem:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-.lx-name { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--small); line-height: 18px; font-weight: 600; color: var(--paper); text-shadow: 0 0 4px #000, 0 0 2px #000; opacity: 0; transition: opacity 0.3s ease; }
+.lx-name { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--small); line-height: 18px; font-weight: 600; color: var(--paper); text-shadow: 0 0 4px #000, 0 0 2px #000; opacity: 0; transition: opacity 0.3s ease; }
 .lx.lit .lx-name { opacity: 1; }
-@media (max-width: 700px) { .lx-rays { transform: scale(0.6); transform-origin: 340px 30px; } }
-@media (prefers-reduced-motion: reduce) { .lx-b { animation: none; } }
+@media (max-width: 700px) { .lx-gem { transform: scale(0.8); } }
 .marks { position: fixed; inset: 0; pointer-events: none; }
 /* A mark: a small star where a note belongs: a bright core with a soft bloom and four fine rays, twinkling slowly,
    each on its own beat (--tw, set by js/theatre.js), so the print reads like a sky with a few stars in it. A fact

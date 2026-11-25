@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The crystal · Wili’s Veil</title>
-<meta name="description" content="The crystal: every version of the ballet Giselle as one facet of a glass crystal, turned by hand.">
+<meta name="description" content="The crystal: every version of the ballet Giselle in one turn of a glass crystal.">
 <!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/prism.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wili’s Veil">
 <meta property="og:title" content="The crystal · Wili’s Veil">
-<meta property="og:description" content="The crystal: every version of the ballet Giselle as one facet of a glass crystal, turned by hand.">
+<meta property="og:description" content="The crystal: every version of the ballet Giselle in one turn of a glass crystal.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/prism.html">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,7 +47,8 @@
 .cr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 3); }
 .cr-stage { position: relative; width: min(100%, 560px); aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 50%; }
 .cr-stage:active { cursor: grabbing; }
-.cr-stage:focus-visible { outline: 1px dashed var(--silver); outline-offset: 6px; }
+.cr-stage:focus, .cr-stage:focus-visible { outline: none; }
+.cr-stage[data-kb]:focus { outline: 1px solid rgba(242, 240, 236, 0.4); outline-offset: 6px; }   /* keyboard only */
 .cr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cr-flat canvas { display: none; }
 .cr-flat { aspect-ratio: auto; height: 0; }
@@ -89,7 +90,7 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
 <!-- DRAFT copy: awaiting her approval -->
   <h1 class="print">The&nbsp;crystal</h1>
   <p class="updated">Draft</p>
-  <p>Every version of&nbsp;Giselle in&nbsp;this guide is&nbsp;one facet of&nbsp;the&nbsp;crystal, set in&nbsp;order of&nbsp;year around it. The facet that faces you names its version. Click it or&nbsp;press Enter to&nbsp;open the&nbsp;version.</p>
+  <p>Every version of&nbsp;Giselle in&nbsp;this guide is&nbsp;one step in&nbsp;the&nbsp;turn of&nbsp;the&nbsp;crystal, in&nbsp;order of&nbsp;year. The version in&nbsp;front of&nbsp;you is&nbsp;named under it. Click the&nbsp;crystal or&nbsp;press Enter to&nbsp;open that version.</p>
   <div class="cr">
     <div class="cr-stage" id="cr-stage" tabindex="0" role="group" aria-roledescription="crystal" aria-label="The crystal of&nbsp;versions" aria-describedby="cr-hint"><canvas id="cr-gl" aria-hidden="true"></canvas></div>
     <p class="cr-now" id="cr-now"></p>
