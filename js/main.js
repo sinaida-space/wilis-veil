@@ -404,7 +404,7 @@ async function init() {
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function renderMore(i) {
     const d = SCENE_MORE[i]; if (!d) return;
-    smBody.innerHTML = d.p.map((x) => `<p>${esc(nb(x))}</p>`).join('') + `<h3>${MUI.sources}</h3><ul>${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(nb(w.t))}${NB}↗</a></li>`).join('')}</ul>`;
+    smBody.innerHTML = d.p.map((x) => `<p>${esc(nb(x))}</p>`).join('') + `<p class="sm-pt"><a href="theatre.html#scene-${i + 1}">${esc(nb(MUI.theatre))}${NB}→</a></p><h3>${MUI.sources}</h3><ul>${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(nb(w.t))}${NB}↗</a></li>`).join('')}</ul>`;
     sm.scrollTop = 0;
   }
   function setMore(on) {

@@ -301,16 +301,16 @@ function showNote(L) {
 }
 // Marks: each note that has a place on this print (the same anchors as the main walk, js/stage-uv.js) stands on the
 // stage as a small ring at that point, at its own depth, so it turns and moves with the set. A mark opens its note.
-// A fact counts as found once the visitor opens it (its star or its line in the list); found facts stay on this
-// device only, localStorage 'wv-facts' = note ids. Nothing is sent anywhere.
+// A fact counts as found once the visitor opens it (its star or its line in the list, here or on the walk); found
+// facts stay on this device only, localStorage 'wv-found' = note ids. Nothing is sent anywhere.
 let marks = [];
-const FKEY = 'wv-facts';
+const FKEY = 'wv-found';   // shared with the walk (js/spots.js): a fact found there is found here too
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(FKEY) || '[]')); } catch (e) { /* storage unavailable */ }
 function discover(L) {
   if (!L || found.has(L.id)) return;
   found.add(L.id);
-  try { localStorage.setItem(FKEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ }
+  try { JSON.parse(localStorage.getItem(FKEY) || '[]').forEach((x) => found.add(x)); localStorage.setItem(FKEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ }
   for (const m of marks) if (m.id === L.id) m.el.classList.add('seen');
 }
 function placeMarks(set) {
@@ -369,6 +369,7 @@ async function go(n) {
   $('act').textContent = S.act ? 'Act II' : 'Act I';
   document.body.classList.toggle('night', !!S.act);   // the stars' colour: warm by day, cool by night
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
+  history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
   fillText();
   requestAnimationFrame(layout);
   $('credit').textContent = PAINTINGS[S.pic].credit;
@@ -471,7 +472,7 @@ function frame(now) {
 }
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways on the print to turn round it, up to walk into it.';
 layout();
-go(0).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
+go(Math.max(0, (+(location.hash.match(/^#scene-(\d+)$/) || [])[1] || 1) - 1)).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
 
 // Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.

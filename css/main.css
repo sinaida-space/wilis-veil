@@ -820,6 +820,10 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .vs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .vs-grid section { border-top: 1px solid var(--pi); padding-top: 8px; }
 .vs-grid p { margin: 0; font-size: 16px; line-height: 24px; text-wrap: pretty; }
+.vs-ctx { grid-column: 1 / 7 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
+.vs-ctx section + section { margin-top: 24px; }
+.vs-ctx h4 { margin: 18px 0 8px; font-size: 18px; line-height: 24px; font-weight: 700; }
+.vs-ctx p { margin: 0 0 12px; font-size: 16px; line-height: 24px; max-width: 64ch; text-wrap: pretty; }
 .vs-media { grid-column: 1 / 7 !important; }
 .vs-foot { grid-column: 7 / 10 !important; }
 .vs-foot .lc-src { flex-direction: column; }
@@ -856,7 +860,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .vs-head, .vs-nav, .vs-toc, .vs-panel { grid-column: 1; }
   .vs-toc { order: 3; }
   .vs-panel { grid-template-columns: minmax(0, 1fr); }
-  .vs-panel > *, .vs-media, .vs-foot { grid-column: 1 !important; }
+  .vs-panel > *, .vs-media, .vs-foot, .vs-ctx { grid-column: 1 !important; }
   .vs-panel h2 { font-size: 13.5vw; }
   .vs-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .vs-notice { padding: 12px; font-size: 12px; line-height: 17px; gap: 8px; }
@@ -1357,6 +1361,7 @@ html.reduce .pel-fig img { transition: none; }
 .pel-room > h3 { font-size: 15px; line-height: 20px; }
 .pel-room .pel-sp h4, .pel-room .atlas-card h5, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
 .sm-body h3 { font-size: 15px; line-height: 20px; }
+.sm-pt a { display: inline-block; min-height: 44px; padding: 10px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 .mn-nav .mn-h { font-size: 16px; line-height: 22px; }
 .lc .lc-cols h3 { font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; margin: 0 0 8px; }
 .lc .lc-foot h3, .lc .lc-verdict h3 { font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; }

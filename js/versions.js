@@ -51,11 +51,11 @@ export const VERSIONS = [
     sources: [W('Royal Ballet and Opera, Giselle', 'https://www.rbo.org.uk/ballet-essentials-giselle')],
     trailer: { id: 'ynbDOO6qoeo', channel: 'Royal Ballet and Opera' } },
   { id: 'ek', name: 'Mats Ek', place: 'Cullberg Ballet', year: '1982',
-    maker: 'Mats Ek made this Giselle for Sweden’s Cullberg Ballet. The company brought it to the Brooklyn Academy of Music in November 1982 for its North American debut, Nancy Goldner wrote in The Christian Science Monitor.',
-    why: 'Act II moves from the graveyard of the Wilis to a mental institution, and the Wilis become mental patients, in Goldner’s account. Anna Kisselgoff, reviewing it in The New York Times on 10 November 1982, also places the second act in an asylum.',
-    symbols: 'Goldner describes Giselle as a village eccentric in a beret, a pullover and bare feet, far from the charming maiden of the Romantic ballet. Almost the only likeness she found to the old ballet was that the women are dressed in white.',
-    design: 'Ana Laguna danced Giselle, and Goldner calls her one of the most thrilling dramatic dancers she had seen. Goldner judged that the new plot did not carry through into the choreography; Kisselgoff wrote that the concept does not entirely hold water.',
-    sources: [W('Goldner, N. (1982, November 18), Messing up a classic, The Christian Science Monitor', 'https://www.csmonitor.com/1982/1118/111803.html'), W('Kisselgoff, A. (1982, November 10), Ballet: Cullberg ‘Giselle’, The New York Times', 'sources.html#src-kisselgoff-1982')],
+    maker: 'Mats Ek, born in Malmö in 1945, began in theatre before joining the Cullberg Ballet, the company his mother Birgit Cullberg had founded within Sweden’s national touring theatre. He became its artistic director in 1981, the company writes.',
+    why: 'Act II moves from the graveyard of the Wilis to a mental institution where the Wilis are patients, still dressed in white, Nancy Goldner wrote in The Christian Science Monitor. The chief nurse stands for Myrtha, INA records.',
+    symbols: 'Goldner describes Giselle as a village eccentric in a beret, a pullover and bare feet. Ek wrote that among the Wilis she alone is still tormented by love, and becomes the point where high and low, life and death meet.',
+    design: 'Ek made the ballet in 1982 for Ana Laguna. He kept Adam’s music and cut twenty-five minutes of it, concentrating on the five main characters, INA writes. The company brought it to the Brooklyn Academy of Music in November 1982 for its North American debut.',
+    sources: [W('Goldner, N. (1982, November 18), Messing up a classic, The Christian Science Monitor', 'https://www.csmonitor.com/1982/1118/111803.html')],
     trailer: null },
   { id: 'dth', name: 'Creole Giselle', place: 'Dance Theatre of Harlem', year: '1984',
     maker: 'Arthur Mitchell founded Dance Theatre of Harlem in 1969. Frederic Franklin, a Ballets Russes veteran, staged Creole Giselle at Mitchell’s request, according to Pointe.',
@@ -113,6 +113,13 @@ export const VERSIONS = [
     design: 'Peter Boal staged the production in 2011 with the historians Marian Smith and Doug Fullington as advisers, and revised it in 2014, according to Macaulay.',
     sources: [W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers')],
     trailer: { id: '2F2ULPppCGE', channel: 'Pacific Northwest Ballet' } },
+  { id: 'pob', name: 'Patrice Bart and Eugène Polyakov', place: 'Paris Opéra', year: '1991',
+    maker: 'The Paris Opera Ballet’s current staging was made for the company by Patrice Bart and Eugène Polyakov and first danced in 1991, the ballet’s 150th anniversary, Fjord Review writes.',
+    why: 'After its premiere in Paris in 1841 Giselle travelled to Russia and left the French repertoire; it came back to France in 1910, the Opéra writes.',
+    symbols: 'The Opéra describes the staging as faithful to Jean Coralli and Jules Perrot’s original choreography.',
+    design: 'In 1998 its modernist décor by Loïc Le Groumellec gave way to a replica of Alexandre Benois’s designs of 1924, according to Fjord Review. Benois’s sets are realised by Silvano Mattei and his costumes by Claudie Gastine, the Opéra’s programme credits.',
+    sources: [W('Opéra national de Paris, Giselle (Paris Opera Play)', 'https://play.operadeparis.fr/en/p/giselle'), W('Opéra national de Paris, Giselle (AROP programme)', 'https://arop.operadeparis.fr/en/programme/soiree/giselle-3'), W('Fjord Review, An eternal Giselle', 'https://fjordreview.com/blogs/all/paris-opera-ballet-giselle')],
+    trailer: null },
   { id: 'inger', name: 'Johan Inger', place: 'Paris Opéra', year: '2027',
     maker: 'Johan Inger danced with Nederlands Dans Theater from 1990 to 2002, according to the company. From 2003 he led the Cullberg Ballet in Stockholm, the company for which Mats Ek had made his Giselle in 1982.',
     why: 'The Opéra describes a Giselle inspired by the romantic ballet that revisits it in a more contemporary dramaturgy, at the Palais Garnier from 25 June to 14 July 2027.',
@@ -123,13 +130,14 @@ export const VERSIONS = [
     page: { t: 'Photos and videos on the Opéra’s Giselle page', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle#media' } },
 ];
 
-export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'],
+export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'], ctx: 'In its time',
   trailer: 'Materials', none: 'No official video found', official: 'Official channel',
   notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Through a prism', prismNote: 'One lens, every version side by side. A name opens that version.', all: 'Every version' };
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
 import { PRISMS, brief } from './prisms.js';
+import { CONTEXTS } from './contexts.js';
 import { LIGHT } from './light.js';
 let MEDIA = null;
 import('./media.js').then((m) => { MEDIA = m.MEDIA || null; }).catch(() => {});
@@ -217,6 +225,11 @@ function prism(key, focus) {
 }
 export function openPrism(key, from) { lastFocus = from || document.activeElement; if (!root) build(); root.hidden = false; prism(key, true); }
 
+// The version in its own time (js/contexts.js): headed parts under the four paragraphs, where research exists.
+function ctxHTML(id) {
+  const c = CONTEXTS[id];
+  return c ? `<div class="vs-ctx"><h3>${UI.ctx}</h3>${c.parts.map((q) => `<section><h4>${t(q.h)}</h4>${q.p.map((x) => `<p>${t(x)}</p>`).join('')}</section>`).join('')}</div>` : '';
+}
 function show(i, focus) {
   idx = (i + VERSIONS.length) % VERSIONS.length;
   const v = VERSIONS[idx], H = UI.heads;
@@ -229,8 +242,9 @@ function show(i, focus) {
       <section><h3>${H[2]}</h3><p>${t(v.symbols)}</p></section>
       <section><h3>${H[3]}</h3><p>${t(v.design)}</p></section>
     </div>
+    ${ctxHTML(v.id)}
     ${v.trailer || v.page ? `<div class="vs-media"><h3>${UI.trailer}</h3>${videoHTML(v)}</div>` : ''}
-    <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${v.sources.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
+    <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${[...v.sources, ...((CONTEXTS[v.id] && CONTEXTS[v.id].sources) || [])].filter((w, k, a) => a.findIndex((x) => x.u === w.u) === k).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
     ${v.lifar ? `<button type="button" class="vs-claims">${t(UI.claims)}${NB}→</button>` : ''}</div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
   root.querySelectorAll('.vs-toc button[data-i]').forEach((b, k) => { if (k === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
