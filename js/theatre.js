@@ -280,7 +280,7 @@ function sceneOf(L) {
 }
 const NB = '\u00a0';
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const KIND = { Libretto: 'The libretto', History: 'History', Productions: 'On stage', Smith: 'Marian Smith', Interpretation: 'Interpretation' };
+const KIND = { Libretto: 'The libretto', History: 'History', Productions: 'On stage', Smith: 'Marian Smith', Interpretation: 'Interpretation', Another: 'Another Giselle' };
 let cites = null;
 function loadCites() {
   if (cites) return Promise.resolve(cites);
@@ -295,7 +295,7 @@ function loadCites() {
 $('note').addEventListener('click', (e) => { if (e.target.closest('.cl-play')) playClip(e.target.closest('.cl-video')); });
 function showNote(L) {
   $('note').dataset.id = L ? L.id : '';
-  $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>${clipHTML(L.video)}
+  $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>${clipHTML(L.video)}${L.more ? `<p class="tc-also"><a href="${esc(L.more)}">More in&nbsp;Another Giselle&nbsp;→</a></p>` : ''}
     <ul class="tc-refs">${(L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">Source</a></li>`).join('')}</ul>` : '';
   $('more').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === L?.id)));
   syncMarks();

@@ -44,7 +44,7 @@ function walk() {
       body += `<p>${t(LINES[idx])}</p>`;
       if (SCENE_MORE[idx]) body += `<h4>${t(MUI.more)}</h4>${SCENE_MORE[idx].p.map((x) => `<p>${t(x)}</p>`).join('')}${links(srcList(SCENE_MORE[idx].s))}`;
       const notes = LAYERS.filter((L) => L.scenes.includes(idx));
-      if (notes.length) body += `<h4>Notes in&nbsp;this scene</h4>${notes.map((L) => `<p><strong>${t(L.title)}${/[.?!…]$/.test(L.title) ? "" : "."}</strong> ${t(L.body)}${(L.refs || []).map((r) => ` <a href="sources.html#${esc(r)}">[source]</a>`).join('')}</p>`).join('')}`;
+      if (notes.length) body += `<h4>Notes in&nbsp;this scene</h4>${notes.map((L) => `<p><strong>${t(L.title)}${/[.?!…][”’]?$/.test(L.title) ? "" : "."}</strong> ${t(L.body)}${(L.refs || []).map((r) => ` <a href="sources.html#${esc(r)}">[source]</a>`).join('')}</p>`).join('')}`;
       const a = ASK[idx];
       if (a) body += `<h4>${t(DUI.kicker)}</h4><p>${t(a.q)}</p><ul>${a.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
     }

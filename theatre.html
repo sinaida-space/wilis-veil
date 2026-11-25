@@ -46,6 +46,7 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 @media (max-width: 560px) { .cl-video { aspect-ratio: auto; min-height: 190px; } .cl-video:has(iframe) { aspect-ratio: 16 / 9; min-height: 0; } .cl-notice { padding: 12px; gap: 8px; } }
 .tc-refs { margin-top: var(--bl); list-style: none; padding: 0; font-size: var(--small); line-height: 18px; }
 .tc-refs a { color: var(--silver); text-underline-offset: 3px; }
+.tc-note .tc-also a { color: var(--paper); text-underline-offset: 3px; }
 .tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(242, 240, 236, 0.28); list-style: none; padding: 0; }
 .tc-more button { display: block; width: 100%; min-height: 36px; padding: 8px 0; text-align: left; font: inherit; font-size: 14px; line-height: 20px;
   color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(242, 240, 236, 0.14); cursor: pointer; }
@@ -90,14 +91,14 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
   .tc-note { margin-top: var(--bl); padding-top: var(--bl); }
   .tc-note h2 { display: none; }
   .tc-note p { font-size: 15px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .tc-refs, .tc-more, .tc-foot, .cl-video, .tc-note .cl-chan { display: none; }
+  .tc-refs, .tc-more, .tc-foot, .tc-note .tc-also, .cl-video, .tc-note .cl-chan { display: none; }
   .tc-open { display: inline-block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 14px; color: var(--paper); background: none; border: 0;
     text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .tc.open { left: 0; right: 0; padding: 0 var(--gutter) var(--gutter); max-height: calc(100svh - 64px); background: rgba(0, 0, 0, 0.9); }
   .tc.open .tc-note h2 { display: block; }
   .tc.open .tc-note p { display: block; -webkit-line-clamp: none; overflow: visible; }
   .tc.open .tc-refs, .tc.open .tc-more, .tc.open .tc-foot { display: block; }
-  .tc.open .cl-video { display: block; }
+  .tc.open .cl-video, .tc.open .tc-note .tc-also { display: block; }
   .tc.open .tc-note .cl-chan, .tc-note .cl-notice p { display: block; -webkit-line-clamp: none; overflow: visible; }
 }
 </style>
