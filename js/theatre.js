@@ -7,6 +7,7 @@ import { TITLES } from './programme.js';
 import { LAYERS } from './layers.js';
 import { STAGE_UV } from './stage-uv.js';
 import { clipHTML, playClip } from './clip.js';
+import { openDance } from './deadance.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
@@ -292,6 +293,8 @@ function loadCites() {
     return cites;
   }).catch(() => (cites = {}));
 }
+// The hidden game: a click on "Act II" opens it (js/deadance.js).
+$('act').addEventListener('click', () => { if ($('act').classList.contains('dd-door')) openDance(); });
 $('note').addEventListener('click', (e) => { if (e.target.closest('.cl-play')) playClip(e.target.closest('.cl-video')); });
 function showNote(L) {
   $('note').dataset.id = L ? L.id : '';
@@ -329,7 +332,7 @@ function placeMarks(set) {
     const rel = (d - (1 - (k + 0.5) / K)) * K;
     const p = [(u - 0.5) * W * set.sc * sk, TOP / 2 + ((1 - v) * set.H - TOP / 2) * sk, z + rel * GAP * 0.75];
     const el = document.createElement('button');
-    el.type = 'button'; el.className = found.has(L.id) ? 'mk seen' : 'mk'; el.innerHTML = '<i aria-hidden="true"></i>'; el.style.setProperty('--tw', `${(-Math.random() * 3.4).toFixed(2)}s`); el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
+    el.type = 'button'; el.className = found.has(L.id) ? 'mk seen' : 'mk'; el.innerHTML = '<i aria-hidden="true"></i>'; el.style.setProperty('--tw', `${(-Math.random() * 3.4).toFixed(2)}s`); el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title; if (L.id === 'marble-cross') el.dataset.cross = '';
     el.onclick = () => { showNote(L); discover(L); };
     $('marks').append(el);
     marks.push({ el, p, id: L.id });
@@ -369,6 +372,7 @@ async function go(n) {
   const S = SCENES[si];
   $('title').textContent = TITLES[si];
   $('act').textContent = S.act ? 'Act II' : 'Act I';
+  $('act').classList.toggle('dd-door', !!S.act);
   document.body.classList.toggle('night', !!S.act);   // the stars' colour: warm by day, cool by night
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
   history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
@@ -411,7 +415,11 @@ function size() {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
 
+// A full-screen overlay (the hidden game) pauses the set: no frames are drawn under it.
+let paused = false;
+addEventListener('wv:overlay', (e) => { const was = paused; paused = !!e.detail; if (was && !paused) { frame.last = 0; requestAnimationFrame(frame); } });
 function frame(now) {
+  if (paused) return;
   const t = (now - t0) / 1000, dt = Math.min(0.05, frame.last ? t - frame.last : 0); frame.last = t;
   size(); gl.viewport(0, 0, cv.width, cv.height);
   const moving = out && !calm && changeT < CHANGE * 1.4;

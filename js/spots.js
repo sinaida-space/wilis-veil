@@ -159,6 +159,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = `lp${it.print ? ' lp-print' : ''}${it.smith ? ' lp-exp' : ''}${found.has(it.id) ? ' found' : ''}`;
       b.setAttribute('aria-label', nb(it.label)); b.setAttribute('aria-expanded', 'false'); b.hidden = true;
+      if (it.id === 'marble-cross') b.dataset.cross = '';   // three clicks on the cross open the hidden game (js/deadance.js)
       b.addEventListener('click', () => {
         if (it.print) { keep(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
         if (!card.hidden && from === b) close(); else openLayer(it);

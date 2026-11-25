@@ -1,5 +1,6 @@
 /* Wili's Veil: hidden things. DRAFT strings.
  *   2. console greeting and a hidden giselle() command
+ *      humans() prints the maker's humans.txt; dance() opens the 8-bit game (js/deadance.js)
  *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
  * Hints: the console greeting names giselle(); humans.txt names the lily.
  */
@@ -17,11 +18,17 @@ window.giselle = function giselle() {
   console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #c4c1bb; background: #000; padding: 6px 10px;');
   return '♪';
 };
+// humans(): the maker's own humans.txt, as published on sinaida.eu (a copy, so nothing is fetched from another site).
+const HUMANS = "--------------------------------------------------\n  USER PROFILE: SINAIDA\n--------------------------------------------------\n\nsinaida may be good at designing experiences, but first of all she is a person.\nin earlier papers she is zinaida krivchenko, in russian зинаида кривченко.\n\nshe loves to stare at moon reflections on the water from a high-rise window.\nshe loves skylines at night.\nshe is a little obsessed with her music and would put her life in the hands of rock’n’roll band and feel supersonic about it.\nshe is a hopeless nighthawk, and even claude says her peak hour is 2 am.\n\nshe enjoys conversations with humans much more than with machines.\n\nso if you have an idea that should be seen, heard and felt, reach out.\nif you just want to talk, reach out too. and if you want to challenge her belief that meddle beats the dark side of the moon or that grigorovich’s spartacus at the bolshoi is the peak of the performing arts, definitely reach out.\n\n--------------------------------------------------\n> STATUS: READY FOR TRANSMISSION\n> contact_channel: https://sinaida.eu/#contact\n--------------------------------------------------";
+window.humans = function humans() {
+  console.log('%c' + HUMANS, 'font: 12px/1.6 "PgPixel", "Geist Pixel", ui-monospace, monospace; color: #9fb4ff; background: #04060f; padding: 10px 14px;');
+  return '☾';
+};
 console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0ec; background: #000; padding: 8px 14px;');
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
-  'Type giselle() for a line from the libretto. The lily in the frame hides a game of pairs.',
+  'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #c4c1bb; background: #000; padding: 8px 14px;');
 
 // ---- 3. Pairs ----
