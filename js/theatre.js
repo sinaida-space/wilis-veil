@@ -258,7 +258,7 @@ addEventListener('pointermove', (e) => {
   touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
   if (!drag) return;
   touch.on = true;
-  orbit.ty = clamp(drag.oy + (e.clientX - drag.x) / box.w * 1.1, -0.6, 0.6);
+  orbit.ty = clamp(drag.oy - (e.clientX - drag.x) / box.w * 1.1, -0.6, 0.6);   // the print follows the hand, as it does up and down
   if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 0.6, -0.12, 0.3);
   else walk.t = clamp(drag.w + (drag.y - e.clientY) / (innerHeight * 0.8), 0, 1);
 });
