@@ -8,6 +8,7 @@ import { LAYERS } from './layers.js';
 import { STAGE_UV } from './stage-uv.js';
 import { clipHTML, playClip } from './clip.js';
 import { openDance } from './deadance.js';
+import { lux } from './lux.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
@@ -318,7 +319,11 @@ function discover(L) {
   try { JSON.parse(localStorage.getItem(FKEY) || '[]').forEach((x) => found.add(x)); localStorage.setItem(FKEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ }
   for (const m of marks) if (m.id === L.id) m.el.classList.add('seen');
 }
+// The moon-crystal (js/lux.js): a light source hung at the top centre of the print, on the front layer.
+const crystal = lux($('lxs'));
+let luxP = [0, 0, 0];
 function placeMarks(set) {
+  luxP = [0, TOP / 2 + ((1 - 0.05) * set.H - TOP / 2), 0.3];
   for (const m of marks) m.el.remove();
   marks = [];
   const S = SCENES[si];
@@ -344,6 +349,9 @@ function syncMarks() {
   for (const m of marks) m.el.setAttribute('aria-current', String(m.id === on));
 }
 function moveMarks(VP, show) {
+  { const [x, y, z] = luxP, cx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], cy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+    const sx = (cx / cw + 1) / 2 * innerWidth, sy = (1 - cy / cw) / 2 * innerHeight;
+    crystal.move(sx, sy, show && cw > 0.5 && sx > box.x && sx < box.x + box.w && sy > box.y - 30 && sy < box.y + box.h); }
   for (const m of marks) {
     const [x, y, z] = m.p, cx = VP[0] * x + VP[4] * y + VP[8] * z + VP[12], cy = VP[1] * x + VP[5] * y + VP[9] * z + VP[13], cw = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
     const sx = (cx / cw + 1) / 2 * innerWidth, sy = (1 - cy / cw) / 2 * innerHeight;
