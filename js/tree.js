@@ -8,8 +8,8 @@
 const NB = '\u00a0';
 const KIND = {
   staged: { name: 'Staged again', dash: [], w: 1.6 },
-  rebuilt: { name: 'Rebuilt from records', dash: [7, 5], w: 1.4 },
-  retold: { name: 'Retold', dash: [1, 5], w: 2 },
+  rebuilt: { name: 'Rebuilt from records', dash: [5, 4], w: 1.3 },
+  retold: { name: 'Retold', dash: [], w: 0.7 },
   shared: { name: 'Shared hands', dash: [1, 3], w: 0.8 },
 };
 const ANGLE = { staged: 0.35, rebuilt: 0.35 + 2.1, retold: 0.35 + 4.2 };
@@ -87,10 +87,6 @@ export function tree(stage, list, LIST, panel) {
     return { ...L, pts };
   });
 
-  // Motes of light in the volume around the tree: a depth cue that turns with it.
-  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const motes = Array.from({ length: 70 }, () => { const a = rnd() * 6.283, r = 0.3 + rnd() * 1.5; return [Math.cos(a) * r, rnd() * (H + 0.4) - 0.2, Math.sin(a) * r, rnd()]; });
-
   // ---------- projection ----------
   let W = 0, Hh = 0, dpr = 1, F = 1, yaw = -0.5, pitch = 0.16, cxs = 0, cys = 0;
   const D = 6;
@@ -98,8 +94,8 @@ export function tree(stage, list, LIST, panel) {
     dpr = Math.min(2, devicePixelRatio || 1);
     W = stage.clientWidth; Hh = stage.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-    F = Math.min((0.8 * Hh * D) / H, (W * D) / (W < 600 ? 3.1 : 3.6));
-    cxs = W / 2; cys = Hh * 0.5;
+    F = Math.min((0.7 * Hh * D) / H, (W * D) / (W < 600 ? 3.1 : 3.6));
+    cxs = W / 2; cys = Hh * 0.53;
   };
   const proj = (p, out) => {
     const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -159,17 +155,13 @@ export function tree(stage, list, LIST, panel) {
     ctx.clearRect(0, 0, W, Hh);
     // Year rings around the trunk, faint, with the year at the left.
     ctx.font = '600 12px "Libre Franklin", system-ui, sans-serif';
+    ringBox.length = 0;
     for (const yr of [1850, 1900, 1950, 2000]) {
       const y = up(yr); ctx.beginPath();
       for (let s = 0; s <= 48; s++) { const a = (s / 48) * 6.283; proj([Math.cos(a) * 1.5, y, Math.sin(a) * 1.5], tmp); s ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
-      ctx.strokeStyle = 'rgba(196,193,187,0.09)'; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke();
-      proj([0, y, 0], tmp); ctx.fillStyle = 'rgba(149,146,141,0.7)'; ctx.fillText(String(yr), Math.max(4, tmp[0] - 1.5 * tmp[3] - 40), tmp[1] + 4);
-    }
-    // Motes.
-    for (const m of motes) {
-      proj(m, tmp); const a = 0.08 + 0.3 * near(tmp[2]);
-      ctx.fillStyle = `rgba(242,240,236,${(a * (0.5 + 0.5 * Math.sin(m[3] * 40 + now * 0.6))).toFixed(3)})`;
-      ctx.fillRect(tmp[0], tmp[1], 1.4, 1.4);
+      ctx.strokeStyle = 'rgba(196,193,187,0.07)'; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke();
+      proj([0, y, 0], tmp); const rx = Math.max(4, tmp[0] - 1.5 * tmp[3] - 40);
+      ctx.fillStyle = 'rgba(149,146,141,0.7)'; ctx.fillText(String(yr), rx, tmp[1] + 4); ringBox.push([rx - 2, tmp[1] - 8, rx + 32, tmp[1] + 8]);
     }
     // Links: the road of the chosen version bright, everything else quiet.
     const any = lit.links.size > 0;
@@ -180,29 +172,75 @@ export function tree(stage, list, LIST, panel) {
       c.pts.forEach((p, s) => { proj(p, tmp); z += tmp[2]; s ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); });
       const dz = near(z / c.pts.length);
       const a = on ? 0.95 : (any ? 0.16 : 0.4) * (0.45 + 0.55 * dz);
-      ctx.setLineDash(KIND[c.k].dash); ctx.lineCap = 'round';
-      ctx.lineWidth = KIND[c.k].w * (on ? 1.5 : 1) * (0.7 + 0.5 * dz);
+      ctx.setLineDash(KIND[c.k].dash); ctx.lineCap = 'butt';
+      ctx.lineWidth = KIND[c.k].w * (on ? 1.4 : 1);
       ctx.strokeStyle = `rgba(242,240,236,${a.toFixed(3)})`;
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    // Nodes, and the labels (the list buttons) moved onto them.
+    // Nodes: crisp points, larger in front; the chosen one gets a ring.
+    const me = hover >= 0 ? hover : sel;
     P.forEach((p, i) => {
-      proj(p, tmp2); const dz = near(tmp2[2]), on = lit.nodes.has(LIST[i].id), me = i === (hover >= 0 ? hover : sel);
-      const r = (me ? 7 : on ? 5 : 3.5) * (0.7 + 0.5 * dz);
-      const g = ctx.createRadialGradient(tmp2[0], tmp2[1], 0, tmp2[0], tmp2[1], r * 3);
-      const a = on || me ? 1 : 0.35 + 0.55 * dz;
-      g.addColorStop(0, `rgba(242,240,236,${a})`); g.addColorStop(0.3, `rgba(242,240,236,${a * 0.5})`); g.addColorStop(1, 'rgba(242,240,236,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tmp2[0], tmp2[1], r * 3, 0, 6.283); ctx.fill();
-      const li = items[i]; if (!li) return;
-      li.style.transform = `translate(${(tmp2[0] + 10).toFixed(1)}px, ${(tmp2[1] - 11).toFixed(1)}px)`;
-      li.style.opacity = me || on ? 1 : (any ? 0.3 : 0.45) + 0.5 * dz;
-      li.style.zIndex = me ? 30 : on ? 20 : Math.round(dz * 10);
-      li.classList.toggle('tr-me', me);
-      li.classList.toggle('tr-far', !me && !on && dz < 0.42);   // far side: the year only, the name on focus
-      li.classList.toggle('tr-left', i === root || tmp2[0] > W - 70);   // the root, and labels at the right edge, sit left of the dot
+      proj(p, tmp2); const dz = near(tmp2[2]), on = lit.nodes.has(LIST[i].id);
+      S[i][0] = tmp2[0]; S[i][1] = tmp2[1]; S[i][2] = dz;
+      const r = i === me ? 4.5 : on ? 3.5 : 2 + 1.2 * dz;
+      ctx.fillStyle = `rgba(242,240,236,${on || i === me ? 1 : (any ? 0.3 : 0.5) + 0.45 * dz})`;
+      ctx.beginPath(); ctx.arc(tmp2[0], tmp2[1], r, 0, 6.283); ctx.fill();
+      if (i === me) { ctx.strokeStyle = 'rgba(242,240,236,0.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tmp2[0], tmp2[1], 10, 0, 6.283); ctx.stroke(); }
     });
+    place(me, any);
   }
+
+  // Labels never overlap: the chosen version first, then its road, then front to back. Each label tries the right
+  // of its point, then the left, with its name, then the year alone; a label with no room hides until focused.
+  const S = LIST.map(() => [0, 0, 0]);
+  const ringBox = [];
+  const order = LIST.map((_, i) => i);
+  let wFull = [], wYear = [];
+  const measure = () => {
+    items.forEach((li) => li.classList.remove('tr-far', 'tr-hide', 'tr-left'));
+    wFull = items.map((li) => li.firstElementChild.offsetWidth);
+    items.forEach((li) => li.classList.add('tr-far'));
+    wYear = items.map((li) => li.firstElementChild.offsetWidth);
+    items.forEach((li) => li.classList.remove('tr-far'));
+  };
+  const LH = 20;
+  function place(me, any) {
+    const rank = (i) => (i === me ? 1e3 : lit.nodes.has(LIST[i].id) ? 100 : 0) + S[i][2];
+    order.sort((p, q) => rank(q) - rank(p));
+    const boxes = S.map(([x, y]) => [x - 5, y - 5, x + 5, y + 5]);   // every point is an obstacle
+    const free = (b, self) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= Hh && boxes.every((o, k) => k === self || o[2] <= b[0] || o[0] >= b[2] || o[3] <= b[1] || o[1] >= b[3]);
+    for (const r of ringBox) boxes.push(r);   // the year rings' labels too
+    let k = boxes.length;
+    for (const i of order) {
+      const [x, y, dz] = S[i], li = items[i]; if (!li) continue;
+      let pick = null;
+      for (const [w, far] of [[wFull[i], false], [wYear[i], true]]) {
+        for (const left of i === root ? [true, false] : [false, true]) {
+          const bx = left ? x - 12 - w : x + 12, b = [bx, y - LH / 2, bx + w, y + LH / 2];
+          if (free(b, i)) { pick = { b, far, left }; break; }
+        }
+        if (pick) break;
+      }
+      if (!pick && i === me) pick = { b: [x + 12, y - LH / 2, x + 12 + wFull[i], y + LH / 2], far: false, left: false };
+      if (pick) boxes[k++] = pick.b;
+      li.classList.toggle('tr-hide', !pick);
+      li.classList.toggle('tr-far', !!pick && pick.far);
+      li.classList.toggle('tr-left', !!pick && pick.left);
+      li.classList.toggle('tr-me', i === me);
+      const bx = pick ? pick.b[0] : x + 12;
+      li.style.transform = `translate(${bx.toFixed(1)}px, ${(y - LH / 2).toFixed(1)}px)`;
+      li.style.opacity = i === me || lit.nodes.has(LIST[i].id) ? 1 : (any ? 0.4 : 0.55) + 0.45 * dz;
+    }
+  }
+
+  // Pointing at a point works like pointing at its label (the label may be hidden for room); a click opens it.
+  const nearest = (e) => {
+    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = -1, d = 14 * 14;
+    S.forEach(([sx, sy], i) => { const q = (sx - x) ** 2 + (sy - y) ** 2; if (q < d) { d = q; best = i; } });
+    return best;
+  };
 
   // ---------- loop and input ----------
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,16 +258,17 @@ export function tree(stage, list, LIST, panel) {
   const once = () => { if (!raf) raf = requestAnimationFrame(loop); };
 
   stage.classList.add('tr-on');
-  fit(); light(sel);
+  fit(); measure(); light(sel);
+  if (document.fonts) document.fonts.ready.then(() => { measure(); once(); });
   new ResizeObserver(() => { fit(); once(); }).observe(stage);
   new IntersectionObserver((es) => { seen = es[0].isIntersecting; run(); }).observe(stage);
   document.addEventListener('visibilitychange', run);
 
   stage.addEventListener('pointerenter', () => { inside = true; });
   stage.addEventListener('pointerleave', () => { inside = false; });
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = { x: e.clientX }; vel = 0; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; yaw += dx * 0.008; vel = dx * 0.008 * 60; once(); });
-  const end = () => { drag = null; run(); };
+  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = { x: e.clientX, x0: e.clientX }; vel = 0; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', (e) => { if (!drag) { if (e.target.closest('button')) return; const i = nearest(e); if (i !== hover && (i >= 0 || hover >= 0)) { hover = i; light(i >= 0 ? i : sel); stage.style.cursor = i >= 0 ? 'pointer' : ''; once(); } return; } const dx = e.clientX - drag.x; drag.x = e.clientX; yaw += dx * 0.008; vel = dx * 0.008 * 60; once(); });
+  const end = (e) => { const tap = drag && Math.abs(e.clientX - drag.x0) < 5; drag = null; run(); if (tap && e.type === 'pointerup') { const i = nearest(e); if (i >= 0) items[i].querySelector('button').click(); } };
   stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
 
   // Pointing at or focusing a version lights its road; leaving returns to the version the crystal shows.
