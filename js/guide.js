@@ -258,7 +258,8 @@ export function initGuide({ coarse, chip, mapEl, onDone }) {
     onStep() { if (!card.hidden && cardAct >= 0) { closeCard(); return true; } return at >= 0 || !card.hidden; },
     // settled: the curtain's dust has landed (js/peletier.js through window.__world.dustSettle); 6 s at most.
     tick(here, i, now, calm, settled) {
-      if (!here || this.busy) { restSince = -1; return; }
+      // The tour waits while a page lies over the walk (programme, versions, reader, lightbox), so it never covers one.
+      if (!here || this.busy || document.querySelector('.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidden]), .lightbox:not([hidden])')) { restSince = -1; return; }
       if (restSince < 0) restSince = now;
       const t = now - restSince;
       if (!(t > 6 || (settled && t > (calm ? 0.2 : 0.8)))) return;

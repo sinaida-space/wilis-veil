@@ -14,7 +14,9 @@ export const TITLES = ['Dawn on the hill', 'Two doors', 'The petals', 'Berthe’
   'The sword and the mad scene', 'The grave', 'Myrtha and the Wilis', 'Albrecht’s entrance', 'Dawn and the ending'];
 const ROOMS = [['hall', 'Stage', 'S'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
 const PLATES = [];
-for (const list of Object.values(ARCHIVE)) for (const it of list || []) if (it && it.src && !PLATES.some((p) => p.src === it.src)) PLATES.push(it);
+// Each image remembers the first station it is pinned at (a1-a7 the village, b1-b4 the forest), so the programme can
+// lead to it.
+for (const [key, list] of Object.entries(ARCHIVE)) for (const it of list || []) if (it && it.src && !PLATES.some((p) => p.src === it.src)) PLATES.push({ ...it, at: key[0] === 'a' ? +key.slice(1) - 1 : 6 + +key.slice(1) });
 
 let anchors = [], st = { s: [], r: [], p: [], d: null }, root = null, live = null, lastFocus = null;
 
@@ -39,18 +41,18 @@ function programme() {
     acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
     for (let i = 0; i < n; i++, k++) {
       const on = st.s.includes(k);
-      acts += `<li><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
+      acts += `<li><button type="button" class="pg-go" data-go="station" data-i="${k}"><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Walk there again' : `Not seen yet: walk there, ${act}`}</span></button>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;   // DRAFT copy
     }
     acts += '</ol></section>';
   });
-  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span>${stamp(ab, j + 20, on)}</li>`; }).join('');
-  const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span><span>${esc(p.caption)}<span class="sr">, ${on ? 'seen' : 'not seen yet'}</span></span></li>`; }).join('');
+  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><button type="button" class="pg-go" data-go="${id === 'foyer' ? 'versions' : id}"><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Go there again' : 'Not seen yet: go there'}</span></button>${stamp(ab, j + 20, on)}</li>`; }).join('');   // DRAFT copy
+  const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span>${on ? `<span>${esc(p.caption)}<span class="sr">, seen</span></span>` : `<button type="button" class="pg-go" data-go="station" data-i="${p.at}"><span>${esc(p.caption)}<span class="sr">, not seen yet</span></span><span class="pg-how">Pinned at ${esc(TITLES[p.at])}: walk there</span></button>`}</li>`; })   // DRAFT copy.join('');
   return `<div class="pg-sheet">${head()}
     <h2 id="pg-title" class="pg-title" tabindex="-1">Programme</h2>
     <div class="pg-meta">
       <p class="pg-count">${counts()}</p>
       <p>Giselle, ou Les${NB}Wilis. Ballet fantastique en${NB}deux${NB}actes. First performed on${NB}28${NB}June${NB}1841.</p>
-      <p class="pg-note">Each station you visit is ticked here. Each image you open is ticked under Images${NB}seen.</p>
+      <p class="pg-note">Each station you visit is ticked here. Each image you open is ticked under Images${NB}seen. Tap anything not ticked yet to go where it is.</p>
     </div>
     ${acts.replace('</section><section class="pg-sec pg-b">', '</section><div class="pg-col"><section class="pg-sec pg-b">')}
       <section class="pg-sec pg-c"><h3>The theatre</h3><ol>${rooms}</ol></section></div>
@@ -97,6 +99,7 @@ function trap(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 export const isOpen = () => !!root && !root.hidden;
+export const anchorOf = (i) => anchors[i];   // where station i lies on the walk
 // open(from, 'yours') lands on the visitor's own answers ("Your Giselle") instead of the top of the programme.
 export function open(from, at) {
   lastFocus = from || document.activeElement;

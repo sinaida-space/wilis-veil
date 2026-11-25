@@ -221,6 +221,7 @@ const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
   ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
+  station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
@@ -232,7 +233,7 @@ function closeOverlays() {
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
-document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](); } });
+document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');

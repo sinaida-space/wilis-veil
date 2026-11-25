@@ -538,6 +538,10 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pg-plates ol { columns: 3 240px; column-gap: 24px; }
 .pg-plates li { break-inside: avoid; display: grid; grid-template-columns: 12px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(11, 11, 11, 0.18); font-size: 12px; line-height: 1.4; color: var(--pg); }
 .pg-plates li.on { color: var(--pi); }
+.pg-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; min-height: 44px; padding: 6px 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.pg-go .pg-how { font-size: 13px; line-height: 18px; font-weight: 400; color: rgba(11, 11, 11, 0.62); }
+.pg-go:hover > span:first-child, .pg-go:focus-visible > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.pg-go:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .pg-tick { width: 10px; height: 10px; margin-top: 3px; border: 1px solid currentColor; box-sizing: border-box; }
 .pg-plates li.on .pg-tick, .pg-sec .pg-tick.on { background: currentColor; }
 .pg-sec .pg-tick { width: 14px; height: 14px; flex: none; color: var(--pg); }
@@ -1470,3 +1474,6 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .vs-fp:last-of-type { margin-bottom: 12px; }
 /* Phone: the found counter wraps inside the gutters instead of running off the right edge. */
 @media (max-width: 720px) { .lp-count { white-space: normal; max-width: calc(100vw - 2 * var(--gutter)); } }
+
+/* The walk's tour steps aside while a page lies over the walk, and comes back when it closes. */
+body:has(.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidden]), .lightbox:not([hidden])) .or { display: none; }
