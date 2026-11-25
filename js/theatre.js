@@ -4,6 +4,7 @@
 // the side, the borders fly up, and the next set comes in the same way, shedding a little dust as it moves.
 import { PAINTINGS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
+import { LAYERS } from './layers.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
@@ -84,19 +85,23 @@ void main() {
   // Colour as context: Act I in full daylight, warm and bright; Act II in the white of the Wilis' tutus under blue
   // moonlight, the brightest lines white, the rest sinking into blue.
   vec3 day = mix(vec3(0.95, 0.6, 0.3), vec3(1.0, 0.94, 0.8), smoothstep(0.25, 0.85, ink)) * 1.12;
-  vec3 night = mix(vec3(0.28, 0.42, 0.95), vec3(0.94, 0.97, 1.0), smoothstep(0.45, 0.95, ink));
+  vec3 night = mix(vec3(0.4, 0.55, 1.0), vec3(0.96, 0.98, 1.0), smoothstep(0.3, 0.85, ink)) * 1.25;   // moonlight bright enough to read the photograph
   vec3 cream = mix(day, night, uActMix) * ink * shade + loose * vec3(0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
 }`;
 const FF = `#version 300 es
 precision mediump float;
+uniform vec4 uTxt;   // the text field in device pixels (x0, y0, x1, y1): points that drift over it sink to a trace
 in vec4 vC; in float vR, vOut; out vec4 o;
 void main() {
-  if (vOut > 0.0) discard;
+  float edge = 1.0 - smoothstep(0.0, 1.4, vOut);   // the proscenium fades out, so no hard border shows on the open screen
+  if (edge <= 0.0) discard;
   vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0;
   if (r > 1.0) discard;
-  o = vec4(vC.rgb, vC.a * mix(1.0 - r * r * 0.5, 1.0 - r, vR));
+  vec2 fc = gl_FragCoord.xy;
+  float txt = smoothstep(0.0, 56.0, min(min(fc.x - uTxt.x, uTxt.z - fc.x), min(fc.y - uTxt.y, uTxt.w - fc.y)));   // a soft edge, no seam
+  o = vec4(vC.rgb, vC.a * edge * mix(1.0, 0.12, txt) * mix(1.0 - r * r * 0.5, 1.0 - r, vR));
 }`;
 // The theatre around the set: curtains, valance, footlights and motes in the gaslight.
 const DV = `#version 300 es
@@ -228,7 +233,7 @@ let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = p
 // down tilts it). Points stir only under a pressed finger or button, so no ring follows the cursor.
 const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 }, orbit = { y: 0, p: 0, ty: 0, tp: 0 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-addEventListener('wheel', (e) => { walk.t = clamp(walk.t + e.deltaY * 0.0012, 0, 1); }, { passive: true });
+cv.addEventListener('wheel', (e) => { walk.t = clamp(walk.t + e.deltaY * 0.0012, 0, 1); }, { passive: true });
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, w: walk.t, oy: orbit.ty, op: orbit.tp }; cv.setPointerCapture(e.pointerId); });
 addEventListener('pointerup', () => { drag = null; touch.on = false; });
@@ -243,22 +248,57 @@ addEventListener('pointermove', (e) => {
 });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
 
-// The scene title runs up the left edge, one size for all scenes: the longest title fits the height below the header.
-function fitTitle() {
-  const t = $('title'), len = Math.max(...TITLES.slice(0, SCENES.length).map((x) => x.length));   // one size for every scene
-  const T = Math.min((innerHeight - 64 - 24) / (len * 0.56), innerWidth * 0.16, innerHeight * 0.3);
-  t.parentElement.style.setProperty('--T', `${Math.round(T)}px`);
+// The text column: the scène of Gautier's libretto, the scene's title, and its notes from the main walk (js/layers.js),
+// the libretto's own note first. The scène number is read from that note, so it is always the one the text cites.
+const ROMAN = /\bscenes? ([IVXL]+)\b/;
+function notesOf(i) {
+  const L = LAYERS.filter((l) => l.scenes.includes(i));
+  const rank = (l) => (l.type === 'Libretto' ? 0 : 2) + (l.scenes.length > 1 ? 1 : 0) + (ROMAN.test(l.body) || /first scene/.test(l.body) ? 0 : 4);
+  return L.map((l, k) => [rank(l), k, l]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
 }
-addEventListener('resize', fitTitle);
+function sceneOf(L) {
+  if (!L) return '';
+  const m = L.body.match(ROMAN);
+  return m ? `Gautier’s libretto, scène${NB}${m[1]}` : /first scene/.test(L.body) ? `Gautier’s libretto, scène${NB}I` : '';
+}
+const NB = '\u00a0';
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const KIND = { Libretto: 'The libretto', History: 'History', Productions: 'On stage', Smith: 'Marian Smith', Interpretation: 'Interpretation' };
+let cites = null;
+function loadCites() {
+  if (cites) return Promise.resolve(cites);
+  return fetch('sources.html').then((x) => x.text()).then((html) => {
+    cites = {};
+    new DOMParser().parseFromString(html, 'text/html').querySelectorAll('[id]').forEach((el) => {
+      const tx = el.textContent.replace(/\s+/g, ' ').trim(); cites[el.id] = tx.length > 90 ? `${tx.slice(0, 88).replace(/\s\S*$/, '')}…` : tx;
+    });
+    return cites;
+  }).catch(() => (cites = {}));
+}
+function showNote(L) {
+  $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>
+    <ul class="tc-refs">${(L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">Source</a></li>`).join('')}</ul>` : '';
+  $('more').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === L?.id)));
+  loadCites().then((c) => $('note').querySelectorAll('[data-ref]').forEach((a) => { if (c[a.dataset.ref]) a.textContent = c[a.dataset.ref]; }));
+}
+function fillText() {
+  const N = notesOf(si);
+  $('scene').textContent = sceneOf(N[0]);
+  $('more').innerHTML = N.length > 1 ? N.map((l) => `<li><button type="button" data-id="${esc(l.id)}">${esc(l.title)}</button></li>`).join('') : '';
+  $('more').querySelectorAll('button').forEach((b) => { b.onclick = () => { showNote(N.find((l) => l.id === b.dataset.id)); $('details').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; });
+  showNote(N[0]);
+  $('details').scrollTop = 0;
+}
+$('open').onclick = () => { const o = $('details').classList.toggle('open'); $('open').setAttribute('aria-expanded', String(o)); $('open').textContent = o ? 'Close' : 'Read on'; layout(); };
 async function go(n) {
   si = (n + SCENES.length) % SCENES.length;
   orbit.ty = 0; orbit.tp = 0; walk.t = 0;   // every scene opens square on, from the seat
   const S = SCENES[si];
   $('title').textContent = TITLES[si];
-  fitTitle();
-  requestAnimationFrame(layout);
   $('act').textContent = S.act ? 'Act II' : 'Act I';
-  $('count').textContent = `Scene ${si + 1} of ${SCENES.length}`;
+  $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
+  fillText();
+  requestAnimationFrame(layout);
   $('credit').textContent = PAINTINGS[S.pic].credit;
   if (S.pic === curPic) return;
   curPic = S.pic;
@@ -272,19 +312,27 @@ $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
 addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') walk.t = Math.min(1, walk.t + 0.1); if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
 
-// The stage box: right of the text column in landscape, below it in portrait, so no line of text ever sits on the print.
-const box = { x: 0, y: 0, w: 1, h: 1 };
+// The stage box: the eight right-hand columns in landscape, the screen under the text in portrait. The canvas itself
+// covers the whole screen; the projection is shifted so the stage stands centred in the box (see frame).
+const box = { x: 0, y: 0, w: 1, h: 1 }, txt = [0, 0, 0, 0];
+let dpr = 1;
 function layout() {
-  const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
+  const cs = getComputedStyle(document.documentElement);
+  const g = parseFloat(cs.getPropertyValue('--gutter')) || 24, gap = parseFloat(cs.getPropertyValue('--grid-gap')) || 24;
   const d = $('details').getBoundingClientRect(), top = 64;
-  if (innerWidth > innerHeight) { box.x = d.right + g * 1.5; box.y = top; }
-  else { box.x = d.left; box.y = d.bottom + g; }   // portrait: under the text, right of the title column
-  box.w = Math.max(1, innerWidth - box.x - g); box.h = Math.max(1, innerHeight - box.y - g);
-  Object.assign(cv.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  if (getComputedStyle($('open')).display === 'none') {   // the grid: text left, print right
+    box.x = d.right + gap; box.y = top; box.w = innerWidth - box.x - g; box.h = innerHeight - top - g;
+    txt.splice(0, 4, -1e5, -1e5, (d.right + gap / 2) * dpr, 1e5);
+  } else if (!$('details').classList.contains('open')) {   // portrait: the print under the compact text
+    box.x = 0; box.y = d.bottom + g * 0.5; box.w = innerWidth; box.h = innerHeight - box.y;
+    txt.splice(0, 4, -1e5, (innerHeight - d.bottom) * dpr, 1e5, 1e5);
+  } else txt.splice(0, 4, -1e5, -1e5, 1e5, 1e5);   // the note open over the print: the print sinks to a trace behind it
+  box.w = Math.max(1, box.w); box.h = Math.max(1, box.h);
 }
 addEventListener('resize', layout);
 function size() {
-  const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(box.w * dpr), h = Math.round(box.h * dpr);
+  const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 }
 
@@ -298,19 +346,22 @@ function frame(now) {
     changeT += dt;
     actMix += ((SCENES[si].act ? 1 : 0) - actMix) * Math.min(1, dt * 0.8);
     orbit.y += (orbit.ty - orbit.y) * Math.min(1, dt * 3); orbit.p += (orbit.tp - orbit.p) * Math.min(1, dt * 3);
-    const H = TOP, asp = cv.width / cv.height;
+    const H = TOP, asp = box.w / box.h;
     // The seat: far enough back that the whole proscenium fits; a phone sits further back.
-    const fov = 0.62, fit = Math.max(1, (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, (TOP + 0.8) / (2 * Math.tan(fov / 2) * D)), dist = D * fit;
+    const fov = 0.62, fw = (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, fh = (TOP + 0.8) / (2 * Math.tan(fov / 2) * D);
+    // A tall box (a phone held upright) lets the print fill its height, the sides going into the wings: drag to see them.
+    const fit = Math.max(1, fh, asp < 1 ? fw * 0.62 : fw), dist = D * fit;
     const br = calm ? 0 : Math.sin(t * 0.25) * 0.04;   // a slow breath, so the print never stands quite still
     walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
     touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
     const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
-    document.body.style.setProperty('--walk', wv.toFixed(3));
     // Orbit round the middle of the set; walking in brings the eye towards it and past the front flats.
     const piv = [0, H * 0.5, -(K - 1) * GAP * 0.5], R = (dist - piv[2]) * (1 - wv) + 1.2 * wv, yw = orbit.y + br, pt = orbit.p;
     const eye = [piv[0] + Math.sin(yw) * Math.cos(pt) * R, piv[1] + Math.sin(pt) * R + 0.4 * (1 - wv), piv[2] + Math.cos(yw) * Math.cos(pt) * R];
     const at = [piv[0] - Math.sin(yw) * 6 * wv, piv[1] - wv * 0.6, piv[2] - Math.cos(yw) * 6 * wv];
-    const VP = mul(persp(fov, asp, 0.05, 80), look(eye, at)), px = cv.height / (2 * Math.tan(fov / 2));
+    // The shift: clip space scaled and moved so the frustum's window lands on the stage box, not the whole canvas.
+    const SH = [box.w / innerWidth, 0, 0, 0, 0, box.h / innerHeight, 0, 0, 0, 0, 1, 0, (box.x + box.w / 2) / innerWidth * 2 - 1, 1 - (box.y + box.h / 2) / innerHeight * 2, 0, 1];
+    const VP = mul(SH, mul(persp(fov, asp, 0.05, 80), look(eye, at))), px = box.h * dpr / (2 * Math.tan(fov / 2));
     // The pointer's ray, for touch.
     const fz = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), rx = norm(cross(fz, [0, 1, 0])), ry = cross(rx, fz), th = Math.tan(fov / 2);
     const ray = norm([0, 1, 2].map((i) => fz[i] + rx[i] * touch.nx * th * asp + ry[i] * touch.ny * th));
@@ -319,7 +370,7 @@ function frame(now) {
     // The sets: the incoming one behind, the outgoing one in front while it leaves.
     gl.useProgram(PF.p);
     gl.uniformMatrix4fv(PF.U.uVP, false, VP); gl.uniform1f(PF.U.uPx, px); gl.uniform1f(PF.U.uSp, W / GX);
-    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uActMix, actMix); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray);
+    gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uActMix, actMix); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray); gl.uniform4fv(PF.U.uTxt, txt);
     const draw = (s, move) => {
       if (move >= 1) return;
       gl.uniform1f(PF.U.uBuild, s.build ?? 1); gl.uniform1f(PF.U.uSetAct, s.act ?? 0);
@@ -345,7 +396,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways to turn round the print, up to walk into it.';
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways on the print to turn round it, up to walk into it.';
 layout();
 go(0).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
