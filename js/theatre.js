@@ -316,7 +316,7 @@ function placeMarks(set) {
     const rel = (d - (1 - (k + 0.5) / K)) * K;
     const p = [(u - 0.5) * W * set.sc * sk, TOP / 2 + ((1 - v) * set.H - TOP / 2) * sk, z + rel * GAP * 0.75];
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'mk'; el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
+    el.type = 'button'; el.className = 'mk'; el.innerHTML = '<i aria-hidden="true"></i>'; el.style.setProperty('--tw', `${(-Math.random() * 3.4).toFixed(2)}s`); el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
     el.onclick = () => showNote(L);
     $('marks').append(el);
     marks.push({ el, p, id: L.id });
@@ -356,6 +356,7 @@ async function go(n) {
   const S = SCENES[si];
   $('title').textContent = TITLES[si];
   $('act').textContent = S.act ? 'Act II' : 'Act I';
+  document.body.classList.toggle('night', !!S.act);   // the stars' colour: warm by day, cool by night
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
   fillText();
   requestAnimationFrame(layout);

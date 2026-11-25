@@ -45,15 +45,26 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .pt-credit { margin-top: var(--bl); font-size: var(--small); line-height: 18px; color: var(--grey); max-width: 40ch; }
 .tc-open { display: none; }
 .marks { position: fixed; inset: 0; pointer-events: none; }
-/* A mark: a fine ring on the print where a note belongs; filled when its note is open. 44 px hit area round a 12 px ring. */
+/* A mark: a small star where a note belongs: a bright core with a soft bloom and four fine rays, twinkling slowly,
+   each on its own beat (--tw, set by js/theatre.js), so the print reads like a sky with a few stars in it. Warm by
+   day (Act I), cool by night (Act II). The open note's star burns brightest. 44 px hit area. */
 .mk { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s 0.5s; }
-.mk.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.5s ease; }
-.mk::before { content: ""; position: absolute; left: 16px; top: 16px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
-  border: 1.5px solid var(--paper); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); transition: transform 0.25s ease, background 0.25s ease; }
-.mk:hover::before, .mk.hl::before, .mk:focus-visible::before { transform: scale(1.5); }
-.mk[aria-current="true"]::before { background: var(--paper); }
-.mk:focus-visible { outline: none; }
+  --st: 255, 236, 200; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; mix-blend-mode: screen; }
+body.night .mk { --st: 214, 228, 255; }
+.mk.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.6s ease; }
+.mk i { position: absolute; inset: 0; background: radial-gradient(circle, rgba(var(--st), 0.28), rgba(var(--st), 0.08) 34%, transparent 62%); animation: mk-tw 3.4s ease-in-out infinite; animation-delay: var(--tw, 0s); transition: transform 0.3s ease; }
+.mk i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: rgb(255, 255, 255); box-shadow: 0 0 4px 1px rgba(var(--st), 0.95), 0 0 12px 4px rgba(var(--st), 0.45), 0 0 26px 8px rgba(var(--st), 0.18); }
+.mk i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  background: linear-gradient(90deg, transparent, rgba(var(--st), 0.35) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.35) 70%, transparent) center / 100% 2px no-repeat,
+              linear-gradient(0deg, transparent, rgba(var(--st), 0.35) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.35) 70%, transparent) center / 2px 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgba(var(--st), 0.9)); }
+@keyframes mk-tw { 0%, 100% { opacity: 0.75; transform: scale(0.88) rotate(0deg); } 50% { opacity: 1; transform: scale(1.08) rotate(12deg); } }
+.mk:hover i, .mk.hl i, .mk:focus-visible i { transform: scale(1.45); }
+.mk[aria-current="true"] i::before { box-shadow: 0 0 5px 2px rgba(var(--st), 1), 0 0 16px 6px rgba(var(--st), 0.6), 0 0 40px 14px rgba(var(--st), 0.25); }
+.mk[aria-current="true"] i::after { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.mk:focus-visible { outline: 1px solid rgba(var(--st), 0.8); outline-offset: -6px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .mk i { animation: none; } }
 .load[hidden] { display: none; }
 .load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--grey); font-size: var(--small); pointer-events: none; }
 /* Portrait phones: the text on top, compact, the print full width below; "Read on" opens the whole note over the print. */
