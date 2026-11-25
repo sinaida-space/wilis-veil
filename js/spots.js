@@ -37,7 +37,7 @@ export const UI = {
   count: (f, n) => `${f} of ${n} found in this scene`,
   more: (coarse) => (coarse ? ' · swipe sideways for\u00a0more' : ' · drag to look for\u00a0more'),
   close: 'Close',
-  another: 'More in\u00a0Another Giselle\u00a0→',
+  another: 'More from the\u00a0other side\u00a0→',
   clip: 'Watch the\u00a0scene in\u00a0the\u00a0paper theatre\u00a0→',
   print: 'Print',
   openPrint: 'Open the print',
@@ -59,7 +59,7 @@ const keep = (id) => { found.add(id); try { JSON.parse(localStorage.getItem(KEY)
 // Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
 // (libretto, history, productions). The orb carries no name; the card says who and cites the source.
 const EXPERT = (L) => L.type === 'Smith' || L.type === 'Interpretation';
-const tagOf = (L) => (L.type === 'Another' ? 'Another Giselle' : EXPERT(L) ? 'What experts say' : 'The story');   // DRAFT
+const tagOf = (L) => (L.type === 'Another' ? 'From the other side' : EXPERT(L) ? 'What experts say' : 'The story');   // DRAFT
 export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   const host = document.createElement('div'); host.className = 'lp-host'; document.body.append(host);
   const count = document.createElement('p'); count.className = 'lp-count'; document.getElementById('scenes').append(count);
