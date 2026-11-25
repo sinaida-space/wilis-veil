@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ballet 101 · Wili’s Veil</title>
+<meta name="description" content="Ballet 101: how a classical ballet is put together, part by part, with Giselle as the example.">
+<!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/ballet-101.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="Ballet 101 · Wili’s Veil">
+<meta property="og:description" content="Ballet 101: how a classical ballet is put together, part by part, with Giselle as the example.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/ballet-101.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+/* Beyond ballet: a Swiss poster grid after Hofmann's Giselle (1959). One huge word per field, a grey plate, a hook.
+   A field opens across the full width into a spread; <details name> keeps one open at a time. */
+.doc .bbp { width: min(72rem, calc(100vw - 2 * var(--gutter) - 6vw)); list-style: none; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
+.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(242, 240, 236, 0.55); }
+.doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
+.doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
+.bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
+.bbp summary::-webkit-details-marker { display: none; }
+.bbp-w { font-size: clamp(40px, 5.4vw, 84px); line-height: 0.86; font-weight: 800; letter-spacing: -0.055em; color: var(--paper); margin-left: -0.04em; }
+.bbp summary img { width: 100%; height: 180px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.8); transition: filter 0.4s ease; }
+.bbp-h { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--silver); }
+.bbp-h::after { content: " ↓"; }
+.bbp summary:hover img, .bbp summary:focus-visible img { filter: grayscale(1) contrast(1.1) brightness(1); }
+.bbp summary:hover .bbp-h, .bbp summary:focus-visible .bbp-h { color: var(--paper); }
+.bbp summary:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+.bbp details[open] summary { grid-template-rows: auto auto; padding-bottom: 14px; }
+.bbp details[open] summary img { display: none; }
+.bbp details[open] .bbp-h { font-size: clamp(26px, 3vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); max-width: 22ch; }
+.bbp details[open] .bbp-h::after { content: ""; }
+.bbp-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; padding-bottom: calc(var(--bl) * 4); animation: bbp-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes bbp-in { from { opacity: 0; transform: translateY(8px); } }
+.bbp-body figure { grid-column: 1 / 5; margin: 0; }
+.bbp-body figure img { display: block; width: 100%; max-height: 460px; object-fit: contain; object-position: left top; filter: grayscale(1); }
+.bbp-body figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.bbp-text { grid-column: 5 / 13; columns: 2; column-gap: 24px; }
+.doc .bbp-text p { font-size: 16px; line-height: 25px; margin: 0 0 12px; max-width: none; }
+.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(242, 240, 236, 0.28); padding-top: 8px; }
+.doc .bbp-read p { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--silver); }
+.doc .bbp-read ul { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .bbp-read li { font-size: 15px; line-height: 23px; margin: 0 0 4px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .doc .bbp { width: auto; }
+  .doc .bbp > li, .doc .bbp > li:nth-child(-n+2) { grid-column: 1 / -1; }
+  .bbp summary { grid-template-rows: auto 140px auto; }
+  .bbp summary img { height: 140px; }
+  .bbp-body figure, .bbp-text, .bbp-read { grid-column: 1 / -1; }
+  .bbp-text { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .bbp-body { animation: none; } .bbp summary img { transition: none; } }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+/* Ballet 101: the same poster fields as From the other side, type only, no pictures. */
+.doc .b101 > li { grid-column: span 6; }
+.doc .b101 > li:has(details[open]) { grid-column: 1 / -1; }
+.b101 summary { grid-template-rows: auto auto; padding-bottom: 30px; }
+.b101 .bbp-text { grid-column: 1 / -1; }
+@media (max-width: 700px) { .b101 .bbp-text { columns: 1; } }
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.8 0 0 0 1.32" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.18"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<header class="wv-top">
+  <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html">The&nbsp;walk</a></li><li><a href="text.html">Read&nbsp;as&nbsp;text</a></li><li><a href="sources.html">Sources</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li></ul></nav>
+</header>
+<main id="main" class="doc-main">
+<!-- DRAFT copy: awaiting her approval -->
+  <h1 class="print">Ballet&nbsp;101</h1>
+  <p class="updated">Draft</p>
+  <p>How a&nbsp;classical ballet is&nbsp;put together, part by&nbsp;part, with Giselle as the&nbsp;example. Open a&nbsp;part to&nbsp;read&nbsp;it.</p>
+  <ul class="bbp b101">
+    <li id="b101-acts"><details name="b101">
+      <summary><span class="bbp-w">Acts</span><span class="bbp-h">Why Giselle has&nbsp;two</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>Romantic ballets consisted of&nbsp;two acts. The classical ballets that followed, shaped by&nbsp;Marius Petipa, expanded to&nbsp;three or&nbsp;four (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>The&nbsp;textbook <i>So&nbsp;You Think You Know Dance?</i> calls Giselle almost a&nbsp;template for&nbsp;the&nbsp;traditional Romantic ballets, with Act&nbsp;1 set in&nbsp;a&nbsp;village and&nbsp;Act&nbsp;2 in&nbsp;a&nbsp;graveyard (<a href="sources.html#src-whipp-2022">Whipp et&nbsp;al., 2022</a>).</p>
+<p>At&nbsp;its premiere on&nbsp;28 June 1841 Giselle was preceded by&nbsp;the&nbsp;third act of&nbsp;Rossini’s <i>Moïse</i>: by&nbsp;an unwritten Paris Opéra rule, opera and&nbsp;ballet were combined in&nbsp;every&nbsp;performance (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div>
+    </details></li>
+    <li id="b101-overture"><details name="b101">
+      <summary><span class="bbp-w">Overture</span><span class="bbp-h">Wait for the&nbsp;curtain</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>The historian Marian Smith says the&nbsp;curtain is not&nbsp;supposed to&nbsp;go up until the&nbsp;overture is&nbsp;over: “it’s musically wrong to&nbsp;have Albert entering during the&nbsp;overture.” In the&nbsp;Titus score, shortly after curtain-up, lords and&nbsp;ladies cross the&nbsp;stage one way and&nbsp;peasants the&nbsp;other, a&nbsp;preview of the&nbsp;two groups of Act&nbsp;One (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p><p>At the&nbsp;premiere the&nbsp;critic Escudier heard orchestration in the&nbsp;style of&nbsp;Cherubini in the&nbsp;overture (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div>
+    </details></li>
+    <li id="b101-mime"><details name="b101">
+      <summary><span class="bbp-w">Mime</span><span class="bbp-h">A story without&nbsp;words</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>Ballet can tell a&nbsp;story without words through a&nbsp;language of&nbsp;gestures called pantomime. Facial expressions, musical phrasing and&nbsp;dynamics all carry the&nbsp;story. Pantomime developed in&nbsp;ballet’s Romantic period and was&nbsp;further used in the&nbsp;classical era (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>In the&nbsp;oldest records of&nbsp;Giselle, the&nbsp;Titus score and&nbsp;Justamant’s notation, action and&nbsp;dance are&nbsp;closely joined. The historian Doug Fullington finds many sections that qualify as&nbsp;pas d’action, with mime and&nbsp;dance far less separated than in&nbsp;Petipa’s surviving ballets (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div>
+    </details></li>
+    <li id="b101-pas-de-deux"><details name="b101">
+      <summary><span class="bbp-w">Pas de&nbsp;deux</span><span class="bbp-h">Four parts for&nbsp;two</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>In a&nbsp;classical ballet the&nbsp;grand pas de&nbsp;deux is a&nbsp;duet for the&nbsp;principal dancers, and it&nbsp;usually comes at the&nbsp;end. It has four sections: an&nbsp;adagio of&nbsp;slow, controlled movement together; the&nbsp;man’s variation, with leaps, turns and&nbsp;jumps; the&nbsp;woman’s variation, often quick footwork and&nbsp;turns; and a&nbsp;coda, where the&nbsp;two dance together again (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>Giselle is&nbsp;built more freely. Apart from the&nbsp;peasant pas de&nbsp;deux, Alastair Macaulay counts only three isolated variations, two of&nbsp;them for&nbsp;Giselle and&nbsp;added in the&nbsp;late nineteenth century. In the&nbsp;early records, the Act&nbsp;One pas de&nbsp;deux for&nbsp;Giselle and&nbsp;Albert has four sections, and its&nbsp;solo and&nbsp;duo passages flow into each other (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div>
+    </details></li>
+    <li id="b101-divertissement"><details name="b101">
+      <summary><span class="bbp-w">Divertissement</span><span class="bbp-h">Dances for&nbsp;their own&nbsp;sake</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>Petipa’s classical ballets used character dances, folk dances that depict various cultures, to&nbsp;add variety. Many dances that did not&nbsp;move the&nbsp;plot forward were included to&nbsp;make the&nbsp;ballets longer. These extra numbers are&nbsp;called divertissements, and&nbsp;they were often character dances (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>Giselle had two of its&nbsp;own, a&nbsp;harvest feast and a&nbsp;ball of&nbsp;Wilis from many nations: <a href="another.html#divertissement">The dances that were cut</a>.</p></div></div>
+    </details></li>
+    <li id="b101-ballet-blanc"><details name="b101">
+      <summary><span class="bbp-w">Ballet&nbsp;blanc</span><span class="bbp-h">The white&nbsp;act</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>A ballet blanc, “white ballet”, is&nbsp;one where the&nbsp;corps de&nbsp;ballet wears white tutus or&nbsp;dresses, usually as&nbsp;supernatural beings. White romantic tutus are the&nbsp;norm for&nbsp;sylphs, fairies, Wilis and the&nbsp;other creatures of the&nbsp;Romantic ballet, which is&nbsp;why La Sylphide is&nbsp;known as a&nbsp;ballet blanc (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p></div></div>
+    </details></li>
+    <li id="b101-makers"><details name="b101">
+      <summary><span class="bbp-w">Makers</span><span class="bbp-h">Who made&nbsp;Giselle?</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>At the&nbsp;premiere the&nbsp;scenario was by&nbsp;Théophile Gautier and&nbsp;Jules-Henri Vernoy de&nbsp;Saint-Georges, the&nbsp;designs by&nbsp;Pierre-Luc-Charles Ciceri and the&nbsp;score by&nbsp;Adolphe Adam. The choreography was&nbsp;officially by&nbsp;Jean Coralli, though the&nbsp;makers knew that Giselle’s own dances were by&nbsp;Jules Perrot. August Bournonville wrote that the&nbsp;ballet was&nbsp;“mounted or&nbsp;– if&nbsp;one prefers – composed by&nbsp;Balletmaster Coralli” (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p><p>Today a&nbsp;ballet master teaches the&nbsp;company’s classes and&nbsp;helps rehearse its&nbsp;performances (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>A répétiteur guides a&nbsp;ballet from the&nbsp;first rehearsal to the&nbsp;last performance: teaching steps, rehearsing dancers, keeping the&nbsp;choreography consistent and&nbsp;giving notes, in&nbsp;support of&nbsp;both the&nbsp;choreographer and the&nbsp;dancers (<a href="sources.html#src-enb-repetiteur">English National Ballet, n.d.</a>).</p></div></div>
+    </details></li>
+    <li id="b101-ranks"><details name="b101">
+      <summary><span class="bbp-w">Ranks</span><span class="bbp-h">Who dances&nbsp;what</span></summary>
+      <div class="bbp-body"><div class="bbp-text"><p>Principal dancers hold the&nbsp;highest rank in a&nbsp;company. They have the&nbsp;leading roles and are the&nbsp;main focus of a&nbsp;ballet. Soloists rank in the&nbsp;middle and&nbsp;dance minor solo roles. The corps de&nbsp;ballet are the&nbsp;lowest-ranking members: an&nbsp;ensemble that dances in&nbsp;unison and&nbsp;acts as a&nbsp;backdrop for the&nbsp;principals and&nbsp;soloists (<a href="sources.html#src-whipp-2022">Whipp et al., 2022</a>).</p><p>In&nbsp;Giselle, Lifar writes, the&nbsp;corps de&nbsp;ballet has a&nbsp;role of&nbsp;its own: it&nbsp;takes in&nbsp;the&nbsp;soloists, as&nbsp;in the&nbsp;first-act waltz, or&nbsp;accompanies them in&nbsp;counterpoint (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p></div></div>
+    </details></li>
+  </ul>
+  <p class="note">Full references are on&nbsp;the <a href="sources.html#ballet-101">sources page</a>.</p>
+</main>
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.21 · preview</p>
+    </div>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Paper theatre</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="prism.html">The&nbsp;crystal</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/wings.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->
