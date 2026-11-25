@@ -44,25 +44,48 @@
 @media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
-.cr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 3); }
-.cr-stage { position: relative; width: min(100%, 560px); aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 50%; }
-.cr-stage:active { cursor: grabbing; }
-.cr-stage:focus, .cr-stage:focus-visible { outline: none; }
-.cr-stage[data-kb]:focus { outline: 1px solid rgba(242, 240, 236, 0.4); outline-offset: 6px; }   /* keyboard only */
-.cr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The crystal as a Swiss poster (after Hofmann's Giselle, 1959): the canvas fills the hero, the version in front is
+   the main event, set huge in the left columns; the year is the biggest figure. Everything below sits on the same grid. */
+.crp { padding: 0; }
+.crp-hero { position: relative; height: max(600px, calc(100svh - 64px)); overflow: hidden; touch-action: pan-y; cursor: grab; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; column-gap: 24px; padding: calc(var(--bl) * 2) calc(var(--gutter) + 6vw) calc(var(--bl) * 4); }
+.crp-hero:active { cursor: grabbing; }
+.crp-hero:focus, .crp-hero:focus-visible { outline: none; }
+.crp-hero[data-kb]:focus { outline: 1px solid rgba(242, 240, 236, 0.4); outline-offset: -8px; }   /* keyboard only */
+.crp-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.crp-hero > :not(canvas) { position: relative; pointer-events: none; }
+.crp-hero button, .crp-hero a { pointer-events: auto; }
+.crp-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-top: 1px solid rgba(242, 240, 236, 0.55); padding-top: 8px; }
+.crp h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.crp-head .updated { margin: 0; }
+.crp-now { grid-column: 1 / 8; grid-row: 3; align-self: end; color: var(--paper); text-shadow: 0 0 18px #000; }
+.cr-y { display: block; font-size: clamp(88px, 13vw, 210px); line-height: 0.78; font-weight: 800; letter-spacing: -0.065em; margin-left: -0.05em; font-variant-numeric: tabular-nums; }
+.cr-n { display: block; margin-top: 12px; font-size: clamp(34px, 4.8vw, 74px); line-height: 0.92; font-weight: 800; letter-spacing: -0.045em; max-width: 13ch; }
+.cr-p { display: block; margin-top: 10px; font-size: 16px; line-height: 22px; color: var(--silver); }
+.crp .cr-open { margin-top: 12px; min-height: 44px; padding: 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--paper); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.crp-side { grid-column: 9 / 13; grid-row: 3; align-self: end; border-top: 1px solid rgba(242, 240, 236, 0.55); padding-top: 8px; text-shadow: 0 0 12px #000; }
+.doc .crp-side p { font-size: 15px; line-height: 23px; margin: 0 0 10px; max-width: none; }
+.doc .crp-side .cr-hint { color: var(--silver); font-size: 14px; margin: 0; }
+.crp-more { padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
+.crp-more h2 { margin-top: calc(var(--bl) * 3); }
+.crp .cr-list { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+.crp .cr-list li { margin: 0; border-top: 1px solid rgba(242, 240, 236, 0.55); font-size: inherit; }
+.crp .cr-list button { display: block; width: 100%; padding: 8px 0 20px; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
+.cr-list .cr-ly { display: block; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.cr-list b { display: block; margin-top: 6px; font-size: 16px; line-height: 21px; font-weight: 700; }
+.cr-list .cr-lp { display: block; font-size: 13px; line-height: 18px; color: var(--silver); }
+.cr-list button:hover b, .cr-list button:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+.cr-list button[aria-current] .cr-ly::after { content: " ■"; font-size: 0.35em; vertical-align: 0.6em; }
+.crp .cr-lenses { list-style: none; margin: 0 0 calc(var(--bl) * 2); padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid rgba(242, 240, 236, 0.55); }
+.crp .cr-lenses li { margin: 0; font-size: inherit; }
+.crp .cr-lenses button { min-height: 44px; padding: 10px 0; font: inherit; font-size: 18px; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .cr-flat canvas { display: none; }
-.cr-flat { aspect-ratio: auto; height: 0; }
-.cr-now { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 96px; margin: 0; text-align: center; max-width: none; }
-.cr-now b { font-size: 24px; line-height: 29px; font-weight: 800; color: var(--paper); letter-spacing: -0.01em; }
-.cr-now span { font-size: 16px; line-height: 22px; color: var(--silver); }
-.cr-now .cr-open { margin-top: 8px; min-height: 44px; padding: 0 4px; font: inherit; font-size: 16px; font-weight: 700; color: var(--paper); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.cr-hint { color: var(--silver); font-size: 14px; margin: 0; text-align: center; }
-.cr-list, .cr-lenses { list-style: none; margin: 0 0 calc(var(--bl) * 2); padding: 0; max-width: 62ch; border-top: 1px solid rgba(242, 240, 236, 0.3); }
-.cr-list li, .cr-lenses li { margin: 0; border-bottom: 1px solid rgba(242, 240, 236, 0.15); }
-.cr-list button, .cr-lenses button { display: flex; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px 0; font: inherit; font-size: 16px; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
-.cr-list button span { color: var(--silver); font-variant-numeric: tabular-nums; }
-.cr-list button:hover b, .cr-list button:focus-visible b, .cr-lenses button:hover b, .cr-lenses button:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
-.cr-list button[aria-current] b::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+@media (max-width: 900px) { .crp .cr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
+@media (max-width: 700px) {
+  .crp-hero { height: max(560px, calc(100svh - 56px)); padding-left: var(--gutter); padding-right: var(--gutter); column-gap: 16px; grid-template-rows: auto 1fr auto auto; }
+  .crp-now { grid-column: 1 / -1; }
+  .crp-side { grid-column: 1 / -1; grid-row: 4; margin-top: 16px; }
+  .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
+}
 body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions dialog covers the page */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
@@ -86,23 +109,26 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
   <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
   <nav aria-label="Main"><ul><li><a href="index.html">The&nbsp;walk</a></li><li><a href="text.html">Read&nbsp;as&nbsp;text</a></li><li><a href="sources.html">Sources</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li></ul></nav>
 </header>
-<main id="main" class="doc-main">
+<main id="main" class="crp">
 <!-- DRAFT copy: awaiting her approval -->
-  <h1 class="print">The&nbsp;crystal</h1>
-  <p class="updated">Draft</p>
-  <p>Every version of&nbsp;Giselle in&nbsp;this guide is&nbsp;one step in&nbsp;the&nbsp;turn of&nbsp;the&nbsp;crystal, in&nbsp;order of&nbsp;year. The version in&nbsp;front of&nbsp;you is&nbsp;named under it. Click the&nbsp;crystal or&nbsp;press Enter to&nbsp;open that version.</p>
-  <div class="cr">
-    <div class="cr-stage" id="cr-stage" tabindex="0" role="group" aria-roledescription="crystal" aria-label="The crystal of&nbsp;versions" aria-describedby="cr-hint"><canvas id="cr-gl" aria-hidden="true"></canvas></div>
-    <p class="cr-now" id="cr-now"></p>
-    <p class="cr-hint" id="cr-hint">Drag or&nbsp;use the&nbsp;arrow keys to&nbsp;turn&nbsp;it.</p>
+  <section class="crp-hero" id="cr-stage" tabindex="0" role="group" aria-roledescription="crystal" aria-label="The crystal of&nbsp;versions" aria-describedby="cr-hint">
+    <canvas id="cr-gl" aria-hidden="true"></canvas>
+    <header class="crp-head"><h1 class="print">The&nbsp;crystal</h1><p class="updated">Draft</p></header>
+    <div class="crp-now" id="cr-now"></div>
+    <div class="crp-side">
+      <p>Every version of&nbsp;Giselle in&nbsp;this guide is&nbsp;one step in&nbsp;the&nbsp;turn of&nbsp;the&nbsp;crystal, in&nbsp;order of&nbsp;year.</p>
+      <p class="cr-hint" id="cr-hint">Drag or&nbsp;use the&nbsp;arrow keys to&nbsp;turn&nbsp;it. Click the&nbsp;crystal or&nbsp;press Enter to&nbsp;open the&nbsp;version.</p>
+    </div>
     <p class="sr" id="cr-live" role="status" aria-live="polite"></p>
-  </div>
-  <h2 class="print" id="all">Every version</h2>
-  <ol class="cr-list" id="cr-list"></ol>
-  <h2 class="print" id="lenses">Through a&nbsp;prism</h2>
-  <p>One lens, every version side by&nbsp;side. A&nbsp;name opens that version.</p>
-  <ul class="cr-lenses" id="cr-lenses"></ul>
-  <p class="note">Videos open only when you press Play; see <a href="privacy.html">Privacy</a>. Full references are on&nbsp;the <a href="sources.html">sources page</a>.</p>
+  </section>
+  <section class="crp-more">
+    <h2 class="print" id="all">Every version</h2>
+    <ol class="cr-list" id="cr-list"></ol>
+    <h2 class="print" id="lenses">Through a&nbsp;prism</h2>
+    <p>One lens, every version side by&nbsp;side. A&nbsp;name opens that version.</p>
+    <ul class="cr-lenses" id="cr-lenses"></ul>
+    <p class="note">Videos open only when you press Play; see <a href="privacy.html">Privacy</a>. Full references are on&nbsp;the <a href="sources.html">sources page</a>.</p>
+  </section>
 </main>
 <footer class="wv-foot">
   <div class="wv-foot-grid">

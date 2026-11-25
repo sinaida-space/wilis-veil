@@ -11,7 +11,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
 const LIST = VERSIONS.slice().sort((a, b) => yearOf(a) - yearOf(b));
 const N = LIST.length, STEP = (Math.PI * 2) / N;
-const T = { open: 'Open this version' };
+const T = { open: 'Open this version →' };
 
 const stage = document.getElementById('cr-stage');
 const cv = document.getElementById('cr-gl');
@@ -21,7 +21,7 @@ const list = document.getElementById('cr-list');
 const lenses = document.getElementById('cr-lenses');
 
 // The list: the same order as the facets, always present.
-list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><b>${esc(v.name)}</b> <span>${esc(v.year)}</span></button></li>`).join('');
+list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><span class="cr-ly">${yearOf(v)}</span><b>${esc(v.name)}</b><span class="cr-lp">${esc(v.place)}, ${esc(v.year)}</span></button></li>`).join('');
 list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { turnTo(+b.dataset.i); openVersion(LIST[+b.dataset.i].id, b); } });
 if (lenses) {
   lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><b>${esc(q.name)}</b></button></li>`).join('');
@@ -41,7 +41,7 @@ function turnTo(i, say) {
 function label(i) {
   if (i === cur) return; cur = i;
   const v = LIST[i];
-  now.innerHTML = `<b>${esc(v.name)}</b><span>${esc(v.place)}, ${esc(v.year)}</span><button type="button" class="cr-open">${T.open}</button>`;
+  now.innerHTML = `<span class="cr-y" aria-hidden="true">${yearOf(v)}</span><b class="cr-n">${esc(v.name)}</b><span class="cr-p">${esc(v.place)}, ${esc(v.year)}</span><button type="button" class="cr-open">${T.open}</button>`;
   [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i));
   if (sayCur) { live.textContent = `${v.name}, ${v.year}`; sayCur = false; }
 }
@@ -53,7 +53,9 @@ if (startI >= 0) rot = -startI * STEP;
 label(facing());
 
 // ---------- WebGL: the traced octahedron (js/crystal-gl.js) ----------
-const R = crystalGL(cv, { maxDpr: 1.5, zoom: 1.2 });
+// Desktop: the crystal stands right of centre, the version is set on the left. Phone: the crystal above the text.
+const coarse = matchMedia('(pointer: coarse)').matches;
+const R = crystalGL(cv, { maxDpr: coarse ? 1 : 1.5, fog: true, zoom: (w, h) => (w / h > 1.1 ? 1.5 : 2.3), center: (w, h) => (w / h > 1.1 ? [w / h * 0.26, 0.02] : [0, 0.45]) });
 if (!R) stage.classList.add('cr-flat'); else init();
 
 function init() {
@@ -97,7 +99,7 @@ stage.addEventListener('keydown', (e) => {
   stage.dataset.kb = '';
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); turnTo((facing() + 1) % N, true); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); turnTo((facing() + N - 1) % N, true); }
-  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVersion(LIST[facing()].id, stage); }
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target === stage) { e.preventDefault(); openVersion(LIST[facing()].id, stage); }
 });
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
