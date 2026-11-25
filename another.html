@@ -42,6 +42,14 @@
 .site-foot a { text-underline-offset: 3px; }
 @media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+.bb { margin-top: calc(var(--bl) * 3); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(242, 240, 236, 0.28); }
+.bb h3 { margin-top: 0; }
+.bb-fig { margin: calc(var(--bl) * 1) 0 calc(var(--bl) * 2); max-width: 62ch; }
+.bb-fig img { display: block; width: 100%; max-height: 420px; object-fit: contain; object-position: left center; }
+.bb-fig figcaption { margin-top: var(--bl); font-size: 14px; line-height: 20px; color: var(--silver); }
+.doc p.bb-read { margin: calc(var(--bl) * 1) 0 0; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--silver); }
+.doc ul.bb-links { list-style: none; margin-left: 0; }
+.doc ul.bb-links li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 </style>
@@ -97,6 +105,41 @@
     <li>François Gremaud’s Giselle…, 2021: on&nbsp;an&nbsp;empty stage the&nbsp;performer Samantha van Wissen tells the&nbsp;story of&nbsp;Giselle and&nbsp;ends by&nbsp;dancing the&nbsp;ballet in&nbsp;her&nbsp;own way (<a href="sources.html#src-automne-2021">Festival d’Automne à Paris, 2021</a>).</li>
     <li><a href="text.html#v-ek">Mats Ek, 1982</a> and <a href="text.html#v-khan">Akram Khan, 2016</a>, in&nbsp;the&nbsp;Versions.</li>
   </ul>
+
+  <h2 class="print" id="beyond">Beyond ballet</h2>
+  <p>Doctors, psychiatrists, folklorists, an&nbsp;opera and&nbsp;a&nbsp;lawyer have each read the&nbsp;story in&nbsp;their own way.</p>
+  <section class="bb" id="bb-medicine">
+    <h3>Medicine: what killed&nbsp;Giselle?</h3>
+    <p>In&nbsp;some versions Giselle stabs herself with&nbsp;Albert’s sword; in&nbsp;the&nbsp;1841 premiere and&nbsp;most later ones her&nbsp;weak heart fails. A&nbsp;doctor’s answer is&nbsp;stress cardiomyopathy, better known as&nbsp;“broken-heart” syndrome: emotional stress can suddenly weaken the&nbsp;heart muscle, and&nbsp;it&nbsp;happens more often to&nbsp;women. It&nbsp;was first described in&nbsp;Japan in&nbsp;the&nbsp;1990s and&nbsp;named takotsubo, after an&nbsp;octopus trap the&nbsp;heart’s shape resembles on&nbsp;the&nbsp;scan (<a href="sources.html#src-boyle-2017">Boyle, 2017</a>).</p>
+    <p class="bb-read">Read in&nbsp;full</p>
+    <ul class="bb-links"><li><a href="https://hekint.org/2017/01/27/the-heart-of-giselle/" rel="noopener">Emily Boyle, “The&nbsp;heart of&nbsp;Giselle”, Hektoen International, 2017&nbsp;↗</a></li></ul>
+  </section>
+  <section class="bb" id="bb-psychiatry">
+    <h3>Psychiatry: the&nbsp;mad scene and&nbsp;the&nbsp;clinic</h3>
+    <p>Two researchers, writing in&nbsp;the&nbsp;journal Medical Humanities, read Giselle as&nbsp;a&nbsp;story of&nbsp;hysteria and&nbsp;of&nbsp;suicide. In&nbsp;their reading, the&nbsp;mad scene packs the&nbsp;history of&nbsp;hysteria into a&nbsp;few minutes. Later in&nbsp;the&nbsp;century, crowds came to&nbsp;Charcot’s Tuesday lectures at&nbsp;the&nbsp;Salpêtrière in&nbsp;Paris to&nbsp;watch his&nbsp;patients perform their symptoms. The&nbsp;authors also note that Giselle’s grave lies in&nbsp;the&nbsp;forest, outside consecrated ground, which they read as&nbsp;a&nbsp;strong argument for&nbsp;suicide (<a href="sources.html#src-wainwright-2004">Wainwright & Williams, 2004</a>).</p>
+    <p class="bb-read">Read in&nbsp;full</p>
+    <ul class="bb-links"><li><a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">S. P. Wainwright and&nbsp;C. Williams, “Giselle, madness & death”, Medical Humanities, 2004 (the&nbsp;publisher’s page may ask for&nbsp;a&nbsp;subscription)&nbsp;↗</a></li><li><a href="https://massreview.org/sites/default/files/Franko.Giselle/index.pdf" rel="noopener">Mark Franko, “Notes on&nbsp;Giselle”, The&nbsp;Massachusetts Review&nbsp;↗</a></li></ul>
+  </section>
+  <section class="bb" id="bb-folklore">
+    <h3>Folklore: where the&nbsp;Wilis come&nbsp;from</h3>
+    <figure class="bb-fig" data-img="assets/media/lif-heine.webp"><img src="assets/media/lif-heine.webp" alt="A painted portrait of the young Heinrich Heine, arms folded on the back of a chair." loading="lazy" decoding="async"><figcaption>Heinrich Heine, painted by&nbsp;Moritz Daniel Oppenheim, 1831. Public domain, via Wikimedia Commons</figcaption></figure>
+    <p>Gautier wrote to&nbsp;Heine that the&nbsp;idea of&nbsp;the&nbsp;ballet came to&nbsp;him one&nbsp;night while reading Heine’s account of&nbsp;the&nbsp;Wilis (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>). Heine calls the&nbsp;legend Slavic: “Les wilis sont des fiancées qui sont mortes avant le jour des noces”, the&nbsp;Wilis are brides who&nbsp;died before their wedding day. At midnight they rise in&nbsp;their wedding dresses, and&nbsp;a&nbsp;young man who&nbsp;meets them must dance with&nbsp;them until he&nbsp;falls dead. In&nbsp;Heine’s passage nobody betrays them: they died young, with&nbsp;their love of&nbsp;dancing unsatisfied (<a href="sources.html#src-heine-1855">Heine, 1855</a>).</p>
+    <p class="bb-read">Read in&nbsp;full</p>
+    <ul class="bb-links"><li><a href="https://archive.org/details/delallemagne00heingoog?q=wilis" rel="noopener">Heine, <i>De l’Allemagne</i>, 1855, the&nbsp;Wilis on&nbsp;pages 60–61, in&nbsp;French&nbsp;↗</a></li><li><a href="https://projekt-gutenberg.org/authors/heinrich-heine/books/elementargeister-und-daemonen/chapter/2" rel="noopener">Heine, <i>Elementargeister</i>, in&nbsp;German, Projekt Gutenberg&nbsp;↗</a></li></ul>
+  </section>
+  <section class="bb" id="bb-opera">
+    <h3>Opera: Puccini’s&nbsp;Willis</h3>
+    <p>Puccini’s first opera, <i>Le Villi</i> (1884), comes from a&nbsp;story by&nbsp;Alphonse Karr, “Les Willis” (<a href="sources.html#src-seymour-2019">Seymour, 2019</a>). In&nbsp;Karr, the&nbsp;Wilis are “jeunes filles abandonnées par leurs promis et mortes sans époux”, girls abandoned by&nbsp;their betrothed who&nbsp;died unmarried. Henry leaves Anna for&nbsp;a&nbsp;rich cousin in&nbsp;Mainz; Anna dies, and&nbsp;one&nbsp;night in&nbsp;the&nbsp;forest she&nbsp;and&nbsp;the&nbsp;other dead girls waltz him to&nbsp;death (<a href="sources.html#src-karr-1857">Karr, 1857</a>). In&nbsp;the&nbsp;opera Anna’s father calls on&nbsp;the&nbsp;Willis to&nbsp;avenge her&nbsp;(<a href="sources.html#src-seymour-2019">Seymour, 2019</a>). Giselle saves the&nbsp;man who&nbsp;betrayed her; Anna takes his&nbsp;life.</p>
+    <p class="bb-read">Read in&nbsp;full</p>
+    <ul class="bb-links"><li><a href="https://archive.org/details/contesetnouvell00karrgoog?q=willis" rel="noopener">Alphonse Karr, “Les Willis”, in&nbsp;<i>Contes et nouvelles</i>, 1857, pages 1–9, in&nbsp;French&nbsp;↗</a></li><li><a href="https://operatoday.com/2019/10/puccinis_le_willis_a_fine_new_recording_from_opera_rara/" rel="noopener">Claire Seymour, “Puccini’s Le Willis”, Opera Today, 2019&nbsp;↗</a></li></ul>
+  </section>
+  <section class="bb" id="bb-law">
+    <h3>Law: a&nbsp;broken&nbsp;contract</h3>
+    <p>A&nbsp;legal writer reads Giselle through the&nbsp;law: Giselle’s love rests on&nbsp;trust, “a&nbsp;social agreement whose violation brings about severe consequences”. The&nbsp;Wilis become “an&nbsp;extrajudicial force, enforcing a&nbsp;kind of&nbsp;supernatural justice”, which raises questions about the&nbsp;limits of&nbsp;legal authority and&nbsp;the&nbsp;nature of&nbsp;punishment. The&nbsp;gap between peasants and&nbsp;aristocrats, the&nbsp;article adds, shows how social rank shapes justice (<a href="sources.html#src-braun-2025">Braun, 2025</a>).</p>
+    <p class="bb-read">Read in&nbsp;full</p>
+    <ul class="bb-links"><li><a href="https://www.law360.ca/ca/articles/2345795" rel="noopener">Connie L. Braun, “A&nbsp;dance of&nbsp;justice and&nbsp;order: Legal themes in&nbsp;ballet”, Law360 Canada, 2025&nbsp;↗</a></li></ul>
+  </section>
+
 
   <h2 class="print" id="questions">Questions for&nbsp;you</h2>
   <ul>
