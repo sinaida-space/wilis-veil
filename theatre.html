@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wili’s Veil · Paper theatre</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="css/main.css">
 <style>
 /* The paper theatre on a twelve-column grid (Müller-Brockmann): four columns of text with thin rules on the left,
@@ -34,6 +34,16 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .tc-note h2 { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--paper); }
 .tc-note h2 small { display: block; font-size: var(--small); font-weight: 500; color: var(--grey); }
 .tc-note p { margin-top: var(--bl); font-size: 16px; line-height: 24px; color: #dedbd5; text-wrap: pretty; max-width: 60ch; }
+.cl-video { position: relative; margin-top: var(--bl); aspect-ratio: 16 / 9; background: var(--paper); color: var(--ink); }
+.cl-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cl-notice { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 16px; }
+.tc-note .cl-notice p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); max-width: 34em; }
+.cl-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cl-acts a { color: var(--ink); text-underline-offset: 3px; }
+.cl-play { min-height: 44px; padding: 10px 26px; font: inherit; font-weight: 800; color: var(--paper); background: var(--ink); border: 0; cursor: pointer; }
+.cl-notice :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tc-note .cl-chan { margin-top: 6px; font-size: var(--small); line-height: 18px; color: var(--grey); }
+@media (max-width: 560px) { .cl-video { aspect-ratio: auto; min-height: 190px; } .cl-video:has(iframe) { aspect-ratio: 16 / 9; min-height: 0; } .cl-notice { padding: 12px; gap: 8px; } }
 .tc-refs { margin-top: var(--bl); list-style: none; padding: 0; font-size: var(--small); line-height: 18px; }
 .tc-refs a { color: var(--silver); text-underline-offset: 3px; }
 .tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(242, 240, 236, 0.28); list-style: none; padding: 0; }
@@ -80,13 +90,15 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
   .tc-note { margin-top: var(--bl); padding-top: var(--bl); }
   .tc-note h2 { display: none; }
   .tc-note p { font-size: 15px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .tc-refs, .tc-more, .tc-foot { display: none; }
+  .tc-refs, .tc-more, .tc-foot, .cl-video, .tc-note .cl-chan { display: none; }
   .tc-open { display: inline-block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 14px; color: var(--paper); background: none; border: 0;
     text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .tc.open { left: 0; right: 0; padding: 0 var(--gutter) var(--gutter); max-height: calc(100svh - 64px); background: rgba(0, 0, 0, 0.9); }
   .tc.open .tc-note h2 { display: block; }
   .tc.open .tc-note p { display: block; -webkit-line-clamp: none; overflow: visible; }
   .tc.open .tc-refs, .tc.open .tc-more, .tc.open .tc-foot { display: block; }
+  .tc.open .cl-video { display: block; }
+  .tc.open .tc-note .cl-chan, .tc-note .cl-notice p { display: block; -webkit-line-clamp: none; overflow: visible; }
 }
 </style>
 </head>

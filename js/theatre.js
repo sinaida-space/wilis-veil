@@ -6,6 +6,7 @@ import { PAINTINGS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { LAYERS } from './layers.js';
 import { STAGE_UV } from './stage-uv.js';
+import { clipHTML, playClip } from './clip.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
 const GAP = 1.7;        // metres between flats
@@ -291,9 +292,10 @@ function loadCites() {
     return cites;
   }).catch(() => (cites = {}));
 }
+$('note').addEventListener('click', (e) => { if (e.target.closest('.cl-play')) playClip(e.target.closest('.cl-video')); });
 function showNote(L) {
   $('note').dataset.id = L ? L.id : '';
-  $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>
+  $('note').innerHTML = L ? `<h2>${esc(L.title)}<small>${KIND[L.type] || ''}</small></h2><p>${esc(L.body)}</p>${clipHTML(L.video)}
     <ul class="tc-refs">${(L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">Source</a></li>`).join('')}</ul>` : '';
   $('more').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === L?.id)));
   syncMarks();
