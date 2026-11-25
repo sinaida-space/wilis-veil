@@ -79,6 +79,47 @@
 .crp .cr-lenses li { margin: 0; font-size: inherit; }
 .crp .cr-lenses button { min-height: 44px; padding: 10px 0; font: inherit; font-size: 18px; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .cr-flat canvas { display: none; }
+/* How the versions branch (js/tree.js): a poster column of text beside the 3D tree; the labels are the list. */
+.tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
+.tr-side { grid-column: 1 / 5; position: sticky; top: calc(var(--bl) * 2); }
+.tr-side h2 { margin-top: 0; }
+.tr-lede { max-width: 34ch; }
+.crp .tr-key { list-style: none; margin: calc(var(--bl) * 1.5) 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.crp .tr-key li { margin: 0; display: flex; align-items: center; gap: 10px; font-size: inherit; }
+.tr-key i, .tr-path em::before { display: inline-block; width: 34px; height: 0; border-top: 2px solid var(--paper); }
+.tr-key i[data-k="rebuilt"] { border-top-style: dashed; }
+.tr-key i[data-k="retold"] { border-top-style: dotted; border-top-width: 3px; }
+.tr-key i[data-k="shared"] { border-top: 1px dotted var(--silver); }
+.tr-path { border-top: 1px solid rgba(242, 240, 236, 0.55); padding-top: 10px; }
+.tr-now { margin: 0 0 10px; font-size: 22px; line-height: 26px; }
+.tr-now .tr-sy { font-size: 44px; line-height: 44px; font-weight: 800; letter-spacing: -0.05em; display: block; font-variant-numeric: tabular-nums; }
+.crp .tr-steps, .crp .tr-also { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 20px; }
+.crp .tr-steps li, .crp .tr-also li { margin: 0 0 10px; font-size: inherit; }
+.tr-steps em, .tr-also em { display: block; font-style: normal; font-size: 12px; color: var(--silver); }
+.tr-path .tr-why { display: block; color: var(--silver); }
+.tr-sy { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tr-also { margin-top: 14px !important; padding-top: 10px !important; border-top: 1px dotted rgba(196, 193, 187, 0.5); }
+.tr-stage { grid-column: 5 / -1; position: relative; }
+.tr-stage.tr-on { overflow: hidden; height: min(86vh, 880px); min-height: 560px; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(196, 210, 235, 0.10), transparent 70%), radial-gradient(ellipse 50% 30% at 50% 100%, rgba(242, 240, 236, 0.05), transparent 70%); }
+.tr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tr-on .cr-list { position: absolute; inset: 0; display: block; pointer-events: none; }
+.crp .tr-on .cr-list li { position: absolute; left: 0; top: 0; border: 0; will-change: transform; }
+.crp .tr-on .cr-list button { pointer-events: auto; width: auto; padding: 2px 4px; white-space: nowrap; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.tr-on .cr-list .cr-ly { display: inline; font-size: 15px; letter-spacing: -0.02em; }
+.tr-on .cr-list b { display: inline; margin: 0 0 0 6px; font-size: 13px; font-weight: 600; }
+.tr-on .cr-list .cr-lp { display: none; }
+.tr-on .cr-list button[aria-current] .cr-ly::after { content: none; }
+.crp .tr-on .cr-list .tr-left button { transform: translate(calc(-100% - 20px), 0); }
+.tr-on .cr-list .tr-far:not(:focus-within) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tr-on .cr-list .tr-me b { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .tr-side { display: contents; }
+  .tr-side > * { grid-column: 1 / -1; }
+  .tr-side h2 { order: 1; } .tr-lede { order: 2; } .crp .tr-key { order: 4; } .tr-path { order: 5; }
+  .tr-stage { grid-column: 1 / -1; order: 3; }
+  .tr-stage.tr-on { height: min(72svh, 135vw); min-height: 440px; }
+  .tr-on .cr-list li:not(:has(.tr-me)) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
 @media (max-width: 900px) { .crp .cr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
 @media (max-width: 700px) {
   .crp-hero { height: max(560px, calc(100svh - 56px)); padding-left: var(--gutter); padding-right: var(--gutter); column-gap: 16px; grid-template-rows: auto 1fr auto auto; }
@@ -122,8 +163,23 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
     <p class="sr" id="cr-live" role="status" aria-live="polite"></p>
   </section>
   <section class="crp-more">
-    <h2 class="print" id="all">Every version</h2>
-    <ol class="cr-list" id="cr-list"></ol>
+    <div class="tr">
+      <div class="tr-side">
+        <h2 class="print" id="all">How the&nbsp;versions branch</h2>
+        <p class="tr-lede">Since the&nbsp;1841 premiere, Giselle has been staged again, rebuilt from old records and&nbsp;retold. Point at&nbsp;a&nbsp;version to&nbsp;follow its line back to&nbsp;1841, with&nbsp;the&nbsp;reason for each&nbsp;step.</p>
+        <ul class="tr-key" aria-label="Kinds of&nbsp;link">
+          <li><i data-k="staged"></i>Staged again</li>
+          <li><i data-k="rebuilt"></i>Rebuilt from records</li>
+          <li><i data-k="retold"></i>Retold</li>
+          <li><i data-k="shared"></i>Shared hands</li>
+        </ul>
+        <div class="tr-path" id="tr-path" aria-live="polite"></div>
+      </div>
+      <div class="tr-stage" id="tr-stage">
+        <canvas aria-hidden="true"></canvas>
+        <ol class="cr-list" id="cr-list" aria-label="Versions in&nbsp;order of&nbsp;year"></ol>
+      </div>
+    </div>
     <h2 class="print" id="lenses">Through a&nbsp;prism</h2>
     <p>One lens, every version side by&nbsp;side. A&nbsp;name opens that version.</p>
     <ul class="cr-lenses" id="cr-lenses"></ul>

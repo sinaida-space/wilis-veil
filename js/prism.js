@@ -1,10 +1,10 @@
 // The crystal (comment 84): a lunar octahedron, traced in js/crystal-gl.js. Every version of Giselle is one step of its
 // turn, in order of year. Drag or the arrow keys turn it; the step facing you names its version and a click opens the Versions dialog
-// (js/versions.js). The list under the canvas is the same content for
-// readers without WebGL or a pointer. Renders only while on screen. DRAFT copy.
+// (js/versions.js). Under it, the same versions as a family tree (js/tree.js), whose labels are the version list. Renders only while on screen. DRAFT copy.
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
 import { crystalGL } from './crystal-gl.js';
+import { tree } from './tree.js';
 
 const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -23,6 +23,7 @@ const lenses = document.getElementById('cr-lenses');
 // The list: the same order as the facets, always present.
 list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><span class="cr-ly">${yearOf(v)}</span><b>${esc(v.name)}</b><span class="cr-lp">${esc(v.place)}, ${esc(v.year)}</span></button></li>`).join('');
 list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { turnTo(+b.dataset.i); openVersion(LIST[+b.dataset.i].id, b); } });
+const TREE = tree(document.getElementById('tr-stage'), list, LIST, document.getElementById('tr-path'));
 if (lenses) {
   lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><b>${esc(q.name)}</b></button></li>`).join('');
   lenses.addEventListener('click', (e) => { const b = e.target.closest('[data-prism]'); if (b) openPrism(b.dataset.prism, b); });
@@ -43,6 +44,7 @@ function label(i) {
   const v = LIST[i];
   now.innerHTML = `<span class="cr-y" aria-hidden="true">${yearOf(v)}</span><b class="cr-n">${esc(v.name)}</b><span class="cr-p">${esc(v.place)}, ${esc(v.year)}</span><button type="button" class="cr-open">${T.open}</button>`;
   [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i));
+  if (TREE) TREE.mark(i);
   if (sayCur) { live.textContent = `${v.name}, ${v.year}`; sayCur = false; }
 }
 now.addEventListener('click', (e) => { if (e.target.closest('.cr-open')) openVersion(LIST[cur].id, e.target); });
