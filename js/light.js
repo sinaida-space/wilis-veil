@@ -8,6 +8,7 @@ const SRC = {
   opera: L('Paris Opéra, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'),
   opera19: L('Paris Opéra, the 19th century', 'https://www.operadeparis.fr/en/about/history/the-paris-opera-in-the-19th-century'),
   enb: L('English National Ballet, Skeaping', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
+  moynet: L('Moynet, L’envers du théâtre, 1888', 'https://archive.org/details/lenversdutht00moynuoft'),
   brit: L('Britannica, Stagecraft: Electrification', 'https://www.britannica.com/art/stagecraft/Electrification'),
   rbo: L('Royal Ballet and Opera, Giselle', 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details'),
   mac: L('MacArthur Foundation, Tipton', 'https://www.macfound.org/fellows/class-of-2008/jennifer-tipton'),
@@ -29,6 +30,17 @@ export const LIGHT = {
   lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. Below, what the sources say about the light of Giselle, from the gas of 1841 to Paris in 2027.',
   acts: ['Act I, day', 'Act II, moonlight'],
   rows: [
+    { year: '1720 to 1822', name: 'Paris Opéra', who: 'Candles, oil lamps, then gas',
+      lines: [
+        { act: 0, t: 'Until 1720, J. Moynet writes, tallow candles lit the theatre. The Opéra kept men to snuff them, and the public sometimes applauded their skill.', s: [SRC.moynet] },
+        { act: 0, t: 'Wax candles came next at the Opéra, then the Argand lamp, called the quinquet. In 1822 gas arrived on the stage.', s: [SRC.moynet] },
+        { act: 0, t: 'Gas needed a lampiste in a small booth at the proscenium. By turning taps he could darken the stage step by step, starting with the footlights, then the first batten.', s: [SRC.moynet] },
+        { act: 0, t: 'The great danger of the footlights, Moynet writes, is fire, above all for the light costumes of the ballet.', s: [SRC.moynet] },
+      ],
+      figs: [
+        { src: 'assets/light/herse.webp', w: 900, h: 565, alt: 'Engraving of a gas batten: a long metal hood with a row of gas jets, hung on chains.', cap: 'A herse: a sheet-iron hood over a row of gas jets, hung on chains above the stage. Moynet, 1888, fig. 23.' },
+        { src: 'assets/light/gazier.webp', w: 900, h: 754, alt: 'Engraving of a wall of gas taps under painted labels, with a chair at the left.', cap: 'The gasman’s post: taps for the footlights, the side lights, the house and the battens. Moynet, 1888, fig. 24.' },
+      ] },
     { year: '1841', name: 'Paris Opéra', who: 'Sets by Cicéri, gas lighting',
       lines: [
         { act: 1, t: 'Gautier opens Act I on a grape harvest: “il fait à peine jour”, it is barely day.', s: [SRC.gautier] },
@@ -41,6 +53,10 @@ export const LIGHT = {
     { year: 'From 1846', name: 'Paris Opéra', who: 'From the arc lamp to electric light',
       lines: [
         { act: 0, t: 'Britannica credits the Opéra with the earliest electric arc effect, a beam of sunlight, as early as 1846, and with the earliest spotlight. Within one year of Edison’s practical electric lamp of 1879, the Opéra took up the new system.', s: [SRC.brit] },
+        { act: 0, t: 'Moynet calls the electric sun of Le Prophète at the Opéra the most dazzling sun effect of all: it blinds the audience.', s: [SRC.moynet] },
+      ],
+      figs: [
+        { src: 'assets/light/soleil.webp', w: 700, h: 1124, alt: 'Engraving of a stagehand beside a cone of metal plates on a tripod, throwing out rays of light, with costumed extras behind him.', cap: 'A sun apparatus: a reflector and a cone of metal plates on a stand, lit by intense oxyhydrogen light. Moynet, 1888, fig. 53.' },
       ] },
     { year: '1985', name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
       lines: [
@@ -100,7 +116,8 @@ function build() {
       return `<article class="lt-row"><div class="lt-y">${esc(r.year)}</div><div class="lt-who"><h5>${esc(r.name)}</h5><p>${esc(r.who)}</p>`
         + `<p class="lt-src">${links(r.s)}${r.watch ? ` <a class="lt-watch" href="${esc(r.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(r.watch.t)}&nbsp;↗</a>` : ''}</p></div>`
         + (one || two ? `<div class="lt-c" data-act="1">${one}</div><div class="lt-c" data-act="2">${two}</div>` : '')
-        + (span ? `<div class="lt-c lt-span" data-act="0">${span}</div>` : '') + '</article>';
+        + (span ? `<div class="lt-c lt-span" data-act="0">${span}</div>` : '')
+        + (r.figs ? `<div class="lt-figs">${r.figs.map((f) => `<figure class="lt-fig"><img src="${esc(f.src)}" width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" loading="lazy" decoding="async"><figcaption>${esc(f.cap)}</figcaption></figure>`).join('')}</div>` : '') + '</article>';
     }).join('');
   return el;
 }

@@ -1444,3 +1444,11 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .lt.in .lt-y { font-size: 48px; }
 .lt.in .lt-c:empty { display: none; }
 .lt.in .lt-c { border-left-width: 3px; margin-bottom: 4px; }
+
+/* engravings in the light score: Moynet's stage, grey on paper, captions in the row's small type */
+.lt-figs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: flex-start; }
+.lt-fig { margin: 0; display: table; max-width: min(300px, 100%); }
+.lt-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: 320px; filter: grayscale(1) contrast(1.05); }
+.lt-fig figcaption { display: table-caption; caption-side: bottom; margin-top: 6px; font-size: 12px; line-height: 1.35; opacity: 0.85; text-wrap: pretty; }
+.lt.in .lt-fig { max-width: 100%; }
+.lt.in .lt-fig img { max-height: 420px; }
