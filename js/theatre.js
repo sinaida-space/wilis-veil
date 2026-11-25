@@ -360,7 +360,7 @@ async function go(n) {
   fillText();
   requestAnimationFrame(layout);
   $('credit').textContent = PAINTINGS[S.pic].credit;
-  if (S.pic === curPic) return;
+  if (S.pic === curPic) { if (cur) placeMarks(cur); return; }   // same print, new scene: its own marks
   curPic = S.pic;
   const next = await getSet(S.pic);
   if (curPic !== S.pic) return;
