@@ -301,7 +301,18 @@ function showNote(L) {
 }
 // Marks: each note that has a place on this print (the same anchors as the main walk, js/stage-uv.js) stands on the
 // stage as a small ring at that point, at its own depth, so it turns and moves with the set. A mark opens its note.
+// A fact counts as found once the visitor opens it (its star or its line in the list); found facts stay on this
+// device only, localStorage 'wv-facts' = note ids. Nothing is sent anywhere.
 let marks = [];
+const FKEY = 'wv-facts';
+let found = new Set();
+try { found = new Set(JSON.parse(localStorage.getItem(FKEY) || '[]')); } catch (e) { /* storage unavailable */ }
+function discover(L) {
+  if (!L || found.has(L.id)) return;
+  found.add(L.id);
+  try { localStorage.setItem(FKEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ }
+  for (const m of marks) if (m.id === L.id) m.el.classList.add('seen');
+}
 function placeMarks(set) {
   for (const m of marks) m.el.remove();
   marks = [];
@@ -316,8 +327,8 @@ function placeMarks(set) {
     const rel = (d - (1 - (k + 0.5) / K)) * K;
     const p = [(u - 0.5) * W * set.sc * sk, TOP / 2 + ((1 - v) * set.H - TOP / 2) * sk, z + rel * GAP * 0.75];
     const el = document.createElement('button');
-    el.type = 'button'; el.className = 'mk'; el.innerHTML = '<i aria-hidden="true"></i>'; el.style.setProperty('--tw', `${(-Math.random() * 3.4).toFixed(2)}s`); el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
-    el.onclick = () => showNote(L);
+    el.type = 'button'; el.className = found.has(L.id) ? 'mk seen' : 'mk'; el.innerHTML = '<i aria-hidden="true"></i>'; el.style.setProperty('--tw', `${(-Math.random() * 3.4).toFixed(2)}s`); el.dataset.id = L.id; el.setAttribute('aria-label', `Note: ${L.title}`); el.title = L.title;
+    el.onclick = () => { showNote(L); discover(L); };
     $('marks').append(el);
     marks.push({ el, p, id: L.id });
   }
@@ -345,7 +356,7 @@ function fillText() {
     b.onpointerenter = b.onfocus = () => marks.forEach((m) => m.el.classList.toggle('hl', m.id === b.dataset.id));
     b.onpointerleave = b.onblur = () => marks.forEach((m) => m.el.classList.remove('hl'));
   });
-  $('more').querySelectorAll('button').forEach((b) => { b.onclick = () => { showNote(N.find((l) => l.id === b.dataset.id)); $('details').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; });
+  $('more').querySelectorAll('button').forEach((b) => { b.onclick = () => { const L = N.find((l) => l.id === b.dataset.id); showNote(L); discover(L); $('details').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; });
   showNote(N[0]);
   $('details').scrollTop = 0;
 }
