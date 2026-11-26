@@ -29,7 +29,7 @@ console.log(
 // caption taken from the site's sourced texts. Plain DOM and CSS, no libraries; images load only when the game opens.
 const PAIRS = [
   { id: 'act1', src: 'assets/acts/act-village-1845.webp', fit: 'cover', pos: '50% 50%', alt: 'Engraving of Giselle’s village, 1845',
-    cap: 'Giselle’s village, a vignette by Jules Collignon, 1845', ref: 'src-beautes-1845' },
+    cap: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845', ref: 'src-beautes-1845' },
   { id: 'act2', src: 'assets/acts/giselle-1910-act2.webp', fit: 'cover', pos: '50% 50%', alt: 'Photograph of the Act II forest, 1910',
     cap: 'Anna Pavlova and Mikhail Mordkin in the Act II forest, 1910', ref: 'src-sayre-1910' },
   { id: 'grisi', src: 'archive/1844-grisi-la-giselle-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle, 1844',

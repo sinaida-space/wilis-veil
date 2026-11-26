@@ -1,5 +1,5 @@
 // Where the layer notes (js/layers.js) sit on the two stage pictures of the acts (js/acts.js): Act I, the 1841
-// premiere set engraved by Collignon and Timms; Act II, the 1910 photograph of Pavlova and Mordkin.
+// premiere set as a vignette in Les Beautés de l'Opéra (1845); Act II, the 1910 photograph of Pavlova and Mordkin.
 // { [layerId]: { uv: [u, t], act } }: u from the left, t from the top (0..1); act as in layers.js (1 = Act I,
 // 2 = Act II); at: { [scene]: uv } for a scene that walks in its own print (Berthe on the 1847 Night Dancers cover,
 // the hunt and the harvest on the 1845 Beautés de l’Opéra vignettes). js/spots.js prefers these over layers.js.

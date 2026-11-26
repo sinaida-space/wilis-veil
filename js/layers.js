@@ -4,7 +4,7 @@
 // Every ref is an id on sources.html. Everything here is DRAFT until the author approves it (pass 30).
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.
 export const LAYERS = [
-  // ---------- Act I: the village (Collignon and Timms, the 1841 premiere set) ----------
+  // ---------- Act I: the village (the 1841 premiere set, 1845 vignette) ----------
   { id: 'valley-thuringia', act: 1, scenes: [0], uv: [0.14, 0.55], type: 'Libretto', title: 'A valley in Germany',
     body: 'Gautier’s opening stage direction describes a smiling valley in Germany, with hills covered in vines and a high road leading down into it. His first scene is a grape harvest on the slopes of Thuringia, and day has barely broken. Gautier gives Albert the title of Duke of Silesia, a different region. The cast list also names the roles: Giselle is a peasant, Hilarion a gamekeeper and Berthe her mother.',
     refs: ['src-gautier-1882'] },

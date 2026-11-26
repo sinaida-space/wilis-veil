@@ -1,4 +1,4 @@
-// The 404 page: Giselle's village as Jules Collignon engraved it for Les Beautés de l'Opéra (1845), turned into points
+// The 404 page: Giselle's village as a vignette in Les Beautés de l'Opéra (1845) shows it, turned into points
 // (each point a stroke of the engraving's ink, its depth from the print's depth map). The set is struck the way flats
 // were flown at the Opéra: the twelve columns of the grid rise into the flies one after another, the stage stands
 // empty, and they come back down. The eye drifts with the pointer. Reduced motion: the set stands still.

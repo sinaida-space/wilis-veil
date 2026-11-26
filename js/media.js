@@ -3,7 +3,7 @@
 // "Pictures in the rooms"). Captions and alt texts are DRAFT.
 const M = (n) => `assets/media/${n}.webp`;
 const PD = 'Public domain, via Wikimedia Commons';
-const PDN = 'Public domain in the United States (NYPL)';
+const PDN = 'Public domain by age. NYPL Digital Collections';
 export const MEDIA = {
   auditorium: [
     { index: 0, src: M('aud-hall'), alt: 'An engraving of the Salle Le Peletier during a performance: tiers of boxes full of spectators around a lit stage.', caption: 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858', credit: PD },
@@ -14,12 +14,12 @@ export const MEDIA = {
     { index: 1, src: M('rue-section'), alt: 'An architectural drawing: the facade of the Salle Le Peletier above a long section through the hall and stage.', caption: 'Elevation and long section of the Salle Le Peletier, after Alexis Donnet', credit: PD },
     { index: 3, src: M('ver-grisi'), alt: 'A print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries and a leafy staff.', caption: 'Carlotta Grisi as Giselle, print, 1844–45', credit: 'New York Public Library. ' + PDN },
     { index: 4, src: M('rue-fire'), alt: 'An engraving of the Salle Le Peletier burning at night: firemen spray water over the arched facade while a crowd watches from the street.', caption: 'The fire at the Salle Le Peletier, October 1873', credit: PD },
-    { index: 5, src: M('rue-facade'), alt: 'A photograph of the corner of the Salle Le Peletier: a tall arched door, gas lamps and the covered arcade along a cobbled street.', caption: 'The Salle Le Peletier from the street, photographed about 1870', credit: PD },
+    { index: 5, src: M('rue-facade-model'), alt: 'A model of the Salle Le Peletier façade: a long arcade of round arches under rows of tall windows.', caption: 'The façade of the Salle Le Peletier, a model by Duclaux, between 1820 and 1873', credit: 'Musée Carnavalet, Histoire de Paris, PM43. CC0' },
   ],
   backstage: [
     { index: 0, src: M('bs-section'), alt: 'An engraved cross-section of a stage: the flies and their drums above, the stage floor, and the cellars with their machinery below.', caption: 'A cross-section of a stage: a frame and a ceiling rigged, from Moynet’s L’envers du théâtre, 1888', credit: 'Jean-Pierre Moynet, L’envers du théâtre, Paris, Hachette, 1888. National Library of Poland (Polona). ' + PD },
     { index: 1, src: M('bs-flies'), alt: 'An engraving of the first fly gallery above a stage during a performance: ropes, drums and a stagehand on the walkway.', caption: 'The first fly gallery during a performance, from Moynet’s L’envers du théâtre, 1888', credit: 'Jean-Pierre Moynet, L’envers du théâtre, Paris, Hachette, 1888. National Library of Poland (Polona). ' + PD },
-    { index: 3, src: 'assets/acts/act-village-1845.webp', alt: 'Giselle’s village: cottages under tall trees and a castle on a hill.', caption: 'Giselle’s village, a vignette by Jules Collignon in Les Beautés de l’Opéra, 1845', credit: 'Internet Archive. Public domain' },
+    { index: 3, src: 'assets/acts/act-village-1845.webp', alt: 'Giselle’s village: cottages under tall trees and a castle on a hill.', caption: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845', credit: 'Internet Archive. Public domain by age' },
     { index: 5, src: M('bs-livry'), alt: 'A photograph of the dancer Emma Livry in a white romantic tutu.', caption: 'Emma Livry, photographed by Nadar (Gaspard-Félix Tournachon), about 1859', credit: PD },
     { index: 4, src: M('bs-trap'), alt: 'An engraving of a stagehand under the stage working a trap, a dark opening in the floor above him.', caption: 'A trap under the stage, from Moynet’s L’envers du théâtre, 1888', credit: 'Jean-Pierre Moynet, L’envers du théâtre, Paris, Hachette, 1888. National Library of Poland (Polona). ' + PD },
   ],
@@ -34,7 +34,7 @@ export const MEDIA = {
     { index: 4, src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'Pas des vendanges from Giselle, danced by Carlotta Grisi and Lucien Petipa', credit: 'New York Public Library. ' + PDN },
   ],
   lifar: [
-    { factId: 'perrot', src: M('lif-perrot'), alt: 'A coloured lithograph: Carlotta Grisi and Jules Perrot dance a polka in folk costume before onion domes.', caption: 'Carlotta Grisi and Jules Perrot dance La Polka at Her Majesty’s Theatre, lithograph by Joseph Bouvier, 1844', credit: 'British Museum. ' + PD },
+    { factId: 'perrot', src: M('lif-grisi-darmstadt'), alt: 'An engraving of Carlotta Grisi as Giselle, seated, in a dark bodice and a wreath of flowers, holding a garland.', caption: 'Carlotta Grisi as Giselle, by A.\u00a0E. Chalon and H.\u00a0Robinson, 1841', credit: 'University and State Library Darmstadt. CC0' },
     { factId: 'story', src: M('lif-stgeorges'), alt: 'A studio photograph of Jules-Henri Vernoy de Saint-Georges, standing, in a long dark coat.', caption: 'Jules-Henri Vernoy de Saint-Georges, photographed by the Carjat studio, 1860s to 1880s', credit: 'Paris Musées. CC0' },
     { factId: 'vila', src: M('lif-heine'), alt: 'A painted portrait of the young Heinrich Heine, arms folded on the back of a chair.', caption: 'Heinrich Heine, painted by Moritz Daniel Oppenheim, 1831', credit: 'Hamburger Kunsthalle. ' + PD },
     { factId: 'paris', src: M('ver-1910'), alt: 'Tamara Karsavina and Vaslav Nijinsky in costume as Giselle and Albrecht.', caption: 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910', credit: PD },
