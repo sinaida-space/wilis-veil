@@ -29,7 +29,7 @@ spine.innerHTML = BEATS.map((b) => {
   const turns = TURNS.filter((t) => t.beat === b.key).sort((p, q) => IDX.get(p.v) - IDX.get(q.v));
   return `<li class="sp-beat" data-beat="${b.key}">
     <h3>${nb(b.title)}</h3><p class="sp-text">${nb(b.text)}</p><p class="sp-src">1841 · ${cite(b.src)}</p>
-    <ul class="sp-turns">${turns.map((t) => { const i = IDX.get(t.v), v = LIST[i]; return `<li class="sp-turn" data-i="${i}"><button type="button" data-i="${i}"><span class="sp-y">${yearOf(v)}</span> <b>${esc(v.name)}</b></button> <span class="sp-kind">${esc(KN[t.kind])}</span><p>${nb(t.text)}</p><p class="sp-src">${cite(t.src)}</p></li>`; }).join('')}</ul>
+    <ul class="sp-turns">${turns.map((t) => { const i = IDX.get(t.v), v = LIST[i]; return `<li class="sp-turn" data-i="${i}"><button type="button" data-i="${i}"><span class="sp-y">${yearOf(v)}</span> <b>${esc(v.name)}</b></button><p>${nb(t.text)}</p><p class="sp-src">${cite(t.src)}</p></li>`; }).join('')}</ul>
   </li>`;
 }).join('');
 
@@ -80,7 +80,6 @@ function init() {
   const el = (cls, html, i) => { const e = document.createElement('span'); e.className = `lb ${cls}`; e.innerHTML = html; if (i !== undefined) e.dataset.i = i; labels.append(e); return e; };
   const LB = [
     ...BEATS.map((b, k) => ({ e: el('lb-step', nb(b.title)), k, kind: 'step' })),
-    ...KINDS.map((q) => ({ e: el('lb-kind', esc(q.name)), a: KIND_ANGLE[q.key], kind: 'kind' })),
     ...TW.map((t, j) => ({ e: el('lb-v', `<b>${yearOf(LIST[t.i])}</b> ${esc(LIST[t.i].name)}`, t.i), t, j, kind: 'v' })),
   ];
   // Every turn's thread is tied to its line in the text: it snaps out of the braid when that line reaches the reading
