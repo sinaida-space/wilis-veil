@@ -233,7 +233,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 const reduced = () => document.documentElement.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const first = (y) => +y.slice(0, 4);
-const slug = (m, i) => `${m.year.replace(/ to /, '-')}-${i + 1}`;
+const kebab = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (m) => `${m.year.replace(/ to /, '-')}-${kebab(m.name)}`;   // stable: the sources page links to these
 const Y0 = 1720, Y1 = 2027;
 
 function build(spreads, media, opening) {
@@ -280,7 +281,7 @@ async function init() {
 
   const P = document.createElement('section');
   P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
-  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)} <a class="ltp-srcs" href="light-sources.html">Sources and&nbsp;licences</a></p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
+  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)} <a class="ltp-srcs" href="sources.html#stage-lighting">Sources and&nbsp;licences</a></p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
     + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
     + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
     + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}</div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
@@ -340,16 +341,16 @@ async function init() {
     col.scrollTop = 0;
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
     busy = performance.now() + (still ? 0 : 160);
-    if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m, i)}`); }
+    if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m)}`); }
   }
   const step = (d) => { if (performance.now() >= busy) show(Math.max(0, Math.min(n - 1, cur + d)), true); };
-  const fromHash = () => { const h = location.hash.match(/^#backstage\/.*-(\d+)$/); return h ? Math.min(n - 1, Math.max(0, +h[1] - 1)) : 0; };
+  const fromHash = () => { const k = M.findIndex((m) => `#backstage/${slug(m)}` === decodeURIComponent(location.hash)); return k < 0 ? 0 : k; };
   // the room opens straight into the timeline; its own column steps aside
   function open() {
     P.hidden = false; panel.classList.add('lt-away'); cur = -1;
     const st = history.state;
     if (st && st.wv === 'bs') { depth = st.d; show(st.i); }
-    else { const i = fromHash(); depth = 0; show(i); depth = 1; history.pushState({ wv: 'bs', i, d: 1 }, '', `#backstage/${slug(M[i], i)}`); }
+    else { const i = fromHash(); depth = 0; show(i); depth = 1; history.pushState({ wv: 'bs', i, d: 1 }, '', `#backstage/${slug(M[i])}`); }
     P.focus({ preventScroll: true });
   }
   function close() {
@@ -392,6 +393,12 @@ async function init() {
     if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);   // sideways only: up and down scroll the text
   });
+  // a link from the sources page: once the theatre is open, walk straight into Backstage
+  if (/^#backstage\//.test(location.hash) && root) {
+    const go = () => { const b = document.querySelector('button[data-room="backstage"]:not(.pel-tag)'); if (b && !root.hidden && panel.hidden) { b.click(); return true; } return false; };
+    const mo = new MutationObserver(() => { if (go()) mo.disconnect(); });
+    if (!go()) { mo.observe(root, { attributes: true, attributeFilter: ['hidden', 'data-phase'] }); setTimeout(() => mo.disconnect(), 600000); }
+  }
   const sync = () => { if (panel.hidden && !P.hidden) close(); else if (!panel.hidden && P.hidden) open(); };
   new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   sync();
