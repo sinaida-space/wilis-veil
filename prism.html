@@ -62,31 +62,39 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .lw-title { margin: 0; font-size: clamp(52px, 7.6vw, 124px); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; max-width: 9ch; }
 .doc .lw-lede { margin: 18px 0 0; max-width: 40ch; font-size: 18px; line-height: 27px; color: var(--paper); }
 .doc .lw-hint { margin: 12px 0 0; color: var(--silver); font-size: 15px; line-height: 22px; }
-.sp { position: relative; z-index: 1; padding: calc(var(--bl) * 6) calc(var(--gutter) + 6vw) calc(var(--bl) * 18); }
-.sp-head, .sp-beat, .sp-arc { display: grid; grid-template-columns: minmax(0, 5fr) 180px minmax(0, 6fr); }
-.sp-head > * { grid-column: 1; text-align: right; margin-left: auto; }
+.sp { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: calc(var(--bl) * 6) calc(var(--gutter) + 6vw) calc(var(--bl) * 18); }
+.sp-head, .sp-list, .sp-arc { grid-column: 1 / 9; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1 / 6; }
 .sp-head h2 { margin-top: 0; }
-.doc .sp-head p { max-width: 36ch; }
+.doc .sp-head p { max-width: 40ch; }
+.lw-on .sp { cursor: grab; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { cursor: auto; }
+.lw-on .sp.sp-drag { cursor: grabbing; }
 .sp-list { list-style: none; margin: 0; padding: 0; max-width: none; }
-.doc .sp-beat { margin: 0; padding: 16vh 0 4vh; font-size: inherit; color: inherit; }
-.sp-step { grid-column: 1; text-align: right; text-shadow: 0 0 14px #000; }
-.doc .sp-step h3 { margin: 0 0 12px; font-size: clamp(30px, 3.6vw, 52px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
-.doc .sp-step p { margin: 0 0 8px auto; max-width: 34ch; }
+.doc .sp-beat { margin: 0; padding: 14vh 0 6vh; min-height: 86svh; font-size: inherit; color: inherit; text-shadow: 0 0 14px #000; }
+.doc .sp-beat h3 { margin: 0 0 14px; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
+.doc .sp-text { margin: 0 0 8px; max-width: 34ch; font-size: 20px; line-height: 30px; }
 .doc .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); overflow-wrap: anywhere; }
 .sp-src a { color: inherit; text-underline-offset: 3px; }
-.sp-node { grid-column: 2; justify-self: center; width: 14px; height: 14px; margin-top: 16px; border: 1px solid rgba(242, 240, 236, 0.6); border-radius: 50%; }
-.lw-on .sp-node { border-color: transparent; }
-.doc .sp-turns { grid-column: 3; list-style: none; margin: 0; padding: 40px 0 0; max-width: none; display: grid; gap: 30px; }
-.doc .sp-turn { margin: 0; max-width: 46ch; font-size: inherit; color: inherit; text-shadow: 0 0 12px #000; transition: opacity 0.6s, transform 0.6s; }
-.lw-on:not(.lw-calm) .sp-turn:not(.on) { opacity: 0; transform: translateX(-10px); }
-.sp-any .sp-turn.on:not(.sp-me) { opacity: 0.45; }
+.doc .sp-turns { list-style: none; margin: 28px 0 0; padding: 0; max-width: none; display: grid; gap: 26px; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 20px; }
+.doc .sp-turn { margin: 0; max-width: 46ch; font-size: inherit; color: inherit; transition: opacity 0.4s; }
+.sp-any .sp-turn:not(.sp-me) { opacity: 0.4; }
 .sp-turn button { min-height: 32px; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
 .sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sp-kind { font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--silver); }
 .doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: #dedbd5; }
 .doc .sp-turn .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); }
-.sp-arc { margin-top: 14vh; }
-.doc .sp-arc p { grid-column: 3; max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
+.sp-arc { margin-top: 10vh; }
+.doc .sp-arc p { max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
+.lw-labels { display: none; }
+.lw-on .lw-labels { display: block; position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; pointer-events: none; z-index: 3; }
+.lw-band .lw-gl { z-index: 2; }
+.lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
+.lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
+.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb0c8; }
+.lb-v { font-size: 14px; line-height: 18px; color: #dfe6f0; cursor: pointer; }
+.lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
 .crp-more h2 { margin-top: calc(var(--bl) * 3); }
 .vl { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; align-items: start; }
@@ -117,14 +125,14 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
   .lw-lily, .lw-intro { grid-column: 1; }
   .lw-lily { grid-row: 1; }
   .sp, .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
-  .sp-head, .sp-beat, .sp-arc { grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; }
-  .sp-head > * { grid-column: 2; text-align: left; margin-left: 0; }
-  .sp-step { grid-column: 2; text-align: left; }
-  .doc .sp-step p { margin-left: 0; }
-  .sp-node { grid-column: 1; grid-row: 1; margin-top: 10px; }
-  .doc .sp-beat { padding-top: 10vh; }
-  .doc .sp-turns { grid-column: 2; padding: 24px 0 0 26px; gap: 22px; }
-  .doc .sp-arc p { grid-column: 2; font-size: 18px; line-height: 27px; }
+  .sp { grid-template-columns: minmax(0, 1fr); }
+  .sp-head, .sp-list, .sp-arc, .lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1; }
+  .lw-on .sp-list { margin-top: 50svh; }
+  .doc .sp-beat { padding-top: 8vh; min-height: 0; }
+  .doc .sp-text { font-size: 18px; line-height: 27px; }
+  .doc .sp-arc p { font-size: 18px; line-height: 27px; }
+  .lb-step { font-size: 17px; line-height: 20px; }
+  .lb-v { font-size: 12px; line-height: 16px; }
   .vl { grid-template-columns: minmax(0, 1fr); }
   .crp .cr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
   .tr-path { position: static; margin-top: calc(var(--bl) * 2); }
@@ -156,21 +164,23 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
 <!-- DRAFT copy: awaiting her approval -->
   <div class="lw" id="lw">
     <canvas id="lw-gl" class="lw-gl" aria-hidden="true"></canvas>
+    <div class="lw-labels" id="lw-labels" aria-hidden="true"></div>
     <section class="lw-hero" aria-labelledby="lw-h">
       <header class="crp-head"><p class="lw-kick print">Versions</p><p class="updated">Draft</p></header>
       <div class="lw-pin">
       <div class="lw-lily" id="lw-lily" aria-hidden="true"></div>
       <div class="lw-intro">
         <h1 class="lw-title" id="lw-h">How Giselle changed</h1>
-        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six steps. Scroll down: the&nbsp;lily opens, its&nbsp;stem becomes the&nbsp;spine of&nbsp;that story, and&nbsp;every later version branches off where it&nbsp;turns the&nbsp;story its own&nbsp;way.</p>
+        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six steps. Scroll down: the&nbsp;lily opens, and&nbsp;its stem becomes a&nbsp;braid of&nbsp;every version of&nbsp;that story. Where a&nbsp;version tells it&nbsp;differently, its thread leaves the&nbsp;braid.</p>
         <p class="lw-hint">Scroll to&nbsp;open the&nbsp;lily&nbsp;↓</p>
       </div>
       </div>
     </section>
     <section class="sp" id="sp" aria-labelledby="sp-h">
       <div class="sp-head">
-        <h2 class="print" id="sp-h">The spine of&nbsp;the&nbsp;story</h2>
-        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. A&nbsp;version not named at&nbsp;a&nbsp;step stages it&nbsp;as&nbsp;in&nbsp;1841, or&nbsp;our sources do&nbsp;not&nbsp;say.</p>
+        <h2 class="print" id="sp-h">The story as&nbsp;a&nbsp;braid</h2>
+        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
+        <p>Each thread is&nbsp;a&nbsp;version, and&nbsp;the&nbsp;white one is&nbsp;1841. A&nbsp;thread leaves the&nbsp;braid where its version changes the&nbsp;story, toward one of&nbsp;four sides: place and&nbsp;staging, who they are, how she dies, how it&nbsp;ends. A&nbsp;faint thread means our sources say nothing about that&nbsp;step.</p>
       </div>
       <ol class="sp-list" id="sp-list" aria-label="The 1841 story in&nbsp;six steps, with the&nbsp;turns later versions take"></ol>
       <div class="sp-arc"><p>Read the&nbsp;last step from top to&nbsp;bottom and&nbsp;the&nbsp;idea of&nbsp;Giselle moves. In&nbsp;1841 she forgives and&nbsp;he&nbsp;lives. In&nbsp;the&nbsp;1899 notation he&nbsp;dies. Lifar leaves him a&nbsp;spectre, Ek leaves him naked in&nbsp;the&nbsp;real world, and&nbsp;Masilo’s Giselle has no&nbsp;forgiveness in&nbsp;her&nbsp;heart.</p></div>

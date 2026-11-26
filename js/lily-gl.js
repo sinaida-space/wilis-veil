@@ -1,9 +1,9 @@
-// The lily of light and the story spine (comment 91), two WebGL passes on one canvas that stays on screen while the
-// page scrolls over it. Pass 1, full screen: night, a moon shaft, slow fog, and the lily's own light breathing round
-// its heart in Act II moonlight (#8fa5c2). Pass 2, points: the lily (six tepals, stamens; it opens as the visitor
-// scrolls), the sparks it sends down, the stem that becomes the spine of the 1841 story, its six vertebrae, and the
-// side roots where later versions turn the story. The lily is computed in its own space; everything else sits at
-// page coordinates (js/prism.js measures the page), so the text and the light never drift apart.
+// The lily of light and the braid of story lines (comment 91), three WebGL passes on one canvas that stays on screen
+// while the page scrolls over it. Pass 1, full screen: night, a moon shaft, slow fog, and the lily's own light
+// breathing round its heart in Act II moonlight (#8fa5c2). Pass 2, points: the lily (six tepals, stamens; it opens as
+// the visitor scrolls), the sparks it sends down, and its stem, at page coordinates. Pass 3, points in 3D: the braid
+// of every version's thread (js/braid.js), seen by a camera that descends with the reading. On phones the light can
+// be cut to a band at the top of the screen (uBand), so the text below stays clear.
 
 const VS1 = 'attribute vec2 aQ; varying vec2 vQ; void main() { vQ = aQ; gl_Position = vec4(aQ, 0.0, 1.0); }';
 const FS1 = `
@@ -11,6 +11,7 @@ precision highp float;
 varying vec2 vQ;
 uniform vec2 uRes, uLily;       // canvas size and the lily's heart, in canvas pixels (y down)
 uniform float uScale, uTime, uBreath, uOpen;
+uniform vec2 uBand;              // the lit band, top and bottom in canvas pixels (y down)
 const vec3 MOON = vec3(0.561, 0.647, 0.761);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -29,7 +30,8 @@ void main() {
   col += MOON * glow * (0.75 + 0.5 * f);
   col += MOON * 0.025 * f * f;
   float dither = (hash(px + uTime) - 0.5) / 255.0;
-  gl_FragColor = vec4(col / (1.0 + col * 0.3) + dither, 1.0);
+  float m = smoothstep(uBand.x, uBand.x + 24.0, px.y) * (1.0 - smoothstep(uBand.y - 48.0, uBand.y, px.y));
+  gl_FragColor = vec4((col / (1.0 + col * 0.3) + dither) * m, m);
 }`;
 
 // aA, aB per point. Lily points (type < 4): aA = (u along, v across, k petal or stamen, 0). Page points (type >= 10):
@@ -108,26 +110,67 @@ void main() {
 const FS2 = `
 precision mediump float;
 varying vec3 vC; varying float vA;
+uniform vec2 uBand; uniform float uH;
 void main() {
   vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d);
   if (r2 > 1.0) discard;
-  float a = (exp(-r2 * 5.0) * 0.45 + exp(-r2 * 22.0)) * vA;
+  float y = uH - gl_FragCoord.y;
+  float m = smoothstep(uBand.x, uBand.x + 24.0, y) * (1.0 - smoothstep(uBand.y - 48.0, uBand.y, y));
+  float a = (exp(-r2 * 5.0) * 0.45 + exp(-r2 * 22.0)) * vA * m;
   gl_FragColor = vec4(vC * a, a);
 }`;
 
+// The braid. aP = (x, y, z, version), aQ = (known, arc length, 0, 0). The camera matches project() in js/braid.js.
+const VS3 = `
+precision highp float;
+attribute vec4 aP, aK;
+uniform vec2 uRes, uC;
+uniform float uCamY, uYaw, uPitch, uD, uF, uShift, uDpr, uTime, uBreath, uAny, uGrow;
+uniform float uLit[24];
+varying vec3 vC; varying float vA;
+void main() {
+  vec3 P = aP.xyz; float i = aP.w, known = aK.x, s = aK.y;
+  float py = P.y - uCamY, c = cos(uYaw), sn = sin(uYaw);
+  float x1 = c * P.x + sn * P.z, z1 = -sn * P.x + c * P.z;
+  float cp = cos(uPitch), sp = sin(uPitch);
+  float y2 = cp * py - sp * z1, z2 = sp * py + cp * z1, depth = uD + z2;
+  vec2 px = uC + vec2(x1, -y2) * uF / depth + vec2(0.0, uShift);
+  float near = exp(-pow((P.y - uCamY) / 1.9, 2.0)) * 0.8 + 0.2;
+  float grown = smoothstep(uGrow - 0.15, uGrow + 0.15, P.y);
+  float lit = i >= 0.0 ? uLit[int(i + 0.5)] : 0.0;
+  vec3 moon = vec3(0.62, 0.72, 0.86);
+  float a, size = 1.9;
+  vec3 col = moon;
+  if (i < -0.5) { a = 0.55; size = 1.6; col = vec3(0.9, 0.93, 1.0); }                       // a step's ring
+  else if (i < 0.5) { a = 0.62 + 0.2 * uBreath; size = 2.3; col = vec3(0.95, 0.97, 1.0); }   // the 1841 thread
+  else if (known > 0.5) { a = 0.42; size = 2.0; }
+  else { a = mod(floor(s / 0.009), 3.0) < 0.5 ? 0.16 : 0.0; size = 1.5; }                   // the sources are silent
+  if (uAny > 0.5 && i > -0.5) {
+    if (lit > 0.5) { float fl = pow(0.5 + 0.5 * sin(s * 9.0 - uTime * 3.0), 6.0); a = max(a, 0.6) + 0.5 * fl; col = vec3(1.0); size += 0.5; }
+    else if (i > 0.5) a *= 0.3;
+  }
+  a *= near * grown * (0.88 + 0.2 * uBreath);
+  if (a <= 0.003 || depth < 0.3) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; vC = vec3(0.0); return; }
+  gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);
+  gl_PointSize = max(1.0, size * 2.4 * uDpr * clamp(uD / depth, 0.6, 1.8));
+  vA = a; vC = col;
+}`;
+
 export function lilyGL(canvas, opt = {}) {
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: true });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   const prog = (v, f) => { const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, v)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); return P; };
-  let P1, P2;
-  try { P1 = prog(VS1, FS1); P2 = prog(VS2, FS2); } catch (e) { console.warn(e); return null; }
+  let P1, P2, P3;
+  try { P1 = prog(VS1, FS1); P2 = prog(VS2, FS2); P3 = prog(VS3, FS2); } catch (e) { console.warn(e); return null; }
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const uni = (P, n) => Object.fromEntries(n.map((k) => [k, gl.getUniformLocation(P, k)]));
-  const u1 = uni(P1, ['uRes', 'uLily', 'uScale', 'uTime', 'uBreath', 'uOpen']);
-  const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit']);
+  const u1 = uni(P1, ['uRes', 'uLily', 'uScale', 'uTime', 'uBreath', 'uOpen', 'uBand']);
+  const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit', 'uBand', 'uH']);
+  const u3 = uni(P3, ['uRes', 'uC', 'uCamY', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uGrow', 'uLit', 'uBand', 'uH']);
+  const aP = gl.getAttribLocation(P3, 'aP'), aK = gl.getAttribLocation(P3, 'aK');
   const aQ = gl.getAttribLocation(P1, 'aQ'), aA = gl.getAttribLocation(P2, 'aA'), aB = gl.getAttribLocation(P2, 'aB');
-  const lilyBuf = gl.createBuffer(), pageBuf = gl.createBuffer(); let nLily = 0, nPage = 0;
+  const lilyBuf = gl.createBuffer(), pageBuf = gl.createBuffer(), braidBuf = gl.createBuffer(); let nLily = 0, nPage = 0, nBraid = 0;
   let w = 1, h = 1, d = 1, scale = 1;
   const maxDpr = opt.maxDpr || 1.5;
   function fit() {
@@ -147,8 +190,10 @@ export function lilyGL(canvas, opt = {}) {
     get scale() { return scale; },
     setScale(s) { if (Math.abs(s - scale) > 0.01) { scale = s; fit(); } },
     lily(data) { gl.bindBuffer(gl.ARRAY_BUFFER, lilyBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nLily = data.length / 8; },
+    braid(data) { gl.bindBuffer(gl.ARRAY_BUFFER, braidBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nBraid = data.length / 8; },
     page(data) { gl.bindBuffer(gl.ARRAY_BUFFER, pageBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nPage = data.length / 8; },
-    // s: { lily: [x, y] CSS px in the canvas, scale, open, time, breath, off (page y at the canvas top), front, spark, yaw, lit, any }
+    // s: { lily: [x, y] CSS px in the canvas, scale, open, time, breath, off (page y at the canvas top), front, spark, yaw, lit,
+    //      any, band: [top, bottom] CSS px, cam: { y, yaw, pitch, d, f, cx, cy, shift }, grow }
     draw(s) {
       gl.viewport(0, 0, w, h);
       gl.disable(gl.BLEND);
@@ -156,6 +201,7 @@ export function lilyGL(canvas, opt = {}) {
       gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(aQ); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(u1.uRes, w, h); gl.uniform2f(u1.uLily, s.lily[0] * d, s.lily[1] * d); gl.uniform1f(u1.uScale, s.scale * d);
       gl.uniform1f(u1.uTime, s.time); gl.uniform1f(u1.uBreath, s.breath); gl.uniform1f(u1.uOpen, s.open);
+      gl.uniform2f(u1.uBand, s.band[0] * d, s.band[1] * d);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disableVertexAttribArray(aQ);
       gl.useProgram(P2);
@@ -164,9 +210,23 @@ export function lilyGL(canvas, opt = {}) {
       gl.uniform1f(u2.uOpen, s.open); gl.uniform1f(u2.uTime, s.time); gl.uniform1f(u2.uBreath, s.breath);
       gl.uniform1f(u2.uOff, s.off); gl.uniform1f(u2.uFront, s.front); gl.uniform1f(u2.uSpark, s.spark); gl.uniform1f(u2.uYaw, s.yaw);
       gl.uniform1f(u2.uDpr, d); gl.uniform1f(u2.uAny, s.any ? 1 : 0); gl.uniform1fv(u2.uLit, s.lit);
+      gl.uniform2f(u2.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u2.uH, h);
       if (nPage) pts(pageBuf, nPage);
       if (nLily) pts(lilyBuf, nLily);
       gl.disableVertexAttribArray(aA); gl.disableVertexAttribArray(aB);
+      if (nBraid && s.cam) {
+        const c = s.cam;
+        gl.useProgram(P3);
+        gl.uniform2f(u3.uRes, w / d, h / d); gl.uniform2f(u3.uC, c.cx, c.cy); gl.uniform1f(u3.uCamY, c.y); gl.uniform1f(u3.uYaw, c.yaw);
+        gl.uniform1f(u3.uPitch, c.pitch); gl.uniform1f(u3.uD, c.d); gl.uniform1f(u3.uF, c.f); gl.uniform1f(u3.uShift, c.shift);
+        gl.uniform1f(u3.uDpr, d); gl.uniform1f(u3.uTime, s.time); gl.uniform1f(u3.uBreath, s.breath); gl.uniform1f(u3.uAny, s.any ? 1 : 0);
+        gl.uniform1f(u3.uGrow, s.grow); gl.uniform1fv(u3.uLit, s.lit); gl.uniform2f(u3.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u3.uH, h);
+        gl.bindBuffer(gl.ARRAY_BUFFER, braidBuf);
+        gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 32, 0);
+        gl.enableVertexAttribArray(aK); gl.vertexAttribPointer(aK, 4, gl.FLOAT, false, 32, 16);
+        gl.drawArrays(gl.POINTS, 0, nBraid);
+        gl.disableVertexAttribArray(aP); gl.disableVertexAttribArray(aK);
+      }
     },
   };
 }
