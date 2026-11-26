@@ -72,7 +72,7 @@ function init() {
   const beats = [...spine.querySelectorAll('.sp-beat')];
   const turns = [...spine.querySelectorAll('.sp-turn')];
   const hero = document.querySelector('.lw-hero'), pinEl = document.querySelector('.lw-pin'), head = hero.querySelector('.crp-head');
-  let lily = { x: 0, y0: 0, y1: 0, s: 100 }, pin = { start: 0, run: 1 };
+  let lily = { x: 0, y0: 0, y1: 0, s: 100 }, pin = { start: 0, run: 1 }, stem = [0, 0, 0, 0, 0, 0, 0, 0];
   const clamp = (v) => Math.max(0, Math.min(pin.run, v));
   const bez = (t, A, B, C, D) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * A[k] + 3 * u * u * t * B[k] + 3 * u * t * t * C[k] + t * t * t * D[k]); };
 
@@ -134,6 +134,7 @@ function init() {
     const step = coarse ? 3.4 : 2.6;
     const P0 = [lily.x, lily.y1 + lily.s * 0.15], P3 = [st.cx, A + top[1]];
     const P1 = [lily.x, P0[1] + (P3[1] - P0[1]) * 0.55], P2 = [P3[0], P0[1] + (P3[1] - P0[1]) * 0.45];
+    stem = [...P0, ...P1, ...P2, ...P3];
     const stemPts = [];
     for (let y = lily.y0; y < P0[1]; y += step) stemPts.push([lily.x, y]);
     let len = 0, prev = P0;
@@ -230,7 +231,10 @@ function init() {
     if (inBand !== band) { band = inBand; wrap.classList.toggle('lw-band', band); }
     if (rd.k !== cur) { cur = rd.k; beats.forEach((b, i) => b.classList.toggle('sp-cur', i === cur)); }
     lit.fill(0); if (hover >= 0) lit[hover] = 1;
-    R.draw({ lily: [lily.x, ly - off], scale: lily.s, open: calm ? 1 : sm(0.04, 0.55, k), time, breath: breathe(time), off, front: 1e9,
+    // Past the pin the tepals shed and their light lays down the trail, top to bottom, as it lands.
+    const fall = calm ? 0 : sm(0.7, 1.9, (sy - pin.start) / pin.run), landed = Math.max(0, Math.min(1, (fall - 0.45) / 0.55));
+    const front = calm ? 1e9 : fall <= 0 ? lily.y0 : landed >= 1 ? 1e9 : stem[1] + (stem[7] - stem[1]) * landed;
+    R.draw({ lily: [lily.x, ly - off], scale: lily.s, open: calm ? 1 : sm(0.04, 0.55, k), time, breath: breathe(time), off, front, fall, stem,
       spark: calm ? 0 : sm(0.35, 1.25, k), yaw: calm ? 0.4 : time * 0.12, lit, any: hover >= 0,
       band: band ? st.band : [-1e5, 1e5], cam, tw, grow: calm ? -100 : Math.max(rd.y - 1.4, TOP - (sr.top < vh ? (vh - sr.top) / vh * 1.6 : 0)) });
     labelsAt(cam, st, sr.top < vh && sr.bottom > 0);

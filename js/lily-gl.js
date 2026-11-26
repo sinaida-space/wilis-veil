@@ -41,7 +41,8 @@ const VS2 = `
 precision highp float;
 attribute vec4 aA, aB;
 uniform vec2 uRes, uLily;
-uniform float uScale, uOpen, uTime, uBreath, uOff, uFront, uSpark, uYaw, uDpr, uAny;
+uniform float uScale, uOpen, uTime, uBreath, uOff, uFront, uSpark, uYaw, uDpr, uAny, uFall;
+uniform vec4 uSa, uSb;           // the stem's curve, page px: P0 P1, P2 P3
 uniform float uLit[24];
 varying vec3 vC; varying float vA;
 vec3 tepal(float u, float v, float k) {
@@ -80,6 +81,16 @@ void main() {
     else if (type < 2.5) { size = 4.5 + 1.5 * uBreath; a = 0.9 * front; col = vec3(0.92, 0.95, 1.0); }
     else { size = 1.6; a = 0.5; }
     size *= uScale / 160.0;
+    // The tepals shed: tepal by tepal, their light drifts down and settles along the stem, which becomes the trail.
+    if (type < 0.5 && uFall > 0.0) {
+      float f = clamp((uFall - (aA.z / 6.0 * 0.3 + seed * 0.25)) / 0.45, 0.0, 1.0), e = f * f * (3.0 - 2.0 * f);
+      float t = seed, u = 1.0 - t;
+      vec2 to = u * u * u * uSa.xy + 3.0 * u * u * t * uSa.zw + 3.0 * u * t * t * uSb.xy + t * t * t * uSb.zw - vec2(0.0, uOff);
+      to.x += sin(seed * 91.0) * 5.0;
+      vec2 drift = vec2(sin(f * 7.0 + seed * 40.0) * 46.0, -sin(3.14159 * f) * 24.0) * (1.0 - e) * e * 2.0;
+      px = mix(px, to, e) + drift;
+      a = mix(a, 0.45, e); size = mix(size, 2.0, e); col = mix(col, vec3(0.86, 0.9, 1.0), e);
+    }
   } else {
     float y = aA.y - uOff;
     px = vec2(aA.x, y);
@@ -188,7 +199,7 @@ export function lilyGL(canvas, opt = {}) {
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const uni = (P, n) => Object.fromEntries(n.map((k) => [k, gl.getUniformLocation(P, k)]));
   const u1 = uni(P1, ['uRes', 'uLily', 'uScale', 'uTime', 'uBreath', 'uOpen', 'uBand']);
-  const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit', 'uBand', 'uH']);
+  const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit', 'uBand', 'uH', 'uFall', 'uSa', 'uSb']);
   const u3 = uni(P3, ['uRes', 'uC', 'uCamY', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uGrow', 'uLit', 'uBand', 'uH', 'uTw']);
   const aP = gl.getAttribLocation(P3, 'aP'), aK = gl.getAttribLocation(P3, 'aK');
   const aQ = gl.getAttribLocation(P1, 'aQ'), aA = gl.getAttribLocation(P2, 'aA'), aB = gl.getAttribLocation(P2, 'aB');
@@ -232,6 +243,7 @@ export function lilyGL(canvas, opt = {}) {
       gl.uniform1f(u2.uOpen, s.open); gl.uniform1f(u2.uTime, s.time); gl.uniform1f(u2.uBreath, s.breath);
       gl.uniform1f(u2.uOff, s.off); gl.uniform1f(u2.uFront, s.front); gl.uniform1f(u2.uSpark, s.spark); gl.uniform1f(u2.uYaw, s.yaw);
       gl.uniform1f(u2.uDpr, d); gl.uniform1f(u2.uAny, s.any ? 1 : 0); gl.uniform1fv(u2.uLit, s.lit);
+      const sp = s.stem || [0, 0, 0, 0, 0, 0, 0, 0]; gl.uniform1f(u2.uFall, s.fall || 0); gl.uniform4f(u2.uSa, sp[0], sp[1], sp[2], sp[3]); gl.uniform4f(u2.uSb, sp[4], sp[5], sp[6], sp[7]);
       gl.uniform2f(u2.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u2.uH, h);
       if (nPage) pts(pageBuf, nPage);
       if (nLily) pts(lilyBuf, nLily);
