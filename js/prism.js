@@ -101,7 +101,6 @@ row.addEventListener('focusin', (e) => {
 
 if (R) {
   wrap.classList.add('lw-on');
-  const hero = document.getElementById('lw-veil');
   let hover = -1, on = false, raf = 0, last = 0, frames = 0, spent = 0;
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const boxOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width / 2, h: r.height / 2 }; };
@@ -112,11 +111,7 @@ if (R) {
     if (last && t - last < 100) { frames++; spent += t - last; if (frames >= 60) { const avg = spent / frames; if (avg > 24 && R.scale > 0.5) R.setScale(R.scale * 0.85); else if (avg < 17.5 && R.scale < 1) R.setScale(Math.min(1, R.scale / 0.85)); frames = 0; spent = 0; } }
     last = t;
     const W = innerWidth, vh = innerHeight, veils = [];
-    // The 1841 veil hangs large beside the title, then flies to its place at the start of the line of time.
-    const k = calm ? (track.getBoundingClientRect().top < vh ? 1 : 0) : sm(vh, 64, track.getBoundingClientRect().top);
-    const a = boxOf(hero), b = boxOf(slots[0]), mix = (p, q) => p + (q - p) * k;
-    veils.push({ x: mix(a.x, b.x), y: mix(a.y, b.y), w: mix(a.w, b.w), h: mix(a.h, b.h), dev: 0, bright: 1, seed: 0.3, lit: hover === 0 ? 1 : 0 });
-    for (let i = 1; i < cols.length && veils.length < 8; i++) {
+    for (let i = 0; i < cols.length && veils.length < 8; i++) {
       const B = boxOf(slots[i]);
       if (B.x + B.w * 2 < 0 || B.x - B.w * 2 > W || B.y + B.h * 2 < 0 || B.y - B.h * 2 > vh) continue;
       veils.push({ ...B, dev: COUNT[i] / TOTAL, bright: hover >= 0 && hover !== i ? 0.55 : 1, seed: i * 0.37, lit: hover === i ? 1 : 0 });
