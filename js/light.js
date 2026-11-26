@@ -15,6 +15,7 @@ const SRC = {
   brit: L('Britannica, Stagecraft: Electrification', 'https://www.britannica.com/art/stagecraft/Electrification'),
   rbo: L('Royal Ballet and Opera, Giselle', 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details'),
   mac: L('MacArthur Foundation, Tipton', 'https://www.macfound.org/fellows/class-of-2008/jennifer-tipton'),
+  eifman: L('Eifman Ballet, Red Giselle', 'https://eifmanballet.com/performances/5'),
   seattle: L('The Seattle Times, 2003', 'https://archive.seattletimes.com/archive/20030503/giselle03/ballerina-breakdown-gives-grist-to-giselle'),
   semper: L('Semperoper Dresden', 'https://www.semperoper.de/en/whats-on/schedule/stid/giselle/60810.html'),
   pnb: L('Pacific Northwest Ballet', 'https://www.pnb.org/repertory/giselle/'),
@@ -51,7 +52,7 @@ export const LIGHT = {
   rows: [
     { year: '1720 to 1822', level: 0.2, name: 'Paris Opéra', who: 'Candles, oil lamps, then gas',
       lines: [
-        { act: 0, t: 'Until 1720, Jean-Pierre Moynet writes, tallow candles lit the theatre. The Opéra kept men to snuff them, and the public sometimes applauded their skill.', s: [SRC.moynet] },
+        { act: 0, t: 'Until 1720, Moynet writes, tallow candles lit the theatre. The Opéra kept men to snuff them, and the public often applauded their skill.', s: [SRC.moynet] },
         { act: 0, t: 'Wax candles came next at the Opéra, then the Argand lamp, called the quinquet. In 1822 gas arrived on the stage.', s: [SRC.moynet] },
         { act: 0, t: 'Gas needed a lampiste in a small booth at the proscenium. By turning taps he could darken the stage step by step, starting with the footlights, then the first batten.', s: [SRC.moynet] },
         { act: 0, t: 'The great danger of the footlights, Moynet writes, is fire, above all for the light costumes of the ballet.', s: [SRC.moynet] },
@@ -93,6 +94,7 @@ export const LIGHT = {
     { quote: { t: '“Imaginative, eerie lighting effects”', by: 'Misha Berson, The Seattle Times' }, year: '1997', level: 1, name: 'Boris Eifman, Red Giselle', who: 'Production design by Slava Okunev',
       lines: [
         { act: 0, t: 'Misha Berson saw a shifting environment of moving mirrors, splashes of bright colour and “imaginative, eerie lighting effects”.', s: [SRC.seattle] },
+        { act: 0, t: 'Eifman Ballet gives the premiere of Red Giselle as 28 January 1997.', s: [SRC.eifman] },
       ],
       watch: { u: YT('K7-eMk3WkF8'), t: 'Eifman Ballet video' } },
     { quote: { t: '“The most magnificent, mist-covered moon”', by: 'David Mead, SeeingDance' }, year: '2008', level: 1, name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
@@ -111,7 +113,7 @@ export const LIGHT = {
         { act: 0, t: 'Vera Liber calls it “dark, murky and disturbing”.', s: [SRC.btg] },
       ],
       watch: { u: YT('EHPT8IglL0s'), t: 'English National Ballet trailer' } },
-    { quote: { t: '“When the clock strikes midnight, lights begin to flicker in the trees”', by: 'Marina Harss, DanceTabs' }, year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
+    { quote: { t: '“When the clock strikes midnight, lights begin to flicker in the trees”', by: 'Marina Harss, DanceTabs' }, year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Choreography by Alexei Ratmansky',
       lines: [
         { act: 1, t: 'The grassy knoll, Harss adds, “is poorly lit and difficult to make out”.', s: [SRC.harss] },
         { act: 0, t: 'When the clock strikes midnight, Marina Harss writes, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
@@ -137,7 +139,7 @@ export const LIGHT = {
 // matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
 const MOMENTS = [
   { row: '1720 to 1822', era: 'Before Giselle' },
-  { year: '1805 to 1822', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', quote: { t: '“A great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”', by: 'Serge Lifar on Cicéri, quoted by the Paris Opéra' } },
+  { year: '1805', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', quote: { t: '“A great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”', by: 'Serge Lifar on Cicéri, quoted by the Paris Opéra' } },
   { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
   { year: '1822', level: 0.4, name: 'Paris Opéra', who: 'Gas comes to the Opéra',
     quote: { t: '“No modern stage could afford to be without it.”', by: 'Frederick Penzel on gas, 1978' },
@@ -152,8 +154,8 @@ const MOMENTS = [
       { act: 0, t: 'Ten years before Giselle, Pierre Sérié writes, drawing on the memoirs of the director Véron, the cloister scene was played on a nearly dark stage, with the footlights and the chandelier put out.', s: [SRC.serie] },
       { act: 0, t: 'Gas lit the moon “for the first time from the flies, which illuminated the stage according to the laws of nature, from above”.', s: [SRC.serie] },
     ] },
-  { year: '1837', level: 0.5, name: 'Limelight', who: 'Drury Lane, London, then the stages of Europe',
-    quote: { t: '“The operator strives to pursue and overtake her with this lamp”', by: 'A nineteenth-century observer on the dancer, quoted by Penzel' },
+  { year: '1837', level: 0.5, name: 'Limelight', who: 'Drury Lane, London',
+    quote: { t: '“The operator strives to pursue and overtake her with this lamp”', by: 'An observer on the dancer, quoted by Penzel' },
     lines: [
       { act: 0, t: 'Limelight was probably first used in the theatre on 30 November 1837 at Drury Lane, Scott Palmer writes, in the premiere of Balfe’s Joan of Arc.', s: [SRC.palmer] },
       { act: 0, t: 'At first, Penzel writes, limelights seem to have been used mostly for moonlight, probably because of their greenish colour.', s: [SRC.penzel] },
@@ -179,7 +181,7 @@ const MOMENTS = [
     ] },
   { row: '1879 to 1886' },
   { era: 'Light as a craft', year: '1899', level: 0.75, name: 'Adolphe Appia', who: 'Die Musik und die Inscenierung, Munich, 1899',
-    quote: { t: '“Wahres Licht ist der Sohn der Nacht”', by: 'Appia, p. 49. True light is the son of night (our translation)' },
+    quote: { t: '“Wahres Licht ist der Sohn der Nacht”', by: 'H. S. Chamberlain, quoted by Appia, p. 49. True light is the son of night (our translation)' },
     lines: [
       { act: 0, t: 'By light, Appia writes in a footnote, he means “aktives, gestaltendes Licht”, active, shaping light, more than the mere fact of seeing.', s: [SRC.appia] },
       { act: 0, t: 'He lists four ways of lighting the stage at once and calls the footlight, which lights scenery and singers from the front and from below, “diese merkwürdige Mißgeburt unserer Theater”, this strange freak of our theatres.', s: [SRC.appia] },
