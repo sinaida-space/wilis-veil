@@ -22,6 +22,18 @@ const SRC = {
   harss: L('DanceTabs, 2019', 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/'),
   baker: L('Boston Ballet, Baker interview', 'https://www.bostonballet.org/stories/brandon-stirling-baker-lighting-design/'),
   siegel: L('The Arts Fuse, 2019', 'https://artsfuse.org/189152/dance-review-giselle-now-at-the-boston-ballet/'),
+  serie: L('Sérié, Robert le diable, Bru Zane', 'https://bruzanemediabase.com/sites/default/files/2024-01/robert_le_diable_serie_en.pdf'),
+  mccandless: L('McCandless, A Method of Lighting the Stage', 'https://archive.org/details/methodoflighting00mcca'),
+  skelton: L('Skelton, Handbook of Dance Stagecraft, 1955', 'https://www.d.umn.edu/~mharvey/handbook5511.html'),
+  halogen: L('Edison Tech Center, Halogen lamps', 'https://edisontechcenter.org/halogen.html'),
+  vl: L('ETC, A casual history of moving lights, 2020', 'https://blog.etcconnect.com/2020/09/history-of-moving-lights'),
+  led: L('American Theatre, Charge of the LED Brigade, 2018', 'https://americantheatre.org/2018/06/19/charge-of-the-led-brigade/'),
+  dno: L('LSI, Dutch National Opera & Ballet invests in LED, 2021', 'https://www.lsionline.com/news/dutch-national-opera-ballet-invests-in-led'),
+  opEnv: L('Paris Opéra, environmental policy', 'https://www.operadeparis.fr/en/about/institution/the-paris-operas-environmental-policy'),
+  robe: L('LSI, Robe profiles join Opéra national de Paris, 2023', 'https://lsionline.com/news/robe-profiles-join-opera-national-de-paris'),
+  mead: L('SeeingDance, 2022', 'https://www.seeingdance.com/badisches-staatsballett-giselle-221214/'),
+  herald: L('Ballet Herald, 2023', 'https://www.balletherald.com/pacific-northwest-ballet-giselle-review-2023/'),
+  sweeney: L('CriticalDance, 2016', 'https://criticaldance.org/betroffenheit-crystal-pite-jonathan-young-kidd-pivot-electric-company-theatre/'),
   inger: L('Paris Opéra, Giselle 2027', 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle'),
   visser: L('Paris Opéra, Tom Visser', 'https://www.operadeparis.fr/en/artists/tom-visser'),
 };
@@ -78,10 +90,13 @@ export const LIGHT = {
         { act: 0, t: 'Misha Berson saw a shifting environment of moving mirrors, splashes of bright colour and “imaginative, eerie lighting effects”.', s: [SRC.seattle] },
       ],
       watch: { u: YT('K7-eMk3WkF8'), t: 'Eifman Ballet video' } },
-    { credit: 'Bert Dalhuysen', year: '2008', level: 1, name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
-      lines: [], watch: { u: YT('gaY-2sUUcqA'), t: 'Semperoper excerpt' }, s: [SRC.semper] },
-    { credit: 'Randall G. Chiarelli', year: '2011', level: 1, name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
+    { quote: { t: '“The most magnificent, mist-covered moon”', by: 'David Mead, SeeingDance' }, year: '2008', level: 1, name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
       lines: [
+        { act: 2, t: 'Seeing the same Giselle in Karlsruhe in 2022, David Mead found Act II “backed by the most magnificent, mist-covered moon, beautifully lit by Bert Dalhuysen”.', s: [SRC.mead] },
+      ], watch: { u: YT('gaY-2sUUcqA'), t: 'Semperoper excerpt' }, s: [SRC.semper] },
+    { quote: { t: '“Earthly lighting places us at just before dawn”', by: 'Nadia Vostrikov, Ballet Herald' }, year: '2011', level: 1, name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
+      lines: [
+        { act: 1, t: 'Reviewing the 2023 revival, Nadia Vostrikov wrote that “Randall G. Chiarelli’s earthly lighting places us at just before dawn in the quaint farming town”.', s: [SRC.herald] },
         { act: 0, t: 'In Marian Smith’s notes for the company, every element of the ballet, the lighting among them, helps communicate the contrast between the real world and the unreal one.', s: [SRC.pnb] },
       ],
       watch: { u: YT('2F2ULPppCGE'), t: 'Pacific Northwest Ballet video' } },
@@ -91,8 +106,9 @@ export const LIGHT = {
         { act: 0, t: 'Vera Liber calls it “dark, murky and disturbing”.', s: [SRC.btg] },
       ],
       watch: { u: YT('EHPT8IglL0s'), t: 'English National Ballet trailer' } },
-    { credit: 'Alexei Ratmansky', role: 'Staging', year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
+    { quote: { t: '“When the clock strikes midnight, lights begin to flicker in the trees”', by: 'Marina Harss, DanceTabs' }, year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
       lines: [
+        { act: 1, t: 'The grassy knoll, Harss adds, “is poorly lit and difficult to make out”.', s: [SRC.harss] },
         { act: 0, t: 'When the clock strikes midnight, Marina Harss writes, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
       ],
       watch: { u: YT('xFFuKfyhVuE'), t: 'Bolshoi Theatre video' } },
@@ -102,8 +118,9 @@ export const LIGHT = {
         { act: 2, t: '“A cold afterlife lacking any sense of natural color.” The contrast, he says, “directly matched the choreography”.', s: [SRC.baker] },
         { act: 0, t: 'After the “dawn-to-noon effects” of the first act, Marcia B. Siegel writes, the forest scene was “a spectacle in itself”.', s: [SRC.siegel] },
       ] },
-    { credit: 'Tom Visser', year: '2027', level: 1, name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
+    { quote: { t: '“Before there was any choreography”', by: 'Crystal Pite on bringing in Tom Visser, as reported by Stuart Sweeney' }, year: '2027', level: 1, name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
       lines: [
+        { act: 0, t: 'For Betroffenheit, Stuart Sweeney reports, Crystal Pite explained that the set designer Jay Gower Taylor and the lighting designer Tom Visser were involved “before there was any choreography”.', s: [SRC.sweeney] },
         { act: 0, t: 'The Opéra’s biography says Visser began in musical theatre at 18, moved into contemporary dance at 24, and has lit work by Crystal Pite, Alexander Ekman and Inger.', s: [SRC.inger, SRC.visser] },
       ],
       watch: { u: YT('ozQCj7DoQBA'), t: 'Johan Inger on his Giselle' } },
@@ -115,17 +132,61 @@ export const LIGHT = {
 // matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
 const MOMENTS = [
   { row: '1720 to 1822', era: 'Before Giselle' },
-  { year: '1805 to 1822', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', credit: 'Cicéri', role: 'Painter' },
+  { year: '1805 to 1822', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', quote: { t: '“A great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”', by: 'Serge Lifar on Cicéri, quoted by the Paris Opéra' } },
   { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
+  { year: '1831', level: 0.4, name: 'Robert le diable, Paris Opéra', who: 'Sets by Cicéri, gas from the flies',
+    quote: { t: '“The shimmering, silvery light of the moon”', by: 'Le Globe, 3 December 1831, quoted by Pierre Sérié' },
+    lines: [
+      { act: 0, t: 'Ten years before Giselle, Pierre Sérié writes, drawing on the memoirs of the director Véron, the cloister scene was played on a nearly dark stage, with the footlights and the chandelier put out.', s: [SRC.serie] },
+      { act: 0, t: 'Gas lit the moon “for the first time from the flies, which illuminated the stage according to the laws of nature, from above”.', s: [SRC.serie] },
+    ] },
   { era: 'Giselle, 1841', year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
   { row: '1841', page: 1 },
   { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4] },
   { row: '1846', era: 'Arc light and flame' },
   { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
   { row: '1879 to 1886' },
+  { era: 'Light as a craft', year: '1932', level: 0.9, name: 'Stanley McCandless', who: 'A Method of Lighting the Stage, first published 1932, quoted from the edition of 1947',
+    quote: { t: '“Something more than a medium to promote visibility”', by: 'Stanley McCandless, p. 13' },
+    lines: [
+      { act: 0, t: 'Light, McCandless writes, “becomes a determining element in the composition of a stage picture”, and it creates “that intangible dramatic essence called mood”.', s: [SRC.mccandless] },
+      { act: 0, t: 'For form he sets the light at 45° in plan and in elevation, “along a diagonal drawn between the extreme corners of a cube”.', s: [SRC.mccandless] },
+    ] },
+  { year: '1955', level: 0.9, name: 'Tom Skelton, Dance Magazine', who: 'Handbook of Dance Stagecraft, November 1955',
+    quote: { t: '“To give maximum plasticity to the body, the light source should be 45 degrees to the side.”', by: 'Tom Skelton' },
+    lines: [
+      { act: 0, t: 'Skelton’s handbook appeared in Dance Magazine in November 1955, in the part on lighting.', s: [SRC.skelton] },
+    ] },
+  { year: '1955', level: 1, name: 'General Electric, Nela Park', who: 'The tungsten-halogen lamp',
+    quote: { t: '“Extremely hot”', by: 'Edison Tech Center on the halogen lamp' },
+    lines: [
+      { act: 0, t: 'Elmer Fridrich and Emmet Wiley developed the halogen lamp at General Electric in 1955, the Edison Tech Center writes.', s: [SRC.halogen] },
+      { act: 0, t: 'The lamp is “extremely hot (easily capable of causing severe burns if the lamp is touched)”.', s: [SRC.halogen] },
+    ] },
+  { year: '1981', level: 1, name: 'Vari-Lite VL1', who: 'The moving light', credit: 'VL1', role: 'Moving light',
+    lines: [
+      { act: 0, t: 'The first Genesis tour with the VL1 started in Barcelona in 1981, Rachel Frederick writes for ETC.', s: [SRC.vl] },
+    ] },
   { row: '1985', era: 'Productions' },
-  ...['1997', '2008', '2011', '2016'].map((row) => ({ row })),
-  { row: '2019', n: 0 }, { row: '2019', n: 1 }, { row: '2027' },
+  { row: '1997' },
+  { year: '2007 to 2008', level: 1, name: 'LED on stage', who: 'Michael Lincoln, lighting designer, in American Theatre',
+    quote: { t: '“We’ve never had a source before that instantly changes color”', by: 'Michael Lincoln' },
+    lines: [
+      { act: 0, t: 'Around 2007 and 2008, Jerald Raymond Pierce writes, LED lights were just starting to hit stages around the world.', s: [SRC.led] },
+      { act: 0, t: 'Michael Lincoln says they “use about 10 percent of the power that an old fixture uses”.', s: [SRC.led] },
+    ] },
+  ...['2008', '2011', '2016'].map((row) => ({ row })),
+  { row: '2019', n: 0 }, { row: '2019', n: 1 },
+  { year: '2021', level: 1, name: 'Dutch National Opera & Ballet', who: 'LED in place of halogen', credit: '162', role: 'LED spotlights',
+    lines: [
+      { act: 0, t: 'In March 2021 the company ordered 162 LED spotlights from JB-Lighting to replace, in the words of the deputy technical director Pieter Huijgen, its “current halogen spotlights and spotlights with a discharge lamp”.', s: [SRC.dno] },
+    ] },
+  { year: '2023', level: 1, name: 'Paris Opéra', who: 'LED at Bastille and the Palais Garnier', credit: '85%', role: 'LED stage light, Palais Garnier',
+    lines: [
+      { act: 0, t: 'In 2023, the Opéra writes, LEDs were used in 70% of stage lighting at Bastille and 85% at the Palais Garnier.', s: [SRC.opEnv] },
+      { act: 0, t: 'For the side booms at Bastille, the head of lighting Nicolas Beaud said, “We chose to replace the existing fixtures (halogen profiles and PCs)”.', s: [SRC.robe] },
+    ] },
+  { row: '2027' },
 ];
 
 const GAS = [0.93, 0.86, 0.68], DIM = [0.42, 0.40, 0.37];   // one accent, a pale gas flame; the stage relights toward it
@@ -142,7 +203,7 @@ function build(spreads, media, opening) {
   return MOMENTS.map((d) => {
     let m;
     if (d.row) { const rs = LIGHT.rows.filter((r) => r.year === d.row); m = { ...rs[d.n || 0], lines: [...(rs[d.n || 0].lines || [])] }; }
-    else m = { ...d, lines: [] };
+    else m = { ...d, lines: [...(d.lines || [])] };
     if (d.era) m.era = d.era;
     const sp = d.page != null ? spreads[d.page] : null;
     if (sp) m.lines.push({ act: 0, t: sp.body, s: sp.sources, h: sp.h });
