@@ -27,7 +27,7 @@ export const BEATS = [
   { key: 'lie', title: 'A duke in disguise', text: 'Albrecht, a duke engaged to Bathilde, courts her as the villager Loys.', src: [S.gautier] },
   { key: 'mask', title: 'The unmasking', text: 'Hilarion, the gamekeeper who loves her, proves who Loys really is.', src: [S.gautier] },
   { key: 'death', title: 'Madness and death', text: 'The truth breaks her mind and her heart. She takes up his sword, her mother takes it away, and Giselle dies in her mother’s arms.', src: [S.gautier] },
-  { key: 'wilis', title: 'Among the Wilis', text: 'Myrtha, queen of the Wilis, calls the dead girl into the ring of brides who dance men to death. They dance Hilarion to death.', src: [S.gautier] },
+  { key: 'wilis', title: 'Among the Wilis', text: 'Myrtha, queen of the Wilis, calls the dead girl into the ring of brides who dance men to death. They waltz Hilarion to the edge of the lake, and he falls in.', src: [S.gautier] },
   { key: 'dawn', title: 'Dawn and forgiveness', text: 'Her love keeps Albrecht dancing until dawn, when the Wilis must go. She points him to Bathilde and vanishes among the flowers. He lives.', src: [S.gautier] },
 ];
 
