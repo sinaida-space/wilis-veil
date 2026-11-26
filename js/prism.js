@@ -1,237 +1,166 @@
-// The crystal (comments 84 and 90): a lunar octahedron that breathes Act II moonlight (js/crystal-gl.js). Every version
-// of Giselle is one step of its turn; the version facing you names itself and a click opens the Versions dialog
-// (js/versions.js). Scrolling down, the observer steps back: the crystal shrinks to the one core and the versions grow
-// out of it as roots of light into a glade (geometry and reasons in js/tree.js). The version in front, or the one you
-// point at, lights its root back to the crystal. The labels are the version list. Renders only while on screen, rests
-// under the Versions dialog; reduced motion gets a still crystal and grown roots; without WebGL, the list and text.
+// How Giselle changed (comment 91): a lily of light (js/lily-gl.js) opens as the visitor scrolls, sends sparks down,
+// and its stem becomes the spine of the 1841 story in six steps (js/spine.js). At each step, side roots lead to the
+// versions that turn the story there; pointing at a version lights its roots. Below, every version in a list, with
+// its line back to 1841 (js/tree.js) and the Versions dialog (js/versions.js). Renders only while on screen, rests
+// under the Versions dialog; reduced motion gets an open, still lily and grown roots; without WebGL, the text alone.
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
-import { crystalGL } from './crystal-gl.js';
-import { roots, labels, FLOOR } from './tree.js';
+import { lilyGL, lilyPoints, rnd } from './lily-gl.js';
+import { lineage } from './tree.js';
+import { BEATS, TURNS } from './spine.js';
 
+const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const nb = (s) => esc(s).replace(/(^|[\s(“])([A-Za-z’]{1,3}) /g, `$1$2${NB}`).replace(/ (\S+)$/, `${NB}$1`);
 const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
 const LIST = VERSIONS.slice().sort((a, b) => yearOf(a) - yearOf(b));
-const N = LIST.length;
+const IDX = new Map(LIST.map((v, i) => [v.id, i]));
 const T = { open: 'Open this version →' };
+const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
-const run = document.getElementById('cr-run');
-const stage = document.getElementById('cr-stage');
-const cv = document.getElementById('cr-gl');
-const now = document.getElementById('cr-now');
-const live = document.getElementById('cr-live');
+// ---------- the spine, as text ----------
+const spine = document.getElementById('sp-list');
+spine.innerHTML = BEATS.map((b) => {
+  const turns = TURNS.filter((t) => t.beat === b.key).sort((p, q) => IDX.get(p.v) - IDX.get(q.v));
+  return `<li class="sp-beat" data-beat="${b.key}">
+    <div class="sp-step"><h3>${nb(b.title)}</h3><p>${nb(b.text)}</p><p class="sp-src">1841 · ${cite(b.src)}</p></div>
+    <span class="sp-node" aria-hidden="true"></span>
+    <ul class="sp-turns">${turns.map((t) => { const i = IDX.get(t.v), v = LIST[i]; return `<li class="sp-turn" data-i="${i}"><button type="button" data-i="${i}"><span class="sp-y">${yearOf(v)}</span> <b>${esc(v.name)}</b></button><p>${nb(t.text)}</p><p class="sp-src">${cite(t.src)}</p></li>`; }).join('')}</ul>
+  </li>`;
+}).join('');
+
+// ---------- every version, with its line back to 1841 ----------
 const list = document.getElementById('cr-list');
-const side = document.getElementById('tr-side');
-const rings = [...document.querySelectorAll('.rt-rings span')];
-const panels = [document.getElementById('tr-path'), document.getElementById('tr-path-more')];
-const lenses = document.getElementById('cr-lenses');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
-
-const G = roots(LIST, { lite: coarse });
-const angle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
-
-// The list: one button per version, in order of year; it is the label layer of the glade.
+const panel = document.getElementById('tr-path');
+const LIN = lineage(LIST);
 list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><span class="cr-ly">${yearOf(v)}</span><b>${esc(v.name)}</b><span class="cr-lp">${esc(v.place)}, ${esc(v.year)}</span></button></li>`).join('');
-list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { turnTo(+b.dataset.i); openVersion(LIST[+b.dataset.i].id, b); } });
-panels.forEach((p) => p && p.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openVersion(LIST[+b.dataset.open].id, b); }));
+let shown = -1;
+const show = (i) => { if (i === shown || i < 0) return; shown = i; LIN.say(i, [panel], T.open); [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i)); };
+show(0);
+list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
+list.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); });
+list.addEventListener('focusin', (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); });
+panel.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openVersion(LIST[+b.dataset.open].id, b); });
+spine.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
+const lenses = document.getElementById('cr-lenses');
 if (lenses) {
   lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><b>${esc(q.name)}</b></button></li>`).join('');
   lenses.addEventListener('click', (e) => { const b = e.target.closest('[data-prism]'); if (b) openPrism(b.dataset.prism, b); });
 }
 
-// Turning: rot is the crystal's turn (and the glade's with it); version i faces you when rot = -phi[i].
-let sayCur = false, rot = 0, vel = 0, tilt = 0.3, target = null, dragging = false, moved = 0, lastX = 0, lastY = 0, idle = 0, cur = -1, hover = -1, wake = () => {};
-const facing = () => { let best = 0, d = 9; G.phi.forEach((f, i) => { const q = Math.abs(angle(f + rot)); if (q < d) { d = q; best = i; } }); return best; };
-let road = { lit: new Float32Array(48), any: false, nodes: new Set() };
-function lightUp() {
-  const i = hover >= 0 ? hover : cur;
-  const r = G.light(i);
-  road = { lit: r.lit, any: r.any, nodes: new Set([...r.nodes].map((id) => LIST.findIndex((v) => v.id === id))) };
-  G.say(i, r.road, panels, T.open);
-}
-function turnTo(i, say) {
-  const t = rot + angle(-G.phi[i] - rot);
-  if (say) sayCur = true;
-  if (!R || calm) { rot = t; target = null; label(facing()); wake(); return; }
-  target = t; vel = 0; idle = 0; wake();
-}
-function label(i) {
-  if (i === cur) return; cur = i;
-  const v = LIST[i];
-  now.innerHTML = `<span class="cr-y" aria-hidden="true">${yearOf(v)}</span><b class="cr-n">${esc(v.name)}</b><span class="cr-p">${esc(v.place)}, ${esc(v.year)}</span><button type="button" class="cr-open">${T.open}</button>`;
-  [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i));
-  lightUp();
-  if (sayCur) { live.textContent = `${v.name}, ${v.year}`; sayCur = false; }
-}
-now.addEventListener('click', (e) => { if (e.target.closest('.cr-open')) openVersion(LIST[cur].id, e.target); });
-
-const start = decodeURIComponent(location.hash.slice(1));
-const startI = LIST.findIndex((v) => v.id === start);
-if (startI >= 0) rot = -G.phi[startI];
-else rot = -G.phi[LIST.findIndex((v) => v.id === 'coralli')];
-
-// ---------- WebGL ----------
-const R = crystalGL(cv, { lite: coarse, maxDpr: coarse ? 1 : 1.25 });
-label(facing());
-if (!R) stage.classList.add('cr-flat'); else init();
+// ---------- the light ----------
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const wrap = document.getElementById('lw');
+const cv = document.getElementById('lw-gl');
+const anchor = document.getElementById('lw-lily');
+const R = lilyGL(cv, { maxDpr: coarse ? 1.25 : 1.5 });
+if (R) init();
 
 function init() {
-  R.points(G.points);
-  run.classList.add('rt-on');
-  if (calm) run.classList.add('rt-calm');
-  const lab = labels(list, stage);
-  lab.measure();
-  if (document.fonts) document.fonts.ready.then(() => { lab.measure(); wake(); });
+  wrap.classList.add('lw-on');
+  if (calm) wrap.classList.add('lw-calm');
+  R.lily(lilyPoints(coarse));
+  const turns = [...spine.querySelectorAll('.sp-turn')];
+  const hero = document.querySelector('.lw-hero'), pinEl = document.querySelector('.lw-pin'), head = hero.querySelector('.crp-head');
+  let lily = { x: 0, y0: 0, y1: 0, s: 100 }, pin = { start: 0, run: 1 }, cards = [];
+  const clamp = (v) => Math.max(0, Math.min(pin.run, v));
+  const bez = (t, A, B, C, D) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * A[k] + 3 * u * u * t * B[k] + 3 * u * t * t * C[k] + t * t * t * D[k]); };
 
-  // The observer: from close to the crystal (hero) to high over the glade. Wide screens keep the left columns for text.
-  const views = (wide) => wide
-    ? [{ t: [0, 0, 0], d: 4.2, pitch: 0.0, focal: 1.733, c: [0.26, 0.02] }, { t: [0, -1.55, 0], d: 13.5, pitch: 0.62, focal: 1.733, c: [0.36, 0.0] }]
-    : [{ t: [0, 0, 0], d: 4.2, pitch: 0.0, focal: 1.13, c: [0, 0.45] }, { t: [0, -1.75, 0], d: 16, pitch: 0.95, focal: 1.13, c: [0, -0.3] }];
-  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const lerp = (a, b, t) => a + (b - a) * t;
-  let W = 1, H = 1, wide = true, keep = [];
-  const measure = () => {
-    W = stage.clientWidth; H = stage.clientHeight; wide = W / H > 1.1 && W > 760;
-    const s = stage.getBoundingClientRect();
-    keep = [...stage.querySelectorAll('.crp-head, .tr-side')].map((el) => el.getBoundingClientRect()).filter((r) => r.width)
-      .map((r) => [r.left - s.left - 8, r.top - s.top - 4, r.right - s.left + 8, r.bottom - s.top + 4]);
-  };
-  measure();
-  const camera = (pull) => {
-    const [a, b] = views(wide), asp = W / H;
-    const t = [0, 1, 2].map((k) => lerp(a.t[k], b.t[k], pull));
-    const d = a.d * Math.pow(b.d / a.d, pull), pitch = lerp(a.pitch, b.pitch, pull);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    return {
-      cam: { pos: [t[0], t[1] + d * sp, t[2] + d * cp], r: [1, 0, 0], u: [0, cp, -sp], f: [0, -sp, -cp] },
-      focal: lerp(a.focal, b.focal, pull),
-      center: [lerp(a.c[0], b.c[0], pull) * (wide ? asp : 1), lerp(a.c[1], b.c[1], pull)],
-    };
-  };
-  // World point (after the glade's turn) to CSS pixels of the stage, with nearness.
-  const project = (p, V, out) => {
-    const c = Math.cos(rot), s = Math.sin(rot);
-    const w = [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]];
-    const v = [w[0] - V.cam.pos[0], w[1] - V.cam.pos[1], w[2] - V.cam.pos[2]];
-    const zc = v[1] * V.cam.f[1] + v[2] * V.cam.f[2];
-    const sx = (V.focal * v[0]) / zc + V.center[0], sy = (V.focal * (v[1] * V.cam.u[1] + v[2] * V.cam.u[2])) / zc + V.center[1];
-    out[0] = W / 2 + (sx * H) / 2; out[1] = H / 2 - (sy * H) / 2; out[2] = Math.max(0, Math.min(1, 0.5 - (w[2] / 7) * -0.5)); out[3] = zc > 0.3 && out[0] > 0 && out[0] < W && out[1] > 0 && out[1] < H;
-    return out;
-  };
-  const S = LIST.map(() => [0, 0, 0, false]);
-  const ringAt = [0, 0, 0, 0];
+  // Measure the page and lay the spine, the vertebrae, the side roots, the motes and the sparks at page coordinates.
+  function layout() {
+    const sy = scrollY, a = anchor.getBoundingClientRect();
+    // The lily is pinned while the hero scrolls: it hangs at the same screen height from the pin's start to its release.
+    const start = head.getBoundingClientRect().bottom + sy - 64;            // scroll at which the pin starts to hold
+    pin = { start, run: Math.max(1, hero.getBoundingClientRect().bottom + sy - (start + 64) - pinEl.offsetHeight) };
+    const y0 = a.top + a.height * 0.5 + sy - clamp(sy - start);             // page y of the lily before the pin holds
+    lily = { x: a.left + a.width / 2, y0, y1: y0 + pin.run, s: Math.min(a.width * 0.42, a.height * 0.5) };
+    const nodes = [...spine.querySelectorAll('.sp-node')].map((n) => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + sy + r.height / 2]; });
+    if (!nodes.length) return;
+    const out = [], Rr = rnd(7), put = (x, y, s, along, type, seed, slot) => out.push(x, y, s, along, type, seed, slot, 0);
+    const X = nodes[0][0], lastY = nodes[nodes.length - 1][1];
+    const step = coarse ? 3.4 : 2.6;
+    // The stem: from the lily's heart down and across to the spine, then through every vertebra.
+    const P0 = [lily.x, lily.y1 + lily.s * 0.15], P3 = [X, nodes[0][1] - 40];
+    const stemPts = [];
+    for (let y = lily.y0; y < P0[1]; y += step) stemPts.push([lily.x, y]);   // hidden above the lily by the shader
+    const P1 = [lily.x, P0[1] + (P3[1] - P0[1]) * 0.55], P2 = [X, P0[1] + (P3[1] - P0[1]) * 0.45];
+    let len = 0, prev = P0;
+    for (let t = 0; t <= 1; t += 0.002) { const q = bez(t, P0, P1, P2, P3); len += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; if (len >= step) { len = 0; stemPts.push(q); } }
+    for (let y = P3[1]; y < lastY + 240; y += step) stemPts.push([X + 3 * Math.sin(y / 70) + 2 * Math.sin(y / 23), y]);
+    stemPts.forEach(([x, y]) => put(x, y, y, 0, 10, Rr(), -1));
+    // Root hairs at the foot of the spine.
+    for (let k = 0; k < 9; k++) {
+      const ang = (k - 4) * 0.28 + (Rr() - 0.5) * 0.2, L = 110 + Rr() * 140;
+      for (let d = 0; d < L; d += step * 1.3) { const t = d / L; put(X + Math.sin(ang) * d + 8 * Math.sin(t * 7 + k), lastY + 240 + Math.cos(ang) * d * 0.8, lastY + 200 + d, t, 15, Rr(), -1); }
+    }
+    // Vertebrae.
+    nodes.forEach(([x, y]) => { for (let k = 0; k < 20; k++) { const f = (k / 20) * 6.283; put(x + Math.cos(f) * 7, y + Math.sin(f) * 7, y, 0, 11, Rr(), -1); } put(x, y, y, 0, 11, 1, -1); });
+    // Side roots: from the vertebra to each version that turns the story at this step.
+    cards = turns.map((li) => {
+      const beat = li.closest('.sp-beat'), n = [...spine.children].indexOf(beat), [vx, vy] = nodes[n];
+      const b = li.querySelector('button').getBoundingClientRect();
+      const ex = b.left > vx ? b.left - 10 : b.right + 10, ey = b.top + sy + b.height / 2;
+      // Each root leaves the spine a little above its card and curls out to the year, so no two roots cross.
+      const ay = Math.max(vy + 12, ey - 46), ax = X + 3 * Math.sin(ay / 70) + 2 * Math.sin(ay / 23);
+      const A = [ax, ay], D = [ex, ey], B = [ax + (ex - ax) * 0.1, ay + (ey - ay) * 0.8], C = [ax + (ex - ax) * 0.5, ey];
+      let L = 0, pv = A; const pts = [];
+      for (let t = 0; t <= 1; t += 0.004) { const q = bez(t, A, B, C, D); L += Math.hypot(q[0] - pv[0], q[1] - pv[1]); pv = q; if (L >= pts.length * step) pts.push([q[0], q[1], L]); }
+      const total = L || 1, slot = +li.dataset.i;
+      pts.forEach(([x, y, l]) => put(x, y, ay + (l / total) * 120, l, 12, Rr(), slot));
+      return { li, reveal: ay + 120 };
+    });
+    // Motes over the whole run, and sparks that fly from the lily to the upper spine.
+    const top = wrap.getBoundingClientRect().top + sy, H = wrap.offsetHeight, W = innerWidth;
+    for (let k = 0; k < (coarse ? 260 : 520); k++) put(Rr() * W, top + Rr() * H, 0, 0, 13, Rr(), -1);
+    const upper = stemPts.filter(([, y]) => y < nodes[Math.min(1, nodes.length - 1)][1]);
+    for (let k = 0; k < (coarse ? 120 : 220); k++) { const [x, y] = upper[Math.floor(Rr() * upper.length)] || P0; put(x, y, 0, 0, 14, Rr(), -1); }
+    R.page(new Float32Array(out));
+  }
 
-  // Breath: in for three seconds, out for four and a half. On the out-breath a wave of light runs out along the roots.
   const breathe = (t) => {
-    if (calm) return { b: 0.6, wave: -9 };
+    if (calm) return 0.6;
     const u = (t / 7.6) % 1;
-    if (u < 0.4) { const x = u / 0.4; return { b: x * x * (3 - 2 * x), wave: -9 }; }
-    const x = (u - 0.4) / 0.6; return { b: 1 - x * x * (3 - 2 * x), wave: x * 9.5 };
+    if (u < 0.4) { const x = u / 0.4; return x * x * (3 - 2 * x); }
+    const x = (u - 0.4) / 0.6; return 1 - x * x * (3 - 2 * x);
   };
-
+  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const covered = () => { const d = document.getElementById('versions'); return !!(d && !d.hidden); };
-  let on = false, raf = 0, last = 0, seen = false, pLast = -1, glade = false, ask = true;
-  let frames = 0, spent = 0;
-  const progress = () => {
-    if (calm) return 1;
-    const r = run.getBoundingClientRect(), span = r.height - innerHeight;
-    return span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 1;
-  };
+  const lit = new Float32Array(24);
+  let hover = -1, on = false, raf = 0, seen = false, last = 0, frames = 0, spent = 0, ask = true;
   const loop = (t) => {
     raf = 0;
     if (covered()) { setTimeout(() => wake(), 400); return; }   // the Versions dialog is on top: rest
-    const dt = Math.min(0.05, (t - (last || t)) / 1000);
     // Too slow on this machine: render fewer pixels; back up again when frames are quick (a stalled tab does not count).
     if (last && t - last < 100) { frames++; spent += t - last; if (frames >= 90) { const avg = spent / frames; if (avg > 24 && R.scale > 0.56) R.setScale(R.scale * 0.85); else if (avg < 17.5 && R.scale < 1) R.setScale(Math.min(1, R.scale / 0.85)); frames = 0; spent = 0; } }
     last = t;
-    const p = progress();
-    if (p !== pLast) {
-      pLast = p; stage.style.setProperty('--p', p.toFixed(3));
-      const g = p > 0.5; if (g !== glade) { glade = g; stage.classList.toggle('is-glade', g); measure(); }
-    }
-    if (!dragging) {
-      if (target !== null) { const d = target - rot; rot += d * Math.min(1, dt * 7); if (Math.abs(d) < 0.0005) { rot = target; target = null; } }
-      else if (Math.abs(vel) > 0.02) { rot += vel * dt; vel *= Math.pow(0.04, dt); if (Math.abs(vel) <= 0.25) turnTo(facing()); }
-      else if (!calm && p < 0.3 && hover < 0) { idle += dt; if (idle > 4) rot -= dt * 0.12; }
-    }
-    label(facing());
-    const pull = calm ? 0.82 : sm(0.06, 0.78, p), grow = calm ? 1 : sm(0.2, 0.93, p);
-    const V = camera(pull), time = calm ? 14 : t / 1000, br = breathe(time);
-    R.draw({ rot, tilt: tilt * (1 - pull), cam: V.cam, focal: V.focal, center: V.center, time, breath: br.b, grow, wave: br.wave, lit: road.lit, any: road.any, vis: sm(0.12, 0.3, p) || (calm ? 1 : 0) });
-    // Labels and year rings follow their nodes once the roots are out.
-    const lv = calm ? 1 : sm(0.55, 0.8, p);
-    if (lv > 0) {
-      LIST.forEach((v, i) => { project(G.pos[i], V, S[i]); });
-      const ringBoxes = [];
-      rings.forEach((el, k) => {
-        const r = G.rings[k].r; project([-r * Math.sin(rot - 0.55), FLOOR, r * Math.cos(rot - 0.55)], V, ringAt);
-        el.style.transform = `translate(${(ringAt[0] - 16).toFixed(1)}px, ${(ringAt[1] - 8).toFixed(1)}px)`;
-        el.style.opacity = ringAt[3] ? 0.7 * lv * Math.min(1, Math.max(0, (grow - G.rings[k].s) * 6)) : 0;
-        if (ringAt[3]) ringBoxes.push([ringAt[0] - 18, ringAt[1] - 9, ringAt[0] + 18, ringAt[1] + 9]);
-      });
-      lab.place(S, hover >= 0 ? hover : cur, road.nodes, keep.concat(ringBoxes), W, H);
-    } else rings.forEach((el) => { el.style.opacity = 0; });
+    const vh = innerHeight, sy = scrollY, off = sy + cv.getBoundingClientRect().top;
+    const time = calm ? 20 : t / 1000, k = clamp(sy - pin.start) / pin.run;
+    const ly = lily.y0 + clamp(sy - pin.start);
+    const front = calm ? 1e9 : sy + vh * 0.8;
+    lit.fill(0); if (hover >= 0) lit[hover] = 1;
+    R.draw({ lily: [lily.x, ly - off], scale: lily.s, open: calm ? 1 : sm(0.04, 0.55, k), time, breath: breathe(time), off, front,
+      spark: calm ? 0 : sm(0.35, 1.25, k), yaw: calm ? 0.4 : time * 0.12, lit, any: hover >= 0 });
+    cards.forEach((c) => c.li.classList.toggle('on', c.reveal < front + 40));
     raf = on && (!calm || ask) ? requestAnimationFrame(loop) : 0;
     ask = false;
   };
   const go = (yes) => { on = yes && !document.hidden; if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
-  wake = () => { ask = true; go(seen); };
-  new ResizeObserver(() => { R.fit(); measure(); lab.measure(); wake(); }).observe(cv);
-  new IntersectionObserver((es) => { seen = es[0].isIntersecting; go(seen); }).observe(stage);
+  const wake = () => { ask = true; go(seen); };
+  const relayout = () => { R.fit(); layout(); wake(); };
+  new ResizeObserver(relayout).observe(wrap);
+  if (document.fonts) document.fonts.ready.then(relayout);
+  new IntersectionObserver((es) => { seen = es[0].isIntersecting; go(seen); }).observe(wrap);
   document.addEventListener('visibilitychange', () => go(seen));
   addEventListener('scroll', () => { if (calm) wake(); }, { passive: true });
 
-  // Pointer: drag turns the crystal and the glade; a tap opens the version in front, or, over the glade, the one tapped.
-  const nearest = (e) => {
-    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    let best = -1, d = 22 * 22;
-    if (!glade) return -1;
-    S.forEach(([sx, sy, , ok], i) => { const q = (sx - x) ** 2 + (sy - y) ** 2; if (ok && q < d) { d = q; best = i; } });
-    return best;
-  };
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a, .tr-side')) return; dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; vel = 0; target = null; idle = 0; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => {
-    if (!dragging) {
-      if (e.pointerType !== 'mouse' || e.target.closest('button, .tr-side')) return;
-      const i = nearest(e);
-      if (i !== hover) { hover = i; stage.style.cursor = i >= 0 ? 'pointer' : ''; lightUp(); wake(); }
-      return;
-    }
-    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-    const k = 3.2 / Math.max(240, cv.clientWidth);
-    rot += dx * k; vel = dx * k * 60; tilt = Math.max(-0.35, Math.min(0.6, tilt + dy * k * 0.5));
-    wake();
-  });
-  const up = (e) => {
-    if (!dragging) return; dragging = false;
-    if (moved < 6 && e.type === 'pointerup') {
-      if (!glade) { turnTo(facing()); openVersion(LIST[facing()].id, stage); }
-      else { const i = nearest(e); if (i >= 0) { turnTo(i); openVersion(LIST[i].id, stage); } }
-    } else if (Math.abs(vel) <= 0.25) turnTo(facing());
-    wake();
-  };
-  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-  stage.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; stage.style.cursor = ''; lightUp(); wake(); } });
-
-  // Pointing at or focusing a label lights its root; leaving returns to the version in front.
-  const at = (e) => { const b = e.target.closest('[data-i]'); return b ? +b.dataset.i : -1; };
-  const set = (i) => { if (i !== hover) { hover = i; lightUp(); wake(); } };
-  list.addEventListener('pointerover', (e) => { const i = at(e); if (i >= 0) set(i); });
-  list.addEventListener('pointerout', (e) => { if (!list.contains(e.relatedTarget)) set(-1); });
-  list.addEventListener('focusin', (e) => { const i = at(e); if (i >= 0) set(i); });
-  list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) set(-1); });
+  // Pointing at or focusing a version at any step lights all its side roots.
+  const at = (e) => { const b = e.target.closest('.sp-turn'); return b ? +b.dataset.i : -1; };
+  const set = (i) => { if (i !== hover) { hover = i; spine.classList.toggle('sp-any', i >= 0); turns.forEach((li) => li.classList.toggle('sp-me', +li.dataset.i === i)); wake(); } };
+  spine.addEventListener('pointerover', (e) => set(at(e)));
+  spine.addEventListener('pointerleave', () => set(-1));
+  spine.addEventListener('focusin', (e) => set(at(e)));
+  spine.addEventListener('focusout', (e) => { if (!spine.contains(e.relatedTarget)) set(-1); });
 }
-
-// Keyboard on the crystal itself: arrows step through the versions in order of year.
-stage.addEventListener('pointerdown', () => { delete stage.dataset.kb; });
-stage.addEventListener('keyup', (e) => { if (e.key === 'Tab') stage.dataset.kb = ''; });
-stage.addEventListener('keydown', (e) => {
-  if (e.target !== stage) return;
-  stage.dataset.kb = '';
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); turnTo((cur + 1) % N, true); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); turnTo((cur + N - 1) % N, true); }
-  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVersion(LIST[cur].id, stage); }
-});
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
