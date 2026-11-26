@@ -1486,3 +1486,7 @@ html.reduce .ltp .set { animation: none; }
   .ltp-count { gap: 10px; }
   .ltp-track { margin: 0 6px; height: 40px; }
 }
+
+/* Backstage light: the rig of each period falls over the timeline (js/beams.js) */
+.ltp-beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 20; image-rendering: pixelated; }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { .ltp-beams { position: fixed; } }

@@ -2,6 +2,7 @@
 // Giselle for Basel. One huge year per moment, the facts in a narrow column beside it, the years down the edge. Moving
 // on, only the figures that change roll over, like a counter, and the column sets itself line by line. The room's
 // column steps aside while the poster is up. Every line is stated by the text it links to. DRAFT copy.
+import { createBeams } from './beams.js';
 
 const L = (t, u) => ({ t, u });
 const SRC = {
@@ -289,6 +290,7 @@ async function init() {
     + `</div><p class="ltp-hint">${esc(LIGHT.hint)}</p></nav>`;
   panel.parentNode.insertBefore(P, panel);
   const $ = (q) => P.querySelector(q);
+  const beams = createBeams(P, reduced);
   const yearEl = $('.ltp-year'), mid = $('.ltp-mid'), col = $('.ltp-col'), mark = $('.ltp-mark');
   const ticks = [...P.querySelectorAll('.ltp-track button')];
   const eras = [...P.querySelectorAll('.ltp-eras button')];
@@ -340,6 +342,7 @@ async function init() {
     if (!still) [mid, ...col.children].forEach((el, k) => { el.classList.remove('set'); void el.offsetWidth; el.style.animationDelay = `${k * 30}ms`; el.classList.add('set'); });
     col.scrollTop = 0;
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
+    beams.set(m.year, m.level);
     busy = performance.now() + (still ? 0 : 160);
     if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m)}`); }
   }
@@ -347,14 +350,14 @@ async function init() {
   const fromHash = () => { const k = M.findIndex((m) => `#backstage/${slug(m)}` === decodeURIComponent(location.hash)); return k < 0 ? 0 : k; };
   // the room opens straight into the timeline; its own column steps aside
   function open() {
-    P.hidden = false; panel.classList.add('lt-away'); cur = -1;
+    P.hidden = false; panel.classList.add('lt-away'); cur = -1; beams.start();
     const st = history.state;
     if (st && st.wv === 'bs') { depth = st.d; show(st.i); }
     else { const i = fromHash(); depth = 0; show(i); depth = 1; history.pushState({ wv: 'bs', i, d: 1 }, '', `#backstage/${slug(M[i])}`); }
     P.focus({ preventScroll: true });
   }
   function close() {
-    P.hidden = true; panel.classList.remove('lt-away'); cur = -1;
+    P.hidden = true; panel.classList.remove('lt-away'); cur = -1; beams.stop();
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: null } }));
     const st = history.state;
     if (st && st.wv === 'bs' && !quiet) { quiet = true; history.go(-st.d); }   // leaving by the site's own button unwinds the moments
