@@ -5,7 +5,7 @@
 // that moves leaves a faint trail. Fades are ordered dither (8 steps), the way the Statement light fades.
 
 const MAXB = 24;
-const SLOW = 3.5;      // every movement of the rig runs this many times slower than the first draft
+const SLOW = 3.5;      // every movement of the rig is slowed by this factor: the light drifts, it never darts
 const TRAIL = 0.92;    // how much of the last frame stays: the motion blur
 
 const VERT = `attribute vec2 p; varying vec2 vUv; void main() { vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;

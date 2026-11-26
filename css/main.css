@@ -1401,7 +1401,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 /* The names on the plan stand bare, no frame round them. Focus rings stay for the keyboard. */
 .pel-tag.room, .pel-tag.room.hot, .pel-tag.lead { box-shadow: none; }
 
-/* Backstage as one timeline (comment 57), set like a Swiss poster after Hofmann's 1959 Giselle for Basel. Black ground,
+/* Backstage as one timeline, set like a Swiss poster after Hofmann's 1959 Giselle for Basel. Black ground,
    white grotesque on a twelve-column grid: the year and the moment at the left, a figure, a quote or a name in the
    middle, the facts at the right, and a ruler of the years 1720 to 2027 along the foot. One accent, a pale gas flame. */
 :root { --gas: #eedcae; }

@@ -1,7 +1,7 @@
-// The light of Giselle (comment 57): a timeline set as a Swiss poster over the Backstage stage, after Hofmann's 1959
+// The light of Giselle: a timeline set as a Swiss poster over the Backstage stage, after Hofmann's 1959
 // Giselle for Basel. One huge year per moment, the facts in a narrow column beside it, the years down the edge. Moving
 // on, only the figures that change roll over, like a counter, and the column sets itself line by line. The room's
-// column steps aside while the poster is up. Every line is stated by the text it links to. DRAFT copy.
+// column steps aside while the poster is up. Every line is stated by the text it links to.
 import { createBeams } from './beams.js';
 
 const L = (t, u) => ({ t, u });
