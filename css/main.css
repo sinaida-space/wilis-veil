@@ -1406,9 +1406,9 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
    middle, the facts at the right, and a ruler of the years 1720 to 2027 along the foot. One accent, a pale gas flame. */
 :root { --gas: #eedcae; }
 .pel-room.lt-away { display: none; }
-.ltp { position: absolute; z-index: 4; inset: var(--g); top: calc(var(--g) + 28px); left: calc(var(--pel-colw, 25vw) + 24px);
+.ltp { position: absolute; z-index: 8; inset: 0;   /* the whole page: the theatre's own column steps aside too */
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 16px;
-  padding: 14px 20px 0; overflow: hidden; color: #f2f0ec; background: rgba(11, 11, 11, 0.9); outline: none; container-type: size; }
+  padding: calc(var(--g) + 40px) var(--g) 0; overflow: hidden; color: #f2f0ec; background: #0b0b0b; outline: none; container-type: size; }
 .ltp[hidden] { display: none; }
 .ltp button { color: inherit; }
 .ltp a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
