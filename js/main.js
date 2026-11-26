@@ -70,7 +70,7 @@ let restore = null;
 try {
   restore = JSON.parse(sessionStorage.getItem('wv-state') || 'null');
   sessionStorage.removeItem('wv-state');
-  if (restore) { progTarget = prog = restore.p; light = localStorage.getItem('wv-graphics') === 'light'; }
+  if (restore) { progTarget = prog = restore.p; light = localStorage.getItem('wv-graphics') === 'light'; document.documentElement.classList.toggle('gfx-light', light); }
 } catch (e) { /* storage unavailable */ }
 
 // ---------- Entry: one consent step on black, the scene loads behind it ----------
@@ -107,6 +107,7 @@ goBtn.addEventListener('click', () => {
   if (choice.sound === 'on' && typeof Sound !== 'undefined') Sound.init();   // user gesture: the audio context may start here
   soundOn = choice.sound === 'on'; showSound();
   light = choice.graphics === 'light';
+  document.documentElement.classList.toggle('gfx-light', light);   // light.js reads it
   if (light && onLight) onLight();
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
@@ -329,7 +330,7 @@ async function init() {
   const showGfx = () => gfxBtn.setAttribute('aria-pressed', String(light));
   motionBtn.after(gfxBtn); showGfx();
   gfxBtn.addEventListener('click', () => {
-    light = !light; showGfx(); onLight(); perf.since = time + 3;
+    light = !light; document.documentElement.classList.toggle('gfx-light', light); showGfx(); onLight(); perf.since = time + 3;
     try { localStorage.setItem('wv-graphics', light ? 'light' : 'full'); } catch (e) { /* storage unavailable */ }
   });
   // Your Giselle: a small chip during the walk, once there is an answer; it opens the programme.
