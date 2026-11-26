@@ -31,7 +31,7 @@ export const BEATS = [
   { key: 'dawn', title: 'Dawn and forgiveness', text: 'Her love keeps Albrecht dancing until dawn, when the Wilis must go. She points him to Bathilde and vanishes among the flowers. He lives.', src: [S.gautier] },
 ];
 
-// Each turn's kind of change decides the side its rib leaves the spine on (js/fish.js).
+// Each turn's kind of change decides the side its thread leaves the braid on (js/braid-gl.js).
 export const KINDS = [
   { key: 'world', name: 'Place and staging' },
   { key: 'people', name: 'Who they are' },

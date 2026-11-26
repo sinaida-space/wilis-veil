@@ -1,9 +1,8 @@
-// The lily of light and the spine of stars (comment 91), three WebGL passes on one canvas that stays on screen
+// The lily of light and the braid of story lines (comment 91), three WebGL passes on one canvas that stays on screen
 // while the page scrolls over it. Pass 1, full screen: night, a moon shaft, slow fog, and the lily's own light
 // breathing round its heart in Act II moonlight (#8fa5c2). Pass 2, points: the lily (six tepals, stamens; it opens as
-// the visitor scrolls), the sparks it sends down, and its stem, at page coordinates. Pass 3, points in 3D: the 1841
-// story as a river of stars with a rib for every turn a version takes (js/fish.js), seen by a camera that travels
-// along it with the reading. On phones the light can
+// the visitor scrolls), the sparks it sends down, and its stem, at page coordinates. Pass 3, points in 3D: the braid
+// of every version's thread (js/braid.js), seen by a camera that descends with the reading. On phones the light can
 // be cut to a band at the top of the screen (uBand), so the text below stays clear.
 
 const VS1 = 'attribute vec2 aQ; varying vec2 vQ; void main() { vQ = aQ; gl_Position = vec4(aQ, 0.0, 1.0); }';
@@ -121,71 +120,61 @@ void main() {
   gl_FragColor = vec4(vC * a, a);
 }`;
 
-// The spine of stars (js/fish.js). aP = (x, y, z, type), aK = (a, b, c, turn). uRib[turn] = (out, seconds since the
-// rib snapped out, lit, origin x); uDev[step] = the version in focus at that step. The camera matches project().
+// The braid. aP = (x, y, z in the braid, version), aK = (known, arc length, b, turn). uTw[turn] = (tip x, tip z, out,
+// seconds since the turn snapped out). The camera matches project() in js/braid.js.
 const VS3 = `
 precision highp float;
 attribute vec4 aP, aK;
 uniform vec2 uRes, uC;
-uniform float uCamX, uRoll, uYaw, uPitch, uD, uF, uShift, uDpr, uTime, uBreath, uAny, uPath, uM, uSX;
-uniform vec4 uRib[28];
-uniform vec4 uDev[6];
+uniform float uCamY, uYaw, uPitch, uD, uF, uShift, uDpr, uTime, uBreath, uAny, uGrow;
+uniform float uLit[24];
+uniform vec4 uTw[28];
 varying vec3 vC; varying float vA;
-vec2 dev(float x) {
-  vec2 r = vec2(0.0);
-  for (int k = 0; k < 6; k++) { float u = (x - float(k) * uSX) / (uSX * 0.48); if (abs(u) < 1.0) r += uDev[k].xy * (0.5 + 0.5 * cos(3.14159 * u)); }
-  return r;
-}
 void main() {
-  vec3 P = aP.xyz; float ty = aP.w, j = aK.w;
-  float a = 0.0, size = 1.8, glow = 0.0;
-  vec3 col = vec3(0.62, 0.72, 0.86);
-  vec4 R = j > -0.5 ? uRib[int(j + 0.5)] : vec4(0.0);
-  if (ty < 0.5) {                                                    // the 1841 river
-    float tw = 0.7 + 0.3 * sin(uTime * (0.6 + aK.x * 1.7) + aK.x * 40.0);
-    if (aK.y < 0.5) { a = 0.75; size = 1.8; } else if (aK.y < 1.5) { a = 0.2; size = 1.5; } else { a = 1.0; size = 3.1; }
-    a *= tw * (0.85 + 0.25 * uBreath) * (1.0 - 0.6 * uM); col = vec3(0.93, 0.95, 1.0);
-  } else if (ty < 3.5) {                                             // a rib, its tip, its sparks
-    vec3 O = vec3(R.w, 0.0, 0.0);
-    float o = R.x;
-    if (ty < 1.5) {
-      float u = aK.x;
-      P = O + (P - O) * o;                                           // the rib reaches as far as it is out, past it in the whip
-      a = (0.6 - 0.25 * u) * smoothstep(0.0, 0.08, o) * (0.7 + 0.3 * sin(uTime * (1.0 + aK.y * 2.0) + aK.y * 60.0));
-      size = 1.4 + 0.7 * (1.0 - u);
-      float front = clamp(R.y / 0.5, 0.0, 1.0);                      // a flash runs out to the tip as it snaps
-      glow = exp(-pow((u - front) / 0.12, 2.0)) * (1.0 - smoothstep(0.5, 1.2, R.y)) * step(0.001, R.y);
-    } else if (ty < 2.5) {
-      P = O + (P - O) * o; a = 0.95 * smoothstep(0.3, 0.9, o); size = 3.4 + 0.8 * uBreath; col = vec3(0.95, 0.97, 1.0);
-    } else {
-      float t = R.y - 0.15 - aK.y * 0.3;
-      float u = aK.x * 2.0 - 1.0, f = aK.z * 6.2832, q = sqrt(1.0 - u * u);
-      P = O + (P - O) * o + vec3(q * cos(f), u, q * sin(f)) * (0.25 + 0.45 * aK.x) * (1.0 - exp(-t * 2.4)) - vec3(0.0, 0.1 * t * t, 0.0);
-      a = t > 0.0 ? exp(-t * 1.4) * smoothstep(0.0, 0.05, t) * 1.2 : 0.0; size = 2.2; col = vec3(1.0, 0.96, 0.88);
-    }
-    if (uAny > 0.5) { if (R.z > 0.5) { col = vec3(1.0); a = max(a, 0.45) * 1.3; size += 0.4; } else a *= 0.25; }
-  } else if (ty < 4.5) { a = 0.45; size = 1.5; col = vec3(0.9, 0.93, 1.0); }  // a step's vertebra
-  else {                                                             // the path of the version in focus
-    vec2 d = dev(P.x);
-    P = vec3(P.x, d + aK.yz * 0.012);
-    a = uPath * (0.3 + 0.55 * smoothstep(0.05, 0.6, length(d))) * (0.55 + 0.45 * sin(P.x * 40.0 - uTime * 4.0));
-    size = 1.7; col = vec3(1.0);
+  vec3 P = aP.xyz; float i = aP.w, known = aK.x, s = aK.y, b = aK.z, j = aK.w;
+  float glow = 0.0, spark = 0.0;
+  if (i < -1.5) {
+    // A spark: thrown from the tip as the thread snaps out, it drifts, falls a little and goes out.
+    vec4 T = uTw[int(j + 0.5)]; float t = T.w - 0.12 - aK.y * 0.25;
+    float u = aK.x * 2.0 - 1.0, f = aK.z * 6.2832, q = sqrt(1.0 - u * u);
+    vec3 dir = vec3(q * cos(f), u * 0.7 + 0.25, q * sin(f));
+    P = vec3(T.x * T.z, P.y, T.y * T.z) + dir * (0.18 + 0.32 * aK.x) * (1.0 - exp(-t * 2.6)) - vec3(0.0, 0.12 * t * t, 0.0);
+    spark = t > 0.0 ? exp(-t * 1.5) * smoothstep(0.0, 0.05, t) : 0.0;
+  } else if (j > -0.5) {
+    // A turn: the thread leaves the braid as far as its turn is out, with a whip of overshoot when it snaps.
+    vec4 T = uTw[int(j + 0.5)]; float e = b * T.z;
+    P.xz += (T.xy - P.xz) * e;
+    P.x += 0.05 * sin(b * 3.1416) * sin(P.y * 7.0 + i) * T.z;
+    known = max(known, min(1.0, b * 3.0) * smoothstep(0.02, 0.3, T.z));
+    // A flash runs from the braid to the tip in the first half second.
+    float front = clamp(T.w / 0.45, 0.0, 1.0);
+    glow = exp(-pow((b - front) / 0.14, 2.0)) * (1.0 - smoothstep(0.45, 1.1, T.w)) * step(0.001, T.w) * step(0.05, b);
   }
-  if (glow > 0.0) { a = max(a, 0.3) + 0.8 * glow; col = mix(col, vec3(1.0), glow); size += 1.4 * glow; }
-  if (uM > 0.0) P.yz -= dev(P.x) * uM;                               // the version in focus becomes the spine
-  P.x -= uCamX;
-  float cr = cos(uRoll), sr = sin(uRoll);
-  P.yz = vec2(cr * P.y - sr * P.z, sr * P.y + cr * P.z);
-  float cy = cos(uYaw), sy = sin(uYaw);
-  P.xz = vec2(cy * P.x + sy * P.z, -sy * P.x + cy * P.z);
+  float py = P.y - uCamY, c = cos(uYaw), sn = sin(uYaw);
+  float x1 = c * P.x + sn * P.z, z1 = -sn * P.x + c * P.z;
   float cp = cos(uPitch), sp = sin(uPitch);
-  P.yz = vec2(cp * P.y - sp * P.z, sp * P.y + cp * P.z);
-  float depth = uD + P.z;
-  vec2 px = uC + vec2(P.x, -P.y) * uF / depth + vec2(0.0, uShift);
-  a *= clamp(1.35 - abs(depth - uD) * 0.16, 0.12, 1.0);             // far stars fade
+  float y2 = cp * py - sp * z1, z2 = sp * py + cp * z1, depth = uD + z2;
+  vec2 px = uC + vec2(x1, -y2) * uF / depth + vec2(0.0, uShift);
+  float near = exp(-pow((P.y - uCamY) / 1.9, 2.0)) * 0.8 + 0.2;
+  float grown = smoothstep(uGrow - 0.15, uGrow + 0.15, P.y);
+  float lit = i >= 0.0 ? uLit[int(i + 0.5)] : 0.0;
+  vec3 moon = vec3(0.62, 0.72, 0.86);
+  float a, size = 1.9;
+  vec3 col = moon;
+  if (i < -1.5) { a = spark * 1.3; size = 2.4; col = vec3(1.0, 0.96, 0.88); }                // a spark
+  else if (i < -0.5) { a = 0.55; size = 1.6; col = vec3(0.9, 0.93, 1.0); }                   // a step's ring
+  else if (i < 0.5) { a = 0.62 + 0.2 * uBreath; size = 2.3; col = vec3(0.95, 0.97, 1.0); }   // the 1841 thread
+  else if (known > 0.5) { a = 0.42; size = 2.0; }
+  else { a = mod(floor(s / 0.009), 3.0) < 0.5 ? 0.16 : 0.0; size = 1.5; }                   // the sources are silent
+  if (glow > 0.0) { a = max(a, 0.3) + 0.75 * glow; col = mix(col, vec3(1.0), glow); size += 1.2 * glow; }
+  if (uAny > 0.5 && i > -0.5) {
+    if (lit > 0.5) { float fl = pow(0.5 + 0.5 * sin(s * 9.0 - uTime * 3.0), 6.0); a = max(a, 0.6) + 0.5 * fl; col = vec3(1.0); size += 0.5; }
+    else if (i > 0.5) a *= 0.3;
+  }
+  a *= near * grown * (0.88 + 0.2 * uBreath);
   if (a <= 0.003 || depth < 0.3) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vA = 0.0; vC = vec3(0.0); return; }
   gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);
-  gl_PointSize = max(1.0, size * 2.2 * uDpr * clamp(uD / depth, 0.5, 2.0));
+  gl_PointSize = max(1.0, size * 2.4 * uDpr * clamp(uD / depth, 0.6, 1.8));
   vA = a; vC = col;
 }`;
 
@@ -200,10 +189,10 @@ export function lilyGL(canvas, opt = {}) {
   const uni = (P, n) => Object.fromEntries(n.map((k) => [k, gl.getUniformLocation(P, k)]));
   const u1 = uni(P1, ['uRes', 'uLily', 'uScale', 'uTime', 'uBreath', 'uOpen', 'uBand']);
   const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit', 'uBand', 'uH']);
-  const u3 = uni(P3, ['uRes', 'uC', 'uCamX', 'uRoll', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uPath', 'uM', 'uSX', 'uRib', 'uDev', 'uBand', 'uH']);
+  const u3 = uni(P3, ['uRes', 'uC', 'uCamY', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uGrow', 'uLit', 'uBand', 'uH', 'uTw']);
   const aP = gl.getAttribLocation(P3, 'aP'), aK = gl.getAttribLocation(P3, 'aK');
   const aQ = gl.getAttribLocation(P1, 'aQ'), aA = gl.getAttribLocation(P2, 'aA'), aB = gl.getAttribLocation(P2, 'aB');
-  const lilyBuf = gl.createBuffer(), pageBuf = gl.createBuffer(), starBuf = gl.createBuffer(); let nLily = 0, nPage = 0, nStar = 0;
+  const lilyBuf = gl.createBuffer(), pageBuf = gl.createBuffer(), braidBuf = gl.createBuffer(); let nLily = 0, nPage = 0, nBraid = 0;
   let w = 1, h = 1, d = 1, scale = 1;
   const maxDpr = opt.maxDpr || 1.5;
   function fit() {
@@ -223,7 +212,7 @@ export function lilyGL(canvas, opt = {}) {
     get scale() { return scale; },
     setScale(s) { if (Math.abs(s - scale) > 0.01) { scale = s; fit(); } },
     lily(data) { gl.bindBuffer(gl.ARRAY_BUFFER, lilyBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nLily = data.length / 8; },
-    stars(data) { gl.bindBuffer(gl.ARRAY_BUFFER, starBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nStar = data.length / 8; },
+    braid(data) { gl.bindBuffer(gl.ARRAY_BUFFER, braidBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nBraid = data.length / 8; },
     page(data) { gl.bindBuffer(gl.ARRAY_BUFFER, pageBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); nPage = data.length / 8; },
     // s: { lily: [x, y] CSS px in the canvas, scale, open, time, breath, off (page y at the canvas top), front, spark, yaw, lit,
     //      any, band: [top, bottom] CSS px, cam: { y, yaw, pitch, d, f, cx, cy, shift }, grow }
@@ -247,18 +236,17 @@ export function lilyGL(canvas, opt = {}) {
       if (nPage) pts(pageBuf, nPage);
       if (nLily) pts(lilyBuf, nLily);
       gl.disableVertexAttribArray(aA); gl.disableVertexAttribArray(aB);
-      if (nStar && s.cam) {
+      if (nBraid && s.cam) {
         const c = s.cam;
         gl.useProgram(P3);
-        gl.uniform2f(u3.uRes, w / d, h / d); gl.uniform2f(u3.uC, c.cx, c.cy); gl.uniform1f(u3.uCamX, c.x); gl.uniform1f(u3.uRoll, c.roll);
-        gl.uniform1f(u3.uYaw, c.yaw); gl.uniform1f(u3.uPitch, c.pitch); gl.uniform1f(u3.uD, c.d); gl.uniform1f(u3.uF, c.f); gl.uniform1f(u3.uShift, c.shift);
+        gl.uniform2f(u3.uRes, w / d, h / d); gl.uniform2f(u3.uC, c.cx, c.cy); gl.uniform1f(u3.uCamY, c.y); gl.uniform1f(u3.uYaw, c.yaw);
+        gl.uniform1f(u3.uPitch, c.pitch); gl.uniform1f(u3.uD, c.d); gl.uniform1f(u3.uF, c.f); gl.uniform1f(u3.uShift, c.shift);
         gl.uniform1f(u3.uDpr, d); gl.uniform1f(u3.uTime, s.time); gl.uniform1f(u3.uBreath, s.breath); gl.uniform1f(u3.uAny, s.any ? 1 : 0);
-        gl.uniform1f(u3.uPath, s.path); gl.uniform1f(u3.uM, s.m); gl.uniform1f(u3.uSX, s.sx); gl.uniform4fv(u3.uRib, s.rib); gl.uniform4fv(u3.uDev, s.dev);
-        gl.uniform2f(u3.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u3.uH, h);
-        gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
+        gl.uniform1f(u3.uGrow, s.grow); gl.uniform1fv(u3.uLit, s.lit); gl.uniform2f(u3.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u3.uH, h); if (s.tw) gl.uniform4fv(u3.uTw, s.tw);
+        gl.bindBuffer(gl.ARRAY_BUFFER, braidBuf);
         gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 32, 0);
         gl.enableVertexAttribArray(aK); gl.vertexAttribPointer(aK, 4, gl.FLOAT, false, 32, 16);
-        gl.drawArrays(gl.POINTS, 0, nStar);
+        gl.drawArrays(gl.POINTS, 0, nBraid);
         gl.disableVertexAttribArray(aP); gl.disableVertexAttribArray(aK);
       }
     },

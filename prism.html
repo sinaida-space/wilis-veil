@@ -79,6 +79,10 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .sp-turns { list-style: none; margin: 28px 0 0; padding: 0; max-width: none; display: grid; gap: 26px; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 20px; }
 .doc .sp-turn { margin: 0; max-width: 46ch; font-size: inherit; color: inherit; transition: opacity 0.4s; }
 .sp-any .sp-turn:not(.sp-me) { opacity: 0.4; }
+/* With the braid on, a version's line in the text comes out of the dark as its thread leaves the braid. */
+.lw-on:not(.lw-calm) .sp-turn { transition: opacity 0.9s ease; }
+.lw-on:not(.lw-calm) .sp-turn:not(.sp-on) { opacity: 0.14; }
+.lw-on:not(.lw-calm) .sp-turn.sp-me { opacity: 1; }
 .sp-turn button { min-height: 32px; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
 .sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -89,25 +93,12 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .sp-arc p { max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
 .lw-labels { display: none; }
 .lw-on .lw-labels { display: block; position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; pointer-events: none; z-index: 3; }
-/* With the stars on, the story is told in the sky: the list stays for screen readers, the track gives the scroll. */
-.sp-track { display: none; }
-.lw-on .sp-track { display: block; grid-column: 1 / -1; }
-.lw-on .sp-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.sk { position: absolute; left: 0; top: 0; width: min(36ch, 40vw); opacity: 0; text-shadow: 0 0 18px #000, 0 0 4px #000; will-change: transform, opacity; }
-.sk h3 { margin: 0 0 16px; font-size: clamp(40px, 5vw, 76px); line-height: 0.96; font-weight: 800; letter-spacing: -0.045em; color: var(--paper); }
-.sk p { margin: 0; font-size: 20px; line-height: 30px; color: var(--paper); }
-.tp { position: absolute; left: 0; top: 0; width: max-content; white-space: nowrap; opacity: 0; font-size: 14px; line-height: 19px; color: #dfe6f0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
-.tp-on { pointer-events: auto; cursor: pointer; }
-.tp-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
-.tp-v { font-weight: 600; }
-.tp-k { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb0c8; }
-.tp p { display: none; width: 25ch; margin: 3px 0 0; white-space: normal; color: #c9d2de; }
-.tp-me p { display: block; }
-.tp-me .tp-v { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.sp-own { position: fixed; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 18px; background: rgba(8, 10, 14, 0.82); border: 1px solid rgba(242, 240, 236, 0.35); }
-.sp-own[hidden] { display: none; }
-.doc .sp-own p { margin: 0; font-size: 16px; line-height: 24px; }
-.sp-own button { min-height: 44px; padding: 0; font: inherit; font-size: 16px; color: var(--paper); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.lw-band .lw-gl { z-index: 2; }
+.lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
+.lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
+.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb0c8; }
+.lb-v { font-size: 14px; line-height: 18px; color: #dfe6f0; cursor: pointer; }
+.lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
 .crp-more h2 { margin-top: calc(var(--bl) * 3); }
 .vl { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 24px; align-items: start; }
@@ -140,14 +131,12 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
   .sp, .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
   .sp { grid-template-columns: minmax(0, 1fr); }
   .sp-head, .sp-list, .sp-arc, .lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1; }
+  .lw-on .sp-list { margin-top: 50svh; }
   .doc .sp-beat { padding-top: 8vh; min-height: 0; }
   .doc .sp-text { font-size: 18px; line-height: 27px; }
   .doc .sp-arc p { font-size: 18px; line-height: 27px; }
-  .sk { width: calc(100vw - 32px); }
-  .sk h3 { margin-bottom: 8px; font-size: 34px; }
-  .sk p { font-size: 16px; line-height: 24px; }
-  .tp { font-size: 12px; line-height: 16px; }
-  .tp p { width: 20ch; }
+  .lb-step { font-size: 17px; line-height: 20px; }
+  .lb-v { font-size: 12px; line-height: 16px; }
   .vl { grid-template-columns: minmax(0, 1fr); }
   .crp .cr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
   .tr-path { position: static; margin-top: calc(var(--bl) * 2); }
@@ -186,7 +175,7 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <div class="lw-lily" id="lw-lily" aria-hidden="true"></div>
       <div class="lw-intro">
         <h1 class="lw-title" id="lw-h">How Giselle changed</h1>
-        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six steps. Scroll down: the&nbsp;lily opens, and&nbsp;its sparks become that story, a&nbsp;river of&nbsp;stars. Where a&nbsp;later version tells it&nbsp;differently, a&nbsp;rib of&nbsp;stars breaks away from the&nbsp;river.</p>
+        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six steps. Scroll down: the&nbsp;lily opens, and&nbsp;its stem becomes a&nbsp;braid of&nbsp;every version of&nbsp;that story. Where a&nbsp;version tells it&nbsp;differently, its thread leaves the&nbsp;braid.</p>
         <p class="lw-hint">Scroll to&nbsp;open the&nbsp;lily&nbsp;↓</p>
       </div>
       </div>
@@ -195,12 +184,10 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <div class="sp-head">
         <h2 class="print" id="sp-h">The original story</h2>
         <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
-        <p>The&nbsp;river is&nbsp;1841. Where a&nbsp;version changes a&nbsp;step, a&nbsp;rib leaves the&nbsp;river toward one of&nbsp;four sides: place and&nbsp;staging, who they are, how she dies, how it&nbsp;ends. The&nbsp;later the&nbsp;version, the&nbsp;longer its rib. Point at&nbsp;a&nbsp;version to&nbsp;see its whole path, and&nbsp;choose it to&nbsp;make it&nbsp;the&nbsp;spine.</p>
+        <p>Each thread is&nbsp;a&nbsp;version, and&nbsp;the&nbsp;white one is&nbsp;1841. A&nbsp;thread leaves the&nbsp;braid where its version changes the&nbsp;story, toward one of&nbsp;four sides: place and&nbsp;staging, who they are, how she dies, how it&nbsp;ends. A&nbsp;faint thread means our sources say nothing about that&nbsp;step.</p>
       </div>
-      <div class="sp-track" id="sp-track" aria-hidden="true"></div>
-      <div class="sp-own" id="sp-own" hidden><p><span class="sp-own-v"></span> is&nbsp;the&nbsp;spine now.</p><button type="button" data-back>Back to&nbsp;1841</button><button type="button" data-open>Open this version&nbsp;→</button></div>
       <ol class="sp-list" id="sp-list" aria-label="The 1841 story in&nbsp;six steps, with the&nbsp;turns later versions take"></ol>
-      <div class="sp-arc"><p>At&nbsp;the&nbsp;last step the&nbsp;idea of&nbsp;Giselle moves. In&nbsp;1841 she forgives and&nbsp;he&nbsp;lives. In&nbsp;the&nbsp;1899 notation he&nbsp;dies. Lifar leaves him a&nbsp;spectre, Ek leaves him naked in&nbsp;the&nbsp;real world, and&nbsp;Masilo’s Giselle has no&nbsp;forgiveness in&nbsp;her&nbsp;heart.</p></div>
+      <div class="sp-arc"><p>Read the&nbsp;last step from top to&nbsp;bottom and&nbsp;the&nbsp;idea of&nbsp;Giselle moves. In&nbsp;1841 she forgives and&nbsp;he&nbsp;lives. In&nbsp;the&nbsp;1899 notation he&nbsp;dies. Lifar leaves him a&nbsp;spectre, Ek leaves him naked in&nbsp;the&nbsp;real world, and&nbsp;Masilo’s Giselle has no&nbsp;forgiveness in&nbsp;her&nbsp;heart.</p></div>
     </section>
   </div>
   <section class="crp-more">
