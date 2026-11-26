@@ -11,7 +11,7 @@ import { PRISMS } from './prisms.js';
 import { lilyGL, lilyPoints, rnd } from './lily-gl.js';
 import { lineage } from './tree.js';
 import { BEATS, TURNS, KINDS } from './spine.js';
-import { braidPoints, turnsOf, project, yOf, TOP, KIND_ANGLE } from './braid.js';
+import { braidPoints, turnsOf, project, yOf, TOP, STEP, KIND_ANGLE } from './braid.js';
 
 const NB = '\u00a0';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -116,7 +116,7 @@ function init() {
   for (let k = 1; k < YAW.length; k++) { while (YAW[k] - YAW[k - 1] > Math.PI) YAW[k] -= Math.PI * 2; while (YAW[k] - YAW[k - 1] < -Math.PI) YAW[k] += Math.PI * 2; }
   // The turn happens between two steps' threads, so it never swings a lobe toward the eye while it is out.
   const yawAt = (y) => {
-    const g = Math.max(0, -y), k = Math.min(YAW.length - 1, Math.floor(g));
+    const g = Math.max(0, -y / STEP), k = Math.min(YAW.length - 1, Math.floor(g));
     if (k + 1 >= YAW.length) return YAW[k];
     const u = Math.max(0, Math.min(1, (g - k - 0.45) / 0.55)), e = u * u * (3 - 2 * u);
     return YAW[k] + (YAW[k + 1] - YAW[k]) * e;
@@ -168,14 +168,14 @@ function init() {
       const ft = firstTurn[i].getBoundingClientRect().top;
       k = i;
       if (line < ft) y = yOf(i) + 0.35 - 0.4 * (line - r.top) / Math.max(1, ft - r.top);
-      else { const p = Math.min(1, (line - ft) / Math.max(1, r.bottom - ft)); y = yOf(i) - 0.05 - 0.6 * p * p; }
+      else { const p = Math.min(1, (line - ft) / Math.max(1, r.bottom - ft)); y = yOf(i) - 0.05 - (STEP - 0.4) * p * p; }
     }
     if (k < 0) { const r = beats[0].getBoundingClientRect(); y = yOf(0) + 0.35 + Math.min(0.25, Math.max(0, (r.top - line) / innerHeight)); }
     return { y, k };
   };
 
   function labelsAt(cam, st, alive) {
-    const W = document.documentElement.clientWidth, now = Math.max(0, Math.min(BEATS.length - 1, Math.round(-cam.y))), boxes = [];
+    const W = document.documentElement.clientWidth, now = Math.max(0, Math.min(BEATS.length - 1, Math.round(-cam.y / STEP))), boxes = [];
     for (const L of LB) {
       let P, op = 0;
       if (!alive) { L.e.style.opacity = 0; L.e.style.pointerEvents = 'none'; continue; }

@@ -4,7 +4,7 @@
 // stays in the braid, drawn faint. Geometry here, drawing in js/lily-gl.js; project() is the same camera the shader
 // uses, so the labels on the page sit exactly on the threads.
 
-export const STEP = 1;                 // height of one step of the story
+export const STEP = 1.7;               // height of one step of the story, with air between the steps
 export const TOP = 0.75;               // where the braid leaves the stem, above the first step
 export const yOf = (k) => -k * STEP;   // the height of step k
 export const KIND_ANGLE = { world: 0, people: Math.PI / 2, death: Math.PI, end: Math.PI * 1.5 };
