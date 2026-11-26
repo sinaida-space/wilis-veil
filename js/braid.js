@@ -28,33 +28,37 @@ export function turnsOf(LIST, BEATS, TURNS) {
   return out;
 }
 
-// Points of every thread: x, y, z, version index (-1 for the step rings), known (0 faint .. 1 sourced), arc length.
+// Points of every thread: x, y, z in the braid, version index (-1 for the step rings, -2 for sparks), known (0 faint ..
+// 1 sourced), arc length, b (how far this point leaves the braid when its turn is out), turn index (-1 for none).
+// Where a point leaves the braid is decided in the shader, so each turn can fly out on its own when the text reaches it.
 export function braidPoints(n, turns, steps) {
-  const out = [], put = (x, y, z, i, known, s) => out.push(x, y, z, i, known, s, 0, 0);
+  const out = [], put = (x, y, z, i, known, s, b, j) => out.push(x, y, z, i, known, s, b, j);
   const bottom = yOf(steps - 1) - 0.9;
   for (let i = 0; i < n; i++) {
-    const mine = turns.filter((t) => t.i === i), th = (i - 1) * (Math.PI * 2 / Math.max(1, n - 1));
+    const mine = turns.map((t, j) => [t, j]).filter(([t]) => t.i === i), th = (i - 1) * (Math.PI * 2 / Math.max(1, n - 1));
     let s = 0, acc = 0, prev = null;
     for (let y = TOP; y >= bottom; y -= 0.002) {
       const r = i === 0 ? 0 : R0 * ss(TOP, TOP - 0.4, y) * (1 - 0.5 * ss(bottom + 0.5, bottom, y));
-      const ang = th + TWIST * y;
-      let x = Math.cos(ang) * r, z = Math.sin(ang) * r, known = i === 0 ? 1 : 0;
-      for (const t of mine) {
+      const ang = th + TWIST * y, bx = Math.cos(ang) * r, bz = Math.sin(ang) * r;
+      let x = bx, z = bz, bb = 0, jj = -1;
+      for (const [t, j] of mine) {
         const b = bump(y, t.k);
-        if (b > 0) {
-          const sw = 0.05 * Math.sin(b * Math.PI) * Math.sin(y * 7 + i);
-          x += (Math.cos(t.a) * t.amp - x) * b + sw; z += (Math.sin(t.a) * t.amp - z) * b;
-          known = Math.max(known, Math.min(1, b * 3));
-        }
+        if (b > bb) { bb = b; jj = j; x = bx + (Math.cos(t.a) * t.amp - bx) * b; z = bz + (Math.sin(t.a) * t.amp - bz) * b; }
       }
+      // Spacing follows the thread as it is when out, so a lobe is as dense as the braid.
       if (prev) { const d = Math.hypot(x - prev[0], y - prev[1], z - prev[2]); s += d; acc += d; }
       prev = [x, y, z];
-      if (!out.length || acc >= DS) { acc = 0; put(x, y, z, i, known, s); }
+      if (!out.length || acc >= DS) { acc = 0; put(bx, y, bz, i, i === 0 ? 1 : 0, s, bb, jj); }
     }
   }
-  for (let k = 0; k < steps; k++) for (let j = 0; j < 40; j++) { const f = (j / 40) * Math.PI * 2; put(Math.cos(f) * 0.2, yOf(k), Math.sin(f) * 0.2, -1, 1, j); }
+  for (let k = 0; k < steps; k++) for (let j = 0; j < 40; j++) { const f = (j / 40) * Math.PI * 2; put(Math.cos(f) * 0.2, yOf(k), Math.sin(f) * 0.2, -1, 1, j, 0, -1); }
+  // Sparks shed from the tip of every turn as its thread snaps out: three random numbers each, the motion is in the shader.
+  let a = 7;
+  const r = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+  turns.forEach((t, j) => { for (let q = 0; q < SPARKS; q++) put(Math.cos(t.a) * t.amp, t.y, Math.sin(t.a) * t.amp, -2, r(), r(), r(), j); });
   return new Float32Array(out);
 }
+export const SPARKS = 18;
 
 // cam: { y, yaw, pitch, d (distance), f (focal, css px), cx, cy (screen centre), shift (extra screen y) }
 export function project(x, y, z, cam) {

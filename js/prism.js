@@ -81,8 +81,27 @@ function init() {
   const LB = [
     ...BEATS.map((b, k) => ({ e: el('lb-step', nb(b.title)), k, kind: 'step' })),
     ...KINDS.map((q) => ({ e: el('lb-kind', esc(q.name)), a: KIND_ANGLE[q.key], kind: 'kind' })),
-    ...TW.map((t) => ({ e: el('lb-v', `<b>${yearOf(LIST[t.i])}</b> ${esc(LIST[t.i].name)}`, t.i), t, kind: 'v' })),
+    ...TW.map((t, j) => ({ e: el('lb-v', `<b>${yearOf(LIST[t.i])}</b> ${esc(LIST[t.i].name)}`, t.i), t, j, kind: 'v' })),
   ];
+  // Every turn's thread is tied to its line in the text: it snaps out of the braid when that line reaches the reading
+  // line, and folds back when the reader scrolls back above it. tw = (tip x, tip z, out, seconds since it snapped).
+  const TL = TW.map((t) => beats[t.k].querySelector(`.sp-turn[data-i="${t.i}"]`));
+  const tw = new Float32Array(TW.length * 4), t0 = TW.map(() => -1);
+  TW.forEach((t, j) => { tw[j * 4] = Math.cos(t.a) * t.amp; tw[j * 4 + 1] = Math.sin(t.a) * t.amp; });
+  const firstTurn = beats.map((b) => b.querySelector('.sp-turn'));
+  let fresh = true, prevT = 0;
+  const snap = (line, now, dt) => {
+    TL.forEach((li, j) => {
+      const r = li.getBoundingClientRect(), yes = r.top <= line;
+      if (yes && t0[j] < 0) { t0[j] = fresh && r.bottom < 0 ? now - 10 : now; li.classList.add('sp-on'); }
+      else if (!yes && t0[j] >= 0) { t0[j] = -1; li.classList.remove('sp-on'); }
+      const tau = t0[j] >= 0 ? now - t0[j] : 0;
+      // A whip: out past full reach, back, and settled within a second.
+      tw[j * 4 + 2] = calm ? (yes ? 1 : 0) : t0[j] >= 0 ? 1 - Math.exp(-5 * tau) * Math.cos(9 * tau) : tw[j * 4 + 2] * Math.exp(-dt * 7);
+      tw[j * 4 + 3] = calm ? 0 : tau;
+    });
+    fresh = false;
+  };
 
   // The stage: where the braid is drawn and how big, for this screen.
   const D = 3.2, PITCH = 0.3;
@@ -95,7 +114,13 @@ function init() {
   // At each step the camera turns so that step's threads leave the braid across the screen, never toward the eye.
   const YAW = BEATS.map((b, k) => { const ts = TW.filter((t) => t.k === k); const a = Math.atan2(ts.reduce((q, t) => q + Math.sin(t.a), 0), ts.reduce((q, t) => q + Math.cos(t.a), 0)); return a + 0.5; });
   for (let k = 1; k < YAW.length; k++) { while (YAW[k] - YAW[k - 1] > Math.PI) YAW[k] -= Math.PI * 2; while (YAW[k] - YAW[k - 1] < -Math.PI) YAW[k] += Math.PI * 2; }
-  const yawAt = (y) => { const f = Math.max(0, Math.min(YAW.length - 1, -y)), k = Math.floor(f), u = f - k, e = u * u * (3 - 2 * u); return k + 1 < YAW.length ? YAW[k] + (YAW[k + 1] - YAW[k]) * e : YAW[k]; };
+  // The turn happens between two steps' threads, so it never swings a lobe toward the eye while it is out.
+  const yawAt = (y) => {
+    const g = Math.max(0, -y), k = Math.min(YAW.length - 1, Math.floor(g));
+    if (k + 1 >= YAW.length) return YAW[k];
+    const u = Math.max(0, Math.min(1, (g - k - 0.45) / 0.55)), e = u * u * (3 - 2 * u);
+    return YAW[k] + (YAW[k + 1] - YAW[k]) * e;
+  };
 
   // Measure the page: the lily's pin, and the stem from the lily down to where the braid begins.
   function layout() {
@@ -138,9 +163,14 @@ function init() {
     let y = CAM0, k = -1;
     for (let i = 0; i < beats.length; i++) {
       const r = beats[i].getBoundingClientRect();
-      if (r.top <= line) { k = i; y = yOf(i) - Math.min(1, (line - r.top) / Math.max(1, r.height)) * 0.85; }
+      if (r.top > line) continue;
+      // Down to the step while its title and text are read, then held on its threads while its turns fly out.
+      const ft = firstTurn[i].getBoundingClientRect().top;
+      k = i;
+      if (line < ft) y = yOf(i) + 0.35 - 0.4 * (line - r.top) / Math.max(1, ft - r.top);
+      else { const p = Math.min(1, (line - ft) / Math.max(1, r.bottom - ft)); y = yOf(i) - 0.05 - 0.6 * p * p; }
     }
-    if (k < 0) { const r = beats[0].getBoundingClientRect(); y = yOf(0) + Math.min(0.6, Math.max(0, (r.top - line) / innerHeight)); }
+    if (k < 0) { const r = beats[0].getBoundingClientRect(); y = yOf(0) + 0.35 + Math.min(0.25, Math.max(0, (r.top - line) / innerHeight)); }
     return { y, k };
   };
 
@@ -152,7 +182,11 @@ function init() {
       // A step's title floats in the gap above its ring, where the threads are back in the braid.
       if (L.kind === 'step') { const y = yOf(L.k) + 0.46; P = [0, y, 0]; op = Math.exp(-((y - 0.3 - cam.y) ** 2) / 0.9); }
       else if (L.kind === 'kind') { const y = yOf(now) - 0.42; P = [Math.cos(L.a) * 1.25, y, Math.sin(L.a) * 1.25]; op = 0.6 * Math.exp(-((yOf(now) - cam.y) ** 2) / 0.6); }
-      else { const t = L.t; P = [Math.cos(t.a) * t.amp, t.y, Math.sin(t.a) * t.amp]; op = Math.exp(-((t.y - cam.y) ** 2) / 0.3); if (hover >= 0) op = t.i === hover ? Math.max(op, 0.95) : op * 0.35; }
+      else {
+        const t = L.t, o = tw[L.j * 4 + 2];
+        P = [tw[L.j * 4] * o, t.y, tw[L.j * 4 + 1] * o]; op = Math.exp(-((t.y - cam.y) ** 2) / 0.3) * Math.min(1, Math.max(0, o * 1.4 - 0.2));
+        if (hover >= 0) op = t.i === hover && o > 0.3 ? Math.max(op, 0.95) : op * 0.35;
+      }
       const [x, y, dp] = project(P[0], P[1], P[2], cam);
       if (P[1] < cam.y - 1.7 || dp < 0.5 || y < st.band[0] + 8 || y > st.band[1] - 16 || y < 70) op = 0;
       L.op = op; L.e.style.opacity = op.toFixed(3);
@@ -191,6 +225,7 @@ function init() {
     const A = st.wide ? sr.top : shead.getBoundingClientRect().bottom;
     const shift = Math.max(0, A - 64) + Math.min(0, sr.bottom - vh);
     const rd = reading(st.read);
+    snap(st.read, t / 1000, prevT ? Math.min(0.1, (t - prevT) / 1000) : 0); prevT = t;
     const cam = { ...st, y: rd.y, yaw: yawAt(rd.y) + drag + (calm ? 0 : 0.12 * Math.sin(time * 0.1)), pitch: PITCH, d: D, shift };
     const inBand = !st.wide && shift === 0 && sr.bottom > st.band[1];
     if (inBand !== band) { band = inBand; wrap.classList.toggle('lw-band', band); }
@@ -198,7 +233,7 @@ function init() {
     lit.fill(0); if (hover >= 0) lit[hover] = 1;
     R.draw({ lily: [lily.x, ly - off], scale: lily.s, open: calm ? 1 : sm(0.04, 0.55, k), time, breath: breathe(time), off, front: 1e9,
       spark: calm ? 0 : sm(0.35, 1.25, k), yaw: calm ? 0.4 : time * 0.12, lit, any: hover >= 0,
-      band: band ? st.band : [-1e5, 1e5], cam, grow: calm ? -100 : Math.max(rd.y - 1.4, TOP - (sr.top < vh ? (vh - sr.top) / vh * 1.6 : 0)) });
+      band: band ? st.band : [-1e5, 1e5], cam, tw, grow: calm ? -100 : Math.max(rd.y - 1.4, TOP - (sr.top < vh ? (vh - sr.top) / vh * 1.6 : 0)) });
     labelsAt(cam, st, sr.top < vh && sr.bottom > 0);
     raf = on && (!calm || ask) ? requestAnimationFrame(loop) : 0;
     ask = false;

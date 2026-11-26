@@ -120,16 +120,36 @@ void main() {
   gl_FragColor = vec4(vC * a, a);
 }`;
 
-// The braid. aP = (x, y, z, version), aQ = (known, arc length, 0, 0). The camera matches project() in js/braid.js.
+// The braid. aP = (x, y, z in the braid, version), aK = (known, arc length, b, turn). uTw[turn] = (tip x, tip z, out,
+// seconds since the turn snapped out). The camera matches project() in js/braid.js.
 const VS3 = `
 precision highp float;
 attribute vec4 aP, aK;
 uniform vec2 uRes, uC;
 uniform float uCamY, uYaw, uPitch, uD, uF, uShift, uDpr, uTime, uBreath, uAny, uGrow;
 uniform float uLit[24];
+uniform vec4 uTw[28];
 varying vec3 vC; varying float vA;
 void main() {
-  vec3 P = aP.xyz; float i = aP.w, known = aK.x, s = aK.y;
+  vec3 P = aP.xyz; float i = aP.w, known = aK.x, s = aK.y, b = aK.z, j = aK.w;
+  float glow = 0.0, spark = 0.0;
+  if (i < -1.5) {
+    // A spark: thrown from the tip as the thread snaps out, it drifts, falls a little and goes out.
+    vec4 T = uTw[int(j + 0.5)]; float t = T.w - 0.12 - aK.y * 0.25;
+    float u = aK.x * 2.0 - 1.0, f = aK.z * 6.2832, q = sqrt(1.0 - u * u);
+    vec3 dir = vec3(q * cos(f), u * 0.7 + 0.25, q * sin(f));
+    P = vec3(T.x * T.z, P.y, T.y * T.z) + dir * (0.18 + 0.32 * aK.x) * (1.0 - exp(-t * 2.6)) - vec3(0.0, 0.12 * t * t, 0.0);
+    spark = t > 0.0 ? exp(-t * 1.5) * smoothstep(0.0, 0.05, t) : 0.0;
+  } else if (j > -0.5) {
+    // A turn: the thread leaves the braid as far as its turn is out, with a whip of overshoot when it snaps.
+    vec4 T = uTw[int(j + 0.5)]; float e = b * T.z;
+    P.xz += (T.xy - P.xz) * e;
+    P.x += 0.05 * sin(b * 3.1416) * sin(P.y * 7.0 + i) * T.z;
+    known = max(known, min(1.0, b * 3.0) * smoothstep(0.02, 0.3, T.z));
+    // A flash runs from the braid to the tip in the first half second.
+    float front = clamp(T.w / 0.45, 0.0, 1.0);
+    glow = exp(-pow((b - front) / 0.14, 2.0)) * (1.0 - smoothstep(0.45, 1.1, T.w)) * step(0.001, T.w) * step(0.05, b);
+  }
   float py = P.y - uCamY, c = cos(uYaw), sn = sin(uYaw);
   float x1 = c * P.x + sn * P.z, z1 = -sn * P.x + c * P.z;
   float cp = cos(uPitch), sp = sin(uPitch);
@@ -141,10 +161,12 @@ void main() {
   vec3 moon = vec3(0.62, 0.72, 0.86);
   float a, size = 1.9;
   vec3 col = moon;
-  if (i < -0.5) { a = 0.55; size = 1.6; col = vec3(0.9, 0.93, 1.0); }                       // a step's ring
+  if (i < -1.5) { a = spark * 1.3; size = 2.4; col = vec3(1.0, 0.96, 0.88); }                // a spark
+  else if (i < -0.5) { a = 0.55; size = 1.6; col = vec3(0.9, 0.93, 1.0); }                   // a step's ring
   else if (i < 0.5) { a = 0.62 + 0.2 * uBreath; size = 2.3; col = vec3(0.95, 0.97, 1.0); }   // the 1841 thread
   else if (known > 0.5) { a = 0.42; size = 2.0; }
   else { a = mod(floor(s / 0.009), 3.0) < 0.5 ? 0.16 : 0.0; size = 1.5; }                   // the sources are silent
+  if (glow > 0.0) { a = max(a, 0.3) + 0.75 * glow; col = mix(col, vec3(1.0), glow); size += 1.2 * glow; }
   if (uAny > 0.5 && i > -0.5) {
     if (lit > 0.5) { float fl = pow(0.5 + 0.5 * sin(s * 9.0 - uTime * 3.0), 6.0); a = max(a, 0.6) + 0.5 * fl; col = vec3(1.0); size += 0.5; }
     else if (i > 0.5) a *= 0.3;
@@ -167,7 +189,7 @@ export function lilyGL(canvas, opt = {}) {
   const uni = (P, n) => Object.fromEntries(n.map((k) => [k, gl.getUniformLocation(P, k)]));
   const u1 = uni(P1, ['uRes', 'uLily', 'uScale', 'uTime', 'uBreath', 'uOpen', 'uBand']);
   const u2 = uni(P2, ['uRes', 'uLily', 'uScale', 'uOpen', 'uTime', 'uBreath', 'uOff', 'uFront', 'uSpark', 'uYaw', 'uDpr', 'uAny', 'uLit', 'uBand', 'uH']);
-  const u3 = uni(P3, ['uRes', 'uC', 'uCamY', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uGrow', 'uLit', 'uBand', 'uH']);
+  const u3 = uni(P3, ['uRes', 'uC', 'uCamY', 'uYaw', 'uPitch', 'uD', 'uF', 'uShift', 'uDpr', 'uTime', 'uBreath', 'uAny', 'uGrow', 'uLit', 'uBand', 'uH', 'uTw']);
   const aP = gl.getAttribLocation(P3, 'aP'), aK = gl.getAttribLocation(P3, 'aK');
   const aQ = gl.getAttribLocation(P1, 'aQ'), aA = gl.getAttribLocation(P2, 'aA'), aB = gl.getAttribLocation(P2, 'aB');
   const lilyBuf = gl.createBuffer(), pageBuf = gl.createBuffer(), braidBuf = gl.createBuffer(); let nLily = 0, nPage = 0, nBraid = 0;
@@ -220,7 +242,7 @@ export function lilyGL(canvas, opt = {}) {
         gl.uniform2f(u3.uRes, w / d, h / d); gl.uniform2f(u3.uC, c.cx, c.cy); gl.uniform1f(u3.uCamY, c.y); gl.uniform1f(u3.uYaw, c.yaw);
         gl.uniform1f(u3.uPitch, c.pitch); gl.uniform1f(u3.uD, c.d); gl.uniform1f(u3.uF, c.f); gl.uniform1f(u3.uShift, c.shift);
         gl.uniform1f(u3.uDpr, d); gl.uniform1f(u3.uTime, s.time); gl.uniform1f(u3.uBreath, s.breath); gl.uniform1f(u3.uAny, s.any ? 1 : 0);
-        gl.uniform1f(u3.uGrow, s.grow); gl.uniform1fv(u3.uLit, s.lit); gl.uniform2f(u3.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u3.uH, h);
+        gl.uniform1f(u3.uGrow, s.grow); gl.uniform1fv(u3.uLit, s.lit); gl.uniform2f(u3.uBand, s.band[0] * d, s.band[1] * d); gl.uniform1f(u3.uH, h); if (s.tw) gl.uniform4fv(u3.uTw, s.tw);
         gl.bindBuffer(gl.ARRAY_BUFFER, braidBuf);
         gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 32, 0);
         gl.enableVertexAttribArray(aK); gl.vertexAttribPointer(aK, 4, gl.FLOAT, false, 32, 16);
