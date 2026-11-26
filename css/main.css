@@ -1416,6 +1416,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .ltp-head { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; font-size: 13px; padding-bottom: 10px; border-bottom: 1px solid rgba(242, 240, 236, 0.25); }
 .ltp-back { grid-column: 1 / 4; justify-self: start; font-weight: 600; }
 .ltp-title { grid-column: 5 / 10; margin: 0; font-weight: 800; }
+.ltp-srcs { margin-left: 14px; font-weight: 500; opacity: 0.7; }
 .ltp-count { grid-column: 10 / -1; justify-self: end; margin: 0; display: flex; align-items: baseline; gap: 14px; font-variant-numeric: tabular-nums; }
 .ltp-count button { font-size: 18px; line-height: 1; padding: 2px 4px; }
 .ltp-count button:disabled { opacity: 0.25; cursor: default; }

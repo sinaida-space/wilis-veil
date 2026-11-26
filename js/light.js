@@ -280,7 +280,7 @@ async function init() {
 
   const P = document.createElement('section');
   P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
-  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)}</p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
+  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)} <a class="ltp-srcs" href="light-sources.html">Sources and&nbsp;licences</a></p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
     + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
     + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
     + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}</div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`

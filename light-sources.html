@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stage lighting: sources · Wili’s Veil</title>
+<meta name="description" content="Every source of the Backstage timeline on stage lighting in Wili’s Veil, with its licence and what it supports.">
+<!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/light-sources.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="Stage lighting: sources · Wili’s Veil">
+<meta property="og:description" content="Every source of the Backstage timeline on stage lighting in Wili’s Veil, with its licence and what it supports.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/light-sources.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+.doc .lic { display: block; margin-top: 4px; font-size: 14px; line-height: 22px; color: var(--silver); }
+.doc .lic b { font-weight: 700; color: #dedbd5; }
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.8 0 0 0 1.32" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.18"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<header class="wv-top">
+  <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+  <nav aria-label="Main"><ul><li><a href="index.html">The&nbsp;walk</a></li><li><a href="text.html">Read&nbsp;as&nbsp;text</a></li><li><a href="sources.html" aria-current="page">Sources</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li></ul></nav>
+</header>
+<main id="main" class="doc-main">
+
+  <h1 class="print">Stage lighting: sources and&nbsp;licences</h1>
+  <p class="updated">Last updated 26 November 2026</p>
+  <p>Every moment of&nbsp;the&nbsp;Backstage timeline rests on&nbsp;the&nbsp;works below. References follow APA&nbsp;style. Each entry names its licence and&nbsp;the&nbsp;moments it&nbsp;supports. Where a&nbsp;source carries more than one licence, the&nbsp;strictest one applies. Works still in&nbsp;copyright are&nbsp;quoted briefly, word for&nbsp;word and&nbsp;with credit, as&nbsp;the&nbsp;right of&nbsp;quotation allows; translations are&nbsp;ours. The&nbsp;full list for&nbsp;the&nbsp;whole guide is&nbsp;on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+
+  <h2 class="print">Public domain and&nbsp;open licences</h2>
+  <ul class="src">
+    <li>Appia, A. (1899). <em>Die Musik und die Inscenierung</em>. F.&nbsp;Bruckmann. Copy of&nbsp;the&nbsp;Harold B. Lee Library, Internet Archive. <a href="https://archive.org/details/diemusikunddiein00appi" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain. Translations on&nbsp;the&nbsp;timeline are&nbsp;ours.</span><span class="lic"><b>Used for:</b> 1899, active, shaping light and&nbsp;the&nbsp;footlight; quotes from pp.&nbsp;48–⁠49 and&nbsp;84–⁠85.</span></li>
+    <li>Figuier, L. (n.d.). <em>Les merveilles de&nbsp;la&nbsp;science: supplément</em> (Vol.&nbsp;1). Furne, Jouvet. Copy of&nbsp;the&nbsp;Wellcome Library, Internet Archive. <a href="https://archive.org/details/b21496626_0005" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public Domain Mark&nbsp;1.0, as&nbsp;stated by&nbsp;the&nbsp;Wellcome Library.</span><span class="lic"><b>Used for:</b> 1879 to&nbsp;1886, Edison’s dynamo for&nbsp;the&nbsp;Opéra; engraving fig.&nbsp;375.</span></li>
+    <li>Gautier, T. (1882). Giselle ou&nbsp;les Wilis. In&nbsp;<em>Théâtre</em> (pp.&nbsp;245–⁠266). Transcription on&nbsp;Wikisource. <a href="https://fr.wikisource.org/wiki/Giselle" rel="noopener">fr.wikisource.org&nbsp;↗</a><span class="lic"><b>Licence:</b> The text is&nbsp;in&nbsp;the&nbsp;public domain; the&nbsp;Wikisource transcription is&nbsp;shared under CC&nbsp;BY-SA&nbsp;4.0 by&nbsp;the&nbsp;Wikisource contributors, the&nbsp;stricter of&nbsp;the&nbsp;two, so&nbsp;the&nbsp;short quotes credit it.</span><span class="lic"><b>Used for:</b> 1841, the light of&nbsp;Act&nbsp;I and&nbsp;Act&nbsp;II in&nbsp;the&nbsp;libretto.</span></li>
+    <li>Moynet, J. (1888). <em>L’envers du&nbsp;théâtre: machines et&nbsp;décorations</em>. Hachette. Copy of&nbsp;the&nbsp;University of&nbsp;Toronto, Robarts Library, Internet Archive. <a href="https://archive.org/details/lenversdutht00moynuoft" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain; marked not in&nbsp;copyright by&nbsp;the&nbsp;Internet Archive.</span><span class="lic"><b>Used for:</b> 1720 to&nbsp;1822, candles, oil and&nbsp;gas; 1846, the&nbsp;electric sun and&nbsp;the&nbsp;Opéra’s batteries; engravings figs&nbsp;23, 24 and&nbsp;53.</span></li>
+    <li>Penzel, F. (1978). <em>Theatre lighting before electricity</em>. Wesleyan University Press. Open access on&nbsp;Project MUSE. <a href="https://doi.org/10.1353/book.77792" rel="noopener">doi.org&nbsp;↗</a><span class="lic"><b>Licence:</b> <em>Theatre Lighting Before Electricity</em>, by&nbsp;Frederick Penzel, is&nbsp;licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC&nbsp;BY-NC&nbsp;4.0</a>. Project MUSE also lists CC&nbsp;BY&nbsp;4.0; the&nbsp;stricter licence, printed in&nbsp;the&nbsp;book itself, applies here. Facts and&nbsp;short quotes only, with no&nbsp;change of&nbsp;meaning; none of&nbsp;its pictures is&nbsp;used.</span><span class="lic"><b>Used for:</b> 1822, gas at&nbsp;the&nbsp;Opéra; 1837, limelight and&nbsp;moonlight; 1846, the&nbsp;arc in&nbsp;1860; 1861, the&nbsp;safer footlight; 1875, the&nbsp;gas table of&nbsp;the&nbsp;new Opéra.</span></li>
+  </ul>
+
+  <h2 class="print">Books and&nbsp;articles in&nbsp;copyright</h2>
+  <ul class="src">
+    <li>McCandless, S. (1947). <em>A method of&nbsp;lighting the&nbsp;stage</em> (3rd&nbsp;ed.; first published 1932). Theatre Arts. Copy of&nbsp;the&nbsp;University of&nbsp;Alberta Libraries, Internet Archive. <a href="https://archive.org/details/methodoflighting00mcca" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1932, light as&nbsp;composition and&nbsp;mood, and&nbsp;the&nbsp;45° for&nbsp;form; quote from p.&nbsp;13.</span></li>
+    <li>Palmer, S. (2015). A “choréographie” of&nbsp;light and&nbsp;space: Adolphe Appia and&nbsp;the&nbsp;first scenographic turn. <em>Theatre and&nbsp;Performance Design</em>, 1(1–⁠2), 31–⁠47. Accepted manuscript, White Rose Research Online. <a href="https://eprints.whiterose.ac.uk/id/eprint/86263/" rel="noopener">eprints.whiterose.ac.uk&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1837, the first theatre use of&nbsp;limelight.</span></li>
+    <li>Sérié, P. (n.d.). A total work of&nbsp;art? The visual element in&nbsp;Robert le&nbsp;Diable. Palazzetto Bru Zane, Bru Zane Mediabase. <a href="https://bruzanemediabase.com/sites/default/files/2024-01/robert_le_diable_serie_en.pdf" rel="noopener">bruzanemediabase.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1831, the cloister scene of&nbsp;Robert le&nbsp;diable and&nbsp;gas from the&nbsp;flies.</span></li>
+    <li>Skelton, T. (1955, November). Handbook of&nbsp;dance stagecraft, part&nbsp;II: Lighting. <em>Dance Magazine</em>. Hosted by&nbsp;the&nbsp;University of&nbsp;Minnesota Duluth. <a href="https://www.d.umn.edu/~mharvey/handbook5511.html" rel="noopener">d.umn.edu&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1955, side light for&nbsp;dance.</span></li>
+    <li>Dufford, S., &amp;&nbsp;the&nbsp;editors of&nbsp;Encyclopaedia Britannica. (n.d.). Stagecraft: Electrification. In&nbsp;<em>Encyclopaedia Britannica</em>. Retrieved 24&nbsp;November 2026. <a href="https://www.britannica.com/art/stagecraft/Electrification" rel="noopener">britannica.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1846, the arc effect of&nbsp;sunlight; 1879 to&nbsp;1886, the&nbsp;Opéra’s new electric system.</span></li>
+    <li>Whelan, M., &amp;&nbsp;DeLair, R. (n.d.). Halogen lamps. Edison Tech Center. <a href="https://edisontechcenter.org/halogen.html" rel="noopener">edisontechcenter.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1955, the tungsten-halogen lamp and&nbsp;its heat.</span></li>
+    <li>Frederick, R. (2020, September&nbsp;15). A casual history of&nbsp;moving lights. ETC. <a href="https://blog.etcconnect.com/2020/09/history-of-moving-lights" rel="noopener">blog.etcconnect.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1981, the VL1.</span></li>
+    <li>Pierce, J. R. (2018, June&nbsp;19). Charge of&nbsp;the&nbsp;LED brigade. <em>American Theatre</em>. <a href="https://americantheatre.org/2018/06/19/charge-of-the-led-brigade/" rel="noopener">americantheatre.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2007 to&nbsp;2008, LED on&nbsp;stage, its power and&nbsp;colour.</span></li>
+    <li>Lighting &amp;&nbsp;Sound International. (2021, March&nbsp;10). Dutch National Opera &amp;&nbsp;Ballet invests in&nbsp;LED. <a href="https://www.lsionline.com/news/dutch-national-opera-ballet-invests-in-led" rel="noopener">lsionline.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2021, 162 LED spotlights in&nbsp;Amsterdam.</span></li>
+    <li>Lighting &amp;&nbsp;Sound International. (2023, March&nbsp;21). Robe profiles join Opéra national de&nbsp;Paris. <a href="https://lsionline.com/news/robe-profiles-join-opera-national-de-paris" rel="noopener">lsionline.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2023, halogen replaced on&nbsp;the&nbsp;side booms at&nbsp;Bastille.</span></li>
+  </ul>
+
+  <h2 class="print">Companies, theatres and&nbsp;reviews</h2>
+  <ul class="src">
+    <li>Opéra national de&nbsp;Paris. (n.d.). Giselle [Season 2025/26, with the&nbsp;essay “Giselle and&nbsp;her Avatars”]. Retrieved 26&nbsp;November 2026. <a href="https://www.operadeparis.fr/en/season-25-26/ballet/giselle" rel="noopener">operadeparis.fr&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1805 to&nbsp;1822, Serge Lifar on&nbsp;Cicéri; 1841, the&nbsp;synopsis.</span></li>
+    <li>Opéra national de&nbsp;Paris. (n.d.). The Paris Opera’s environmental policy. Retrieved 26&nbsp;November 2026. <a href="https://www.operadeparis.fr/en/about/institution/the-paris-operas-environmental-policy" rel="noopener">operadeparis.fr&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2023, LED at&nbsp;Bastille and&nbsp;the&nbsp;Palais Garnier.</span></li>
+    <li>Opéra national de&nbsp;Paris. (n.d.). Giselle [Season 2026/27] and&nbsp;Tom Visser [Artist biography]. Retrieved 23&nbsp;November 2026. <a href="https://www.operadeparis.fr/en/artists/tom-visser" rel="noopener">operadeparis.fr&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2027, Johan Inger’s Giselle and&nbsp;its lighting designer.</span></li>
+    <li>English National Ballet. (2024). Mary Skeaping and&nbsp;her research into recreating Giselle in&nbsp;the&nbsp;original Romantic style. <a href="https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/" rel="noopener">ballet.org.uk&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1841, Jane Pritchard on&nbsp;gas light and&nbsp;the&nbsp;mood of&nbsp;Act&nbsp;II.</span></li>
+    <li>MacArthur Foundation. (2008, January&nbsp;27). Jennifer Tipton, Class of&nbsp;2008. <a href="https://www.macfound.org/fellows/class-of-2008/jennifer-tipton" rel="noopener">macfound.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1985, Jennifer Tipton’s light.</span></li>
+    <li>Royal Ballet and&nbsp;Opera. (n.d.). Giselle [Cast and&nbsp;creatives]. Retrieved 23&nbsp;November 2026. <a href="https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details" rel="noopener">rbo.org.uk&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1985, the lighting credits.</span></li>
+    <li>Semperoper Dresden. (n.d.). Giselle. Retrieved 23&nbsp;November 2026. <a href="https://www.semperoper.de/en/whats-on/schedule/stid/giselle/60810.html" rel="noopener">semperoper.de&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2008, the lighting credit.</span></li>
+    <li>Pacific Northwest Ballet. (n.d.). Giselle. Retrieved 23&nbsp;November 2026. <a href="https://www.pnb.org/repertory/giselle/" rel="noopener">pnb.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2011, Marian Smith on&nbsp;the&nbsp;real and&nbsp;the&nbsp;unreal world.</span></li>
+    <li>Boston Ballet. (n.d.). Get to&nbsp;know Brandon Stirling Baker, Lighting Director [Interview]. Retrieved 23&nbsp;November 2026. <a href="https://www.bostonballet.org/stories/brandon-stirling-baker-lighting-design/" rel="noopener">bostonballet.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2019, Baker on&nbsp;the&nbsp;two acts.</span></li>
+    <li>Berson, M. (2003, May&nbsp;3). Ballerina breakdown gives grist to&nbsp;“Giselle”. <em>The Seattle Times</em>. <a href="https://archive.seattletimes.com/archive/20030503/giselle03/ballerina-breakdown-gives-grist-to-giselle" rel="noopener">seattletimes.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 1997, Red Giselle.</span></li>
+    <li>Ballet Center at&nbsp;NYU. (n.d.). Review of&nbsp;Akram Khan’s Giselle. <a href="https://balletcenter.nyu.edu/?p=16612" rel="noopener">balletcenter.nyu.edu&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2016, the light of&nbsp;Mark Henderson.</span></li>
+    <li>Liber, V. (n.d.). Akram Khan’s Giselle, Sadler’s Wells [Review]. <em>British Theatre Guide</em>. <a href="https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728" rel="noopener">britishtheatreguide.info&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2016.</span></li>
+    <li>Harss, M. (2019, November&nbsp;24). Bolshoi Ballet, Giselle (Ratmansky premiere), Moscow. <em>DanceTabs</em>. <a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" rel="noopener">dancetabs.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2019, the light of&nbsp;the&nbsp;Bolshoi staging.</span></li>
+    <li>Siegel, M. B. (2019, October&nbsp;1). Dance review: “Giselle” now, at&nbsp;the&nbsp;Boston Ballet. <em>The Arts Fuse</em>. <a href="https://artsfuse.org/189152/dance-review-giselle-now-at-the-boston-ballet/" rel="noopener">artsfuse.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2019, Boston Ballet.</span></li>
+    <li>Mead, D. (2022, December&nbsp;14). Clean, sleek, stylish: Badisches Staatsballett in&nbsp;David Dawson’s Giselle. <em>SeeingDance</em>. <a href="https://www.seeingdance.com/badisches-staatsballett-giselle-221214/" rel="noopener">seeingdance.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2008, Bert Dalhuysen’s moon.</span></li>
+    <li>Vostrikov, N. (2023, February&nbsp;17). Pacific Northwest Ballet, Giselle [Review]. <em>Ballet Herald</em>. <a href="https://www.balletherald.com/pacific-northwest-ballet-giselle-review-2023/" rel="noopener">balletherald.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2011, Randall G. Chiarelli’s light.</span></li>
+    <li>Sweeney, S. (2016, June&nbsp;2). Betroffenheit [Review]. <em>CriticalDance</em>. <a href="https://criticaldance.org/betroffenheit-crystal-pite-jonathan-young-kidd-pivot-electric-company-theatre/" rel="noopener">criticaldance.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used for:</b> 2027, Tom Visser’s way of&nbsp;working.</span></li>
+  </ul>
+
+  <h2 class="print">Pictures on&nbsp;the&nbsp;timeline</h2>
+  <p>Every picture is&nbsp;in&nbsp;the&nbsp;public domain, credited to&nbsp;the&nbsp;library that holds the&nbsp;copy.</p>
+  <ul class="src">
+    <li>Moynet, J. (1888), fig.&nbsp;23: a&nbsp;herse, a&nbsp;gas batten. From <em>L’envers du&nbsp;théâtre</em>, University of&nbsp;Toronto copy. <a href="https://archive.org/details/lenversdutht00moynuoft" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain. Cleaned and&nbsp;shown in&nbsp;negative.</span><span class="lic"><b>Used for:</b> 1720 to&nbsp;1822.</span></li>
+    <li>Moynet, J. (1888), fig.&nbsp;24: the&nbsp;gasman’s post. From <em>L’envers du&nbsp;théâtre</em>, University of&nbsp;Toronto copy. <a href="https://archive.org/details/lenversdutht00moynuoft" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain. Cleaned and&nbsp;shown in&nbsp;negative.</span><span class="lic"><b>Used for:</b> 1720 to&nbsp;1822.</span></li>
+    <li>Moynet, J. (1888), fig.&nbsp;53: a&nbsp;sun apparatus. From <em>L’envers du&nbsp;théâtre</em>, University of&nbsp;Toronto copy. <a href="https://archive.org/details/lenversdutht00moynuoft" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain. Cleaned.</span><span class="lic"><b>Used for:</b> 1846.</span></li>
+    <li>Figuier, L. (n.d.), fig.&nbsp;375: Edison’s dynamo for&nbsp;the&nbsp;Opéra. Wellcome Library copy. <a href="https://archive.org/details/b21496626_0005" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public Domain Mark&nbsp;1.0. Cleaned and&nbsp;shown in&nbsp;negative.</span><span class="lic"><b>Used for:</b> 1879 to&nbsp;1886.</span></li>
+    <li>Moynet, J. (1888): a&nbsp;cross-section of&nbsp;a&nbsp;stage, the&nbsp;first fly gallery and&nbsp;a&nbsp;trap. National Library of&nbsp;Poland (Polona), via Wikimedia Commons. <a href="sources.html#img-bs-section" rel="noopener">sources.html&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain. Record pages listed on&nbsp;the&nbsp;main sources page.</span><span class="lic"><b>Used for:</b> 1821 and&nbsp;1841, the&nbsp;Wilis’ traps.</span></li>
+    <li>Collignon, J. (1845). Giselle’s village, a&nbsp;vignette in&nbsp;<em>Les beautés de&nbsp;l’Opéra</em>. University of&nbsp;Toronto copy, Internet Archive. <a href="sources.html#src-beautes-1845" rel="noopener">sources.html&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain.</span><span class="lic"><b>Used for:</b> 1841, Giselle’s sets.</span></li>
+    <li>Nadar (Gaspard-Félix Tournachon). (about 1859). Emma Livry [Photograph]. Via Wikimedia Commons. <a href="sources.html#img-bs-livry" rel="noopener">sources.html&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain.</span><span class="lic"><b>Used for:</b> 1862, the cost of&nbsp;the&nbsp;flame.</span></li>
+  </ul>
+</main>
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.21</p>
+    </div>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html" aria-current="page">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/wings.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->
