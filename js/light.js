@@ -114,16 +114,17 @@ export const LIGHT = {
 // The whole Backstage room as one timeline: the light rows above, merged with the room's own pages (js/sections.js,
 // matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
 const MOMENTS = [
-  { row: '1720 to 1822' },
+  { row: '1720 to 1822', era: 'Before Giselle' },
   { year: '1805 to 1822', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', credit: 'Cicéri', role: 'Painter' },
   { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
-  { year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
+  { era: 'Giselle, 1841', year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
   { row: '1841', page: 1 },
   { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4] },
-  { row: '1846' },
+  { row: '1846', era: 'Arc light and flame' },
   { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
   { row: '1879 to 1886' },
-  ...['1985', '1997', '2008', '2011', '2016'].map((row) => ({ row })),
+  { row: '1985', era: 'Productions' },
+  ...['1997', '2008', '2011', '2016'].map((row) => ({ row })),
   { row: '2019', n: 0 }, { row: '2019', n: 1 }, { row: '2027' },
 ];
 
@@ -142,6 +143,7 @@ function build(spreads, media, opening) {
     let m;
     if (d.row) { const rs = LIGHT.rows.filter((r) => r.year === d.row); m = { ...rs[d.n || 0], lines: [...(rs[d.n || 0].lines || [])] }; }
     else m = { ...d, lines: [] };
+    if (d.era) m.era = d.era;
     const sp = d.page != null ? spreads[d.page] : null;
     if (sp) m.lines.push({ act: 0, t: sp.body, s: sp.sources, h: sp.h });
     if (d.opened && opening) m.lines.unshift({ act: 0, t: 'The hall in rue Le Peletier opened on 16 August 1821.', s: opening.sources });
@@ -180,19 +182,22 @@ async function init() {
 
   const P = document.createElement('section');
   P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
-  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)}</p><p class="ltp-count" aria-hidden="true"></p></header>`
+  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)}</p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
     + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
     + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
-    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
+    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}</div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
     + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
     + `</div><p class="ltp-hint">${esc(LIGHT.hint)}</p></nav>`;
   panel.parentNode.insertBefore(P, panel);
   const $ = (q) => P.querySelector(q);
   const yearEl = $('.ltp-year'), mid = $('.ltp-mid'), col = $('.ltp-col'), mark = $('.ltp-mark');
   const ticks = [...P.querySelectorAll('.ltp-track button')];
+  const eras = [...P.querySelectorAll('.ltp-eras button')];
+  for (const m of M) for (const f of m.figs || []) { const im = new Image(); im.decoding = 'async'; im.src = f.src; }   // every figure ready before it is needed
   let cur = -1, busy = 0, depth = 0, quiet = false;
 
-  // the year as character slots: only the figures that change roll over, quickly
+  // the year as an odometer: every changed figure rolls through the digits between the old year and the new one,
+  // all at once, the way a counter turns
   function setYear(y, still) {
     const want = y.split(' to ');
     while (yearEl.children.length > want.length) yearEl.lastChild.remove();
@@ -204,14 +209,19 @@ async function init() {
       chars.forEach((ch, ci) => {
         let slot = row.children[ci];
         if (!slot) { slot = document.createElement('span'); slot.className = 'ltp-slot'; row.appendChild(slot); }
-        const old = slot.lastElementChild;
-        if (old && old.textContent === ch && !old.classList.contains('out')) return;
-        const g = document.createElement('span'); g.className = 'ltp-g'; g.textContent = ch;
-        if (still || !old) { slot.replaceChildren(g); return; }
-        const delay = (li * 4 + ci) * 25;
-        g.style.animationDelay = old.style.animationDelay = `${delay}ms`;
-        old.classList.add('out'); g.classList.add('in'); slot.appendChild(g);
-        setTimeout(() => old.remove(), 360 + delay);
+        const was = slot.dataset.c;
+        slot.dataset.c = ch;
+        if (was === ch) return;
+        if (still || was == null || !/\d/.test(was + ch)) { slot.textContent = ch; return; }
+        const a = +was, b = +ch, up = b > a, seq = [];
+        for (let d = a; d !== b; d = up ? d + 1 : d - 1) seq.push(d);
+        seq.push(b);
+        const strip = document.createElement('span'); strip.className = 'ltp-strip';
+        (up ? seq : [...seq].reverse()).forEach((d) => { const g = document.createElement('span'); g.textContent = d; strip.appendChild(g); });
+        const k = seq.length - 1, end = `translateY(${(-100 * k) / (k + 1)}%)`;
+        slot.replaceChildren(strip);
+        const run = strip.animate([{ transform: up ? 'none' : end }, { transform: up ? end : 'none' }], { duration: 260 + k * 30, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)', fill: 'forwards' });
+        run.onfinish = () => { if (slot.dataset.c === ch) slot.textContent = ch; };
       });
     });
   }
@@ -221,14 +231,17 @@ async function init() {
     cur = i;
     setYear(m.year, still);
     $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name; $('.ltp-who').textContent = m.who;
-    $('.ltp-count').textContent = `${i + 1} / ${n}`;
+    $('.ltp-count span').textContent = `${i + 1} / ${n}`;
+    $('.ltp-prev').disabled = i === 0; $('.ltp-next').disabled = i === n - 1;
+    let e = i; while (e > 0 && !M[e].era) e--;
+    eras.forEach((b) => b.setAttribute('aria-current', String(+b.dataset.era === e)));
     ticks.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     mark.style.setProperty('--x', ticks[i].style.getPropertyValue('--x')); mark.style.setProperty('--o', ticks[i].style.getPropertyValue('--o'));
     mid.innerHTML = middle(m); col.innerHTML = text(m);
     if (!still) [mid, ...col.children].forEach((el, k) => { el.classList.remove('set'); void el.offsetWidth; el.style.animationDelay = `${k * 30}ms`; el.classList.add('set'); });
     col.scrollTop = 0;
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
-    busy = performance.now() + (still ? 0 : 220);
+    busy = performance.now() + (still ? 0 : 160);
     if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m, i)}`); }
   }
   const step = (d) => { if (performance.now() >= busy) show(Math.max(0, Math.min(n - 1, cur + d)), true); };
@@ -259,6 +272,9 @@ async function init() {
   });
   $('.ltp-back').addEventListener('click', leave);
   ticks.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
+  eras.forEach((b) => b.addEventListener('click', () => show(+b.dataset.era, true)));
+  $('.ltp-prev').addEventListener('click', () => show(cur - 1, true));
+  $('.ltp-next').addEventListener('click', () => show(cur + 1, true));
   P.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (d && !e.target.closest('.ltp-col')) { e.preventDefault(); step(d); }
