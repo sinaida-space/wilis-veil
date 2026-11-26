@@ -527,7 +527,16 @@ function samplePoints({ F, L }, N) {
 const BOOK_PLAIN = '<span class="bk-plain" aria-hidden="true"></span>';
 
 
-export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
+// Ballet 101 (ballet-101.html) walks the same hall as an evening: no rooms, no picking, the camera flown step by step.
+// One direction of view for every step (high over the street corner, the whole building in frame), so a step slides the
+// eye along the hall to its room instead of flying through walls.
+const TOUR_OFF = [-50, 48, -60];
+const TOUR_RISE = 0.45;   // halfway up: the plan's lines still drawn, the points already standing (the legible moment of the rise)
+const TOUR = Object.fromEntries(Object.entries({
+  rue: [[0, 4, -36], 27], auditorium: [[0, 5, -4], 28], pit: [[0, 2, 7], 29], act1: [[0, 4, 18], 28],
+  backstage: [[0, 14, 25], 26], act2: [[0, 4, 32], 28], foyer: [[0, 4, 45], 28], bows: [[0, 6, 4], 23],
+}).map(([k, [t, f]]) => [k, { e: t.map((v, i) => v + TOUR_OFF[i]), t, f, fog: 0.004 }]));
+export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour = false }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
   let gl = null, PP, UP = {}, PZ, PL, UL = {}, PFg, UF = {}, PC, UC = {}, vaP, vaL, nL = 0, built = 0, nDraw = 0, D = null;
@@ -565,7 +574,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
   // D3: room figures from js/media.js (D2): MEDIA[room] = [{ factId | index, src, alt, caption, credit, ref }].
   // A spread shows the entry whose factId matches the spread's id or whose index matches its position; none, no figure.
   let MEDIA = null;
-  import('./media.js').then((m) => {
+  if (!tour) import('./media.js').then((m) => {
     MEDIA = m.MEDIA || m.default || null; Object.keys(secPanels).forEach((k) => renderSec(k));
     const bk = MEDIA && Array.isArray(MEDIA.archive) && MEDIA.archive.find((x) => x && x.factId === 'book' && x.src);
     if (bk) { const im = new Image(); im.src = bk.src; im.alt = ''; im.decoding = 'async'; bookTag.replaceChildren(im); }
@@ -590,7 +599,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     nxt.onload = () => { nxt.classList.add('on'); cur.classList.remove('on'); };
     nxt.src = m.src; fig.hidden = false;
   }
-  for (const k of Object.keys(SEC_NAME)) {
+  for (const k of tour ? [] : Object.keys(SEC_NAME)) {
     const s = document.createElement('section');
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
     s.style.setProperty('--t', `var(--tint-${k})`);
@@ -701,9 +710,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
       secPanels[k].data = { ...d, spreads: d.spreads && d.spreads.length ? d.spreads : STUB.find((s) => s.id === k).spreads }; secPanels[k].i = 0; renderSec(k);
     }
   }
-  fillSections(STUB);
-  import('./sections.js').then((m) => fillSections(m.SECTIONS || m.default)).catch(() => {});
-  import('./light.js').catch(() => {});   // the light of Giselle: a score in the middle of Backstage
+  if (!tour) {
+    fillSections(STUB);
+    import('./sections.js').then((m) => fillSections(m.SECTIONS || m.default)).catch(() => {});
+    import('./light.js').catch(() => {});
+  }   // the light of Giselle: a score in the middle of Backstage
   // Relight: light.js asks for an act's tint on the Backstage points; it eases over 0.9 s, at once under reduced motion.
   const BASE_BK = TINT.backstage, toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
   let relit = null;
@@ -1165,9 +1176,25 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook }) {
     tier(i) { locked = i != null; if (locked) { level = i; upload(); nDraw = Math.min(built, TIERS[i]); } stats.dts.length = 0; need = true; },
     get stats() { return { fps: Math.round(stats.fps), level, points: nDraw, hdr: fmt && fmt.hdr }; },
     frame(sec = performance.now() / 1000) { time = sec; draw(); placeTags(); },   // draw now, for a throttled pane
+    land() { if (anim) { const a = anim; anim = null; cam = sample(a.keys, a.rev ? 0 : 1); a.done && a.done(); } need = true; },
     go, open, setHot, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; },
   };
-  return { open, close, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  // The evening (tour mode): the hall already risen, one room lit at a time, a short flight between steps.
+  const tourCam = (k) => { const c = TOUR[k] || TOUR.bows, p = portrait(); return { ...c, sx: p ? 0 : 0.3, sy: p ? 0.28 : 0 }; };
+  function tourTo(k, sec) {
+    if (!gl && !root.classList.contains('nogl')) { initGL(); upload(); }
+    const first = root.hidden; root.hidden = false; root.classList.add('risen', 'up'); root.classList.toggle('calm', calm());
+    rise = TOUR_RISE; stream = 0; fly = 0; room = sec || null; hot = null; setPhase('room');
+    const to = tourCam(k);
+    if (first || !cam) { cam = sample([to, to], 1); fresh = true; }
+    else if (calm() || !gl) dissolve(() => { cam = sample([to, to], 1); });
+    else { anim = { keys: [{ ...cam }, to], dur: 1.6, t0: performance.now(), onU: (u) => { stream = Math.sin(Math.PI * u) * 0.6; } }; }
+    need = true; tourOn(true);
+  }
+  function tourOn(on) { cancelAnimationFrame(raf); raf = 0; if (on && !root.hidden) { need = true; raf = requestAnimationFrame(loop); } }
+  if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
+
+  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */
