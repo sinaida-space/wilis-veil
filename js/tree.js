@@ -1,18 +1,19 @@
-// How the versions branch (comment 86): the family tree of Giselle in 3D, under the crystal on prism.html.
-// Time grows upward from the 1841 premiere. Three branches: staged again, rebuilt from records, retold; faint arcs
-// join versions that share people, companies or designs. Every link states its reason, taken from the version texts
-// in js/versions.js (and through them from the cited sources); no link is drawn that those texts do not name.
-// The labels are the buttons of the version list (#cr-list), positioned over a 2D canvas, so keyboard and screen
-// readers use the same list. Renders only while on screen and not under the Versions dialog. DRAFT copy.
+// The roots of the versions (comment 90): the family tree of Giselle as roots of light growing out of the crystal
+// into an Act II glade of light points (drawn in js/crystal-gl.js, steered by js/prism.js). Further out is later:
+// each version is a node at a distance set by its year; the roots branch by kind (staged again, rebuilt from records,
+// retold) and faint arcs join versions that share people, companies or designs. Every link states its reason, taken
+// from the version texts in js/versions.js (and through them from the cited sources); no link is drawn that those
+// texts do not name. The labels are the buttons of the version list (#cr-list), so keyboard and screen readers use
+// the same list. DRAFT copy.
 
 const NB = '\u00a0';
-const KIND = {
-  staged: { name: 'Staged again', dash: [], w: 1.6 },
-  rebuilt: { name: 'Rebuilt from records', dash: [5, 4], w: 1.3 },
-  retold: { name: 'Retold', dash: [], w: 0.7 },
-  shared: { name: 'Shared hands', dash: [1, 3], w: 0.8 },
+export const KIND = {
+  staged: { name: 'Staged again' },
+  rebuilt: { name: 'Rebuilt from records' },
+  retold: { name: 'Retold' },
+  shared: { name: 'Shared hands' },
 };
-const ANGLE = { staged: 0.35, rebuilt: 0.35 + 2.1, retold: 0.35 + 4.2 };
+const TYPE = { staged: 1, rebuilt: 2, retold: 3, shared: 4 };
 
 // from → to, the kind of link, and its reason in the words of the version texts.
 export const LINKS = [
@@ -43,96 +44,156 @@ export const LINKS = [
 ].map(([a, b, k, why]) => ({ a, b, k, why }));
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const FLOOR = -1.75, APEX = -1.32;          // the glade floor and the crystal's lower point (see js/crystal-gl.js)
+export const SLOT = { trunk: 25, node: 26 };        // uLit slots: 1..24 links, 25 the trunk, 26.. the versions
 
-export function tree(stage, list, LIST, panel) {
-  const cv = stage.querySelector('canvas');
-  const ctx = cv && cv.getContext('2d');
-  if (!ctx) return null;
+// A small seeded random, so the glade is the same on every visit.
+function rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+export function roots(LIST, opt = {}) {
+  const lite = !!opt.lite, R = rnd(1841);
   const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
   const byId = new Map(LIST.map((v, i) => [v.id, i]));
-  const Y0 = 1841, Y1 = Math.max(...LIST.map(yearOf)), H = 3.2;
-  // Time is drawn eased: the crowded last decades get more room; the year rings keep the scale readable.
-  const warp = (y) => Math.pow(Math.max(0, (y - Y0) / (Y1 - Y0)), 1.7);
-  const up = (y) => warp(y) * H;
+  const Y0 = 1841, Y1 = Math.max(...LIST.map(yearOf));
+  const warp = (y) => Math.pow(Math.max(0, Math.min(1, (y - Y0) / (Y1 - Y0))), 1.35);
+  const radius = (y) => 1.2 + 5.0 * warp(y);
+  const grown = (y) => 0.04 + 0.9 * warp(y);          // when, in the growth from 0 to 1, a year is reached
 
-  // Positions: the premiere at the foot of the trunk, every branch fanning out and upward with time.
+  // The first link that is not shared is a version's parent; its kind is the version's branch.
   const parent = new Map(), kindOf = new Map();
   for (const L of LINKS) if (L.k !== 'shared' && !parent.has(L.b)) { parent.set(L.b, L.a); kindOf.set(L.b, L.k); }
-  const branchOf = (id) => kindOf.get(id) || 'staged';
-  const P = LIST.map(() => [0, 0, 0]);
-  const groups = { staged: [], rebuilt: [], retold: [] };
-  LIST.forEach((v, i) => { if (v.id !== 'coralli') groups[branchOf(v.id)].push(i); });
-  for (const [k, ids] of Object.entries(groups)) {
-    ids.sort((p, q) => yearOf(LIST[p]) - yearOf(LIST[q]));
-    ids.forEach((i, n) => {
-      const t = warp(yearOf(LIST[i]));
-      const a = ANGLE[k] + ((n % 3) - 1) * 0.6 + (ids.length < 4 ? (n - 1) * 0.3 : 0);
-      const r = 0.4 + 1.0 * t + (n % 2) * 0.2;
-      P[i] = [Math.cos(a) * r, up(yearOf(LIST[i])), Math.sin(a) * r];
-    });
-  }
   const root = byId.get('coralli');
-  P[root] = [0, 0, 0];
 
-  // Every link as a 3D curve: out of the parent's stem, then bending toward the child.
-  const curves = LINKS.filter((L) => byId.has(L.a) && byId.has(L.b)).map((L) => {
-    const A = P[byId.get(L.a)], B = P[byId.get(L.b)], pts = [];
-    const Q = L.k === 'shared'
-      ? [(A[0] + B[0]) * 0.75, (A[1] + B[1]) / 2 + 0.25, (A[2] + B[2]) * 0.75]
-      : [A[0], A[1] + (B[1] - A[1]) * 0.7, A[2]];
-    for (let s = 0; s <= 20; s++) {
-      const t = s / 20, u = 1 - t;
-      pts.push([0, 1, 2].map((j) => u * u * A[j] + 2 * u * t * Q[j] + t * t * B[j]));
-    }
-    return { ...L, pts };
+  // Each branch owns a sector of the glade, wide in proportion to its versions; inside it, versions follow their year.
+  const ORDER = ['staged', 'rebuilt', 'retold'], GAP = 0.3;
+  const groups = { staged: [], rebuilt: [], retold: [] };
+  LIST.forEach((v, i) => { if (i !== root) groups[kindOf.get(v.id) || 'staged'].push(i); });
+  const weight = ORDER.map((k) => groups[k].length + 0.8), sum = weight.reduce((a, b) => a + b, 0);
+  const span = ORDER.map((_, n) => (Math.PI * 2 - GAP * 3) * weight[n] / sum);
+  const phi = LIST.map(() => 0), pos = LIST.map(() => [0, FLOOR + 0.03, 0]);
+  let a0 = -span[0] / 2;
+  ORDER.forEach((k, n) => {
+    const ids = groups[k].sort((p, q) => yearOf(LIST[p]) - yearOf(LIST[q]));
+    ids.forEach((i, m) => {
+      const f = phi[i] = a0 + span[n] * (m + 0.5) / ids.length, r = radius(yearOf(LIST[i]));
+      pos[i] = [r * Math.sin(f), FLOOR + 0.03, r * Math.cos(f)];
+    });
+    a0 += span[n] + GAP;
   });
+  phi[root] = -span[0] / 2 - GAP / 2;                  // the premiere sits under the crystal; it faces you from the gap
+  const S = LIST.map((v) => grown(yearOf(v)));
+  S[root] = 0.02;
 
-  // ---------- projection ----------
-  let W = 0, Hh = 0, dpr = 1, F = 1, yaw = -0.5, pitch = 0.16, cxs = 0, cys = 0;
-  const D = 6;
-  const fit = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    W = stage.clientWidth; Hh = stage.clientHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
-    F = Math.min((0.7 * Hh * D) / H, (W * D) / (W < 600 ? 3.1 : 3.6));
-    cxs = W / 2; cys = Hh * 0.53;
-  };
-  const proj = (p, out) => {
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    const x = p[0] * c + p[2] * s, z = -p[0] * s + p[2] * c, y = p[1] - H / 2;
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const y2 = y * cp - z * sp, z2 = y * sp + z * cp;
-    const k = F / (D + z2);
-    out[0] = cxs + x * k; out[1] = cys - y2 * k; out[2] = z2; out[3] = k;
-    return out;
-  };
-  const near = (z) => Math.max(0, Math.min(1, 1 - (z + 1.4) / 2.8));   // 1 in front, 0 at the back
-
-  // ---------- selection ----------
-  let sel = root, hover = -1;
-  const lit = { nodes: new Set(), links: new Set() };
-  const steps = (i) => {   // the primary road back to 1841, root first
-    const road = []; let id = LIST[i].id;
-    while (id) { road.unshift(id); id = parent.get(id); }
-    return road;
-  };
-  function light(i) {
-    lit.nodes.clear(); lit.links.clear();
-    const road = steps(i); road.forEach((id) => lit.nodes.add(id));
-    for (const c of curves) {
-      const onRoad = c.k !== 'shared' && road.includes(c.a) && road.includes(c.b) && parent.get(c.b) === c.a;
-      const extra = c.k !== 'shared' && c.b === LIST[i].id && parent.get(c.b) !== c.a;
-      const mine = c.k === 'shared' && (c.a === LIST[i].id || c.b === LIST[i].id);
-      if (onRoad || extra || mine) { lit.links.add(c); lit.nodes.add(c.a); lit.nodes.add(c.b); }
+  // ---------- points ----------
+  const out = [];
+  const put = (p, s, slot, type, seed, along) => out.push(p[0], p[1], p[2], s, slot, type, seed, along);
+  const dens = lite ? 17 : 30;
+  // Sample a curve evenly by length: f(t) gives a point, cb(point, t, distance) places it.
+  const walk = (f, step, cb) => {
+    const seg = []; let L = 0, prev = f(0);
+    for (let k = 1; k <= 64; k++) { const q = f(k / 64); L += Math.hypot(q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]); seg.push(L); prev = q; }
+    const n = Math.max(2, Math.round(L / step));
+    for (let j = 0; j <= n; j++) {
+      const d = (j / n) * L; let k = 0; while (k < 63 && seg[k] < d) k++;
+      const lo = k ? seg[k - 1] : 0, t = (k + (seg[k] - lo > 0 ? (d - lo) / (seg[k] - lo) : 0)) / 64;
+      cb(f(Math.min(1, t)), Math.min(1, t), d);
     }
-    say(i, road);
+    return L;
+  };
+  const far = LIST.map(() => 0);                       // distance along the roots from the crystal, for the flow of light
+  // The trunk: from the crystal's lower point down into the floor, where the premiere stands.
+  walk((t) => [0, APEX + (FLOOR + 0.02 - APEX) * t, 0], 1 / dens, (p, t, d) => put(p, 0.0 + 0.02 * t, SLOT.trunk, 8, R(), d * 0.25));
+  far[root] = APEX - FLOOR;
+
+  // Links in the order of their child's year, so a parent's distance is known before its children are drawn.
+  const tree = LINKS.map((L, n) => ({ ...L, n })).filter((L) => byId.has(L.a) && byId.has(L.b));
+  const ordered = tree.filter((L) => L.k !== 'shared').sort((p, q) => S[byId.get(p.b)] - S[byId.get(q.b)]);
+  ordered.forEach((L, idx) => {
+    const ia = byId.get(L.a), ib = byId.get(L.b), A = pos[ia], B = pos[ib], seed = R() * 6.28;
+    const rA = Math.hypot(A[0], A[2]), rB = Math.hypot(B[0], B[2]);
+    let dphi = phi[ib] - phi[ia]; while (dphi > Math.PI) dphi -= Math.PI * 2; while (dphi < -Math.PI) dphi += Math.PI * 2;
+    const curl = (idx % 2 ? 1 : -1) * 0.75;
+    const base = (t) => {
+      let r, f;
+      if (ia === root) { r = 0.12 + (rB - 0.12) * t; f = phi[ib] + curl * Math.pow(1 - t, 1.6); }
+      else { r = rA + (rB - rA) * t; f = phi[ia] + dphi * (t * t * (3 - 2 * t)); }
+      const env = Math.sin(Math.PI * t);                // roots meander, never in a straight line
+      r += (0.1 * Math.sin(t * 9.4 + seed) + 0.05 * Math.sin(t * 23 + seed * 2.3)) * env;
+      f += (0.13 * Math.sin(t * 4.7 + seed * 1.7) + 0.04 * Math.sin(t * 15 + seed)) * env;
+      return [r * Math.sin(f), FLOOR + 0.015 + 0.02 * Math.sin(t * 11 + seed), r * Math.cos(f)];
+    };
+    const type = TYPE[L.k], step = 1 / (dens * (L.k === 'retold' ? 0.7 : 1));
+    const sA = S[ia], sB = S[ib], d0 = far[ia];
+    const len = walk(base, step, (p, t, d) => {
+      if (L.k === 'rebuilt' && ((d * 2.4) % 1) > 0.62) return;     // rebuilt from records: a dashed root
+      put(p, sA + (sB - sA) * t, L.n + 1, type, R(), (d0 + d) * 0.25);
+    });
+    if (!far[ib]) far[ib] = d0 + len;
+    // Rootlets: fine side roots that never light, so the main roots read as living things.
+    const every = lite ? 0.85 : 0.5;
+    for (let d = 0.35; d < len - 0.2; d += every * (0.7 + R() * 0.6)) {
+      const t = d / len, p0 = base(t), p1 = base(Math.min(1, t + 0.01));
+      let tx = p1[0] - p0[0], tz = p1[2] - p0[2]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+      const side = R() < 0.5 ? -1 : 1, turn = side * (0.5 + R() * 0.6), bend = side * (R() * 1.2);
+      const ln = (0.2 + R() * 0.45) * (0.6 + 0.4 * t), s0 = sA + (sB - sA) * t;
+      walk((u) => {
+        const ang = turn + bend * u, c = Math.cos(ang), s = Math.sin(ang);
+        const dx = tx * c - tz * s, dz = tx * s + tz * c;
+        return [p0[0] + dx * ln * u, FLOOR + 0.01, p0[2] + dz * ln * u];
+      }, lite ? 1 / 14 : 1 / 24, (p, u) => put(p, s0 + 0.04 * u, L.n + 1, 5, R(), u));
+    }
+  });
+  // Shared hands: arcs of sparse light over the glade, from one version to the other.
+  tree.filter((L) => L.k === 'shared').forEach((L) => {
+    const ia = byId.get(L.a), ib = byId.get(L.b), A = pos[ia], B = pos[ib];
+    const h = 0.35 + 0.1 * Math.hypot(A[0] - B[0], A[2] - B[2]);
+    walk((t) => [A[0] + (B[0] - A[0]) * t, FLOOR + 0.03 + h * Math.sin(Math.PI * t), A[2] + (B[2] - A[2]) * t], lite ? 0.16 : 0.1,
+      (p, t) => put(p, Math.max(S[ia], S[ib]) + 0.02 + 0.03 * t, L.n + 1, 4, R(), t));
+  });
+  // The versions themselves.
+  LIST.forEach((v, i) => put(pos[i], S[i], SLOT.node + i, 6, 0.9, 0));
+  // Faint year rings: 1900, 1950, 2000.
+  const rings = [1900, 1950, 2000].map((y) => {
+    const r = radius(y), n = Math.round((Math.PI * 2 * r) / (lite ? 0.14 : 0.09));
+    for (let k = 0; k < n; k++) { const f = (k / n) * Math.PI * 2; put([r * Math.sin(f), FLOOR + 0.005, r * Math.cos(f)], grown(y), 0, 7, R(), 0); }
+    return { y, r, s: grown(y) };
+  });
+  // The glade: light points on the floor and motes over it, thicker in tufts around the versions.
+  const N = lite ? 1300 : 3000;
+  for (let k = 0; k < N; k++) {
+    let x, z, s;
+    if (R() < 0.3) {
+      const i = Math.floor(R() * LIST.length), g = Math.sqrt(-2 * Math.log(R() + 1e-6)) * 0.45, f = R() * 6.283;
+      x = pos[i][0] + Math.cos(f) * g; z = pos[i][2] + Math.sin(f) * g; s = S[i] + 0.02 + R() * 0.05;
+    } else {
+      const r = 0.6 + 7.8 * Math.sqrt(R()), f = R() * 6.283;
+      x = r * Math.sin(f); z = r * Math.cos(f); s = 0.06 + 0.85 * Math.min(1, r / 7.5) + R() * 0.06;
+    }
+    put([x, FLOOR + 0.01 + R() * 0.05, z], s, 0, 0, R(), 0);
   }
-  function say(i, road) {
-    if (!panel) return;
+
+  // ---------- the road of a version, and what it lights ----------
+  const steps = (i) => { const road = []; let id = LIST[i].id; while (id) { road.unshift(id); id = parent.get(id); } return road; };
+  const lit = new Float32Array(48);
+  function light(i) {
+    lit.fill(0);
+    const road = steps(i), nodes = new Set(road), me = LIST[i].id;
+    tree.forEach((c) => {
+      const onRoad = c.k !== 'shared' && road.includes(c.b) && parent.get(c.b) === c.a;
+      const extra = c.k !== 'shared' && c.b === me && parent.get(c.b) !== c.a;
+      const mine = c.k === 'shared' && (c.a === me || c.b === me);
+      if (onRoad || extra || mine) { lit[c.n + 1] = 1; nodes.add(c.a); nodes.add(c.b); }
+    });
+    lit[SLOT.trunk] = 1;
+    nodes.forEach((id) => { lit[SLOT.node + byId.get(id)] = 1; });
+    lit[SLOT.node + i] = 2;
+    return { lit, any: i !== root, road, nodes };
+  }
+  function say(i, road, panels, openLabel) {
     const v = LIST[i], me = v.id;
     const row = (id) => { const w = LIST[byId.get(id)]; return `<span class="tr-sy">${yearOf(w)}</span> <b>${esc(w.name)}</b>`; };
     let h = `<p class="tr-now">${row(me)}</p>`;
-    if (me === 'coralli') h += `<p class="tr-why">The${NB}premiere. Every line on${NB}the${NB}tree begins${NB}here.</p>`;
+    if (me === 'coralli') h += `<p class="tr-why">The${NB}premiere. Every root begins${NB}here.</p>`;
     else {
       h += '<ol class="tr-steps">';
       road.forEach((id, n) => {
@@ -144,141 +205,53 @@ export function tree(stage, list, LIST, panel) {
     }
     const more = LINKS.filter((x) => (x.k === 'shared' && (x.a === me || x.b === me)) || (x.k !== 'shared' && x.b === me && parent.get(me) !== x.a));
     if (more.length) h += `<ul class="tr-also">${more.map((x) => `<li data-k="${x.k}"><em>${x.k === 'shared' ? KIND.shared.name : `Also ${KIND[x.k].name.toLowerCase()}`}</em> ${row(x.a === me ? x.b : x.a)}<span class="tr-why">${x.why}</span></li>`).join('')}</ul>`;
-    panel.innerHTML = h;
+    if (openLabel) h += `<button type="button" class="cr-open" data-open="${i}">${openLabel}</button>`;
+    panels.forEach((p) => { if (p) p.innerHTML = h; });
   }
+  return { phi, pos, rings, root, points: new Float32Array(out), light, say, steps };
+}
 
-  // ---------- drawing ----------
-  const items = [...list.children];
-  const tmp = [0, 0, 0, 0], tmp2 = [0, 0, 0, 0];
-  function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, Hh);
-    // Year rings around the trunk, faint, with the year at the left.
-    ctx.font = '600 12px "Libre Franklin", system-ui, sans-serif';
-    ringBox.length = 0;
-    for (const yr of [1850, 1900, 1950, 2000]) {
-      const y = up(yr); ctx.beginPath();
-      for (let s = 0; s <= 48; s++) { const a = (s / 48) * 6.283; proj([Math.cos(a) * 1.5, y, Math.sin(a) * 1.5], tmp); s ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); }
-      ctx.strokeStyle = 'rgba(196,193,187,0.07)'; ctx.lineWidth = 1; ctx.setLineDash([]); ctx.stroke();
-      proj([0, y, 0], tmp); const rx = Math.max(4, tmp[0] - 1.5 * tmp[3] - 40);
-      ctx.fillStyle = 'rgba(149,146,141,0.7)'; ctx.fillText(String(yr), rx, tmp[1] + 4); ringBox.push([rx - 2, tmp[1] - 8, rx + 32, tmp[1] + 8]);
-    }
-    // Links: the road of the chosen version bright, everything else quiet.
-    const any = lit.links.size > 0;
-    for (const c of curves) {
-      const on = lit.links.has(c);
-      if (c.k === 'shared' && !on) continue;
-      ctx.beginPath(); let z = 0;
-      c.pts.forEach((p, s) => { proj(p, tmp); z += tmp[2]; s ? ctx.lineTo(tmp[0], tmp[1]) : ctx.moveTo(tmp[0], tmp[1]); });
-      const dz = near(z / c.pts.length);
-      const a = on ? 0.95 : (any ? 0.16 : 0.4) * (0.45 + 0.55 * dz);
-      ctx.setLineDash(KIND[c.k].dash); ctx.lineCap = 'butt';
-      ctx.lineWidth = KIND[c.k].w * (on ? 1.4 : 1);
-      ctx.strokeStyle = `rgba(242,240,236,${a.toFixed(3)})`;
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    // Nodes: crisp points, larger in front; the chosen one gets a ring.
-    const me = hover >= 0 ? hover : sel;
-    P.forEach((p, i) => {
-      proj(p, tmp2); const dz = near(tmp2[2]), on = lit.nodes.has(LIST[i].id);
-      S[i][0] = tmp2[0]; S[i][1] = tmp2[1]; S[i][2] = dz;
-      const r = i === me ? 4.5 : on ? 3.5 : 2 + 1.2 * dz;
-      ctx.fillStyle = `rgba(242,240,236,${on || i === me ? 1 : (any ? 0.3 : 0.5) + 0.45 * dz})`;
-      ctx.beginPath(); ctx.arc(tmp2[0], tmp2[1], r, 0, 6.283); ctx.fill();
-      if (i === me) { ctx.strokeStyle = 'rgba(242,240,236,0.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tmp2[0], tmp2[1], 10, 0, 6.283); ctx.stroke(); }
-    });
-    place(me, any);
-  }
-
-  // Labels never overlap: the chosen version first, then its road, then front to back. Each label tries the right
-  // of its point, then the left, with its name, then the year alone; a label with no room hides until focused.
-  const S = LIST.map(() => [0, 0, 0]);
-  const ringBox = [];
-  const order = LIST.map((_, i) => i);
+// Labels: the version list's buttons, placed beside their nodes so that none overlap. The chosen version first, then
+// its road, then front to back. Each tries the right of its point, then the left, with its name, then the year alone;
+// a label with no room hides until focused.
+export function labels(list, box) {
+  const items = [...list.children], LH = 20;
   let wFull = [], wYear = [];
   const measure = () => {
-    items.forEach((li) => li.classList.remove('tr-far', 'tr-hide', 'tr-left'));
+    items.forEach((li) => li.classList.remove('tr-far', 'tr-hide'));
     wFull = items.map((li) => li.firstElementChild.offsetWidth);
     items.forEach((li) => li.classList.add('tr-far'));
     wYear = items.map((li) => li.firstElementChild.offsetWidth);
     items.forEach((li) => li.classList.remove('tr-far'));
   };
-  const LH = 20;
-  function place(me, any) {
-    const rank = (i) => (i === me ? 1e3 : lit.nodes.has(LIST[i].id) ? 100 : 0) + S[i][2];
+  const order = items.map((_, i) => i);
+  // S[i] = [x, y, nearness 0..1, on screen], in CSS pixels of the box; keep = boxes no label may cover.
+  function place(S, me, nodes, keep, W, H) {
+    const rank = (i) => (i === me ? 1e3 : nodes.has(i) ? 100 : 0) + S[i][2];
     order.sort((p, q) => rank(q) - rank(p));
-    const boxes = S.map(([x, y]) => [x - 5, y - 5, x + 5, y + 5]);   // every point is an obstacle
-    const free = (b, self) => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= Hh && boxes.every((o, k) => k === self || o[2] <= b[0] || o[0] >= b[2] || o[3] <= b[1] || o[1] >= b[3]);
-    for (const r of ringBox) boxes.push(r);   // the year rings' labels too
-    let k = boxes.length;
+    const boxes = S.map(([x, y]) => [x - 5, y - 5, x + 5, y + 5]).concat(keep);
+    const free = (b, self) => b[0] >= 4 && b[2] <= W - 4 && b[1] >= 0 && b[3] <= H && boxes.every((o, k) => k === self || o[2] <= b[0] || o[0] >= b[2] || o[3] <= b[1] || o[1] >= b[3]);
     for (const i of order) {
-      const [x, y, dz] = S[i], li = items[i]; if (!li) continue;
+      const [x, y, dz, on] = S[i], li = items[i]; if (!li) continue;
       let pick = null;
-      for (const [w, far] of [[wFull[i], false], [wYear[i], true]]) {
-        for (const left of i === root ? [true, false] : [false, true]) {
+      if (on) for (const [w, far] of [[wFull[i], false], [wYear[i], true]]) {
+        for (const left of [false, true]) {
           const bx = left ? x - 12 - w : x + 12, b = [bx, y - LH / 2, bx + w, y + LH / 2];
-          if (free(b, i)) { pick = { b, far, left }; break; }
+          if (free(b, i)) { pick = { b, far }; break; }
         }
         if (pick) break;
       }
-      if (!pick && i === me) pick = { b: [x + 12, y - LH / 2, x + 12 + wFull[i], y + LH / 2], far: false, left: false };
-      if (pick) boxes[k++] = pick.b;
+      if (!pick && i === me && on) pick = { b: [Math.min(x + 12, W - wFull[i] - 4), y - LH / 2, 0, 0], far: false };
+      if (pick) boxes.push(pick.b);
       li.classList.toggle('tr-hide', !pick);
       li.classList.toggle('tr-far', !!pick && pick.far);
-      li.classList.toggle('tr-left', !!pick && pick.left);
       li.classList.toggle('tr-me', i === me);
-      const bx = pick ? pick.b[0] : x + 12;
+      const bx = pick ? pick.b[0] : Math.max(4, Math.min(x + 12, W - 140));
       li.style.transform = `translate(${bx.toFixed(1)}px, ${(y - LH / 2).toFixed(1)}px)`;
-      li.style.opacity = i === me || lit.nodes.has(LIST[i].id) ? 1 : (any ? 0.4 : 0.55) + 0.45 * dz;
+      li.style.opacity = i === me || nodes.has(i) ? 1 : 0.5 + 0.45 * dz;
     }
   }
-
-  // Pointing at a point works like pointing at its label (the label may be hidden for room); a click opens it.
-  const nearest = (e) => {
-    const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    let best = -1, d = 14 * 14;
-    S.forEach(([sx, sy], i) => { const q = (sx - x) ** 2 + (sy - y) ** 2; if (q < d) { d = q; best = i; } });
-    return best;
-  };
-
-  // ---------- loop and input ----------
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let now = 0, last = 0, raf = 0, seen = false, inside = false, drag = null, vel = 0;
-  const covered = () => { const d = document.getElementById('versions'); return !!(d && !d.hidden); };
-  const loop = (t) => {
-    raf = 0;
-    if (covered()) { setTimeout(run, 400); return; }
-    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; now = t / 1000;
-    if (!drag) { if (Math.abs(vel) > 0.01) { yaw += vel * dt; vel *= Math.pow(0.05, dt); } else if (!calm && !inside) yaw += dt * 0.09; }
-    draw();
-    if (seen && !document.hidden && !calm) raf = requestAnimationFrame(loop);
-  };
-  const run = () => { if (seen && !document.hidden && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
-  const once = () => { if (!raf) raf = requestAnimationFrame(loop); };
-
-  stage.classList.add('tr-on');
-  fit(); measure(); light(sel);
-  if (document.fonts) document.fonts.ready.then(() => { measure(); once(); });
-  new ResizeObserver(() => { fit(); once(); }).observe(stage);
-  new IntersectionObserver((es) => { seen = es[0].isIntersecting; run(); }).observe(stage);
-  document.addEventListener('visibilitychange', run);
-
-  stage.addEventListener('pointerenter', () => { inside = true; });
-  stage.addEventListener('pointerleave', () => { inside = false; });
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = { x: e.clientX, x0: e.clientX }; vel = 0; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => { if (!drag) { if (e.target.closest('button')) return; const i = nearest(e); if (i !== hover && (i >= 0 || hover >= 0)) { hover = i; light(i >= 0 ? i : sel); stage.style.cursor = i >= 0 ? 'pointer' : ''; once(); } return; } const dx = e.clientX - drag.x; drag.x = e.clientX; yaw += dx * 0.008; vel = dx * 0.008 * 60; once(); });
-  const end = (e) => { const tap = drag && Math.abs(e.clientX - drag.x0) < 5; drag = null; run(); if (tap && e.type === 'pointerup') { const i = nearest(e); if (i >= 0) items[i].querySelector('button').click(); } };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-
-  // Pointing at or focusing a version lights its road; leaving returns to the version the crystal shows.
-  const at = (e) => { const b = e.target.closest('[data-i]'); return b ? +b.dataset.i : -1; };
-  list.addEventListener('pointerover', (e) => { const i = at(e); if (i >= 0 && i !== hover) { hover = i; light(i); once(); } });
-  list.addEventListener('pointerout', (e) => { if (!list.contains(e.relatedTarget)) { hover = -1; light(sel); once(); } });
-  list.addEventListener('focusin', (e) => { const i = at(e); if (i >= 0) { hover = i; light(i); once(); } });
-  list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget)) { hover = -1; light(sel); once(); } });
-
-  return { mark(i) { if (i === sel) return; sel = i; if (hover < 0) { light(i); once(); } } };
+  return { measure, place };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
