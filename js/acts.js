@@ -37,7 +37,7 @@ export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
     credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. Internet Archive. Public domain by\u00a0age.' },
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
-    credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public domain by\u00a0age.' },
+    credit: 'Anna Pavlova and Michael Mordkin in a scene from Giselle, 1910. University of Washington Libraries, Sayre collection. Public domain by\u00a0age.' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
     credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library. Public\u00a0domain in\u00a0the\u00a0United States (NYPL).' },
