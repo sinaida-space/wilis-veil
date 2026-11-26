@@ -38,8 +38,8 @@ const PAIRS = [
     cap: 'Olga Spessivtseva, whose Giselle survives on a 1932 film', ref: 'src-macaulay-qa' },
   { id: 'markova', src: 'archive/1948-markova-van-vechten-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Alicia Markova, 1948',
     cap: 'Alicia Markova, judged the dominant Giselle from 1934 to 1959', ref: 'src-macaulay-qa' },
-  { id: 'albrecht', bg: '#0b0b0b', src: 'assets/albrecht.webp', fit: 'contain', pos: '50% 50%', alt: 'Albrecht cut from the 1841 print Valse favorite',
-    cap: 'Albrecht, from the 1841 print Valse favorite, danced by Grisi and Petipa', ref: 'src-valse-1841' },
+  { id: 'albrecht', bg: '#0b0b0b', src: 'assets/albrecht.webp', fit: 'contain', pos: '50% 50%', alt: 'Albrecht cut from the 1841 sheet-music illustration of Grisi and Petipa',
+    cap: 'Albrecht, from the 1841 sheet-music illustration, danced by Grisi and Petipa', ref: 'src-valse-1841' },
 ];
 const T = {
   title: 'Pairs',

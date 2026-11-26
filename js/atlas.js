@@ -24,7 +24,7 @@ export const THEATRES = [
     id: 'majesty', g: 'premieres', w: 1280, h: 896, name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
     img: '1842-her-majestys-theatre-haymarket-shepherd.webp', pos: '50% 50%',
     alt: 'A hand-coloured print of the Haymarket opera house seen from Pall Mall East: a long stone frontage with an arcade at street level, carriages and walkers in front.',
-    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket, from Pall Mall East”, engraved by M. Dubourg, published 1828. Public domain.',
+    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket”, print, 1827–28. Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Italian_Opera_House,_Haymarket_by_Thomas_Hosmer_Shepherd_1827-28.JPG',
     why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
     spots: [
@@ -37,7 +37,7 @@ export const THEATRES = [
     id: 'kamenny', g: 'premieres', w: 1600, h: 986, name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
     img: '1886-bolshoi-kamenny-theatre.webp', pos: '50% 50%',
     alt: 'A black-and-white photograph of a long neoclassical theatre with a pillared portico on a wide square, a carriage and a few people in front.',
-    credit: 'Bolshoi Kamenny Theatre, photograph of 1886, author unknown, from G. K. Lukomsky, Old Petersburg. Public domain.',
+    credit: 'Bolshoi Kamenny Theatre before its demolition, 1886, author unknown, from G. K. Lukomsky, Old Petersburg (1917). Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Bolshoi_Kamenny_Theatre,_1886.jpg',
     why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
     spots: [
@@ -94,7 +94,7 @@ export const THEATRES = [
     id: 'bolshoi', g: 'travels', w: 1600, h: 1196, name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
     img: '1856-bolshoi-theatre-zichy.webp', pos: '50% 50%',
     alt: 'A painting of the Bolshoi Theatre auditorium in Moscow: a huge crystal chandelier, tiers of gilded boxes full of spectators, and a royal party in the large central box.',
-    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, from the coronation album of Alexander II. Public domain.',
+    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, chromolithograph from the Coronation Book of Alexander II. Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Performance_in_the_Bolshoi_Theatre.JPG',
     why: 'Alexei Ratmansky’s Giselle premiered at the Bolshoi on 21 November 2019, built from the notations of 1899 and 1903 and Justamant’s manuscript.',
     spots: [
