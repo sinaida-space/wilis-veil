@@ -21,6 +21,7 @@ const SRC = {
   btg: L('British Theatre Guide', 'https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728'),
   harss: L('DanceTabs, 2019', 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/'),
   baker: L('Boston Ballet, Baker interview', 'https://www.bostonballet.org/stories/brandon-stirling-baker-lighting-design/'),
+  siegel: L('The Arts Fuse, 2019', 'https://artsfuse.org/189152/dance-review-giselle-now-at-the-boston-ballet/'),
   inger: L('Paris Opéra, Giselle 2027', 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle'),
   visser: L('Paris Opéra, Tom Visser', 'https://www.operadeparis.fr/en/artists/tom-visser'),
 };
@@ -28,9 +29,9 @@ const YT = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 // act: 1 or 2 labels a line with its act; 0 for both. level: how strongly the moment relights the stage.
 export const LIGHT = {
-  title: 'The light of Giselle',
-  lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. Each year on the timeline is a moment in the light of Giselle, from the candles of the old Opéra to Paris in 2027.',
-  hint: 'Scroll, swipe or use the arrow keys to move through time.',
+  title: 'The stage and its light',
+  lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. The timeline follows the stage that made such light possible, from the candles of the old Opéra to Paris in 2027.',
+  hint: 'Scroll, swipe or use the arrow keys. The browser’s back button steps back in time.',
   rows: [
     { year: '1720 to 1822', level: 0.2, name: 'Paris Opéra', who: 'Candles, oil lamps, then gas',
       lines: [
@@ -43,12 +44,10 @@ export const LIGHT = {
         { src: 'assets/light/herse.webp', w: 900, h: 565, alt: 'Engraving of a gas batten: a long metal hood with a row of gas jets, hung on chains.', cap: 'A herse: a sheet-iron hood over a row of gas jets, hung on chains above the stage. Moynet, 1888, fig. 23.' },
         { src: 'assets/light/gazier.webp', w: 900, h: 754, alt: 'Engraving of a wall of gas taps under painted labels, with a chair at the left.', cap: 'The gasman’s post: taps for the footlights, the side lights, the house and the battens. Moynet, 1888, fig. 24.' },
       ] },
-    { year: '1841', level: 0.45, name: 'Paris Opéra', who: 'Sets by Cicéri, gas lighting',
+    { quote: { t: '“La lueur bleue d’une lune très-vive”', by: 'Gautier, libretto of Giselle, Act II' }, year: '1841', level: 0.45, name: 'Paris Opéra', who: 'Gas light and a blue moon',
       lines: [
         { act: 1, t: 'Gautier opens Act I on a grape harvest: “il fait à peine jour”, it is barely day.', s: [SRC.gautier] },
         { act: 2, t: '“La lueur bleue d’une lune très-vive”, the blue glow of a very bright moon, lights a scene “d’un aspect froid et vaporeux”, cold and misty.', s: [SRC.gautier] },
-        { act: 2, t: 'The dance historian Jane Pritchard links the supernatural mood of Act II to the gas lighting of the Salle Le Peletier, which made moonlight and ghostly effects stronger.', s: [SRC.enb, SRC.opera19] },
-        { act: 2, t: 'Serge Lifar called Cicéri “a great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”, as the Opéra quotes him.', s: [SRC.opera] },
         { act: 2, t: 'In the synopsis of the Paris Opéra, the first light of day forces the ghosts to flee.', s: [SRC.opera] },
       ],
       watch: { u: YT('rqm-JMVe1Pc'), t: 'Paris Opéra trailer' } },
@@ -69,40 +68,41 @@ export const LIGHT = {
       figs: [
         { src: 'assets/light/dynamo.webp', w: 760, h: 899, alt: 'Engraving of a heavy dynamo: two tall iron electromagnets over a horizontal armature on a cast-iron bed.', cap: 'Edison’s dynamo for the Opéra, 1886. Figuier, Les merveilles de la science, supplement, fig. 375.' },
       ] },
-    { year: '1985', level: 1, name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
+    { quote: { t: '“Painterly lighting that evokes mood and sculpts movement”', by: 'The MacArthur Foundation on Jennifer Tipton' }, year: '1985', level: 1, name: 'Peter Wright, The Royal Ballet', who: 'Original lighting by Jennifer Tipton, re-created by David Finn',
       lines: [
         { act: 0, t: 'Naming Tipton a Fellow in 2008, the MacArthur Foundation praised her “painterly lighting that evokes mood and sculpts movement” and said she pioneered white light in theatre and dance.', s: [SRC.rbo, SRC.mac] },
       ],
       watch: { u: YT('ynbDOO6qoeo'), t: 'Royal Ballet and Opera trailer' } },
-    { year: '1997', level: 1, name: 'Boris Eifman, Red Giselle', who: 'Production design by Slava Okunev',
+    { quote: { t: '“Imaginative, eerie lighting effects”', by: 'Misha Berson, The Seattle Times' }, year: '1997', level: 1, name: 'Boris Eifman, Red Giselle', who: 'Production design by Slava Okunev',
       lines: [
         { act: 0, t: 'Misha Berson saw a shifting environment of moving mirrors, splashes of bright colour and “imaginative, eerie lighting effects”.', s: [SRC.seattle] },
       ],
       watch: { u: YT('K7-eMk3WkF8'), t: 'Eifman Ballet video' } },
-    { year: '2008', level: 1, name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
+    { credit: 'Bert Dalhuysen', year: '2008', level: 1, name: 'David Dawson, Semperoper Ballett', who: 'Lighting by Bert Dalhuysen',
       lines: [], watch: { u: YT('gaY-2sUUcqA'), t: 'Semperoper excerpt' }, s: [SRC.semper] },
-    { year: '2011', level: 1, name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
+    { credit: 'Randall G. Chiarelli', year: '2011', level: 1, name: 'Pacific Northwest Ballet', who: 'Lighting by Randall G. Chiarelli',
       lines: [
         { act: 0, t: 'In Marian Smith’s notes for the company, every element of the ballet, the lighting among them, helps communicate the contrast between the real world and the unreal one.', s: [SRC.pnb] },
       ],
       watch: { u: YT('2F2ULPppCGE'), t: 'Pacific Northwest Ballet video' } },
-    { year: '2016', level: 1, name: 'Akram Khan, English National Ballet', who: 'Lighting by Mark Henderson',
+    { quote: { t: '“Strong conelike spots of thick, misty air”', by: 'NYU Ballet Center' }, year: '2016', level: 1, name: 'Akram Khan, English National Ballet', who: 'Lighting by Mark Henderson',
       lines: [
         { act: 0, t: 'The NYU Ballet Center reviewer writes that the lighting “bathes the dancers in ruby reds, heavy chiaroscuro, and strong conelike spots of thick, misty air”.', s: [SRC.nyu] },
         { act: 0, t: 'Vera Liber calls it “dark, murky and disturbing”.', s: [SRC.btg] },
       ],
       watch: { u: YT('EHPT8IglL0s'), t: 'English National Ballet trailer' } },
-    { year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
+    { credit: 'Alexei Ratmansky', role: 'Staging', year: '2019', level: 1, name: 'Alexei Ratmansky, Bolshoi Theatre', who: 'Staged from the sources of the period',
       lines: [
         { act: 0, t: 'When the clock strikes midnight, Marina Harss writes, lights begin to flicker in the trees, though their slightly neon tinge mars the effect.', s: [SRC.harss] },
       ],
       watch: { u: YT('xFFuKfyhVuE'), t: 'Bolshoi Theatre video' } },
-    { year: 'Boston', level: 1, name: 'Boston Ballet', who: 'Brandon Stirling Baker, lighting director, in his own words',
+    { quote: { t: '“Icy shafts from the sides, twinkling projections, and blue-lit fogs”', by: 'Marcia B. Siegel, The Arts Fuse' }, year: '2019', level: 1, name: 'Boston Ballet', who: 'Directed by Larissa Ponomarenko, lighting by Brandon Stirling Baker',
       lines: [
         { act: 1, t: 'An aesthetic “filled with hope, sunlight, and humanity”, inspired by a storybook romance.', s: [SRC.baker] },
         { act: 2, t: '“A cold afterlife lacking any sense of natural color.” The contrast, he says, “directly matched the choreography”.', s: [SRC.baker] },
+        { act: 0, t: 'After the “dawn-to-noon effects” of the first act, Marcia B. Siegel writes, the forest scene was “a spectacle in itself”.', s: [SRC.siegel] },
       ] },
-    { year: '2027', level: 1, name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
+    { credit: 'Tom Visser', year: '2027', level: 1, name: 'Johan Inger, Paris Opéra', who: 'Lighting by Tom Visser',
       lines: [
         { act: 0, t: 'The Opéra’s biography says Visser began in musical theatre at 18, moved into contemporary dance at 24, and has lit work by Crystal Pite, Alexander Ekman and Inger.', s: [SRC.inger, SRC.visser] },
       ],
@@ -111,46 +111,90 @@ export const LIGHT = {
 };
 
 
+// The whole Backstage room as one timeline: the light rows above, merged with the room's own pages (js/sections.js,
+// matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
+const MOMENTS = [
+  { row: '1720 to 1822' },
+  { year: '1805 to 1822', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', credit: 'Cicéri', role: 'Painter' },
+  { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
+  { year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
+  { row: '1841', page: 1 },
+  { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4] },
+  { row: '1846' },
+  { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
+  { row: '1879 to 1886' },
+  ...['1985', '1997', '2008', '2011', '2016'].map((row) => ({ row })),
+  { row: '2019', n: 0 }, { row: '2019', n: 1 }, { row: '2027' },
+];
+
 const GAS = [0.93, 0.86, 0.68], DIM = [0.42, 0.40, 0.37];   // one accent, a pale gas flame; the stage relights toward it
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const links = (s) => (s || []).map((x) => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}&nbsp;↗</a>`).join(' ');
 const ACT = { 1: 'Act I', 2: 'Act II' };
 const lerp = (a, b, t) => a + (b - a) * t;
 const toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 const reduced = () => document.documentElement.classList.contains('reduce') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const yearLines = (y) => y.split(' to ');                  // a span stacks: 1720 over 1822
+const first = (y) => +y.slice(0, 4);
+const slug = (m, i) => `${m.year.replace(/ to /, '-')}-${i + 1}`;
+const Y0 = 1720, Y1 = 2027;
 
-function column(r) {
-  const srcs = [...new Set([...(r.s || []), ...r.lines.flatMap((l) => l.s || [])])];
-  return `<p class="ltp-name">${esc(r.name)}</p><p class="ltp-who">${esc(r.who)}</p>`
-    + r.lines.map((l) => `<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
-    + (r.figs || []).map((f) => `<figure class="ltp-fig${f.glow ? ' glow' : ''}"><img src="${esc(f.src)}" width="${f.w}" height="${f.h}" alt="${esc(f.alt)}" loading="lazy" decoding="async"><figcaption>${esc(f.cap)}</figcaption></figure>`).join('')
-    + `<p class="ltp-src">${links(srcs)}${r.watch ? `<br><a href="${esc(r.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(r.watch.t)}&nbsp;↗</a>` : ''}</p>`;
+function build(spreads, media, opening) {
+  return MOMENTS.map((d) => {
+    let m;
+    if (d.row) { const rs = LIGHT.rows.filter((r) => r.year === d.row); m = { ...rs[d.n || 0], lines: [...(rs[d.n || 0].lines || [])] }; }
+    else m = { ...d, lines: [] };
+    const sp = d.page != null ? spreads[d.page] : null;
+    if (sp) m.lines.push({ act: 0, t: sp.body, s: sp.sources, h: sp.h });
+    if (d.opened && opening) m.lines.unshift({ act: 0, t: 'The hall in rue Le Peletier opened on 16 August 1821.', s: opening.sources });
+    if (d.media) m.figs = d.media.map((k) => media.find((x) => x.index === k)).filter(Boolean)
+      .map((x) => ({ src: x.src, alt: x.alt, glow: true, cap: `${x.caption}. ${x.credit}.` }));   // the room's scans and photographs keep their own tones
+    return m;
+  });
 }
 
-function init() {
-  const panel = document.getElementById('pel-backstage');
-  if (!panel) return;
-  const rows = LIGHT.rows, n = rows.length;
-  // the way in, at the end of the room's column
-  const intro = document.createElement('section');
-  intro.className = 'lt-intro'; intro.setAttribute('aria-label', LIGHT.title);
-  intro.innerHTML = `<h4 class="lt-title">${esc(LIGHT.title)}</h4><p class="lt-lede">${esc(LIGHT.lede)}</p><button type="button" class="lt-start">Open the timeline</button>`;
-  panel.querySelector('.pel-sp').after(intro);
-  // the poster
-  const P = document.createElement('section');
-  P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', LIGHT.title);
-  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to Backstage</button><p class="ltp-title">${esc(LIGHT.title)}</p><p class="ltp-count" aria-hidden="true"></p></header>`
-    + `<nav class="ltp-index" aria-label="Years">${rows.map((r, i) => `<button type="button" data-i="${i}">${esc(r.year)}</button>`).join('')}</nav>`
-    + `<div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><div class="ltp-col" aria-live="polite"></div><p class="ltp-hint">${esc(LIGHT.hint)}</p>`;
-  panel.parentNode.insertBefore(P, panel);
-  const yearEl = P.querySelector('.ltp-year'), col = P.querySelector('.ltp-col'), count = P.querySelector('.ltp-count'), sr = P.querySelector('.ltp-sr');
-  const idx = [...P.querySelectorAll('.ltp-index button')];
-  let cur = -1, busy = 0;
+function middle(m) {
+  if (m.figs && m.figs.length) return `<div class="ltp-figs n${Math.min(m.figs.length, 2)}">` + m.figs.slice(0, 2).map((f) => `<figure class="ltp-fig${f.glow ? ' glow' : ''}"><img src="${esc(f.src)}" alt="${esc(f.alt)}" decoding="async"><figcaption>${esc(f.cap)}</figcaption></figure>`).join('') + '</div>';
+  if (m.quote) return `<blockquote class="ltp-quote"><p>${esc(m.quote.t)}</p><footer>${esc(m.quote.by)}</footer></blockquote>`;
+  if (m.credit) return `<p class="ltp-credit"><span>${esc(m.role || 'Lighting')}</span>${esc(m.credit)}</p>`;
+  return '';
+}
 
-  // the year as rows of character slots; a slot whose figure changes rolls the old one up and the new one in from below
+function text(m) {
+  const srcs = [...new Map([...(m.s || []), ...m.lines.flatMap((l) => l.s || [])].map((x) => [x.u, x])).values()];
+  return m.lines.map((l) => `${l.h ? `<h5 class="ltp-h">${esc(l.h)}</h5>` : ''}<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
+    + `<ul class="ltp-src">${srcs.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}&nbsp;↗</a></li>`).join('')}`
+    + `${m.watch ? `<li><a href="${esc(m.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(m.watch.t)}&nbsp;↗</a></li>` : ''}</ul>`;
+}
+
+async function init() {
+  const panel = document.getElementById('pel-backstage'), root = panel && panel.closest('.pel');
+  if (!panel) return;
+  let spreads = [], media = [], opening = null;
+  try {
+    const [sec, med] = await Promise.all([import('./sections.js'), import('./media.js')]);
+    const all = sec.SECTIONS || [];
+    spreads = (all.find((x) => x.id === 'backstage') || {}).spreads || [];
+    opening = all.flatMap((x) => x.spreads || []).find((x) => /opened on 16\sAugust 1821/.test(x.body || '')) || null;
+    media = (med.MEDIA && med.MEDIA.backstage) || [];
+  } catch (e) { /* the light rows stand alone */ }
+  const M = build(spreads, media, opening).filter((m) => m && m.year), n = M.length;
+
+  const P = document.createElement('section');
+  P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
+  P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)}</p><p class="ltp-count" aria-hidden="true"></p></header>`
+    + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
+    + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
+    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
+    + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
+    + `</div><p class="ltp-hint">${esc(LIGHT.hint)}</p></nav>`;
+  panel.parentNode.insertBefore(P, panel);
+  const $ = (q) => P.querySelector(q);
+  const yearEl = $('.ltp-year'), mid = $('.ltp-mid'), col = $('.ltp-col'), mark = $('.ltp-mark');
+  const ticks = [...P.querySelectorAll('.ltp-track button')];
+  let cur = -1, busy = 0, depth = 0, quiet = false;
+
+  // the year as character slots: only the figures that change roll over, quickly
   function setYear(y, still) {
-    const want = yearLines(y);
+    const want = y.split(' to ');
     while (yearEl.children.length > want.length) yearEl.lastChild.remove();
     want.forEach((txt, li) => {
       let row = yearEl.children[li];
@@ -164,56 +208,79 @@ function init() {
         if (old && old.textContent === ch && !old.classList.contains('out')) return;
         const g = document.createElement('span'); g.className = 'ltp-g'; g.textContent = ch;
         if (still || !old) { slot.replaceChildren(g); return; }
-        const delay = (li * 4 + ci) * 55;
+        const delay = (li * 4 + ci) * 25;
         g.style.animationDelay = old.style.animationDelay = `${delay}ms`;
         old.classList.add('out'); g.classList.add('in'); slot.appendChild(g);
-        setTimeout(() => old.remove(), 700 + delay);
+        setTimeout(() => old.remove(), 360 + delay);
       });
     });
   }
-  function show(i) {
-    if (i === cur || i < 0 || i >= n) return;
-    const still = reduced() || cur < 0, r = rows[i];
+  function show(i, push) {
+    if (i < 0 || i >= n || i === cur) return;
+    const still = reduced() || cur < 0, m = M[i];
     cur = i;
-    setYear(r.year, still);
-    sr.textContent = r.year;
-    count.textContent = `${i + 1} / ${n}`;
-    idx.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-    col.innerHTML = column(r);
-    if (!still) [...col.children].forEach((el, k) => { el.style.animationDelay = `${120 + k * 70}ms`; el.classList.add('set'); });
+    setYear(m.year, still);
+    $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name; $('.ltp-who').textContent = m.who;
+    $('.ltp-count').textContent = `${i + 1} / ${n}`;
+    ticks.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    mark.style.setProperty('--x', ticks[i].style.getPropertyValue('--x')); mark.style.setProperty('--o', ticks[i].style.getPropertyValue('--o'));
+    mid.innerHTML = middle(m); col.innerHTML = text(m);
+    if (!still) [mid, ...col.children].forEach((el, k) => { el.classList.remove('set'); void el.offsetWidth; el.style.animationDelay = `${k * 30}ms`; el.classList.add('set'); });
     col.scrollTop = 0;
-    dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], r.level))) } }));
-    busy = performance.now() + (still ? 0 : 420);
+    dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
+    busy = performance.now() + (still ? 0 : 220);
+    if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m, i)}`); }
   }
-  const step = (d) => { if (performance.now() >= busy) show(Math.max(0, Math.min(n - 1, cur + d))); };
-  function open(i = 0) { P.hidden = false; panel.classList.add('lt-away'); cur = -1; show(i); P.focus({ preventScroll: true }); }
+  const step = (d) => { if (performance.now() >= busy) show(Math.max(0, Math.min(n - 1, cur + d)), true); };
+  const fromHash = () => { const h = location.hash.match(/^#backstage\/.*-(\d+)$/); return h ? Math.min(n - 1, Math.max(0, +h[1] - 1)) : 0; };
+  // the room opens straight into the timeline; its own column steps aside
+  function open() {
+    P.hidden = false; panel.classList.add('lt-away'); cur = -1;
+    const st = history.state;
+    if (st && st.wv === 'bs') { depth = st.d; show(st.i); }
+    else { const i = fromHash(); depth = 0; show(i); depth = 1; history.pushState({ wv: 'bs', i, d: 1 }, '', `#backstage/${slug(M[i], i)}`); }
+    P.focus({ preventScroll: true });
+  }
   function close() {
     P.hidden = true; panel.classList.remove('lt-away'); cur = -1;
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: null } }));
+    const st = history.state;
+    if (st && st.wv === 'bs' && !quiet) { quiet = true; history.go(-st.d); }   // leaving by the site's own button unwinds the moments
+    depth = 0;
   }
-  intro.querySelector('.lt-start').addEventListener('click', () => open(0));
-  P.querySelector('.ltp-back').addEventListener('click', () => { close(); intro.querySelector('.lt-start').focus(); });
-  idx.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  const leave = () => root && root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  addEventListener('popstate', (e) => {
+    if (quiet) { quiet = false; return; }
+    const st = e.state;
+    if (st && st.wv === 'bs') {
+      if (P.hidden) { const b = document.querySelector('button[data-room="backstage"]:not(.pel-tag)'); if (b) b.click(); return; }
+      depth = st.d; show(st.i);
+    } else if (!P.hidden) { quiet = true; leave(); quiet = false; }
+  });
+  $('.ltp-back').addEventListener('click', leave);
+  ticks.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
   P.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (d && !e.target.closest('.ltp-col')) { e.preventDefault(); step(d); }
-    if (e.key === 'Home') show(0); if (e.key === 'End') show(n - 1);
-    if (e.key === 'Escape') { close(); intro.querySelector('.lt-start').focus(); }
+    if (e.key === 'Home') show(0, true); if (e.key === 'End') show(n - 1, true);
   });
-  let acc = 0;
+  let acc = 0, accT = 0;
   P.addEventListener('wheel', (e) => {
-    if (e.target.closest('.ltp-col') && col.scrollHeight > col.clientHeight + 2) return;   // the column scrolls itself when it is long
-    e.preventDefault(); acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(acc) > 60) { step(Math.sign(acc)); acc = 0; }
+    if (e.target.closest('.ltp-col') && col.scrollHeight > col.clientHeight + 2) return;   // a long column scrolls itself
+    e.preventDefault();
+    if (performance.now() - accT > 300) acc = 0; accT = performance.now();
+    acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (Math.abs(acc) > 50) { step(Math.sign(acc)); acc = 0; }
   }, { passive: false });
   let sw = null;
-  P.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !e.target.closest('a, button, .ltp-col')) sw = [e.clientX, e.clientY]; });
+  P.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !e.target.closest('a, button')) sw = [e.clientX, e.clientY]; });
   P.addEventListener('pointerup', (e) => {
     if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
-    const d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);   // sideways only: up and down scroll the text
   });
-  const sync = () => { if (panel.hidden && !P.hidden) close(); };
+  const sync = () => { if (panel.hidden && !P.hidden) close(); else if (!panel.hidden && P.hidden) open(); };
   new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  sync();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
