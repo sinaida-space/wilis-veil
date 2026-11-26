@@ -23,6 +23,7 @@ const SRC = {
   baker: L('Boston Ballet, Baker interview', 'https://www.bostonballet.org/stories/brandon-stirling-baker-lighting-design/'),
   siegel: L('The Arts Fuse, 2019', 'https://artsfuse.org/189152/dance-review-giselle-now-at-the-boston-ballet/'),
   serie: L('Sérié, Robert le diable, Bru Zane', 'https://bruzanemediabase.com/sites/default/files/2024-01/robert_le_diable_serie_en.pdf'),
+  appia: L('Appia, Die Musik und die Inscenierung, 1899', 'https://archive.org/details/diemusikunddiein00appi'),
   mccandless: L('McCandless, A Method of Lighting the Stage', 'https://archive.org/details/methodoflighting00mcca'),
   skelton: L('Skelton, Handbook of Dance Stagecraft, 1955', 'https://www.d.umn.edu/~mharvey/handbook5511.html'),
   halogen: L('Edison Tech Center, Halogen lamps', 'https://edisontechcenter.org/halogen.html'),
@@ -146,7 +147,13 @@ const MOMENTS = [
   { row: '1846', era: 'Arc light and flame' },
   { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
   { row: '1879 to 1886' },
-  { era: 'Light as a craft', year: '1932', level: 0.9, name: 'Stanley McCandless', who: 'A Method of Lighting the Stage, first published 1932, quoted from the edition of 1947',
+  { era: 'Light as a craft', year: '1899', level: 0.75, name: 'Adolphe Appia', who: 'Die Musik und die Inscenierung, Munich, 1899',
+    quote: { t: '“Wahres Licht ist der Sohn der Nacht”', by: 'Appia, p. 49. True light is the son of night (our translation)' },
+    lines: [
+      { act: 0, t: 'By light, Appia writes in a footnote, he means “aktives, gestaltendes Licht”, active, shaping light, more than the mere fact of seeing.', s: [SRC.appia] },
+      { act: 0, t: 'He lists four ways of lighting the stage at once and calls the footlight, which lights scenery and singers from the front and from below, “diese merkwürdige Mißgeburt unserer Theater”, this strange freak of our theatres.', s: [SRC.appia] },
+    ] },
+  { year: '1932', level: 0.9, name: 'Stanley McCandless', who: 'A Method of Lighting the Stage, first published 1932, quoted from the edition of 1947',
     quote: { t: '“Something more than a medium to promote visibility”', by: 'Stanley McCandless, p. 13' },
     lines: [
       { act: 0, t: 'Light, McCandless writes, “becomes a determining element in the composition of a stage picture”, and it creates “that intangible dramatic essence called mood”.', s: [SRC.mccandless] },
