@@ -8,6 +8,9 @@ const L = (t, u) => ({ t, u });
 const SRC = {
   gautier: L('Gautier, libretto, 1882', 'https://fr.wikisource.org/wiki/Giselle'),
   opera: L('Paris Opéra, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'),
+  peletier: L('Paris Opéra, Salle Le Peletier', 'https://www.operadeparis.fr/en/about/history/salle-le-peletier'),
+  kaufmann: L('Architectonographie des théâtres, 2nd series, 1840', 'https://archive.org/details/architectonograp01donn'),
+  moynet75: L('Moynet, L’envers du théâtre, 1875', 'https://archive.org/details/lenversdutheatre0000mjmo'),
   opera19: L('Paris Opéra, the 19th century', 'https://www.operadeparis.fr/en/about/history/the-paris-opera-in-the-19th-century'),
   enb: L('English National Ballet, Skeaping', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   moynet: L('Moynet, L’envers du théâtre, 1888', 'https://archive.org/details/lenversdutht00moynuoft'),
@@ -46,7 +49,7 @@ const YT = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 // act: 1 or 2 labels a line with its act; 0 for both. level: how strongly the moment relights the stage.
 export const LIGHT = {
-  title: 'The stage and its light',
+  title: 'The stage, its machines and its\u00a0light',
   lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. The timeline follows the stage that made such light possible, from the candles of the old Opéra to Paris in 2027.',
   hint: 'Scroll, swipe or use the arrow keys. The browser’s back button steps back in time.',
   rows: [
@@ -135,12 +138,21 @@ export const LIGHT = {
 };
 
 
+// what each moment is about: the light, the machines of the stage, or the life behind it
+const KIND = { light: 'Light', machine: 'Machinery', life: 'Backstage life' };
+
 // The whole Backstage room as one timeline: the light rows above, merged with the room's own pages (js/sections.js,
 // matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
 const MOMENTS = [
   { row: '1720 to 1822', era: 'Before Giselle' },
   { year: '1805', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', quote: { t: '“A great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”', by: 'Serge Lifar on Cicéri, quoted by the Paris Opéra' } },
-  { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
+  { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true, kind: 'machine' },
+  { year: '1821', level: 0.35, kind: 'machine', name: 'From the Rue de Richelieu', who: 'The old machines move house',
+    quote: { t: '“Sets, stage machinery, but also woodwork and carpentry”', by: 'The Paris Opéra on what Debret reused' },
+    lines: [
+      { act: 0, t: 'Building the Salle Le Peletier, the architect Debret reused many parts of the theatre in the Rue de Richelieu, the Opéra writes: sets, stage machinery, woodwork and carpentry.', s: [SRC.peletier] },
+      { act: 0, t: 'The house opened on 16 August 1821, seven months late, with room for 1,800 spectators.', s: [SRC.peletier] },
+    ] },
   { year: '1822', level: 0.4, name: 'Paris Opéra', who: 'Gas comes to the Opéra',
     quote: { t: '“No modern stage could afford to be without it.”', by: 'Frederick Penzel on gas, 1978' },
     lines: [
@@ -162,9 +174,15 @@ const MOMENTS = [
       { act: 0, t: 'Crossing the rays of lamps of different tints, a writer he quotes explains, could produce “strange twilight and soft moonlight effects”.', s: [SRC.penzel] },
       { act: 0, t: 'With lenses came the first spotlights, and the follow spot that chased the dancer across the stage.', s: [SRC.penzel] },
     ] },
+  { year: '1840', level: 0.4, kind: 'machine', name: 'The flies of the Salle Le Peletier', who: 'A builder’s critique, one year before Giselle',
+    quote: { t: '“Des accidents très graves”', by: 'Architectonographie des théâtres, 2nd series, 1840, p. 121. Very serious accidents (our translation)' },
+    lines: [
+      { act: 0, t: 'Nine roof trusses span the stage of the Opéra in the Rue Le Peletier, the volume of 1840 records.', s: [SRC.kaufmann] },
+      { act: 0, t: 'Its author regrets that the gridiron does not reach over the service galleries. The lines must then turn through indirect pulleys, hidden from view and often unreliable, which can cause delays, breakages and even very serious accidents.', s: [SRC.kaufmann] },
+    ] },
   { era: 'Giselle, 1841', year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
   { row: '1841', page: 1 },
-  { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4] },
+  { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4], kind: 'machine' },
   { row: '1846', era: 'Arc light and flame' },
   { year: '1861', level: 0.6, name: 'The old Paris Opéra', who: 'A safer footlight',
     quote: { t: '“Stories of actors set afire by them are innumerable.”', by: 'Frederick Penzel on gas footlights' },
@@ -173,11 +191,51 @@ const MOMENTS = [
       { act: 0, t: 'In July 1861 the firm of Melon and Lecoq rebuilt the Opéra’s footlights: the burners sat eighty centimetres below the stage, enclosed, their light thrown up by curved reflectors through ground glass.', s: [SRC.penzel] },
       { act: 0, t: '“The eyes of the actors are not dazzled,” The Builder reported.', s: [SRC.penzel] },
     ] },
-  { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
+  { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5], kind: 'life' },
+  { year: '1873', level: 0.7, kind: 'life', name: 'Salle Le Peletier', who: 'The fire',
+    quote: { t: '“Nearly everything was destroyed in the blaze”', by: 'The Paris Opéra' },
+    lines: [
+      { act: 0, t: 'The Opéra dates the great fire to 28 October 1873. Sets, costumes and scores were lost.', s: [SRC.peletier] },
+      { act: 0, t: 'The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.', s: [SRC.peletier] },
+      { act: 0, t: 'The Palais Garnier was not yet finished, so the company moved to the Salle Ventadour in the meantime.', s: [SRC.peletier] },
+    ] },
   { year: '1875', level: 0.8, name: 'The new Paris Opéra', who: 'Charles Garnier’s building, gas at its largest', credit: '960', role: 'Gas jets on 88 stopcocks',
     lines: [
       { act: 0, t: 'Garnier’s Opéra opened on 5 January 1875. Its lighting ran through more than twenty-eight miles of gas piping, Penzel writes, and its gas table had eighty-eight stopcocks controlling 960 jets.', s: [SRC.penzel] },
       { act: 0, t: 'The French called the gas table the jeu d’orgue. At the Opéra it was over ten metres long and sat in front of and below the apron, where the lighting man could see the effect of each cue.', s: [SRC.penzel] },
+    ] },
+  { year: '1875', level: 0.8, kind: 'life', name: 'Eight in the morning', who: 'A Paris stage wakes up, after Moynet',
+    figs: [{ src: 'assets/light/moynet-morning.webp', glow: true, w: 700, h: 1116, alt: 'Engraving of an empty stage in half-light: a ragged border of painted cloths overhead, flats against the wall, a stool and a table before a tall iron net that closes off the house.', cap: 'The theatre at eight in the morning, the iron net down. Moynet, 1888, fig. 1.' }], s: [SRC.moynet],
+    quote: { t: '“Il est huit heures du matin, le théâtre s’éveille”', by: 'Moynet. It is eight in the morning, the theatre wakes (our translation)' },
+    lines: [
+      { act: 0, t: 'Moynet walks his reader through a Paris theatre of his own day. In place of the front curtain stands an iron net on an iron frame, a precaution against fire.', s: [SRC.moynet75] },
+      { act: 0, t: 'By the fireman on duty lie buckets, a dozen axes, as many hooks on long poles, sponges on poles and a dozen leather hoses.', s: [SRC.moynet75] },
+      { act: 0, t: 'Two machinists wind up the iron curtain. In theatre speech one “appuie” a cloth when raising it and “charge” it when lowering it.', s: [SRC.moynet75] },
+      { act: 0, t: 'Two or three shadows with lanterns sweep the house and look for things the audience forgot or lost the night before.', s: [SRC.moynet75] },
+    ] },
+  { year: '1875', level: 0.8, kind: 'machine', name: 'Under the stage', who: 'The floor, the traps and the cellars, after Moynet',
+    figs: [{ src: 'assets/light/moynet-plan.webp', w: 900, h: 748, alt: 'Plan of a large stage: on the left the floor divided into planes, on the right the timber frame of the cellar below.', cap: 'Plan of a large theatre: the floor on the left, the cellar on the right. Moynet, 1888, fig. 5.' }], s: [SRC.moynet],
+    quote: { t: '“Pour la sûreté des danseurs, chaussés très légèrement”', by: 'Moynet, p. 43. For the safety of the dancers, whose shoes are very light (our translation)' },
+    lines: [
+      { act: 0, t: 'The stage floor is mobile, Moynet writes: it can vanish in a few minutes and be put back as fast.', s: [SRC.moynet75] },
+      { act: 0, t: 'It is cut into planes, and the planes into traps and costières, the slots through which the masts that carry the scenery run.', s: [SRC.moynet75] },
+      { act: 0, t: 'The slots usually stay open for the scene changes. Above all before a ballet, they are closed with wooden rods shod with iron, for the safety of the dancers.', s: [SRC.moynet75] },
+      { act: 0, t: 'Below there are usually three cellar levels, and in a well-organised theatre a fourth and a fifth. They are counted from the stage down.', s: [SRC.moynet75] },
+    ] },
+  { year: '1875', level: 0.8, kind: 'machine', name: 'In the flies', who: 'How a flight worked, after Moynet',
+    quote: { t: '“L’effet est gracieux et saisissant”', by: 'Moynet on the flight, p. 83. The effect is graceful and striking (our translation)' },
+    lines: [
+      { act: 0, t: 'In a flight, Moynet explains, a chariot hangs from wires. As the wires shorten while the rig travels across the stage, the two movements combine into a slanting, rising course.', s: [SRC.moynet75] },
+      { act: 0, t: 'Such flights made up most theatre machines of the previous century, he writes. With the pagan gods gone they had become almost curiosities, though one still saw them.', s: [SRC.moynet75] },
+      { act: 0, t: 'The effect works best when no very bright sky hangs behind the wires.', s: [SRC.moynet75] },
+    ] },
+  { year: '1875', level: 0.8, kind: 'machine', name: 'Weather by hand', who: 'Thunder, snow and wind, after Moynet',
+    figs: [{ src: 'assets/light/moynet-wind.webp', w: 800, h: 524, alt: 'Engraving of a wind machine: a slatted wooden drum on a timber frame, with a toothed wheel and a crank at one end.', cap: 'A machine for making wind. Moynet, 1888, fig. 54.' }], s: [SRC.moynet],
+    quote: { t: '“Imitant, à s’y méprendre, le sifflement du vent”', by: 'Moynet on the wind machine. Mimicking the whistle of the wind to perfection (our translation)' },
+    lines: [
+      { act: 0, t: 'Distant thunder comes from a sheet of iron shaken faster and faster. Once, Moynet writes, a barrow with polygonal wheels, loaded with stones, was rolled along the corridors of the flies.', s: [SRC.moynet75] },
+      { act: 0, t: 'Snow is mostly small pieces of paper, scattered by the handful by stagehands on the flying bridges. White wool clippings were tried and given up as too costly.', s: [SRC.moynet75] },
+      { act: 0, t: 'For wind, a cylinder turned by a crank rubs against a stretched silk cloth, and the silk makes a continuous grinding.', s: [SRC.moynet75] },
     ] },
   { row: '1879 to 1886' },
   { era: 'Light as a craft', year: '1899', level: 0.75, name: 'Adolphe Appia', who: 'Die Musik und die Inscenierung, Munich, 1899',
@@ -264,7 +322,9 @@ function middle(m) {
 
 function text(m) {
   const srcs = [...new Map([...(m.s || []), ...m.lines.flatMap((l) => l.s || [])].map((x) => [x.u, x])).values()];
-  return m.lines.map((l) => `${l.h ? `<h5 class="ltp-h">${esc(l.h)}</h5>` : ''}<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
+  const pull = m.quote && m.figs && m.figs.length   // the figures hold the middle, so the quote heads the column
+    ? `<blockquote class="ltp-pull"><p>${esc(m.quote.t)}</p><footer>${esc(m.quote.by)}</footer></blockquote>` : '';
+  return pull + m.lines.map((l) => `${l.h ? `<h5 class="ltp-h">${esc(l.h)}</h5>` : ''}<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
     + `<ul class="ltp-src">${srcs.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}&nbsp;↗</a></li>`).join('')}`
     + `${m.watch ? `<li><a href="${esc(m.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(m.watch.t)}&nbsp;↗</a></li>` : ''}</ul>`;
 }
@@ -292,10 +352,10 @@ async function init() {
   const P = document.createElement('section');
   P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
   P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)} <a class="ltp-srcs" href="sources.html#stage-lighting">Sources and&nbsp;licences</a></p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
-    + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
+    + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-kind"></p><p class="ltp-name"></p><p class="ltp-who"></p></div>`
     + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
-    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}</div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
-    + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
+    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}<span class="ltp-keys">${Object.entries(KIND).map(([k, t]) => `<span data-kind="${k}">${t}</span>`).join('')}</span></div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
+    + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" data-kind="${m.kind || 'light'}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
     + `</div><p class="ltp-hint">${esc(LIGHT.hint)}</p></nav>`;
   panel.parentNode.insertBefore(P, panel);
   const $ = (q) => P.querySelector(q);
@@ -340,7 +400,8 @@ async function init() {
     const still = reduced() || cur < 0, m = M[i];
     cur = i;
     setYear(m.year, still);
-    $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name; $('.ltp-who').textContent = m.who;
+    $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name;
+    const kd = $('.ltp-kind'); kd.textContent = KIND[m.kind || 'light']; kd.dataset.kind = m.kind || 'light'; $('.ltp-who').textContent = m.who;
     $('.ltp-count span').textContent = `${i + 1} / ${n}`;
     $('.ltp-prev').disabled = i === 0; $('.ltp-next').disabled = i === n - 1;
     let e = i; while (e > 0 && !M[e].era) e--;
