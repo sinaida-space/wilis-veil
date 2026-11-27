@@ -25,7 +25,7 @@
 <style>
 .doc h3:where(:not(.vs *)) { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
 .doc ul:where(:not(.vs *)), .doc ol:where(:not(.vs *)) { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
 .site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
@@ -81,7 +81,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .sp-kind { font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--silver); }
-.doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: #dedbd5; }
+.doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--night-text); }
 .doc .sp-turn .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); }
 .sp-arc { margin-top: 10vh; }
 .doc .sp-arc p { max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
@@ -109,15 +109,15 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .tl-card h3 { margin: 6px 0 0; font-size: 20px; line-height: 26px; }
 .tl-card h3 button { padding: 0; font: inherit; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .doc .tl-p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
-.doc .tl-n { margin: 10px 0 6px; font-size: 14px; line-height: 20px; color: #b9c6d8; }
+.doc .tl-n { margin: 10px 0 6px; font-size: 14px; line-height: 20px; color: var(--moon-note); }
 .doc .tl-card ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 6px; }
-.doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: #dedbd5; }
+.doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: var(--night-text); }
 .tl-card li b { font-weight: 700; color: var(--paper); }
 .tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
 .lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
 .lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
-.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb0c8; }
-.lb-v { font-size: 14px; line-height: 18px; color: #dfe6f0; cursor: pointer; }
+.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moon-label); }
+.lb-v { font-size: 14px; line-height: 18px; color: var(--moon-text); cursor: pointer; }
 .lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
 .crp-more h2 { margin-top: calc(var(--bl) * 3); }
@@ -126,7 +126,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .crp .cr-lenses li { margin: 0; font-size: inherit; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 12px; }
 .crp .cr-lenses button { display: block; width: 100%; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; }
 .crp .cr-lenses h3 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.crp .cr-lenses p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 26px; color: #dedbd5; }
+.crp .cr-lenses p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 26px; color: var(--night-text); }
 .crp .cr-lenses button:hover h3, .crp .cr-lenses button:focus-visible h3 { text-decoration-thickness: 2px; }
 /* The version page on this page: paper, set as a Swiss poster on twelve columns. The name runs large across the
    sheet; the four short answers stand in four columns under hairlines; the history reads in a measure with its
@@ -148,6 +148,9 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .vs .vs-ctx p { font-size: 17px; line-height: 26px; }
 .vs .vs-foot { grid-column: 1 / 13 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
 .vs .vs-foot .lc-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
+@media (min-width: 761px) and (max-width: 1199px) {
+  .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .vs .vs-toc { grid-column: 1 / 13; grid-row: 3; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; border-top: 2px solid var(--pi); padding-top: 10px; }
 .vs .vs-toc > .vs-tl:first-of-type, .vs .vs-toc > .vs-prisms { grid-column: 1 / 4; }
 .vs .vs-toc > .vs-tl:nth-of-type(2), .vs .vs-toc > ol { grid-column: 4 / 13; grid-row: 1; }
