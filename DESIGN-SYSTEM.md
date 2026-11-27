@@ -62,7 +62,7 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 ## Pages and chrome
 
 - `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
-- Every page carries the same top bar (lily and wordmark home, Menu on the right) and the same Menu sheet: chapters, the walk, readings, then the reading links. The index omits the chapters, its plan shows them. Behaviour in `js/wings.js`, reading-page styles in `css/chrome.css`.
+- Every page carries the same top bar (lily and wordmark home, Menu on the right) and the same Menu sheet: chapters, the walk, readings, then the reading links. Behaviour in `js/wings.js`, reading-page styles in `css/chrome.css`.
 - Every reading page ends on the same three-column footer: about, pages, contact, then the legal line.
 
 ## Components

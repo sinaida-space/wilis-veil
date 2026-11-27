@@ -693,7 +693,7 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 
 /* One index: the rooms on the plan are the menu. At rest an introduction stands where the
    chapters were; resting on a room raises its figure and sets its chapter large in that place, with its pages under it.
-   The room names stay while a figure is up, so the reader can move from room to room; only the leaders step back. */
+   The room names stay while a figure is up, so the reader can move from room to room; the leaders stay too. */
 .gx-intro { margin: 0; font: 700 clamp(28px, min(3vw, 5.4vh), 56px) / 1.08 var(--font); letter-spacing: -0.03em; color: var(--paper); max-width: 16em;
   clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease) 0.2s, opacity 0.4s var(--ease); }
 .gx.on .gx-intro { clip-path: inset(-10% -10% -10% -10%); }
@@ -701,6 +701,7 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
   .gx-main:has(.gx-ch.on) .gx-intro { display: none; }
   .gx-list .gx-ch:not(.on) { display: none; }
   .gx.figure .pl-names li { opacity: 1; pointer-events: auto; }
+  .gx.figure .pl-leads { opacity: 1; }   /* the leaders stay with their names on hover */
   .pl-names a { font-size: 19px; line-height: 24px; font-weight: 600; color: var(--paper); }
   .pl-names a.lit { color: var(--pl-tint); }
 }

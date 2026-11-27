@@ -114,6 +114,14 @@ goBtn.addEventListener('click', () => {
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
 });
+// Arriving by a room link (walk.html#pit from the index or the Menu) skips the entry step: sound stays off (the
+// sound button turns it on), graphics as last chosen, else Light on phones and small-memory devices.
+if (/^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
+  let g = null; try { g = localStorage.getItem('wv-graphics'); } catch (e) { /* storage unavailable */ }
+  if (g !== 'full' && g !== 'light') g = (navigator.deviceMemory || 8) <= 4 || matchMedia('(pointer: coarse)').matches ? 'light' : 'full';
+  for (const [k, v] of [['sound', 'off'], ['graphics', g]]) { const r = gate.querySelector(`input[name="${k}"][value="${v}"]`); if (r) { r.checked = true; choice[k] = v; } }
+  setTimeout(() => goBtn.click());   // after this module has set up the routes
+}
 function becomeReady() {
   ready = true;
   readyMs = Math.round(performance.now());
