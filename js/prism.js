@@ -21,7 +21,10 @@ const T = { open: 'Open this version →' };
 const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
 // ---------- the 1841 story, in six scenes ----------
-document.getElementById('sp-list').innerHTML = BEATS.map((b) => `<li class="sp-beat"><h3>${nb(b.title)}</h3><p class="sp-text">${nb(b.text)}</p></li>`).join('');
+// The 1841 story in its two acts: the village up to her death, then the night among the Wilis.
+const beat = (b) => `<li class="sp-beat"><h4>${nb(b.title)}</h4><p class="sp-text">${nb(b.text)}</p></li>`;
+document.getElementById('sp-list').innerHTML = [['Act I', BEATS.slice(0, 4)], ['Act II', BEATS.slice(4)]]
+  .map(([act, bs]) => `<section class="sp-act" aria-label="${act}"><h3>${act}</h3><ol>${bs.map(beat).join('')}</ol></section>`).join('');
 document.getElementById('sp-src').innerHTML = `Source: ${cite(BEATS[0].src)}`;
 
 // ---------- every version on a line of time, as high as it moves from 1841 ----------
