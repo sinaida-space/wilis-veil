@@ -37,7 +37,7 @@
 .site-top span.off { color: var(--grey); }
 .site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
 .site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
-.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(207, 204, 197, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
 .site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
 .site-foot a { text-underline-offset: 3px; }
 @media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
@@ -45,13 +45,13 @@
 /* Beyond ballet: a Swiss poster grid after Hofmann's Giselle (1959). One huge word per field, a grey plate, a hook.
    A field opens across the full width into a spread; <details name> keeps one open at a time. */
 .doc .bbp { width: min(72rem, calc(100vw - 2 * var(--gutter) - 6vw)); list-style: none; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
-.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(242, 240, 236, 0.55); }
+.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
 .doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
 .doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
 .bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
 .bbp summary::-webkit-details-marker { display: none; }
 .bbp-w { font-size: clamp(40px, 5.4vw, 84px); line-height: 0.86; font-weight: 800; letter-spacing: -0.055em; color: var(--paper); margin-left: -0.04em; }
-.bbp summary img { width: 100%; height: 180px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.8); transition: filter 0.4s ease; }
+.bbp summary img { width: 100%; height: 180px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.8); transition: filter 0.4s var(--ease-stage); }
 .bbp-h { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--silver); }
 .bbp-h::after { content: " ↓"; }
 .bbp summary:hover img, .bbp summary:focus-visible img { filter: grayscale(1) contrast(1.1) brightness(1); }
@@ -61,14 +61,14 @@
 .bbp details[open] summary img { display: none; }
 .bbp details[open] .bbp-h { font-size: clamp(26px, 3vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); max-width: 22ch; }
 .bbp details[open] .bbp-h::after { content: ""; }
-.bbp-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; padding-bottom: calc(var(--bl) * 4); animation: bbp-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.bbp-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; padding-bottom: calc(var(--bl) * 4); animation: bbp-in 0.45s var(--ease-stage) both; }
 @keyframes bbp-in { from { opacity: 0; transform: translateY(8px); } }
 .bbp-body figure { grid-column: 1 / 5; margin: 0; }
 .bbp-body figure img { display: block; width: 100%; max-height: 460px; object-fit: contain; object-position: left top; filter: grayscale(1); }
 .bbp-body figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--silver); }
 .bbp-text { grid-column: 5 / 13; columns: 2; column-gap: 24px; }
 .doc .bbp-text p { font-size: 16px; line-height: 25px; margin: 0 0 12px; max-width: none; }
-.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(242, 240, 236, 0.28); padding-top: 8px; }
+.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(207, 204, 197, 0.28); padding-top: 8px; }
 .doc .bbp-read p { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--silver); }
 .doc .bbp-read ul { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .bbp-read li { font-size: 15px; line-height: 23px; margin: 0 0 4px; overflow-wrap: anywhere; }
@@ -101,16 +101,16 @@
 body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 1;
   --L: calc(var(--col) + var(--gutter) * 1.6); --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
 .ev-main { position: relative; height: 64svh; margin: 0; padding: 0; }
-.doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; transition: opacity 0.6s ease; }
+.doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; transition: opacity 0.6s var(--ease-stage); }
 .b101-title.off { opacity: 0; }
 
 /* The contents: a poster column at first, then, as the evening starts, it slides left into a rail and marks the step
    on stage. --t (0 to 1) is that slide, set by js/b101.js. */
 .b101-toc { --t: 0; position: fixed; z-index: 5; top: calc(var(--bl) * 10 + env(safe-area-inset-top));
   left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
-  font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s ease; }
+  font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage); }
 .b101-toc.off { opacity: 0; pointer-events: none; }
-.doc .toc-k { margin: 0 0 0.7em; padding-top: 6px; border-top: 1px solid rgba(242, 240, 236, 0.55); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
+.doc .toc-k { margin: 0 0 0.7em; padding-top: 6px; border-top: 1px solid rgba(207, 204, 197, 0.55); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
@@ -143,7 +143,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .doc .ev-lead { margin: 0 0 6px; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: none; }
 .ev-track { overflow: hidden; margin-right: 0; }
 .ev-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
-.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(242, 240, 236, 0.3); }
+.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(207, 204, 197, 0.3); }
 .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 25px; margin: 0 0 10px; max-width: none; color: #dedbd5; }
 .doc .b101-src { font-size: 13px; line-height: 18px; color: var(--silver); }
 .doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 13px; line-height: 18px; color: var(--silver); margin: 0; }
@@ -184,15 +184,6 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 }
 @media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
 /* ev:end */
-/* The menu sheet of the walk (main.css .mn) on a reading page: the page's own .doc type rules step back. */
-.doc .mn { z-index: 30; }
-.doc .mn ul { margin: 0; max-width: none; }
-.doc .mn li { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
-.doc .mn a { color: var(--pi); text-decoration: none; }
-.doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
-.doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
-.doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
-.doc .mn-links a:hover { text-decoration: underline; }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 </head>
@@ -214,6 +205,51 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
   <button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
 </header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html#act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></a></li>
+          <li><a class="mn-a" href="theatre.html">Through the&nbsp;veil <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="walk.html#programme">Programme</a></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
 <main id="main" class="ev-main">
 <!-- DRAFT copy: awaiting her approval -->
   <h1 class="title b101-title print">Ballet&nbsp;101</h1>
@@ -315,47 +351,15 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   </ol></div>
 </div></section>
 
-
-
-
-
-
-
-
-
-<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
-  <div class="mn-sheet">
-    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
-    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
-    <nav class="mn-nav" aria-label="Main">
-      <ul>
-        <li><a class="mn-a" href="index.html">The walk <span class="mn-sub">· Act&nbsp;I and Act&nbsp;II in&nbsp;points of&nbsp;light</span></a></li>
-        <li><a class="mn-a" href="theatre.html">Paper theatre <span class="mn-sub">· Every scene as&nbsp;a&nbsp;print in&nbsp;depth</span></a></li>
-        <li><a class="mn-a" href="another.html">From the&nbsp;other side</a></li>
-        <li><a class="mn-a" href="prism.html">The&nbsp;crystal <span class="mn-sub">· Every version in&nbsp;one turn</span></a></li>
-        <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
-      </ul>
-    </nav>
-    <div class="mn-side">
-      <h3>Read</h3>
-      <ul class="mn-links">
-        <li><a href="text.html">Read as&nbsp;text</a></li>
-        <li><a href="sources.html">Sources</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
-      </ul>
-    </div>
-  </div>
-</div>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version 26.11.21 · preview</p>
+      <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Paper theatre</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="prism.html">Giselle’s evolution</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="prism.html">Versions</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

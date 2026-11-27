@@ -103,7 +103,7 @@ function lifar() {
 // ---------- The theatre atlas: theatres in four groups ----------
 // ---------- The light of Giselle, the score in Backstage ----------
 function lightScore() {
-  const actName = (a) => (a ? LIGHT.acts[a - 1] : 'Both acts');
+  const actName = (a) => (['Both acts', 'Act I', 'Act II'][a] || 'Both acts');
   const body = LIGHT.rows.map((r) => `<h3>${t(r.year)} · ${t(r.name)}</h3><p>${t(r.who)}</p>`
     + r.lines.map((l) => `<p><strong>${t(actName(l.act))}.</strong> ${t(l.t)}</p>`).join('')
     + links([...r.lines.flatMap((l) => l.s || []), ...(r.s || [])].filter((x, i, a) => a.indexOf(x) === i))

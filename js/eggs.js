@@ -15,7 +15,7 @@ const LINES = [
 let lineAt = 0;
 window.giselle = function giselle() {
   const line = LINES[lineAt++ % LINES.length];
-  console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #c4c1bb; background: #000; padding: 6px 10px;');
+  console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #a29f99; background: #000; padding: 6px 10px;');
   return '♪';
 };
 // humans(): the maker's own humans.txt, as published on sinaida.eu (a copy, so nothing is fetched from another site).
@@ -24,12 +24,12 @@ window.humans = function humans() {
   console.log('%c' + HUMANS, 'font: 12px/1.6 "PgPixel", "Geist Pixel", ui-monospace, monospace; color: #9fb4ff; background: #04060f; padding: 10px 14px;');
   return '☾';
 };
-console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #f2f0ec; background: #000; padding: 8px 14px;');
+console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #cfccc5; background: #000; padding: 8px 14px;');
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
   'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker. The lily in the frame hides a game of pairs.',
-  'font: 13px/1.7 Georgia, serif; color: #c4c1bb; background: #000; padding: 8px 14px;');
+  'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
 
 // ---- 3. Pairs ----
 // Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line DRAFT
@@ -82,7 +82,7 @@ const css = `
 .mx-back { background-color: #050505; background-image: repeating-linear-gradient(45deg, #262626 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, #1a1a1a 0 1px, transparent 1px 9px); display: grid; place-items: center; }
 .mx-back svg { width: 46%; height: auto; max-height: 70%; }
 .mx-card.done { border-color: #f6f6f6; }
-.mx-card.done .mx-front { outline: 2px solid #f2f0ec; outline-offset: -2px; }
+.mx-card.done .mx-front { outline: 2px solid #cfccc5; outline-offset: -2px; }
 .mx-foot { min-height: 44px; margin: 0; font-size: 15px; line-height: 1.4; color: #f6f6f6; text-align: center; display: flex; align-items: center; justify-content: center; }
 .mx-end { position: absolute; inset: 0; background: #050505; border: 1px solid #737373; padding: 16px; overflow: auto; }
 .mx-end[hidden] { display: none; }
@@ -111,7 +111,7 @@ const css = `
 @font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
 // Card back: a veil of fine diagonals with a lily in one pale line.
-const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#f2f0ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#cfccc5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M30 16C23 30 23 42 30 52C37 42 37 30 30 16Z"/><path d="M30 52C17 47 10 36 8 25C20 28 28 38 30 52Z"/>' +
   '<path d="M30 52C43 47 50 36 52 25C40 28 32 38 30 52Z"/><path d="M30 52V70"/><path d="M30 62C24 60 21 57 20 54"/></svg>';
 

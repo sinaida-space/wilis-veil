@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wili’s Veil · Paper theatre</title>
-<meta name="robots" content="noindex">
+<title>Through the veil · Wili’s Veil</title>
+<meta name="description" content="Every scene of Giselle as a print in depth: turn round it, walk in, and open the stars that hold its notes.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/theatre.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="Through the veil · Wili’s Veil">
+<meta property="og:description" content="Every scene of Giselle as a print in depth: turn round it, walk in, and open the stars that hold its notes.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/theatre.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="css/main.css">
 <style>
@@ -13,7 +28,7 @@
    columns and dims any point that drifts over the text field, so the words are never covered. */
 canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 canvas#c:active { cursor: grabbing; }
-body { transition: opacity 0.6s ease; }
+body { transition: opacity 0.6s var(--ease-stage); }
 html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is ready, so nothing jumps */
 .pt { position: fixed; inset: 0; pointer-events: none;
   --cw: calc((100vw - var(--gutter) * 2 - var(--grid-gap) * (var(--grid-cols) - 1)) / var(--grid-cols)); }   /* one grid column */
@@ -24,13 +39,13 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
   overscroll-behavior: contain;
 }
 .tc::-webkit-scrollbar { display: none; }
-.tc-rule { position: fixed; top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter); width: 1px; background: rgba(242, 240, 236, 0.28);
+.tc-rule { position: fixed; top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter); width: 1px; background: rgba(207, 204, 197, 0.28);
   left: calc(var(--gutter) + var(--cw) * 4 + var(--grid-gap) * 3.5); }
 .tc-act { font-size: clamp(56px, 6.4vw, 112px); line-height: 0.82; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-.tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(242, 240, 236, 0.28);
+.tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(207, 204, 197, 0.28);
   font-size: var(--small); line-height: 18px; color: var(--silver); display: flex; justify-content: space-between; gap: 12px; }
 .tc-title { margin-top: calc(var(--bl) * 2); font-size: 32px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); text-wrap: balance; }
-.tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(242, 240, 236, 0.28); }
+.tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.28); }
 .tc-note h2 { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--paper); }
 .tc-note h2 small { display: block; font-size: var(--small); font-weight: 500; color: var(--grey); }
 .tc-note p { margin-top: var(--bl); font-size: 16px; line-height: 24px; color: #dedbd5; text-wrap: pretty; max-width: 60ch; }
@@ -47,9 +62,9 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .tc-refs { margin-top: var(--bl); list-style: none; padding: 0; font-size: var(--small); line-height: 18px; }
 .tc-refs a { color: var(--silver); text-underline-offset: 3px; }
 .tc-note .tc-also a { color: var(--paper); text-underline-offset: 3px; }
-.tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(242, 240, 236, 0.28); list-style: none; padding: 0; }
+.tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(207, 204, 197, 0.28); list-style: none; padding: 0; }
 .tc-more button { display: block; width: 100%; min-height: 36px; padding: 8px 0; text-align: left; font: inherit; font-size: 14px; line-height: 20px;
-  color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(242, 240, 236, 0.14); cursor: pointer; }
+  color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.14); cursor: pointer; }
 .tc-more button:hover, .tc-more button[aria-current="true"] { color: var(--paper); }
 .tc-more button:focus-visible, .tc-open:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .tc-foot { margin-top: auto; padding-top: calc(var(--bl) * 3); }
@@ -61,11 +76,11 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
    not opened yet is a white star; once opened (.seen) it turns gold in Act I and a blue shimmer in Act II.
    The open note's star burns brightest. 44 px hit area. */
 .mk { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
-  --st: 255, 255, 255; --core: 255, 255, 255; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; mix-blend-mode: screen; }
+  --st: 255, 255, 255; --core: 255, 255, 255; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease-stage), visibility 0s 0.6s; mix-blend-mode: screen; }
 .mk.seen { --st: 255, 196, 64; --core: 255, 232, 150; }
 body.night .mk.seen { --st: 90, 150, 255; --core: 200, 225, 255; }
 body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s ease-in-out infinite alternate; animation-delay: var(--tw, 0s), var(--tw, 0s); }
-.mk.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.6s ease; }
+.mk.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.6s var(--ease-stage); }
 .mk i { position: absolute; inset: 0; background: radial-gradient(circle, rgba(var(--st), 0.28), rgba(var(--st), 0.08) 34%, transparent 62%); animation: mk-tw 3.4s ease-in-out infinite; animation-delay: var(--tw, 0s); transition: scale 0.3s ease; }
 .mk i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
   background: rgb(var(--core)); box-shadow: 0 0 4px 1px rgba(var(--st), 0.95), 0 0 12px 4px rgba(var(--st), 0.45), 0 0 26px 8px rgba(var(--st), 0.18); }
@@ -105,15 +120,60 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 </head>
 <body>
 <p class="skips"><a class="skip" href="#details">Skip to the content</a></p>
-<canvas id="c" aria-label="A paper theatre: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
+<canvas id="c" aria-label="Through the veil: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
 <header class="shell">
   <div class="shell-brand"><a class="shell-mark" href="./" aria-label="Wili’s Veil: back to the start">Wili’s&#8202;Veil</a></div>
   <div class="shell-r">
-    <a class="pt-walk" href="index.html">The walk</a>
     <button type="button" id="prev" aria-label="Previous scene">← Previous</button>
     <button type="button" id="next" aria-label="Next scene">Next →</button>
+    <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
   </div>
 </header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html#act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></a></li>
+          <li><a class="mn-a" href="theatre.html" aria-current="page">Through the&nbsp;veil <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="walk.html#programme">Programme</a></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
 <main class="pt">
   <div class="tc-rule" aria-hidden="true"></div>
   <div class="marks" id="marks" aria-label="Notes on the print"></div>
@@ -133,5 +193,6 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 <p class="load" id="load">Setting the stage…</p>
 <script type="module" src="js/theatre.js"></script>
 <script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/wings.js"></script>
 </body>
 </html>

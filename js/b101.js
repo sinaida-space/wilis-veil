@@ -170,20 +170,6 @@ if (toc) toc.addEventListener('click', (e) => {
   const h = b.el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 });
 
-// The menu: the sheet of the walk over the page. Escape and Close return to the button.
-const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-open');
-if (menu && menuBtn) {
-  const close = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; menuBtn.focus({ preventScroll: true }); };
-  menuBtn.addEventListener('click', () => { menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; menu.querySelector('.mn-title').focus({ preventScroll: true }); });
-  menu.addEventListener('click', (e) => { if (e.target.closest('.mn-close')) close(); });
-  menu.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key !== 'Tab') return;
-    const f = [...menu.querySelectorAll('a, button')], first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === menu.querySelector('.mn-title'))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
-}
 
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener('resize', () => requestAnimationFrame(measure));

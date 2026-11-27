@@ -24,7 +24,7 @@ const SRC = {
 };
 export { SRC };
 
-export const UI = { theatre: 'See this scene in the paper theatre', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Behind the story', sources: 'Sources', prev: 'Previous', next: 'Next',
+export const UI = { theatre: 'Through the veil: see this scene', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Behind the story', sources: 'Sources', prev: 'Previous', next: 'Next',
   foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Behind the story', credit: 'Picture' };
 
 export const LINES = [

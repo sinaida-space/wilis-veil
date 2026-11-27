@@ -41,4 +41,19 @@ addEventListener('click', (e) => {
   wingsClose().then(() => { location.href = u.href; });
 });
 
+// The site menu, one sheet on every page: Menu opens it, Close and Escape return to the button, Tab stays inside.
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-open');
+if (menu && menuBtn && !('own' in menu.dataset)) {   // the walk drives its own menu (js/main.js)
+  const close = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; menuBtn.focus({ preventScroll: true }); };
+  menuBtn.addEventListener('click', () => { menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; menu.querySelector('.mn-title').focus({ preventScroll: true }); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.mn-close')) close(); });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...menu.querySelectorAll('a, button')], first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === menu.querySelector('.mn-title'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
 // Je suis le spectre d'une rose que tu portais hier au bal.

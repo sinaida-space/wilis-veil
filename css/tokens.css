@@ -3,9 +3,9 @@
 :root {
   --font: "Inter", system-ui, sans-serif;   /* the one font switch */
   --ink: #000;
-  --paper: #f2f0ec;
-  --silver: #c4c1bb;
-  --grey: #95928d;
+  --paper: #cfccc5;
+  --silver: #a29f99;
+  --grey: #7d7a75;
   --bl: 8px;
   --gutter: clamp(16px, 2.2vw, 36px);
   --small: 13px;
@@ -34,6 +34,11 @@
   --g: 40px;       /* page margin of the magazine grid */
   --grid-cols: 12;
   --grid-gap: 24px;
+}
+
+/* Motion: one stage curve for every set, sheet and fade (fast start, long settle, like a flat flown in). */
+:root {
+  --ease-stage: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Text on the night ground of the prism page. */

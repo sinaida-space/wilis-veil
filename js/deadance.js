@@ -283,7 +283,7 @@ export function openDance(returnFocus) {
 
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); leap(); }
+    if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && !(e.target instanceof Element && e.target.closest('button'))) { e.preventDefault(); leap(); }
     if (e.key === 'Tab') {                    // keep focus inside the dialog
       const f = [...root.querySelectorAll('button, [tabindex="0"]')]; const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }

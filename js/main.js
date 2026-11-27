@@ -81,6 +81,8 @@ function openPoster() {
   gate.classList.add('gone');
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
+  const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after the choices
+  if (k) { ROUTES[k](); return; }
   if (restore && restore.e) { enter(); return; }
   pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
 }
@@ -112,6 +114,14 @@ goBtn.addEventListener('click', () => {
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
 });
+// Arriving by a room link (walk.html#pit from the index or the Menu) skips the entry step: sound stays off (the
+// sound button turns it on), graphics as last chosen, else Light on phones and small-memory devices.
+if (/^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
+  let g = null; try { g = localStorage.getItem('wv-graphics'); } catch (e) { /* storage unavailable */ }
+  if (g !== 'full' && g !== 'light') g = (navigator.deviceMemory || 8) <= 4 || matchMedia('(pointer: coarse)').matches ? 'light' : 'full';
+  for (const [k, v] of [['sound', 'off'], ['graphics', g]]) { const r = gate.querySelector(`input[name="${k}"][value="${v}"]`); if (r) { r.checked = true; choice[k] = v; } }
+  setTimeout(() => goBtn.click());   // after this module has set up the routes
+}
 function becomeReady() {
   ready = true;
   readyMs = Math.round(performance.now());
@@ -232,6 +242,9 @@ function closeOverlays() {
   document.querySelectorAll('.lc, .vs, .pg, .rd, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
+// Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
+function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); return k !== 'station' && Object.hasOwn(ROUTES, k) ? k : null; }
+addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
 document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
@@ -512,12 +525,14 @@ async function init() {
     if (avg > 1 / 50 && time - perf.since > 2 && !document.hidden) { if (acts.stepDown()) perf.since = time; }
     if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${acts.tier} · ${acts.size.join('×')} · ready ${readyMs} ms`;
   }
+  // Each room of the hall has its own sound (comment 67h); the corridors between them are 'theatre'.
+  const ROOM_SOUND = { rue: 'street', auditorium: 'hall', pit: 'pit', foyer: 'foyer', backstage: 'backstage', archive: 'archive' };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the village and the forest
-      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (pel.room === 'rue' ? 'street' : 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
+      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (ROOM_SOUND[pel.room] || 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
       const cue = pel.covering ? -1 : idxOf(prog);   // the plot scene under the camera picks the scene cue

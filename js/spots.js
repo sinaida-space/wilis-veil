@@ -28,7 +28,7 @@ export const UI = {
   more: (coarse) => (coarse ? ' · swipe sideways for\u00a0more' : ' · drag to look for\u00a0more'),
   close: 'Close',
   another: 'More from the\u00a0other side\u00a0→',
-  clip: 'Watch the\u00a0scene in\u00a0the\u00a0paper theatre\u00a0→',
+  clip: 'Through the\u00a0veil: watch the\u00a0scene\u00a0→',
   print: 'Print',
   openPrint: 'Open the print',
   refs: 'References',

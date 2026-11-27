@@ -10,7 +10,7 @@ Every value below lives in `css/tokens.css`. `css/main.css` imports that file an
 
 | Ground | Use | Tokens |
 |---|---|---|
-| Night | the walk, the paper theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #f2f0ec, `--silver` #c4c1bb, `--grey` #95928d |
+| Night | the walk, the paper theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #cfccc5, `--silver` #a29f99, `--grey` #7d7a75 |
 | Magazine page | the gate, the plan, Versions, Sources, Privacy | `--pp` #f2f0ec paper, `--pi` #0b0b0b ink, `--pg` #57554f grey |
 
 Light stays light on the night ground: prints are set in negative, their lines in cream on black, so the engravings read like the blurred dancer of the poster.
@@ -56,7 +56,14 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 - Motion follows the stage: sets slide into the wings and fly up, light changes slowly, dust drifts.
 - While a set moves it leaves a short blur, like the dancer on the poster.
 - `prefers-reduced-motion` stops wind, drift and blur; scene changes become cuts.
+- One curve for sets, sheets and fades: `--ease-stage` cubic-bezier(0.2, 0.7, 0.2, 1). Loops (stars, breathing) keep ease-in-out.
 - 60 fps on a 2022 laptop is the target; weaker devices step down resolution first, then the number of points.
+
+## Pages and chrome
+
+- `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
+- Every page carries the same top bar (lily and wordmark home, Menu on the right) and the same Menu sheet: chapters, the walk, readings, then the reading links. Behaviour in `js/wings.js`, reading-page styles in `css/chrome.css`.
+- Every reading page ends on the same three-column footer: about, pages, contact, then the legal line.
 
 ## Components
 
