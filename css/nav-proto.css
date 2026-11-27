@@ -239,6 +239,29 @@ h1, h2, h3, p { margin: 0; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .mp-stack { transform: none; }
 }
+/* Text comes through a grid of points: a halftone screen whose dots grow until they close into the letters, as ink
+   comes up on an engraving. The slide and clip reveals step aside; the last dot size (3.6 px on a 5 px grid) covers
+   the cell, so the text at rest is solid and sharp. */
+@property --dot { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.gx-word, .gx-intro, .gx-t > span, .gx-sub li > * {
+  --dot: 0px;
+  -webkit-mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px));
+  mask-image: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.6px));
+  -webkit-mask-size: 5px 5px; mask-size: 5px 5px;
+}
+.gx .gx-word, .gx .gx-intro { clip-path: none; transition: --dot 1.6s var(--ease-stage) 0.1s, opacity 0.4s var(--ease-stage); }
+.gx .gx-intro { transition-delay: 0.4s, 0s; }
+.gx.on .gx-word, .gx.on .gx-intro { --dot: 3.6px; }
+.gx .gx-t > span { transform: none; transition: --dot 1.2s var(--ease-stage) calc(var(--i, 0) * 90ms + 300ms), translate 0.6s var(--ease); }
+.gx.on .gx-t > span { --dot: 3.6px; }
+.gx .gx-sub li > * { transform: none; transition: --dot 0.8s var(--ease-stage); }
+.gx-ch.on .gx-sub li > * { --dot: 3.6px; }
+.gx-ch.on .gx-sub li:nth-child(2) > * { transition-delay: 80ms; } .gx-ch.on .gx-sub li:nth-child(3) > * { transition-delay: 160ms; }
+.gx-ch.on .gx-sub li:nth-child(4) > * { transition-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  .gx .gx-word, .gx .gx-intro, .gx .gx-t > span, .gx .gx-sub li > * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}
+
 /* Je suis le spectre d'une rose que tu portais hier au bal. */
 
 /* ---------- E · Words into pictures ---------- */
