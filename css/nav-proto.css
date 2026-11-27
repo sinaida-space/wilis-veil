@@ -263,6 +263,9 @@ h1, h2, h3, p { margin: 0; }
 .gx-ch.on .gx-sub li:nth-child(4) > * { animation-delay: 240ms; }
 /* The introduction never covers the room names under it (Auditorium could not be pointed at before another room). */
 .gx-intro { pointer-events: none; }
+/* The text column runs over the top of the plan on wide screens; only its list and results take the pointer. */
+.gx-main { pointer-events: none; }
+.gx-main > .gx-list, .gx-main > .fg-found { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   .gx.on .gx-word, .gx.on .gx-intro, .gx.on .gx-t, .gx-ch.on .gx-sub li > * { animation-duration: 0.01s; animation-delay: 0s; }
 }
