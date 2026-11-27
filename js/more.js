@@ -1,10 +1,8 @@
-// Pass 25 + 26: more about the ballet. Three data sets and one small panel.
+// More about the ballet. Three data sets and one small panel.
 //   SCENE_MORE  one "More about this scene" note for each of the 11 plot scenes of the acts (opened from the scene bar).
 //   GISELLES    the Giselles through time (a sequence in the Foyer de la danse).
 //   BEHIND      "Behind the story" (a reading sequence in the Archive).
-// Pass 26: every claim here was checked against a source that was actually read; full references are in sources.html
-// and in studio/wilis-veil/handoff-pass26-facts.md. Claims that could not be confirmed were removed.
-// Every visible sentence is a DRAFT for the author's approval.
+// Every claim here is checked against a source that was read; full references are in sources.html.
 const W = (t, u) => ({ t, u });
 const SRC = {
   gautier: W('Gautier, Giselle ou les Wilis, in Théâtre (1882), pp. 245 to 266', 'https://fr.wikisource.org/wiki/Giselle'),
@@ -14,7 +12,7 @@ const SRC = {
   hugo: W('Hugo, Fantômes, in Les Orientales', 'https://fr.wikisource.org/wiki/Les_Orientales/Fant%C3%B4mes'),
   eifman: W('Eifman Ballet, Red Giselle (official)', 'https://eifmanballet.com/performances/5'),
   rbo: W('Royal Ballet and Opera, Ballet essentials: Giselle', 'https://www.rbo.org.uk/ballet-essentials-giselle'),
-  // Pass N6 (Marian Smith). The book itself was not read: its pages are cited as Hibberd (2002) and Urista (2011) cite them.
+  // Marian Smith. The book itself was not read: its pages are cited as Hibberd (2002) and Urista (2011) cite them.
   smith2000: W('Smith, Ballet and Opera in the Age of Giselle (Princeton University Press, 2000)', 'https://doi.org/10.1515/9781400832477'),
   hibberd: W('Hibberd, review of Smith (2000), Current Musicology 74 (2002), pp. 228 to 236', 'https://doi.org/10.7916/cm.v0i74.4918'),
   clark: W('Clark, review of Smith (2000), Cambridge Opera Journal 13(2) (2001), pp. 191 to 196', 'https://doi.org/10.1017/S0954586701001914'),

@@ -1,5 +1,5 @@
-// Room texts for the Salle Le Peletier theatre (pass 20C).
-// Every claim carries its sources: primary texts, scholarship, company and archive pages (pass 32).
+// Room texts for the Salle Le Peletier theatre.
+// Every claim carries its sources: primary texts, scholarship, company and archive pages.
 
 const S = {
   opera: { t: "Opéra national de Paris, “Salle Le Peletier”", u: "https://www.operadeparis.fr/en/about/history/salle-le-peletier" },

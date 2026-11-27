@@ -32,7 +32,6 @@ export const TIERS = [
 // estimated from). depth: the depth map; near, far: the distance from home (metres) of the nearest and the farthest
 // value in it (the map holds relative inverse depth, so distance = 1 / lerp(1 / far, 1 / near, d)).
 const W = 16;
-// Credits are DRAFT.
 export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
     credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. Internet Archive. Public domain by\u00a0age.' },

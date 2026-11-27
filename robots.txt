@@ -26,5 +26,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-# Base URL is a placeholder until the address is final (see index.html).
+# Base URL: see index.html.
 Sitemap: https://sinaida-space.github.io/wilis-veil/sitemap.xml

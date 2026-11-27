@@ -41,12 +41,12 @@ function programme() {
     acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
     for (let i = 0; i < n; i++, k++) {
       const on = st.s.includes(k);
-      acts += `<li><button type="button" class="pg-go" data-go="station" data-i="${k}"><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Walk there again' : `Not seen yet: walk there, ${act}`}</span></button>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;   // DRAFT copy
+      acts += `<li><button type="button" class="pg-go" data-go="station" data-i="${k}"><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Walk there again' : `Not seen yet: walk there, ${act}`}</span></button>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
     }
     acts += '</ol></section>';
   });
-  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><button type="button" class="pg-go" data-go="${id === 'foyer' ? 'versions' : id}"><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Go there again' : 'Not seen yet: go there'}</span></button>${stamp(ab, j + 20, on)}</li>`; }).join('');   // DRAFT copy
-  const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span>${on ? `<span>${esc(p.caption)}<span class="sr">, seen</span></span>` : `<button type="button" class="pg-go" data-go="station" data-i="${p.at}"><span>${esc(p.caption)}<span class="sr">, not seen yet</span></span><span class="pg-how">Pinned at ${esc(TITLES[p.at])}: walk there</span></button>`}</li>`; }).join('');   // DRAFT copy
+  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><button type="button" class="pg-go" data-go="${id === 'foyer' ? 'versions' : id}"><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Go there again' : 'Not seen yet: go there'}</span></button>${stamp(ab, j + 20, on)}</li>`; }).join('');
+  const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span>${on ? `<span>${esc(p.caption)}<span class="sr">, seen</span></span>` : `<button type="button" class="pg-go" data-go="station" data-i="${p.at}"><span>${esc(p.caption)}<span class="sr">, not seen yet</span></span><span class="pg-how">Pinned at ${esc(TITLES[p.at])}: walk there</span></button>`}</li>`; }).join('');
   return `<div class="pg-sheet">${head()}
     <h2 id="pg-title" class="pg-title" tabindex="-1">Programme</h2>
     <div class="pg-meta">
@@ -61,7 +61,7 @@ function programme() {
     <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
-// Marian Smith's note on the "Your Giselle" card (DRAFT N7): chosen by the last Scholar's lens point the visitor
+// Marian Smith's note on the "Your Giselle" card: chosen by the last Scholar's lens point the visitor
 // opened (spots.js keeps found ids in localStorage 'wv-found'); the opera line when none was opened.
 const SMITH_NOTE = {
   opera: `Marian Smith’s note: the${NB}first Giselle of${NB}1841 behaved much more like an${NB}opera than most stagings today suggest, with mime and action scenes that later productions cut (Smith, 2000, p.${NB}167, as${NB}cited in${NB}Hibberd, 2002, p.${NB}234).`,

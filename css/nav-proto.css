@@ -1,5 +1,5 @@
 /* Navigation prototypes (nav-a … nav-d): the bar, the frame with a real page, search, and the four indexes.
-   Tokens from css/tokens.css. Swiss grid: 12 columns, 24 px gaps, an 8 px baseline. DRAFT. */
+   Tokens from css/tokens.css. Swiss grid: 12 columns, 24 px gaps, an 8 px baseline. */
 @font-face { font-family: "Inter"; src: url("../fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); font-family: var(--font); -webkit-font-smoothing: antialiased; }

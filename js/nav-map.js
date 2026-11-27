@@ -1,6 +1,6 @@
 // The map of Wili's Veil for the navigation prototypes: one list of every place in the guide, grouped by what it
 // is about. Every variant (nav-a … nav-d) reads this file, so they differ only in how they show it.
-// Copy here is DRAFT. Room links (walk.html#pit …) need a small router in js/main.js, added with the roll-out.
+// Room links (walk.html#pit …) are routed by js/main.js.
 
 export const CHAPTERS = [
   // Six rooms of the plan, one heading each; each chapter takes its room's colour. Lines under

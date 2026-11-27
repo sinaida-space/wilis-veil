@@ -23,7 +23,7 @@
  * crowd in the foyer, boards, ropes and steps backstage, a clock in the archive, rain and carriages on the street), and
  * the theme bed plays in all of them, heard through each room's walls (BED_AT).
  *
- * Themes: transcribed Adam motifs (see MOTIFS and handoff-sound.md) surface rarely inside the phrase layer, on by
+ * Themes: transcribed Adam motifs (see MOTIFS) surface rarely inside the phrase layer, on by
  * default; Sound.useMotifs(false) turns them off. All other phrases are original modal figures, not quotations.
  */
 const Sound = (() => {
@@ -74,7 +74,7 @@ const Sound = (() => {
               [12, 0.5], [null, 0.5], [4, 1]] },
     // Source: same edition, PDF p. 32 (printed p. 22), No. 5 "La Chasse", Allegro "(Bruit de chasse)", 6/8, D major,
     // left hand, horn call in thirds, top voice, bars 1-3. Tonic = D4 as written. Bar 1 E4 (dotted quarter) F#4, rest, D4;
-    // bar 2 the same; bar 3 E4, rest, F#4, A4 (quarter), F#4. Re-read (pass 31) at 4x with the ledger lines counted:
+    // bar 2 the same; bar 3 E4, rest, F#4, A4 (quarter), F#4. Read at 4x with the ledger lines counted:
     // confirmed, and bar 4 (A4 G4 F#4 E4) read; bars 5-8 repeat 1-4 (phrase below). Certainty: medium.
     chasse: { name: 'The hunt (La Chasse, Act I)', act: 'act1', verified: true, certainty: 'medium',
       notes: [[2, 1.5], [4, 0.5], [null, 0.5], [0, 0.5],
@@ -85,7 +85,7 @@ const Sound = (() => {
     // bar 2 G5 (dotted half), A-flat5. Certainty: low (B4 against C5 and the flat in bar 2 are the least sure).
     pdd: { name: 'Grand pas de deux, Andante (Act II)', act: 'act2', verified: true, certainty: 'low',
       notes: [[-12, 1.25], [-8, 0.25], [-5, 0.25], [-1, 0.25], [0, 1.25], [-1, 0.25], [0, 0.25], [4, 0.25], [7, 3], [8, 1]] },
-    // ---- The scene numbers (pass 31): each plot scene plays the music Adam wrote for that moment. Same edition, read
+    // ---- The scene numbers: each plot scene plays the music Adam wrote for that moment. Same edition, read
     // bar by bar from 200 dpi renders with the staff lines found and labelled. inner: the other voices of the right hand
     // (or of the horn call), same format, played by violas and second violins. pool: false keeps a figure that is not a
     // tune (a rhythm on one note, a call) out of the act layers' random phrases.
@@ -182,7 +182,7 @@ const Sound = (() => {
     MOTIFS.wilis.phrase = [...W.slice(0, -1), [-5, 4],                                        // bars 1-5, B-flat tied over
       [-5, 2], [-4, 1], [-3, 1], [-2, 1], [-1, 1],                                            // bars 6-7: B-flat, B, C, C#, D
       [0, 1], [-5, 1], [null, 1]];                                                            // bar 8: E-flat, B-flat
-    // Valse, PDF p. 25 system 2 (pass 31): bar 5 is bar 3 again (D6 F#5 G5 with its trill); bar 6 B5 over D#5-E5 pairs;
+    // Valse, PDF p. 25 system 2: bar 5 is bar 3 again (D6 F#5 G5 with its trill); bar 6 B5 over D#5-E5 pairs;
     // bar 7 B5 E5 E5 (trill); bar 8 A5 and thirds climbing from C#5/A4; bar 9 thirds on to E6/C#6; bar 10 lands on F#6/D6
     // (D major) and the tune begins again. The thirds' lower voice is the inner line.
     const V9 = MOTIFS.valse.notes;
@@ -881,7 +881,7 @@ const Sound = (() => {
       chords: [[0, [12, 16, 19], -12], [9, [7, 11, 14, 17], -5], [15, [12, 16, 19], -12], [21, [7, 11, 14, 17], -5], [24, [12, 16, 19], -12]] },
     wilis: { q: 0.8, tonic: 87, bar: 3, off: 0, end: 2, leg: 1.0, lead: 'strings', dbl: ['flute', -12, 0.45], acc: 'arp',
       chords: [[0, [12, 16, 19], 0], [6, [17, 21, 24], 0], [9, [7, 11, 14, 17], -5], [21, [12, 16, 19], 0]] },
-    // The scene numbers (pass 31), read by the scene cues only. q: seconds per quarter before the cues' slow 1.6; acc:
+    // The scene numbers, read by the scene cues only. q: seconds per quarter before the cues' slow 1.6; acc:
     // the number's own left-hand figure (drone: held; oompah: bass and chord on the eighths listed in oom; trem: string
     // tremolo; none: the call alone). Harmony read from the left hand; see each motif's certainty.
     vendanges: { q: 0.32, tonic: 67, bar: 4, acc: 'drone',                   // G-D drone, D7 to G at the close
@@ -1224,7 +1224,7 @@ const Sound = (() => {
   }
   // Each plot scene has an ARC: the numbers Adam wrote for that moment, in the order of the score, one after another
   // with a short breath, then a longer rest (breath, s) and round again. Drones sit on the numbers' own key (none where
-  // the keys change). The table of scenes, numbers, pages, bars and certainty: studio notes, pass 31.
+  // the keys change).
   const CUES = [
     { name: 'Dawn on the hill: Les Vendanges (No. 1), the vintagers\' tune over its G-D drone, then again an octave up', wet: 0.6,
       drone: [[43, 0.02], [50, 0.014]],

@@ -38,7 +38,7 @@ row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i
 // ---------- one theme, every version side by side ----------
 const lenses = document.getElementById('cr-lenses');
 if (lenses) {
-  // What each theme holds. DRAFT copy, approved 2026-11-27.
+  // What each theme holds.
   const ABOUT = {
     where: 'Where each version takes place, from the German village of 1841 to the places later versions move it to.',
     maker: 'Who staged each version, and what they built it from.',

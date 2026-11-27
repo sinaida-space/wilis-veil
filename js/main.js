@@ -265,12 +265,12 @@ menu.addEventListener('keydown', (e) => {
 });
 document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preventDefault(); home(); });
 // The one controls line, in the walk and in the menu.
-// DRAFT (pass 32): the digits jump to the four Act II stations.
-// DRAFT (n2): says plainly what moves the walk.
+// The digits jump to the four Act II stations.
+// Says plainly what moves the walk.
 const HINT = coarse ? 'Drag up to walk in · sideways to look around' : 'Scroll or ↓ ↑ to walk · drag or ← → to look around · M for sound';
 document.querySelectorAll('[data-hint]').forEach((el) => { el.textContent = HINT; });
 // After the Act I card and the orientation, the stage stays clear for a few seconds before the first question slip,
-// so the visitor sees the cottage, the road and the castle first (N4).
+// so the visitor sees the cottage, the road and the castle first.
 let quietUntil = 0;
 D.init({ isBlocked: () => pel.covering || PG.isOpen() || menuOpen() || !!(guide && guide.busy) || performance.now() < quietUntil, openCard: () => PG.open(menuBtn) });
 const walkline = document.querySelector('.walkline span');
@@ -301,8 +301,8 @@ function nextFrame() { return new Promise((r) => { requestAnimationFrame(() => r
 const NB = ' ';
 // Short words keep to the next one, and the last two words stay together.
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
-// DRAFT (pass 23): one line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
-// DRAFT (pass 30): the libretto scene by scene, from js/more.js; the glowing points now sit on the stage pictures.
+// One line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
+// The libretto scene by scene, from js/more.js; the glowing points now sit on the stage pictures.
 const LINES = [
   coarse ? 'The first scene of Gautier’s 1841 libretto. Tap a glowing point for its story, then swipe up for the next scene.'
     : 'The first scene of Gautier’s 1841 libretto. Click a glowing point for its story, then scroll down for the next scene.',
@@ -316,9 +316,9 @@ const LINES = [
   RAW_LINES[8], RAW_LINES[9],
   'At dawn Giselle sinks back into her grave. Bathilde and her court arrive.',
 ].map(nb);
-// DRAFT (pass 30): the graphics choice, with what each costs, measured in pass 30 (see the handoff).
+// The graphics choice, with what each costs.
 const GFX_NOTE = `Both download about${NB}1${NB}MB to${NB}begin.`;   // each mode's own line sits in its label (index.html, .seg-sub)
-   // measured pass 32, cache off: 973 KB to scene 1, Full and Light alike
+   // measured with the cache off: 973 KB to scene 1, Full and Light alike
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const perf = { acc: 0, frames: 0, fps: 0, dts: [], since: 0 };
 
@@ -329,10 +329,10 @@ async function init() {
     if (safariUA && !light) { t.dpr = Math.min(t.dpr, 1.5); t.fd = 3; t.steps = Math.min(t.steps, 9); }   // Safari: same points, a lighter fill
     return t;
   };
-  // The painting the act is made of, credited in a small line above the scene bar (DRAFT wording, pass 27).
+  // The painting the act is made of, credited in a small line above the scene bar.
   const credit = document.createElement('p');
   credit.className = 'act-credit';
-  // Styled in css/main.css (pass 32: 13 px on an ink plate for contrast over the bright paintings).
+  // Styled in css/main.css (13 px on an ink plate for contrast over the bright paintings).
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
   const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
@@ -408,12 +408,12 @@ async function init() {
     // Journey pass: the last scene's Next leads on to the visitor's programme, so the walk never ends on a dead button.
     const last = i === ANCHORS.length - 1;
     nextB.disabled = false; nextB.dataset.end = last ? '1' : '';
-    nextB.innerHTML = `${last ? 'Your Giselle' : 'Next'} <span aria-hidden="true">→</span>`;   // DRAFT
+    nextB.innerHTML = `${last ? 'Your Giselle' : 'Next'} <span aria-hidden="true">→</span>`;
     spots.render(i, SCENES[i].act);
     renderMore(i);
     map.set(i); labels.render(i); floor = bar.querySelector('.sc-map').getBoundingClientRect().top;
   }
-  // ---------- "More about this scene": an optional panel above the bar, closed by default (pass 25) ----------
+  // ---------- "More about this scene": an optional panel above the bar, closed by default ----------
   const smOpen = $('sm-open'), sm = $('sm-panel'), smBody = sm.querySelector('.sm-body');
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function renderMore(i) {

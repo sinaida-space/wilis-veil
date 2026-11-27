@@ -1,6 +1,6 @@
 // Room, claim and archive figures: MEDIA[room] = [{ factId | index, src, alt, caption, credit, ref }].
 // Every picture is public domain or CC0, checked on its Wikimedia Commons record page (listed on sources.html,
-// "Pictures in the rooms"). Captions and alt texts are DRAFT.
+// "Pictures in the rooms").
 const M = (n) => `assets/media/${n}.webp`;
 const PD = 'Public domain, via Wikimedia Commons';
 const PDN = 'Public domain by age. NYPL Digital Collections';

@@ -1,6 +1,6 @@
 // Prisms (comment 66b, 66c): Giselle seen through one lens across every version. Each lens is a column of rows,
 // one per version, so the changes read side by side. The setting lens has its own data below; the others reuse the
-// fields of js/versions.js and the rows of js/light.js. Every sentence is stated by the text it links to. DRAFT copy.
+// fields of js/versions.js and the rows of js/light.js. Every sentence is stated by the text it links to.
 import { LIGHT } from './light.js';
 
 const L = (t, u) => ({ t, u });
