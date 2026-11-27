@@ -1,107 +1,110 @@
-// The crystal (comment 84): a lunar octahedron, traced in js/crystal-gl.js. Every version of Giselle is one step of its
-// turn, in order of year. Drag or the arrow keys turn it; the step facing you names its version and a click opens the Versions dialog
-// (js/versions.js). Under it, the same versions as a family tree (js/tree.js), whose labels are the version list. Renders only while on screen. DRAFT copy.
+// Giselle's evolution (comment 91): the 1841 story in its two acts (js/spine.js), then every version on a line of
+// time that the vertical scroll carries sideways. Each version's year stands as high as the number of the nine
+// elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes.
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
-import { crystalGL } from './crystal-gl.js';
-import { tree } from './tree.js';
+import { BEATS } from './spine.js';
+import { changesOf, TOTAL } from './deviation.js';
 
-const NB = ' ';
+const NB = '\u00a0';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const nb = (s) => esc(s).replace(/(^|[\s(“])([A-Za-z’]{1,3}) /g, `$1$2${NB}`).replace(/ (\S+)$/, `${NB}$1`);
 const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
 const LIST = VERSIONS.slice().sort((a, b) => yearOf(a) - yearOf(b));
-const N = LIST.length, STEP = (Math.PI * 2) / N;
-const T = { open: 'Open this version →' };
+const IDX = new Map(LIST.map((v, i) => [v.id, i]));
+const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
-const stage = document.getElementById('cr-stage');
-const cv = document.getElementById('cr-gl');
-const now = document.getElementById('cr-now');
-const live = document.getElementById('cr-live');
-const list = document.getElementById('cr-list');
+// ---------- the 1841 story, in six scenes ----------
+// The 1841 story in its two acts: the village up to her death, then the night among the Wilis.
+const beat = (b) => `<li class="sp-beat"><h4>${nb(b.title)}</h4><p class="sp-text">${nb(b.text)}</p></li>`;
+document.getElementById('sp-list').innerHTML = [['Act I', BEATS.slice(0, 4)], ['Act II', BEATS.slice(4)]]
+  .map(([act, bs]) => `<section class="sp-act" aria-label="${act}"><h3>${act}</h3><ol>${bs.map(beat).join('')}</ol></section>`).join('');
+document.getElementById('sp-src').innerHTML = `Source: ${cite(BEATS[0].src)}`;
+
+// ---------- every version on a line of time, as high as it moves from 1841 ----------
+const row = document.getElementById('tl-row');
+const COUNT = LIST.map((v) => changesOf(v.id).length);
+row.innerHTML = LIST.map((v, i) => {
+  const ch = changesOf(v.id);
+  return `<li class="tl-col" data-i="${i}" style="--h:${(COUNT[i] / TOTAL).toFixed(3)}">
+    <p class="tl-y">${yearOf(v)}</p>
+    <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${esc(v.place)}</p>
+    <p class="tl-n">${i === 0 ? 'The original' : `Changes ${COUNT[i]} of${NB}${TOTAL}`}</p>
+    ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
+  </li>`;
+}).join('');
+row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
+
+// ---------- one theme, every version side by side ----------
 const lenses = document.getElementById('cr-lenses');
-
-// The list: the same order as the facets, always present.
-list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><span class="cr-ly">${yearOf(v)}</span><b>${esc(v.name)}</b><span class="cr-lp">${esc(v.place)}, ${esc(v.year)}</span></button></li>`).join('');
-list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { turnTo(+b.dataset.i); openVersion(LIST[+b.dataset.i].id, b); } });
-const TREE = tree(document.getElementById('tr-stage'), list, LIST, document.getElementById('tr-path'));
 if (lenses) {
-  lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><b>${esc(q.name)}</b></button></li>`).join('');
+  // What each theme holds. DRAFT copy, approved 2026-11-27.
+  const ABOUT = {
+    where: 'Where each version takes place, from the German village of 1841 to the places later versions move it to.',
+    maker: 'Who staged each version, and what they built it from.',
+    symbols: 'What Giselle, Albrecht and the Wilis stand for in each version.',
+    design: 'Sets, costumes and the score, version by version.',
+    light: 'How each version lights the day of Act I and the moonlit night of Act II, from the gas lamps of 1841 to 2027.',
+  };
+  lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><h3>${esc(q.name)}</h3>${ABOUT[q.key] ? `<p>${nb(ABOUT[q.key])}</p>` : ''}</button></li>`).join('');
   lenses.addEventListener('click', (e) => { const b = e.target.closest('[data-prism]'); if (b) openPrism(b.dataset.prism, b); });
 }
 
-// Rotation state: rot is the crystal's turn around its axis; facet i faces the viewer when rot = -i * STEP.
+
+// ---------- the line of time ----------
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let sayCur = false, rot = 0, vel = 0, tilt = 0.3, target = null, dragging = false, moved = 0, lastX = 0, lastY = 0, idle = 0, cur = -1, wake = null;
-const facing = () => (((Math.round(-rot / STEP)) % N) + N) % N;
-function turnTo(i, say) {
-  let t = -i * STEP; while (t - rot > Math.PI) t -= Math.PI * 2; while (rot - t > Math.PI) t += Math.PI * 2;
-  if (say) sayCur = true;
-  if (!wake) { rot = t; target = null; label(facing()); return; }   // no WebGL: the label alone turns
-  target = t; vel = 0; idle = 0; wake();
+document.getElementById('lw').classList.add('lw-on');
+const track = document.getElementById('tl-track'), view = track.querySelector('.tl-view');
+const cols = [...row.querySelectorAll('.tl-col')];
+let travel = 0;
+
+// The strip pins under the header while its track passes, and the vertical scroll carries it sideways one to one;
+// it lets go once the last version reaches the middle of the screen.
+function measure() {
+  const W = document.documentElement.clientWidth, last = cols[cols.length - 1];
+  travel = Math.max(0, last.offsetLeft + last.offsetWidth / 2 - W / 2);
+  track.style.height = `${travel + view.offsetHeight}px`;
 }
-function label(i) {
-  if (i === cur) return; cur = i;
-  const v = LIST[i];
-  now.innerHTML = `<span class="cr-y" aria-hidden="true">${yearOf(v)}</span><b class="cr-n">${esc(v.name)}</b><span class="cr-p">${esc(v.place)}, ${esc(v.year)}</span><button type="button" class="cr-open">${T.open}</button>`;
-  [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i));
-  if (TREE) TREE.mark(i);
-  if (sayCur) { live.textContent = `${v.name}, ${v.year}`; sayCur = false; }
+function slide() {
+  const t = Math.max(0, Math.min(travel, 64 - track.getBoundingClientRect().top));
+  row.style.transform = `translate3d(${-Math.round(t)}px, 0, 0)`;
 }
-now.addEventListener('click', (e) => { if (e.target.closest('.cr-open')) openVersion(LIST[cur].id, e.target); });
-
-const start = decodeURIComponent(location.hash.slice(1));
-const startI = LIST.findIndex((v) => v.id === start);
-if (startI >= 0) rot = -startI * STEP;
-label(facing());
-
-// ---------- WebGL: the traced octahedron (js/crystal-gl.js) ----------
-// Desktop: the crystal stands right of centre, the version is set on the left. Phone: the crystal above the text.
-const coarse = matchMedia('(pointer: coarse)').matches;
-const R = crystalGL(cv, { maxDpr: coarse ? 1 : 1.5, fog: true, zoom: (w, h) => (w / h > 1.1 ? 1.5 : 2.3), center: (w, h) => (w / h > 1.1 ? [w / h * 0.26, 0.02] : [0, 0.45]) });
-if (!R) stage.classList.add('cr-flat'); else init();
-
-function init() {
-  new ResizeObserver(() => { R.fit(); R.draw(rot, tilt, performance.now() / 1000); }).observe(cv);
-  const covered = () => { const d = document.getElementById('versions'); return !!(d && !d.hidden); };
-  let on = false, raf = 0, last = 0, seen = false;
-  const loop = (t) => {
-    if (covered()) { raf = 0; setTimeout(() => run(seen), 400); return; }   // the Versions dialog is on top: rest
-    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
-    if (!dragging) {
-      if (target !== null) { const d = target - rot; rot += d * Math.min(1, dt * 9); if (Math.abs(d) < 0.0005) { rot = target; target = null; } }
-      else if (Math.abs(vel) > 0.02) { rot += vel * dt; vel *= Math.pow(0.04, dt); if (Math.abs(vel) <= 0.25) turnTo(facing()); }
-      else if (!calm) { idle += dt; if (idle > 4) rot -= dt * 0.12; }
-    }
-    label(facing());
-    R.draw(rot, tilt, t / 1000);
-    raf = on ? requestAnimationFrame(loop) : 0;
-  };
-  const run = (yes) => { on = yes && !document.hidden; if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
-  wake = () => run(true);
-  new IntersectionObserver((es) => { seen = es[0].isIntersecting; run(seen); }).observe(cv);
-  document.addEventListener('visibilitychange', () => run(seen));
-  if (calm) turnTo(facing());
-
-  // Pointer: drag turns, a tap without a drag opens the version in front.
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; vel = 0; target = null; idle = 0; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-    const k = 3.2 / Math.max(240, cv.clientWidth);
-    rot += dx * k; vel = dx * k * 60; tilt = Math.max(-0.35, Math.min(0.6, tilt + dy * k * 0.5));
+// Columns stand apart by the years between them, never closer than a card's width.
+function place() {
+  const W = document.documentElement.clientWidth, colW = W > 760 ? 300 : Math.round(W * 0.78), pad = W > 760 ? Math.max(24, W * 0.06) : 16;
+  let x = pad;
+  cols.forEach((c, i) => {
+    if (i) x += colW + 24 + Math.min(40, yearOf(LIST[i]) - yearOf(LIST[i - 1])) * (W > 760 ? 3 : 1.5);
+    c.style.left = `${x}px`; c.style.width = `${colW}px`;
   });
-  const up = (e) => { if (!dragging) return; dragging = false; if (moved < 6 && e.type === 'pointerup') { turnTo(facing()); openVersion(LIST[facing()].id, stage); } else if (Math.abs(vel) <= 0.25) turnTo(facing()); };
-  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  row.style.width = `${x + colW + pad}px`;
+  measure(); slide();
 }
-
-// Keyboard on the crystal itself.
-stage.addEventListener('pointerdown', () => { delete stage.dataset.kb; });
-stage.addEventListener('keyup', (e) => { if (e.key === 'Tab') stage.dataset.kb = ''; });
-stage.addEventListener('keydown', (e) => {
-  stage.dataset.kb = '';
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); turnTo((facing() + 1) % N, true); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); turnTo((facing() + N - 1) % N, true); }
-  else if ((e.key === 'Enter' || e.key === ' ') && e.target === stage) { e.preventDefault(); openVersion(LIST[facing()].id, stage); }
+addEventListener('scroll', slide, { passive: true });
+new ResizeObserver(place).observe(view);
+if (document.fonts) document.fonts.ready.then(place);
+place();
+// Keyboard focus on a version scrolls the page until its column is in view.
+row.addEventListener('focusin', (e) => {
+  const c = e.target.closest('.tl-col'); if (!c) return;
+  const want = Math.max(0, Math.min(travel, c.offsetLeft + c.offsetWidth / 2 - document.documentElement.clientWidth / 2));
+  scrollTo({ top: track.getBoundingClientRect().top + scrollY - 64 + want, behavior: calm ? 'auto' : 'smooth' });
 });
+
+
+// The site menu: the same sheet as on the walk and Ballet 101.
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-open');
+if (menu && menuBtn) {
+  const close = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; menuBtn.focus({ preventScroll: true }); };
+  menuBtn.addEventListener('click', () => { menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; menu.querySelector('.mn-title').focus({ preventScroll: true }); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.mn-close')) close(); });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...menu.querySelectorAll('a, button')], first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === menu.querySelector('.mn-title'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

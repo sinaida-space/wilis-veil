@@ -35,3 +35,11 @@
   --grid-cols: 12;
   --grid-gap: 24px;
 }
+
+/* Text on the night ground of the prism page. */
+:root {
+  --night-text: #dedbd5;   /* body text on night */
+  --moon-note: #b9c6d8;    /* small notes in moon blue */
+  --moon-label: #9fb0c8;   /* uppercase labels */
+  --moon-text: #dfe6f0;    /* links and names in moon blue */
+}

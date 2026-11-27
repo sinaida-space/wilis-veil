@@ -8,14 +8,14 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The crystal · Wili’s Veil</title>
-<meta name="description" content="The crystal: every version of the ballet Giselle in one turn of a glass crystal.">
+<title>How Giselle changed · Wili’s Veil</title>
+<meta name="description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
 <!-- Public base URL: placeholder until the address is final (pass 32). Change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/prism.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wili’s Veil">
-<meta property="og:title" content="The crystal · Wili’s Veil">
-<meta property="og:description" content="The crystal: every version of the ballet Giselle in one turn of a glass crystal.">
+<meta property="og:title" content="How Giselle changed · Wili’s Veil">
+<meta property="og:description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/prism.html">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <style>
 .doc h3:where(:not(.vs *)) { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
 .doc ul:where(:not(.vs *)), .doc ol:where(:not(.vs *)) { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
 .site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
@@ -44,89 +44,162 @@
 @media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
-/* The crystal as a Swiss poster (after Hofmann's Giselle, 1959): the canvas fills the hero, the version in front is
-   the main event, set huge in the left columns; the year is the biggest figure. Everything below sits on the same grid. */
+/* How Giselle changed (js/prism.js): the hero (title,
+   an outline 1841 and the lede), the 1841 story in six scenes, then every version on a line of time that the scroll carries sideways, each
+   year as high as its version moves from 1841. */
 .crp { padding: 0; }
-.crp-hero { position: relative; height: max(600px, calc(100svh - 64px)); overflow: hidden; touch-action: pan-y; cursor: grab; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; column-gap: 24px; padding: calc(var(--bl) * 2) calc(var(--gutter) + 6vw) calc(var(--bl) * 4); }
-.crp-hero:active { cursor: grabbing; }
-.crp-hero:focus, .crp-hero:focus-visible { outline: none; }
-.crp-hero[data-kb]:focus { outline: 1px solid rgba(242, 240, 236, 0.4); outline-offset: -8px; }   /* keyboard only */
-.crp-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.crp-hero > :not(canvas) { position: relative; z-index: 1; pointer-events: none; }
-.crp-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(rgba(0, 0, 0, 0), #000); pointer-events: none; }
-.crp-hero button, .crp-hero a { pointer-events: auto; }
-.crp-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-top: 1px solid rgba(242, 240, 236, 0.55); padding-top: 8px; }
-.crp h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em; }
-.crp-head .updated { margin: 0; }
-.crp-now { grid-column: 1 / 8; grid-row: 3; align-self: end; color: var(--paper); text-shadow: 0 0 18px #000; }
-.cr-y { display: block; font-size: clamp(88px, 13vw, 210px); line-height: 0.78; font-weight: 800; letter-spacing: -0.065em; margin-left: -0.05em; font-variant-numeric: tabular-nums; }
-.cr-n { display: block; margin-top: 12px; font-size: clamp(34px, 4.8vw, 74px); line-height: 0.92; font-weight: 800; letter-spacing: -0.045em; max-width: 13ch; }
-.cr-p { display: block; margin-top: 10px; font-size: 16px; line-height: 22px; color: var(--silver); }
-.crp .cr-open { margin-top: 12px; min-height: 44px; padding: 0; font: inherit; font-size: 16px; font-weight: 700; color: var(--paper); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.crp-side { grid-column: 9 / 13; grid-row: 3; align-self: end; border-top: 1px solid rgba(242, 240, 236, 0.55); padding: 8px 14px 12px; background: rgba(0, 0, 0, 0.82); }
-.doc .crp-side p { font-size: 15px; line-height: 23px; margin: 0 0 10px; max-width: none; }
-.doc .crp-side .cr-hint { color: var(--silver); font-size: 14px; margin: 0; }
-.crp-more { padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
+.lw { position: relative; }
+html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x: clip; }   /* a scrolling body would unstick the line of time */
+.lw-hero { position: relative; z-index: 1; height: calc(100svh - 64px); min-height: 540px; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(var(--bl) * 2) calc(var(--gutter) + 6vw) 0; }
+.lw-pin { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-bottom: calc(var(--bl) * 4); }
+.doc .lw-kick { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em; color: var(--paper); }
+.lw-side { grid-column: 8 / 13; grid-row: 1; align-self: start; position: relative; padding-top: calc(var(--bl) * 2); }
+.doc .lw-year { margin: 0 0 calc(var(--bl) * 2) -6px; font-size: clamp(96px, 11vw, 190px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(143, 165, 194, 0.8); pointer-events: none; }
+.lw-title { grid-column: 1 / 13; grid-row: 2; align-self: end; margin: 0; font-size: clamp(56px, 8.6vw, 168px); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; text-shadow: 0 0 18px #000; }
+.doc .lw-lede { position: relative; margin: 0; max-width: 40ch; font-size: 18px; line-height: 27px; color: var(--paper); }
+.doc .lw-hint { margin: 12px 0 0; color: var(--silver); font-size: 15px; line-height: 22px; }
+.sp { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: calc(var(--bl) * 16) calc(var(--gutter) + 6vw) calc(var(--bl) * 18); }
+.sp-head, .sp-list, .sp-arc { grid-column: 1 / 9; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1 / 6; }
+.sp-head h2 { margin-top: 0; }
+.doc .sp-head p { max-width: 40ch; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { cursor: auto; }
+.sp-list { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .sp-beat { margin: 0; padding: 30vh 0 22vh; min-height: 120svh; font-size: inherit; color: inherit; text-shadow: 0 0 14px #000; }
+.doc .sp-beat h3 { margin: 0 0 14px; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
+.doc .sp-text { margin: 0 0 8px; max-width: 34ch; font-size: 20px; line-height: 30px; }
+.doc .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); overflow-wrap: anywhere; }
+.sp-src a { color: inherit; text-underline-offset: 3px; }
+.doc .sp-turns { list-style: none; margin: 28px 0 0; padding: 0; max-width: none; display: grid; gap: 26px; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 20px; }
+.doc .sp-turn { margin: 0; max-width: 46ch; font-size: inherit; color: inherit; transition: opacity 0.4s; }
+.sp-any .sp-turn:not(.sp-me) { opacity: 0.4; }
+/* With the braid on, a version's line in the text comes out of the dark as its thread leaves the braid. */
+.lw-on:not(.lw-calm) .sp-turn { transition: opacity 0.9s ease; }
+.lw-on:not(.lw-calm) .sp-turn:not(.sp-on) { opacity: 0.14; }
+.lw-on:not(.lw-calm) .sp-turn.sp-me { opacity: 1; }
+.sp-turn button { min-height: 32px; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
+.sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sp-kind { font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--silver); }
+.doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--night-text); }
+.doc .sp-turn .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); }
+.sp-arc { margin-top: 10vh; }
+.doc .sp-arc p { max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
+/* The 1841 story, compact; then every version on a line of time that the scroll carries sideways. */
+.lw-on .sp-list, .sp-list { grid-column: 1 / -1; display: grid; gap: calc(var(--bl) * 4); margin-top: calc(var(--bl) * 4); }
+.sp-act { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 12px; }
+.doc .sp-act h3 { grid-column: 1 / -1; margin: 0 0 calc(var(--bl) * 2); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0.04em; color: var(--silver); }
+.doc .sp-act ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .sp-list .sp-beat { margin: 0; padding: 0; min-height: 0; }
+.doc .sp-list .sp-beat h4 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.doc .sp-list .sp-text { font-size: 17px; line-height: 26px; }
+.sp #sp-src { grid-column: 1 / -1; margin-top: calc(var(--bl) * 2); }
+.tl { position: relative; z-index: 1; padding: calc(var(--bl) * 4) 0 calc(var(--bl) * 10); }
+.tl-head { padding: 0 calc(var(--gutter) + 6vw); }
+.doc .tl-head p { max-width: 52ch; }
+.tl-track { position: relative; }
+.tl-view { --ax: 42%; --vt: 4%; --vb: 26%; --vh: 88px; position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 560px; overflow: clip; }
+.tl-axis { position: absolute; left: 0; right: 0; top: var(--ax); border-top: 1px solid rgba(242, 240, 236, 0.35); }
+.doc .tl-row { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; bottom: 0; left: 0; max-width: none; will-change: transform; }
+.doc .tl-col { position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
+.tl-col::before { content: ""; position: absolute; left: 0; top: calc(var(--ax) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--paper); }
+.tl-col::after { content: ""; position: absolute; left: 3px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb) + var(--vh)); bottom: calc(100% - var(--ax)); border-left: 1px dotted rgba(242, 240, 236, 0.4); }
+.tl-card { position: absolute; top: calc(var(--ax) + 18px); left: 0; right: 0; bottom: 12px; overflow-y: auto; scrollbar-width: none; text-shadow: 0 0 12px #000; }
+.doc .tl-y { position: absolute; left: -4px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb)); margin: 0; font-size: var(--vh); line-height: var(--vh); font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: transparent; -webkit-text-stroke: 1.5px rgba(143, 165, 194, 0.85); transition: color 0.3s, -webkit-text-stroke-color 0.3s; }
+.doc .tl-card h3 { margin: 6px 0 0; font-size: 20px; line-height: 26px; }
+.tl-card h3 button { padding: 0; font: inherit; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc .tl-p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .tl-n { margin: 10px 0 6px; font-size: 14px; line-height: 20px; color: var(--moon-note); }
+.doc .tl-card ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 6px; }
+.doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: var(--night-text); }
+.tl-card li b { font-weight: 700; color: var(--paper); }
+.tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
+.lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
+.lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
+.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moon-label); }
+.lb-v { font-size: 14px; line-height: 18px; color: var(--moon-text); cursor: pointer; }
+.lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
 .crp-more h2 { margin-top: calc(var(--bl) * 3); }
-.crp .cr-list { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
-.crp .cr-list li { margin: 0; border-top: 1px solid rgba(242, 240, 236, 0.55); font-size: inherit; }
-.crp .cr-list button { display: block; width: 100%; padding: 8px 0 20px; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
-.cr-list .cr-ly { display: block; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.cr-list b { display: block; margin-top: 6px; font-size: 16px; line-height: 21px; font-weight: 700; }
-.cr-list .cr-lp { display: block; font-size: 13px; line-height: 18px; color: var(--silver); }
-.cr-list button:hover b, .cr-list button:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
-.cr-list button[aria-current] .cr-ly::after { content: " ■"; font-size: 0.35em; vertical-align: 0.6em; }
-.crp .cr-lenses { list-style: none; margin: 0 0 calc(var(--bl) * 2); padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 0 24px; border-top: 1px solid rgba(242, 240, 236, 0.55); }
-.crp .cr-lenses li { margin: 0; font-size: inherit; }
-.crp .cr-lenses button { min-height: 44px; padding: 10px 0; font: inherit; font-size: 18px; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.cr-flat canvas { display: none; }
-/* How the versions branch (js/tree.js): a poster column of text beside the 3D tree; the labels are the list. */
-.tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
-.tr-side { grid-column: 1 / 5; position: sticky; top: calc(var(--bl) * 2); }
-.tr-side h2 { margin-top: 0; }
-.tr-lede { max-width: 34ch; }
-.crp .tr-key { list-style: none; margin: calc(var(--bl) * 1.5) 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
-.crp .tr-key li { margin: 0; display: flex; align-items: center; gap: 10px; font-size: inherit; }
-.tr-key i, .tr-path em::before { display: inline-block; width: 34px; height: 0; border-top: 2px solid var(--paper); }
-.tr-key i[data-k="rebuilt"] { border-top-style: dashed; }
-.tr-key i[data-k="retold"] { border-top-width: 1px; }
-.tr-key i[data-k="shared"] { border-top: 1px dotted var(--silver); }
-.tr-path { border-top: 1px solid rgba(242, 240, 236, 0.55); padding-top: 10px; }
-.tr-now { margin: 0 0 10px; font-size: 22px; line-height: 26px; }
-.tr-now .tr-sy { font-size: 44px; line-height: 44px; font-weight: 800; letter-spacing: -0.05em; display: block; font-variant-numeric: tabular-nums; }
-.crp .tr-steps, .crp .tr-also { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 20px; }
-.crp .tr-steps li, .crp .tr-also li { margin: 0 0 10px; font-size: inherit; }
-.tr-steps em, .tr-also em { display: block; font-style: normal; font-size: 12px; color: var(--silver); }
-.tr-path .tr-why { display: block; color: var(--silver); }
-.tr-sy { font-weight: 800; font-variant-numeric: tabular-nums; }
-.tr-also { margin-top: 14px !important; padding-top: 10px !important; border-top: 1px dotted rgba(196, 193, 187, 0.5); }
-.tr-stage { grid-column: 5 / -1; position: relative; }
-.tr-stage.tr-on { overflow: hidden; height: min(86vh, 880px); min-height: 560px; touch-action: pan-y; cursor: grab; }
-.tr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tr-on .cr-list { position: absolute; inset: 0; display: block; pointer-events: none; }
-.crp .tr-on .cr-list li { position: absolute; left: 0; top: 0; border: 0; will-change: transform; }
-.crp .tr-on .cr-list button { pointer-events: auto; width: auto; height: 20px; padding: 0; line-height: 20px; white-space: nowrap; }
-.tr-on .cr-list .cr-ly { display: inline; font-size: 14px; line-height: 20px; letter-spacing: -0.01em; }
-.tr-on .cr-list b { display: inline; margin: 0 0 0 6px; font-size: 13px; line-height: 20px; font-weight: 500; }
-.tr-on .cr-list .cr-lp { display: none; }
-.tr-on .cr-list button[aria-current] .cr-ly::after { content: none; }
-.tr-on .cr-list .tr-hide:not(:focus-within) { opacity: 0 !important; }
-.tr-on .cr-list .tr-hide:not(:focus-within) button { pointer-events: none; }
-.tr-on .cr-list .tr-far:not(:focus-within) b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.tr-on .cr-list .tr-me b { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 900px) {
-  .tr-side { display: contents; }
-  .tr-side > * { grid-column: 1 / -1; }
-  .tr-side h2 { order: 1; } .tr-lede { order: 2; } .crp .tr-key { order: 4; } .tr-path { order: 5; }
-  .tr-stage { grid-column: 1 / -1; order: 3; }
-  .tr-stage.tr-on { height: min(72svh, 135vw); min-height: 440px; }
+.doc .crp-more > p { max-width: 40ch; }
+.crp .cr-lenses { list-style: none; margin: calc(var(--bl) * 4) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 4) 24px; }
+.crp .cr-lenses li { margin: 0; font-size: inherit; border-top: 1px solid rgba(242, 240, 236, 0.35); padding-top: 12px; }
+.crp .cr-lenses button { display: block; width: 100%; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; }
+.crp .cr-lenses h3 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.crp .cr-lenses p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 26px; color: var(--night-text); }
+.crp .cr-lenses button:hover h3, .crp .cr-lenses button:focus-visible h3 { text-decoration-thickness: 2px; }
+/* The menu sheet of the walk (main.css .mn) on a reading page: the page's own .doc type rules step back. */
+.doc .mn { z-index: 30; }
+.doc .mn ul { margin: 0; max-width: none; }
+.doc .mn li { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
+.doc .mn a { color: var(--pi); text-decoration: none; }
+.doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
+.doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
+.doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
+.doc .mn-links a:hover { text-decoration: underline; }
+/* The version page on this page: paper, set as a Swiss poster on twelve columns. The name runs large across the
+   sheet; the four short answers stand in four columns under hairlines; the history reads in a measure with its
+   label in the margin; the index of themes and versions closes the sheet. */
+.vs .vs-sheet { grid-template-rows: auto auto auto; row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel { grid-column: 1 / 13; grid-row: 2; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel > * { grid-column: 1 / 13; }
+.vs .vs-panel .vs-k { margin-bottom: calc(var(--bl) * -3); font-size: 15px; line-height: 20px; }
+.vs .vs-panel h2 { font-size: clamp(64px, 11.5vw, 210px); line-height: 0.86; letter-spacing: -0.06em; }
+.vs .vs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--bl) * 3) 24px; }
+.vs .vs-grid h3, .vs .vs-ctx > h3, .vs .vs-foot h3 { font-size: 13px; line-height: 18px; letter-spacing: 0.06em; }
+.vs .vs-grid p { font-size: 17px; line-height: 26px; }
+.vs .vs-media { grid-column: 1 / 9 !important; }
+.vs .vs-ctx { grid-column: 1 / 13 !important; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.vs .vs-ctx > h3 { grid-column: 1 / 4; }
+.vs .vs-ctx > section { grid-column: 4 / 11; }
+.vs .vs-ctx > section + section { margin-top: calc(var(--bl) * 3); }
+.vs .vs-ctx h4 { margin-top: 0; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.vs .vs-ctx p { font-size: 17px; line-height: 26px; }
+.vs .vs-foot { grid-column: 1 / 13 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
+.vs .vs-foot .lc-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
+/* The index of themes and versions stands beside the page as one vertical column and stays in view. */
+.vs .vs-sheet { column-gap: 24px; }
+.vs .vs-panel { grid-column: 1 / 10; }
+.vs .vs-toc { grid-column: 10 / 13; grid-row: 2 / 4; align-self: start; position: sticky; top: calc(var(--bl) * 3); max-height: calc(100vh - var(--bl) * 6); overflow-y: auto; scrollbar-width: none; border-top: 2px solid var(--pi); padding-top: 10px; }
+.vs .vs-toc > ol { display: block; border-top: 0; }
+.vs .vs-toc > .vs-tl:nth-of-type(2) { margin-top: calc(var(--bl) * 4); }
+.vs .vs-nav { grid-column: 1 / 10; grid-row: 3; }
+.vs .vs-panel h2 { font-size: clamp(56px, 8.4vw, 160px); }
+@media (min-width: 761px) and (max-width: 1599px) {
+  .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 900px) { .crp .cr-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
-@media (max-width: 700px) {
-  .crp-hero { height: max(560px, calc(100svh - 56px)); padding-left: var(--gutter); padding-right: var(--gutter); column-gap: 16px; grid-template-rows: auto 1fr auto auto; }
-  .crp-now { grid-column: 1 / -1; }
-  .crp-side { grid-column: 1 / -1; grid-row: 4; margin-top: 16px; }
-  .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
+@media (min-width: 761px) and (max-width: 1099px) {
+  .vs .vs-panel, .vs .vs-nav { grid-column: 1 / 9; }
+  .vs .vs-toc { grid-column: 9 / 13; }
+}
+@media (max-width: 760px) {
+  .vs .vs-panel, .vs .vs-ctx, .vs .vs-toc, .vs .vs-toc > ol, .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-panel > *, .vs .vs-media, .vs .vs-ctx > *, .vs .vs-toc > * { grid-column: 1 !important; grid-row: auto !important; }
+  .vs .vs-panel h2 { font-size: clamp(48px, 15vw, 80px); }
+  .vs .vs-sheet { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-head, .vs .vs-nav, .vs .vs-panel, .vs .vs-toc { grid-column: 1; grid-row: auto; }
+  .vs .vs-toc { position: static; max-height: none; overflow: visible; }
+  .lw-hero { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .lw-pin { grid-template-columns: minmax(0, 1fr); }
+  .lw-side, .lw-title { grid-column: 1; }
+  .lw-hero { height: auto; min-height: 0; }
+  .lw-side { padding-top: calc(var(--bl) * 2); }
+  .lw-title { margin-top: 64px; }
+  .doc .lw-year { font-size: 88px; }
+  .lw-title { font-size: clamp(48px, 15vw, 72px); }
+  .crp .cr-lenses { grid-template-columns: minmax(0, 1fr); }
+  .sp, .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .sp { grid-template-columns: minmax(0, 1fr); }
+  .sp-head, .sp-list, .sp-arc, .lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1; }
+  .doc .sp-beat { padding: 22vh 0 16vh; min-height: 0; }
+  .doc .sp-text { font-size: 18px; line-height: 27px; }
+  .doc .sp-arc p { font-size: 18px; line-height: 27px; }
+  .lb-step { font-size: 17px; line-height: 20px; }
+  .lb-v { font-size: 12px; line-height: 16px; }
+  .doc .sp-act ol { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .tl-head { padding: 0 var(--gutter); }
+  .tl-view { --ax: 31%; --vt: 3%; --vb: 17%; --vh: 60px; }
+  .doc .tl-card li { font-size: 13px; line-height: 18px; }
 }
 body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions dialog covers the page */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -149,44 +222,68 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
 </svg>
 <header class="wv-top">
   <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-  <nav aria-label="Main"><ul><li><a href="index.html">The&nbsp;walk</a></li><li><a href="text.html">Read&nbsp;as&nbsp;text</a></li><li><a href="sources.html">Sources</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li></ul></nav>
+  <button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
 </header>
 <main id="main" class="crp">
 <!-- DRAFT copy: awaiting her approval -->
-  <section class="crp-hero" id="cr-stage" tabindex="0" role="group" aria-roledescription="crystal" aria-label="The crystal of&nbsp;versions" aria-describedby="cr-hint">
-    <canvas id="cr-gl" aria-hidden="true"></canvas>
-    <header class="crp-head"><h1 class="print">The&nbsp;crystal</h1><p class="updated">Draft</p></header>
-    <div class="crp-now" id="cr-now"></div>
-    <div class="crp-side">
-      <p>Every version of&nbsp;Giselle in&nbsp;this guide is&nbsp;one step in&nbsp;the&nbsp;turn of&nbsp;the&nbsp;crystal, in&nbsp;order of&nbsp;year.</p>
-      <p class="cr-hint" id="cr-hint">Drag or&nbsp;use the&nbsp;arrow keys to&nbsp;turn&nbsp;it. Click the&nbsp;crystal or&nbsp;press Enter to&nbsp;open the&nbsp;version.</p>
-    </div>
-    <p class="sr" id="cr-live" role="status" aria-live="polite"></p>
-  </section>
+  <div class="lw" id="lw">
+    <section class="lw-hero" aria-labelledby="lw-h">
+      <div class="lw-pin">
+      <div class="lw-side">
+        <p class="lw-year" aria-hidden="true">1841</p>
+        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six scenes. Every later version keeps some of&nbsp;it and&nbsp;changes the&nbsp;rest. Scroll down to&nbsp;see how far each one&nbsp;moves.</p>
+        <p class="lw-hint">Scroll to&nbsp;follow the&nbsp;versions&nbsp;↓</p>
+      </div>
+      <h1 class="lw-title" id="lw-h">How Giselle changed</h1>
+      </div>
+    </section>
+    <section class="sp" id="sp" aria-labelledby="sp-h">
+      <div class="sp-head">
+        <h2 class="print" id="sp-h">The original story</h2>
+        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
+      </div>
+      <div class="sp-list" id="sp-list"></div>
+      <p class="sp-src" id="sp-src"></p>
+    </section>
+    <section class="tl" id="tl" aria-labelledby="tl-h">
+      <div class="tl-head">
+        <h2 class="print" id="tl-h">How far each version moves</h2>
+        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. The&nbsp;higher a&nbsp;year stands, the&nbsp;more of&nbsp;nine elements of&nbsp;1841 its version changes: the&nbsp;six scenes, the&nbsp;setting, the&nbsp;music and&nbsp;the&nbsp;dance. An&nbsp;element counts only where our sources say it&nbsp;changed.</p>
+      </div>
+      <div class="tl-track" id="tl-track"><div class="tl-view"><div class="tl-axis" aria-hidden="true"></div><ol class="tl-row" id="tl-row" aria-label="Versions of&nbsp;Giselle in&nbsp;order of&nbsp;time"></ol></div></div>
+    </section>
+  </div>
   <section class="crp-more">
-    <div class="tr">
-      <div class="tr-side">
-        <h2 class="print" id="all">How the&nbsp;versions branch</h2>
-        <p class="tr-lede">Since the&nbsp;1841 premiere, Giselle has been staged again, rebuilt from old records and&nbsp;retold. Point at&nbsp;a&nbsp;version to&nbsp;follow its line back to&nbsp;1841, with&nbsp;the&nbsp;reason for each&nbsp;step.</p>
-        <ul class="tr-key" aria-label="Kinds of&nbsp;link">
-          <li><i data-k="staged"></i>Staged again</li>
-          <li><i data-k="rebuilt"></i>Rebuilt from records</li>
-          <li><i data-k="retold"></i>Retold</li>
-          <li><i data-k="shared"></i>Shared hands</li>
-        </ul>
-        <div class="tr-path" id="tr-path" aria-live="polite"></div>
-      </div>
-      <div class="tr-stage" id="tr-stage">
-        <canvas aria-hidden="true"></canvas>
-        <ol class="cr-list" id="cr-list" aria-label="Versions in&nbsp;order of&nbsp;year"></ol>
-      </div>
-    </div>
-    <h2 class="print" id="lenses">Through a&nbsp;prism</h2>
-    <p>One lens, every version side by&nbsp;side. A&nbsp;name opens that version.</p>
+    <h2 class="print" id="lenses">Explore further</h2>
+    <p>Every version tells the&nbsp;same story in&nbsp;its own way. Pick a&nbsp;theme to&nbsp;see all of&nbsp;them side by&nbsp;side.</p>
     <ul class="cr-lenses" id="cr-lenses"></ul>
     <p class="note">Videos open only when you press Play; see <a href="privacy.html">Privacy</a>. Full references are on&nbsp;the <a href="sources.html">sources page</a>.</p>
   </section>
 </main>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <ul>
+        <li><a class="mn-a" href="index.html">The walk <span class="mn-sub">· Act&nbsp;I and Act&nbsp;II in&nbsp;points of&nbsp;light</span></a></li>
+        <li><a class="mn-a" href="theatre.html">Paper theatre <span class="mn-sub">· Every scene as&nbsp;a&nbsp;print in&nbsp;depth</span></a></li>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side</a></li>
+        <li><a class="mn-a" href="prism.html" aria-current="page">The&nbsp;crystal <span class="mn-sub">· Every version in&nbsp;one turn</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
@@ -195,7 +292,7 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.21 · preview</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Paper theatre</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="prism.html" aria-current="page">The&nbsp;crystal</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Paper theatre</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="prism.html" aria-current="page">Giselle’s evolution</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
