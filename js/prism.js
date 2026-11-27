@@ -1,12 +1,9 @@
-// Giselle's evolution (comment 91): a veil of light for 1841 hangs beside the title (js/veil-gl.js); below, the
-// 1841 story in six scenes (js/spine.js), then every version on a line of time that the vertical scroll carries
-// sideways. Each version hangs as a veil, as high as the number of the nine elements of 1841 it changes, by our
-// sources (js/deviation.js): the more it changes, the more its veil twists and tears. Each card lists what changes.
-// Below, every version in a list with its line back to 1841 (js/tree.js). Without WebGL the cards alone; reduced
-// motion gets still veils.
+// Giselle's evolution (comment 91): the 1841 story in its two acts (js/spine.js), then every version on a line of
+// time that the vertical scroll carries sideways. Each version's year stands as high as the number of the nine
+// elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes. Below, every version
+// in a list with its line back to 1841 (js/tree.js).
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
-import { veilGL } from './veil-gl.js';
 import { lineage } from './tree.js';
 import { BEATS } from './spine.js';
 import { changesOf, TOTAL } from './deviation.js';
@@ -33,8 +30,8 @@ const COUNT = LIST.map((v) => changesOf(v.id).length);
 row.innerHTML = LIST.map((v, i) => {
   const ch = changesOf(v.id);
   return `<li class="tl-col" data-i="${i}" style="--h:${(COUNT[i] / TOTAL).toFixed(3)}">
-    <div class="tl-veil" aria-hidden="true"></div>
-    <div class="tl-card"><p class="tl-y">${yearOf(v)}</p><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${esc(v.place)}</p>
+    <p class="tl-y">${yearOf(v)}</p>
+    <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${esc(v.place)}</p>
     <p class="tl-n">${i === 0 ? 'The original' : `Changes ${COUNT[i]} of${NB}${TOTAL}`}</p>
     ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
   </li>`;
@@ -60,13 +57,11 @@ if (lenses) {
 }
 
 
-// ---------- the light ----------
+// ---------- the line of time ----------
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
-const wrap = document.getElementById('lw');
-const R = veilGL(document.getElementById('lw-gl'), { maxDpr: coarse ? 1 : 1.25 });
+document.getElementById('lw').classList.add('lw-on');
 const track = document.getElementById('tl-track'), view = track.querySelector('.tl-view');
-const cols = [...row.querySelectorAll('.tl-col')], slots = cols.map((c) => c.querySelector('.tl-veil'));
+const cols = [...row.querySelectorAll('.tl-col')];
 let travel = 0;
 
 // The strip pins under the header while its track passes, and the vertical scroll carries it sideways one to one;
@@ -102,34 +97,5 @@ row.addEventListener('focusin', (e) => {
   scrollTo({ top: track.getBoundingClientRect().top + scrollY - 64 + want, behavior: calm ? 'auto' : 'smooth' });
 });
 
-if (R) {
-  wrap.classList.add('lw-on');
-  let hover = -1, on = false, raf = 0, last = 0, frames = 0, spent = 0;
-  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const boxOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width / 2, h: r.height / 2 }; };
-  const loop = (t) => {
-    raf = 0;
-    if (document.getElementById('versions') && !document.getElementById('versions').hidden) { setTimeout(() => go(), 400); return; }
-    // Too slow on this machine: render fewer pixels; back up again when frames are quick.
-    if (last && t - last < 100) { frames++; spent += t - last; if (frames >= 60) { const avg = spent / frames; if (avg > 24 && R.scale > 0.5) R.setScale(R.scale * 0.85); else if (avg < 17.5 && R.scale < 1) R.setScale(Math.min(1, R.scale / 0.85)); frames = 0; spent = 0; } }
-    last = t;
-    const W = innerWidth, vh = innerHeight, veils = [];
-    for (let i = 0; i < cols.length && veils.length < 8; i++) {
-      const B = boxOf(slots[i]);
-      if (B.x + B.w * 2 < 0 || B.x - B.w * 2 > W || B.y + B.h * 2 < 0 || B.y - B.h * 2 > vh) continue;
-      veils.push({ ...B, dev: COUNT[i] / TOTAL, bright: hover >= 0 && hover !== i ? 0.55 : 1, seed: i * 0.37, lit: hover === i ? 1 : 0 });
-    }
-    R.draw(calm ? 12 : t / 1000, veils);
-    raf = on && !calm ? requestAnimationFrame(loop) : 0;
-  };
-  const go = () => { if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); } };
-  new IntersectionObserver((es) => { on = es[0].isIntersecting && !document.hidden; go(); }).observe(wrap);
-  document.addEventListener('visibilitychange', () => { on = !document.hidden; go(); });
-  addEventListener('scroll', () => { if (calm) go(); }, { passive: true });
-  addEventListener('resize', () => { R.fit(); go(); });
-  const at = (e) => { const c = e.target.closest('.tl-col'); return c ? +c.dataset.i : -1; };
-  row.addEventListener('pointerover', (e) => { const i = at(e); if (i !== hover) { hover = i; cols.forEach((c, j) => c.classList.toggle('tl-me', j === i)); go(); } });
-  row.addEventListener('pointerleave', () => { hover = -1; cols.forEach((c) => c.classList.remove('tl-me')); go(); });
-}
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
