@@ -40,12 +40,12 @@ export const SECTIONS = [
     spreads: [
       {
         h: "A hall built for looking",
-        body: "Alexis Donnet, who recorded the Paris theatres in his survey, counted 41 boxes on each tier of the Salle Le Peletier, with an amphitheatre in the fourth tier and a fifth row of boxes above it. In the parterre, the first two rows by the stage were numbered stalls, and women were not admitted to them. The Opéra’s own history calls the house a centre of upper-class Parisian social life. In a ring of boxes, every box faces the stage and every other box across the hall.",
+        body: "Alexis Donnet, an architect who recorded the Paris theatres in his survey, counted 41 boxes on each tier of the Salle Le Peletier, with the fourth tier opening at the back into an amphitheatre for about 200 spectators. In the parterre, the first two rows by the stage were stalls bookable in advance, and women were not admitted to them. The Opéra’s own history calls the house one of the bastions of Parisian upper-class social life. Donnet notes that from the side boxes of the fourth tier only part of the first row could see the scenery.",
         sources: [S.donnet, S.operaFocus],
       },
       {
         h: "The foyer behind the stage",
-        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The theatre was built on the garden of the Hôtel de Choiseul, which housed its dependencies. Louis-Désiré Véron, who ran the Opéra for his own profit from 1831 to 1835, belonged to the world that made this custom normal. A print after Eugène Lami shows the room.",
+        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul, whose garden the theatre was built on. Louis-Désiré Véron, who ran the Opéra for his own profit from 1831 to 1835, belonged to the world that made this custom normal. Eugène Lami, a painter of Paris society, drew the actors’ foyer in the 1840s.",
         sources: [S.opera, S.donnet, S.veron, S.lami],
       },
       {
@@ -76,7 +76,7 @@ export const SECTIONS = [
         sources: [S.opera, S.donnet],
       },
       {
-        h: "Gas on the stage of the Opéra",
+        h: "Gas on the Opéra stage, 1822",
         body: "Gas lamps lit the scenery of Aladin ou La Lampe merveilleuse, with music by Nicolo and Benincori, in 1822, according to the Opéra’s history. Barry Daniels, a theatre historian who studied the Opéra’s archives, found that the gas was not ready until the end of January 1822. The Miroir des Spectacles of 17 February 1822, which Daniels quotes, found that the darkness extending into the house did not yet seem fully opaque. Donnet’s survey lists gas for the foyer, the vestibule and the hall chandelier as well.",
         sources: [S.opera, S.daniels, S.donnet],
       },
@@ -92,7 +92,7 @@ export const SECTIONS = [
       },
       {
         h: "After the ashes",
-        body: "Charles Garnier was an unknown architect of 35 when he won the competition for a new Opéra in 1860, chosen from 171 projects. His building took fifteen years, was interrupted by the Franco-Prussian War, and opened on 5 January 1875.",
+        body: "In 1860 an international competition was organised for a new Opéra. Charles Garnier, then an unknown architect of 35, was chosen from 171 projects. His building took fifteen years, was interrupted by the Franco-Prussian War, and opened on 5 January 1875. The ruins of rue Le Peletier were demolished in March 1875, as a drawing by Léon Leymonnerye records.",
         sources: [S.opera19, S.opera],
       },
     ],
@@ -156,7 +156,7 @@ export const SECTIONS = [
       },
       {
         h: "The 1841 sources",
-        body: "Doug Fullington and Marian Smith, who edited Adam’s score for Bärenreiter, describe its sources in the publisher’s magazine [t]akte in 2024. Adam’s autograph in the Bibliothèque nationale de France carries his own notes on the action, and the Opéra used the original orchestral parts from 1841 to 1868. A rehearsal score of 1841 or 1842, now in the Theatre Museum in St Petersburg and probably annotated by the ballet master Antoine Titus, shows how the music fitted the mime and action scenes. Fullington and Smith print those annotations above the music and give in appendices the music cut from the ballet, some of it probably before the premiere, and the peasant pas de deux by Friedrich Burgmüller added shortly before the first night.",
+        body: "Doug Fullington and Marian Smith, who edited Adam’s score for Bärenreiter, describe its sources in the publisher’s magazine [t]akte in 2024. Adam’s autograph in the Bibliothèque nationale de France carries his own notes on the action, and the Opéra used the original orchestral parts from 1841 to 1868. A rehearsal score of 1841 or 1842, now in the Theatre Museum in St Petersburg and probably annotated by the ballet master Antoine Titus, shows how the music fitted the mime and action scenes. Fullington and Smith print those annotations above the music and give in appendices the music cut from the ballet, some of it probably before the premiere. The score also includes the peasant pas de deux by Friedrich Burgmüller, added shortly before the first night.",
         sources: [S.takte],
       },
       {

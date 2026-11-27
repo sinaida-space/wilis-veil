@@ -1,6 +1,6 @@
 // The two acts as two public-domain pictures of the ballet itself, opened into worlds you walk through, drawn the way
 // the theatre is drawn (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
-// Act I: the set of the 1841 premiere (Ciceri), engraved by Collignon and Timms: Giselle's cottage left, Loys's hut
+// Act I: the set of the 1841 premiere (Ciceri), from the 1845 vignette in Les Beautés de l'Opéra: Giselle's cottage left, Loys's hut
 // right, the road up to the castle in the distance. The engraving's ink is turned into warm light (offline grade).
 // Act II: Pavlova and Mordkin in Giselle, 1910: the painted forest, the grave cross, the line of Wilis, the lake.
 // Graded to moonlight, its edges lifted as silver light.
@@ -35,21 +35,21 @@ const W = 16;
 // Credits are DRAFT.
 export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
-    credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. Internet Archive. Public domain by\u00a0age.' },
   { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
-    credit: 'Anna Pavlova and Mikhail Mordkin in Giselle, Act II, 1910. University of Washington Libraries, Sayre collection. Public\u00a0domain.' },
+    credit: 'Anna Pavlova and Michael Mordkin in a scene from Giselle, 1910. University of Washington Libraries, Sayre collection. Public domain by\u00a0age.' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The Night Dancers Waltzes, anonymous music cover, 1844. New York Public Library. Public\u00a0domain.' },
+    credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library. Public\u00a0domain by\u00a0age.' },
   // Act II: the forest of Les Beautés de l'Opéra (1845), the same book as Act I, so both acts are one hand.
   { src: 'assets/acts/act-clearing-1845.webp', depth: 'assets/acts/act-clearing-1845-depth.webp', aspect: 1600 / 984, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
   { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, music cover, 1847. New York Public Library. Public\u00a0domain.' },
+    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, lith. E. Brown Jr., music E. J. Loder, 1847. New York Public Library. Public\u00a0domain by\u00a0age.' },
   { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', aspect: 1600 / 990, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
   { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
   { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
     credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },

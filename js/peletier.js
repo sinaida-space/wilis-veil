@@ -807,7 +807,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   };
 
   const TURN = 0.045;
-  let turnT = 0, turnV = 0;
+  let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null;
   function orbit(c, a) {
     if (!a) return c;
     const d = sub(c.e, c.t), cs = Math.cos(a), sn = Math.sin(a);
@@ -856,7 +856,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const w = cv.width, h = cv.height, fd = level === 0 ? 3 : 2, fw = Math.max(1, Math.round(w / fd)), fh = Math.max(1, Math.round(h / fd));
     // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
     turnV += (turnT - turnV) * (isReduced() ? 1 : 0.05); if (Math.abs(turnT - turnV) > 1e-4) need = true;
-    const m = matrices(orbit(cam, turnV), w / h); VP = m.M; basis = m;
+    let c = orbit(cam, turnV);
+    if (tour && frameT) {   // the evening: the hall framed in its own field of the page, clear of the text
+      const q = isReduced() ? 1 : 0.06;
+      for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) need = true; }
+      if (riseT != null) { rise += (riseT - rise) * q; if (Math.abs(riseT - rise) > 1e-4) need = true; }
+      c = { ...c, sx: frameV.sx, sy: frameV.sy, f: (Math.atan(Math.tan((c.f * Math.PI) / 360) / frameV.k) * 360) / Math.PI };
+    }
+    const m = matrices(c, w / h); VP = m.M; basis = m;
     const dark = sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
@@ -1184,7 +1191,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function tourTo(k, sec) {
     if (!gl && !root.classList.contains('nogl')) { initGL(); upload(); }
     const first = root.hidden; root.hidden = false; root.classList.add('risen', 'up'); root.classList.toggle('calm', calm());
-    rise = TOUR_RISE; stream = 0; fly = 0; room = sec || null; hot = null; setPhase('room');
+    if (riseT == null) rise = TOUR_RISE; stream = 0; fly = 0; room = sec || null; hot = null; setPhase('room');
     const to = tourCam(k);
     if (first || !cam) { cam = sample([to, to], 1); fresh = true; }
     else if (calm() || !gl) dissolve(() => { cam = sample([to, to], 1); });
@@ -1194,7 +1201,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function tourOn(on) { cancelAnimationFrame(raf); raf = 0; if (on && !root.hidden) { need = true; raf = requestAnimationFrame(loop); } }
   if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
 
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  // The page steers the evening: yaw turns the camera round the hall, rise builds it from the plan, sx/sy/k frame it.
+  function tourView({ yaw, rise: r, sx, sy, k }) {
+    if (yaw != null) turnT = yaw;
+    if (r != null) riseT = r;
+    if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
+    need = true;
+  }
+  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */
