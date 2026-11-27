@@ -26,9 +26,8 @@ if (pel && steps.length) {
   document.addEventListener('visibilitychange', () => { const r = ev.getBoundingClientRect(); pel.tourOn(!document.hidden && r.bottom > 0 && r.top < innerHeight); });
 }
 
-// The river: a mouse drags it sideways; a wheel turned up or down scrolls it while it is under the pointer and has room.
-const river = document.querySelector('.ev-river');
-if (river) {
+// Each river: a mouse drags it sideways; a wheel turned up or down scrolls it while it is under the pointer and has room.
+document.querySelectorAll('.ev-river').forEach((river) => {
   let down = null;
   river.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.target.closest('a')) return; down = { x: e.clientX, l: river.scrollLeft, moved: false }; });
   addEventListener('pointermove', (e) => {
@@ -43,6 +42,6 @@ if (river) {
     if (e.key === 'ArrowRight') { e.preventDefault(); river.scrollBy({ left: w, behavior: reduce.matches ? 'auto' : 'smooth' }); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); river.scrollBy({ left: -w, behavior: reduce.matches ? 'auto' : 'smooth' }); }
   });
-}
+});
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
