@@ -184,7 +184,7 @@ function getSet(pic) {
 }
 async function buildSet(pic) {
   const P = PAINTINGS[pic];
-  // The full-size Marigold map (tools/marigold_depth.py in studio) where it exists, the small one otherwise.
+  // The full-size Marigold map where it exists, the small one otherwise.
   const hq = P.src.replace(/\.webp$/, '-depth-hq.webp');
   const [im, dm] = await Promise.all([img(P.src), img(hq).catch(() => img(P.depth))]);
   const GY = Math.round(GX / P.aspect);

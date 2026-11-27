@@ -1,4 +1,4 @@
-/* Wili's Veil: "Do the dead dance", a hidden 8-bit game. DRAFT strings.
+/* Wili's Veil: "Do the dead dance", a hidden 8-bit game.
  * Act II at night: the Wilis make Albert dance. Tap, click or press Space and he leaps; let him sink and the
  * gravestones and crosses below, or the tree crowns above, end the dance. Endless; the count is kept for this
  * visit only (nothing is stored).

@@ -5,7 +5,7 @@
 //   act     0 = Act I picture, 1 = Act II picture (the index acts.anchor(act, u, t) takes)
 //   scenes  scene indices 0..10 (0-6 Act I, 7-10 Act II) where the label may show
 //   uv      [u, t] on the act's picture: u from the left, t from the top, both 0..1
-//   text    the visible label (DRAFT)
+//   text    the visible label
 //   down    optional: true draws the leader line downwards (for elements near the top of the frame)
 //
 // uv values sit on the stage pictures of js/acts.js (Act I: the 1841 engraving; Act II: the 1910 photograph). A label whose point falls off screen or under the scene bar is simply not drawn.

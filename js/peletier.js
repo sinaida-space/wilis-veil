@@ -290,7 +290,7 @@ const GLOW = {
   act1: [[0, 5, 18], 9], act2: [[0, 5, 32], 9], foyer: [[0, 5, 45.5], 7], archive: [[-20, 11, -27], 6],
   auditorium: [[0, 8, -4], 12], rue: [[0, 4, -38], 14], backstage: [[0, 20, 25], 11], pit: [[0, 1.5, 7], 5],
 };
-// Visible labels (DRAFT strings, listed in the handoff). [text, point, phase, room, label point in the hall, wrap]
+// Visible labels. [text, point, phase, room, label point in the hall, wrap]
 const CALL = 23.5;   // plan units from the axis to the callout rows, just past the outer walls
 const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the widest line of the building, and GAP px clear of it
 const TAGS = [
@@ -324,7 +324,7 @@ const PATHS = {
   // Out through the front block onto the street, looking back at the arcades.
   rue: [HUB, { e: [0, 14, -16], t: [0, 9, -32], f: 54, fog: 0.008 }, { e: [0, 15, -30], t: [0, 7, -42], f: 56, fog: 0.008 }, { e: [6, 5, -52], t: [0, 9, -32], f: 58, fog: 0.008, room: 1 }],
 };
-// Flights stay under 3 s (pass 32, audit F-008); any tap, key or wheel skips to the end of one.
+// Flights stay under 3 s; any tap, key or wheel skips to the end of one.
 const DUR = { rise: 2.8, act: 1.6, foyer: 2.6, archive: 2.6, auditorium: 2.5, pit: 2.4, backstage: 2.6, rue: 2.8 };
 const RISE = (u) => sm(0.02, 0.8, u);   // the building is up a little before the camera lands
 const PAPER = [0.949, 0.941, 0.925], VOID = [0.018, 0.019, 0.022];   // the page, and the hall's dark air at night
@@ -458,7 +458,7 @@ float dens(vec3 p) {
 float bulb(vec3 p, vec3 c, float r) { vec3 d = p - c; return 1.0 / (1.0 + dot(d, d) / (r * r)); }
 vec3 light(vec3 p) {
   vec3 d = p - vec3(0.0, 17.0, 25.0); float l = length(d);
-  // Pass 22: the stage shaft is narrower and weaker (4.0 -> 2.2, glow 0.8 -> 0.35) and a little less amber, so the warm cloud over the stage at 1440 thins out.
+  // The stage shaft stays narrow and soft (2.2, glow 0.35) and only a little amber, so the cloud over the stage at 1440 stays thin.
   float stage = smoothstep(0.86, 0.98, dot(d / l, normalize(vec3(0.0, -1.0, -0.22)))) * 2.2 / (1.0 + l * l / 140.0) + 0.35 * bulb(p, vec3(0.0, 4.0, 24.0), 4.0);
   vec3 c = p - vec3(0.0, 12.45, -4.0); float lc = length(c);
   float chand = 3.2 * bulb(p, vec3(0.0, 12.45, -4.0), 2.4) + smoothstep(0.72, 0.96, -c.y / lc) * 2.2 / (1.0 + lc * lc / 70.0);
@@ -700,7 +700,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
     paintFig(P, k, sp);
-    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // pass 23: the theatre atlas replaces the floor-plan morph
+    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // the theatre atlas takes the place of the floor plan
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';
       for (const s of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${s.t} ↗`; li.appendChild(a); ul.appendChild(li); }

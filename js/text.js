@@ -1,7 +1,7 @@
 // Read as text: the whole experience as one semantic page.
 // Nothing is written out here. Every string is read at runtime from the same modules the walk uses
 // (versions.js, lifar.js, sections.js, programme.js, archive.js, dialogue.js), so the text cannot drift
-// from the site, and anything still DRAFT there is DRAFT here until it is approved.
+// from the site.
 import { VERSIONS, UI as VUI } from './versions.js';
 import { CONTEXTS } from './contexts.js';
 import { CONTEXT, CLAIMS, BY, VERDICTS, UI as LUI } from './lifar.js';
@@ -119,7 +119,7 @@ function atlas() {
   section('atlas', `The theatre atlas: ${N} theatres`, kids, `<p>Where Giselle was made, revived and taken, and a new hall where it is danced today.</p>${body}`);
 }
 
-// ---------- Sequences added in pass 25: the Giselles and Behind the story ----------
+// ---------- Sequences: the Giselles and Behind the story ----------
 function sequence(id, title, lead, list) {
   const kids = list.map((d) => ({ id: `${id}-${d.id}`, title: `${d.name} (${d.sub})` }));
   const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.p.map((x) => `<p>${t(x)}</p>`).join('')}`

@@ -1,7 +1,7 @@
 // Layers: short notes pinned to objects in the acts. Their uv were set on earlier paintings; the anchors on the
 // stage pictures now in use (Act I: the 1841 engraving; Act II: the 1910 photograph) live in js/stage-uv.js.
 // uv is 0..1 from the top-left of the picture. scenes are indices 0-10 (see TITLES in programme.js).
-// Every ref is an id on sources.html. Everything here is DRAFT until the author approves it (pass 30).
+// Every ref is an id on sources.html.
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.
 export const LAYERS = [
   // ---------- Act I: the village (the 1841 premiere set, 1845 vignette) ----------
@@ -70,7 +70,7 @@ export const LAYERS = [
   { id: 'lost-comic-scene', act: 2, scenes: [7], uv: [0.250, 0.870], type: 'History', title: 'The lost comic scene',
     body: 'Marian Smith says in Alastair Macaulay’s Q&A that Act II first opened with gamekeepers camping and drinking in the woods near Giselle’s grave. Hilarion warns them, they take off their caps at the grave, count the midnight chimes on their fingers and leap away from the will-o’-the-wisps. Smith says that only part of this music is played today, without the humour. Smith and Doug Fullington write for Pacific Northwest Ballet that light scenes often leavened serious operas and ballets at the Paris Opéra, and Smith says in the Q&A that the company’s Seattle staging restored the scene.',
     refs: ['src-macaulay-qa', 'src-pnb-giselle'] },
-  // ---------- The Scholar's lens: Marian Smith, one point per scene (type 'Smith', DRAFT N7) ----------
+  // ---------- The Scholar's lens: Marian Smith, one point per scene (type 'Smith') ----------
   { id: 'smith-intro', act: 1, scenes: [0], uv: [0.52, 0.42], type: 'Smith', title: 'Marian Smith, the scholar’s lens',
     body: 'Marian Smith is a musicologist at the University of Oregon who studies ballet and opera at the Paris Opéra. Princeton University Press published Smith’s Ballet and Opera in the Age of Giselle in 2000, and the book won the 2001 de la Torre Bueno Prize for the most distinguished book in dance scholarship. Smith and the dance historian Doug Fullington were the historical advisers of Peter Boal’s Giselle for Pacific Northwest Ballet, first given on 3 June 2011 and drawn from the 1842 Titus rehearsal score and the Justamant and Stepanov notations. Smith writes in her Pacific Northwest Ballet notes that Giselle was made in about two months. Smith adds that the Opéra’s director Léon Pillet hurried the ballet to profit from Carlotta Grisi’s success in Donizetti’s La Favorite.',
     refs: ['src-princeton-smith', 'src-smith-2000', 'src-pnb-giselle'] },
@@ -92,7 +92,7 @@ export const LAYERS = [
   { id: 'smith-laughter', act: 1, scenes: [6], uv: [0.46, 0.7], type: 'Smith', title: 'Laughter in the violins',
     body: 'Marian Smith hears a high violin tremolo at the start of the mad scene as Giselle’s laughter (Smith, 2000, p. 183, as cited in Urista, 2011, p. 21). Smith also sets Giselle’s mad scene beside the mad scene of Donizetti’s Lucia di Lammermoor (Smith, 2000, p. 168, as cited in Urista, 2011).',
     refs: ['src-smith-2000', 'src-urista-2011'] },
-  // The mad scene and its interpretations (scene 6). DRAFT strings.
+  // The mad scene and its interpretations (scene 6).
   { id: 'mad-justamant', act: 1, scenes: [6], uv: [0.14, 0.42], type: 'Interpretation', title: 'An angry Giselle, 1860s',
     body: 'For her thesis Dawn Urista restaged the mad scene twice: from Henri Justamant’s notation of the Paris production in the 1860s and from Sorella Englund’s version for the Royal Danish Ballet. Justamant’s Giselle calls Albrecht out for his deceit and curses him with the crossed-arm gesture Myrtha uses in Act II to condemn the men. Urista contrasts her with Natalia Makarova (1977) and Diana Vishneva (2004), whose Giselles she calls broken-hearted young girls (Urista, 2011, pp. 24, 27).',
     refs: ['src-urista-2011'] },
@@ -117,7 +117,7 @@ export const LAYERS = [
   { id: 'smith-petipa', act: 2, scenes: [10], uv: [0.4, 0.55], type: 'Smith', title: 'Petipa kept Paris',
     body: 'Doug Fullington says in Alastair Macaulay’s Q&A that Marius Petipa kept a number of elements from the earlier French versions in his Giselle. Smith and Doug Fullington write in their Pacific Northwest Ballet essay that Petipa’s version was far closer to the Coralli and Perrot original than long assumed. Smith and Fullington draw on the Stepanov notation of about 1899 to 1903, now at Harvard.',
     refs: ['src-macaulay-qa', 'src-pnb-giselle'] },
-  // ---------- Adjacent fields: medicine, folklore, opera, notation (pass 33, DRAFT) ----------
+  // ---------- Adjacent fields: medicine, folklore, opera, notation ----------
   { id: 'heart-broken', act: 1, scenes: [6], uv: [0.25, 0.62], type: 'Interpretation', title: 'A\u00a0heart that breaks',
     body: 'Most productions give Giselle a weak heart. Emily Boyle, writing in the medical humanities journal Hektoen International, notes that in the 1841 staging and in most later versions it is this heart that fails, while some Giselles fall on the sword. She points to two real conditions that fit: stress cardiomyopathy, called takotsubo or broken-heart syndrome, a sudden and temporary weakening of the heart muscle that emotional shock can set off; and hypertrophic cardiomyopathy, a known cause of sudden death in young people (Boyle, 2017).',
     refs: ['src-boyle-2017'] },
@@ -148,7 +148,7 @@ export const LAYERS = [
   { id: 'curse-mime', act: 1, scenes: [6], uv: [0.42, 0.6], type: 'Productions', title: 'Crossed arms: a\u00a0curse',
     body: 'In Lawson’s dictionary of ballet mime, “curse” corresponds to imprison, or to being accursed to die. Restaging Henri Justamant’s notation of the mad scene, Urista found that Giselle’s “I curse you!” to Loys could be performed with the crossed-arm gesture Myrtha uses in Act II to condemn the men to their deaths. Urista reads it as a foreshadowing: perhaps her anger, as much as her broken heart, turns Giselle into a Wili (Urista, 2011, p. 27, citing Lawson, 1957, p. 97).',
     refs: ['src-urista-2011'] },
-  // ---------- Music and instruments (pass 34, DRAFT) ----------
+  // ---------- Music and instruments ----------
   { id: 'horn-distance', act: 1, scenes: [4], uv: [0.86, 0.3], type: 'History', title: 'A\u00a0horn in\u00a0the\u00a0distance',
     body: 'Adam gives the hunt its own motif, played on a horn as if from far away. It is a stock sound of the hunt in ballet music, heard again in Swan Lake. Like Adam’s other motifs, it helps drive the action and sets the mood for the mime (Royal Ballet and Opera, n.d.).',
     refs: ['src-rbo-essentials'] },
@@ -161,7 +161,7 @@ export const LAYERS = [
   { id: 'many-versions', act: 2, scenes: [9], uv: [0.51, 0.22], type: 'Productions', title: 'One Giselle, many versions',
     body: 'No company dances the Giselle of 1841 exactly. Coralli and Perrot made it in Paris; Henri Justamant notated the Paris staging in the 1860s; Marius Petipa reworked it in St Petersburg, and his version was written down in Stepanov notation around 1900. Each later staging keeps, cuts or rewrites what came down, and so does the score. Pacific Northwest Ballet’s staging draws on both notations, and Marian Smith and Doug Fullington write about a new edition of Adam’s score built from its 1841 sources (Urista, 2011; Smith & Fullington, n.d.; Fullington & Smith, 2024).',
     refs: ['src-urista-2011', 'src-pnb-giselle', 'src-houghton-sergeev', 'src-takte-2024'] },
-  // From the other side (DRAFT copy, awaiting approval): what the oldest sources and later readings say against the usual telling.
+  // From the other side: what the oldest sources and later readings say against the usual telling.
   { id: 'another-couple', act: 1, scenes: [2], uv: [0.62, 0.44], type: 'Another', title: 'They already know each other',
     body: 'In nineteenth-century productions Giselle and\u00a0Albert are already a\u00a0couple when the\u00a0ballet begins: he\u00a0knocks, she\u00a0comes out and\u00a0embraces him, and\u00a0she\u00a0tells him she\u00a0dreamt he\u00a0fell in\u00a0love with another woman (Petipa Society, n.d.). Alexei Ratmansky says that at\u00a0the\u00a0start of\u00a0the\u00a0ballet everyone has\u00a0long known each other, and\u00a0Giselle’s mother has\u00a0seen the\u00a0two\u00a0together (Kuznetsova, 2019).',
     refs: ['src-petipa-giselle', 'src-kuznetsova-2019'], more: 'another.html#oldest' },

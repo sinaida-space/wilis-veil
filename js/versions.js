@@ -1,7 +1,7 @@
 // Versions: one panel per production, opened from the Foyer de la danse (the menu's "Versions" leads there) and
-// from the "In other versions" links on the walk. Facts follow research 09 (versions pack); single-source facts
-// are attributed in the text. Every visible string here is DRAFT (see the pass 17 handoff).
-// Trailers: only the official uploads listed in research 09, behind a click-to-load notice. Nothing is requested
+// from the "In other versions" links on the walk. Single-source facts
+// are attributed in the text.
+// Trailers: only official uploads, behind a click-to-load notice. Nothing is requested
 // from YouTube until the visitor presses Play; the player then loads from youtube-nocookie.com.
 const W = (t, u) => ({ t, u });
 const NB = ' ';

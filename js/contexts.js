@@ -1,5 +1,5 @@
 // Versions in their own time: what surrounded each staging (the choreographer's road, the audience, the society
-// around it). From the studio research note "Versions in context" (passes 1 to 3, sources saved 24-25 November 2026).
+// around it).
 // Every sentence is stated by the source in brackets. Each version is told by its own context, with no comparison
 // and no judgement. Shown in the Versions panel under "In its time"; the sources join the panel's list.
 const W = (t, u) => ({ t, u });

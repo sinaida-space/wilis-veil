@@ -1,5 +1,5 @@
-// Pass 23: the Theatre Atlas, inside the Auditorium room. Tabs per theatre, one large picture, tappable points on it.
-// Every visible sentence below is a DRAFT for the author's approval. Facts and sources: sources.html, group "Theatres".
+// The Theatre Atlas, inside the Auditorium room. Tabs per theatre, one large picture, tappable points on it.
+// Facts and sources: sources.html, group "Theatres".
 // Hotspot positions are percentages of the picture (x, y). `off` items sit under the picture as chips (things the picture does not show).
 
 const IMG = 'archive/theatres/';

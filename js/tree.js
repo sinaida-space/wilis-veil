@@ -1,7 +1,7 @@
 // How the versions are related (comments 86, 90, 91): staged again, rebuilt from records, retold, and shared hands.
 // Every link states its reason, taken from the version texts in js/versions.js (and through them from the cited
 // sources); no link is listed that those texts do not name. On prism.html the reasons fill the panel beside the
-// version list. DRAFT copy.
+// version list.
 
 const NB = '\u00a0';
 export const KIND = {

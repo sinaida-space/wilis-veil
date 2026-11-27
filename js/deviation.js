@@ -1,7 +1,7 @@
 // How far each version moves from 1841 (comment 91): nine elements, the six scenes of the 1841 story (js/spine.js)
 // plus the setting, the music and the language of the dance. An element counts as changed only where a source this
 // guide holds says so; where the sources are silent it counts as kept. Every line here restates a sentence of the
-// version's own text in js/versions.js and cites that version's source. DRAFT copy.
+// version's own text in js/versions.js and cites that version's source.
 import { VERSIONS } from './versions.js';
 import { BEATS, TURNS } from './spine.js';
 

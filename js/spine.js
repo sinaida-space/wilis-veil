@@ -1,6 +1,6 @@
 // The story spine (comment 91): the plot of the 1841 libretto in six steps, and the turns later versions take at
 // each step. Every turn is a sentence that the text it cites states; the version ids are those of js/versions.js.
-// Versions not named at a step stage it as in 1841, or the sources this guide holds do not say. DRAFT copy.
+// Versions not named at a step stage it as in 1841, or the sources this guide holds do not say.
 
 const S = {
   gautier: { t: 'Gautier and Saint-Georges, Giselle, libretto (1841), French Wikisource', u: 'https://fr.wikisource.org/wiki/Giselle' },

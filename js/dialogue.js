@@ -1,6 +1,6 @@
 // Quiet questions on the walk. No typing: a tap on an answer, or Skip. One panel at a time, after the visitor
 // has stood at a station for a while. Answers stay on this device under localStorage 'wv-dialogue' and are set on
-// the Your Giselle card (programme.js). Every visible string here is DRAFT (see the pass 16 handoff).
+// the Your Giselle card (programme.js).
 // Shape: { first, last, q: { station index: option id | 'skip' }, dir: { who, mad, place, end }, d }.
 import { TITLES } from './programme.js';
 import { CLAIMS as LC, VERDICTS, CONTEXT as LCUI } from './lifar.js';
@@ -10,7 +10,7 @@ const KEY = 'wv-dialogue', NB = ' ', LINGER = 5;
 // Typography: a non-breaking space after short words and before the last word (no widows).
 export const nb = (s) => s.replace(/(?<=^|[\s( “])([A-Za-z’]{1,3}) /g, `$1${NB}`).replace(/ (\S+)$/, `${NB}$1`);
 
-// DRAFT (pass 29): every question asks how the walk lands with you and has no right answer. Option = [id, label, reading].
+// Every question asks how the walk lands with you and has no right answer. Option = [id, label, reading].
 // The reading is the sentence the Your Giselle card sets down for that answer.
 export const FIRST = { kicker: 'Before the walk', q: 'What do you expect Giselle to be about?', options: [
   ['love', 'A love story', 'You came expecting a love story.'], ['ghost', 'A ghost story', 'You came expecting a ghost story.'],
@@ -227,7 +227,7 @@ function reading() {
   return `<h4>${t(UI.reading)}</h4><p class="pg-read">${parts.map(t).join(' ')}</p><p class="pg-talk">${t(UI.talk)}</p>`;
 }
 // Versions to see next: the productions that took the most of the visitor's turns, up to three, each a button
-// that opens its panel. Then the canonical version every staging descends from. Strings are DRAFT.
+// that opens its panel. Then the canonical version every staging descends from.
 function nextVersions() {
   const tally = {};
   for (const [k, d] of Object.entries(DIRECT)) { const o = d.options.find((x) => x[0] === st.dir[k]); if (o) for (const id of o[4]) tally[id] = (tally[id] || 0) + 1; }

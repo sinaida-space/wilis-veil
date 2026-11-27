@@ -1,4 +1,4 @@
-/* Wili's Veil: hidden things. DRAFT strings.
+/* Wili's Veil: hidden things.
  *   2. console greeting and a hidden giselle() command
  *      humans() prints the maker's humans.txt; dance() opens the 8-bit game (js/deadance.js)
  *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
@@ -32,7 +32,7 @@ console.log(
   'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
 
 // ---- 3. Pairs ----
-// Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line DRAFT
+// Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line
 // caption taken from the site's sourced texts. Plain DOM and CSS, no libraries; images load only when the game opens.
 const PAIRS = [
   { id: 'act1', src: 'assets/acts/act-village-1845.webp', fit: 'cover', pos: '50% 50%', alt: 'Engraving of Giselle’s village, 1845',

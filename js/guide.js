@@ -1,5 +1,5 @@
 // The guidance layer of the walk: the act cards (before Act I, between the acts), a first-visit orientation in three
-// steps, the scene map in the scene bar, and the "What you see" labels on the stage. Every visible string is DRAFT.
+// steps, the scene map in the scene bar, and the "What you see" labels on the stage.
 // Facts on the act cards come from js/more.js (Gautier's libretto as sourced there).
 import { LABELS } from './labels.js';
 
@@ -12,7 +12,6 @@ const store = {
   sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
 };
 
-// DRAFT strings.
 const ACT_CARDS = [
   { kick: 'Act I', title: 'Daylight, among the living',
     line: 'Giselle, a village girl who loves to dance, is in love with Loys. Loys is Albrecht (Albert in Gautier’s libretto), a nobleman in disguise.' },

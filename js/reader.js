@@ -13,7 +13,7 @@ const t = (s) => esc(nb(s));
 const links = (list) => `<ul class="lc-src">${list.map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>`;
 const TOTAL = CLAIMS.length + 2;   // the context, seven claims, the facts poster
 const END = TOTAL - 1;
-// DRAFT strings for the facts poster.
+// Strings for the facts poster.
 const D3 = { said: 'Lifar', endK: 'Seven claims, checked', endH: 'What the sources show', hall: 'Back to the hall', next: 'Next room: Auditorium', again: 'Claim 1 again' };
 const record = (on) => { try { if (typeof Sound !== 'undefined' && Sound.record) Sound.record(on); } catch (e) { /* no sound */ } };
 let NAV = null, MEDIA = null;

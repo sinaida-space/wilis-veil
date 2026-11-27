@@ -2,13 +2,13 @@
 // the lake) and opens a layer card (Libretto, History, Productions, Interpretation) with references into sources.html.
 // The scene's archive print is one more point. And Giselle's daisy, hidden in the Act I meadow.
 // Positions come from acts.anchor(act, u, t): the world point the painting's splats sit on, so a point stays on its
-// object at every camera. All visible strings are DRAFT.
+// object at every camera.
 
 import { STAGE_UV } from './stage-uv.js';
 
 const DAISY_AT = { act: 0, uv: [0.55, 0.88], scenes: [1, 2] };
 const PHRASES = ['Il m’aime', 'un peu', 'beaucoup', 'passionnément', 'à la folie', 'pas du tout'];
-// DRAFT: twelve light predictions for the visitor's day.
+// Twelve light predictions for the visitor's day.
 const DAYS = [
   'Your first coffee today will taste as if someone made it only for you.',
   'A small plan of yours will work on the first try today. Count it as a clean pirouette.',
@@ -49,7 +49,7 @@ const keep = (id) => { found.add(id); try { JSON.parse(localStorage.getItem(KEY)
 // Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
 // (libretto, history, productions). The orb carries no name; the card says who and cites the source.
 const EXPERT = (L) => L.type === 'Smith' || L.type === 'Interpretation';
-const tagOf = (L) => (L.type === 'Another' ? 'From the other side' : EXPERT(L) ? 'What experts say' : 'The story');   // DRAFT
+const tagOf = (L) => (L.type === 'Another' ? 'From the other side' : EXPERT(L) ? 'What experts say' : 'The story');
 export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   const host = document.createElement('div'); host.className = 'lp-host'; document.body.append(host);
   const count = document.createElement('p'); count.className = 'lp-count'; document.getElementById('scenes').append(count);
