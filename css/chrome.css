@@ -31,3 +31,7 @@
 .skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
 .skip:focus { transform: none; }
 .skips { margin: 0; }
+/* The menu button of the reading pages: one word, the sheet of the walk (main.css .mn) opens over the page. */
+.wv-menu-btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--paper); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 10px 0 2px; cursor: pointer; }
+.wv-menu-btn:hover { color: var(--silver); }
+.wv-menu-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }

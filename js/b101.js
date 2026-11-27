@@ -1,23 +1,33 @@
 // Ballet 101 as an evening (comment 89): the Salle Le Peletier in points (js/peletier.js, tour mode) stays behind the
-// page while the steps scroll over it. Each step flies the camera to its place and lights that room.
-// Every step and both rivers are pinned while the page scrolls: the vertical scroll turns their row of notes sideways,
-// in the direction of reading, and back again on the way up. The steps climb a stair across the page (one column
-// further right each time, then back to the left). Text gathers out of points as it comes in, and the theatre behind
-// drifts a little with a short blur while the page moves. No WebGL or reduced motion: everything still reads.
+// page while the steps scroll over it. The page is a poster in four fields: the title up the left edge, the contents
+// beside it, the hall in its own field to their right, and the text of each step in the band below. The drawing never
+// enters the text: the canvas is masked to its field and the camera frames the hall inside it.
+// As the evening goes on, the camera walks round the building, and the hall rises from its drawn plan to a theatre
+// standing in points of light. Each step lights its room. Each block's row of notes turns sideways with the scroll,
+// in the direction of reading, and ends at the block's own left edge. Text gathers out of points as it comes in and
+// goes back into points as it leaves. No WebGL or reduced motion: everything still reads.
 import { initPeletier } from './peletier.js';
 
 const steps = [...document.querySelectorAll('.ev-step')];
-const pins = [...document.querySelectorAll('.ev-step, .ev-coda')];
+const codas = [...document.querySelectorAll('.ev-coda')];
+const blocks0 = [...steps, ...codas];
 const ev = document.querySelector('.ev');
+const pelRoot = document.querySelector('.ev-pel');
 const title = document.querySelector('.b101-title');
+const toc = document.querySelector('.b101-toc');
+const tocItems = toc ? [...toc.querySelectorAll('li')] : [];
+const top = document.querySelector('.wv-top');
 const foot = document.querySelector('.wv-foot');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 700px), (orientation: portrait)');
 const light = () => { try { return localStorage.getItem('wv-graphics') === 'light'; } catch (e) { return false; } };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (v) => v * v * (3 - 2 * v);
 
 let pel = null;
 try { pel = initPeletier({ isLight: light, isReduced: () => reduce.matches, onRoom() {}, onVisit() {}, onBook() {}, tour: true }); } catch (e) { pel = null; }
 
-// The step nearest the middle of the screen is the one on stage.
+// The step nearest the band is the one on stage: its room is lit.
 let cur = null;
 const show = (li) => {
   if (!pel || li === cur) return; cur = li;
@@ -25,81 +35,159 @@ const show = (li) => {
 };
 if (pel && steps.length) {
   show(steps[0]);
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-45% 0px -45% 0px' });
-  steps.forEach((li) => io.observe(li));
-  // Draw only while the evening is on screen.
   new IntersectionObserver((es) => pel.tourOn(es[0].isIntersecting && !document.hidden)).observe(ev);
   document.addEventListener('visibilitychange', () => { const r = ev.getBoundingClientRect(); pel.tourOn(!document.hidden && r.bottom > 0 && r.top < innerHeight); });
 }
 
-// The stair: 0, 1, 2, 3, 2, 1, 0, 1 ...
-steps.forEach((li, i) => { const k = i % 6; li.style.setProperty('--x', k <= 3 ? k : 6 - k); });
+// The slight checkerboard: every other step one step to the right.
+steps.forEach((li, i) => li.style.setProperty('--x', i % 2));
 
-// Each pinned block: how far its row has to travel, and so how tall the block must be for that travel.
-const blocks = pins.map((el) => ({ el, row: el.querySelector('.ev-row, .ev-river'), dist: 0, items: [...el.querySelectorAll('.dot-in')] }));
-const DWELL = 0.35;   // a little scroll before and after the row moves, in screen heights
+// Each block: its pin, its row, how far the row travels (until the last note stands at the block's left edge).
+const blocks = blocks0.map((el, i) => ({
+  el, i, coda: el.classList.contains('ev-coda'), pin: el.querySelector('.ev-pin'),
+  track: el.querySelector('.ev-track, .ev-ctrack'), row: el.querySelector('.ev-row, .ev-river'),
+  items: [...el.querySelectorAll('.dot-in')], dist: 0, stick: 0, dwell: 0,
+}));
+const probe = document.createElement('div');
+probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--L);height:var(--rail);pointer-events:none';
+document.body.append(probe);
+
+let vw = innerWidth, vh = innerHeight, fy = 0, fx = 0, headH = 0, stripH = 0, frameBox = null, fyT = null, fyRaf = 0;
+// The hall's field follows the step on stage: its lower edge eases to the top of that step's text, and the camera
+// reframes the hall inside it.
+function field(target) {
+  fyT = target;
+  if (!fy || reduce.matches) fy = target;
+  const tick = () => {
+    fyRaf = 0;
+    fy += (fyT - fy) * 0.12; if (Math.abs(fyT - fy) < 0.5) fy = fyT;
+    if (pelRoot) pelRoot.style.setProperty('--fy', `${fy.toFixed(1)}px`);
+    if (pel && pel.tourView && frameBox) {
+      const { x0, x1, y0 } = frameBox;
+      pel.tourView({ sx: (x0 + x1) / vw - 1, sy: 1 - (y0 + fy) / vh - 0.25 * (fy - y0) / vh, k: Math.min((x1 - x0) / vw, (fy - y0) / vh) * 0.9 });
+    }
+    if (fy !== fyT) fyRaf = requestAnimationFrame(tick);
+  };
+  if (!fyRaf) tick();
+}
 function measure() {
-  const vw = innerWidth, vh = innerHeight;
+  vw = innerWidth; vh = innerHeight;
+  headH = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
+  const L = probe.getBoundingClientRect().width, rail = probe.getBoundingClientRect().height;
   const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
   for (const b of blocks) {
-    if (!b.row) continue;
-    b.row.style.transform = 'none';
-    const left = b.row.getBoundingClientRect().left;
-    b.dist = Math.max(0, left + b.row.scrollWidth - (vw - gutter));
-    b.el.style.height = `${Math.round(vh * (1 + DWELL * 2) + b.dist)}px`;
+    b.el.style.height = 'auto'; b.pin.style.position = 'static';
+    if (b.row) b.row.style.transform = 'none';
   }
+  stripH = narrow.matches ? 48 : 0;
+  fx = narrow.matches ? 0 : Math.round(L + rail + gutter * 2);
+  frameBox = { x0: narrow.matches ? L : fx, x1: vw - gutter, y0: headH + stripH + 8 };
+  if (pelRoot) pelRoot.style.setProperty('--fx', `${fx}px`);
+  const dwell = Math.round(vh * (reduce.matches ? 0.05 : 0.12));
+  for (const b of blocks) {
+    const h = b.pin.offsetHeight;
+    const last = b.row && b.row.lastElementChild;
+    b.dist = last ? last.offsetLeft : 0;
+    b.dwell = dwell;
+    // Each step gives the hall the field its text leaves free above it; the rivers, with no hall, sit in the middle.
+    b.fy = Math.round(clamp(vh - h - 8, Math.max(headH + stripH + 120, vh * 0.2), vh * 0.55));
+    b.stick = b.coda ? Math.round(Math.max(headH + stripH + 16, Math.min((vh - h) / 2, vh - h))) : Math.round(Math.max(headH + stripH, Math.min(b.fy + 8, vh - h)));
+    b.pin.style.position = ''; b.pin.style.top = `${b.stick}px`;
+    b.el.style.height = `${h + dwell * 2 + b.dist}px`;
+    b.el.style.marginBottom = `${Math.round(vh * 0.06)}px`;
+  }
+  onStage = -1; fyT = null;
   frame();
 }
 
-// Text comes out of points: --a runs 0 to 1 as an element enters the screen from the right or from below.
+// --a runs 0 to 1 as an element comes in from the right or from below, and back to 0 as it leaves on the left, under
+// the block's edge, or up into the hall's field.
 const setA = (el, a) => {
-  a = reduce.matches ? 1 : Math.min(1, Math.max(0, a));
+  a = reduce.matches ? 1 : clamp(a);
   const r = Math.round(a * 50) / 50;
   if (el._a === r) return; el._a = r;
   el.style.setProperty('--a', r);
   el.classList.toggle('whole', r >= 1);
 };
 
-let ticking = false;
+let ticking = false, onStage = -1;
 function frame() {
   ticking = false;
-  const vw = innerWidth, vh = innerHeight;
   for (const b of blocks) {
     const r = b.el.getBoundingClientRect();
-    if (r.bottom < -vh || r.top > vh * 2) continue;
-    const span = r.height - vh;
-    const p = span > 0 ? Math.min(1, Math.max(0, (-r.top - vh * DWELL) / Math.max(1, span - vh * DWELL * 2))) : 0;
+    if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) continue;
+    const p = b.dist > 0 ? clamp((b.stick - r.top - b.dwell) / b.dist) : 0;
     if (b.row) b.row.style.transform = `translate3d(${(-p * b.dist).toFixed(1)}px, 0, 0)`;
+    const edge = b.track ? b.track.getBoundingClientRect().left : 0;
     for (const el of b.items) {
       const e = el.getBoundingClientRect();
-      const fromRight = (vw - e.left) / (vw * 0.28);
-      const fromBelow = (vh - e.top) / (vh * 0.3);
-      const fromLeft = e.right / (vw * 0.22);   // and back into points as it leaves on the left
-      setA(el, Math.min(fromRight, fromLeft, fromBelow, (e.bottom + vh * 0.1) / (vh * 0.3)));
+      const inRow = el.parentElement === b.row;
+      const fromRight = (vw - e.left) / (vw * 0.2);
+      const fromLeft = inRow ? 1 - (edge - e.left) / (e.width * 0.35) : 9;   // a note dissolves as it slides under the edge
+      const fromBelow = (vh - e.top) / (vh * 0.18);
+      const fromAbove = b.coda ? (e.bottom - headH) / (vh * 0.15) : (e.top - (b.fy - 120)) / 100;
+      setA(el, Math.min(fromRight, fromLeft, fromBelow, fromAbove));
     }
   }
-  // The title leaves before the footer arrives.
-  if (title && foot) title.classList.toggle('off', foot.getBoundingClientRect().top < innerHeight * 1.1);
+  // The block on stage: the one whose band holds the line just under the hall.
+  let k = -1;
+  for (const b of blocks) if (b.el.getBoundingClientRect().top <= b.stick + 40) k = b.i;
+  if (k !== onStage) {
+    onStage = k;
+    tocItems.forEach((li, i) => { li.classList.toggle('on', i === k); const a = li.querySelector('a'); if (i === k) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    const b = blocks[k];
+    if (b && !b.coda) show(b.el);
+    const f = (b && !b.coda ? b : blocks[0]).fy;
+    if (f !== fyT) field(f);
+  }
+  // The contents slide from the poster column into the rail as the evening starts.
+  if (toc) {
+    const evTop = ev.getBoundingClientRect().top + scrollY;
+    const t = reduce.matches ? (scrollY > 8 ? 1 : 0) : smooth(clamp(scrollY / Math.max(1, evTop * 0.85)));
+    toc.style.setProperty('--t', t.toFixed(3));
+    toc.classList.toggle('rail', t > 0.6);
+    if (pelRoot) pelRoot.style.opacity = clamp((t - 0.5) * 2).toFixed(3);   // the hall comes up once the contents have stepped aside
+  }
+  // The camera walks round the hall through the evening, and the hall rises from its plan.
+  if (pel && pel.tourView) {
+    const r = ev.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
+    pel.tourView(reduce.matches ? { yaw: 0, rise: 1 } : { yaw: -0.55 + 1.25 * q, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
+  }
+  // The title and the contents leave before the footer arrives.
+  const off = foot && foot.getBoundingClientRect().top < vh * 1.1;
+  if (title) title.classList.toggle('off', off);
+  if (toc) toc.classList.toggle('off', off);
 }
 
-// The theatre behind: a small drift against the scroll and a short blur while the page moves, like a set in flight.
-const canvas = document.querySelector('.ev-pel canvas');
-let lastY = scrollY, vel = 0, blur = 0, driftOn = false;
-function drift() {
-  const y = scrollY; vel = vel * 0.8 + (y - lastY) * 0.2; lastY = y;
-  if (canvas && !reduce.matches) {
-    blur += (Math.min(6, Math.abs(vel) * 0.12) - blur) * 0.25;
-    const ty = Math.max(-24, Math.min(24, -vel * 0.6));
-    canvas.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(1.04)`;
-    canvas.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none';
-  }
-  if (Math.abs(vel) > 0.05 || blur > 0.15) requestAnimationFrame(drift); else driftOn = false;
+// The contents jump to the start of a step, where its row has not turned yet.
+if (toc) toc.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const b = blocks.find((x) => `#${x.el.id}` === a.getAttribute('href')); if (!b) return;
+  e.preventDefault();
+  const y = b.el.getBoundingClientRect().top + scrollY - b.stick + 2;
+  scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+  history.replaceState(null, '', a.getAttribute('href'));
+  const h = b.el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+});
+
+// The menu: the sheet of the walk over the page. Escape and Close return to the button.
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-open');
+if (menu && menuBtn) {
+  const close = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; menuBtn.focus({ preventScroll: true }); };
+  menuBtn.addEventListener('click', () => { menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; menu.querySelector('.mn-title').focus({ preventScroll: true }); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.mn-close')) close(); });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...menu.querySelectorAll('a, button')], first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === menu.querySelector('.mn-title'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 }
-addEventListener('scroll', () => {
-  if (!ticking) { ticking = true; requestAnimationFrame(frame); }
-  if (!driftOn) { driftOn = true; requestAnimationFrame(drift); }
-}, { passive: true });
+
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener('resize', () => requestAnimationFrame(measure));
+narrow.addEventListener('change', measure);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', measure);
 measure();
