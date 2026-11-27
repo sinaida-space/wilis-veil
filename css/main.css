@@ -1274,7 +1274,7 @@ html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: non
 .lily .h { stroke-width: 0.6; }
 .lily .a { fill: currentColor; stroke: none; }
 /* The wordmark: Inter, set a touch lighter and tighter, the apostrophe closed up with a hair space. */
-.shell .shell-mark { font-size: 15px; font-weight: 700; letter-spacing: -0.018em; font-kerning: normal; font-feature-settings: "kern" 1, "case" 1; }
+.shell .shell-mark { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-kerning: normal; font-feature-settings: "kern" 1, "case" 1; }
 body:has(.pel:not([hidden])) .shell-lily .lily { filter: none; }
 html.reduce .shell-lily .lily { transition: none; }
 /* Over the paper pages (claims, versions, programme, reader) the frame stays: ink on a paper band, content starts below it. */

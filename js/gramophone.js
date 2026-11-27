@@ -15,7 +15,7 @@ const tracks = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Sn
   .sort((a, b) => rank(a) - rank(b))
   .map((k) => { const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”'), m = n.match(/^(.*?)\s*\((.*)\)$/); return { k, title: m ? m[1] : n, sub: m ? m[2] : '' }; });
 
-list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no">${String(i + 1).padStart(2, '0')}</span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
+list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
 
 // ---- playback ----
 let cur = -1, handle = null, t0 = 0, dur = 1, next = 0;

@@ -29,22 +29,28 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 #now { min-height: 22px; margin: var(--bl) 0 calc(var(--bl) * 3); font-size: 14px; line-height: 22px; color: var(--silver); }
 #tracks { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(207, 204, 197, 0.4); }
 #tracks li { margin: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
-#tracks button { display: grid; grid-template-columns: 3.2em 1fr; width: 100%; padding: calc(var(--bl) * 1.25) 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
+#tracks button { display: grid; grid-template-columns: 1.4em 1fr; width: 100%; padding: calc(var(--bl) * 1.25) 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
 #tracks button:hover .gr-t { text-decoration: underline; text-underline-offset: 4px; }
-.gr-no { grid-row: span 2; font-family: "Geist Pixel", monospace; font-size: 15px; line-height: 29px; color: var(--grey); }
+.gr-no { grid-row: span 2; font-size: 11px; line-height: 29px; color: var(--grey); }
+#tracks button[aria-pressed="true"] .gr-no::before { content: "■"; }
 .gr-t { font-size: 18px; line-height: 29px; }
 .gr-sub { font-size: 14px; line-height: 22px; color: var(--grey); }
 #tracks button[aria-pressed="true"] .gr-no, #tracks button[aria-pressed="true"] .gr-t { color: var(--tint-auditorium); }
 .gr-credit { margin: calc(var(--bl) * 3) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
 @media (max-width: 860px) { .gr-rec, .gr-side { grid-column: 1 / -1; } .gr-rec { order: -1; top: 0; z-index: 2; background: var(--ink); padding: var(--bl) 0; margin-bottom: calc(var(--bl) * 2); } #disc { max-width: min(420px, 34vh); margin: 0 auto; } }
+@media (min-width: 861px) {
+  .gr-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--bl) * 3); align-items: start; }
+  .gr-side > * { grid-column: 2; }
+  .gr h1.v-title { --vT: min(calc((100svh - 220px) / 6), 6.4vw); grid-column: 1; grid-row: 1 / span 20; align-self: start; position: sticky; top: calc(var(--bl) * 8); margin: 0; }
+}
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 </head>
 <body class="doc">
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
 <header class="wv-top">
-  <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-  <button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
 </header>
 <div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
   <div class="mn-sheet">
@@ -95,7 +101,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
   <div class="gr-rec"><canvas id="disc" aria-hidden="true"></canvas></div>
   <div class="gr-side">
     <p class="gr-eye">The&nbsp;gramophone</p>
-    <h1>Adam on&nbsp;a&nbsp;record</h1>
+    <h1 class="v-title"><span>Adam</span> <span>on&nbsp;a&nbsp;record</span></h1>
     <p class="gr-lead">A&nbsp;synthesised sketch of&nbsp;Adolphe Adam’s music for&nbsp;Giselle, to&nbsp;get to&nbsp;know its&nbsp;main motifs. The&nbsp;sound is&nbsp;made live in&nbsp;your browser with the&nbsp;Web Audio API, from the&nbsp;notes of&nbsp;the&nbsp;<a href="https://imslp.org/wiki/Special:ImagefromIndex/706471" target="_blank" rel="noopener">1841 piano score&nbsp;↗</a>.</p>
     <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
     <p id="now" aria-live="polite"></p>
@@ -125,7 +131,9 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 <script src="js/sound.js"></script>
 <script src="js/sound-lab.js"></script>
 <script type="module" src="js/wings.js"></script>
-<script type="module" src="js/gramophone.js?v=4"></script>
+<script type="module" src="js/site-search.js"></script>
+<script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/gramophone.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

@@ -60,7 +60,7 @@ function choices() {
   body += `<h3 id="q-ask">${t('At the stations')}</h3>` + Object.entries(ASK).map(([i, a]) => `<h4>${t(TITLES[i])}</h4>${opts(a)}`).join('');
   body += `<h3 id="q-direct">${t('Where the story forks')}</h3>`;
   for (const d of Object.values(DIRECT)) {   // branches: one prompt each, then the productions that took each path
-    body += `<h4>${t(d.label)}</h4><p>${t(d.q)}</p><dl>${d.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])} <span class="draft">${t(o[3])}</span></dd>`).join('')}</dl>`;
+    body += `<h4>${t(d.label)}</h4><p>${t(d.q)}</p><dl>${d.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])} <span class="quiet">${t(o[3])}</span></dd>`).join('')}</dl>`;
   }
   section('choices', 'Questions on the walk', kids, `<p>The walk asks how the story lands with you. None of the questions has a right answer. They are prompts for a conversation with whoever you go to the ballet with, and your answers are kept on your own device for the programme card, “Your&nbsp;Giselle”.</p>${body}`);
 }
