@@ -1,6 +1,6 @@
 // The map of Wili's Veil for the navigation prototypes: one list of every place in the guide, grouped by what it
 // is about. Every variant (nav-a … nav-d) reads this file, so they differ only in how they show it.
-// Copy here is DRAFT. Room links (index.html#pit …) need a small router in js/main.js, added with the roll-out.
+// Copy here is DRAFT. Room links (walk.html#pit …) need a small router in js/main.js, added with the roll-out.
 
 export const CHAPTERS = [
   // Six rooms of the plan, one heading each; each chapter takes its room's colour. Lines under
@@ -8,29 +8,29 @@ export const CHAPTERS = [
   { id: 'story', title: 'The story', line: 'Two acts, eleven scenes', tint: 'act1',
     pic: { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', w: 1845, h: 939, credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
-      { t: 'Act I', s: 'The village', href: 'index.html#act1' },
-      { t: 'Act II', s: 'The forest', href: 'index.html#act2' },
+      { t: 'Act I', s: 'The village', href: 'walk.html#act1' },
+      { t: 'Act II', s: 'The forest', href: 'walk.html#act2' },
       { t: 'Through the&nbsp;veil', s: 'Every star holds a&nbsp;note', href: 'theatre.html' },
     ] },
   { id: 'premiere', title: 'The premiere', line: 'Paris, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
     pic: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
     items: [
-      { t: 'The theatre', s: 'Home of&nbsp;the Paris Opéra', href: 'index.html#hall' },
-      { t: 'Premiere night', s: 'The first evening', href: 'index.html#auditorium' },
+      { t: 'The theatre', s: 'Home of&nbsp;the Paris Opéra', href: 'walk.html#hall' },
+      { t: 'Premiere night', s: 'The first evening', href: 'walk.html#auditorium' },
     ] },
   { id: 'music', title: 'The music', line: 'Adolphe Adam’s score', tint: 'pit',
     items: [
-      { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'index.html#pit' },
+      { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
     ] },
   { id: 'machinery', title: 'Machinery', line: 'How the stage worked', tint: 'backstage',
     items: [
-      { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'index.html#backstage' },
+      { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
     ] },
   { id: 'versions', title: 'Versions', line: 'From 1841 to&nbsp;today', tint: 'archive',
     pic: { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', w: 1600, h: 990, credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
       { t: 'All versions', s: 'Every version in one turn', href: 'prism.html' },
-      { t: 'The Giselles', s: 'Dancers who made the&nbsp;role', href: 'index.html#versions' },
+      { t: 'The Giselles', s: 'Dancers who made the&nbsp;role', href: 'walk.html#versions' },
     ] },
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
     pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
@@ -40,7 +40,7 @@ export const CHAPTERS = [
 ];
 
 export const UTIL = [
-  { t: 'Your Giselle', href: 'index.html#yours' },
+  { t: 'Your Giselle', href: 'walk.html#yours' },
   { t: 'Read as text', href: 'text.html' },
   { t: 'Sources', href: 'sources.html' },
   { t: 'Privacy', href: 'privacy.html' },
@@ -50,15 +50,15 @@ export const UTIL = [
 // Variant D: the same places in the order of one evening at the theatre.
 export const EVENING = [
   { id: 'before', t: 'Before', s: 'Arrive and take your seat', tint: 'rue',
-    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'index.html#rue' }, { t: 'Premiere night', s: 'Auditorium', href: 'index.html#auditorium' }] },
+    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium' }] },
   { id: 'act1', t: 'Act I', s: 'The village', tint: 'act1',
-    items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'index.html#act1' }, { t: 'Through the veil', s: 'Act I scene by scene', href: 'theatre.html#scene-1' }] },
+    items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'walk.html#act1' }, { t: 'Through the veil', s: 'Act I scene by scene', href: 'theatre.html#scene-1' }] },
   { id: 'interval', t: 'Entr’acte', s: 'Behind the curtain', tint: 'backstage',
-    items: [{ t: 'Adam’s score', s: 'Orchestra pit', href: 'index.html#pit' }, { t: 'Machinery', s: 'Backstage', href: 'index.html#backstage' }, { t: 'The Giselles', s: 'Foyer de la danse', href: 'index.html#versions' }, { t: 'All versions', s: 'Every version in one turn', href: 'prism.html' }] },
+    items: [{ t: 'Adam’s score', s: 'Orchestra pit', href: 'walk.html#pit' }, { t: 'Machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions' }, { t: 'All versions', s: 'Every version in one turn', href: 'prism.html' }] },
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
-    items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'index.html#act2' }, { t: 'Through the veil', s: 'Act II scene by scene', href: 'theatre.html#scene-8' }] },
+    items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'walk.html#act2' }, { t: 'Through the veil', s: 'Act II scene by scene', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
-    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Behind the story', s: 'Archive', href: 'index.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'index.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
+    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Behind the story', s: 'Archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
 ];
 
 // Gaslight tints of css/tokens.css as colours for points, lifted halfway toward the paper so they read on black.
@@ -84,18 +84,18 @@ export const FIGURES = {
 // Variant F: every page of the guide as one tile, with its own picture.
 const ART = (src, w, h, credit, depth) => ({ src, w, h, credit, depth });
 export const PAGES = [
-  { ch: 'story', t: 'Act I', s: 'The village', href: 'index.html#act1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
-  { ch: 'story', t: 'Act II', s: 'The forest', href: 'index.html#act2', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
+  { ch: 'story', t: 'Act I', s: 'The village', href: 'walk.html#act1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
+  { ch: 'story', t: 'Act II', s: 'The forest', href: 'walk.html#act2', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
   { ch: 'story', t: 'Through the veil', s: 'Every star holds a note', href: 'theatre.html', pic: ART('assets/acts/act-hunt-1845.webp', 1600, 1067, 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-hunt-1845-depth.webp') },
-  { ch: 'premiere', t: 'The theatre', s: 'Salle Le Peletier', href: 'index.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
-  { ch: 'premiere', t: 'Premiere night', s: 'Auditorium', href: 'index.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },
-  { ch: 'music', t: 'Adam’s score', s: 'Orchestra pit', href: 'index.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, CC0') },
-  { ch: 'machinery', t: 'Machinery', s: 'Backstage', href: 'index.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
-  { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'index.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
+  { ch: 'premiere', t: 'The theatre', s: 'Salle Le Peletier', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
+  { ch: 'premiere', t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },
+  { ch: 'music', t: 'Adam’s score', s: 'Orchestra pit', href: 'walk.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, CC0') },
+  { ch: 'machinery', t: 'Machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
+  { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
   { ch: 'versions', t: 'All versions', s: 'Every version in one turn', href: 'prism.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
-  { ch: 'versions', t: 'The Giselles', s: 'Foyer de la danse', href: 'index.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
+  { ch: 'versions', t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
-  { ch: 'readings', t: 'Behind the story', s: 'Archive', href: 'index.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
+  { ch: 'readings', t: 'Behind the story', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
   { ch: 'readings', t: 'Sources', s: 'Every reference', href: 'sources.html', pic: ART('archive/peletier/1865-marville-passage-opera-PH418.webp', 1041, 1600, 'Charles Marville, Passage de l’Opéra, 1865 to 1868. Musée Carnavalet') },
 ];
@@ -103,15 +103,15 @@ export const PAGES = [
 // Where a page sits: its chapter, item and evening stop. Paper theatre scenes 8 to 11 are Act II.
 export function whereIs(path) {
   const [file, hash = ''] = path.replace(/^.*\//, '').split('#');
-  const f = file || 'index.html', href = hash ? `${f}#${hash}` : f;
+  const f = file || 'walk.html', href = hash ? `${f}#${hash}` : f;
   let ch = null, item = null;
   for (const c of CHAPTERS) for (const it of c.items) {
     if (it.href === href || (!item && it.href.split('#')[0] === f && !it.href.includes('#'))) { ch = c; item = it; }
   }
-  if (!ch && f === 'index.html') { ch = CHAPTERS[0]; item = ch.items[0]; }
+  if (!ch && f === 'walk.html') { ch = CHAPTERS[0]; item = ch.items[0]; }
   const scene = +((hash.match(/^scene-(\d+)$/) || [])[1] || 0);
   const stop = f === 'theatre.html' ? (scene >= 8 ? 'act2' : 'act1')
-    : (EVENING.find((e) => e.items.some((i) => i.href === href)) || EVENING.find((e) => e.items.some((i) => i.href.split('#')[0] === f && f !== 'index.html')) || { id: f === 'index.html' ? 'act1' : 'after' }).id;
+    : (EVENING.find((e) => e.items.some((i) => i.href === href)) || EVENING.find((e) => e.items.some((i) => i.href.split('#')[0] === f && f !== 'walk.html')) || { id: f === 'walk.html' ? 'act1' : 'after' }).id;
   return { ch, item, stop, file: f, label: UTIL.find((u) => u.href === f)?.t || null };
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.

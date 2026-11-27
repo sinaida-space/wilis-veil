@@ -6,10 +6,10 @@
 // The rooms that stand for the chapters, one room to a chapter: the names on the plan are the
 // index itself. [name, [x, z] of the room, row, link, chapter].
 const ROOMS = [
-  ['Auditorium', [0, -9.5], 'top', 'index.html#auditorium', 'premiere'],
-  ['Orchestra', [0, 7], 'bottom', 'index.html#pit', 'music'],
-  ['Act I', [0, 18], 'top', 'index.html#act1', 'story'],
-  ['Backstage', [-12, 24], 'bottom', 'index.html#backstage', 'machinery'],
+  ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
+  ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
+  ['Act I', [0, 18], 'top', 'walk.html#act1', 'story'],
+  ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'prism.html', 'versions'],
 ];

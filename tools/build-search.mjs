@@ -26,7 +26,7 @@ const add = (d) => { if (d.x && d.x.length > 40) docs.push(d); };
 
 for (const s of SECTIONS) for (const sp of s.spreads) {
   const ch = { pit: 'music', backstage: 'machinery' }[s.id] || 'premiere', head = { music: 'The music', machinery: 'Machinery', premiere: 'The premiere' }[ch];
-  add({ t: sp.h, w: `${head} · ${ROOM[s.id] || s.title}`, ch, href: `index.html#${ROOMKEY[s.id] || s.id}`, x: strip(sp.body) });
+  add({ t: sp.h, w: `${head} · ${ROOM[s.id] || s.title}`, ch, href: `walk.html#${ROOMKEY[s.id] || s.id}`, x: strip(sp.body) });
 }
 const actName = ['Act I', 'Act II'];
 for (const l of LAYERS) {

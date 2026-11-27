@@ -81,6 +81,8 @@ function openPoster() {
   gate.classList.add('gone');
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
+  const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after the choices
+  if (k) { ROUTES[k](); return; }
   if (restore && restore.e) { enter(); return; }
   pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
 }
@@ -232,6 +234,9 @@ function closeOverlays() {
   document.querySelectorAll('.lc, .vs, .pg, .rd, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
+// Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
+function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); return k !== 'station' && Object.hasOwn(ROUTES, k) ? k : null; }
+addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
 document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
