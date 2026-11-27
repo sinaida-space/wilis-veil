@@ -56,7 +56,14 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 - Motion follows the stage: sets slide into the wings and fly up, light changes slowly, dust drifts.
 - While a set moves it leaves a short blur, like the dancer on the poster.
 - `prefers-reduced-motion` stops wind, drift and blur; scene changes become cuts.
+- One curve for sets, sheets and fades: `--ease-stage` cubic-bezier(0.2, 0.7, 0.2, 1). Loops (stars, breathing) keep ease-in-out.
 - 60 fps on a 2022 laptop is the target; weaker devices step down resolution first, then the number of points.
+
+## Pages and chrome
+
+- `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
+- Every page carries the same top bar (lily and wordmark home, Menu on the right) and the same Menu sheet: chapters, the walk, readings, then the reading links. The index omits the chapters, its plan shows them. Behaviour in `js/wings.js`, reading-page styles in `css/chrome.css`.
+- Every reading page ends on the same three-column footer: about, pages, contact, then the legal line.
 
 ## Components
 

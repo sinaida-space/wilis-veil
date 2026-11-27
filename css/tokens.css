@@ -36,6 +36,11 @@
   --grid-gap: 24px;
 }
 
+/* Motion: one stage curve for every set, sheet and fade (fast start, long settle, like a flat flown in). */
+:root {
+  --ease-stage: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 /* Text on the night ground of the prism page. */
 :root {
   --night-text: #dedbd5;   /* body text on night */
