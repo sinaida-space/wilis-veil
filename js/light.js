@@ -205,6 +205,7 @@ const MOMENTS = [
       { act: 0, t: 'The French called the gas table the jeu d’orgue. At the Opéra it was over ten metres long and sat in front of and below the apron, where the lighting man could see the effect of each cue.', s: [SRC.penzel] },
     ] },
   { year: '1875', level: 0.8, kind: 'life', name: 'Eight in the morning', who: 'A Paris stage wakes up, after Moynet',
+    figs: [{ src: 'assets/light/moynet-morning.webp', glow: true, w: 700, h: 1116, alt: 'Engraving of an empty stage in half-light: a ragged border of painted cloths overhead, flats against the wall, a stool and a table before a tall iron net that closes off the house.', cap: 'The theatre at eight in the morning, the iron net down. Moynet, 1888, fig. 1.' }], s: [SRC.moynet],
     quote: { t: '“Il est huit heures du matin, le théâtre s’éveille”', by: 'Moynet. It is eight in the morning, the theatre wakes (our translation)' },
     lines: [
       { act: 0, t: 'Moynet walks his reader through a Paris theatre of his own day. In place of the front curtain stands an iron net on an iron frame, a precaution against fire.', s: [SRC.moynet75] },
@@ -213,6 +214,7 @@ const MOMENTS = [
       { act: 0, t: 'Two or three shadows with lanterns sweep the house and look for things the audience forgot or lost the night before.', s: [SRC.moynet75] },
     ] },
   { year: '1875', level: 0.8, kind: 'machine', name: 'Under the stage', who: 'The floor, the traps and the cellars, after Moynet',
+    figs: [{ src: 'assets/light/moynet-plan.webp', w: 900, h: 748, alt: 'Plan of a large stage: on the left the floor divided into planes, on the right the timber frame of the cellar below.', cap: 'Plan of a large theatre: the floor on the left, the cellar on the right. Moynet, 1888, fig. 5.' }], s: [SRC.moynet],
     quote: { t: '“Pour la sûreté des danseurs, chaussés très légèrement”', by: 'Moynet, p. 43. For the safety of the dancers, whose shoes are very light (our translation)' },
     lines: [
       { act: 0, t: 'The stage floor is mobile, Moynet writes: it can vanish in a few minutes and be put back as fast.', s: [SRC.moynet75] },
@@ -228,6 +230,7 @@ const MOMENTS = [
       { act: 0, t: 'The effect works best when no very bright sky hangs behind the wires.', s: [SRC.moynet75] },
     ] },
   { year: '1875', level: 0.8, kind: 'machine', name: 'Weather by hand', who: 'Thunder, snow and wind, after Moynet',
+    figs: [{ src: 'assets/light/moynet-wind.webp', w: 800, h: 524, alt: 'Engraving of a wind machine: a slatted wooden drum on a timber frame, with a toothed wheel and a crank at one end.', cap: 'A machine for making wind. Moynet, 1888, fig. 54.' }], s: [SRC.moynet],
     quote: { t: '“Imitant, à s’y méprendre, le sifflement du vent”', by: 'Moynet on the wind machine. Mimicking the whistle of the wind to perfection (our translation)' },
     lines: [
       { act: 0, t: 'Distant thunder comes from a sheet of iron shaken faster and faster. Once, Moynet writes, a barrow with polygonal wheels, loaded with stones, was rolled along the corridors of the flies.', s: [SRC.moynet75] },
@@ -319,7 +322,9 @@ function middle(m) {
 
 function text(m) {
   const srcs = [...new Map([...(m.s || []), ...m.lines.flatMap((l) => l.s || [])].map((x) => [x.u, x])).values()];
-  return m.lines.map((l) => `${l.h ? `<h5 class="ltp-h">${esc(l.h)}</h5>` : ''}<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
+  const pull = m.quote && m.figs && m.figs.length   // the figures hold the middle, so the quote heads the column
+    ? `<blockquote class="ltp-pull"><p>${esc(m.quote.t)}</p><footer>${esc(m.quote.by)}</footer></blockquote>` : '';
+  return pull + m.lines.map((l) => `${l.h ? `<h5 class="ltp-h">${esc(l.h)}</h5>` : ''}<p class="ltp-line">${l.act ? `<span class="ltp-act">${ACT[l.act]}</span> ` : ''}${esc(l.t)}</p>`).join('')
     + `<ul class="ltp-src">${srcs.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}&nbsp;↗</a></li>`).join('')}`
     + `${m.watch ? `<li><a href="${esc(m.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(m.watch.t)}&nbsp;↗</a></li>` : ''}</ul>`;
 }
