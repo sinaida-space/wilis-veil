@@ -269,9 +269,16 @@ function text(m) {
     + `${m.watch ? `<li><a href="${esc(m.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(m.watch.t)}&nbsp;↗</a></li>` : ''}</ul>`;
 }
 
+let started = false;
 async function init() {
   const panel = document.getElementById('pel-backstage'), root = panel && panel.closest('.pel');
-  if (!panel) return;
+  if (!panel) {   // other modules read LIGHT before the theatre is built: wait for the room to exist
+    const mo = new MutationObserver(() => { if (document.getElementById('pel-backstage')) { mo.disconnect(); init(); } });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return;
+  }
+  if (started) return;
+  started = true;
   let spreads = [], media = [], opening = null;
   try {
     const [sec, med] = await Promise.all([import('./sections.js'), import('./media.js')]);
