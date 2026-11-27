@@ -45,14 +45,14 @@ export const CLAIMS = [
     id: 'vila', fact: 'Heine calls the legend Slavic. Paris met the Wilis through his German essay.', short: 'The Wilis are Slavic',
     claim: 'Heine took the Wilis from Slavic legend and made them German.',
     for: 'Heinrich Heine, the German poet who told the legend of the Wilis, himself calls it Slavic in origin and places it in a part of Austria. The French text that Gautier prints with his libretto says the tradition is known in the Slavic lands.',
-    against: 'Heine’s German essay is the printed source that the 1841 libretto names, so the Wilis reached Paris through a German Romantic writer, whatever the legend’s origin.',
+    against: 'Heine’s essay is the source the libretto prints under his name, so the Wilis reached Paris through a German Romantic writer, whatever the legend’s origin.',
     sources: [W('Heine, Elementargeister', 'https://de.wikisource.org/wiki/Elementargeister'), W('Gautier, Giselle ou les Wilis, in Théâtre (1882)', 'https://fr.wikisource.org/wiki/Giselle')],
   },
   {
     id: 'paris', fact: 'The Giselle that came back from Russia had lost its everyday scenes and changed its ensemble dances.', short: 'Russia changed Giselle',
     claim: 'The Giselle that came back to Paris from Russia in 1910 was not the ballet Paris had seen in 1841.',   // DRAFT D3
     for: 'The Opéra says the ballet left Paris in the 1860s and came back from Russia more romantic, with its everyday scenes cut. Doug Fullington, a dance historian at Pacific Northwest Ballet who reads Stepanov notation, finds many changes in the ensemble dances.',
-    against: 'Fullington suggests that Jules Perrot, who made Giselle’s dances in Paris, may have begun some changes himself. The Justamant manuscript, a French ballet master’s record of the ballet, is undated, so what counts as the original is uncertain.',
+    against: 'Fullington allows that some changes could have begun with Jules Perrot, who made Giselle’s dances in Paris, but says it is hard to tell. The Justamant manuscript, a French ballet master’s record of the ballet, is undated, so what counts as the original is uncertain.',
     sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Petipa Society', 'https://petipasociety.com/giselle')],
   },
   {
@@ -72,7 +72,7 @@ export const CLAIMS = [
   {
     id: 'act2', fact: 'The 1841 libretto ends with Bathilde and the court coming back at dawn.', short: 'His Act II is Gautier’s',
     claim: 'Lose the court at dawn. Leave Act II to the moon, as Gautier would have.',
-    for: 'The Opéra reports Lifar’s view that the Russian changes brought the ballet closer to Gautier, the critic who conceived it. Gautier’s first sketch had the heroine dancing all night in a prince’s ballroom until a ghostly queen stopped her heart, so a more spectral tone has support.',
+    for: 'The Opéra reports Lifar’s view that the Russian changes brought the ballet closer to Gautier, the critic who conceived it. Gautier’s first sketch had the heroine dancing all night in a prince’s ballroom until a ghostly queen laid an icy hand on her heart, so a more spectral tone has support.',
     against: 'The 1841 libretto ends with Bathilde and the court coming back at dawn. Fullington, the Stepanov-notation historian, finds no lilies in the early sources. Lifar argued this in occupied Paris, the period the historian Mark Franko studies as collaboration.',
     sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/saison-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Franko, M. (2020), The Fascist Turn in the Dance of Serge Lifar: Interwar French Ballet and the German Occupation, Oxford University Press (contents)', 'https://libcat.library.tamu.edu/Record/in00005718331/TOC'), W('The Brooklyn Rail on Franko', 'https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/')],
   },

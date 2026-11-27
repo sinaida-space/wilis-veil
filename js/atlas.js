@@ -15,20 +15,20 @@ export const THEATRES = [
     why: 'Giselle was born in this house: Carlotta Grisi danced the first Giselle at the Salle Le Peletier on 28 June 1841.',
     spots: [
       { x: 38, y: 36, t: 'The façade', d: 'Alexis Donnet, who recorded the Paris theatres, measured the façade at 180 feet across, with two storeys of nine arches each. The Opéra’s own history says the hall was designed and built as a temporary theatre, and the company stayed fifty-two years, until it moved to the Palais Garnier in 1875.' },
-      { off: 1, t: '41 boxes a tier', d: 'Donnet counted 41 boxes on each tier of the hall. In a ring of boxes, every box faces the stage and every other box across the hall.' },
-      { off: 1, t: 'The amphitheatre', d: 'The top tier opened into an amphitheatre for about 200 spectators at the back, according to Donnet’s survey.' },
-      { off: 1, t: 'The Foyer de la Danse', d: 'Subscribers, who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul.' },
+      { off: 1, t: '41 boxes a tier', d: 'Donnet counted 41 boxes on each tier of the hall.' },
+      { off: 1, t: 'The amphitheatre', d: 'The fourth tier opened at the back into an amphitheatre for about 200 spectators, with a fifth row of boxes above it, according to Donnet’s survey.' },
+      { off: 1, t: 'The Foyer de la Danse', d: 'Subscribers mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul.' },
     ],
   },
   {
     id: 'majesty', g: 'premieres', w: 1280, h: 896, name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
     img: '1842-her-majestys-theatre-haymarket-shepherd.webp', pos: '50% 50%',
     alt: 'A hand-coloured print of the Haymarket opera house seen from Pall Mall East: a long stone frontage with an arcade at street level, carriages and walkers in front.',
-    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket, from Pall Mall East”, engraved by M. Dubourg, published 1828. Public domain.',
+    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket”, print, 1827–28. Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Italian_Opera_House,_Haymarket_by_Thomas_Hosmer_Shepherd_1827-28.JPG',
     why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
     spots: [
-      { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the Royal Opera Arcade, built to designs by John Nash and George Repton in 1816 to 1818 as part of the theatre’s alterations.' },
+      { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
       { x: 62, y: 40, t: 'A new name', d: 'The house was called the King’s Theatre until Queen Victoria’s accession in 1837 and Her Majesty’s Theatre from 1837 to 1901. John Nash and George Repton gave it new façades in 1816 to 1818.' },
       { x: 50, y: 16, t: 'The fire', d: 'Fire destroyed the house in 1867, and Charles Lee rebuilt it in 1868 to 1869.' },
     ],
@@ -37,7 +37,7 @@ export const THEATRES = [
     id: 'kamenny', g: 'premieres', w: 1600, h: 986, name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
     img: '1886-bolshoi-kamenny-theatre.webp', pos: '50% 50%',
     alt: 'A black-and-white photograph of a long neoclassical theatre with a pillared portico on a wide square, a carriage and a few people in front.',
-    credit: 'Bolshoi Kamenny Theatre, photograph of 1886, author unknown, from G. K. Lukomsky, Old Petersburg. Public domain.',
+    credit: 'Bolshoi Kamenny Theatre before its demolition, 1886, author unknown, from G. K. Lukomsky, Old Petersburg (1917). Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Bolshoi_Kamenny_Theatre,_1886.jpg',
     why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
     spots: [
@@ -94,7 +94,7 @@ export const THEATRES = [
     id: 'bolshoi', g: 'travels', w: 1600, h: 1196, name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
     img: '1856-bolshoi-theatre-zichy.webp', pos: '50% 50%',
     alt: 'A painting of the Bolshoi Theatre auditorium in Moscow: a huge crystal chandelier, tiers of gilded boxes full of spectators, and a royal party in the large central box.',
-    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, from the coronation album of Alexander II. Public domain.',
+    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, chromolithograph from the Coronation Book of Alexander II. Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:Performance_in_the_Bolshoi_Theatre.JPG',
     why: 'Alexei Ratmansky’s Giselle premiered at the Bolshoi on 21 November 2019, built from the notations of 1899 and 1903 and Justamant’s manuscript.',
     spots: [
