@@ -131,7 +131,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 /* The version page on this page: paper, set as a Swiss poster on twelve columns. The name runs large across the
    sheet; the four short answers stand in four columns under hairlines; the history reads in a measure with its
    label in the margin; the index of themes and versions closes the sheet. */
-.vs .vs-sheet { grid-template-rows: auto auto auto auto; row-gap: calc(var(--bl) * 4); }
+.vs .vs-sheet { grid-template-rows: auto auto auto; row-gap: calc(var(--bl) * 4); }
 .vs .vs-panel { grid-column: 1 / 13; grid-row: 2; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: calc(var(--bl) * 4); }
 .vs .vs-panel > * { grid-column: 1 / 13; }
 .vs .vs-panel .vs-k { margin-bottom: calc(var(--bl) * -3); font-size: 15px; line-height: 20px; }
@@ -148,21 +148,28 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .vs .vs-ctx p { font-size: 17px; line-height: 26px; }
 .vs .vs-foot { grid-column: 1 / 13 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
 .vs .vs-foot .lc-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
-@media (min-width: 761px) and (max-width: 1199px) {
+/* The index of themes and versions stands beside the page as one vertical column and stays in view. */
+.vs .vs-sheet { column-gap: 24px; }
+.vs .vs-panel { grid-column: 1 / 10; }
+.vs .vs-toc { grid-column: 10 / 13; grid-row: 2 / 4; align-self: start; position: sticky; top: calc(var(--bl) * 3); max-height: calc(100vh - var(--bl) * 6); overflow-y: auto; scrollbar-width: none; border-top: 2px solid var(--pi); padding-top: 10px; }
+.vs .vs-toc > ol { display: block; border-top: 0; }
+.vs .vs-toc > .vs-tl:nth-of-type(2) { margin-top: calc(var(--bl) * 4); }
+.vs .vs-nav { grid-column: 1 / 10; grid-row: 3; }
+.vs .vs-panel h2 { font-size: clamp(56px, 8.4vw, 160px); }
+@media (min-width: 761px) and (max-width: 1599px) {
   .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.vs .vs-toc { grid-column: 1 / 13; grid-row: 3; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; border-top: 2px solid var(--pi); padding-top: 10px; }
-.vs .vs-toc > .vs-tl:first-of-type, .vs .vs-toc > .vs-prisms { grid-column: 1 / 4; }
-.vs .vs-toc > .vs-tl:nth-of-type(2), .vs .vs-toc > ol { grid-column: 4 / 13; grid-row: 1; }
-.vs .vs-toc > .vs-prisms { grid-row: 2; }
-.vs .vs-toc > ol { grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
-.vs .vs-nav { grid-row: 4; }
+@media (min-width: 761px) and (max-width: 1099px) {
+  .vs .vs-panel, .vs .vs-nav { grid-column: 1 / 9; }
+  .vs .vs-toc { grid-column: 9 / 13; }
+}
 @media (max-width: 760px) {
   .vs .vs-panel, .vs .vs-ctx, .vs .vs-toc, .vs .vs-toc > ol, .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: minmax(0, 1fr); }
   .vs .vs-panel > *, .vs .vs-media, .vs .vs-ctx > *, .vs .vs-toc > * { grid-column: 1 !important; grid-row: auto !important; }
   .vs .vs-panel h2 { font-size: clamp(48px, 15vw, 80px); }
   .vs .vs-sheet { grid-template-columns: minmax(0, 1fr); }
-  .vs .vs-head, .vs .vs-nav, .vs .vs-panel, .vs .vs-toc { grid-column: 1; }
+  .vs .vs-head, .vs .vs-nav, .vs .vs-panel, .vs .vs-toc { grid-column: 1; grid-row: auto; }
+  .vs .vs-toc { position: static; max-height: none; overflow: visible; }
   .lw-hero { padding-left: var(--gutter); padding-right: var(--gutter); }
   .lw-pin { grid-template-columns: minmax(0, 1fr); }
   .lw-side, .lw-title { grid-column: 1; }
