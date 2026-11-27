@@ -128,7 +128,38 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .crp .cr-lenses h3 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .crp .cr-lenses p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 26px; color: #dedbd5; }
 .crp .cr-lenses button:hover h3, .crp .cr-lenses button:focus-visible h3 { text-decoration-thickness: 2px; }
+/* The version page on this page: paper, set as a Swiss poster on twelve columns. The name runs large across the
+   sheet; the four short answers stand in four columns under hairlines; the history reads in a measure with its
+   label in the margin; the index of themes and versions closes the sheet. */
+.vs .vs-sheet { grid-template-rows: auto auto auto auto; row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel { grid-column: 1 / 13; grid-row: 2; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel > * { grid-column: 1 / 13; }
+.vs .vs-panel .vs-k { margin-bottom: calc(var(--bl) * -3); font-size: 15px; line-height: 20px; }
+.vs .vs-panel h2 { font-size: clamp(64px, 11.5vw, 210px); line-height: 0.86; letter-spacing: -0.06em; }
+.vs .vs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--bl) * 3) 24px; }
+.vs .vs-grid h3, .vs .vs-ctx > h3, .vs .vs-foot h3 { font-size: 13px; line-height: 18px; letter-spacing: 0.06em; }
+.vs .vs-grid p { font-size: 17px; line-height: 26px; }
+.vs .vs-media { grid-column: 1 / 9 !important; }
+.vs .vs-ctx { grid-column: 1 / 13 !important; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.vs .vs-ctx > h3 { grid-column: 1 / 4; }
+.vs .vs-ctx > section { grid-column: 4 / 11; }
+.vs .vs-ctx > section + section { margin-top: calc(var(--bl) * 3); }
+.vs .vs-ctx h4 { margin-top: 0; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.vs .vs-ctx p { font-size: 17px; line-height: 26px; }
+.vs .vs-foot { grid-column: 1 / 13 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
+.vs .vs-foot .lc-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
+.vs .vs-toc { grid-column: 1 / 13; grid-row: 3; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: start; border-top: 2px solid var(--pi); padding-top: 10px; }
+.vs .vs-toc > .vs-tl:first-of-type, .vs .vs-toc > .vs-prisms { grid-column: 1 / 4; }
+.vs .vs-toc > .vs-tl:nth-of-type(2), .vs .vs-toc > ol { grid-column: 4 / 13; grid-row: 1; }
+.vs .vs-toc > .vs-prisms { grid-row: 2; }
+.vs .vs-toc > ol { grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; border-top: 0; }
+.vs .vs-nav { grid-row: 4; }
 @media (max-width: 760px) {
+  .vs .vs-panel, .vs .vs-ctx, .vs .vs-toc, .vs .vs-toc > ol, .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-panel > *, .vs .vs-media, .vs .vs-ctx > *, .vs .vs-toc > * { grid-column: 1 !important; grid-row: auto !important; }
+  .vs .vs-panel h2 { font-size: clamp(48px, 15vw, 80px); }
+  .vs .vs-sheet { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-head, .vs .vs-nav, .vs .vs-panel, .vs .vs-toc { grid-column: 1; }
   .lw-hero { padding-left: var(--gutter); padding-right: var(--gutter); }
   .lw-pin { grid-template-columns: minmax(0, 1fr); }
   .lw-side, .lw-title { grid-column: 1; }
