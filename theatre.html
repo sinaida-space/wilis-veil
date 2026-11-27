@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wili’s Veil · Paper theatre</title>
+<title>Wili’s Veil · Through the veil</title>
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="css/main.css">
@@ -24,13 +24,13 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
   overscroll-behavior: contain;
 }
 .tc::-webkit-scrollbar { display: none; }
-.tc-rule { position: fixed; top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter); width: 1px; background: rgba(242, 240, 236, 0.28);
+.tc-rule { position: fixed; top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter); width: 1px; background: rgba(207, 204, 197, 0.28);
   left: calc(var(--gutter) + var(--cw) * 4 + var(--grid-gap) * 3.5); }
 .tc-act { font-size: clamp(56px, 6.4vw, 112px); line-height: 0.82; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-.tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(242, 240, 236, 0.28);
+.tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(207, 204, 197, 0.28);
   font-size: var(--small); line-height: 18px; color: var(--silver); display: flex; justify-content: space-between; gap: 12px; }
 .tc-title { margin-top: calc(var(--bl) * 2); font-size: 32px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); text-wrap: balance; }
-.tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(242, 240, 236, 0.28); }
+.tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.28); }
 .tc-note h2 { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--paper); }
 .tc-note h2 small { display: block; font-size: var(--small); font-weight: 500; color: var(--grey); }
 .tc-note p { margin-top: var(--bl); font-size: 16px; line-height: 24px; color: #dedbd5; text-wrap: pretty; max-width: 60ch; }
@@ -47,9 +47,9 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .tc-refs { margin-top: var(--bl); list-style: none; padding: 0; font-size: var(--small); line-height: 18px; }
 .tc-refs a { color: var(--silver); text-underline-offset: 3px; }
 .tc-note .tc-also a { color: var(--paper); text-underline-offset: 3px; }
-.tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(242, 240, 236, 0.28); list-style: none; padding: 0; }
+.tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(207, 204, 197, 0.28); list-style: none; padding: 0; }
 .tc-more button { display: block; width: 100%; min-height: 36px; padding: 8px 0; text-align: left; font: inherit; font-size: 14px; line-height: 20px;
-  color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(242, 240, 236, 0.14); cursor: pointer; }
+  color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.14); cursor: pointer; }
 .tc-more button:hover, .tc-more button[aria-current="true"] { color: var(--paper); }
 .tc-more button:focus-visible, .tc-open:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .tc-foot { margin-top: auto; padding-top: calc(var(--bl) * 3); }
@@ -105,7 +105,7 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 </head>
 <body>
 <p class="skips"><a class="skip" href="#details">Skip to the content</a></p>
-<canvas id="c" aria-label="A paper theatre: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
+<canvas id="c" aria-label="Through the veil: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
 <header class="shell">
   <div class="shell-brand"><a class="shell-mark" href="./" aria-label="Wili’s Veil: back to the start">Wili’s&#8202;Veil</a></div>
   <div class="shell-r">

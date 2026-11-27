@@ -3,9 +3,9 @@
 :root {
   --font: "Inter", system-ui, sans-serif;   /* the one font switch */
   --ink: #000;
-  --paper: #f2f0ec;
-  --silver: #c4c1bb;
-  --grey: #95928d;
+  --paper: #cfccc5;
+  --silver: #a29f99;
+  --grey: #7d7a75;
   --bl: 8px;
   --gutter: clamp(16px, 2.2vw, 36px);
   --small: 13px;

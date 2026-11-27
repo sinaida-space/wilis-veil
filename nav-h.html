@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Spread by spread · Wili’s Veil</title>
+<meta name="description" content="Wili’s Veil as a run of magazine spreads, one chapter each, with its print drifting in depth.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/nav-proto.css">
+</head>
+<body>
+<!-- Navigation prototype, DRAFT: not linked from the site. -->
+<header class="nv-bar">
+  <a class="nv-mark" href="nav-h.html"><img src="favicon.svg" alt="" width="18" height="22"><span>Wili’s&#8202;Veil</span></a>
+  <p class="nv-here" aria-live="polite"></p>
+  <div class="nv-r"><button type="button" class="nv-btn nv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button type="button" class="nv-btn nv-open" aria-haspopup="dialog" aria-expanded="false">Chapters</button></div>
+</header>
+<iframe class="nv-page" title="Page"></iframe>
+<div class="hz-ov nv-ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
+  <canvas class="hz-cv" aria-hidden="true"></canvas>
+  <div class="hz-top"><p><b id="ov-title">Wili’s&#8202;Veil</b><span>An interactive guide to&nbsp;Giselle</span></p><button type="button" class="nv-close" data-close>Close</button></div>
+  <div class="hz"><div class="hz-stick"><div class="hz-track"></div></div></div>
+  <footer class="hz-foot"><ul class="nv-util"></ul><span>Scroll for&nbsp;the&nbsp;next chapter</span></footer>
+  <div class="hz-dots" aria-hidden="true"></div>
+</div>
+<script type="module" src="js/nav-h.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

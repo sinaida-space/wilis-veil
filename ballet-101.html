@@ -37,7 +37,7 @@
 .site-top span.off { color: var(--grey); }
 .site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
 .site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
-.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(242, 240, 236, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(207, 204, 197, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
 .site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
 .site-foot a { text-underline-offset: 3px; }
 @media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
@@ -45,7 +45,7 @@
 /* Beyond ballet: a Swiss poster grid after Hofmann's Giselle (1959). One huge word per field, a grey plate, a hook.
    A field opens across the full width into a spread; <details name> keeps one open at a time. */
 .doc .bbp { width: min(72rem, calc(100vw - 2 * var(--gutter) - 6vw)); list-style: none; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
-.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(242, 240, 236, 0.55); }
+.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
 .doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
 .doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
 .bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
@@ -68,7 +68,7 @@
 .bbp-body figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--silver); }
 .bbp-text { grid-column: 5 / 13; columns: 2; column-gap: 24px; }
 .doc .bbp-text p { font-size: 16px; line-height: 25px; margin: 0 0 12px; max-width: none; }
-.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(242, 240, 236, 0.28); padding-top: 8px; }
+.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(207, 204, 197, 0.28); padding-top: 8px; }
 .doc .bbp-read p { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--silver); }
 .doc .bbp-read ul { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .bbp-read li { font-size: 15px; line-height: 23px; margin: 0 0 4px; overflow-wrap: anywhere; }
@@ -110,7 +110,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
   font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s ease; }
 .b101-toc.off { opacity: 0; pointer-events: none; }
-.doc .toc-k { margin: 0 0 0.7em; padding-top: 6px; border-top: 1px solid rgba(242, 240, 236, 0.55); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
+.doc .toc-k { margin: 0 0 0.7em; padding-top: 6px; border-top: 1px solid rgba(207, 204, 197, 0.55); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
@@ -143,7 +143,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .doc .ev-lead { margin: 0 0 6px; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: none; }
 .ev-track { overflow: hidden; margin-right: 0; }
 .ev-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
-.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(242, 240, 236, 0.3); }
+.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(207, 204, 197, 0.3); }
 .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 25px; margin: 0 0 10px; max-width: none; color: #dedbd5; }
 .doc .b101-src { font-size: 13px; line-height: 18px; color: var(--silver); }
 .doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 13px; line-height: 18px; color: var(--silver); margin: 0; }
@@ -330,7 +330,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     <nav class="mn-nav" aria-label="Main">
       <ul>
         <li><a class="mn-a" href="index.html">The walk <span class="mn-sub">· Act&nbsp;I and Act&nbsp;II in&nbsp;points of&nbsp;light</span></a></li>
-        <li><a class="mn-a" href="theatre.html">Paper theatre <span class="mn-sub">· Every scene as&nbsp;a&nbsp;print in&nbsp;depth</span></a></li>
+        <li><a class="mn-a" href="theatre.html">Through the&nbsp;veil <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
         <li><a class="mn-a" href="another.html">From the&nbsp;other side</a></li>
         <li><a class="mn-a" href="prism.html">The&nbsp;crystal <span class="mn-sub">· Every version in&nbsp;one turn</span></a></li>
         <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
@@ -355,7 +355,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.21 · preview</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Paper theatre</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="prism.html">Giselle’s evolution</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="index.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="prism.html">Giselle’s evolution</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

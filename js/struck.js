@@ -38,7 +38,7 @@ if (cx) Promise.all([load(SRC), load(DEPTH)]).then(([img, dimg]) => {
     const s = still ? 0 : ((now - t0) / 1000) % CYC;
     const pw = Math.min(W * 0.96, H * 1.25 * (sw / sh)), ph = pw * sh / sw, ox = (W - pw) / 2, oy = W < 760 ? 24 : Math.max(64, (H - ph) * 0.35);
     cx.clearRect(0, 0, W, H);
-    cx.fillStyle = '#f2f0ec';
+    cx.fillStyle = '#cfccc5';
     const L = [];
     for (let c = 0; c < 12; c++) L.push(lift(c, s));
     for (const [u, v, d, ink, c] of P) {

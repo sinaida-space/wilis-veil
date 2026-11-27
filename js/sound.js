@@ -23,7 +23,8 @@ const Sound = (() => {
   'use strict';
 
   const MAX_TRANSIENT = 20;          // plus about 12 persistent sources: stays under ~24 voices
-  const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  const MASTER_LEVEL = 0.6;
+  let vol = 1;                       // the visitor's volume, 0..1, on top of the master level (Sound.volume)         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
   const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
   const ACT2_AT = 0.45;
@@ -905,7 +906,7 @@ const Sound = (() => {
       master.connect(limiter); limiter.connect(analyser); limiter.connect(ctx.destination);
       buildLayers(); ready = true;
       applyMix(1.5); cueCommit(); bedOn = true; bedStep();
-      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, ctx.currentTime, 1.6);
+      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 1.6);
       document.addEventListener('visibilitychange', onVisibility);
       if (document.hidden) onVisibility();
       return true;
@@ -913,7 +914,7 @@ const Sound = (() => {
   }
   function resumeIfAllowed() {
     if (!ctx || muted || hidden) return;
-    ctx.resume().then(() => master.gain.setTargetAtTime(MASTER_LEVEL, ctx.currentTime, 0.8)).catch(() => {});
+    ctx.resume().then(() => master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.8)).catch(() => {});
   }
   function suspendSoon() {
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
@@ -944,6 +945,7 @@ const Sound = (() => {
   return {
     init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
     useMotifs: (b) => { useMotifs = !!b; },
+    volume(v) { vol = Math.min(1, Math.max(0, +v || 0)); if (ctx && ready && !muted && !hidden) master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.15); },
     MOTIFS,
     level() {                                   // RMS of the output in dBFS, for checking the master level
       if (!analyser) return -Infinity;
