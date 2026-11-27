@@ -1415,6 +1415,15 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .ltp-eras { grid-column: 5 / -1; display: flex; gap: 28px; margin-bottom: 10px; }
 .ltp-eras button { font-size: 12px; font-weight: 700; white-space: nowrap; opacity: 0.5; padding: 0; }
 .ltp-eras button[aria-current="true"] { opacity: 1; color: var(--gas); }
+/* three kinds of moment share one ruler: light, the machines of the stage, life behind the scenes */
+.ltp [data-kind="light"] { --kind: var(--gas); }
+.ltp [data-kind="machine"] { --kind: #8fb3c9; }
+.ltp [data-kind="life"] { --kind: #d98c8c; }
+.ltp-keys { margin-left: auto; display: flex; gap: 16px; font-size: 11px; white-space: nowrap; opacity: 0.8; }
+.ltp-keys span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--kind); }
+.ltp-kind { margin: 18px 0 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kind); }
+.ltp-kind + .ltp-name { margin-top: 6px; }
+.ltp-track button::before { background: var(--kind, currentColor); opacity: 0.9; }
 .ltp-lead { grid-column: 1 / 5; grid-row: 2; padding-top: 18px; min-width: 0; }
 .ltp-year { font-weight: 800; letter-spacing: -0.07em; line-height: 0.86; font-size: min(10.5cqw, 17cqh); font-variant-numeric: tabular-nums; margin-left: -0.05em; }
 .ltp-name { margin: 18px 0 2px; font-weight: 800; font-size: 19px; line-height: 1.15; letter-spacing: -0.01em; }

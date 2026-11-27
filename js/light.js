@@ -46,7 +46,7 @@ const YT = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 // act: 1 or 2 labels a line with its act; 0 for both. level: how strongly the moment relights the stage.
 export const LIGHT = {
-  title: 'The stage and its light',
+  title: 'The stage, its machines and its\u00a0light',
   lede: 'Gautier wrote light into the libretto itself: Act I opens when it is barely day, and Act II under the blue glow of a very bright moon. The timeline follows the stage that made such light possible, from the candles of the old Opéra to Paris in 2027.',
   hint: 'Scroll, swipe or use the arrow keys. The browser’s back button steps back in time.',
   rows: [
@@ -137,10 +137,13 @@ export const LIGHT = {
 
 // The whole Backstage room as one timeline: the light rows above, merged with the room's own pages (js/sections.js,
 // matched by heading) and their figures (js/media.js, by page index). Every moment keeps a year stated by its text.
+// what each moment is about: the light, the machines of the stage, or the life behind it
+const KIND = { light: 'Light', machine: 'Machinery', life: 'Backstage life' };
+
 const MOMENTS = [
   { row: '1720 to 1822', era: 'Before Giselle' },
   { year: '1805', page: 2, level: 0.3, name: 'Paris Opéra', who: 'Pierre-Luc-Charles Cicéri, painter', quote: { t: '“A great specialist of lighting effects, sunrises, moonlight and evocations from beyond the grave”', by: 'Serge Lifar on Cicéri, quoted by the Paris Opéra' } },
-  { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true },
+  { year: '1821', page: 0, level: 0.35, name: 'Salle Le Peletier', who: 'The stage cage, measured by Donnet', media: [0, 1], opened: true, kind: 'machine' },
   { year: '1822', level: 0.4, name: 'Paris Opéra', who: 'Gas comes to the Opéra',
     quote: { t: '“No modern stage could afford to be without it.”', by: 'Frederick Penzel on gas, 1978' },
     lines: [
@@ -164,7 +167,7 @@ const MOMENTS = [
     ] },
   { era: 'Giselle, 1841', year: '1841', page: 3, level: 0.45, name: 'Giselle', who: 'Decoration by Cicéri', media: [3] },
   { row: '1841', page: 1 },
-  { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4] },
+  { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4], kind: 'machine' },
   { row: '1846', era: 'Arc light and flame' },
   { year: '1861', level: 0.6, name: 'The old Paris Opéra', who: 'A safer footlight',
     quote: { t: '“Stories of actors set afire by them are innumerable.”', by: 'Frederick Penzel on gas footlights' },
@@ -173,7 +176,7 @@ const MOMENTS = [
       { act: 0, t: 'In July 1861 the firm of Melon and Lecoq rebuilt the Opéra’s footlights: the burners sat eighty centimetres below the stage, enclosed, their light thrown up by curved reflectors through ground glass.', s: [SRC.penzel] },
       { act: 0, t: '“The eyes of the actors are not dazzled,” The Builder reported.', s: [SRC.penzel] },
     ] },
-  { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5] },
+  { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5], kind: 'life' },
   { year: '1875', level: 0.8, name: 'The new Paris Opéra', who: 'Charles Garnier’s building, gas at its largest', credit: '960', role: 'Gas jets on 88 stopcocks',
     lines: [
       { act: 0, t: 'Garnier’s Opéra opened on 5 January 1875. Its lighting ran through more than twenty-eight miles of gas piping, Penzel writes, and its gas table had eighty-eight stopcocks controlling 960 jets.', s: [SRC.penzel] },
@@ -292,10 +295,10 @@ async function init() {
   const P = document.createElement('section');
   P.className = 'ltp'; P.hidden = true; P.tabIndex = -1; P.setAttribute('aria-label', 'Backstage');
   P.innerHTML = `<header class="ltp-head"><button type="button" class="ltp-back">Back to&nbsp;the&nbsp;hall</button><p class="ltp-title">Backstage. ${esc(LIGHT.title)} <a class="ltp-srcs" href="sources.html#stage-lighting">Sources and&nbsp;licences</a></p><p class="ltp-count"><button type="button" class="ltp-prev" aria-label="Previous moment">←</button><span aria-hidden="true"></span><button type="button" class="ltp-next" aria-label="Next moment">→</button></p></header>`
-    + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-name"></p><p class="ltp-who"></p></div>`
+    + `<div class="ltp-lead"><div class="ltp-year" aria-hidden="true"></div><h4 class="ltp-sr"></h4><p class="ltp-kind"></p><p class="ltp-name"></p><p class="ltp-who"></p></div>`
     + `<div class="ltp-mid"></div><div class="ltp-col" aria-live="polite"></div>`
-    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}</div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
-    + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
+    + `<nav class="ltp-ruler" aria-label="Timeline"><p class="ltp-lede">${esc(LIGHT.lede)}</p><div class="ltp-eras">${M.map((m, i) => m.era ? `<button type="button" data-era="${i}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)}">${esc(m.era)}</button>` : '').join('')}<span class="ltp-keys">${Object.entries(KIND).map(([k, t]) => `<span data-kind="${k}">${t}</span>`).join('')}</span></div><div class="ltp-track"><span class="ltp-end">${Y0}</span><span class="ltp-end r">${Y1}</span><i class="ltp-mark"></i>`
+    + M.map((m, i) => { const same = M.slice(0, i).filter((o) => o.year === m.year).length; return `<button type="button" data-i="${i}" data-kind="${m.kind || 'light'}" style="--x:${((first(m.year) - Y0) / (Y1 - Y0)).toFixed(4)};--o:${same}" aria-label="${esc(m.year)}, ${esc(m.name)}"><span>${esc(m.year.replace(' to ', '–'))}</span></button>`; }).join('')
     + `</div><p class="ltp-hint">${esc(LIGHT.hint)}</p></nav>`;
   panel.parentNode.insertBefore(P, panel);
   const $ = (q) => P.querySelector(q);
@@ -340,7 +343,8 @@ async function init() {
     const still = reduced() || cur < 0, m = M[i];
     cur = i;
     setYear(m.year, still);
-    $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name; $('.ltp-who').textContent = m.who;
+    $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name;
+    const kd = $('.ltp-kind'); kd.textContent = KIND[m.kind || 'light']; kd.dataset.kind = m.kind || 'light'; $('.ltp-who').textContent = m.who;
     $('.ltp-count span').textContent = `${i + 1} / ${n}`;
     $('.ltp-prev').disabled = i === 0; $('.ltp-next').disabled = i === n - 1;
     let e = i; while (e > 0 && !M[e].era) e--;
