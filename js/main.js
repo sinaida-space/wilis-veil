@@ -512,12 +512,14 @@ async function init() {
     if (avg > 1 / 50 && time - perf.since > 2 && !document.hidden) { if (acts.stepDown()) perf.since = time; }
     if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${acts.tier} · ${acts.size.join('×')} · ready ${readyMs} ms`;
   }
+  // Each room of the hall has its own sound (comment 67h); the corridors between them are 'theatre'.
+  const ROOM_SOUND = { rue: 'street', auditorium: 'hall', pit: 'pit', foyer: 'foyer', backstage: 'backstage', archive: 'archive' };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the village and the forest
-      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (pel.room === 'rue' ? 'street' : 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
+      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (ROOM_SOUND[pel.room] || 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
       const cue = pel.covering ? -1 : idxOf(prog);   // the plot scene under the camera picks the scene cue

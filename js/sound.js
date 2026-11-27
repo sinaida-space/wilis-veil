@@ -2,13 +2,16 @@
  *
  * API
  *   Sound.init()            call only after a user gesture; does nothing unless localStorage 'wv-sound' === 'on'
- *   Sound.setScene(name)    'plan' | 'theatre' | 'street' | 'act1' | 'act2', 4-6 s crossfade ('plan' = orchestra tuning up)
+ *   Sound.setScene(name)    'plan' | 'theatre' | 'hall' | 'pit' | 'foyer' | 'backstage' | 'archive' | 'street' | 'act1' | 'act2',
+ *                           4-6 s crossfade ('plan' = orchestra tuning up; 'theatre' = the corridors between the rooms)
  *   Sound.swell()           ~3 s orchestral swell (curtain to dust); returns seconds, 0 if silent
- *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis': a phrase of Adam's theme with its harmony, small orchestra; Promise of seconds
+ *   Sound.playMotif(name)   'giselle' | 'love' | 'wilis': Adam's theme as Adam's full phrase (8-9 bars, to its cadence) with its harmony,
+ *                           small orchestra; Promise of seconds
  *   Sound.stopMotif()       fade out a motif in progress
  *   Sound.setProgress(p)    0..1 along the road; Act I fades into Act II around 0.45
- *   Sound.setSceneCue(i)    plot scene 0..10 on the scene bar (0-6 Act I, 7-10 Act II), -1 = none: a slow ambient variation
- *                           on Adam's motifs for that place, 0.6 s settle then a 5 s equal-power crossfade; heard only in act1/act2
+ *   Sound.setSceneCue(i)    plot scene 0..10 on the scene bar (0-6 Act I, 7-10 Act II), -1 = none: the music Adam wrote for
+ *                           that scene (see CUES), slow, on a small orchestra over the act's ambience; 0.6 s settle then a
+ *                           5 s equal-power crossfade; heard only in act1/act2
  *   Sound.mute(bool)        fade out / in; the context is suspended while muted or while the tab is hidden
  *
  * Design: one master (quiet) -> soft limiter -> output. One generated-impulse-response reverb shared by all layers.
@@ -16,15 +19,19 @@
  * and tears them down after it has been silent for a while. Transient voices (bells, chirps, phrase notes) are capped.
  * Every envelope attacks over at least 80 ms, so nothing clicks or startles.
  *
+ * Rooms (comment 67h): every room of the hall has its own ambience layer (audience talk and glasses in the hall, the
+ * crowd in the foyer, boards, ropes and steps backstage, a clock in the archive, rain and carriages on the street), and
+ * the theme bed plays in all of them, heard through each room's walls (BED_AT).
+ *
  * Themes: transcribed Adam motifs (see MOTIFS and handoff-sound.md) surface rarely inside the phrase layer, on by
  * default; Sound.useMotifs(false) turns them off. All other phrases are original modal figures, not quotations.
  */
 const Sound = (() => {
   'use strict';
 
-  const MAX_TRANSIENT = 20;          // plus about 12 persistent sources: stays under ~24 voices
-  const MASTER_LEVEL = 0.6;
-  let vol = 1;                       // the visitor's volume, 0..1, on top of the master level (Sound.volume)         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  const MAX_TRANSIENT = 28;          // celesta, harp and glass voices are light (one to four sines each)
+  const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  let vol = 1;                       // the visitor's volume, 0..1, on top of the master level (Sound.volume)
   const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
   const ACT2_AT = 0.45;
@@ -37,7 +44,7 @@ const Sound = (() => {
     // Source: Adam, Giselle, ou les Wilis, piano reduction by Cornette, Meissonnier, Paris 1841 (plate J.M. 1311),
     // IMSLP #706471, PDF p. 19 (printed p. 9), No. 3 "Entrée de Giselle", section "Andante (Scène d'amour)",
     // bars 1-3 of the Andante (pickup + 2 bars), right hand. Key signature G major (1 sharp), common time.
-    // Tonic = G5 as written; plays transposed to the layer root. Certainty: medium (F#5 in bar 3 is the least sure).
+    // Tonic = G5 as written; plays transposed to the layer root. Certainty: high (re-read at 600 dpi).
     love: { name: "Love theme (Scène d'amour, Act I)", act: 'act1', verified: true, certainty: 'medium',
       notes: [[4, 0.75], [5, 0.25],
               [2, 0.5], [null, 0.5], [-6, 0.75], [-3, 0.25], [-5, 0.5], [null, 0.5], [2, 0.75], [4, 0.25],
@@ -45,7 +52,7 @@ const Sound = (() => {
     // Source: same edition, PDF p. 18 (printed p. 8), No. 3 "Entrée de Giselle", "All.o moto di danza (Entrée de Giselle)",
     // bars 1-4 of the Allegro, right hand, top voice. Key signature G major (1 sharp), 6/8 (dotted quarter = 1.5 beats).
     // Tonic = G5 as written. Bar 1 D5 tied (5 eighths) + D5; bars 2-3 D5 rest B5 twice; bar 4 B5 G#5 A5 B5(quarter) A5.
-    // Certainty: medium-high (G#5 in bar 4 carries a written sharp; bar 5 onward not read).
+    // Certainty: high (re-read at 600 dpi; the phrase runs on below).
     giselle: { name: "Giselle's entrance (Act I)", act: 'act1', verified: true, certainty: 'medium',
       notes: [[-5, 2.5], [-5, 0.5],
               [-5, 0.5], [null, 0.5], [4, 0.5], [-5, 0.5], [null, 0.5], [4, 0.5],
@@ -54,7 +61,7 @@ const Sound = (() => {
     // Source: same edition, PDF p. 72 (printed p. 62), No. 10 "Apparition et scène de Myrtha", Andante, 3/4,
     // melody 8va (upper voice), system 2 bar 5 to system 3 bar 2 (bars 5-8). Key signature E-flat major (3 flats).
     // Tonic = Eb5 as written (sounds an octave higher). Bar 5 Eb5(half) G5 | G5(tied) F5 Eb5 | Eb5(tied) D5 C5 | C5(half) Bb4.
-    // Ties merged. Bb4 is tied on into bar 9 (not read). Certainty: medium (ties at bars 5-6 and 6-7, across the system break).
+    // Ties merged. Certainty: high (re-read at 600 dpi; the period runs on below).
     wilis: { name: "Myrtha / the Wilis (Act II)", act: 'act2', verified: true, certainty: 'medium',
       notes: [[0, 2], [4, 2], [2, 1], [0, 2], [-1, 1], [-3, 1], [-3, 2], [-5, 1]] },
     // Source: same edition, PDF p. 25 (printed p. 15), "Valse", All.o con moto, 3/4, key signature D major (2 sharps),
@@ -67,8 +74,9 @@ const Sound = (() => {
               [12, 0.5], [null, 0.5], [4, 1]] },
     // Source: same edition, PDF p. 32 (printed p. 22), No. 5 "La Chasse", Allegro "(Bruit de chasse)", 6/8, D major,
     // left hand, horn call in thirds, top voice, bars 1-3. Tonic = D4 as written. Bar 1 E4 (dotted quarter) F#4, rest, D4;
-    // bar 2 the same; bar 3 E4, rest, F#4, A4 (quarter), F#4. Certainty: low-medium (ledger lines read at scan resolution).
-    chasse: { name: 'The hunt (La Chasse, Act I)', act: 'act1', verified: true, certainty: 'low',
+    // bar 2 the same; bar 3 E4, rest, F#4, A4 (quarter), F#4. Re-read (pass 31) at 4x with the ledger lines counted:
+    // confirmed, and bar 4 (A4 G4 F#4 E4) read; bars 5-8 repeat 1-4 (phrase below). Certainty: medium.
+    chasse: { name: 'The hunt (La Chasse, Act I)', act: 'act1', verified: true, certainty: 'medium',
       notes: [[2, 1.5], [4, 0.5], [null, 0.5], [0, 0.5],
               [2, 1.5], [4, 0.5], [null, 0.5], [0, 0.5],
               [2, 0.5], [null, 0.5], [4, 0.5], [7, 1], [4, 0.5]] },
@@ -77,7 +85,121 @@ const Sound = (() => {
     // bar 2 G5 (dotted half), A-flat5. Certainty: low (B4 against C5 and the flat in bar 2 are the least sure).
     pdd: { name: 'Grand pas de deux, Andante (Act II)', act: 'act2', verified: true, certainty: 'low',
       notes: [[-12, 1.25], [-8, 0.25], [-5, 0.25], [-1, 0.25], [0, 1.25], [-1, 0.25], [0, 0.25], [4, 0.25], [7, 3], [8, 1]] },
+    // ---- The scene numbers (pass 31): each plot scene plays the music Adam wrote for that moment. Same edition, read
+    // bar by bar from 200 dpi renders with the staff lines found and labelled. inner: the other voices of the right hand
+    // (or of the horn call), same format, played by violas and second violins. pool: false keeps a figure that is not a
+    // tune (a rhythm on one note, a call) out of the act layers' random phrases.
+    // Source: PDF p. 14 (printed p. 4), No. 1 "Les Vendanges", Allegro "(Mouv.t joyeux des vendangeurs)", cut time,
+    // G major, bars 3-10 (bars 1-2 are the left hand's G-D drone alone). Top voice over thirds that move beneath it;
+    // the phrase closes on G in bar 10. Tonic = G4 as written. Certainty: medium (top voice); the thirds are read medium.
+    vendanges: { name: 'Les Vendanges (No. 1, Act I)', act: 'act1', verified: true, certainty: 'medium',
+      notes: [[4, 2], [2, 1], [0, 1], [7, 8], [7, 1], [9, 1], [7, 2], [7, 1], [null, 1], [2, 1], [0, 1], [7, 7], [9, 1], [11, 2], [12, 1], [null, 1]],
+      inner: [
+        [[4, 2], [2, 1], [0, 1], [-1, 2], [0, 1], [2, 1], [5, 1], [2, 0.5], [4, 0.5], [5, 1], [4, 1], [2, 3], [5, 1], [4, 2], [2, 1], [0, 1],
+          [-1, 2], [0, 1], [2, 1], [4, 1], [2, 0.5], [4, 0.5], [5, 2], [7, 2], [7, 1], [null, 1]],
+        [[0, 2], [-1, 1], [-3, 1], [-5, 2], [-3, 1], [-1, 1], [2, 1], [-1, 0.5], [0, 0.5], [2, 1], [0, 1], [-1, 3], [2, 1], [0, 2], [-1, 1], [-3, 1],
+          [-5, 2], [-3, 1], [-1, 1], [0, 1], [-1, 0.5], [0, 0.5], [2, 2], [4, 2], [4, 1], [null, 1]]] },
+    // Source: PDF p. 30 (printed p. 20), All.o Moderato "(Entrée de la mère de Giselle)", cut time, F major, bars 1-8,
+    // the tune in octaves (F4-F5) over a bass-and-chord left hand. Bars 5-7 repeat bars 1-3; bar 8 closes on F.
+    // Tonic = F5 as written. Certainty: medium (pitches high); harmony read as F and C7, low.
+    berthe: { name: 'Berthe\'s entrance (Act I)', act: 'act1', verified: true, certainty: 'medium', oct: true,
+      notes: [[0, 0.5], [null, 0.5], [0, 2], [2, 0.5], [null, 0.5], [0, 0.5], [null, 0.5], [2, 0.5], [null, 0.5], [0, 2],
+        [2, 0.5], [null, 0.5], [2, 2], [4, 0.5], [null, 0.5], [2, 0.5], [null, 0.5], [7, 0.5], [null, 0.5], [5, 1], [4, 0.5], [null, 0.5],
+        [0, 0.5], [null, 0.5], [0, 2], [2, 0.5], [null, 0.5], [0, 0.5], [null, 0.5], [2, 0.5], [null, 0.5], [0, 2],
+        [2, 0.5], [null, 0.5], [2, 2], [4, 0.5], [null, 0.5], [2, 0.5], [null, 0.5], [7, 0.5], [null, 0.5], [0, 0.5], [null, 1.5]] },
+    // Source: PDF p. 30 (printed p. 20), All.o "(Tu seras changée en Wilis.)", cut time, the flats cancelled, bars 1-8 up to
+    // "(Frayeur générale)": the tune in octaves creeps up by semitones (D-E-flat, E-flat-F-flat, E-F, F-G-flat) over a
+    // tremolo G in the bass. Tonic = C5 as written. Certainty: medium (melody); the left-hand chords are not read (low).
+    wiliTale: { name: 'Berthe\'s tale: "Tu seras changée en Wili" (Act I)', act: 'act1', verified: true, certainty: 'medium', oct: true,
+      notes: [[2, 1], [2, 2], [3, 1], [2, 1], [3, 1], [2, 2], [3, 1], [3, 2], [4, 1], [3, 1], [4, 1], [3, 2],
+        [4, 1], [4, 2], [5, 1], [4, 1], [5, 1], [4, 2], [5, 1], [5, 2], [6, 1], [5, 1], [6, 1], [5, 2]] },
+    // Source: PDF p. 56 (printed p. 46), No. 8 "Final", Allegro "(Hilarion s'élance au milieu de la foule)", common time,
+    // bars 3-6 (bars 5-6 repeat 3-4): sixteenths circling B3 and a B-major arpeggio, the C neighbour sighing onto B
+    // (E minor, the reveal). Tonic = B3 as written. Certainty: medium; bars 1-2 (ff chords) and 7 on not transcribed.
+    reveal: { name: 'The reveal (No. 8 Final, Act I)', act: 'act1', verified: true, certainty: 'medium', pool: false,
+      notes: [[1, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [4, 0.25], [7, 0.25], [4, 0.25], [1, 1], [0, 0.5], [null, 0.5],
+        [1, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [4, 0.25], [7, 0.25], [4, 0.25], [1, 1], [0, 0.5], [null, 0.5],
+        [1, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [4, 0.25], [7, 0.25], [4, 0.25], [1, 1], [0, 0.5], [null, 0.5],
+        [1, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [0, 0.25], [4, 0.25], [7, 0.25], [4, 0.25], [1, 1], [0, 0.5], [null, 0.5]] },
+    // Source: PDF p. 42 (printed p. 32), No. 7 "Marche des vignerons", All.o marcato, common time, bar 1: the drum
+    // rhythm on A in octaves (A3-A4) that opens the march. Tonic = A4. Certainty: medium; bar 2 on is not transcribed.
+    marche: { name: 'Marche des vignerons, opening (No. 7, Act I)', act: 'act1', verified: true, certainty: 'medium', pool: false, oct: true,
+      notes: [[0, 1.75], [0, 0.25], [0, 0.5], [null, 0.25], [0, 0.25], [0, 0.5], [null, 0.25], [0, 0.25]] },
+    // Source: PDF p. 66 (printed p. 56), No. 9 "La Halte des chasseurs" (Act II opens), Andante sostenuto, common time,
+    // bars 1-2: D in octaves (D4-D5), ff: half, double-dotted quarter and sixteenth, whole. Tonic = D5. Certainty:
+    // medium; the tremolo chords from bar 3 are not transcribed.
+    halte: { name: 'La Halte des chasseurs, the call (No. 9, Act II)', act: 'act2', verified: true, certainty: 'medium', pool: false, oct: true,
+      notes: [[0, 2], [0, 1.75], [0, 0.25], [0, 4]] },
+    // Source: PDF p. 80 (printed p. 70), No. 10, All.o con moto, 3/8, B-flat major, bars 2-9 (bar 1 rest): the Wilis'
+    // dance, staccato, high above a bass-and-chord left hand; bar 9 turns through B natural to C. Tonic = B-flat5 as
+    // written. Certainty: medium (pitches above the staff counted by ledger lines); harmony low.
+    wdance: { name: 'The Wilis\' dance (No. 10, Act II)', act: 'act2', verified: true, certainty: 'medium',
+      notes: [[4, 0.5], [-3, 0.5], [4, 0.5], [null, 0.5], [4, 0.25], [-3, 0.25], [4, 0.5], [0, 0.5], [4, 0.5], [11, 0.5], [11, 1], [4, 0.5],
+        [5, 0.5], [-5, 0.5], [5, 0.5], [null, 0.5], [5, 0.25], [-5, 0.25], [5, 0.5], [null, 0.5], [5, 0.5], [4, 0.5], [1, 1], [2, 0.5]] },
+    // Source: PDF p. 91 (printed p. 81), Andante "(Albert reste seul)", common time, key signature one flat (D minor),
+    // pickup and bars 1-3: A G# A, B-flat A B-flat A, then D in octave leaps. The D6 of bar 3 is tied into the next
+    // system, which is not followed (the phrase stops there). Tonic = D5. Certainty: medium; harmony (A7, D minor) low.
+    albert: { name: 'Albrecht alone at the grave (Act II)', act: 'act2', verified: true, certainty: 'medium',
+      notes: [[7, 0.5], [6, 0.5], [7, 0.5], [8, 1.5], [7, 0.5], [8, 1.5], [7, 0.5], [0, 2], [12, 3], [0, 2], [12, 2]] },
+    // Source: PDF p. 104 (printed p. 94), No. 15 "Grand pas de deux", the Andante after the introduction, common time,
+    // A-flat major, bars 1-4: A-flat, the E-flat pickup, A-flat held and turned, the climb to F, and the E-flat 7 bar.
+    // Tonic = A-flat4. Certainty: low-medium (the 32nd turn in bar 2 and the sixteenths of bar 4 are the least sure).
+    adagio: { name: 'Grand pas de deux, the Andante (No. 15, Act II)', act: 'act2', verified: true, certainty: 'low',
+      notes: [[0, 1], [null, 2], [-5, 1], [0, 2.375], [0, 0.125], [2, 0.125], [0, 0.125], [-1, 0.125], [0, 0.125], [4, 0.5], [null, 0.25], [9, 0.25],
+        [9, 2.5], [7, 0.5], [6, 0.5], [7, 0.5], [11, 1.5], [14, 0.5], [5, 0.5], [9, 0.5], [7, 0.5], [null, 0.25], [4, 0.25]] },
+    // Source: PDF p. 114-115 (printed p. 104-105), the last Andante moderato "(Giselle s'affaisse peu à peu)", common
+    // time, F major, bars 1-8: C F A, C A, C B-flat A G F#, A G (a half close); then the same again closing on F. After
+    // that the tune breaks into sighs as she disappears (not transcribed). Tonic = F5. Certainty: medium.
+    finale: { name: 'Giselle sinks back (the end of Act II)', act: 'act2', verified: true, certainty: 'medium',
+      notes: [[-5, 2], [0, 1], [4, 1], [7, 2], [4, 2], [7, 1], [5, 0.5], [4, 0.5], [2, 1], [1, 1], [4, 2], [2, 2],
+        [-5, 2], [0, 1], [4, 1], [7, 2], [4, 2], [7, 1], [5, 0.5], [4, 0.5], [5, 1], [-1, 1], [0, 2], [null, 2]] },
   };
+  // Full phrases (comments 67b, 68, 75): each theme as Adam wrote it, from the first bar to its cadence, re-read bar by
+  // bar from the same 1841 edition at 600 dpi. Nothing is invented: no added bars, no guessed notes.
+  {
+    const L = MOTIFS.love.notes;
+    // Love theme, PDF p. 19 system 5 bar 1 to system 6 bar 5; the reprise on p. 20 (systems 3-4) repeats it note for note
+    // and confirms the close. Bar 4 climbs chromatically (G#5 A5 A#5 B5 C6 C#6) to the E6 appoggiatura of bar 5; bars 6-7
+    // repeat bars 2-3; bar 8 climbs again and turns down to F#5; bar 9 is a turn in 32nds closing on G5 (beat 3).
+    const b4 = [[1, 1.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5], [6, 0.5]];
+    MOTIFS.love.phrase = [...L,                                                               // pickup, bars 2-3
+      ...b4,                                                                                  // bar 4
+      [9, 1.5], [7, 0.5], [4, 0.5], [null, 0.5], [4, 0.75], [5, 0.25],                        // bar 5
+      ...L.slice(2),                                                                          // bars 6-7 (= 2-3)
+      [1, 1.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5], [-1, 0.5],                            // bar 8
+      [2, 0.625], [4, 0.125], [2, 0.125], [1, 0.125], [2, 0.75], [4, 0.25], [0, 2]];          // bar 9: the turn, the close
+    // Giselle's entrance, PDF p. 18 system 5: bar 5 runs down from D6 in sixteenths; bars 6-7 repeat bars 2-3; bar 8 is
+    // bar 4 with a sixteenth turn up to E6; bar 9 closes on G5 (dotted quarter tied to an eighth).
+    const G = MOTIFS.giselle.notes, b23 = G.slice(2, 14);
+    MOTIFS.giselle.phrase = [...G,                                                            // bars 1-4
+      [7, 0.5], [5, 0.25], [4, 0.25], [2, 0.25], [0, 0.25], [-1, 0.5], [2, 0.25], [0, 0.25], [-1, 0.25], [-3, 0.25],   // bar 5
+      ...b23,                                                                                 // bars 6-7 (= 2-3)
+      [4, 0.5], [1, 0.5], [2, 0.5], [7, 0.5], [9, 0.25], [7, 0.25], [5, 0.25], [2, 0.25],     // bar 8
+      [0, 2], [null, 1]];                                                                     // bar 9
+    // Myrtha and the Wilis, PDF p. 72 system 2 bar 5 to system 3 bar 6: an eight-bar period. After the transcribed bars
+    // the B-flat holds over the dominant (bars 4-6, re-struck in bar 6) and climbs chromatically to E-flat in bar 8.
+    const W = MOTIFS.wilis.notes;
+    MOTIFS.wilis.phrase = [...W.slice(0, -1), [-5, 4],                                        // bars 1-5, B-flat tied over
+      [-5, 2], [-4, 1], [-3, 1], [-2, 1], [-1, 1],                                            // bars 6-7: B-flat, B, C, C#, D
+      [0, 1], [-5, 1], [null, 1]];                                                            // bar 8: E-flat, B-flat
+    // Valse, PDF p. 25 system 2 (pass 31): bar 5 is bar 3 again (D6 F#5 G5 with its trill); bar 6 B5 over D#5-E5 pairs;
+    // bar 7 B5 E5 E5 (trill); bar 8 A5 and thirds climbing from C#5/A4; bar 9 thirds on to E6/C#6; bar 10 lands on F#6/D6
+    // (D major) and the tune begins again. The thirds' lower voice is the inner line.
+    const V9 = MOTIFS.valse.notes;
+    MOTIFS.valse.phrase = [...V9.slice(0, -3), [12, 0.5], [null, 0.5], [4, 0.5], [null, 0.5], [5, 1],             // bars 2-5
+      [9, 0.5], [null, 0.5], [1, 0.25], [2, 0.5], [null, 0.25], [1, 0.25], [2, 0.5], [null, 0.25],                    // bar 6
+      [9, 0.5], [null, 0.5], [2, 0.5], [null, 0.5], [2, 1],                                                           // bar 7
+      [7, 0.5], [null, 0.5], [-1, 0.5], [0, 0.5], [2, 0.5], [4, 0.5],                                                 // bar 8
+      [5, 0.5], [7, 0.5], [9, 0.5], [11, 0.5], [12, 0.5], [14, 0.5], [16, 1.5]];                                      // bars 9-10
+    MOTIFS.valse.inner = [[[null, 17], [null, 1], [-5, 0.5], [-3, 0.5], [-1, 0.5], [0, 0.5], [2, 0.5], [4, 0.5], [5, 0.5], [7, 0.5], [9, 0.5], [11, 0.5], [12, 1.5]]];
+    // La Chasse: bars 5-8 repeat bars 1-4 note for note; bar 4 runs down A4 G4 F#4 to E4 (over A3: a half close).
+    const C4 = [...MOTIFS.chasse.notes, [7, 0.5], [5, 0.5], [4, 0.5], [2, 1], [null, 0.5]];
+    MOTIFS.chasse.phrase = [...C4, ...C4];
+    const C4i = [[-5, 1.5], [0, 0.5], [null, 0.5], [-8, 0.5], [-5, 1.5], [0, 0.5], [null, 0.5], [-8, 0.5],
+      [-5, 0.5], [null, 0.5], [0, 0.5], [4, 1], [0, 0.5], [4, 0.5], [2, 0.5], [0, 0.5], [-5, 1], [null, 0.5]];
+    MOTIFS.chasse.inner = [[...C4i, ...C4i]];
+  }
+  const line = (k) => MOTIFS[k].phrase || MOTIFS[k].notes;
   // Original ambient figures used by default (D major pentatonic for Act I, D minor-ish for Act II).
   const FIGURES = {
     act1: [[[0, 1], [4, 1], [7, 1], [4, 1], [9, 2]], [[7, 1], [9, 1], [4, 2], [2, 1], [0, 2]], [[4, 1], [2, 1], [0, 1], [7, 3]]],
@@ -137,7 +259,8 @@ const Sound = (() => {
     setTimeout(() => { active--; nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } }); },
       Math.max(0, (endTime - ctx.currentTime) * 1000) + 150);
   }
-  const room = () => active < MAX_TRANSIENT + reserve && ctx && ctx.state === 'running';
+  let prio = false;                                                   // the tune itself: a few more voices, so the melody is never the note dropped
+  const room = () => active < MAX_TRANSIENT + reserve + (prio ? 10 : 0) && ctx && ctx.state === 'running';
 
   // ---- Transient voices (each plays into a layer bus) ----
   // Soft pad: detuned sine + triangle through a low-pass, slow swell.
@@ -213,6 +336,131 @@ const Sound = (() => {
     o.start(t); o2.start(t); o.stop(end); o2.stop(end); claim([o, o2, g], end);
   }
 
+  // ---- Foley for the rooms (comment 67h): voices, glasses, steps, rain ----
+  // Percussive foley (glass, a heel, a drop, a clock) is the one other exception to MIN_ATTACK: a 2-5 ms onset, always
+  // band-passed, so it ticks the way the real thing does and never as a full-band click.
+  // Foley has its own small voice pool, so footsteps and glasses never take a note from the music.
+  const MAX_FOLEY = 20; let foley = 0;
+  const fRoom = () => foley < MAX_FOLEY && ctx && ctx.state === 'running';
+  function claimF(nodes, endTime) {
+    foley++;
+    setTimeout(() => { foley--; nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } }); }, Math.max(0, (endTime - ctx.currentTime) * 1000) + 150);
+  }
+  function hit(bus, t, o) {                         // a filtered noise burst: o = { f, q, lv, dec, pan, lp }
+    if (!fRoom()) return;
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    s.buffer = noiseBuf.pink; bp.type = o.lp ? 'lowpass' : 'bandpass'; bp.frequency.value = o.f; bp.Q.value = o.q || 2; p.pan.value = o.pan || 0;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.lv, t + 0.003); g.gain.setTargetAtTime(0, t + 0.004, o.dec);
+    s.connect(bp); bp.connect(g); g.connect(p); p.connect(bus);
+    const end = t + o.dec * 6; s.start(t, rnd(0, 6)); s.stop(end); claimF([s, bp, g, p], end);
+  }
+  // A step: heel, then the sole a moment later; boards add a hollow low knock. surface: 'stone' | 'boards' | 'parquet'.
+  const SURF = { stone: [1400, 0.025, 0], boards: [420, 0.04, 85], parquet: [800, 0.03, 120] };
+  function step(bus, t, lv, pan, surface) {
+    const [f, dec, knock] = SURF[surface];
+    hit(bus, t, { f: f * rnd(0.85, 1.15), q: 1.6, lv, dec, pan });
+    hit(bus, t + rnd(0.05, 0.08), { f: f * 1.6, q: 2.5, lv: lv * 0.4, dec: dec * 0.7, pan });
+    if (knock && fRoom()) {
+      const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      o.frequency.setValueAtTime(knock * 1.3, t); o.frequency.exponentialRampToValueAtTime(knock, t + 0.05); p.pan.value = pan;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv * 1.6, t + 0.005); g.gain.setTargetAtTime(0, t + 0.006, 0.035);
+      o.connect(g); g.connect(p); p.connect(bus); o.start(t); o.stop(t + 0.3); claimF([o, g, p], t + 0.3);
+    }
+  }
+  // Someone walks past: steps that cross the stereo field, loudest at the middle.
+  function walk(bus, surface, lv) {
+    const n = 7 + ((Math.random() * 9) | 0), pace = rnd(0.46, 0.62), from = rnd(-0.9, 0.9), to = -from * rnd(0.4, 1);
+    for (let i = 0; i < n; i++) {
+      const k = i / (n - 1), near = 0.35 + 0.65 * Math.sin(k * Math.PI);
+      const at = i * pace + rnd(0, 0.02);                          // made just ahead, so a long walk holds few voices at once
+      setTimeout(() => { if (!hidden && !muted) step(bus, ctx.currentTime + 0.05, lv * near * (i % 2 ? 0.85 : 1), from + (to - from) * k, surface); }, at * 1000);
+    }
+  }
+  // Two glasses touch: a few inharmonic partials that ring for half a second, sometimes a third glass joins.
+  function clink(bus, t, lv, pan) {
+    if (!fRoom()) return;
+    const g = ctx.createGain(), p = ctx.createStereoPanner(), hp = ctx.createBiquadFilter(), f = rnd(2300, 3600), os = [];
+    hp.type = 'highpass'; hp.frequency.value = 1500; p.pan.value = pan;
+    [[1, 1], [2.32, 0.5], [4.25, 0.22]].forEach(([r, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f * r * rnd(0.995, 1.005); og.gain.value = a;
+      o.connect(og); og.connect(hp); os.push(o, og);
+    });
+    hp.connect(g); g.connect(p); p.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.002); g.gain.setTargetAtTime(0, t + 0.003, rnd(0.09, 0.16));
+    const end = t + 1; os.forEach((o) => o.start && (o.start(t), o.stop(end))); claimF(os.concat([hp, g, p]), end);
+  }
+  // A rope running through a pulley: stick-slip pulses through a wooden resonance, pitch drifting as the load moves.
+  function creak(bus, t, lv) {
+    if (!fRoom()) return;
+    const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), len = rnd(0.5, 1.4), r = rnd(18, 40);
+    o.type = 'square'; o.frequency.setValueAtTime(r, t); o.frequency.linearRampToValueAtTime(r * rnd(0.6, 1.6), t + len);
+    bp.type = 'bandpass'; bp.frequency.value = rnd(700, 1300); bp.Q.value = 7;
+    o.connect(bp); bp.connect(g); g.connect(bus);
+    const end = env(g, t, 0.12, lv, len * 0.6, len * 0.5); o.start(t); o.stop(end); claimF([o, bp, g], end);
+  }
+  // A raindrop in a puddle or on a sill: a tiny rising plink.
+  function drop(bus, t, f, lv, pan) {
+    if (!fRoom()) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner();
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + 0.04); p.pan.value = pan;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.003); g.gain.setTargetAtTime(0, t + 0.005, 0.018);
+    o.connect(g); g.connect(p); p.connect(bus); o.start(t); o.stop(t + 0.15); claimF([o, g, p], t + 0.15);
+  }
+  // Applause somewhere else in the house: claps thickening and thinning over a few seconds.
+  function applause(bus, lv, pan) {
+    const t0 = ctx.currentTime + 0.1, len = rnd(2.5, 4.5);
+    for (let x = 0; x < len; x += rnd(0.018, 0.045)) {
+      const k = x / len, a = Math.sin(Math.PI * Math.min(1, k * 1.6)) * (1 - k * 0.4);
+      if (Math.random() < a) setTimeout(() => { if (!hidden && !muted) hit(bus, ctx.currentTime + 0.03, { f: rnd(1100, 2600), q: 1.2, lv: lv * a, dec: 0.012, pan: pan + rnd(-0.4, 0.4) }); }, x * 1000);
+    }
+  }
+  // A hand bell shaken a few times (the call back to the seats, a stage manager's bell).
+  function handBell(bus, lv, pan) {
+    const n = 6 + ((Math.random() * 6) | 0);
+    for (let i = 0; i < n; i++) setTimeout(() => { if (!hidden && !muted) clink(bus, ctx.currentTime + 0.02, lv * (1 - i / n * 0.5), pan); }, i * rnd(85, 110));
+  }
+  // A talker: one glottal source (sawtooth) through two vowel formants, a syllable envelope and a falling sentence
+  // pitch. Persistent nodes, automated per sentence, so a room of talkers costs a few oscillators, not hundreds of
+  // voices. Too far and too many to understand: a murmur. o = { pitch, lv, pan, lp }.
+  const VOWELS = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [440, 1020], [300, 870], [660, 1720]];
+  function talker(L, o) {
+    const src = ctx.createOscillator(), f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(), g2 = ctx.createGain();
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter(), p = ctx.createStereoPanner();
+    src.type = 'sawtooth'; src.frequency.value = o.pitch;
+    f1.type = f2.type = 'bandpass'; f1.Q.value = 5; f2.Q.value = 8; g2.gain.value = 0.55;
+    lp.type = 'lowpass'; lp.frequency.value = o.lp || 2600; p.pan.value = o.pan; g.gain.value = 0;
+    src.connect(f1); src.connect(f2); f2.connect(g2); f1.connect(g); g2.connect(g); g.connect(lp); lp.connect(p); p.connect(L.bus);
+    src.start(); L.srcs.push(src); L.nodes.push(src, f1, f2, g2, g, lp, p);
+    L.lfo(p.pan, rnd(0.015, 0.04), 0.15);                            // people move about: each voice drifts a little
+    const say = (laugh) => {                                       // one sentence (or a short laugh), scheduled on the params
+      let t = ctx.currentTime + 0.05; const n = laugh ? 4 + ((Math.random() * 3) | 0) : 3 + ((Math.random() * 10) | 0);
+      const p0 = o.pitch * (laugh ? 1.5 : rnd(1.05, 1.2));
+      for (let i = 0; i < n; i++) {
+        const d = laugh ? 0.14 : rnd(0.11, 0.24), v = laugh ? VOWELS[0] : pick(VOWELS), k = i / n, lv = o.lv * (laugh ? 1.1 : rnd(0.55, 1));
+        src.frequency.setTargetAtTime(p0 * (1 - 0.22 * k) * rnd(0.96, 1.05), t, 0.04);
+        f1.frequency.setTargetAtTime(v[0], t, 0.025); f2.frequency.setTargetAtTime(v[1], t, 0.025);
+        g.gain.setTargetAtTime(lv, t, 0.02); g.gain.setTargetAtTime(lv * (laugh ? 0.05 : 0.2), t + d * 0.65, 0.025);
+        t += d;
+      }
+      g.gain.setTargetAtTime(0, t, 0.05);
+      return t - ctx.currentTime;
+    };
+    const next = () => { if (!L.on) return; let len = 1; if (!hidden && !muted) len = say(Math.random() < (o.laugh || 0)); L.timers.push(setTimeout(next, (len + rnd(0.3, 2.6)) * 1000)); };
+    L.timers.push(setTimeout(next, rnd(0.2, 3) * 1000));
+  }
+  // The murmur under the talkers: noise through a voice band, fluttering at syllable rate (two LFOs that never line up).
+  function babble(L, lv, f) {
+    const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.4; g.gain.value = lv;
+    n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g);
+    L.lfo(g.gain, 3.1, lv * 0.35); L.lfo(g.gain, 4.7, lv * 0.3); L.lfo(bp.frequency, 0.3, f * 0.2);
+  }
+  // Room tone: low brown noise.
+  function roomTone(L, lv, f) {
+    const n = L.noise('brown'), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = f; g.gain.value = lv; n.connect(lp); lp.connect(g); g.connect(L.bus); L.nodes.push(lp, g);
+  }
+
   // ---- Orchestra voices (period pitch: A4 = 435 Hz, French diapason normal 1859; Paris 1841 varied) ----
   const A4 = 435, p435 = (m) => A4 * Math.pow(2, (m - 69) / 12);
   const TONE = {
@@ -275,10 +523,10 @@ const Sound = (() => {
     L.phrase = (set, bell) => {                       // surface one phrase, stretched 3-6x, out of the drone
       if (cueCur) return;                             // a scene cue carries the melody
       const root = L.root, stretch = rnd(3, 6), beat = 0.5 * stretch;
-      const pool = Object.entries(MOTIFS).filter(([, m]) => m.notes && m.act === name);
+      const pool = Object.entries(MOTIFS).filter(([, m]) => m.notes && m.act === name && m.pool !== false);
       let src = pick(set);
       if (useMotifs && pool.length && Math.random() < MOTIF_CHANCE) {
-        const [key, m] = pick(pool); src = m.notes;
+        const [key] = pick(pool); src = line(key);
         motifLog.push({ motif: key, at: +ctx.currentTime.toFixed(1), stretch: +stretch.toFixed(2) }); if (motifLog.length > 8) motifLog.shift();
       }
       let t = ctx.currentTime + 0.5;
@@ -374,6 +622,67 @@ const Sound = (() => {
         const o = L.osc('sine', f, sg); L.lfo(sg.gain, rnd(0.03, 0.08), 0.0016);
         L.every(() => { const base = f > 300 ? rnd(430, 435) : rnd(215, 217.5); o.frequency.setTargetAtTime(base, ctx.currentTime, 4); }, 7, 13);
       });
+      // The corridors round the hall: someone passes on the stone now and then, two voices far off.
+      const far = ctx.createBiquadFilter(); far.type = 'lowpass'; far.frequency.value = 1800; far.connect(L.bus); L.nodes.push(far);
+      L.every(() => walk(far, 'stone', 0.05), 7, 15);
+      talker(L, { pitch: 118, lv: 0.006, pan: -0.5, lp: 900 }); talker(L, { pitch: 205, lv: 0.005, pan: 0.6, lp: 900 });
+    });
+
+    // The auditorium before the curtain (the hall itself): the audience talking, glasses touching in the boxes,
+    // fans and programmes, a seat, a laugh. Several talkers spread across the stereo field over a murmur.
+    makeLayer('hall', 0.8, (L) => {
+      roomTone(L, 0.06, 240); babble(L, 0.03, 480); babble(L, 0.012, 1500);
+      [[112, -0.7], [196, -0.3], [128, 0.2], [222, 0.55], [104, 0.85], [184, -0.05]].forEach(([pitch, pan], i) =>
+        talker(L, { pitch: pitch * rnd(0.95, 1.05), lv: 0.011 - i * 0.0008, pan, lp: 2200 - i * 180, laugh: 0.06 }));
+      L.every(() => { const t = ctx.currentTime + 0.05, pan = rnd(-0.8, 0.8), lv = rnd(0.012, 0.03);
+        clink(L.bus, t, lv, pan); if (Math.random() < 0.5) clink(L.bus, t + rnd(0.04, 0.12), lv * 0.8, pan + rnd(-0.1, 0.1)); }, 1.8, 5);
+      L.every(() => { const n = 6 + ((Math.random() * 8) | 0), t = ctx.currentTime + 0.05, pan = rnd(-0.8, 0.8);   // a fan opens, paper rustles
+        for (let i = 0; i < n; i++) hit(L.bus, t + i * rnd(0.03, 0.07), { f: rnd(3000, 6000), q: 0.8, lv: 0.006, dec: 0.02, pan }); }, 4, 9);
+      L.every(() => creak(L.bus, ctx.currentTime + 0.1, 0.006), 9, 20);                                     // a seat
+      { const far = ctx.createBiquadFilter(); far.type = 'lowpass'; far.frequency.value = 1400; far.connect(L.bus); L.nodes.push(far);
+        L.every(() => applause(far, 0.03, rnd(-0.6, 0.6)), 50, 110); }                                   // now and then, applause from a box
+    });
+
+    // The Foyer: the crowd at the interval, closer and louder than in the hall, laughing, walking on parquet.
+    makeLayer('foyer', 0.65, (L) => {
+      roomTone(L, 0.05, 260); babble(L, 0.045, 520); babble(L, 0.018, 1300);
+      [[108, -0.8], [210, -0.5], [126, -0.15], [236, 0.15], [98, 0.45], [190, 0.7], [140, 0.9], [176, -0.3]].forEach(([pitch, pan], i) =>
+        talker(L, { pitch: pitch * rnd(0.95, 1.05), lv: 0.016 - i * 0.0009, pan, lp: 2800 - i * 160, laugh: 0.1 }));
+      L.every(() => walk(L.bus, 'parquet', rnd(0.025, 0.05)), 2.5, 6);
+      L.every(() => clink(L.bus, ctx.currentTime + 0.05, rnd(0.01, 0.022), rnd(-0.8, 0.8)), 4, 10);
+      L.every(() => handBell(L.bus, 0.02, rnd(-0.7, 0.7)), 45, 100);                                     // the bell that calls the house back in
+    });
+
+    // Backstage: boards underfoot, the machinists' ropes and pulleys, a hammer somewhere, a few low voices.
+    makeLayer('backstage', 0.75, (L) => {
+      roomTone(L, 0.08, 200);
+      { const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();   // the draught in the flies
+        bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 0.6; g.gain.value = 0.01; n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g); L.lfo(g.gain, 0.05, 0.006); }
+      talker(L, { pitch: 102, lv: 0.008, pan: -0.6, lp: 1400 }); talker(L, { pitch: 118, lv: 0.007, pan: 0.5, lp: 1200 });
+      L.every(() => walk(L.bus, 'boards', rnd(0.04, 0.08)), 2.5, 7);
+      L.every(() => { const t = ctx.currentTime + 0.1, k = 1 + ((Math.random() * 3) | 0); for (let i = 0; i < k; i++) creak(L.bus, t + i * rnd(0.9, 1.6), 0.012); }, 6, 13);
+      L.every(() => { const t = ctx.currentTime + 0.1, k = 3 + ((Math.random() * 4) | 0), pan = rnd(-0.9, 0.9);    // a hammer, far off
+        for (let i = 0; i < k; i++) hit(L.bus, t + i * rnd(0.42, 0.6), { f: 900, q: 3, lv: 0.03, dec: 0.03, pan }); }, 10, 22);
+      L.every(() => handBell(L.bus, 0.016, rnd(-0.5, 0.5)), 40, 90);                                    // the stage manager's bell
+      L.every(() => { const t = ctx.currentTime + 0.1; hit(L.bus, t, { f: 160, lp: true, lv: 0.12, dec: 0.06, pan: rnd(-0.6, 0.6) }); step(L.bus, t, 0.02, 0, 'boards'); }, 25, 60);   // a sandbag set down
+    });
+
+    // The Archive: a quiet room off the foyer. A clock, a page turned, steps in the corridor outside.
+    makeLayer('archive', 0.5, (L) => {
+      roomTone(L, 0.05, 180);
+      let tick = 0;
+      const clock = () => {                                          // four seconds of tick-tock, scheduled ahead on the audio clock
+        if (!L.on) return;
+        if (!hidden && !muted) { const t = ctx.currentTime + 0.1; for (let i = 0; i < 4; i++) hit(L.bus, t + i, { f: tick++ % 2 ? 2100 : 2700, q: 6, lv: 0.035, dec: 0.008, pan: 0.35 }); }
+        L.timers.push(setTimeout(clock, 4000));
+      };
+      clock();
+      L.every(() => { const t = ctx.currentTime + 0.1;                // a page lifted and laid down
+        hit(L.bus, t, { f: 3500, q: 0.7, lv: 0.008, dec: 0.12, pan: -0.2 }); hit(L.bus, t + rnd(0.25, 0.4), { f: 2500, q: 0.8, lv: 0.014, dec: 0.05, pan: -0.15 }); }, 8, 18);
+      const far = ctx.createBiquadFilter(); far.type = 'lowpass'; far.frequency.value = 900; far.connect(L.bus); L.nodes.push(far);
+      L.every(() => walk(far, 'stone', 0.06), 9, 18);
+      L.every(() => { const t = ctx.currentTime + 0.1, n = 2 + ((Math.random() * 3) | 0);              // the clock strikes
+        for (let i = 0; i < n; i++) bellVoice(L.bus, 523 * (i % 2 ? 0.84 : 1), t + i * 1.4, 0.03, 4); }, 60, 120);
     });
 
     // Rue Le Peletier at night, outside the hall: a light drizzle, gas lamps hissing, a crowd murmuring at the doors,
@@ -389,6 +698,15 @@ const Sound = (() => {
       L.lfo(cg.gain, 0.13, 0.014); L.lfo(cbp.frequency, 0.21, 120);
       const city = L.noise('brown'), clp = ctx.createBiquadFilter(), cityg = ctx.createGain();
       clp.type = 'lowpass'; clp.frequency.value = 180; cityg.gain.value = 0.1; city.connect(clp); clp.connect(cityg); cityg.connect(L.bus); L.nodes.push(clp, cityg);
+      // Rain on the roofs (a lower band) and drops in the puddles and from a gutter, scattered left to right.
+      { const n = L.noise('pink'), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.5; g.gain.value = 0.02; n.connect(bp); bp.connect(g); g.connect(L.bus); L.nodes.push(bp, g); L.lfo(g.gain, 0.04, 0.007); }
+      L.every(() => { const t = ctx.currentTime + 0.05, k = 3 + ((Math.random() * 5) | 0);
+        for (let i = 0; i < k; i++) drop(L.bus, t + rnd(0, 0.5), rnd(1200, 3400), rnd(0.006, 0.016), rnd(-0.9, 0.9)); }, 0.3, 0.7);
+      { const f = rnd(1500, 1900); L.every(() => drop(L.bus, ctx.currentTime + 0.05, f * rnd(0.97, 1.03), 0.022, -0.55), 0.9, 1.6); }
+      { const far = ctx.createBiquadFilter(); far.type = 'lowpass'; far.frequency.value = 900; far.connect(L.out); L.nodes.push(far);   // a church bell across the rooftops
+        L.every(() => { const t = ctx.currentTime + 0.1, n = 3 + ((Math.random() * 4) | 0), f = rnd(290, 330); for (let i = 0; i < n; i++) bellVoice(far, f, t + i * 2.2, 0.05, 6); }, 55, 120); }
+      talker(L, { pitch: 120, lv: 0.008, pan: 0.3, lp: 1500, laugh: 0.05 }); talker(L, { pitch: 200, lv: 0.006, pan: 0.5, lp: 1500 });   // at the doors
       const hoof = (t, lv, pan) => {                                  // one shoe on stone: a short knock and a bright click
         const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
         s.buffer = noiseBuf.pink; s.loopStart = rnd(0, 2); bp.type = 'bandpass'; bp.frequency.value = rnd(900, 1500); bp.Q.value = 4;
@@ -402,13 +720,13 @@ const Sound = (() => {
           const k = i / (n - 1), near = Math.sin(k * Math.PI), pan = dir * (k * 1.6 - 0.8);
           hoof(t0 + i * step + (i % 2 ? step * 0.35 : 0), 0.012 + 0.05 * near, pan);
         }
-        if (Math.random() < 0.6) {                                    // with a carriage: wheels on cobbles under the hooves
+        if (Math.random() < 0.75) {                                   // with a carriage: wheels on cobbles under the hooves
           const r = L.noise('brown'), lp = ctx.createBiquadFilter(), g = ctx.createGain(), dur = n * step;
           lp.type = 'lowpass'; lp.frequency.value = 320; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.09, t0 + dur / 2); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
           r.connect(lp); lp.connect(g); g.connect(L.bus);
           setTimeout(() => { try { r.stop(); } catch (e) { /* gone */ } [r, lp, g].forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); }, (dur + 1) * 1000);
         }
-      }, 9, 18);
+      }, 7, 14);
     });
 
     // Act I: warm, major, airy. Slow D-major drone, distant harvest bells, birds from tiny chirps.
@@ -492,16 +810,28 @@ const Sound = (() => {
   }
 
   // ---- Mix: scene + progress -> layer weights, with long crossfades ----
+  // Rooms of the hall: which ambience layers sound, and how loud. The pit sits under the audience's talk.
+  const ROOM_MIX = {
+    plan: { plan: 1, theatre: 0.4 }, theatre: { theatre: 1 }, hall: { theatre: 0.5, hall: 1 }, pit: { theatre: 0.5, hall: 0.4 },
+    foyer: { theatre: 0.15, foyer: 1 }, backstage: { theatre: 0.2, backstage: 1 }, archive: { archive: 1 }, street: { theatre: 0.1, street: 1 },
+  };
+  // The theme bed as each room hears it: [level, low-pass Hz, dry, wet]. Open in the hall and the pit, through the doors
+  // in the foyer and backstage, far off in the archive, out on the street only what leaks from the building.
+  const BED_AT = {
+    theatre: [0.85, 5000, 0.8, 0.3], hall: [0.9, 6000, 0.85, 0.3], pit: [1, 7000, 0.9, 0.25], foyer: [0.75, 1500, 0.55, 0.55],
+    backstage: [0.8, 2200, 0.6, 0.5], archive: [0.5, 700, 0.4, 0.6], street: [0.5, 450, 0.35, 0.65],
+  };
+  const bed = {};
   function weights() {
-    if (scene === 'plan') return { plan: 1, theatre: 0.4, act1: 0, act2: 0, street: 0 };
-    if (scene === 'theatre') return { plan: 0, theatre: 1, act1: 0, act2: 0, street: 0 };
-    if (scene === 'street') return { plan: 0, theatre: 0.1, act1: 0, act2: 0, street: 1 };
+    const R = ROOM_MIX[scene];
+    if (R) return Object.assign({ plan: 0, theatre: 0, hall: 0, foyer: 0, backstage: 0, archive: 0, street: 0, act1: 0, act2: 0 }, R);
     const s = scene === 'act2' ? Math.max(smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress), 0.999) : smooth(ACT2_AT - 0.06, ACT2_AT + 0.06, progress);
-    return { plan: 0, theatre: 0.04 * (1 - s), act1: 1 - s, act2: s, street: 0 };
+    return { plan: 0, theatre: 0.04 * (1 - s), hall: 0, foyer: 0, backstage: 0, archive: 0, street: 0, act1: 1 - s, act2: s };
   }
   function applyMix(tc) {
     if (!ready) return;
-    const w = weights(), t = ctx.currentTime;
+    const w = weights(), t = ctx.currentTime, b = BED_AT[scene] || [0, 300, 0, 0];
+    bed.out.gain.setTargetAtTime(b[0], t, tc); bed.lp.frequency.setTargetAtTime(b[1], t, tc); bed.dry.gain.setTargetAtTime(b[2], t, tc); bed.wet.gain.setTargetAtTime(b[3], t, tc);
     for (const k in layers) {
       const L = layers[k]; L.weight = w[k];
       if (w[k] > 0.002) { clearTimeout(L.offTimer); L.offTimer = 0; L.start(); }
@@ -536,18 +866,43 @@ const Sound = (() => {
   // Melody, harmony, metre and tempo read from the 1841 piano reduction (sources at MOTIFS; harmony checked against the
   // left hand on the same pages). Pitches as written, A4 = 435 Hz. chords: [beat, semitones above tonic - 24, bass].
   //   love     Andante, common time, pickup of one beat: violins with a flute an octave up; cellos hold the bass,
-  //            soft repeated chords in eighths as in the left hand (D pedal, A7 to D twice, then G to close).
+  //            soft repeated chords in eighths as in the left hand (a D pedal under D7 and G, then G to close).
   //   giselle  Allegro moto di danza, 6/8: flute with violins an octave below, light and detached; 6/8 bass and two
-  //            chords per half bar (G three bars, D7 in the fourth, a half cadence as written).
+  //            chords per half bar (G, D7, G, D7, G as written).
   //   wilis    Andante 3/4, melody 8va: high violins with a flute an octave below, harp arpeggios in eighths
-  //            (the page marks "Harpes"); E-flat, A-flat, then E-flat 6/4 under the last B-flat, left open.
+  //            (the page marks "Harpes"); E-flat, A-flat, B-flat 7 under the held B-flat, E-flat.
   const THEMES = {
+    // Harmony as in Adam's left hand. Love: a D pedal, D7 and G (6/4) a bar each, G at the close. Entrance: G, D7 for
+    // bars 4-5, G, D7, G. Wilis: E-flat, A-flat over E-flat, B-flat 7 for four bars, E-flat.
     love: { q: 0.85, tonic: 79, bar: 4, off: 1, end: 2, leg: 1.02, lead: 'strings', dbl: ['flute', 12, 0.35], acc: 'pulse',
-      chords: [[0, [7, 11, 14], -5], [1, [2, 6, 9, 12], -10], [3, [7, 11, 14], -5], [5, [2, 6, 9, 12], -10], [7, [7, 11, 14], -5], [9, [0, 4, 7], -12]] },
+      chords: [[0, [7, 11, 17], -5], [5, [7, 12, 16], -5], [9, [7, 11, 17], -5], [13, [7, 12, 16], -5], [17, [7, 11, 17], -5],
+        [21, [7, 12, 16], -5], [25, [7, 11, 17], -5], [31, [12, 16, 19], -12]] },
     giselle: { q: 0.4, tonic: 79, bar: 3, off: 0, end: 1.5, leg: 0.72, lead: 'flute', dbl: ['strings', -12, 0.5], acc: 'six8',
-      chords: [[0, [12, 16, 19], -12], [9, [7, 11, 14, 17], -5]] },
+      chords: [[0, [12, 16, 19], -12], [9, [7, 11, 14, 17], -5], [15, [12, 16, 19], -12], [21, [7, 11, 14, 17], -5], [24, [12, 16, 19], -12]] },
     wilis: { q: 0.8, tonic: 87, bar: 3, off: 0, end: 2, leg: 1.0, lead: 'strings', dbl: ['flute', -12, 0.45], acc: 'arp',
-      chords: [[0, [12, 16, 19], 0], [6, [17, 21, 24], 5], [11, [7, 12, 16], -5]] },
+      chords: [[0, [12, 16, 19], 0], [6, [17, 21, 24], 0], [9, [7, 11, 14, 17], -5], [21, [12, 16, 19], 0]] },
+    // The scene numbers (pass 31), read by the scene cues only. q: seconds per quarter before the cues' slow 1.6; acc:
+    // the number's own left-hand figure (drone: held; oompah: bass and chord on the eighths listed in oom; trem: string
+    // tremolo; none: the call alone). Harmony read from the left hand; see each motif's certainty.
+    vendanges: { q: 0.32, tonic: 67, bar: 4, acc: 'drone',                   // G-D drone, D7 to G at the close
+      chords: [[0, [12, 16, 19], 0], [28, [11, 14, 17], -5], [30, [12, 16, 19], 0]] },
+    valse: { q: 0.3, tonic: 74, bar: 3, off: 2, acc: 'oompah', oom: [[0], [2, 4]],   // D pedal, E7, A7, D
+      chords: [[0, [12, 16, 19], 0], [11, [12, 18, 21], 2], [17, [11, 14, 17], -5], [23, [12, 16, 19], 0]] },
+    chasse: { q: 0.3, tonic: 62, bar: 3, acc: 'none', lead: 'horn', chords: [] },     // the horns alone
+    berthe: { q: 0.3, tonic: 77, bar: 4, acc: 'oompah', oom: [[0, 4], [2, 6]],          // F, C7
+      chords: [[0, [12, 16, 19], 0], [4, [11, 14, 17], -5], [12, [12, 16, 19], 0], [20, [11, 14, 17], -5], [30, [12, 16, 19], 0]] },
+    wiliTale: { q: 0.3, tonic: 72, bar: 4, acc: 'trem', chords: [[0, [7, 11, 14, 17], -5]] },   // tremolo G, G7
+    reveal: { q: 0.32, tonic: 59, bar: 4, acc: 'trem', lead: 'strings', chords: [[0, [12, 16, 19, 22], 0]] },   // B7
+    marche: { q: 0.35, tonic: 69, bar: 4, acc: 'none', lead: 'horn', timp: true, chords: [] },
+    halte: { q: 0.75, tonic: 74, bar: 4, acc: 'none', lead: 'horn', chords: [] },
+    wdance: { q: 0.25, tonic: 82, bar: 1.5, acc: 'oompah', oom: [[0], [1, 2]],             // G minor, B-flat, F7, G7, C
+      chords: [[0, [9, 12, 16], -3], [3, [12, 16, 19], 0], [6, [11, 14, 17], -5], [10.5, [13, 16, 19], -3], [11.5, [14, 18, 21], 2]] },
+    albert: { q: 0.7, tonic: 74, bar: 4, off: 1.5, acc: 'arp',                       // A7, D minor
+      chords: [[0, [13, 16, 19], -5], [5.5, [12, 15, 19], 0]] },
+    adagio: { q: 0.7, tonic: 68, bar: 4, acc: 'pulse',                               // A-flat, D-flat, E-flat 7
+      chords: [[0, [12, 16, 19], 0], [8, [17, 21, 24], 5], [12, [11, 14, 17], -5]] },
+    finale: { q: 0.7, tonic: 77, bar: 4, acc: 'arp',                                 // F over its pedal, C7 at the closes
+      chords: [[0, [12, 16, 19], 0], [12, [11, 14, 17], -5], [16, [12, 16, 19], 0], [26, [11, 14, 17], -5], [28, [12, 16, 19], 0]] },
   };
   // Section strings: five sawtooths spread a few cents apart, each slightly drifting, through a body resonance and two
   // gentle low-passes (no buzz); the filter opens with the bow, vibrato arrives after the attack.
@@ -565,9 +920,15 @@ const Sound = (() => {
       const x = ctx.createOscillator(); x.type = 'sawtooth'; x.frequency.value = f; x.detune.value = (n > 1 ? (k / (n - 1) - 0.5) * 22 : 0) + rnd(-2, 2);
       vg.connect(x.frequency); x.connect(body); oscs.push(x);
     }
-    body.connect(lp1); lp1.connect(lp2); lp2.connect(g); g.connect(bus);
+    body.connect(lp1); lp1.connect(lp2); g.connect(bus);
+    const extra = [];
+    if (o.trem) {                                                       // bowed tremolo: the level flutters about 11 times a second
+      const tg = ctx.createGain(), tl = ctx.createOscillator(), td = ctx.createGain();
+      tg.gain.value = 0.6; tl.type = 'triangle'; tl.frequency.value = rnd(10.5, 12); td.gain.value = 0.4;
+      tl.connect(td); td.connect(tg.gain); lp2.connect(tg); tg.connect(g); oscs.push(tl); extra.push(tg, td);
+    } else lp2.connect(g);
     const end = env(g, t, att, vel / Math.sqrt(n), Math.max(0, dur - att), o.rel || 0.45);
-    oscs.concat(vib).forEach((x) => { x.start(t); x.stop(end); }); claim(oscs.concat([vib, vg, body, lp1, lp2, g]), end);
+    oscs.concat(vib).forEach((x) => { x.start(t); x.stop(end); }); claim(oscs.concat([vib, vg, body, lp1, lp2, g], extra), end);
   }
   // Orchestral flute: a sine with a little second harmonic and a breath of noise, late vibrato.
   function fluteLead(bus, f, t, dur, vel) {
@@ -590,19 +951,39 @@ const Sound = (() => {
     lp.type = 'lowpass'; lp.Q.value = 0.3; lp.frequency.setValueAtTime(Math.min(7000, f * 6), t); lp.frequency.setTargetAtTime(f * 1.6, t + 0.02, 0.35);
     a.connect(lp); b.connect(bg); bg.connect(lp); lp.connect(g); g.connect(bus);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.015); g.gain.setTargetAtTime(0, t + 0.03, 0.55);
-    const end = t + 3; a.start(t); b.start(t); a.stop(end); b.stop(end); claim([a, b, bg, lp, g], end);
+    const end = t + 2.2; a.start(t); b.start(t); a.stop(end); b.stop(end); claim([a, b, bg, lp, g], end);
+  }
+  // Celesta: struck steel bars over wooden resonators. A pure fundamental that rings, a second partial that fades
+  // fast, a faint inharmonic shimmer; a 6 ms onset (with the harp, the exception to MIN_ATTACK); dampers at the note's end.
+  function celesta(bus, f, t, dur, vel) {
+    if (!room()) return;
+    const g = ctx.createGain(), os = [], tc = Math.min(2.2, Math.max(0.45, 1.5 * Math.sqrt(440 / f))), off = t + Math.max(0.6, dur);
+    [[1, 1, 1], [2, 0.3, 0.3], [3.01, 0.07, 0.15], [4.2, 0.05, 0.06]].forEach(([r, a, k]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f * r;
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(a, t + 0.006); og.gain.setTargetAtTime(0, t + 0.007, tc * k);
+      o.connect(og); og.connect(g); os.push(o, og);
+    });
+    g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0, off, 0.4); g.connect(bus);
+    const end = Math.min(t + tc * 5, off + 1.8);
+    os.forEach((o) => { if (o.start) { o.start(t); o.stop(end); } }); claim(os.concat([g]), end);
   }
   const LEAD = {
+    celesta: (bus, f, t, d, v) => celesta(bus, f, t, d, v * 1.2),
+    pad: (bus, f, t, d, v) => padVoice(bus, f, t, d, v * 0.6),
     strings: (bus, f, t, d, v) => stringVoice(bus, f, t, d, v * 1.3),
     flute: (bus, f, t, d, v) => fluteLead(bus, f, t, d, v),
   };
   // A 78 rpm record: narrow band (300 Hz to 3 kHz), a slow wow from a wobbling delay, and surface crackle under the music.
   let crackleBuf = null;
-  function gramoBus() {
+  function crackle() {
     if (!crackleBuf) {
       const n = ctx.sampleRate * 3; crackleBuf = ctx.createBuffer(1, n, ctx.sampleRate); const d = crackleBuf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.012 + (Math.random() < 0.0006 ? (Math.random() * 2 - 1) * 0.6 : 0);
     }
+    return crackleBuf;
+  }
+  function gramoBus() {
+    crackle();
     const bus = ctx.createGain(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), pk = ctx.createBiquadFilter(), dl = ctx.createDelay(0.05);
     const lfo = ctx.createOscillator(), lg = ctx.createGain(), out = ctx.createGain(), cr = ctx.createBufferSource(), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
     hp.type = 'highpass'; hp.frequency.value = 300; lp.type = 'lowpass'; lp.frequency.value = 3000; lp.Q.value = 0.9;
@@ -622,62 +1003,86 @@ const Sound = (() => {
     if (!E || !E.groups) return;
     GROUPS.forEach((k) => E.groups[k].gain.setTargetAtTime(!focusKey ? 1 : k === focusKey ? 1.7 : 0.16, ctx.currentTime, quick ? 0.02 : 0.25));
   }
-  function stopTheme(S) {                                                 // timers cleared, bus faded; the pending promise settles on its own timer
+  function stopTheme(S) {                                                 // timers cleared, bus faded, its voice reserve given back; the promise settles on its own timer
     S.timers.forEach(clearTimeout); S.timers = [];
+    if (S.hold && S.hold.on) { S.hold.on = false; reserve -= 14; }
     if (S.E && ctx) { const b = S.E.bus; b.gain.cancelScheduledValues(ctx.currentTime); b.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
   }
   // opts: gramo (78 rpm record), bed (the quiet theme under the rooms, never stops the pit's theme), level (bus gain).
   function playMotif(name, opts = {}) {
     const m = MOTIFS[name], T = THEMES[name], S = opts.bed ? B : M;
-    if (!m || !m.notes || !T || !canPlay()) return Promise.resolve(0);
+    if (!m || !m.notes || !T || T.leg == null || !canPlay()) return Promise.resolve(0);   // the pit plays the three themes; scene numbers are for the cues
     if (opts.bed) { if (M.E) return Promise.resolve(0); stopTheme(B); } else { stopTheme(M); stopTheme(B); }
-    const E = opts.gramo ? gramoBus() : ensBus(0.85, 0.3), bus = E.bus; S.E = E; bus.gain.value = opts.level || 1;   // light reverb, or the record
+    const E = opts.gramo ? gramoBus() : opts.bed ? bedBus() : ensBus(0.85, 0.3), bus = E.bus; S.E = E; bus.gain.value = opts.level || 1;   // light reverb, or the record
     E.groups = {}; GROUPS.forEach((k) => { const g = ctx.createGain(); g.connect(bus); E.groups[k] = g; E.nodes.push(g); });
     if (!opts.bed) applyFocus(E, true);
     const light = !!opts.bed;                                          // the bed leaves out the pulsing accompaniment and the harp rolls: fewer voices
     const GR = E.groups, grp = (v) => (v === 'strings' ? GR.strings : GR.winds);
     const q = T.q, ev = [], P = (s) => p435(T.tonic + s), A = (s) => p435(T.tonic - 24 + s);
-    let beat = 0;
-    m.notes.forEach(([semi, beats], k) => {
-      const last = k === m.notes.length - 1, at = beat, len = beats + (last ? T.end : 0);
-      const down = Math.abs(((at - T.off) % T.bar + T.bar) % T.bar) < 0.01;       // a little weight on the downbeat
-      beat += beats;
-      if (semi === null) return;
-      const d = len * q * (last ? 1 : (beats < 1 ? T.leg : Math.max(T.leg, 0.95))), v = 0.042 * (down ? 1.15 : 1);
-      ev.push([at, (t) => { LEAD[T.lead](grp(T.lead), P(semi), t, d, v); LEAD[T.dbl[0]](grp(T.dbl[0]), P(semi + T.dbl[1]), t, d, v * T.dbl[2]); }]);
-    });
-    const total = beat + T.end;
-    T.chords.forEach(([cAt, tones, bass], i) => {
-      const cEnd = i + 1 < T.chords.length ? T.chords[i + 1][0] : total, span = cEnd - cAt;
-      if (T.acc !== 'six8') ev.push([cAt, (t) => stringVoice(GR.low, A(bass) / 2, t, span * q, 0.03, { n: 3, bright: 2.4, att: 0.25, rel: 0.6 })]);   // cellos and basses hold
-      if (T.acc !== 'arp' && !light) tones.forEach((s, j) => ev.push([cAt + j * 0.25, (t) => harpPluck(GR.harp, A(s), t, 0.03)]));      // a light harp roll on each chord
-      for (let e = cAt; e < cEnd - 0.01; e += light && T.acc !== 'arp' ? 99 : 0.5) {
-        const k = Math.round((e - cAt) * 2);
-        if (T.acc === 'pulse') ev.push([e, (t) => tones.forEach((s) => stringVoice(GR.strings, A(s), t, q * 0.42, 0.011, { n: 2, att: 0.08, rel: 0.2, vib: 0 }))]);
-        else if (T.acc === 'six8') {
-          if (k % 3 === 0) ev.push([e, (t) => stringVoice(GR.low, A(bass) / 2, t, q * 0.4, 0.03, { n: 3, bright: 2.4, att: 0.08, rel: 0.25, vib: 0 })]);
-          else ev.push([e, (t) => tones.forEach((s) => stringVoice(GR.strings, A(s) / 2, t, q * 0.35, 0.011, { n: 2, att: 0.08, rel: 0.18, vib: 0 }))]);
-        } else {
-          const seq = [bass - 12, tones[0] - 12, tones[1] - 12, tones[2] - 12, tones[0], tones[1]];
-          ev.push([e, (t) => harpPluck(GR.harp, A(seq[k % 6]), t, 0.05)]);
+    // Form: the phrase twice, as a ballet number repeats its tune. First the orchestra, the celesta glinting above;
+    // then a harp glissando, the celesta takes the tune an octave up over harp arpeggios and high muted strings,
+    // the second time grows to its height and fades, and the last bars broaden (ritardando) into a held close.
+    // opts.short (the Find-the-Wilis game): only the transcribed bars, once.
+    const PASS = opts.short ? 1 : 2, notes = opts.short ? m.notes : line(name), L1 = notes.reduce((a, n) => a + n[1], 0), TOT = PASS * L1 + T.end, RIT = Math.min(L1 * 0.25, 6), R0 = PASS * L1 - RIT;
+    const sAt = (b) => { const x = Math.min(RIT, Math.max(0, b - R0)); return q * (b + 0.7 * RIT * Math.pow(x / RIT, 3) / 3 + 0.7 * Math.max(0, b - R0 - RIT)); };
+    const dyn = (b) => { const p = b >= L1 ? 1 : 0, k = (b - p * L1) / L1;
+      return p ? (k < 0.6 ? 0.9 + 0.45 * Math.pow(k / 0.6, 1.5) : 1.35 - 0.6 * (k - 0.6) / 0.4) : 0.85 + 0.15 * Math.sin(Math.PI * k); };
+    const lead = (p) => (p ? { lead: 'celesta', up: 12, dbl: [T.lead, -12, 0.75], acc: 'arp' } : { lead: T.lead, up: 0, dbl: T.dbl, acc: light ? 'arp' : T.acc });
+    for (let p = 0; p < PASS; p++) {
+      const off = p * L1, X = lead(p);
+      let beat = off;
+      notes.forEach(([semi, beats], k) => {
+        const last = p === PASS - 1 && k === notes.length - 1, at = beat, len = beats + (last ? T.end : 0);
+        const down = Math.abs(((at - off - T.off) % T.bar + T.bar) % T.bar) < 0.01;    // a little weight on the downbeat
+        beat += beats;
+        if (semi === null) return;
+        const d = (sAt(at + len) - sAt(at)) * (last ? 1 : (beats < 1 ? T.leg : Math.max(T.leg, 0.95))), v = 0.042 * (down ? 1.15 : 1) * dyn(at);
+        ev.push([at, (t) => {
+          prio = true; LEAD[X.lead](grp(X.lead), P(semi + X.up), t, d, v); LEAD[X.dbl[0]](grp(X.dbl[0]), P(semi + X.up + X.dbl[1]), t, d, v * X.dbl[2]); prio = false;
+          if (!p && beats >= 0.5) celesta(GR.winds, P(semi + 12), t, d, v * 0.35);                  // the first time, the celesta glints above
+        }]);
+      });
+      const CH = T.chords.filter(([cAt]) => cAt < L1);
+      CH.forEach(([cAt, tones, bass], i) => {
+        const c0 = off + cAt, cEnd = off + Math.min(L1, i + 1 < CH.length ? CH[i + 1][0] : L1) + (p === PASS - 1 && i === CH.length - 1 ? T.end : 0), span = sAt(cEnd) - sAt(c0);
+        if (X.acc !== 'six8') ev.push([c0, (t) => stringVoice(GR.low, A(bass) / 2, t, span, 0.03 * dyn(c0), { n: 3, bright: 2.4, att: 0.25, rel: 0.6 })]);   // cellos and basses hold
+        if (X.acc !== 'arp' && !light) tones.forEach((s2, j) => ev.push([c0 + j * 0.25, (t) => harpPluck(GR.harp, A(s2), t, 0.03)]));   // a light harp roll on each chord
+        if (p) ev.push([c0, (t) => [tones[0], tones[2]].forEach((s2) => stringVoice(GR.strings, A(s2 + 24), t, span, 0.007, { n: 2, bright: 1.8, att: 0.9, rel: 1, vib: 0 }))]);   // high muted strings
+        for (let e = c0; e < cEnd - 0.01; e += light && X.acc !== 'arp' ? 99 : 0.5) {
+          const k = Math.round((e - c0) * 2);
+          if (X.acc === 'pulse') ev.push([e, (t) => tones.slice(-3).forEach((s2) => stringVoice(GR.strings, A(s2), t, q * 0.42, 0.009, { n: 1, att: 0.08, rel: 0.2, vib: 0 }))]);
+          else if (X.acc === 'six8') {
+            if (k % 3 === 0) ev.push([e, (t) => stringVoice(GR.low, A(bass) / 2, t, q * 0.4, 0.03, { n: 3, bright: 2.4, att: 0.08, rel: 0.25, vib: 0 })]);
+            else ev.push([e, (t) => tones.forEach((s2) => stringVoice(GR.strings, A(s2) / 2, t, q * 0.35, 0.011, { n: 2, att: 0.08, rel: 0.18, vib: 0 }))]);
+          } else {
+            const seq = [bass - 12, tones[0] - 12, tones[1] - 12, tones[2] - 12, tones[0], tones[1]];
+            ev.push([e, (t) => { harpPluck(GR.harp, A(seq[k % 6]), t, 0.05); if (p && k % 2) harpPluck(GR.harp, A(seq[k % 6] + 24), t, 0.014); }]);   // harmonics, an octave up
+          }
         }
-      }
-    });
+      });
+    }
+    if (PASS > 1) { const [, tones, bass] = T.chords[0];               // the harp glissando into the second time
+      const run = [bass, ...tones].map((x) => x - 12).concat([bass, ...tones], [bass + 12, ...tones.map((x) => x + 12)]);
+      run.forEach((x, i) => ev.push([L1 - 0.9 + i * (0.9 / run.length), (t) => harpPluck(GR.harp, A(x), t, 0.03)])); }
+    if (PASS > 1) { const [, tones] = T.chords[T.chords.length - 1], at = 2 * L1;   // coda: the celesta rises through the last chord
+      [...tones, tones[0] + 12].forEach((x, i) => ev.push([at + 0.5 + i * 0.5, (t) => celesta(GR.winds, A(x + 24), t, 2, 0.028)])); }
     ev.push([0, (t) => timpVoice(GR.timp, A(T.chords[0][2]), t, 0.08)]);                                                    // a soft timpani note under the first and the last chord
-    ev.push([Math.max(0, total - T.end), (t) => timpVoice(GR.timp, A(T.chords[T.chords.length - 1][2]), t, 0.07)]);
-    reserve += 14;
+    ev.push([PASS * L1, (t) => timpVoice(GR.timp, A(T.chords.filter(([c]) => c < L1).pop()[2]), t, 0.07)]);
+    const total = TOT;
+    reserve += 14; const hold = { on: true }; S.hold = hold;
     const t0 = ctx.currentTime + 0.3;
     ev.forEach(([bt, fn]) => S.timers.push(setTimeout(() => {          // created just ahead, so the voice count stays honest
-      if (canPlay() && S.E === E) fn(Math.max(ctx.currentTime + 0.02, t0 + bt * q));
-    }, Math.max(0, (0.3 + bt * q - 0.12) * 1000))));
-    const sec = total * q + 0.3;
+      if (canPlay() && S.E === E) fn(Math.max(ctx.currentTime + 0.02, t0 + sAt(bt)));
+    }, Math.max(0, (0.3 + sAt(bt) - 0.12) * 1000))));
+    const sec = sAt(total) + 0.3;
     return new Promise((res) => {
       setTimeout(() => {
-        reserve -= 14; (E.srcs || []).forEach((x) => { try { x.stop(); } catch (e) { /* stopped */ } }); E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (S.E === E) S.E = null; res(sec);
+        if (hold.on) { hold.on = false; reserve -= 14; } (E.srcs || []).forEach((x) => { try { x.stop(); } catch (e) { /* stopped */ } }); E.nodes.forEach((x) => { try { x.disconnect(); } catch (e) { /* gone */ } }); if (S.E === E) S.E = null; res(sec);
       }, (sec + 1.8) * 1000);
     });
   }
   const stopMotif = () => stopTheme(M);
+  function bedBus() { const bus = ctx.createGain(); bus.connect(bed.in); return { bus, nodes: [bus] }; }   // the room's filter and level apply
 
   // The theme bed: a theme is always somewhere under the rooms. In the theatre, Adam's three themes in turn, quietly,
   // with a short rest between; in the acts the scene cues carry the melody. It waits for the pit's theme and the record.
@@ -686,7 +1091,7 @@ const Sound = (() => {
     clearTimeout(bedTimer);
     if (!bedOn || !ready) return;
     const again = (s) => { bedTimer = setTimeout(bedStep, s * 1000); };
-    if (scene !== 'theatre' || cueCur || M.E || recordOn || !canPlay()) { again(2.5); return; }
+    if (!BED_AT[scene] || cueCur || M.E || recordOn || !canPlay()) { again(2.5); return; }
     playMotif(['love', 'giselle', 'wilis'][bedI++ % 3], { bed: true, level: BED_LEVEL }).then((sec) => again(sec ? rnd(2.5, 6) : 3));
   }
   // The pit's orchestra: the three themes in turn until stopped; the visitor picks the section that comes forward.
@@ -729,87 +1134,141 @@ const Sound = (() => {
   // A change waits CUE_SETTLE ms (a fast glide skips the scenes it passes), then crosses over CUE_XF seconds with
   // equal-power curves. At most one slot fades in and one fades out; any older slot is cut within a second.
   // While a cue plays, the act layers keep their drones, birds and wind but leave the melodic phrases to the cue.
-  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, FLOW_REST = [2.5, 5];   // FLOW_REST: the breath between phrases (s)
-  const MINOR = (s) => { const pc = ((s % 12) + 12) % 12; return pc === 4 || pc === 9 || pc === 11 ? s - 1 : s; };   // major 3rd, 6th, 7th down a semitone
-  // Original figures, not quotations: a peasant dance tune, dawn bell fragments.
-  const HARVEST = [[0, 0.5], [2, 0.5], [4, 0.5], [7, 1], [4, 0.5], [2, 0.5], [0, 1], [null, 0.5], [7, 0.5], [9, 0.5], [7, 0.5], [4, 0.5], [2, 1.5]];
-  const DAWN_BELLS = [[[0, 1], [4, 1], [7, 2]], [[7, 1], [4, 1], [2, 1], [0, 3]], [[12, 1.5], [7, 1.5], [4, 3]]];
-  const V = {
-    flute: (b, f, t, d, v) => fluteVoice(b, f, t, d, v),
-    pad: (b, f, t, d, v) => padVoice(b, f, t, d, v),
-    bell: (b, f, t, d, v) => bellVoice(b, f, t, v, Math.max(3, d + 2.5)),
-    tone: (kind, x) => (b, f, t, d, v) => toneVoice(b, f, t, d, v, Object.assign({}, TONE[kind], x)),
-    strings: (b, f, t, d, v) => stringVoice(b, f, t, d, v * 1.2, { att: 0.35 }),
-  };
-  const N = (k) => MOTIFS[k].notes;
-  // Play a figure into a slot. Notes are created just in time on timers, so a slot that is freed leaves nothing queued.
-  // o: root (MIDI of the motif's tonic), beat (s per quarter), vel, voice, map (semitone transform), cents (random
-  // detune spread), keep (chance a note sounds), delay (s), under: [voice, semitones, vel] doubling notes of a beat or more.
-  // Each phrase is answered once (unless o.once): the same theme an octave lower and softer, so a theme runs on for
-  // twice its length. Notes overlap their neighbours (legato) so the line moves without gaps.
-  function cuePhrase(S, notes, o) {
-    const t1 = cuePass(S, notes, o);
-    const t = o.once ? t1 : cuePass(S, notes, Object.assign({}, o, { delay: t1 + 0.4, root: o.root - 12, vel: o.vel * 0.75, under: null }));
-    S.until = Math.max(S.until || 0, performance.now() / 1000 + t);
-    return t;
+  const CUE_XF = 5, CUE_SETTLE = 600, CUE_LEVEL = 1, FLOW_REST = [1.2, 2.6];   // FLOW_REST: the breath between sections (s)
+  const CUE_MUSIC = 1.5, CUE_VOICES = 6;          // the numbers' level in a slot; extra transient voices while a slot lives
+  // Arrangement (her pick from the sound lab, 2026-11-25: "Vinyl and stardust, orchestra", lab/sound-lab.js VARI.orch):
+  // a little slower than the pit (SLOW), the tune on the celesta with the violins an octave below and a flute above its
+  // long notes, a ghost of it a beat late an octave up, a halo over the held notes; Adam's harmony spread over violas
+  // and second violins, muted horns, cellos and basses, each number with its own left-hand figure (pizzicato, harp,
+  // tremolo); celesta glints from the chord; soft record crackle under the slot. A call (acc 'none') is the horns alone.
+  const SLOW = 1.6;
+  // Pizzicato: one plucked triangle, low-passed, a 6 ms onset (with harp and celesta, the exception to MIN_ATTACK).
+  function pizz(bus, f, t, vel) {
+    if (!room()) return;
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(3000, f * 5);
+    o.connect(lp); lp.connect(g); g.connect(bus);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.006); g.gain.setTargetAtTime(0, t + 0.01, 0.11);
+    const end = t + 0.7; o.start(t); o.stop(end); claim([o, lp, g], end);
   }
-  function cuePass(S, notes, o) {
-    let t = 0.3 + (o.delay || 0);
-    notes.forEach(([semi, beats]) => {
-      const d = beats * o.beat, start = t; t += d;
-      if (semi === null || (o.keep && Math.random() > o.keep)) return;
-      const f = mtof(o.root + (o.map ? o.map(semi) : semi)) * Math.pow(2, (o.cents ? rnd(-o.cents, o.cents) : 0) / 1200);
-      S.later(() => {
-        if (!S.alive || hidden || muted) return;
-        const at = ctx.currentTime + 0.12;
-        o.voice(S.bus, f, at, d * 1.5, o.vel);
-        if (o.under && d >= o.beat * 0.9) o.under[0](S.bus, f * Math.pow(2, o.under[1] / 12), at, d * 1.6, o.under[2]);
-      }, start * 1000);
+  const hornV = (bus, f, t, d, v) => toneVoice(bus, f, t, d, v, Object.assign({}, TONE.horn, { lp: 1.8 }));
+  // Play one number into a slot. sec: k (MOTIFS key), notes (override, e.g. the opening bars only), beat (s per quarter),
+  // up (semitones), vel (scale), keep (chance a tune note sounds), cents (detune spread), light (tune and bass only).
+  // Notes are created just in time on timers, so a slot that is freed leaves nothing queued.
+  function cueSection(S, sec) {
+    const m = MOTIFS[sec.k], T = THEMES[sec.k], notes = sec.notes || line(sec.k);
+    const beat = sec.beat || T.q * SLOW, up = sec.up || 0, vs = sec.vel || 1, total = notes.reduce((a, n) => a + n[1], 0);
+    const P = (x) => mtof(T.tonic + up + x), A = (x) => mtof(T.tonic + up - 24 + x);
+    const at = (b, fn) => S.later(() => { if (S.alive && !hidden && !muted) fn(ctx.currentTime + 0.12); }, (0.3 + b * beat) * 1000);
+    const det = () => (sec.cents ? Math.pow(2, rnd(-sec.cents, sec.cents) / 1200) : 1);
+    const horns = T.lead === 'horn';
+    // the tune
+    let b = 0;
+    notes.forEach(([x, n], i) => {
+      const t0 = b; b += n;
+      if (x === null || (sec.keep && Math.random() > sec.keep)) return;
+      const d = n * beat, f = P(x) * det();
+      at(t0, (t) => {
+        prio = true;
+        if (horns) { hornV(S.mus, f, t, d * 1.05, 0.03 * vs); if (m.oct) hornV(S.mus, f / 2, t, d * 1.05, 0.022 * vs); if (T.timp) timpVoice(S.mus, A(0), t, 0.05 * vs); }
+        else if (T.lead === 'strings') { stringVoice(S.mus, f, t, d * 1.05, 0.03 * vs, { n: 3, att: 0.08, rel: 0.25 }); celesta(S.mus, f * 4, t, d, 0.012 * vs); }
+        else {
+          celesta(S.mus, f, t, d, 0.034 * vs);
+          stringVoice(S.mus, f / 2, t, d * 1.05, 0.028 * vs, { n: 3, att: 0.3 });                          // violins an octave below
+          if (m.oct) stringVoice(S.mus, f / 4, t, d * 1.05, 0.016 * vs, { n: 2, att: 0.3 });                // the written lower octave
+        }
+        prio = false;
+        if (sec.light || horns) return;
+        if (n >= 1.5) fluteLead(S.mus, f * 2, t, d, 0.006 * vs);                                           // a flute above the long notes
+        if (n >= 1) celesta(S.mus, f * 2, t + beat, d, 0.012 * vs);                                          // the ghost, a beat late
+        if (n >= 2) padVoice(S.mus, f * 2, t + 0.3, d, 0.006 * vs);                                         // a halo
+      });
+      if (i === notes.length - 1 && !horns && !sec.light) at(b + 0.5, (t) => celesta(S.mus, f * 2, t, 2, 0.012 * vs));
     });
-    return t;
+    // the other voices of the right hand (or the second horn)
+    (sec.notes ? [] : m.inner || []).forEach((L) => {
+      let c = 0;
+      L.forEach(([x, n]) => {
+        const t0 = c; c += n;
+        if (x === null || sec.light) return;
+        at(t0, (t) => (horns ? hornV(S.mus, P(x), t, n * beat * 1.05, 0.022 * vs) : stringVoice(S.mus, P(x), t, n * beat * 1.05, 0.012 * vs, { n: 2, att: 0.25, vib: 0 })));
+      });
+    });
+    // the harmony and the number's figure
+    const CH = (T.chords || []).filter(([c]) => c < total);
+    CH.forEach(([c0, tones, bass], i) => {
+      const c1 = i + 1 < CH.length ? CH[i + 1][0] : total, span = (c1 - c0 + (i === CH.length - 1 ? 1 : 0)) * beat;
+      const arp = [bass, tones[0], tones[1], tones[2], tones[0] + 12, tones[1] + 12];
+      at(c0, (t) => {
+        stringVoice(S.mus, A(bass) / 2, t, span, 0.022 * vs, { n: 3, bright: 2.4, att: 0.3, rel: 0.8, trem: T.acc === 'trem' });   // cellos and basses
+        if (sec.light) return;
+        tones.slice(1, 3).forEach((x) => stringVoice(S.mus, A(x + 12), t, span, 0.011 * vs, { n: 2, att: 0.4, rel: 0.8, vib: 0, trem: T.acc === 'trem' }));   // violas, second violins
+        [tones[0], tones[2]].forEach((x) => hornV(S.mus, A(x), t + 0.2, span, 0.008 * vs));                // muted horns
+      });
+      if (sec.light) return;
+      for (let e = c0, k = 0; e < c1 - 0.01; e += 0.5, k++) {
+        const ek = Math.round(((e - (T.off || 0)) % T.bar + T.bar) % T.bar * 2);
+        if (T.acc === 'pulse') at(e, (t) => tones.slice(0, 3).forEach((x) => pizz(S.mus, A(x + 12), t, (k % 2 ? 0.012 : 0.018) * vs)));
+        else if (T.acc === 'oompah') {
+          if (T.oom[0].includes(ek)) at(e, (t) => pizz(S.mus, A(bass), t, 0.03 * vs));
+          else if (T.oom[1].includes(ek)) at(e, (t) => tones.slice(0, 3).forEach((x) => pizz(S.mus, A(x + 12), t, 0.011 * vs)));
+        } else if (T.acc === 'six8') at(e, (t) => (k % 3 ? tones.forEach((x) => pizz(S.mus, A(x + 12), t, 0.011 * vs)) : pizz(S.mus, A(bass), t, 0.03 * vs)));
+        else if (T.acc === 'arp') at(e, (t) => harpPluck(S.mus, A(arp[k % 6]), t, 0.026 * vs));
+      }
+      if (T.acc === 'pulse' || T.acc === 'oompah' || T.acc === 'six8' || T.acc === 'drone') for (let e = c0; e < c1 - 0.01; e += 2) at(e, (t) => harpPluck(S.mus, A(arp[0]), t, 0.02 * vs));
+      for (let g = 0; g < Math.max(1, Math.round((c1 - c0) / 3)); g++) at(rnd(c0, c1), (t) => celesta(S.mus, A(pick(tones) + 24), t, 1, rnd(0.005, 0.01) * vs));   // glints
+    });
+    const len = 0.3 + total * beat;
+    S.until = Math.max(S.until || 0, performance.now() / 1000 + len);
+    return len;
   }
-  // scene -> drone [[MIDI, level]], phrase interval [min, max] s, wet send, optional start(S) once and phrase(S, n).
+  // Each plot scene has an ARC: the numbers Adam wrote for that moment, in the order of the score, one after another
+  // with a short breath, then a longer rest (breath, s) and round again. Drones sit on the numbers' own key (none where
+  // the keys change). The table of scenes, numbers, pages, bars and certainty: studio notes, pass 31.
   const CUES = [
-    { name: 'Dawn on the hill: Giselle\'s entrance, slow, on a flute over a D major drone', wet: 0.6,
-      drone: [[50, 0.02], [57, 0.014]], every: [16, 26],
-      phrase: (S, n) => cuePhrase(S, n % 2 ? [...N('valse'), [null, 1], ...N('giselle')] : [...N('giselle'), [null, 1.5], ...N('valse')], { root: 74, beat: 0.9, vel: 0.04, voice: V.flute }) },
-    { name: 'Two doors: the love theme, tender, flute with a soft pad an octave below', wet: 0.55,
-      drone: [[50, 0.018], [54, 0.011], [57, 0.013]], every: [18, 26],
-      phrase: (S) => cuePhrase(S, N('love'), { root: 74, beat: 0.95, vel: 0.038, voice: V.flute, under: [V.pad, -12, 0.022] }) },
-    { name: 'The petals: love theme fragments in high bells, left open on the dominant', wet: 0.7,
-      drone: [[45, 0.016], [52, 0.011]], every: [13, 20],
-      phrase: (S, n) => cuePhrase(S, n % 2 ? [...N('love').slice(2), [null, 1], ...N('love').slice(0, 7)] : N('love'), { root: 86, beat: 1.1, vel: 0.028, voice: V.bell }) },
-    { name: 'Berthe\'s warning: the Wilis\' theme low and slow on a clarinet, ghost sighs', wet: 0.75,
-      drone: [[38, 0.028], [45, 0.016]], every: [18, 28],
-      start: (S) => S.every(() => ghostSigh(S.bus, ctx.currentTime + 0.2, mtof(pick([69, 74]))), 22, 34, 9),
-      phrase: (S) => cuePhrase(S, N('wilis'), { root: 62, beat: 1.3, vel: 0.03, voice: V.tone('clar', { lp: 3 }) }) },
-    { name: 'Horns: Adam\'s hunt call (La Chasse) and its echo', wet: 0.95,
-      drone: [[38, 0.02], [50, 0.012]], every: [14, 22],
-      phrase: (S) => { const h = V.tone('horn', { lp: 1.8 }), len = cuePhrase(S, N('chasse'), { root: 62, beat: 0.7, vel: 0.034, voice: h, once: true }); cuePhrase(S, N('chasse'), { root: 62, beat: 0.7, vel: 0.015, voice: h, delay: len + 1, once: true }); } },
-    { name: 'Harvest and the reveal: a dance tune in bells, then flute, turning minor and out of tune', wet: 0.55,
-      drone: [[50, 0.018], [57, 0.012]], every: [12, 18],
-      start: (S) => { const g = S.drone(51, 0); g.gain.setTargetAtTime(0.011, ctx.currentTime + 14, 8); },   // E-flat creeps in against D
-      phrase: (S, n) => cuePhrase(S, HARVEST, n < 2 ? { root: 74, beat: 0.55, vel: 0.03, voice: n ? V.flute : V.bell, cents: n * 6 }
-        : { root: 74, beat: 0.75, vel: 0.028, voice: V.flute, map: MINOR, cents: 22 }) },
-    { name: 'The sword and the mad scene: the love theme in pieces, out of tune, slowing to silence', wet: 0.8,
-      drone: [[50, 0.02], [57, 0.013]], every: [11, 17],
+    { name: 'Dawn on the hill: Les Vendanges (No. 1), the vintagers\' tune over its G-D drone, then again an octave up', wet: 0.6,
+      drone: [[43, 0.02], [50, 0.014]],
+      arc: [{ k: 'vendanges' }, { k: 'vendanges', up: 12, vel: 0.8 }] },
+    { name: 'Two doors: Giselle\'s entrance (No. 3, All.o moto di danza), then again an octave up', wet: 0.55,
+      drone: [[43, 0.018], [50, 0.012]],
+      arc: [{ k: 'giselle' }, { k: 'giselle', up: 12, vel: 0.8 }] },
+    { name: 'The petals: the Scène d\'amour (No. 3, Andante), its opening asked twice, then the whole theme', wet: 0.7,
+      drone: [[43, 0.016], [50, 0.011]],
+      arc: [{ k: 'love', notes: MOTIFS.love.notes }, { k: 'love', notes: MOTIFS.love.notes, vel: 0.85 }, { k: 'love' }] },
+    { name: 'Berthe\'s warning: the Valse she interrupts, her entrance, and her tale "Tu seras changée en Wili"', wet: 0.75,
+      drone: [],
+      start: (S) => S.every(() => ghostSigh(S.bus, ctx.currentTime + 0.2, mtof(pick([67, 72]))), 26, 38, 30),
+      arc: [{ k: 'valse' }, { k: 'berthe' }, { k: 'wiliTale' }] },
+    { name: 'The hunt arrives: La Chasse (No. 5), the horn call in thirds, then its echo', wet: 0.95,
+      drone: [[38, 0.016]],
+      arc: [{ k: 'chasse' }, { k: 'chasse', vel: 0.45 }] },
+    { name: 'Harvest and the reveal: the drum rhythm that opens the Marche des vignerons (No. 7), then the Final\'s agitato (No. 8)', wet: 0.6,
+      drone: [],
+      arc: [{ k: 'marche' }, { k: 'marche', vel: 0.7 }, { k: 'reveal' }] },
+    { name: 'The sword and the mad scene: the love theme in pieces, as the Final remembers it, slowing to silence', wet: 0.8,
+      drone: [[50, 0.02], [57, 0.013]],
       start: (S) => S.droneBus.gain.setTargetAtTime(0, ctx.currentTime + 20, 14),
-      phrase: (S, n) => { if (n < 4) cuePhrase(S, N('love'), { root: 74, beat: 0.9 * Math.pow(1.3, n), vel: 0.034 * (1 - n * 0.18), voice: n % 2 ? V.pad : V.flute, keep: 0.75 - n * 0.12, cents: 30 + n * 15, once: true }); } },
-    { name: 'The grave: the Wilis\' theme high and cold in glass bells, a hollow open fifth', wet: 0.85,
-      drone: [[57, 0.011], [64, 0.007]], every: [16, 24],
-      phrase: (S) => cuePhrase(S, N('wilis'), { root: 86, beat: 1.2, vel: 0.022, voice: V.bell }) },
-    { name: 'Myrtha and the Wilis: the Wilis\' theme in octaves, strings and clarinet, a timpani stroke, bare fifth', wet: 0.7,
-      drone: [[38, 0.03], [45, 0.02]], every: [17, 24],
-      phrase: (S) => { timpVoice(S.bus, mtof(38), ctx.currentTime + 0.2, 0.06); cuePhrase(S, N('wilis'), { root: 62, beat: 0.9, vel: 0.03, voice: V.strings, under: [V.tone('clar'), 12, 0.018] }); } },
-    { name: 'Albrecht\'s entrance: the love theme in minor, low strings in the dark', wet: 0.75,
-      drone: [[38, 0.024], [41, 0.011], [45, 0.014]], every: [18, 26],
-      phrase: (S, n) => (n % 2 ? cuePhrase(S, [...N('pdd'), [null, 1], ...N('love')], { root: 62, beat: 1.0, vel: 0.03, voice: V.strings, under: [V.pad, -12, 0.012] })
-        : cuePhrase(S, [...N('love'), [null, 1.5], ...N('pdd')], { root: 50, beat: 1.1, vel: 0.034, voice: V.strings, map: MINOR, under: [V.pad, 12, 0.014] })) },
-    { name: 'Dawn and the ending: a soft A to D cadence, then bells as the light returns', wet: 0.7,
-      drone: [[50, 0.016], [57, 0.012], [62, 0.008]], every: [11, 18],
-      start: (S) => { const t = ctx.currentTime + 1.5; [57, 61, 64].forEach((m) => padVoice(S.bus, mtof(m), t, 4, 0.02)); [50, 54, 57, 62].forEach((m) => padVoice(S.bus, mtof(m), t + 4.5, 10, 0.018)); },
-      phrase: (S) => cuePhrase(S, pick(DAWN_BELLS), { root: 86, beat: 0.8, vel: 0.02, voice: V.bell }) },
+      phrase: (S, n) => { if (n < 4) cueSection(S, { k: 'love', beat: THEMES.love.q * SLOW * Math.pow(1.2, n), vel: 1 - n * 0.18, keep: 0.8 - n * 0.12, cents: 20 + n * 12, light: n > 1 }); } },
+    { name: 'The grave: La Halte des chasseurs (No. 9), the call that opens Act II, and its echo in the forest', wet: 0.9,
+      drone: [[38, 0.026], [45, 0.014]],
+      arc: [{ k: 'halte' }, { k: 'halte', vel: 0.4 }] },
+    { name: 'Myrtha and the Wilis: Myrtha\'s Andante (No. 10), then the Wilis\' dance (All.o con moto)', wet: 0.75,
+      drone: [[46, 0.02]],
+      arc: [{ k: 'wilis' }, { k: 'wdance' }] },
+    { name: 'Albrecht\'s entrance: the Andante "Albert reste seul", then the Andante of the Grand pas de deux (No. 15)', wet: 0.75,
+      drone: [],
+      arc: [{ k: 'albert' }, { k: 'adagio' }] },
+    { name: 'Dawn and the ending: the last Andante moderato, "Giselle s\'affaisse peu à peu"', wet: 0.75,
+      drone: [[41, 0.018], [48, 0.012]], breath: 12,
+      arc: [{ k: 'finale' }] },
   ];
+  // The next section of a scene: its arc in order, a longer rest after the last one.
+  function cueNext(S) {
+    const C = CUES[S.i];
+    if (!C.arc) { C.phrase(S, S.n); S.n++; return; }
+    const k = S.n % C.arc.length; cueSection(S, C.arc[k]); S.n++;
+    if (k === C.arc.length - 1) S.until += C.breath || 7;
+  }
   let cueWant = -1, cueTimer = 0, cueCur = null;
   const cueSlots = [];
   function epFade(p, to, dur) {                                     // equal-power: sine in, cosine out, from wherever it is now
@@ -839,6 +1298,8 @@ const Sound = (() => {
     d.gain.value = 1 - C.wet * 0.5; w.gain.value = C.wet;
     S.out.connect(d); d.connect(dry); S.out.connect(w); w.connect(wetIn);
     S.bus = ctx.createGain(); S.bus.connect(S.out);
+    S.mus = ctx.createGain(); S.mus.gain.value = CUE_MUSIC; S.mus.connect(S.bus); S.nodes.push(S.mus);   // the numbers, over drone and sighs
+    reserve += CUE_VOICES; S.held = true;                                                                  // a small orchestra needs more voices
     S.droneBus = ctx.createGain(); S.droneBus.gain.value = DRONE_LEVEL; S.droneBus.connect(breath); breath.connect(S.bus);
     lfo.frequency.value = rnd(0.04, 0.07); depth.gain.value = 0.18; lfo.connect(depth); depth.connect(breath.gain); lfo.start();   // the drone breathes
     S.srcs.push(lfo); S.nodes.push(S.out, d, w, S.bus, S.droneBus, breath, lfo, depth);
@@ -848,11 +1309,17 @@ const Sound = (() => {
       o.connect(lp); lp.connect(g); g.connect(S.droneBus); o.start(); S.srcs.push(o); S.nodes.push(o, lp, g); return g;
     };
     C.drone.forEach(([m, lv]) => S.drone(m, lv));
+    {                                                                 // the record's surface, very soft, under the slot
+      const cr = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), cg = ctx.createGain();
+      cr.buffer = crackle(); cr.loop = true; cr.loopStart = rnd(0, 2); hp.type = 'highpass'; hp.frequency.value = 1200; cg.gain.value = 0.09;
+      cr.connect(hp); hp.connect(cg); cg.connect(S.out); cr.start(); S.srcs.push(cr); S.nodes.push(cr, hp, cg);
+    }
     if (C.start) C.start(S);
-    S.flow(() => { C.phrase(S, S.n); S.n++; }, 1.5);
+    S.flow(() => cueNext(S), 1.5);
     cueSlots.push(S); return S;
   }
   function cueFree(S) {
+    if (S.held) { S.held = false; reserve -= CUE_VOICES; }
     S.alive = false; S.timers.forEach(clearTimeout); S.ticks.forEach(clearTimeout); S.timers.clear(); S.ticks.clear();
     S.srcs.forEach((s) => { try { s.stop(); } catch (e) { /* not started */ } });
     S.nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } });
@@ -873,7 +1340,7 @@ const Sound = (() => {
     if (want >= 0) {
       S = cueSlots.find((s) => s.i === want && s.alive && s !== out);
       if (S) {                                                       // moving back onto a cue still fading: bring it back
-        clearTimeout(S.end); S.dying = false; S.flow(() => { CUES[S.i].phrase(S, S.n); S.n++; }, 3);
+        clearTimeout(S.end); S.dying = false; S.flow(() => cueNext(S), 3);
       } else S = cueSlot(want);
       epFade(S.out.gain, CUE_LEVEL, CUE_XF);
     }
@@ -904,6 +1371,9 @@ const Sound = (() => {
       reverb = ctx.createConvolver(); reverb.buffer = makeImpulse(6.5, 2.4);
       dry.connect(master); wetIn.connect(reverb); reverb.connect(wet); wet.connect(master);
       master.connect(limiter); limiter.connect(analyser); limiter.connect(ctx.destination);
+      bed.in = ctx.createGain(); bed.lp = ctx.createBiquadFilter(); bed.out = ctx.createGain(); bed.dry = ctx.createGain(); bed.wet = ctx.createGain();
+      bed.lp.type = 'lowpass'; bed.lp.Q.value = 0.5; bed.out.gain.value = 0; bed.in.connect(bed.lp); bed.lp.connect(bed.out);
+      bed.out.connect(bed.dry); bed.dry.connect(dry); bed.out.connect(bed.wet); bed.wet.connect(wetIn);
       buildLayers(); ready = true;
       applyMix(1.5); cueCommit(); bedOn = true; bedStep();
       master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 1.6);
@@ -926,7 +1396,7 @@ const Sound = (() => {
     if (hidden) suspendSoon(); else resumeIfAllowed();
   }
   function setScene(name) {
-    if (!{ plan: 1, theatre: 1, act1: 1, act2: 1, street: 1 }[name]) return;
+    if (!ROOM_MIX[name] && name !== 'act1' && name !== 'act2') return;
     const was = scene; scene = name; applyMix(was === 'plan' ? 2.2 : 1.6);                                   // time constant 1.6 s: settles in about 5 s
     cueQueue();                                                                                               // cues play only in the acts
   }
@@ -947,13 +1417,14 @@ const Sound = (() => {
     useMotifs: (b) => { useMotifs = !!b; },
     volume(v) { vol = Math.min(1, Math.max(0, +v || 0)); if (ctx && ready && !muted && !hidden) master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.15); },
     MOTIFS,
+    THEMES,                                     // read by the sound lab (lab/sound-lab.html)
     level() {                                   // RMS of the output in dBFS, for checking the master level
       if (!analyser) return -Infinity;
       const d = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(d);
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, foley, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 

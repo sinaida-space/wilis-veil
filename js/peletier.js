@@ -23,6 +23,43 @@ const FX = 29.25;                                           // facade 58.5 m, ni
 
 // Each vertex: position, normal, tone, group. Tone > 1.5 is emissive (tone - 2). Group sets when it rises (0 first, 1 last);
 // group 2 is the backdrop, which can fly out.
+// The gramophone's key: a treble clef drawn in light over the conductor's place, turned to face the pit view.
+// The engraved clefs in the 1841 piano score (Meissonnier, plate J.M. 1311) are too small in the scan to trace as a
+// filled shape, so this is the same form at its standard engraving: the full glyph, thick and thin, sampled as grains,
+// a denser line of them on the outline and an even fill inside. PTS packs 635 points, two characters per coordinate
+// (value - 2048 = thousandths of the glyph's height): u across from the stem, v up from the foot of the dot.
+// A click on it in the pit opens gramophone.html.
+const CLEF = { at: [-0.2, 0.75, 5.4], r: [-0.812, 0, 0.584], size: 1.75,
+  pts: 'P4SSL`V2OXV<P^W[NM^7O\\ScMGR7MiShP=Q2NmSdNkQlPO^8MoXXMIYXNeX5OTTLPMWfNPP1NoQaPPVYN<Z@Na^`L_XjP9[DN`PGMYVSNF]bN^Xn'
+    + 'OaSYKnW7NFW]O6VeOkRGOIU?NBUKOb\\DQ2TOOmZmNA[XP;_;P@[RNOPVNTT3LlUFNGT7OeRlO1QOKnV>OfPKQPV?N5WLO9VUNIZhO@V9P;SgOY\\7'
+    + 'PbT?MZUYNHRGMNX;NbWlOXUmN>\\7M3QOMXTPM;YJO9]hN_R:NJ]nM`Z0N2P7M]V_N;ZJOLU4NgTgOB^2NNU;O^_WN<UjN0RJOIZ>MURAN>XgNRSd'
+    + 'QDVgO?SdLFX@NAP4MCT:N\\\\4OGP9OiRZLcVLLBWlOASoLmW8OdZ\\M^UPPN\\>L`UfNEZUN@V=PDQbPL^BN7TnNbPcO3_9O@X7N^[RO`UGMnWELKXJ'
+    + 'M?W\\PdV8M6Q\\PP]dM\\P@KnVVOdU0NA]=KnVIOPViNaSdO9[LNCSdOmQiPP\\POdQ2N`VdNlQ3L9WbOoVlP5]BO[VoN=\\CP5S`QOUHP5]fM1Q?NZP0'
+    + 'Nh[8N\\[kON[gNXT]P@_0PAQJN6T=OMThLQTgNUU4PMSoM[SnNRPGNoP4OQV^O`UPLEU7L`V?P0^8P5]YM6PkQBTgPG[eL6WULEX6MUVBO4YAM>Tf'
+    + 'Oc^FOkTKQQUkO8Y4KnVcP@RHPL\\2P5T<L8UPPT\\fNSV[NITcN=\\gN?UTMTPFOi\\TNE[=OZ^EMoZ:LdVZPDR4OmQTO`SNPT]FN?RGO=VDPATEOQTW'
+    + 'MXUmP5_GOcU=O2[EOUTCOgTeNa\\oNT^GQ>W3LgVdMgTEMlU9PVTZO[PdPeUGQMVMMDWeOEUgM0Y@P2PXM>QmNeXEN\\\\SQ;T]O>P7NEVINaXdNLVR'
+    + 'NkSoNGUBOnWjQPUXNe]>LiY6QKVWOO_PN>WUM1U9PdWTOUP@O8PKP<RjO6SnP:S7OlQJPT];MRT1L6U]LcU]MMTXO@XDN7X`N\\[bNA[`ORZGLWT^'
+    + 'L2UoM;P`OH[_OTVQOO^>PH^SOHWjNA[nP2[7MIPNMET`Oh_UNRRBN=\\MMfZ7P`TnQ7W>PT]QO2YSP9ViO@YiNiPHM_RFO;X`PT\\\\PDQYL3WKMDX1'
+    + 'QHU5O]WjLcTRPBVcN_T2OEU^OmQ_MhP:NPWfNE[FP@RXO0QBO5Y]N=\\\\PiUdMYXAPnWKP5]LNZY;ORPZP8PcLQXUNf^hMaXIP_VCOk^ANaXWP@Q<'
+    + 'OaSAOGPROXUdNo]XOlTBKnVlPE^_N[^VO_PEOEZ1OT[oOKSdP?WjPhURM_TJN4SdOD_GNB]SOk\\]NGXnM9TAO8XjO[ZOM3WDP7SJPP]mOiQANA[O'
+    + 'NIPGP[T8MRYaN`[DOhTYOIUJMhW;P1]0OiRPO;_AORWjN`\\dOWT7M9WQN\\\\@NcP1L=UFNeXNN`TmN<U^O<XVLhUQQPUaPjTGNOY4OEUTNdT\\PeU<'
+    + 'P\\TeOmR8NIZ_PLTPNi]KNG[3PT]0PP\\GOeS7MeUBMbW1MUV8LZXbNjVhPAR>P3]9OA[VPD[\\MhXQL1W@QQV5OiZdPS][NA]HP8S@M4Q4PVVQN>Th'
+    + 'MAPVN[P]N>]0MYYhLKTnOdVoPiU[OUVFM0TGLjVnOMT2NFPRO4]`M7U0PgUoMYUbNl^oM`VhNYWjO6SdOi\\KO\\U[OgRcOn\\gQKU>O4YJN=V3PVWa'
+    + 'P=RaO0QXL6UfOBV0P2]oN\\\\JNfR4PDSkP0_OPDQkMBYQO?XMMdUiOOZYP@^4PKWYOV^`OKPJNMY:O6[:MVXJNI\\dNR\\ONMR9MkX^McYJN6QfL5V7'
+    + 'NP]:PC]DLlT[P2^jNaYoNjZZPGW6Oi\\BL7VaNCPoQ5UTOQUSNIVkP4WAP1[UMaQBPkU=NU[6ONWANiP:O^T^OYSmOH_BNnX^O2^QQ0T]N=P8QHV@'
+    + 'LPViMaY6QFUhNQQUNT]^P:R7O?V`N5WBMCQCPIT3NdW`LMV:LHWcOcPWN2USOfSKOnRcLmXnLSU;P0WaLPWOQ:VTP7]4NGYRL=U\\On[>P;[fM^Q]'
+    + 'MUP^L`W9NaQIN3V@NWPkO\\TDM]T@NNWSM@X=NHZ@NAQFNlX>MMY0NOPAMmPdNU[LQ1UjMiW0NKW?N4SmOL[[MOYSLTVNLMXAO3^;NaY<PWVaLnXI'
+    + 'OoSnO7Z<O2YcN8YkPTTPOB^mO0YJLmWPO[_PPC\\>N8Y3McYgN7U6N[SnLeWcNRZ\\O:WcPiVoOQU1OZ_4P2Q0OHVJOcWPM;WeLVU]NK[lNgQcP6QL'
+    + 'OY[8M_VLLfU0LDUIN_]MNJPZPF][NB\\BQCU8PG\\dN`]nMNQ1O:W:L:WGMDQ`P1RLN4V]M8TKPlVAN7R=OSV1NZYYMRR2N:PLP6^IO_[gP\\WCNkWM'
+    + 'MAXUP5\\XOQ^KO2SjLcUGMaPFOJWUOXWdOl_DM:PoOdW4N]^JL^XUO\\[MM?YEN\\ThL_X8P?Q_L9VLNcW4NE[XNLYhNbZEMLTLNFVSOeZhNG]NMWX^'
+    + 'P@^[OFZnMcRAOI[ENHTjP5S7QLUPNo^eO\\UBNHShQ=VhO3]gN1QRN8UgO3Y2O=ZPN3YWPL\\PL2W5' };
+const clefAt = (u, v) => [CLEF.at[0] + CLEF.r[0] * u * CLEF.size, CLEF.at[1] + v * CLEF.size, CLEF.at[2] + CLEF.r[2] * u * CLEF.size];
+const CLEF_PTS = (() => {                            // the grains in world space
+  const s = CLEF.pts, c = (i) => (s.charCodeAt(i) - 48) * 64 + s.charCodeAt(i + 1) - 48 - 2048, out = [];
+  for (let i = 0; i + 3 < s.length; i += 4) out.push(clefAt(c(i) / 1000, c(i + 2) / 1000));
+  return out;
+})();
+
 function build(lite) {
   const F = [], L = [];
   const tri = (a, b, c, t, g) => { const n = norm(cross(sub(b, a), sub(c, a))); for (const p of [a, b, c]) F.push(p[0], p[1], p[2], n[0], n[1], n[2], t, g); };
@@ -306,13 +343,6 @@ const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
-const SECTIONS = [['strings', 'Strings'], ['winds', 'Flute'], ['harp', 'Harp'], ['low', 'Cellos and\u00a0basses'], ['timp', 'Timpani']];
-const ORCH_UI = {
-  h: 'Hear the sections',
-  note: 'A small orchestra, played by this page after the 1841 piano score, plays the three themes in\u00a0turn. Tap a section to bring it forward, and tap it again to hear everyone.',
-  play: 'Play the orchestra', stop: 'Stop the orchestra',
-};
-const ORCH_HTML = `<p class="pel-motifs-h">${ORCH_UI.h}</p><p class="pel-gnote">${ORCH_UI.note}</p><div class="pel-themes pel-orch"><button type="button" data-orch aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${ORCH_UI.play}</span></button></div><div class="pel-themes pel-sections" role="group" aria-label="Sections of the orchestra">${SECTIONS.map(([k, t]) => `<button type="button" data-focus="${k}" aria-pressed="false"><span class="pm-t">${t}</span></button>`).join('')}</div><p class="pel-fres pel-ores" aria-live="polite"></p>`;
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
   listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it played by the small orchestra of this page.',
@@ -486,7 +516,7 @@ function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.
 function samplePoints({ F, L }, N) {
   const R = rng(1841), out = new Float32Array(N * 7);
   let n = 0;
-  const put = (x, y, z, g, kind) => { if (n >= N) return; const o = n * 7; out.set([x, y, z, R(), g, secOf(x, y, z), kind], o); n++; };
+  const put = (x, y, z, g, kind, seed = R()) => { if (n >= N) return; const o = n * 7; out.set([x, y, z, seed, g, secOf(x, y, z), kind], o); n++; };
   const spread = (weights, count, emit) => {          // stratified: the i-th pick at (i + r) / count along the cumulative weight
     let tot = 0; for (const w of weights) tot += w;
     let acc = 0, j = 0;
@@ -503,7 +533,9 @@ function samplePoints({ F, L }, N) {
     const area = Math.hypot(...cross(sub(b, a), sub(c, a))) / 2, t = F[o + 6];
     wt[i] = area * (t > 1.5 ? 1.5 : 0.08 * (0.3 + t));
   }
-  const nLamp = Math.round(N * 0.03), nLine = Math.round(N * 0.62), nTri = N - nLamp - nLine;
+  const nClef = CLEF_PTS.length, nLamp = Math.round(N * 0.03), nLine = Math.round(N * 0.62) - nClef, nTri = N - nLamp - nLine - nClef;
+  // the clef keeps all its grains on every tier, so the glyph reads whole; one seed: they breathe together
+  for (const p of CLEF_PTS) put(p[0], p[1], p[2], 0.55, 1, 0.37);
   spread(wl, nLine, (i) => { const o = i * 16, s = R(); put(lerp(L[o], L[o + 8], s), lerp(L[o + 1], L[o + 9], s), lerp(L[o + 2], L[o + 10], s), L[o + 7], 1); });
   spread(wt, nTri, (i) => {
     const o = i * 24; let u = R(), v = R(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
@@ -514,8 +546,8 @@ function samplePoints({ F, L }, N) {
     if (i % 3) { const ring = 1 + Math.floor(R() * 3), r = ring * 0.75 + 0.05 * R(), a = R() * 6.2832, y = 12.45 - 0.5 * (3 - ring) - 0.08 * R(); put(r * Math.sin(a), y, CZ + r * Math.cos(a), 0.55, 1); }
     else put(-9 + 18 * R(), 1.15 + 0.1 * R(), 10.85 + 0.1 * R(), 0.2, 2);
   }
-  for (let i = n - 1; i > 0; i--) {                 // Fisher-Yates over whole points
-    const j = Math.floor(R() * (i + 1)), a = i * 7, b = j * 7;
+  for (let i = n - 1; i > nClef; i--) {             // Fisher-Yates over whole points; the clef stays in front, whole in every prefix
+    const j = nClef + Math.floor(R() * (i - nClef + 1)), a = i * 7, b = j * 7;
     for (let k = 0; k < 7; k++) { const t = out[a + k]; out[a + k] = out[b + k]; out[b + k] = t; }
   }
   return { data: out, count: n };
@@ -605,7 +637,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.style.setProperty('--t', `var(--tint-${k})`);
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
-        + ORCH_HTML + '</div>' : '')
+        + '</div>' : '')
       + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };
@@ -613,13 +645,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
-      const og = e.target.closest('[data-orch]');
-      if (og && typeof Sound !== 'undefined' && Sound.orchestra) { orchToggle(s, og); return; }
-      const fo = e.target.closest('[data-focus]');
-      if (fo && typeof Sound !== 'undefined' && Sound.focus) { orchFocus(s, fo); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
-        if (Sound.orchestra) orchStopped(s);
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
@@ -636,25 +663,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     b.addEventListener('click', () => { const sw = document.getElementById('snd'); if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click(); res.textContent = ''; setTimeout(retry, 150); });
     res.append(b);
   }
-  // The orchestra: three themes in turn, and a section the visitor brings forward (Sound.focus). Tap again to hear everyone.
-  function orchStopped(s) {
-    Sound.orchestra(false);
-    const b = s.querySelector('[data-orch]'); if (b) { b.setAttribute('aria-pressed', 'false'); b.querySelector('.pm-t').textContent = ORCH_UI.play; }
-  }
-  async function orchToggle(s, btn) {
-    const on = btn.getAttribute('aria-pressed') !== 'true', res = s.querySelector('.pel-ores');
-    res.textContent = '';
-    if (!on) { orchStopped(s); return; }
-    s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    const ok = await Sound.orchestra(true);
-    if (!ok) { silentMsg(res, () => orchToggle(s, btn)); return; }
-    btn.setAttribute('aria-pressed', 'true'); btn.querySelector('.pm-t').textContent = ORCH_UI.stop;
-  }
-  function orchFocus(s, btn) {
-    const was = btn.getAttribute('aria-pressed') === 'true', k = was ? null : btn.dataset.focus;
-    Sound.focus(k);
-    s.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn && !was)));
-  }
   // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
   let findOrder = null, finding = false;
   async function findStart(s) {
@@ -666,7 +674,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     for (let i = 0; i < 3; i++) {
       if (s.hidden) break;
       opts[i].setAttribute('aria-pressed', 'true');
-      const sec = await Promise.resolve(Sound.playMotif(findOrder[i]));
+      const sec = await Promise.resolve(Sound.playMotif(findOrder[i], { short: true }));
       opts[i].setAttribute('aria-pressed', 'false');
       if (!sec) { silent = true; break; }
       await new Promise((r) => setTimeout(r, 400));
@@ -922,6 +930,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const col = list.parentElement.getBoundingClientRect(), pt = portrait();
     let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
     if (show === 'plan') { const r = planBox.getBoundingClientRect(); x0 = r.left; x1 = r.right; y0 = r.top; y1 = r.bottom; }
+    else if (!col.height) { /* the rooms list lives in the Menu once inside the hall */ }
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
     // The plan names: each stands wholly outside the building, past the facade (its widest line) and GAP px clear of it,
     // on one of two rows. Each row is then laid out as a whole: in order, never touching, inside the plan box.
@@ -1045,8 +1054,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
-    } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.orchestra) {
-      orchStopped(panel); if (Sound.focus) { Sound.focus(null); panel.querySelectorAll('[data-focus]').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
+    } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.stopMotif) {
       Sound.stopMotif();
     }
     if (on) {
@@ -1130,10 +1138,20 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     return best;
   }
   const setHot = (k) => { if (k !== hot) { hot = k; need = true; if (VP) placeTags(); } };
-  cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const k = pick(e); cv.style.cursor = k ? 'pointer' : ''; setHot(k); });
+  // The clef in the pit: its box on screen, from the projected top and foot of the stroke.
+  function onClef(ev) {
+    if (phase !== 'room' || room !== 'pit' || anim || !VP) return false;
+    const M = VP, rect = cv.getBoundingClientRect();
+    const proj = (p) => { const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return [rect.left + ((x / w) * 0.5 + 0.5) * rect.width, rect.top + (0.5 - (y / w) * 0.5) * rect.height, w]; };
+    const top = proj(clefAt(0, 1)), foot = proj(clefAt(0, 0)); if (top[2] <= 0 || foot[2] <= 0) return false;
+    const h = Math.hypot(top[0] - foot[0], top[1] - foot[1]), mx = (top[0] + foot[0]) / 2, my = (top[1] + foot[1]) / 2;
+    return Math.abs(ev.clientX - mx) < Math.max(22, h * 0.4) && Math.abs(ev.clientY - my) < Math.max(30, h * 0.6);
+  }
+  cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; if (onClef(e)) { cv.style.cursor = 'pointer'; return; } const k = pick(e); cv.style.cursor = k ? 'pointer' : ''; setHot(k); });
   cv.addEventListener('pointerleave', () => setHot(null));
   // Touch has no hover: the first tap on a room lights it in its tint, a second tap on the same room opens it.
   cv.addEventListener('click', (e) => {
+    if (onClef(e)) { location.href = 'gramophone.html'; return; }   // the easter egg: the clef opens the gramophone
     const k = pick(e); if (!k) { setHot(null); return; }
     if (e.pointerType && e.pointerType !== 'mouse' && hot !== k) { setHot(k); return; }
     go(k);
