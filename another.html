@@ -102,8 +102,53 @@
 </svg>
 <header class="wv-top">
   <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-  <nav aria-label="Main"><ul><li><a href="walk.html">The&nbsp;walk</a></li><li><a href="text.html">Read&nbsp;as&nbsp;text</a></li><li><a href="sources.html">Sources</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li></ul></nav>
+  <button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
 </header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html#act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="walk.html">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></a></li>
+          <li><a class="mn-a" href="theatre.html">Through the&nbsp;veil <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html" aria-current="page">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="walk.html#programme">Programme</a></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
 <main id="main" class="doc-main">
 <!-- DRAFT copy: awaiting her approval -->
   <h1 class="print">From the other&nbsp;side</h1>
@@ -198,9 +243,9 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version 26.11.21 · preview</p>
+      <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html" aria-current="page">From the&nbsp;other side</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="prism.html">Giselle’s evolution</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html" aria-current="page">From the&nbsp;other side</a></li><li><a href="prism.html">How Giselle changed</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

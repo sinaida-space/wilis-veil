@@ -35,3 +35,15 @@
 .wv-menu-btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--paper); background: none; border: 0; border-bottom: 1px solid currentColor; padding: 10px 0 2px; cursor: pointer; }
 .wv-menu-btn:hover { color: var(--silver); }
 .wv-menu-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
+/* The menu sheet of the walk (main.css .mn) on every reading page: the page's own .doc type rules step back. */
+.doc .mn { z-index: 30; }
+.doc .mn ul { margin: 0; max-width: none; }
+.doc .mn li { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
+.doc .mn a { color: var(--pi); text-decoration: none; }
+.doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
+.doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
+.doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
+.doc .mn-links a:hover { text-decoration: underline; }
+
+/* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */

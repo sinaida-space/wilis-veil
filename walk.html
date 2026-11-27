@@ -182,32 +182,32 @@
 </section>
 <!-- The album: the quiet hint, the station ribbon and the pinned cards. -->
 <!-- The menu: a Swiss page over everything, Esc closes it. -->
-<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+<div id="menu" class="mn" data-own role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
   <div class="mn-sheet">
     <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
     <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
     <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+        <li><button type="button" data-go="act1" data-nav="act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></button></li>
+        <li><button type="button" data-go="hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></button></li>
+        <li><button type="button" data-go="pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></button></li>
+        <li><button type="button" data-go="backstage">Machinery <span class="mn-sub">· How the stage worked</span></button></li>
+        <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
         <li><button type="button" data-go="walk">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></button></li>
-        <li><button type="button" data-go="yours" aria-haspopup="dialog">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></button></li>
-        <li><button type="button" data-go="act1" data-nav="act1">Act&nbsp;I <span class="mn-sub">· The village</span></button></li>
-        <li><button type="button" data-go="act2" data-nav="act2">Act&nbsp;II <span class="mn-sub">· The forest</span></button></li>
-        <li><button type="button" data-go="guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></button></li>
         <li><a class="mn-a" href="theatre.html">Through the&nbsp;veil <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
-        <li><a class="mn-a" href="another.html">From the&nbsp;other side</a></li>
-        <li><a class="mn-a" href="prism.html">Giselle’s evolution <span class="mn-sub">· The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</span></a></li>
-        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+        <li><button type="button" data-go="yours" aria-haspopup="dialog">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></button></li>
+        <li><button type="button" data-go="guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></button></li>
+        <li><button type="button" data-go="act2" data-nav="act2">Act&nbsp;II <span class="mn-sub">· The forest</span></button></li>
       </ul>
-      <h3 class="mn-h">Le&nbsp;Peletier rooms</h3>
-      <ul class="mn-rooms">
-        <li><button type="button" data-go="hall">The&nbsp;hall <span class="mn-sub">· The theatre</span></button></li>
-        <li><button type="button" data-go="versions">Foyer <span class="mn-sub">· Versions</span></button></li>
-        <li><button type="button" data-go="archive">Archive <span class="mn-sub">· Sources</span></button></li>
-        <li><button type="button" data-go="auditorium">Auditorium <span class="mn-sub">· Premiere night</span></button></li>
-        <li><button type="button" data-go="pit">Orchestra pit <span class="mn-sub">· Adam’s score</span></button></li>
-        <li><button type="button" data-go="backstage">Backstage <span class="mn-sub">· Machinery</span></button></li>
-        <li><button type="button" data-go="rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost theatre</span></button></li>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><button type="button" data-go="archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></button></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -226,8 +226,8 @@
       <h3>Controls</h3>
       <p class="mn-hint" data-hint></p>
     </div>
-    <footer class="mn-foot"><!-- DRAFT D3 -->
-      <p>Wili’s Veil · Version 26.11.21</p>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
