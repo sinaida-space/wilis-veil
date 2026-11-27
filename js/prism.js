@@ -1,10 +1,8 @@
 // Giselle's evolution (comment 91): the 1841 story in its two acts (js/spine.js), then every version on a line of
 // time that the vertical scroll carries sideways. Each version's year stands as high as the number of the nine
-// elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes. Below, every version
-// in a list with its line back to 1841 (js/tree.js).
+// elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes.
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
-import { lineage } from './tree.js';
 import { BEATS } from './spine.js';
 import { changesOf, TOTAL } from './deviation.js';
 
@@ -14,7 +12,6 @@ const nb = (s) => esc(s).replace(/(^|[\s(“])([A-Za-z’]{1,3}) /g, `$1$2${NB}`
 const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
 const LIST = VERSIONS.slice().sort((a, b) => yearOf(a) - yearOf(b));
 const IDX = new Map(LIST.map((v, i) => [v.id, i]));
-const T = { open: 'Open this version →' };
 const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
 // ---------- the 1841 story, in six scenes ----------
@@ -38,21 +35,18 @@ row.innerHTML = LIST.map((v, i) => {
 }).join('');
 row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
 
-// ---------- every version, with its line back to 1841 ----------
-const list = document.getElementById('cr-list');
-const panel = document.getElementById('tr-path');
-const LIN = lineage(LIST);
-list.innerHTML = LIST.map((v, i) => `<li><button type="button" data-i="${i}"><span class="cr-ly">${yearOf(v)}</span><b>${esc(v.name)}</b><span class="cr-lp">${esc(v.place)}, ${esc(v.year)}</span></button></li>`).join('');
-let shown = -1;
-const show = (i) => { if (i === shown || i < 0) return; shown = i; LIN.say(i, [panel], T.open); [...list.querySelectorAll('button')].forEach((b, k) => b.toggleAttribute('aria-current', k === i)); };
-show(0);
-list.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
-list.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); });
-list.addEventListener('focusin', (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); });
-panel.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openVersion(LIST[+b.dataset.open].id, b); });
+// ---------- one theme, every version side by side ----------
 const lenses = document.getElementById('cr-lenses');
 if (lenses) {
-  lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><b>${esc(q.name)}</b></button></li>`).join('');
+  // What each theme holds. DRAFT copy, approved 2026-11-27.
+  const ABOUT = {
+    where: 'Where each version takes place, from the German village of 1841 to the places later versions move it to.',
+    maker: 'Who staged each version, and what they built it from.',
+    symbols: 'What Giselle, Albrecht and the Wilis stand for in each version.',
+    design: 'Sets, costumes and the score, version by version.',
+    light: 'How each version lights the day of Act I and the moonlit night of Act II, from the gas lamps of 1841 to 2027.',
+  };
+  lenses.innerHTML = PRISMS.map((q) => `<li><button type="button" data-prism="${q.key}"><h3>${esc(q.name)}</h3>${ABOUT[q.key] ? `<p>${nb(ABOUT[q.key])}</p>` : ''}</button></li>`).join('');
   lenses.addEventListener('click', (e) => { const b = e.target.closest('[data-prism]'); if (b) openPrism(b.dataset.prism, b); });
 }
 
