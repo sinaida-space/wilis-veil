@@ -51,7 +51,9 @@
 .doc h4 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--silver); margin: calc(var(--bl) * 2.5) 0 calc(var(--bl) * 0.5); }
 .doc h5 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 0.5); }
 .doc h3 { scroll-margin-top: 16px; }
-.doc .lede-t { font-size: 20px; line-height: 31px; }
+.doc-main.txt h1 { margin-bottom: calc(var(--bl) * 4); }
+.doc .lede-t { font-size: 20px; line-height: 31px; margin-bottom: calc(var(--bl) * 3); }
+.doc-main.txt > p { margin-bottom: calc(var(--bl) * 3); }
 .doc .kicker { font-size: inherit; line-height: inherit; color: var(--silver); margin: 0 0 calc(var(--bl) * 0.5); font-weight: 600; }
 .doc blockquote { margin: 0 0 calc(var(--bl) * 2); padding-left: 16px; border-left: 2px solid var(--silver); max-width: 62ch; }
 .doc blockquote p { margin-bottom: calc(var(--bl) * 1); }
@@ -61,12 +63,12 @@
 .doc figure { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
 .doc figure img { display: block; max-width: min(100%, 360px); height: auto; }
 .doc figcaption { font-size: 14px; line-height: 22px; color: var(--silver); margin-top: 6px; }
-.toc { border-top: 1px dashed rgba(207, 204, 197, 0.3); border-bottom: 1px dashed rgba(207, 204, 197, 0.3); padding: calc(var(--bl) * 2) 0; margin: calc(var(--bl) * 3) 0; max-width: 62ch; }
-.toc h2 { font-size: 18px; line-height: 29px; color: var(--silver); margin: 0 0 calc(var(--bl) * 1); font-weight: 700; }
+.toc { border-top: 1px dashed rgba(207, 204, 197, 0.3); border-bottom: 1px dashed rgba(207, 204, 197, 0.3); padding: calc(var(--bl) * 5) 0; margin: calc(var(--bl) * 6) 0; max-width: 62ch; }
+.toc h2 { font-size: 18px; line-height: 29px; color: var(--silver); margin: 0 0 calc(var(--bl) * 3); font-weight: 700; }
 .toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
-.toc ol ol { margin: 0 0 0 1.25em; }
+.toc ol ol { margin: calc(var(--bl) * 1) 0 calc(var(--bl) * 3) 1.25em; }
 .toc li { margin: 0; font-size: 16px; line-height: 25px; }
-.toc a { display: inline-block; padding: 3px 0; text-underline-offset: 3px; }
+.toc a { display: inline-block; padding: 5px 0; text-underline-offset: 4px; }
 .toc ol ol a { color: var(--silver); font-size: 15px; }
 .skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
 .skip:focus { transform: none; }
