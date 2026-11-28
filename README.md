@@ -18,7 +18,7 @@ Open it here: [sinaida-space.github.io/wilis-veil](https://sinaida-space.github
 
 Every point of a print gets its place in space from a depth map. The maps were estimated once, before publishing, so the browser never has to run a model.
 
-The first maps came from Depth Anything V2 Small. It returns maps of 512 px, while the prints are 1600–2000 px wide, so the edges of figures and trees came out ragged. Depth Anything V2 Large is sharper, but it is licensed CC BY-NC 4.0. The full-size maps were made with Marigold depth v1–0 instead, under the Apache License 2.0; the newer Marigold v1–1 uses a different licence, OpenRAIL++. Where a print has no full-size map yet, the small Depth Anything map stands in.
+The first maps came from Depth Anything V2 Small. It returns maps of 512 px, while the prints are 1600–2000 px wide, so the edges of figures and trees came out ragged. Depth Anything V2 Large is sharper, but it is licensed CC BY-NC 4.0. The full-size maps were made with Marigold depth v1-0 instead, under the Apache License 2.0; the newer Marigold v1-1 uses a different licence, OpenRAIL++. Where a print has no full-size map yet, the small Depth Anything map stands in.
 
 ## Sources
 
