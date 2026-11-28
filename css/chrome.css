@@ -16,6 +16,10 @@
 .wv-foot a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(207, 204, 197, 0.35); text-underline-offset: 3px; display: inline-block; padding: 3px 0; }
 .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .wv-foot .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 0 0 6px; }
+/* The footer lily opens a playlist: drawn larger, with room round it, so it reads as something to press. */
+.wv-foot .wv-brand { gap: 14px; padding: 8px 0 16px; }
+.wv-foot .wv-brand .lily { width: 30px; height: 38px; padding: 4px; box-sizing: content-box; margin-left: -4px; cursor: pointer; transition: transform 0.4s ease; }
+.wv-foot .wv-brand .lily:hover { transform: rotate(-6deg); }
 .wv-foot .wv-ver { margin-top: 10px; color: var(--grey); font-size: 12px; }
 .wv-legal { max-width: 60rem; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(207, 204, 197, 0.12); color: var(--grey); font-size: 12px; line-height: 18px; }
 .wv-legal p { max-width: 78ch; font-size: 12px; line-height: 18px; }

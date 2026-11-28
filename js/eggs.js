@@ -29,7 +29,7 @@ console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #cfccc
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
-  'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker, playlist() for the music behind the cover. The lily in the frame hides a game of pairs.',
+  'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker, playlist() for the music the site was made to. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
 
 // ---- 3. Pairs ----
@@ -248,7 +248,7 @@ document.addEventListener('click', (e) => {
 const PLAYLIST = 'https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy';
 const PL = {
   title: 'Giselle’s playlist',
-  text: 'Giselle loved music and dancing more than anything. This playlist is the music that inspired the cover of Wili’s Veil.',
+  text: 'Giselle loved music and dancing more than anything. Here is a playlist for you &lt;3',
   listen: 'Listen on Spotify ↗',
   back: 'Back to Wili’s Veil',
 };
@@ -296,7 +296,7 @@ function openPlaylist(from) {
   root.querySelector('a').focus();
 }
 window.playlist = function playlist() {
-  console.log('%cGiselle’s playlist: the music that inspired the cover.\n' + PLAYLIST, 'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
+  console.log('%cGiselle’s playlist: the music the site was made to, apart from the score of Giselle.\n' + PLAYLIST, 'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
   return '♫';
 };
 
