@@ -3,10 +3,27 @@
 // Every sentence is stated by the source in brackets. Each version is told by its own context, with no comparison
 // and no judgement. Shown in the Versions panel under "In its time"; the sources join the panel's list.
 const W = (t, u) => ({ t, u });
+// In-text citations become links: "(Homans, 2019)" or "(Khan in Berkeley News, 2019)" points at the source whose title
+// starts with that name. Runs on HTML that is already escaped.
+const SP = '(?:\\s|&nbsp;|\u00a0)';
+export function linkCites(html, sources) {
+  const done = new Set();
+  for (const w of sources) {
+    const key = w.t.split(/ \(|, /)[0];
+    if (key.length < 3 || done.has(key)) continue;
+    done.add(key);
+    const k = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, SP);
+    const re = new RegExp(`(?<![\\w>;])(${k}(?:${SP}et${SP}al\\.)?,${SP}(?:\\d{4}[a-z]?|n\\.d\\.))`, 'g');
+    const href = w.u.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    html = html.replace(re, `<a href="${href}" rel="noopener">$1</a>`);
+  }
+  return html;
+}
 const S = {
   akc: W('Akram Khan Company, Giselle synopsis', 'https://www.akramkhancompany.net/article/giselle-synopsis/'),
   akcProd: W('Akram Khan Company, Akram Khan’s Giselle', 'https://www.akramkhancompany.net/productions/giselle-english-national-ballet/'),
   allen: W('Allen, Z. (n.d.), Arthur Mitchell’s Dance Theatre of Harlem: The early years, Columbia University Libraries', 'https://exhibitions.library.columbia.edu/exhibits/show/mitchell/dance-theatre-of-harlem--compa/zita-allen'),
+  berkeley: W('Berkeley News (2019, March 5), Berkeley Talks transcript: Akram Khan in conversation with Rob Bailis', 'https://news.berkeley.edu/2019/03/05/berkeley-talks-transcript-akram-kahn'),
   britannica: W('Britannica, Kathak', 'https://www.britannica.com/art/kathak'),
   cmajor: W('C Major Entertainment, Giselle (Mats Ek, Cullberg Ballet)', 'https://www.cmajor-entertainment.com/programs/giselle-r0353/'),
   ccc: W('Clean Clothes Campaign, Rana Plaza', 'https://cleanclothes.org/campaigns/past/ua/2013/cases/ranaplaza'),
@@ -85,6 +102,9 @@ export const CONTEXTS = {
     { h: 'Khan and kathak', p: [
       'Kathak is one of the main forms of classical dance in India, indigenous to northern India and shaped by both Hindu and Muslim cultures; it is known for intricate footwork and rhythmic patterns that the dancer articulates by controlling about a hundred ankle bells, and it takes its movements from life and stylises them (Britannica, 2026). Khan trained in kathak from the age of eight with Sri Pratap Pawar and became his disciple (WhatsOnStage, 2018).',
       'Tamara Rojo became director of English National Ballet in 2012 and three years later commissioned him to make a new Giselle; it was first performed in Manchester in 2016 (Homans, 2019). Khan chose to keep the classical vocabulary and change it so it becomes “contemporary and relevant to me”, and wanted Giselle to be “a strong leader”, having grown up “with a very feminist mother” (WhatsOnStage, 2018).'] },
+    { h: 'Why him', p: [
+      'Three artistic directors asked him to make Giselle within the same month, and Tamara Rojo was the fourth (Berkeley News, 2019). Critics who had known him for years asked: “Why are you doing Giselle?” He answered: “Because I was asked to and I said, yeah.” They pressed: “But, why you?” In his words: “And that really made me think, ‘This is a reason to do Giselle’” (Khan in Berkeley News, 2019).',
+      'On the first day of rehearsal with English National Ballet, in a room of a few hundred people, he said: “Okay, so there’s no hierarchy. Everyone is a Giselle.” One dancer would still take the title role; he was trying, he said, “to liberate the others to say you matter to me equally” (Khan in Berkeley News, 2019).'] },
     { h: 'Migrants and factories', p: [
       '“My version is based on immigrants. When we started creating Giselle there was such a huge mass migration and we looked at how they became displaced and vulnerable. […] I was also fascinated by the factories, in China, but also Bangladesh because my parents are from there” (Khan in WhatsOnStage, 2018). Giselle belongs to the Outcasts, migrant garment workers dispossessed by the factory’s closure and separated by a high wall from their hopes of livelihood; Albrecht belongs to the Landlords; Giselle recognises Bathilde’s fine dress as the product of her own factory labour (Akram Khan Company, n.d.).',
       'Act II is a wrecked, abandoned “ghost” factory where many workers died, and the Wilis are “ghosts of factory workers who seek revenge for the wrongs done to them in life” (Akram Khan Company, n.d.). Working with the dramaturg Ruth Little, Khan found the most fruitful theme in power, “the gulf of money and class” that separates aristocrats and peasants (Westphal, 2016).'] },
@@ -97,7 +117,7 @@ export const CONTEXTS = {
       'In March 2025 the UN Secretary-General warned that the equivalent of one garbage truck of clothing is burned or sent to landfill every second, and that the fashion industry is responsible for up to 8 per cent of global greenhouse gas emissions (UN News, 2025).'] },
     { h: 'The score', p: [
       'Vincenzo Lamagna, Khan’s long-term collaborator, adapted the score from Adolphe Adam’s; sets and costumes are by Tim Yip and lighting by Mark Henderson (Akram Khan Company, n.d.). Lamagna: “Akram Khan found certain parts that he connected with and my job was to create a whole new score around these parts” (English National Ballet, 2024). For the mad scene he built the music on four chords, repeated “in a very mantra way”; the first sound is a taiko drum, which for Lamagna evokes something industrial (English National Ballet, 2024; WNYC, n.d.). Khan’s rule was that Lamagna “had to use 80 per cent of the original music. It had to be there like a ghost” (WhatsOnStage, 2018).'] },
-  ], sources: [S.akc, S.akcProd, S.britannica, S.wos, S.homans, S.westphal, S.govuk, S.tower, S.siddiqi, S.hrw, S.ilo, S.iloChron, S.ccc, S.liber, S.unnews, S.enbScore, S.wnyc] },
+  ], sources: [S.akc, S.akcProd, S.berkeley, S.britannica, S.wos, S.homans, S.westphal, S.govuk, S.tower, S.siddiqi, S.hrw, S.ilo, S.iloChron, S.ccc, S.liber, S.unnews, S.enbScore, S.wnyc] },
 
   ratmansky: { parts: [
     { h: 'Ratmansky’s productions', p: [
