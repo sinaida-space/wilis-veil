@@ -1,4 +1,4 @@
-// The gramophone: a hidden page reached from the orchestra pit. Every theme transcribed from the 1841 score, played
+// The gramophone: a page in the menu, also reached from the clef in the orchestra pit. Every theme transcribed from the 1841 score, played
 // by the page's own orchestra on a worn record (the "Vinyl and stardust, orchestra" arrangement of js/sound-lab.js).
 // The record is drawn on a 2D canvas: grooves rendered once, then only rotated; the tone arm follows the music.
 // Reduced motion: the record stays still and the arm jumps. A hidden tab lifts the needle (timers throttle there).

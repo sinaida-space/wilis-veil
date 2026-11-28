@@ -363,7 +363,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-plan { grid-column: 5 / 13; grid-row: 1; margin-bottom: 24px; pointer-events: none; }
 .pel-text { grid-column: 1 / 4; grid-row: 1; align-self: start; font-size: 13px; line-height: 1.45; }
 .pel-text p { margin: 0 0 10px; max-width: 30ch; }
-.pel-kicker { border-top: 1px solid var(--pi); padding-top: 8px; font-weight: 600; }
+.pel-kicker { font-weight: 600; }
 .pel-src { color: var(--pg); font-size: 11.5px; }
 .pel-act { grid-column: 1 / 4; grid-row: 1; align-self: end; margin-bottom: 24px; }
 .pel-rooms { background: var(--pp); }
@@ -462,11 +462,11 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 }
 .gate-title::after { display: none; }
 .gate-title.print { filter: url(#print); }   /* the printed dot texture of the reading titles */
-.gate-line { grid-column: 1 / 4; grid-row: 1; border-top: 1px solid var(--pi); padding-top: 8px; color: var(--pi); font-size: 15px; line-height: 21px; font-weight: 600; max-width: 26ch; }
+.gate-line { grid-column: 1 / 4; grid-row: 1; padding-top: 8px; color: var(--pi); font-size: 15px; line-height: 21px; font-weight: 600; max-width: 26ch; }
 .gate .choice { grid-row: 1; display: block; padding: 0; margin: 0; }
 .gate .choice:nth-of-type(1) { grid-column: 5 / 9; }
 .gate .choice:nth-of-type(2) { grid-column: 9 / 13; }
-.gate .choice legend { float: left; width: 100%; padding: 8px 0; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--pi); }
+.gate .choice legend { float: left; width: 100%; padding: 8px 0; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--pi); }
 .gate .seg { clear: both; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--pi); border-left: 1px solid var(--pi); }
 .gate .seg input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .gate .seg label {
@@ -482,7 +482,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .gate .seg input:focus-visible + label { outline: 2px solid var(--pi); outline-offset: -7px; }
 .gate .seg input:checked:focus-visible + label { outline-color: var(--pp); }
 .gate .choice-note { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--pg); max-width: 34ch; }
-.gate-privacy { grid-column: 1 / 4; grid-row: 2; margin: 0; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); max-width: 30ch; }
+.gate-privacy { grid-column: 1 / 4; grid-row: 2; margin: 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); max-width: 30ch; }
 .gate-privacy a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; }
 .gate-privacy a:focus-visible { outline: 2px solid var(--pi); outline-offset: 2px; }
 .gate-go { grid-column: 5 / 13; grid-row: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
@@ -623,8 +623,10 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .walkline span { display: block; height: 100%; background: #cfccc5; transform-origin: left; transform: scaleX(0); }
 /* The welcome sits on the first row of the entry grid, above the choices; the rest of the page moves down one row. */
 .gate { grid-template-rows: auto auto auto minmax(24px, 1fr) auto; }
-.gate-welcome { grid-column: 1 / 10; grid-row: 1; margin: 0; border-top: 1px solid var(--pi); padding-top: 8px; max-width: 44ch;
+.gate-welcome { grid-column: 1 / 10; grid-row: 1; margin: 0; padding-top: 8px; max-width: 44ch;
   color: var(--pi); font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; font-weight: 700; letter-spacing: -0.018em; }
+.gate-welcome p { margin: 0; font: inherit; color: inherit; max-width: none; }
+.gate-welcome p + p { margin-top: 0.5em; }
 .gate-line, .gate .choice { grid-row: 2; }
 .gate-privacy, .gate-go { grid-row: 3; }
 .gate-title { grid-row: 5; }
@@ -645,12 +647,12 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .mn :focus-visible { outline: 2px solid var(--pi); outline-offset: 3px; }
 .mn-sheet { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-content: start; min-height: 100%;
   padding: calc(var(--g) * 0.6 + env(safe-area-inset-top)) var(--g) calc(var(--g) + env(safe-area-inset-bottom)); }
-.mn-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.mn-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; font-size: 13px; line-height: 18px; font-weight: 600; }
 .mn-close { border-bottom: 1px solid var(--pi) !important; padding-bottom: 2px !important; }
 .mn-title { grid-column: 1 / 13; margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.8; }
 .mn-title:focus { outline: none; }
 .mn-side { grid-column: 1 / 4; grid-row: 4; display: grid; gap: 8px; align-content: start; font-size: 13px; line-height: 1.45; }
-.mn-side h3 { font-size: 13px; line-height: 18px; font-weight: 600; border-top: 1px solid var(--pi); padding-top: 8px; margin-top: 8px; }
+.mn-side h3 { font-size: 13px; line-height: 18px; font-weight: 600; padding-top: 8px; margin-top: 8px; }
 .mn-side h3:first-child { margin-top: 0; }
 .mn-hint { color: var(--pg); }
 .mn-text { border-bottom: 1px solid var(--pi); padding-bottom: 2px; font-weight: 600; }
@@ -674,7 +676,7 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .dq[hidden] { display: none; }
 .dq button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 .dq :focus-visible { outline: 2px solid #0b0b0b; outline-offset: 2px; }
-.dq-k { font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #57554f; border-top: 1px solid #0b0b0b; padding-top: 6px; }
+.dq-k { font-size: 11px; line-height: 15px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #57554f; }
 .dq-pre { margin-top: 8px; font-size: 13px; line-height: 18px; color: #57554f; }
 .dq-q { margin: 8px 0 12px; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.012em; }
 .dq-q:focus { outline: none; }
@@ -969,7 +971,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 /* ---------- Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
 .atlas { --a-t: var(--tint-auditorium, #bea464); margin: 4px 0 18px; color: var(--pi); }
-.atlas-k { margin: 0 0 8px; font-size: 13px; font-weight: 600; border-top: 1px solid var(--pi); padding-top: 8px; }
+.atlas-k { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
 .atlas-tabs { display: flex; gap: 0 14px; overflow-x: auto; scroll-snap-type: x proximity; border-bottom: 1px solid var(--pi); margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
 .atlas-tabs::-webkit-scrollbar { display: none; }
 .atlas-tabs button { flex: 0 0 auto; min-height: 48px; width: 138px; padding: 6px 0; text-align: left; font-size: 12px; line-height: 15px; scroll-snap-align: start; border-bottom: 3px solid transparent !important; }
@@ -1034,7 +1036,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
-.gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; border-top: 1px solid var(--pi); padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
 .gate .gate-contact a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 6px 0; }
 .gate .gate-text:focus-visible, .gate .gate-contact a:focus-visible { outline: 2px solid var(--pi); outline-offset: 2px; }
 
@@ -1225,7 +1227,7 @@ body:has(.lp-card:not([hidden])) .act-credit { visibility: hidden; }
 .ac.first { background: #030304; }   /* entering Act I: the title before the print, nothing shows through */
 .ac[hidden] { display: none; }
 .ac-in { max-width: 34rem; display: grid; justify-items: start; gap: 12px; cursor: default; }
-.ac-kick { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 8px; border-top: 1px solid rgba(207, 204, 197, 0.6); min-width: 100%; }
+.ac-kick { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; min-width: 100%; }
 .ac-title { font-size: clamp(24px, 6vw, 34px); line-height: 1.2; font-weight: 500; text-wrap: balance; }
 .ac-line { font-size: 16px; line-height: 24px; opacity: 0.86; text-wrap: pretty; }
 .ac-go { margin-top: 12px; min-height: 44px; padding: 8px 22px; font: inherit; font-size: 15px; letter-spacing: 0.04em; color: #cfccc5; background: none; border: 1px solid #cfccc5; cursor: pointer; }
@@ -1541,3 +1543,6 @@ html.reduce .ltp .set { animation: none; }
 
 /* The walk's tour steps aside while a page lies over the walk, and comes back when it closes. */
 body:has(.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidden]), .lightbox:not([hidden])) .or { display: none; }
+
+/* Italics in running text: a hair of room so a slanted last letter does not touch the next word. */
+.doc i, .gate i { padding-right: 0.06em; }

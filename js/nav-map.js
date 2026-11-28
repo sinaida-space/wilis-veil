@@ -21,6 +21,7 @@ export const CHAPTERS = [
   { id: 'music', title: 'The music', line: 'Adolphe Adam’s score', tint: 'pit',
     items: [
       { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
+      { t: 'The gramophone', s: 'Adam’s themes on&nbsp;old records', href: 'gramophone.html' },
     ] },
   { id: 'machinery', title: 'Machinery', line: 'How the stage worked', tint: 'backstage',
     items: [

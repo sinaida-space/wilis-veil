@@ -20,7 +20,6 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-rec { grid-column: 1 / span 7; position: sticky; top: calc(var(--bl) * 8); align-self: start; }   /* the record stays while the text and the tracks scroll */
 #disc { display: block; width: 100%; max-width: 640px; aspect-ratio: 1; }
 .gr-side { grid-column: 8 / span 5; }
-.gr-eye { margin: 0 0 calc(var(--bl) * 2); font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: 0.02em; color: var(--silver); border-top: 1px solid var(--paper); padding-top: var(--bl); }
 .gr h1 { margin: 0 0 calc(var(--bl) * 3); font-size: clamp(40px, 6vw, 88px); line-height: 0.95; font-weight: 900; letter-spacing: -0.04em; }
 .gr-lead { margin: 0 0 calc(var(--bl) * 3); font-size: 18px; line-height: 29px; color: #dedbd5; }
 #needle { font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; padding: calc(var(--bl) * 1.5) calc(var(--bl) * 2.5); cursor: pointer; }
@@ -62,6 +61,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
           <li><a class="mn-a" href="walk.html#act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
           <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
           <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
           <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
@@ -100,7 +100,6 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 <main id="main" class="gr">
   <div class="gr-rec"><canvas id="disc" aria-hidden="true"></canvas></div>
   <div class="gr-side">
-    <p class="gr-eye">The&nbsp;gramophone</p>
     <h1 class="v-title"><span>Adam</span> <span>on&nbsp;a&nbsp;record</span></h1>
     <p class="gr-lead">A&nbsp;synthesised sketch of&nbsp;Adolphe Adam’s music for&nbsp;Giselle, to&nbsp;get to&nbsp;know its&nbsp;main motifs. The&nbsp;sound is&nbsp;made live in&nbsp;your browser with the&nbsp;Web Audio API, from the&nbsp;notes of&nbsp;the&nbsp;<a href="https://imslp.org/wiki/Special:ImagefromIndex/706471" target="_blank" rel="noopener">1841 piano score&nbsp;↗</a>.</p>
     <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
@@ -117,7 +116,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html" aria-current="page">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
