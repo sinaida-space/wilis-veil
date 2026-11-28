@@ -80,7 +80,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .sp-turn button { min-height: 32px; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
 .sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.sp-kind { font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--silver); }
+.sp-kind { font-size: inherit; line-height: inherit; color: var(--silver); font-weight: 600; }
 .doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--night-text); }
 .doc .sp-turn .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); }
 .sp-arc { margin-top: 10vh; }
@@ -88,7 +88,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 /* The 1841 story, compact; then every version on a line of time that the scroll carries sideways. */
 .lw-on .sp-list, .sp-list { grid-column: 1 / -1; display: grid; gap: calc(var(--bl) * 4); margin-top: calc(var(--bl) * 4); }
 .sp-act { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
-.doc .sp-act h3 { grid-column: 1 / -1; margin: 0 0 calc(var(--bl) * 2); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0.04em; color: var(--silver); }
+.doc .sp-act h3 { grid-column: 1 / -1; margin: 0 0 calc(var(--bl) * 2); font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); }
 .doc .sp-act ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .sp-list .sp-beat { margin: 0; padding: 0; min-height: 0; }
 .doc .sp-list .sp-beat h4 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
@@ -116,7 +116,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
 .lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
 .lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
-.lb-kind { font-size: 11px; line-height: 24px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moon-label); }
+.lb-kind { font-size: inherit; line-height: inherit; color: var(--moon-label); font-weight: 600; }
 .lb-v { font-size: 14px; line-height: 18px; color: var(--moon-text); cursor: pointer; }
 .lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
