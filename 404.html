@@ -36,24 +36,27 @@
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 #struck { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* The poster: 404 stands up the left edge, the words sit at the top beside it, the village fades behind. */
-.struck-main { position: relative; min-height: calc(100svh - 52px); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--gutter) * 1.5); padding: 0 var(--gutter) calc(var(--bl) * 3) 0; overflow: hidden; }
-.doc h1.struck-404 { position: relative; z-index: 1; grid-row: 1 / span 2; align-self: end; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: min(calc((100svh - 96px) / 1.95), 40vw); line-height: 0.8; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-/* the village dims where the words stand, so they read */
-.struck-main::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.8) 42%, rgba(0, 0, 0, 0) 72%); }
-.struck-top { position: relative; z-index: 1; padding-top: calc(var(--bl) * 5); max-width: 34rem; }
-.doc .struck-lead { margin: 0 0 calc(var(--bl) * 2); font-size: 20px; line-height: 28px; font-weight: 500; color: var(--paper); max-width: none; }
-.doc .struck-links { list-style: none; margin: calc(var(--bl) * 4) 0 0; padding: 0; max-width: 22rem; border-top: 1px solid rgba(207, 204, 197, 0.4); }
-.doc .struck-links li { margin: 0; font-size: 18px; line-height: 29px; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
-.struck-links a { display: block; padding: var(--bl) 0; color: var(--paper); text-decoration: none; }
-.struck-links a:hover, .struck-links a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+/* The poster on a Swiss grid: twelve columns. 404 stands up the left edge across the first four, read bottom to top;
+   the words hang from the top of column five, the links under them on 1 px rules, the credit closes the column at
+   the foot. The village fades behind, dimmed under the text column. */
+.struck-main { position: relative; min-height: calc(100svh - 52px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: 24px; padding: 0 var(--gutter) calc(var(--bl) * 3); overflow: hidden; }
+.struck-main::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.86) 62%, rgba(0, 0, 0, 0.2) 88%); }
+.doc h1.struck-404 { position: relative; z-index: 1; grid-column: 1 / span 4; grid-row: 1 / -1; align-self: end; justify-self: start; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: min(calc((100svh - 60px - var(--bl) * 3) / 1.98), 30vw); line-height: 0.8; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
+.struck-top { position: relative; z-index: 1; grid-column: 5 / span 5; grid-row: 1; padding-top: calc(var(--bl) * 6); border-top: 0; }
+.doc .struck-lead { margin: 0 0 calc(var(--bl) * 2); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--paper); max-width: none; }
+.doc .struck-links { position: relative; z-index: 1; grid-column: 5 / span 4; grid-row: 2; list-style: none; margin: calc(var(--bl) * 4) 0 0; padding: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
+.doc .struck-links li { margin: 0; font-size: 16px; line-height: 24px; border-bottom: 1px solid rgba(207, 204, 197, 0.55); }
+.struck-links a { display: block; padding: calc(var(--bl) * 1.5) 0; color: var(--paper); text-decoration: none; }
+.struck-links a:hover, .struck-links a:focus-visible { color: var(--silver); }
 .struck-links a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-.struck-credit { position: relative; z-index: 1; grid-column: 2; align-self: end; margin: calc(var(--bl) * 4) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
-@media (max-width: 600px) {
-  .struck-main { grid-template-columns: 1fr; grid-template-rows: auto; padding: 0 var(--gutter) calc(var(--bl) * 3); }
-  .doc h1.struck-404 { grid-row: auto; writing-mode: horizontal-tb; transform: none; font-size: 44vw; margin-top: calc(var(--bl) * 3); }
-  .struck-credit { grid-column: 1; }
-  .struck-main::after { background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.88) 30%, rgba(0, 0, 0, 0.92)); }
+.struck-credit { position: relative; z-index: 1; grid-column: 5 / span 5; grid-row: 3; align-self: end; margin: calc(var(--bl) * 4) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
+@media (max-width: 860px) {
+  .struck-main { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .struck-main::after { background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.88) 30%, rgba(0, 0, 0, 0.94)); }
+  .doc h1.struck-404, .struck-top, .doc .struck-links, .struck-credit { grid-column: 1; grid-row: auto; }
+  .doc h1.struck-404 { writing-mode: horizontal-tb; transform: none; font-size: min(44vw, 240px); margin-top: calc(var(--bl) * 3); align-self: start; }
+  .struck-top { padding-top: calc(var(--bl) * 2); }
+  .doc .struck-lead { font-size: 20px; line-height: 28px; }
 }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
@@ -126,14 +129,14 @@
   <h1 class="struck-404"><span class="sr">Page not found, </span>404</h1>
   <div class="struck-top">
     <p class="struck-lead">Looks like you’ve ended up like Albrecht at&nbsp;the&nbsp;end of&nbsp;Act&nbsp;I.</p>
-    <p class="struck-lead">Don’t stay here mourning. Check the&nbsp;(hopefully still alive) resources and&nbsp;links&nbsp;below.</p>
-    <ul class="struck-links">
-      <li><a href="index.html">The&nbsp;contents</a></li>
-      <li><a href="walk.html">Back to&nbsp;the&nbsp;walk</a></li>
-      <li><a href="text.html">Read the&nbsp;guide as&nbsp;text</a></li>
-      <li><a href="sources.html">Sources</a></li>
-    </ul>
+    <p class="struck-lead">Don’t stay here mourning. Check the&nbsp;(hopefully still&nbsp;alive) resources and&nbsp;links&nbsp;below.</p>
   </div>
+  <ul class="struck-links">
+    <li><a href="index.html">The&nbsp;contents</a></li>
+    <li><a href="walk.html">Back to&nbsp;the&nbsp;walk</a></li>
+    <li><a href="text.html">Read the&nbsp;guide as&nbsp;text</a></li>
+    <li><a href="sources.html">Sources</a></li>
+  </ul>
   <p class="struck-credit">Giselle’s village, vignette by&nbsp;Jules Collignon, Les Beautés de&nbsp;l’Opéra, 1845. Internet Archive. Public&nbsp;domain.</p>
 </main>
 <footer class="wv-foot">
