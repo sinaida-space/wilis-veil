@@ -11,7 +11,7 @@ const ROOMS = [
   ['Act I', [0, 18], 'top', 'walk.html#act1', 'story'],
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
-  ['Archive', [-20.6, -26.8], 'bottom', 'prism.html', 'versions'],
+  ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],
 ];
 // The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
 const AREAS = {

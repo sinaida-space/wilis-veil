@@ -110,7 +110,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
   font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage); }
 .b101-toc.off { opacity: 0; pointer-events: none; }
-.doc .toc-k { margin: 0 0 0.7em; padding-top: 6px; border-top: 1px solid rgba(207, 204, 197, 0.55); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
+.doc .toc-k { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
@@ -192,18 +192,18 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
-    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.8 0 0 0 1.32" result="grain"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
     <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
     <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
     <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
-    <feFlood flood-color="#dce4ee" flood-opacity="0.18"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
     <feComposite in2="spread" operator="in" result="halo"/>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
   </filter>
 </svg>
 <header class="wv-top">
-  <a class="wv-home" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-  <button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
 </header>
 <div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
   <div class="mn-sheet">
@@ -215,8 +215,9 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
           <li><a class="mn-a" href="walk.html#act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
           <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
           <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
-          <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
           <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
@@ -255,18 +256,18 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   <nav class="b101-toc" aria-label="Contents of the guide">
     <p class="toc-k">One evening at&nbsp;the&nbsp;ballet, in&nbsp;twelve&nbsp;steps</p>
     <ol>
-      <li><a href="#b101-what"><span class="toc-n">01</span><span class="toc-t">Where ballet&nbsp;began</span></a></li>
-      <li><a href="#b101-seat"><span class="toc-n">02</span><span class="toc-t">Where&nbsp;to&nbsp;sit</span></a></li>
-      <li><a href="#b101-watch"><span class="toc-n">03</span><span class="toc-t">How&nbsp;to&nbsp;watch</span></a></li>
-      <li><a href="#b101-overture"><span class="toc-n">04</span><span class="toc-t">The&nbsp;overture</span></a></li>
-      <li><a href="#b101-stage"><span class="toc-n">05</span><span class="toc-t">Acts&nbsp;and&nbsp;mime</span></a></li>
-      <li><a href="#b101-divertissement"><span class="toc-n">06</span><span class="toc-t">The&nbsp;divertissement</span></a></li>
-      <li><a href="#b101-makers"><span class="toc-n">07</span><span class="toc-t">Who makes&nbsp;a&nbsp;ballet</span></a></li>
-      <li><a href="#b101-act2"><span class="toc-n">08</span><span class="toc-t">The white&nbsp;act</span></a></li>
-      <li><a href="#b101-versions"><span class="toc-n">09</span><span class="toc-t">When&nbsp;to&nbsp;clap</span></a></li>
-      <li><a href="#b101-feel"><span class="toc-n">10</span><span class="toc-t">How to&nbsp;feel&nbsp;a&nbsp;ballet</span></a></li>
-      <li><a href="#b101-history"><span class="toc-n">11</span><span class="toc-t">Ballet then&nbsp;and&nbsp;now</span></a></li>
-      <li><a href="#b101-theatres"><span class="toc-n">12</span><span class="toc-t">Why theatres look&nbsp;so</span></a></li>
+      <li><a href="#b101-what"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Where ballet&nbsp;began</span></a></li>
+      <li><a href="#b101-seat"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Where&nbsp;to&nbsp;sit</span></a></li>
+      <li><a href="#b101-watch"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">How&nbsp;to&nbsp;watch</span></a></li>
+      <li><a href="#b101-overture"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The&nbsp;overture</span></a></li>
+      <li><a href="#b101-stage"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Acts&nbsp;and&nbsp;mime</span></a></li>
+      <li><a href="#b101-divertissement"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The&nbsp;divertissement</span></a></li>
+      <li><a href="#b101-makers"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Who makes&nbsp;a&nbsp;ballet</span></a></li>
+      <li><a href="#b101-act2"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The white&nbsp;act</span></a></li>
+      <li><a href="#b101-versions"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">When&nbsp;to&nbsp;clap</span></a></li>
+      <li><a href="#b101-feel"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">How to&nbsp;feel&nbsp;a&nbsp;ballet</span></a></li>
+      <li><a href="#b101-history"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Ballet then&nbsp;and&nbsp;now</span></a></li>
+      <li><a href="#b101-theatres"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Why theatres look&nbsp;so</span></a></li>
     </ol>
   </nav>
 </main>
@@ -307,7 +308,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     </div></li>
     <li class="ev-step" id="b101-versions" data-cam="bows" data-sec="auditorium"><div class="ev-pin">
       <div class="ev-head dot-in"><h2>When to&nbsp;clap, and&nbsp;what&nbsp;comes after</h2><p class="ev-lead">Clap at a&nbsp;principal’s first entrance, after a&nbsp;striking moment in the&nbsp;adagio, at the&nbsp;end of&nbsp;each variation and at the&nbsp;end of the&nbsp;coda.</p><p class="b101-src">Source: <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">Milwaukee Ballet, When to&nbsp;clap during classical&nbsp;ballet&nbsp;↗</a></p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Rudolf Nureyev held that taking up a&nbsp;work exactly as it was is&nbsp;sterile conservatism, and&nbsp;that a&nbsp;revival should offer a&nbsp;new reading and a&nbsp;point of&nbsp;view.</p><p class="b101-src">Source: <a href="https://numeridanse.com/app/uploads/2024/12/La_relecture_des_oeuvresVLFR_0.pdf" rel="noopener">Numeridanse, La relecture des œuvres (in&nbsp;French)&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Vida Midgelow shows how contemporary reworkings destroy and&nbsp;recreate their source material, turning ballet into an&nbsp;exploration of&nbsp;gender, sexuality and&nbsp;cultural&nbsp;difference.</p><p class="b101-src">Source: <a href="https://www.routledge.com/Reworking-the-Ballet-Counter-Narratives-and-Alternative-Bodies/Midgelow/p/book/9780415976039" rel="noopener">Midgelow, Reworking the&nbsp;Ballet, Routledge,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Since the&nbsp;1980s feminist critics have read the&nbsp;ballerina in&nbsp;two ways: as a&nbsp;picture of&nbsp;women’s oppression, and as a&nbsp;figure of&nbsp;strength.</p><p class="b101-src">Source: <a href="https://doi.org/10.1017/S0149767700000048" rel="noopener">Fisher, Tulle as&nbsp;tool, Dance Research Journal,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Rainy Demerson argues that Dada Masilo uses the&nbsp;story of&nbsp;Giselle “to decolonize through ballet” in&nbsp;South Africa, where ballet had served colonisation.</p><p class="b101-src">Source: <a href="https://www.cambridge.org/core/journals/dance-research-journal/article/dada-masilos-giselle-a-decolonial-love-story/BB262AA23CB95C2F5FA6DD739F60F8EF" rel="noopener">Demerson, Dada Masilo’s Giselle: A decolonial love story, Dance Research&nbsp;Journal&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Even the&nbsp;classical Giselle has gaps in&nbsp;what is&nbsp;known. Its historians point to&nbsp;“lack of&nbsp;confirmed information and&nbsp;misinformation” in&nbsp;Giselle scholarship.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Every version in&nbsp;this guide, in&nbsp;one family tree: <a href="prism.html#all">How the versions&nbsp;branch</a>.</p></div></div></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Rudolf Nureyev held that taking up a&nbsp;work exactly as it was is&nbsp;sterile conservatism, and&nbsp;that a&nbsp;revival should offer a&nbsp;new reading and a&nbsp;point of&nbsp;view.</p><p class="b101-src">Source: <a href="https://numeridanse.com/app/uploads/2024/12/La_relecture_des_oeuvresVLFR_0.pdf" rel="noopener">Numeridanse, La relecture des œuvres (in&nbsp;French)&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Vida Midgelow shows how contemporary reworkings destroy and&nbsp;recreate their source material, turning ballet into an&nbsp;exploration of&nbsp;gender, sexuality and&nbsp;cultural&nbsp;difference.</p><p class="b101-src">Source: <a href="https://www.routledge.com/Reworking-the-Ballet-Counter-Narratives-and-Alternative-Bodies/Midgelow/p/book/9780415976039" rel="noopener">Midgelow, Reworking the&nbsp;Ballet, Routledge,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Since the&nbsp;1980s feminist critics have read the&nbsp;ballerina in&nbsp;two ways: as a&nbsp;picture of&nbsp;women’s oppression, and as a&nbsp;figure of&nbsp;strength.</p><p class="b101-src">Source: <a href="https://doi.org/10.1017/S0149767700000048" rel="noopener">Fisher, Tulle as&nbsp;tool, Dance Research Journal,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Rainy Demerson argues that Dada Masilo uses the&nbsp;story of&nbsp;Giselle “to decolonize through ballet” in&nbsp;South Africa, where ballet had served colonisation.</p><p class="b101-src">Source: <a href="https://www.cambridge.org/core/journals/dance-research-journal/article/dada-masilos-giselle-a-decolonial-love-story/BB262AA23CB95C2F5FA6DD739F60F8EF" rel="noopener">Demerson, Dada Masilo’s Giselle: A decolonial love story, Dance Research&nbsp;Journal&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Even the&nbsp;classical Giselle has gaps in&nbsp;what is&nbsp;known. Its historians point to&nbsp;“lack of&nbsp;confirmed information and&nbsp;misinformation” in&nbsp;Giselle scholarship.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Every version in&nbsp;this guide, in&nbsp;one family tree: <a href="versions.html#all">How the versions&nbsp;branch</a>.</p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-feel" data-cam="foyer" data-sec="foyer"><div class="ev-pin">
       <div class="ev-head dot-in"><h2>How to&nbsp;feel&nbsp;a&nbsp;ballet</h2><p class="ev-lead">Feeling comes first. We&nbsp;return to&nbsp;the&nbsp;same choreography in&nbsp;the&nbsp;same theatre and&nbsp;still choose our&nbsp;casts, because so&nbsp;much rests on&nbsp;the&nbsp;dancers and&nbsp;their energy&nbsp;on&nbsp;the&nbsp;night.</p><p class="b101-src">Sources: <a href="https://www.textures-archiv.geisteswissenschaften.fu-berlin.de/wp-content/uploads/2010/08/interweaving-cultures-in-performance.pdf" rel="noopener">Fischer-Lichte, Interweaving Cultures in&nbsp;Performance, Freie Universität Berlin, 2010&nbsp;↗</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5526561/" rel="noopener">Vicary et al., Joint action aesthetics, PLoS ONE, 2017&nbsp;↗</a></p></div>
@@ -330,7 +331,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     <li class="ev-r dot-in"><p class="ev-y">1956</p><h3>Giselle in&nbsp;London</h3><div class="b101-i"><p>In London in&nbsp;1956 the&nbsp;Bolshoi danced Leonid Lavrovsky’s Giselle with Galina Ulanova, a&nbsp;staging recognised as a&nbsp;revelation of&nbsp;Stanislavskian realism, and&nbsp;one performance was&nbsp;filmed at&nbsp;Covent&nbsp;Garden.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div></li>
     <li class="ev-r dot-in"><p class="ev-y">1959</p><h3>Giselle in&nbsp;America</h3><div class="b101-i"><p>Giselle was&nbsp;one of the&nbsp;four ballets of the&nbsp;Bolshoi’s 1959 American tour. A study of&nbsp;that tour concludes that it&nbsp;showed the&nbsp;Soviets’ determination to&nbsp;employ the&nbsp;ballet “as a&nbsp;weapon designed to&nbsp;achieve a&nbsp;Soviet Cold War&nbsp;victory”.</p><p class="b101-src">Source: <a href="https://scholarsjunction.msstate.edu/td/728" rel="noopener">McDaniel, doctoral dissertation, Mississippi State University, 2012,&nbsp;abstract&nbsp;↗</a></p></div></li>
     <li class="ev-r dot-in"><p class="ev-y">1959</p><h3>Searcy</h3><div class="b101-i"><p>The musicologist Anne Searcy writes that these tours were about the&nbsp;two governments “staking out claims for&nbsp;controlling the&nbsp;rest of the&nbsp;world”. The Bolshoi’s artistic director wrote home that people screamed, cried and&nbsp;tore up their programmes after one audience demanded seventeen curtain&nbsp;calls.</p><p class="b101-src">Source: <a href="https://magazine.washington.edu/cold-war-era-ballet-tours-were-high-stakes-artistic-displays" rel="noopener">University of&nbsp;Washington Magazine on&nbsp;Anne Searcy’s Ballet in the&nbsp;Cold&nbsp;War&nbsp;↗</a></p></div></li>
-    <li class="ev-r dot-in"><p class="ev-y">Now</p><h3>Now</h3><div class="b101-i"><p>The&nbsp;great companies keep the&nbsp;old ballets while choreographers read them again: see <a href="#b101-versions">Versions</a> and&nbsp;<a href="prism.html#all">How the versions&nbsp;branch</a>.</p></div></li>
+    <li class="ev-r dot-in"><p class="ev-y">Now</p><h3>Now</h3><div class="b101-i"><p>The&nbsp;great companies keep the&nbsp;old ballets while choreographers read them again: see <a href="#b101-versions">Versions</a> and&nbsp;<a href="versions.html#all">How the versions&nbsp;branch</a>.</p></div></li>
   </ol></div>
 </div></section>
 <section class="ev-coda" id="b101-theatres" aria-labelledby="ev-th-h"><div class="ev-pin ev-cpin">
@@ -358,7 +359,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="prism.html">Versions</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -370,6 +371,8 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   </div>
 </footer>
 <script type="module" src="js/wings.js"></script>
+<script type="module" src="js/site-search.js"></script>
+<script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/b101.js"></script>
 </body>
 </html>

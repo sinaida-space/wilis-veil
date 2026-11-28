@@ -29,11 +29,11 @@
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
-    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.8 0 0 0 1.32" result="grain"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
     <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
     <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
     <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="spread"/>
-    <feFlood flood-color="#dce4ee" flood-opacity="0.18"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
     <feComposite in2="spread" operator="in" result="halo"/>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
   </filter>
@@ -83,8 +83,11 @@
 <!-- Entry gate: a Swiss magazine page on the same paper and ink as the plan. Copy approved. -->
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
   <div class="gate-in">
-    <p id="gate-title" class="gate-title print-g">Wili’s Veil</p>
-    <p class="gate-welcome">Wili’s Veil is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
+    <p id="gate-title" class="gate-title print">Wili’s Veil</p>
+    <div class="gate-welcome">
+      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle.</p>
+      <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
+    </div>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
     <fieldset class="choice">
       <legend>Sound</legend>
@@ -140,7 +143,8 @@
           <li><button type="button" data-room="act2">Stage · Act&nbsp;II</button></li>
           <li><a href="theatre.html">Through the&nbsp;veil · Every star holds a&nbsp;note</a></li>
           <li><a href="another.html">From the&nbsp;other side</a></li>
-          <li><a href="prism.html">Giselle’s evolution · The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</a></li>
+          <li><a href="versions.html">Versions · The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</a></li>
+          <li><a href="gramophone.html">The gramophone · Adam’s themes on&nbsp;old records</a></li>
           <li><a href="ballet-101.html">Ballet&nbsp;101 · How a&nbsp;ballet is&nbsp;built</a></li>
           <li><button type="button" data-room="foyer">Foyer de&nbsp;la&nbsp;danse · Versions</button></li>
           <li><button type="button" data-room="archive">Archive · Sources</button></li>
@@ -192,8 +196,9 @@
         <li><button type="button" data-go="act1" data-nav="act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></button></li>
         <li><button type="button" data-go="hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></button></li>
         <li><button type="button" data-go="pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></button></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
         <li><button type="button" data-go="backstage">Machinery <span class="mn-sub">· How the stage worked</span></button></li>
-        <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
         <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>

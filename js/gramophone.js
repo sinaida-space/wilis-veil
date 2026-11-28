@@ -1,4 +1,4 @@
-// The gramophone: a hidden page reached from the orchestra pit. Every theme transcribed from the 1841 score, played
+// The gramophone: a page in the menu, also reached from the clef in the orchestra pit. Every theme transcribed from the 1841 score, played
 // by the page's own orchestra on a worn record (the "Vinyl and stardust, orchestra" arrangement of js/sound-lab.js).
 // The record is drawn on a 2D canvas: grooves rendered once, then only rotated; the tone arm follows the music.
 // Reduced motion: the record stays still and the arm jumps. A hidden tab lifts the needle (timers throttle there).
@@ -15,7 +15,7 @@ const tracks = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Sn
   .sort((a, b) => rank(a) - rank(b))
   .map((k) => { const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”'), m = n.match(/^(.*?)\s*\((.*)\)$/); return { k, title: m ? m[1] : n, sub: m ? m[2] : '' }; });
 
-list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no">${String(i + 1).padStart(2, '0')}</span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
+list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
 
 // ---- playback ----
 let cur = -1, handle = null, t0 = 0, dur = 1, next = 0;
@@ -44,6 +44,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 // ---- the record ----
 const RED = getComputedStyle(document.documentElement).getPropertyValue('--tint-auditorium').trim() || '#b5736a';
 let W = 0, R = 0, cx = 0, cy = 0, disc = null, ang = 0, armR = 0, last = 0, raf = 0;
+let arm = null;                                     // the arm as drawn: [x1, y1, x2, y2] in canvas pixels
 const GROOVE = [0.38, 0.96];                        // the grooved band, as fractions of the radius
 const band = (i) => { const w = (GROOVE[1] - GROOVE[0]) / tracks.length; return [GROOVE[1] - i * w, GROOVE[1] - (i + 1) * w + 0.012]; };
 
@@ -95,6 +96,7 @@ function frame(t) {
   const dpr = W / cv.clientWidth;
   c.strokeStyle = '#cfccc5'; c.lineWidth = 2 * dpr; c.lineCap = 'round';
   const bx = px - (nx - px) * 0.18, by = py - (ny - py) * 0.18;
+  arm = [bx, by, nx, ny];
   c.beginPath(); c.moveTo(bx, by); c.lineTo(nx, ny); c.stroke();
   c.fillStyle = '#cfccc5'; c.beginPath(); c.arc(bx, by, 7 * dpr, 0, Math.PI * 2); c.fill();   // the counterweight
   c.beginPath(); c.arc(px, py, 4 * dpr, 0, Math.PI * 2); c.fill();
@@ -104,6 +106,18 @@ function frame(t) {
 function kick() { if (!raf && !document.hidden && disc) raf = requestAnimationFrame(frame); }
 
 new ResizeObserver(() => render()).observe(cv);
+
+// A tap or click on the tone arm drops the needle on the record, or lifts it. The button beside does the same
+// for the keyboard and screen readers, so the canvas stays hidden from them.
+function onArm(e) {
+  if (!arm) return false;
+  const r = cv.getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+  const [x1, y1, x2, y2] = arm, dx = x2 - x1, dy = y2 - y1;
+  const s = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - (x1 + s * dx), y - (y1 + s * dy)) < 22 * k;   // a finger-wide reach round the arm
+}
+cv.addEventListener('pointermove', (e) => { cv.style.cursor = onArm(e) ? 'pointer' : ''; });
+cv.addEventListener('click', (e) => { if (onArm(e)) (cur < 0 ? drop(0) : lift()); });
 document.fonts && document.fonts.load('16px "Geist Pixel"').then(render, render);
 ui();
 

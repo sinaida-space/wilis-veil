@@ -34,7 +34,7 @@ for (const l of LAYERS) {
   add({ t: l.title, w: `The story · ${actName[(l.act || 1) - 1]}, scene ${sc}`, ch: 'story', href: `theatre.html#scene-${sc}`, x: strip(l.body || '') });
 }
 for (const v of VERSIONS) {
-  add({ t: `${v.name}, ${v.year}`, w: `Versions · ${v.place || 'All versions'}`, ch: 'versions', href: `prism.html#${v.id}`, x: strip([v.maker, v.why, v.symbols, v.design].filter(Boolean).join(' ')) });
+  add({ t: `${v.name}, ${v.year}`, w: `Versions · ${v.place || 'All versions'}`, ch: 'versions', href: `versions.html#${v.id}`, x: strip([v.maker, v.why, v.symbols, v.design].filter(Boolean).join(' ')) });
 }
 // Long pages: one entry per h2 section (another.html) or per evening step (ballet-101.html).
 const another = read('another.html');
