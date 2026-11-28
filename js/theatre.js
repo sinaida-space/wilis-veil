@@ -251,7 +251,12 @@ let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = p
 // down tilts it). Points stir only under a pressed finger or button, so no ring follows the cursor.
 const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 }, orbit = { y: 0, p: 0, ty: 0, tp: 0 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-cv.addEventListener('wheel', (e) => { walk.t = clamp(walk.t + e.deltaY * 0.0012, 0, 1); }, { passive: true });
+// Walking in further than KEEP brings the eye so close that only loose points show: past it the set resists, and once the
+// hand lets go it springs back to KEEP, where the print still reads.
+const KEEP = 0.4;
+let pushed = 0;
+const resist = (t) => (t > KEEP ? KEEP + (t - KEEP) * 0.45 : t);
+cv.addEventListener('wheel', (e) => { pushed = performance.now(); walk.t = clamp(walk.t + e.deltaY * 0.0012 * (walk.t > KEEP && e.deltaY > 0 ? 0.4 : 1), 0, 1); }, { passive: true });
 let drag = null;
 cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, w: walk.t, oy: orbit.ty, op: orbit.tp }; cv.setPointerCapture(e.pointerId); });
 addEventListener('pointerup', () => { drag = null; touch.on = false; });
@@ -262,7 +267,7 @@ addEventListener('pointermove', (e) => {
   touch.on = true;
   orbit.ty = clamp(drag.oy - (e.clientX - drag.x) / box.w * 1.1, -0.6, 0.6);   // the print follows the hand, as it does up and down
   if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 0.6, -0.12, 0.3);
-  else walk.t = clamp(drag.w + (drag.y - e.clientY) / (innerHeight * 0.8), 0, 1);
+  else walk.t = clamp(resist(drag.w + (drag.y - e.clientY) / (innerHeight * 0.8)), 0, 1);
 });
 const TIN = [[0.95, 0.92, 0.84], [0.74, 0.8, 0.9]];   // cream by day, silver by night
 
@@ -389,7 +394,7 @@ async function go(n) {
 }
 $('next').onclick = () => go(si + 1);
 $('prev').onclick = () => go(si - 1);
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') walk.t = Math.min(1, walk.t + 0.1); if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') { pushed = performance.now(); walk.t = Math.min(1, walk.t + 0.1); } if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
 
 // The stage box: the eight right-hand columns in landscape, the screen under the text in portrait. The canvas itself
 // covers the whole screen; the projection is shifted so the stage stands centred in the box (see frame).
@@ -398,16 +403,17 @@ let dpr = 1;
 function layout() {
   const cs = getComputedStyle(document.documentElement);
   const g = parseFloat(cs.getPropertyValue('--gutter')) || 24, gap = parseFloat(cs.getPropertyValue('--grid-gap')) || 24;
-  const d = $('details').getBoundingClientRect(), top = 64;
+  const d = $('details').getBoundingClientRect(), top = 64, NAV = 56;   // NAV: the row of Previous and Next under the print
   dpr = Math.min(devicePixelRatio || 1, 2);
   if (getComputedStyle($('open')).display === 'none') {   // the grid: text left, print right
-    box.x = d.right + gap; box.y = top; box.w = innerWidth - box.x - g; box.h = innerHeight - top - g;
+    box.x = d.right + gap; box.y = top; box.w = innerWidth - box.x - g; box.h = innerHeight - top - g - NAV;
     txt.splice(0, 4, -1e5, -1e5, (d.right + gap / 2) * dpr, 1e5);
   } else if (!$('details').classList.contains('open')) {   // portrait: the print under the compact text
-    box.x = 0; box.y = d.bottom + g * 0.5; box.w = innerWidth; box.h = innerHeight - box.y;
+    box.x = 0; box.y = d.bottom + g * 0.5; box.w = innerWidth; box.h = innerHeight - box.y - NAV;
     txt.splice(0, 4, -1e5, (innerHeight - d.bottom) * dpr, 1e5, 1e5);
   } else txt.splice(0, 4, -1e5, -1e5, 1e5, 1e5);   // the note open over the print: the print sinks to a trace behind it
   box.w = Math.max(1, box.w); box.h = Math.max(1, box.h);
+  Object.assign($('th-nav').style, { left: `${box.x}px`, width: `${box.w}px`, top: `${box.y + box.h}px`, height: `${NAV}px` });
 }
 addEventListener('resize', layout);
 function size() {
@@ -435,6 +441,7 @@ function frame(now) {
     // A tall box (a phone held upright) lets the print fill its height, the sides going into the wings: drag to see them.
     const fit = Math.max(1, fh, asp < 1 ? fw * 0.62 : fw), dist = D * fit;
     const br = calm ? 0 : Math.sin(t * 0.25) * 0.04;   // a slow breath, so the print never stands quite still
+    if (!drag && walk.t > KEEP && performance.now() - pushed > 350) walk.t += (KEEP - walk.t) * Math.min(1, dt * 4);   // the bounce back
     walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
     touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
     const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
