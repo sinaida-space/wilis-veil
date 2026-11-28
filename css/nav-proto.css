@@ -367,7 +367,7 @@ h1, h2, h3, p { margin: 0; }
 .gx-ch.on .gx-sub { grid-template-rows: 1fr; }
 .gx-sub > div { overflow: hidden; }
 .gx-ch:not(.on) .gx-sub a { visibility: hidden; }
-.gx-sub ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 8px; padding: 16px 0 24px; margin-top: 8px; border-top: 3px solid var(--t); font-size: 15px; line-height: 20px; }
+.gx-sub ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 8px; padding: 16px 0 24px; margin-top: 8px; border-top: 3px solid var(--paper); font-size: 15px; line-height: 20px; }
 .gx-line { color: var(--silver); padding-top: 4px; }
 .gx-sub a { display: block; text-decoration: none; font-weight: 500; padding: 4px 0; }
 .gx-sub a span { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--silver); }
