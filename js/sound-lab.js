@@ -314,8 +314,8 @@ const Lab = (() => {
     slow: 1.6, acc: 'orch', orchMel: true, reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.7, lp: 6500 }) });
   const BASE = { love: 79, giselle: 79, wilis: 75 };   // the Wilis an octave below the written 8va, in the same range as the others
 
-  function arrange(key, id) {
-    init(); stopAll();
+  function arrange(key, id, o = {}) {
+    init(); if (!o.keep) stopAll();                 // o.keep: play over what is already sounding
     const A = ARR[id] || VARI[id], T0 = Sound.THEMES[key], one = Sound.MOTIFS[key].phrase || Sound.MOTIFS[key].notes;
     // A.reps (seconds): play the passage again, as a ballet number repeats its tune, until it lasts about that long.
     const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow)))) : 1;
@@ -735,8 +735,8 @@ const Lab = (() => {
   function gas(S, v) {                         // gas jets: a fine hiss, flickering
     const g = bed(S, 3500, v, 'highpass'), l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = rnd(5, 8); lg.gain.value = v * 0.3; l.connect(lg).connect(g.gain); l.start(); S.srcs.push(l); S.nodes.push(lg);
   }
-  function atmos(id) {
-    init(); stopAll();
+  function atmos(id, o = {}) {
+    init(); if (!o.keep) stopAll();
     const A = ATMOS[id], out = ctx.createGain(), bus = ctx.createGain(), rv = verb(id === 'archive' ? 1.2 : id === 'pit' ? 3 : 2), wet = ctx.createGain();
     out.gain.value = 0; out.gain.setTargetAtTime(A.level, ctx.currentTime, 0.6); out.connect(master);
     bus.connect(out); bus.connect(rv).connect(wet).connect(out); wet.gain.value = id === 'archive' || id === 'backstage' ? 0.12 : 0.3;
@@ -756,7 +756,10 @@ const Lab = (() => {
     if (!an) return -Infinity; const d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d);
     let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return 10 * Math.log10(s / d.length + 1e-12);
   }
-  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level };
+  // The whole output level, eased (the ambient pages keep it low).
+  function volume(v, t = 0.8) { init(); master.gain.setTargetAtTime(v, ctx.currentTime, t / 3); }
+  function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
+  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, suspend };
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

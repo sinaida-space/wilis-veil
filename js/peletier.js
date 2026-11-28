@@ -1180,6 +1180,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   addEventListener('resize', () => { if (!anim) { if (phase === 'plan') cam = sample([planKey(), planKey()], 0); else if (phase === 'hall') cam = hubKey(); } need = true; fresh = true; });
 
   function open(where = 'plan') {
+    // The plan of the house is the contents page (index.html); the walk opens only the hall and its rooms.
+    if (where === 'plan') { location.href = 'index.html'; return; }
     if (!gl && !root.classList.contains('nogl')) initGL();
     upload();
     root.classList.toggle('calm', calm());

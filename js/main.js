@@ -13,6 +13,8 @@ import { ARCHIVE } from './archive.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
+// The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
+if (!location.hash) location.replace('theatre.html');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -84,7 +86,7 @@ function openPoster() {
   const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after the choices
   if (k) { ROUTES[k](); return; }
   if (restore && restore.e) { enter(); return; }
-  pel.open('plan');   // after the choices: the Salle Le Peletier, the contents of the site
+  walkTo(0);   // after the choices: the walk at its first step (the plan of the house is the contents page)
 }
 // Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
 // Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.
@@ -217,11 +219,8 @@ function closeMenu(back = true) {
   menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false');
   if (back && menuFrom && menuFrom.isConnected) menuFrom.focus({ preventScroll: true });
 }
-function home() {   // the start: the Salle Le Peletier plan, the walk back at its first step
-  if (!gateDone) return;
-  if (entered) leave();
-  prog = progTarget = 0;
-  pel.open('plan');
+function home() {   // the start: the contents page, the plan of the Salle Le Peletier
+  location.href = 'index.html';
 }
 function walkTo(p) {
   if (!gateDone) return;

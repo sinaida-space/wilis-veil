@@ -413,14 +413,15 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
   .pel { --g: 16px; }
   .pel-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 0; padding-top: calc(var(--g) + env(safe-area-inset-top)); padding-bottom: calc(var(--g) + env(safe-area-inset-bottom)); }
-  .pel-title { grid-column: 1; grid-row: 1; font-size: 23.5vw; line-height: 0.8; }
+  .pel-title { grid-column: 1; grid-row: 1; font-size: 18vw; line-height: 0.8; }
   .pel-title span { display: block; }
   .pel-text { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 12px; }
   .pel-text p { max-width: none; margin-bottom: 6px; }
   .pel-plan { grid-column: 1; grid-row: 3; margin: 6px 0; }
   .pel-act { grid-column: 1; grid-row: 4; margin: 0; }
   .pel-rooms ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-  .pel-rooms button { font-size: 12px; padding: 9px 0; }
+  /* On a phone the plan needs the middle of the screen: a smaller title and tighter room rows give it room. */
+  .pel-rooms button, .pel-rooms a { font-size: 12px; line-height: 16px; padding: 8px 0; min-height: 40px; }
   .pel-enter { margin-top: 12px; }
   /* In the hall on a phone: a compact bottom sheet. */
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
@@ -1546,3 +1547,25 @@ body:has(.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidde
 
 /* Italics in running text: a hair of room so a slanted last letter does not touch the next word. */
 .doc i, .gate i { padding-right: 0.06em; }
+
+/* The walk's paper pages: the top bar stays over them in ink on paper, and they end with the site footer. */
+body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; visibility: visible; }
+.pg-sheet, .rd-sheet { padding-top: calc(56px + env(safe-area-inset-top)) !important; }
+.pg .wv-foot, .rd .wv-foot { grid-column: 1 / -1; margin-top: 64px; padding: 32px 0 0; border-top: 1px solid var(--pi); color: var(--pg); font-size: 14px; line-height: 22px; }
+.pg .wv-foot-grid, .rd .wv-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; max-width: 60rem; }
+.pg .wv-foot h2, .rd .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; color: var(--pi); }
+.pg .wv-foot p, .pg .wv-foot li, .rd .wv-foot p, .rd .wv-foot li { margin: 0; max-width: 36ch; }
+.pg .wv-foot ul, .rd .wv-foot ul { list-style: none; margin: 0; padding: 0; }
+.pg .wv-foot a, .rd .wv-foot a { color: var(--pi); text-underline-offset: 3px; display: inline-block; padding: 3px 0; }
+.pg .wv-brand, .rd .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; text-decoration: none; }
+.pg .wv-brand .lily, .rd .wv-brand .lily { width: 14px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.pg .wv-ver, .rd .wv-ver { margin-top: 10px; font-size: 12px; }
+@media (max-width: 700px) { .pg .wv-foot-grid, .rd .wv-foot-grid { grid-template-columns: 1fr; } }
+/* Phones: more air between the blocks of the walk's pages and the reading pages. */
+@media (max-width: 760px) {
+  .pg-sheet, .rd-sheet { row-gap: 56px; }
+  .pg-sec h3, .pg-plates h3, .pg-slot h3 { padding: 16px 0 12px; }
+  .doc-main > section + section, .doc-main > section { margin-top: calc(var(--bl) * 7); }
+  .doc-main h2 { margin-top: calc(var(--bl) * 6); }
+  .doc-main h3 { margin-top: calc(var(--bl) * 4); }
+}
