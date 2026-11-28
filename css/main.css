@@ -413,14 +413,15 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
   .pel { --g: 16px; }
   .pel-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 0; padding-top: calc(var(--g) + env(safe-area-inset-top)); padding-bottom: calc(var(--g) + env(safe-area-inset-bottom)); }
-  .pel-title { grid-column: 1; grid-row: 1; font-size: 23.5vw; line-height: 0.8; }
+  .pel-title { grid-column: 1; grid-row: 1; font-size: 18vw; line-height: 0.8; }
   .pel-title span { display: block; }
   .pel-text { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 12px; }
   .pel-text p { max-width: none; margin-bottom: 6px; }
   .pel-plan { grid-column: 1; grid-row: 3; margin: 6px 0; }
   .pel-act { grid-column: 1; grid-row: 4; margin: 0; }
   .pel-rooms ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
-  .pel-rooms button { font-size: 12px; padding: 9px 0; }
+  /* On a phone the plan needs the middle of the screen: a smaller title and tighter room rows give it room. */
+  .pel-rooms button, .pel-rooms a { font-size: 12px; line-height: 16px; padding: 8px 0; min-height: 40px; }
   .pel-enter { margin-top: 12px; }
   /* In the hall on a phone: a compact bottom sheet. */
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
