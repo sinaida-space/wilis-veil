@@ -872,8 +872,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       c = { ...c, sx: frameV.sx, sy: frameV.sy, f: (Math.atan(Math.tan((c.f * Math.PI) / 360) / frameV.k) * 360) / Math.PI };
     }
     const m = matrices(c, w / h); VP = m.M; basis = m;
-    // The plan lies on the night from the start, light lines on black, as on the contents page.
-    const dark = 1, still = isReduced() || isLight() || !fmt.hdr;
+    const dark = sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
     const decay = still || fresh ? 0 : (anim ? (phase === 'rising' ? 0.9 : 0.86) : 0.5);
@@ -1153,12 +1152,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   // Touch has no hover: the first tap on a room lights it in its tint, a second tap on the same room opens it.
   cv.addEventListener('click', (e) => {
     if (onClef(e)) { location.href = 'gramophone.html'; return; }   // the easter egg: the clef opens the gramophone
-    const k = pick(e);
-    if (!k && phase === 'plan') {                       // a tap anywhere on the plan goes into the hall
-      const r = root.querySelector('.pel-plan').getBoundingClientRect();
-      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { go('auditorium'); return; }
-    }
-    if (!k) { setHot(null); return; }
+    const k = pick(e); if (!k) { setHot(null); return; }
     if (e.pointerType && e.pointerType !== 'mouse' && hot !== k) { setHot(k); return; }
     go(k);
   });
