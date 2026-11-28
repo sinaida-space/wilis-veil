@@ -3,7 +3,7 @@
 // (versions.js, lifar.js, sections.js, programme.js, archive.js, dialogue.js), so the text cannot drift
 // from the site.
 import { VERSIONS, UI as VUI } from './versions.js';
-import { CONTEXTS } from './contexts.js';
+import { CONTEXTS, linkCites } from './contexts.js';
 import { CONTEXT, CLAIMS, BY, VERDICTS, UI as LUI } from './lifar.js';
 import { SECTIONS } from './sections.js';
 import { TITLES } from './programme.js';
@@ -82,7 +82,7 @@ function versions() {
     keys.forEach((k, i) => { if (v[k]) h += `<h4>${t(VUI.heads[i])}</h4>${paras(v[k])}`; });
     if (v.trailer && v.trailer.id) h += `<h4>${t(VUI.official)}</h4><p>${t(v.trailer.note || '')} <a href="https://www.youtube.com/watch?v=${esc(v.trailer.id)}" rel="noopener">${t(VUI.official)}, ${t(v.trailer.channel || 'YouTube')}${NB}↗</a></p>`;
     const c = CONTEXTS[v.id];
-    if (c) h += `<h4>${t(VUI.ctx)}</h4>` + c.parts.map((q) => `<h5>${t(q.h)}</h5>${q.p.map(paras).join('')}`).join('');
+    if (c) h += `<h4>${t(VUI.ctx)}</h4>` + c.parts.map((q) => `<h5>${t(q.h)}</h5>${q.p.map((x) => linkCites(paras(x), c.sources)).join('')}`).join('');
     h += `<h4>${t(VUI.heads[4])}</h4>${links(c ? [...v.sources, ...c.sources].filter((w, k, a) => a.findIndex((x) => x.u === w.u) === k) : v.sources)}`;
     return h;
   }).join('');

@@ -3,6 +3,22 @@
 // Every sentence is stated by the source in brackets. Each version is told by its own context, with no comparison
 // and no judgement. Shown in the Versions panel under "In its time"; the sources join the panel's list.
 const W = (t, u) => ({ t, u });
+// In-text citations become links: "(Homans, 2019)" or "(Khan in Berkeley News, 2019)" points at the source whose title
+// starts with that name. Runs on HTML that is already escaped.
+const SP = '(?:\\s|&nbsp;|\u00a0)';
+export function linkCites(html, sources) {
+  const done = new Set();
+  for (const w of sources) {
+    const key = w.t.split(/ \(|, /)[0];
+    if (key.length < 3 || done.has(key)) continue;
+    done.add(key);
+    const k = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, SP);
+    const re = new RegExp(`(?<![\\w>;])(${k}(?:${SP}et${SP}al\\.)?,${SP}(?:\\d{4}[a-z]?|n\\.d\\.))`, 'g');
+    const href = w.u.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    html = html.replace(re, `<a href="${href}" rel="noopener">$1</a>`);
+  }
+  return html;
+}
 const S = {
   akc: W('Akram Khan Company, Giselle synopsis', 'https://www.akramkhancompany.net/article/giselle-synopsis/'),
   akcProd: W('Akram Khan Company, Akram Khan’s Giselle', 'https://www.akramkhancompany.net/productions/giselle-english-national-ballet/'),

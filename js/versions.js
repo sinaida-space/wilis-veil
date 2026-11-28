@@ -137,7 +137,7 @@ export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this se
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
 import { PRISMS, brief } from './prisms.js';
-import { CONTEXTS } from './contexts.js';
+import { CONTEXTS, linkCites } from './contexts.js';
 import { LIGHT } from './light.js';
 let MEDIA = null;
 import('./media.js').then((m) => { MEDIA = m.MEDIA || null; }).catch(() => {});
@@ -228,7 +228,7 @@ export function openPrism(key, from) { lastFocus = from || document.activeElemen
 // The version in its own time (js/contexts.js): headed parts under the four paragraphs, where research exists.
 function ctxHTML(id) {
   const c = CONTEXTS[id];
-  return c ? `<div class="vs-ctx"><h3>${UI.ctx}</h3>${c.parts.map((q) => `<section><h4>${t(q.h)}</h4>${q.p.map((x) => `<p>${t(x)}</p>`).join('')}</section>`).join('')}</div>` : '';
+  return c ? `<div class="vs-ctx"><h3>${UI.ctx}</h3>${c.parts.map((q) => `<section><h4>${t(q.h)}</h4>${q.p.map((x) => `<p>${linkCites(t(x), c.sources)}</p>`).join('')}</section>`).join('')}</div>` : '';
 }
 function show(i, focus) {
   idx = (i + VERSIONS.length) % VERSIONS.length;
