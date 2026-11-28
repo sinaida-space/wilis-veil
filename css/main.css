@@ -1558,7 +1558,10 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .pg .wv-foot ul, .rd .wv-foot ul { list-style: none; margin: 0; padding: 0; }
 .pg .wv-foot a, .rd .wv-foot a { color: var(--pi); text-underline-offset: 3px; display: inline-block; padding: 3px 0; }
 .pg .wv-brand, .rd .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; text-decoration: none; }
-.pg .wv-brand .lily, .rd .wv-brand .lily { width: 14px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.pg a.wv-brand, .rd a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 16px 0 28px; }
+.pg .wv-brand .lily, .rd .wv-brand .lily { width: 24px; height: 30px; margin: 0; }
+.pg .wv-brand .lily .o, .rd .wv-brand .lily .o { stroke-width: 2; } .pg .wv-brand .lily .h, .rd .wv-brand .lily .h { stroke-width: 1; }
+.pg .wv-brand span, .rd .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
 .pg .wv-ver, .rd .wv-ver { margin-top: 10px; font-size: 12px; }
 @media (max-width: 700px) { .pg .wv-foot-grid, .rd .wv-foot-grid { grid-template-columns: 1fr; } }
 /* Phones: more air between the blocks of the walk's pages and the reading pages. */
