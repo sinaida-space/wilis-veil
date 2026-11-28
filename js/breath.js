@@ -8,12 +8,13 @@
 //     place  (W, H, aspect) => [x, y, w, h], where the picture sits inside the canvas; default: contained, centred
 //     scatter  () => 0..1, how far the picture has burst apart (Versions ties it to the scroll); default: never
 //     follow   false keeps the eye still: the picture only breathes
+//     rise     how far near points rise against far ones over a breath, in pixels; default 3 (barely)
 
 const load = (u) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; });
 const contain = (W, H, a) => { const w = Math.min(W, H * a), h = w / a; return [(W - w) / 2, (H - h) / 2, w, h]; };
 const BREATH = 7;                                   // seconds per breath
 
-export function breathe(cv, { src, depth, mode = 'ink', place = contain, density = 420, scatter = null, follow = true }) {
+export function breathe(cv, { src, depth, mode = 'ink', place = contain, density = 420, scatter = null, follow = true, rise = 3 }) {
   const cx = cv && cv.getContext('2d');
   if (!cx) return;
   Promise.all([load(src), load(depth)]).then(([img, dimg]) => {
@@ -49,7 +50,7 @@ export function breathe(cv, { src, depth, mode = 'ink', place = contain, density
       const e = burst * burst * (3 - 2 * burst), reach = Math.max(W, H) * 0.5;   // eased: slow start, then flight
       for (const [u, v, d, k, ph0, dx, dy, sp] of P) {
         const x = ox + u * pw + eye * (d - 0.4) * 40 + dx * e * reach * sp;
-        const y = oy + v * ph - b * (d - 0.4) * 3 + dy * e * reach * sp;
+        const y = oy + v * ph - b * (d - 0.4) * rise + dy * e * reach * sp;
         cx.globalAlpha = Math.min(1, k * (0.35 + 0.65 * d)) * (still ? 1 : 0.88 + 0.12 * Math.sin(s * 0.8 + ph0)) * (1 - e * 0.7);
         const r = 1 + d * 1.2 * (1 + e);
         cx.fillRect(x, y, r, r);

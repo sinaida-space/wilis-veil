@@ -1,17 +1,18 @@
 // The Versions hero: the moment every version retells differently, Giselle falling among the villagers
 // (Les Beautés de l'Opéra, 1845), in points beside the lede. At rest it only breathes; as the page scrolls on,
-// the picture bursts apart, and it gathers again on the way back. Only on wide screens, where the hero has room.
+// the picture bursts apart, and it gathers again on the way back.
 import { breathe } from './breath.js';
 
 const cv = document.getElementById('lw-pic');
 const hero = cv && cv.closest('.lw-hero');
 const slot = hero && hero.querySelector('.lw-slot');
-if (cv && slot && matchMedia('(min-width: 861px)').matches) {
+if (cv && slot) {
   breathe(cv, {
     src: 'assets/acts/act-mad-1845.webp',
     depth: 'assets/acts/act-mad-1845-depth.webp',
     mode: 'ink',
     follow: false,
+    rise: 16,                      // a deep breath: near figures rise and settle against the trees
     // The picture keeps to its slot in the grid; the canvas covers the whole hero and reaches below it,
     // so the points have room to fly.
     place: () => {
