@@ -17,9 +17,14 @@
 .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .wv-foot .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 0 0 6px; }
 /* The footer lily opens a playlist: drawn larger, with room round it, so it reads as something to press. */
-.wv-foot .wv-brand { gap: 14px; padding: 8px 0 16px; }
-.wv-foot .wv-brand .lily { width: 30px; height: 38px; padding: 4px; box-sizing: content-box; margin-left: -4px; cursor: pointer; transition: transform 0.4s ease; }
+.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 16px 0 28px; }
+/* The name stands as tall as the lily: at 37 px its letters rise about 27 px, the height of the drawn lily. The lily has no
+   baseline, so it sits on the name's baseline by its bottom edge, and the tops meet. */
+.wv-foot .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+.wv-foot .wv-brand .lily { width: 24px; height: 30px; margin: 0; cursor: pointer; transition: transform 0.4s ease; }
 .wv-foot .wv-brand .lily:hover { transform: rotate(-6deg); }
+/* Drawn large, the lily needs a heavier line to stand beside the bold name. */
+.wv-foot .wv-brand .lily .o { stroke-width: 2; } .wv-foot .wv-brand .lily .h { stroke-width: 1; }
 .wv-foot .wv-ver { margin-top: 10px; color: var(--grey); font-size: 12px; }
 .wv-legal { max-width: 60rem; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(207, 204, 197, 0.12); color: var(--grey); font-size: 12px; line-height: 18px; }
 .wv-legal p { max-width: 78ch; font-size: 12px; line-height: 18px; }

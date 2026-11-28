@@ -12,7 +12,7 @@ Open it here: [sinaida-space.github.io/wilis-veil](https://sinaida-space.github
 - WebGL2 turns public-domain prints of Giselle into fields of points of light.
 - All sound is synthesised live with the Web Audio API. The site has no audio files.
 - The cover picture was made with Midjourney.
-- The music I listened to while making the site, apart from the score of Giselle: [a playlist on Spotify](https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy).
+- The music I listened to while making the site, apart from the score of Giselle, obviously: [a playlist on Spotify](https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy).
 - Typefaces: Inter and Geist Pixel, both under the SIL Open Font License.
 
 ## Depth maps
