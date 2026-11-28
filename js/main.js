@@ -13,6 +13,8 @@ import { ARCHIVE } from './archive.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
+// The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
+if (!location.hash) location.replace('theatre.html');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
