@@ -2,6 +2,7 @@
  *   2. console greeting and a hidden giselle() command
  *      humans() prints the maker's humans.txt; dance() opens the 8-bit game (js/deadance.js)
  *   3. "Pairs": a matching-pairs memory game, opened from the lily in the frame ([data-egg]) or with openGame()
+ *   4. Giselle's playlist: the lily in the footer, or playlist() in the console; the name in the footer goes back to the top
  * Hints: the console greeting names giselle(); humans.txt names the lily.
  */
 // ---- 2. Console ----
@@ -28,7 +29,7 @@ console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #cfccc
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
-  'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker. The lily in the frame hides a game of pairs.',
+  'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker, playlist() for the music behind the cover. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
 
 // ---- 3. Pairs ----
@@ -241,5 +242,73 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   e.preventDefault(); e.stopImmediatePropagation(); openGame(el);
 }, true);
+
+// ---- 4. Giselle's playlist ----
+// A small window in the style of Pairs. The playlist is only linked: nothing from Spotify loads on the site.
+const PLAYLIST = 'https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy';
+const PL = {
+  title: 'Giselle’s playlist',
+  text: 'Giselle loved music and dancing more than anything. This playlist is the music that inspired the cover of Wili’s Veil.',
+  listen: 'Listen on Spotify ↗',
+  back: 'Back to Wili’s Veil',
+};
+const plCss = `
+.pl { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 5, 0.86); font-family: var(--font, system-ui, sans-serif); }
+.pl-box { width: min(440px, 100%); background: #050505; color: #f6f6f6; border: 1px solid #737373; padding: 20px; }
+.pl h2 { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; letter-spacing: .02em; font-size: 22px; margin: 0 0 12px; }
+.pl p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: #cccccc; }
+.pl-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.pl-row a, .pl-row button { flex: 1 1 160px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  font: 15px "PgPixel", "Geist Pixel", monospace; color: #f6f6f6; background: #050505; border: 1px solid #737373; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.pl-row a { background: #f6f6f6; color: #050505; border-color: #f6f6f6; }
+.pl-row button:hover { background: #f6f6f6; color: #050505; }
+.pl-row a:hover { background: #cfccc5; }
+.pl a:focus-visible, .pl button:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
+@font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
+`;
+function openPlaylist(from) {
+  if (document.querySelector('.pl')) return;
+  const prev = from && from.focus ? from : document.activeElement;
+  const style = document.createElement('style'); style.textContent = plCss; document.head.appendChild(style);
+  const root = document.createElement('div');
+  root.className = 'pl';
+  root.innerHTML = `<div class="pl-box" role="dialog" aria-modal="true" aria-labelledby="pl-t">
+    <h2 id="pl-t">${PL.title}</h2><p>${PL.text}</p>
+    <div class="pl-row"><a href="${PLAYLIST}" target="_blank" rel="noopener">${PL.listen}</a><button type="button">${PL.back}</button></div></div>`;
+  document.body.appendChild(root);
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === 'Tab') {                                   // keep Tab inside the window
+      const a = root.querySelector('a'), b = root.querySelector('button');
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); }
+      else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
+    }
+    e.stopPropagation();
+  };
+  function close() {
+    window.removeEventListener('keydown', onKey, true);
+    root.remove(); style.remove();
+    if (prev && prev.focus && document.contains(prev)) prev.focus();
+  }
+  window.addEventListener('keydown', onKey, true);
+  root.querySelector('button').addEventListener('click', close);
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });   // a tap outside the window closes it
+  root.querySelector('a').focus();
+}
+window.playlist = function playlist() {
+  console.log('%cGiselle’s playlist: the music that inspired the cover.\n' + PLAYLIST, 'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
+  return '♫';
+};
+
+// The footer: the lily opens the playlist, the name scrolls back to the top of the page (or of the sheet it sits in).
+document.addEventListener('click', (e) => {
+  const brand = e.target.closest && e.target.closest('.wv-foot .wv-brand');
+  if (!brand) return;
+  e.preventDefault();
+  if (e.target.closest('svg')) { openPlaylist(brand); return; }
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  for (let n = brand.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) n.scrollTo({ top: 0, behavior });
+  window.scrollTo({ top: 0, behavior });
+});
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Théophile Gautier, "Le Spectre de la rose", 1837) */

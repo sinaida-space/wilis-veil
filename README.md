@@ -30,5 +30,3 @@ The site rests on more than 250 sources: the 1841 libretto and score, schola
 - Code: Apache License 2.0, see [LICENSE](LICENSE).
 - Texts and concept: © 2026 Sinaida Krivchenko, all rights reserved.
 - Images and quoted material belong to their holders. Each one is listed with its licence on the [Sources](sources.html) page.
-
-<!-- Je suis le spectre d'une rose que tu portais hier au bal. -->
