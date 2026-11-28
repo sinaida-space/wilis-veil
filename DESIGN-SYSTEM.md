@@ -64,7 +64,7 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 - `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
 - Every page carries the same top bar: the lily (it opens the Pairs game) and the wordmark home on the left; Search and Menu on the right as two quiet pills. The stage pages (the walk, Through the veil) keep their scene controls in the same bar. The Menu sheet is the same everywhere: chapters, the walk, readings, then the reading links. Behaviour in `js/wings.js` and `js/site-search.js`, styles in `css/chrome.css`.
 - Search by meaning is on every page: the Search pill or the `/` key.
-- Poster pages (contents, Ballet 101, How Giselle changed, the gramophone, the struck set) set the title up the left edge, one column per line (`.v-title`). Long reading pages (From the other side, Sources, Read as text, Privacy) set it across the top in the printed dot texture (`.print`). Phones set every title across the top.
+- Poster pages (contents, Ballet 101, Versions, the gramophone, the struck set) set the title up the left edge, one column per line (`.v-title`). Long reading pages (From the other side, Sources, Read as text, Privacy) set it across the top in the printed dot texture (`.print`). Phones set every title across the top.
 - Lists carry no numbers such as 01, 02, 03. The current item carries a small square.
 - Every reading page ends on the same three-column footer: about, pages, contact, then the legal line.
 

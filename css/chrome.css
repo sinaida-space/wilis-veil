@@ -47,17 +47,17 @@
 .doc .mn-links a:hover { text-decoration: underline; }
 
 /* One top bar on every page: the lily (it opens a small game) and the wordmark home on the left, Search and Menu on
-   the right as two quiet pills. The contents page (.nv-bar) and the stage pages (.shell) use the same sizes. */
-.wv-top { justify-content: space-between; align-items: center; min-height: 52px; padding-top: env(safe-area-inset-top); padding-bottom: 0; background: rgba(0, 0, 0, 0.9); border-bottom: 1px solid rgba(207, 204, 197, 0.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+   the right as two plain words. The contents page (.nv-bar) and the stage pages (.shell) use the same sizes. */
+.wv-top { justify-content: space-between; align-items: center; min-height: 52px; padding-top: env(safe-area-inset-top); padding-bottom: 0; background: rgba(0, 0, 0, 0.9); border-bottom: 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .wv-brand-row { display: flex; align-items: center; gap: 6px; }
 .wv-lily { display: inline-flex; padding: 0; color: var(--paper); background: none; border: 0; cursor: pointer; }
 .wv-lily .lily { transition: transform 0.4s ease; }
 .wv-lily:hover .lily, .wv-lily:focus-visible .lily { transform: rotate(-6deg); }
 .wv-top .wv-home { font-size: 17px; font-weight: 800; }
-.wv-r { display: flex; gap: 8px; }
-.wv-btn, .wv-top .wv-menu-btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--paper); background: none; border: 1px solid rgba(207, 204, 197, 0.4); border-radius: 999px; padding: 7px 14px; cursor: pointer; white-space: nowrap; transition: background 0.2s, color 0.2s; }
-.wv-btn:hover, .wv-top .wv-menu-btn:hover, .wv-top .wv-menu-btn[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
-.wv-btn kbd { font: inherit; opacity: 0.55; margin-left: 6px; }
+.wv-r { display: flex; gap: 24px; }
+.wv-btn, .wv-top .wv-menu-btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--paper); background: none; border: 0; border-radius: 0; padding: 12px 0; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+.wv-btn:hover, .wv-top .wv-menu-btn:hover, .wv-top .wv-menu-btn[aria-expanded="true"] { color: var(--silver); }
+.wv-btn kbd { display: none; }
 .wv-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 @media (max-width: 600px) { .wv-btn kbd { display: none; } }
 
@@ -80,8 +80,8 @@ html.sr-open { overflow: hidden; }
 .sr-q::-webkit-search-cancel-button { display: none; }
 .sr-note { margin-top: 24px; font-size: 15px; color: var(--silver); }
 .sr-try { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.sr-try button { font-size: 15px; padding: 6px 14px; border: 1px solid rgba(207, 204, 197, 0.3); border-radius: 999px; }
-.sr-try button:hover { border-color: var(--paper); }
+.sr-try button { font-size: 15px; padding: 6px 0; margin-right: 16px; color: var(--silver); text-decoration: underline; text-decoration-color: rgba(207, 204, 197, 0.35); text-underline-offset: 4px; }
+.sr-try button:hover { color: var(--paper); }
 .sr.has .sr-note, .sr.has .sr-try { display: none; }
 .sr-count { margin-top: 32px; font-size: 14px; color: var(--grey); }
 .sr-res { margin-top: 8px; border-top: 1px solid rgba(207, 204, 197, 0.2); }
@@ -101,11 +101,14 @@ html.sr-open { overflow: hidden; }
   .sr-t { font-size: 20px; line-height: 28px; margin-top: 4px; }
 }
 
-/* Poster pages (contents, Ballet 101, How Giselle changed, the gramophone, the struck set): the title stands up the
+/* Poster pages (contents, Ballet 101, Versions, the gramophone, the struck set): the title stands up the
    left edge, read bottom to top, one column per line, as on Hofmann's Giselle poster. Phones keep it across the top. */
 @media (min-width: 861px) {
   .v-title { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: var(--vT, 112px); line-height: 0.8; font-weight: 900; letter-spacing: -0.05em; margin: 0; }
   .v-title > span { display: block; }
 }
+
+/* The printed dot texture of the long reading titles, also on the contents page (which does not load main.css). */
+.print { filter: url(#print); }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */

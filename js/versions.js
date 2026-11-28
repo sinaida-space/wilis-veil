@@ -133,7 +133,7 @@ export const VERSIONS = [
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'], ctx: 'In its time',
   trailer: 'Materials', none: 'No official video found', official: 'Official channel',
   notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
-  privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Through a prism', prismNote: 'One lens, every version side by side. A name opens that version.', all: 'Every version' };
+  privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Side by side', prismNote: 'One lens, every version side by side. A name opens that version.', all: 'Every version' };
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
 import { PRISMS, brief } from './prisms.js';

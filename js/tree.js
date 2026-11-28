@@ -1,6 +1,6 @@
 // How the versions are related (comments 86, 90, 91): staged again, rebuilt from records, retold, and shared hands.
 // Every link states its reason, taken from the version texts in js/versions.js (and through them from the cited
-// sources); no link is listed that those texts do not name. On prism.html the reasons fill the panel beside the
+// sources); no link is listed that those texts do not name. On versions.html the reasons fill the panel beside the
 // version list.
 
 const NB = '\u00a0';
@@ -41,7 +41,7 @@ export const LINKS = [
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // The line of a version back to 1841: its parents (the first link that is not shared), each step with its reason,
-// and the versions it shares hands with. Written into the panel beside the version list on prism.html.
+// and the versions it shares hands with. Written into the panel beside the version list on versions.html.
 export function lineage(LIST) {
   const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
   const byId = new Map(LIST.map((v, i) => [v.id, i]));

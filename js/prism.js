@@ -1,4 +1,4 @@
-// Giselle's evolution (comment 91): the 1841 story in its two acts (js/spine.js), then every version on a line of
+// Versions: the 1841 story in its two acts (js/spine.js), then every version on a line of
 // time that the vertical scroll carries sideways. Each version's year stands as high as the number of the nine
 // elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes.
 import { VERSIONS, openVersion, openPrism } from './versions.js';

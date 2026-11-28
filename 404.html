@@ -35,24 +35,25 @@
 @media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
-.struck-credit { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
-.struck-main { position: relative; min-height: calc(100svh - 64px); display: grid; align-items: end; overflow: hidden; }
 #struck { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.struck-grid { position: relative; background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.82) 22%); padding-top: calc(var(--bl) * 8); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: calc(var(--bl) * 2); padding-left: var(--gutter); padding-right: var(--gutter); padding-bottom: calc(var(--bl) * 8); }
-.struck-eye { grid-column: 1 / span 3; margin: 0 0 calc(var(--bl) * 2); font-size: 15px; line-height: 22px; font-weight: 700; letter-spacing: 0.02em; color: var(--silver); border-top: 1px solid var(--paper); padding-top: var(--bl); }
-.struck-grid h1 { grid-column: 1 / span 9; margin: 0 0 calc(var(--bl) * 3); font-size: clamp(48px, 9vw, 128px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; }
-.struck-lead { grid-column: 1 / span 6; margin: 0 0 calc(var(--bl) * 3); font-size: 18px; line-height: 29px; color: #dedbd5; max-width: none; }
-.doc .struck-links { grid-column: 8 / span 5; align-self: end; list-style: none; margin: 0 0 calc(var(--bl) * 3); padding: 0; border-top: 1px solid rgba(207, 204, 197, 0.4); }
-.struck-links li { margin: 0; font-size: 18px; line-height: 29px; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
+/* The poster: 404 stands up the left edge, the words sit at the top beside it, the village fades behind. */
+.struck-main { position: relative; min-height: calc(100svh - 52px); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--gutter) * 1.5); padding: 0 var(--gutter) calc(var(--bl) * 3) 0; overflow: hidden; }
+.doc h1.struck-404 { position: relative; z-index: 1; grid-row: 1 / span 2; align-self: end; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: min(calc((100svh - 96px) / 1.95), 40vw); line-height: 0.8; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
+/* the village dims where the words stand, so they read */
+.struck-main::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.8) 42%, rgba(0, 0, 0, 0) 72%); }
+.struck-top { position: relative; z-index: 1; padding-top: calc(var(--bl) * 5); max-width: 34rem; }
+.doc .struck-lead { margin: 0 0 calc(var(--bl) * 2); font-size: 20px; line-height: 28px; font-weight: 500; color: var(--paper); max-width: none; }
+.doc .struck-links { list-style: none; margin: calc(var(--bl) * 4) 0 0; padding: 0; max-width: 22rem; border-top: 1px solid rgba(207, 204, 197, 0.4); }
+.doc .struck-links li { margin: 0; font-size: 18px; line-height: 29px; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
 .struck-links a { display: block; padding: var(--bl) 0; color: var(--paper); text-decoration: none; }
 .struck-links a:hover, .struck-links a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .struck-links a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-@media (max-width: 760px) { .struck-eye, .struck-grid h1, .struck-lead, .doc .struck-links { grid-column: 1 / -1; } }
-@media (min-width: 861px) {
-  .struck-grid h1.v-title { --vT: min(calc((100svh - 220px) / 5.6), 9vw); grid-column: 1 / span 3; grid-row: 1 / span 3; align-self: end; margin-bottom: calc(var(--bl) * 3); }
-  .struck-eye { grid-column: 4 / span 4; grid-row: 1; align-self: end; }
-  .struck-lead { grid-column: 4 / span 4; grid-row: 2; }
-  .doc .struck-links { grid-column: 9 / span 4; grid-row: 2; }
+.struck-credit { position: relative; z-index: 1; grid-column: 2; align-self: end; margin: calc(var(--bl) * 4) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
+@media (max-width: 600px) {
+  .struck-main { grid-template-columns: 1fr; grid-template-rows: auto; padding: 0 var(--gutter) calc(var(--bl) * 3); }
+  .doc h1.struck-404 { grid-row: auto; writing-mode: horizontal-tb; transform: none; font-size: 44vw; margin-top: calc(var(--bl) * 3); }
+  .struck-credit { grid-column: 1; }
+  .struck-main::after { background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.88) 30%, rgba(0, 0, 0, 0.92)); }
 }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
@@ -86,7 +87,7 @@
           <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
           <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
-          <li><a class="mn-a" href="prism.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
           <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
@@ -122,17 +123,18 @@
 </div>
 <main id="main" class="struck-main">
   <canvas id="struck" aria-hidden="true"></canvas>
-  <div class="struck-grid">
-    <p class="struck-eye">Act&nbsp;404</p>
-    <h1 class="v-title"><span>The set</span> <span>was&nbsp;struck</span></h1>
-    <p class="struck-lead">This page has&nbsp;left the&nbsp;stage. Its&nbsp;flats have gone up into the&nbsp;flies, like the&nbsp;village of&nbsp;Act&nbsp;I behind these words.</p>
+  <h1 class="struck-404"><span class="sr">Page not found, </span>404</h1>
+  <div class="struck-top">
+    <p class="struck-lead">Looks like you’ve ended up like Albrecht at&nbsp;the&nbsp;end of&nbsp;Act&nbsp;I.</p>
+    <p class="struck-lead">Don’t stay here mourning. Check the&nbsp;(hopefully still alive) resources and&nbsp;links&nbsp;below.</p>
     <ul class="struck-links">
+      <li><a href="index.html">The&nbsp;contents</a></li>
       <li><a href="walk.html">Back to&nbsp;the&nbsp;walk</a></li>
       <li><a href="text.html">Read the&nbsp;guide as&nbsp;text</a></li>
       <li><a href="sources.html">Sources</a></li>
     </ul>
-    <p class="struck-credit">Giselle’s village, vignette by&nbsp;Jules Collignon, Les Beautés de&nbsp;l’Opéra, 1845. Internet Archive. Public&nbsp;domain.</p>
   </div>
+  <p class="struck-credit">Giselle’s village, vignette by&nbsp;Jules Collignon, Les Beautés de&nbsp;l’Opéra, 1845. Internet Archive. Public&nbsp;domain.</p>
 </main>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
@@ -142,7 +144,7 @@
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="prism.html">Versions</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="walk.html">The walk</a></li><li><a href="theatre.html">Through the&nbsp;veil</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

@@ -206,4 +206,8 @@ menu.addEventListener('click', (e) => {
 const toSearch = (from) => { if (!ov.isOpen) ov.open(from); fq.focus(); };
 document.querySelectorAll('.nv-search').forEach((b) => b.addEventListener('click', () => toSearch(b)));
 addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); toSearch(); } });
+// Once the dots of the reveal have closed, the screen is lifted for good, so the text at rest is always solid, even
+// where a browser keeps the last frame's mask.
+addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.target.classList.add('inked'); }, true);
+
 // Je suis le spectre d'une rose que tu portais hier au bal.
