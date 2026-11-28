@@ -6,7 +6,7 @@ The site is a static web page with a WebGL2 scene and sound synthesised in the b
 
 ## Pages
 
-- [Guide](index.html): the contents, rooms of the 1841 theatre; [Walk](walk.html): the interactive walk, in two acts, with a menu of essays and archive material.
+- [Guide](index.html): the contents, rooms of the 1841 theatre; [The walk](theatre.html): every scene of Giselle as a print in depth, in two acts.
 - [Read as text](text.html): the guide's content as plain text.
 - [Sources](sources.html): archive material with the licence of each item.
 - [Privacy](privacy.html): what the site stores in the browser.
