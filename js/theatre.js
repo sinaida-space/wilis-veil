@@ -383,7 +383,7 @@ async function go(n) {
   history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
   fillText();
   requestAnimationFrame(layout);
-  $('credit').textContent = PAINTINGS[S.pic].credit;
+  $('credit').textContent = `${PAINTINGS[S.pic].credit} Drawn in\u00a0points by\u00a0code, with depth estimated from the\u00a0print.`;
   if (S.pic === curPic) { if (cur) placeMarks(cur); return; }   // same print, new scene: its own marks
   curPic = S.pic;
   const next = await getSet(S.pic);
