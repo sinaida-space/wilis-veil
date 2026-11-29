@@ -1,0 +1,19 @@
+/* TEAM */
+Maker: Sinaida Krivchenko
+Role: concept, design, text, code, sound
+Site: https://sinaida.eu
+Contact: https://sinaida.eu/#contact
+Location: Prague, Czechia
+
+/* THANKS */
+Adolphe Adam, for the score of Giselle (1841).
+Théophile Gautier and Jules-Henri Vernoy de Saint-Georges, for the libretto.
+Jean Coralli and Jules Perrot, for the first choreography.
+The archives and libraries whose public-domain material is used here; each item and its licence is listed in sources.html.
+
+/* SITE */
+Standards: HTML5, CSS3, JavaScript (ES modules), WebGL2, Web Audio API
+Components: no build step, no frameworks, sound synthesised live in the browser
+Hidden: console commands, a game of pairs under the lily, and a dance among the crosses.
+
+Je suis le spectre d'une rose que tu portais hier au bal.

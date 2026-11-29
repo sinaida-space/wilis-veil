@@ -1,0 +1,30 @@
+# Wili's Veil. Every crawler, AI crawlers included, is welcome.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# Base URL: see index.html.
+Sitemap: https://sinaida-space.github.io/wilis-veil/sitemap.xml

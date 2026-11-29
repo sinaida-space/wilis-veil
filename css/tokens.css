@@ -1,0 +1,50 @@
+/* Wili's Veil design tokens: the single source for colour, type, spacing and the grid. css/main.css imports this
+   file; DESIGN-SYSTEM.md explains each value. After Hofmann's Giselle poster (1959): black ground, light grotesque. */
+:root {
+  --font: "Inter", system-ui, sans-serif;   /* the one font switch */
+  --ink: #000;
+  --paper: #cfccc5;
+  --silver: #a29f99;
+  --grey: #7d7a75;
+  --bl: 8px;
+  --gutter: clamp(16px, 2.2vw, 36px);
+  --small: 13px;
+  --T: min(40vh, 21vw);                      /* the title's size */
+  --col: calc(var(--T) * 0.8);               /* the width of one title column */
+  --cols: 2;                                 /* desktop: one column per word */
+}
+
+/* Gaslight: one muted tint per place, used as a thin rule or a 3 px edge, never as a fill behind text. */
+:root {
+  --tint-act1: #c9a46c;        /* warm amber */
+  --tint-act2: #8fa5c2;        /* moon blue */
+  --tint-foyer: #c3a0a4;       /* rose */
+  --tint-archive: #a68e70;     /* sepia */
+  --tint-auditorium: #b5736a;  /* red velvet, apart from the amber of Act I */
+  --tint-rue: #93a98b;         /* gas green */
+  --tint-backstage: #a39dbb;   /* lavender */
+  --tint-pit: #a99a58;         /* brass */
+}
+
+/* The magazine page (the gate, the rooms, the plan): paper and ink, a 12-column grid. */
+:root {
+  --pp: #f2f0ec;   /* paper */
+  --pi: #0b0b0b;   /* ink */
+  --pg: #57554f;   /* grey on paper */
+  --g: 40px;       /* page margin of the magazine grid */
+  --grid-cols: 12;
+  --grid-gap: 24px;
+}
+
+/* Motion: one stage curve for every set, sheet and fade (fast start, long settle, like a flat flown in). */
+:root {
+  --ease-stage: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Text on the night ground of the prism page. */
+:root {
+  --night-text: #dedbd5;   /* body text on night */
+  --moon-note: #b9c6d8;    /* small notes in moon blue */
+  --moon-label: #9fb0c8;   /* uppercase labels */
+  --moon-text: #dfe6f0;    /* links and names in moon blue */
+}

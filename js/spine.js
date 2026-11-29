@@ -1,0 +1,73 @@
+// The story spine (comment 91): the plot of the 1841 libretto in six steps, and the turns later versions take at
+// each step. Every turn is a sentence that the text it cites states; the version ids are those of js/versions.js.
+// Versions not named at a step stage it as in 1841, or the sources this guide holds do not say.
+
+const S = {
+  gautier: { t: 'Gautier and Saint-Georges, Giselle, libretto (1841), French Wikisource', u: 'https://fr.wikisource.org/wiki/Giselle' },
+  mac: { t: 'Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', u: 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers' },
+  ps: { t: 'Petipa Society, Giselle', u: 'https://petipasociety.com/giselle' },
+  goldner: { t: 'Goldner, N. (1982, November 18), Messing up a classic, The Christian Science Monitor', u: 'https://www.csmonitor.com/1982/1118/111803.html' },
+  kisselgoff: { t: 'Kisselgoff, A. (1982, November 10), The New York Times, reproduced on Giselle history', u: 'https://naomi-gisellehistory.blogspot.com/2012/03/ny-times-review-cullberg-giselle.html' },
+  parry: { t: 'Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs', u: 'https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/' },
+  eifman: { t: 'Eifman Ballet, Red Giselle (official)', u: 'https://eifmanballet.com/performances/5' },
+  enb: { t: 'English National Ballet, five things to know about Akram Khan’s Giselle (official)', u: 'https://www.ballet.org.uk/blog/five-things-you-should-know-about-akram-khans-giselle/' },
+  btgKhan: { t: 'British Theatre Guide, Akram Khan’s Giselle', u: 'https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728' },
+  btgMasilo: { t: 'Liber, V., Dada Masilo’s Giselle, British Theatre Guide', u: 'https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243' },
+  harss: { t: 'Harss, M. (2019, November 24), Bolshoi Ballet, Giselle, Dancetabs', u: 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/' },
+  vass: { t: 'Vass-Rhee, F., Reconciling Giselle, Kent Academic Repository', u: 'https://kar.kent.ac.uk/66298/' },
+  tome: { t: 'Tomé, L. (2025), Alicia Alonso’s Giselle, Smith ScholarWorks', u: 'https://scholarworks.smith.edu/dance_books/1/' },
+  lifarF: { t: 'Fondation Serge Lifar, the French period', u: 'https://www.sergelifar.org/en/biography/the-french-period/' },
+  lifar42: { t: 'Lifar, S. (1942), Giselle, apothéose du ballet romantique, Paris: Albin Michel', u: '' },
+  opera: { t: 'Opéra national de Paris, Giselle 2027 (official)', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle' },
+  skeaping: { t: 'English National Ballet, Mary Skeaping’s research into recreating Giselle (official)', u: 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/' },
+};
+
+export const BEATS = [
+  { key: 'dance', title: 'She lives to dance', text: 'Giselle, a peasant girl in a German village, loves dancing more than anything. Her mother warns her about the Wilis.', src: [S.gautier] },
+  { key: 'lie', title: 'A duke in disguise', text: 'Albrecht, a duke engaged to Bathilde, courts her as the villager Loys.', src: [S.gautier] },
+  { key: 'mask', title: 'The unmasking', text: 'Hilarion, the gamekeeper who loves her, proves who Loys really is.', src: [S.gautier] },
+  { key: 'death', title: 'Madness and death', text: 'The truth breaks her mind and her heart. She takes up his sword, her mother takes it away, and Giselle dies in her mother’s arms.', src: [S.gautier] },
+  { key: 'wilis', title: 'Among the Wilis', text: 'Myrtha, queen of the Wilis, calls the dead girl into the ring of brides who dance men to death. They waltz Hilarion to the edge of the lake, and he falls in.', src: [S.gautier] },
+  { key: 'dawn', title: 'Dawn and forgiveness', text: 'Her love keeps Albrecht dancing until dawn, when the Wilis must go. She points him to Bathilde and vanishes among the flowers. He lives.', src: [S.gautier] },
+];
+
+// Each turn's kind of change decides the side its thread leaves the braid on (js/braid-gl.js).
+export const KINDS = [
+  { key: 'world', name: 'Place and staging' },
+  { key: 'people', name: 'Who they are' },
+  { key: 'death', name: 'How she dies' },
+  { key: 'end', name: 'How it ends' },
+];
+
+export const TURNS = [
+  { beat: 'dance', v: 'ek', kind: 'people', text: 'Giselle is a village eccentric in a beret, a pullover and bare feet.', src: [S.goldner] },
+  { beat: 'dance', v: 'dth', kind: 'world', text: 'The village moves to Louisiana before the Civil War, and Giselle does needlework to earn extra money.', src: [S.parry] },
+  { beat: 'dance', v: 'eifman', kind: 'people', text: 'The heroine is the real ballerina Olga Spessivtseva, who lived through the revolution and emigrated.', src: [S.eifman] },
+  { beat: 'dance', v: 'khan', kind: 'world', text: 'Giselle is one of the Outcasts, migrant workers who live by a huge wall.', src: [S.enb] },
+  { beat: 'dance', v: 'masilo', kind: 'world', text: 'The village is in rural South Africa.', src: [S.btgMasilo] },
+  { beat: 'dance', v: 'ratmansky', kind: 'people', text: 'Giselle is not sickly and can be rather mischievous.', src: [S.harss] },
+  { beat: 'lie', v: 'lifar', kind: 'people', text: 'Lifar wanted Albrecht to have an ideal. Its symbol: his death for love.', src: [S.lifarF] },
+  { beat: 'lie', v: 'alonso', kind: 'people', text: 'Albrecht stands for the court, “the exploiting classes”.', src: [S.tome] },
+  { beat: 'lie', v: 'khan', kind: 'people', text: 'Albrecht is one of the Landlords, who own the factory.', src: [S.enb] },
+  { beat: 'lie', v: 'inger', kind: 'people', text: 'Giselle and Bathilde both love Albrecht, and jealousy and revenge run through both women.', src: [S.opera] },
+  { beat: 'mask', v: 'alonso', kind: 'people', text: 'Hilarion is less of a brute blinded by jealousy.', src: [S.tome] },
+  { beat: 'mask', v: 'ek', kind: 'people', text: 'Hilarion, in a grey suit, dances Giselle’s big solo.', src: [S.kisselgoff] },
+  { beat: 'mask', v: 'khan', kind: 'people', text: 'Hilarion is a fixer, a go-between for the Landlords.', src: [S.btgKhan] },
+  { beat: 'death', v: 'alonso', kind: 'death', text: 'She dies by the sword.', src: [S.mac] },
+  { beat: 'death', v: 'skeaping', kind: 'death', text: 'Her heart gives out from the shock, as Anna Pavlova played it.', src: [S.skeaping] },
+  { beat: 'death', v: 'eifman', kind: 'death', text: 'The ballerina breaks down and ends up in a sanatorium.', src: [S.eifman] },
+  { beat: 'death', v: 'dawson', kind: 'death', text: 'A shock exposes a weakness in a robust Giselle.', src: [S.vass] },
+  { beat: 'death', v: 'khan', kind: 'death', text: 'Hilarion murders her.', src: [S.btgKhan] },
+  { beat: 'wilis', v: 'petipa', kind: 'world', text: 'The dances of the Wilis grow into an elaborate Grand Pas des Wilis.', src: [S.ps] },
+  { beat: 'wilis', v: 'skeaping', kind: 'world', text: 'A fugue for the Wilis from Adam’s score returns.', src: [S.mac] },
+  { beat: 'wilis', v: 'ek', kind: 'world', text: 'The graveyard becomes a mental institution: the Wilis are patients, and Myrtha is their chief nurse.', src: [S.goldner] },
+  { beat: 'wilis', v: 'pnb', kind: 'world', text: 'The grave has no cross, which was seen as “too religious”.', src: [S.mac] },
+  { beat: 'wilis', v: 'khan', kind: 'people', text: 'The Wilis are ghosts of factory workers who seek revenge, and they beat and stab Hilarion to death.', src: [S.btgKhan] },
+  { beat: 'wilis', v: 'masilo', kind: 'people', text: 'Myrtha is a sangoma, a healer, and the Wilis are spirit ancestors.', src: [S.btgMasilo] },
+  { beat: 'dawn', v: 'petipa', kind: 'end', text: 'In the 1899 notation of the St Petersburg staging, Albrecht collapses and dies.', src: [S.mac] },
+  { beat: 'dawn', v: 'lifar', kind: 'end', text: 'Bathilde and the hunters do not return, and Albrecht ends as a spectre.', src: [S.lifar42] },
+  { beat: 'dawn', v: 'ek', kind: 'end', text: 'Albrecht ends naked in the real world, and Hilarion gives him a blanket.', src: [S.kisselgoff] },
+  { beat: 'dawn', v: 'masilo', kind: 'end', text: 'There is no forgiveness in her heart.', src: [S.btgMasilo] },
+];
+
+// Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

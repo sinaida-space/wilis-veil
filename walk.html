@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The walk · Wili’s Veil</title>
+<meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta name="author" content="Sinaida Krivchenko">
+<link rel="author" href="https://sinaida.eu">
+<!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/walk.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="The walk · Wili’s Veil">
+<meta property="og:description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/walk.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+  <filter id="print-s" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="5" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.35 0 0 0 1.15" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.12"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="grained"/></feMerge>
+  </filter>
+  <filter id="print-g" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2 0 0 0 1.1" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in"/>
+  </filter>
+</svg>
+
+<canvas id="scene" tabindex="-1" aria-label="The village of Act I and the forest of Act II in points of light. The mouse wheel and the up and down arrow keys walk into each picture and on to the next scene, the scene bar moves between the scenes, Escape returns."></canvas>
+
+<!-- The frame: the wordmark home, the sound toggle and the menu. One place for every way out. -->
+<header class="shell" inert>
+  <div class="shell-brand"><button type="button" class="shell-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="shell-mark" href="./" aria-label="Wili’s Veil: back to the start">Wili’s&#8202;Veil</a></div><!-- the lily opens the game (js/eggs.js listens for [data-egg]); the wordmark goes home -->
+  <div class="shell-r">
+    <button id="snd" type="button" aria-pressed="false" aria-keyshortcuts="M">Sound <span class="snd-state">off</span></button>
+    <button id="menu-open" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button>
+  </div>
+</header>
+<div class="walkline" aria-hidden="true"><span></span></div>
+
+<div id="overlay" class="overlay wait" inert>
+  <main class="poster">
+    <h1 class="title print"><span>Wili’s</span> <span>Veil</span></h1>
+    <div class="details print-s">
+      <p class="lede">Walk through a&nbsp;village and a&nbsp;moonlit forest, make the choices every production of&nbsp;Giselle has to&nbsp;make, and find the Giselle that is&nbsp;yours.</p>
+      <button id="enter" class="enter" type="button"><span class="enter-text">Enter the forest</span><span class="enter-arrow" aria-hidden="true">→</span></button>
+      <p id="nogl" class="nogl" hidden>This forest needs WebGL2. A&nbsp;recent browser will open&nbsp;it.</p>
+    </div>
+  </main>
+</div>
+
+<footer class="bar bar-bottom print-s" inert>
+  <p class="credit">Created by Sinaida Krivchenko</p>
+</footer>
+
+<!-- Entry gate: a Swiss magazine page on the same paper and ink as the plan. Copy approved. -->
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
+  <div class="gate-in">
+    <p id="gate-title" class="gate-title print">Wili’s Veil</p>
+    <div class="gate-welcome">
+      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle.</p>
+      <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
+    </div>
+    <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
+    <fieldset class="choice">
+      <legend>Sound</legend>
+      <div class="seg">
+        <input type="radio" name="sound" id="sound-on" value="on" aria-describedby="sd-on"><label for="sound-on">With sound</label>
+        <input type="radio" name="sound" id="sound-off" value="off" aria-describedby="sd-off"><label for="sound-off">Without sound</label>
+      </div>
+      <div class="seg-notes">
+        <p id="sd-on">Procedural sound, made live in&nbsp;your browser for each place you&nbsp;visit.</p>
+        <p id="sd-off">Silence. The&nbsp;Sound button at&nbsp;the&nbsp;top turns it&nbsp;on&nbsp;later.</p>
+      </div>
+    </fieldset>
+    <fieldset class="choice" aria-describedby="graphics-note">
+      <legend>Graphics</legend>
+      <div class="seg">
+        <input type="radio" name="graphics" id="gfx-full" value="full" aria-describedby="gd-full"><label for="gfx-full">Full</label>
+        <input type="radio" name="graphics" id="gfx-light" value="light" aria-describedby="gd-light"><label for="gfx-light">Light</label>
+      </div>
+      <div class="seg-notes">
+        <p id="gd-full">Walk into the&nbsp;stage pictures in&nbsp;sharp relief, with wind in&nbsp;the&nbsp;trees and&nbsp;scenes that change in&nbsp;drifting light. For recent laptops and&nbsp;phones.</p>
+        <p id="gd-light">Walk into the&nbsp;stage pictures as&nbsp;one light relief with mist and drifting light. For older phones and built‑in&nbsp;graphics.</p>
+      </div>
+      <p id="graphics-note" class="choice-note">Light skips the heavier effects and keeps motion&nbsp;calm.</p>
+    </fieldset>
+    <p class="gate-privacy">No cookies, no tracking. Your choices stay on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a></p>
+    <div class="gate-go">
+      <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
+      <p id="go-hint" class="go-hint" aria-live="polite"></p>
+      <a class="gate-text" href="text.html">Older device, screen reader or&nbsp;just want to&nbsp;read? The same guide as&nbsp;plain&nbsp;text</a>
+      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen.<br>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
+    </div>
+    <div class="gate-progress" aria-hidden="true"><span id="gate-bar"></span></div>
+  </div>
+</div>
+
+<!-- The Salle Le Peletier: the contents as the theatre where Giselle premiered. Plan page, then the building. -->
+<section id="peletier" class="pel" role="dialog" aria-modal="true" aria-labelledby="pel-title" data-phase="plan" hidden>
+  <canvas id="pel-canvas" aria-hidden="true"></canvas>
+  <div class="pel-tags"></div>
+  <div class="pel-page">
+    <h2 id="pel-title" class="pel-title"><span>Le</span> <span>Peletier</span></h2>
+    <div class="pel-text">
+      <p class="pel-kicker">Paris Opéra, rue Le&nbsp;Peletier, 1821 to&nbsp;1873</p>
+      <p class="pel-facts">Giselle premiered here on&nbsp;28&nbsp;June 1841. The&nbsp;hall burned in&nbsp;October 1873.</p>
+      <p class="pel-facts">Auditorium 22.7&nbsp;m across, five tiers. Stage 27.9&nbsp;×&nbsp;31.8&nbsp;m, 13&nbsp;planes of&nbsp;scenery.</p>
+      <p class="pel-src">Plan after François Debret, 1821.</p>
+    </div>
+    <div class="pel-plan" aria-hidden="true"></div>
+    <div class="pel-act">
+      <nav class="pel-rooms" aria-label="Rooms">
+        <ul>
+          <li><button type="button" data-room="act1">Stage · Act&nbsp;I</button></li>
+          <li><button type="button" data-room="act2">Stage · Act&nbsp;II</button></li>
+          <li><a href="theatre.html">Through the&nbsp;veil · Every star holds a&nbsp;note</a></li>
+          <li><a href="another.html">From the&nbsp;other side</a></li>
+          <li><a href="versions.html">Versions · The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</a></li>
+          <li><a href="ballet-101.html">Ballet&nbsp;101 · How a&nbsp;ballet is&nbsp;built</a></li>
+          <li><button type="button" data-room="foyer">Foyer de&nbsp;la&nbsp;danse · Versions</button></li>
+          <li><button type="button" data-room="archive">Archive · Sources</button></li>
+          <li><button type="button" data-room="auditorium">Auditorium · Premiere night</button></li>
+          <li><button type="button" data-room="pit">Orchestra pit · Adam’s score</button></li>
+          <li><button type="button" data-room="backstage">Backstage · Machinery</button></li>
+          <li><button type="button" data-room="rue">Rue Le&nbsp;Peletier · The&nbsp;lost theatre</button></li>
+        </ul>
+      </nav>
+      <button id="pel-enter" class="pel-enter" type="button">Begin with Act&nbsp;I <span aria-hidden="true">→</span></button><!-- one way in, the walk at scene 1 -->
+    </div>
+  </div>
+  <section id="pel-foyer" class="pel-room" aria-labelledby="pel-foyer-h" hidden>
+    <h3 id="pel-foyer-h" tabindex="-1">Foyer de&nbsp;la&nbsp;danse</h3>
+    <p class="pel-word">Versions</p>
+    <ol class="vs-list" aria-label="Versions"></ol>
+    <h4 class="pel-sub">The&nbsp;Giselles</h4>
+    <ol class="vs-list" id="gs-list" aria-label="The Giselles"></ol>
+    <div class="pel-plates">
+      <figure><img data-src="archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp" alt="Young dancers in a rehearsal room, some stretching or resting, an older man leaning on a long cane at the centre." width="1111" height="1200"><figcaption>Edgar Degas, The&nbsp;Dance Class, 1874. The Metropolitan Museum of&nbsp;Art.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp" alt="Dancers and gentlemen in evening dress in a chandeliered foyer." width="1600" height="1199"><figcaption>Robert Staines after Eugène Lami, Foyer des&nbsp;acteurs à&nbsp;l’Opéra, 1845. New York Public Library.</figcaption></figure>
+    </div>
+    <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
+  </section>
+  <section id="pel-archive" class="pel-room" aria-labelledby="pel-archive-h" hidden>
+    <h3 id="pel-archive-h" tabindex="-1">Archive</h3>
+    <p class="pel-word"><a href="sources.html">Sources <span aria-hidden="true">→</span></a></p>
+    <button type="button" class="pel-book" aria-haspopup="dialog">Open the&nbsp;book</button>
+    <h4 class="pel-sub">Behind the&nbsp;story</h4>
+    <ol class="vs-list" id="bs-list" aria-label="Behind the story"></ol>
+    <div class="pel-plates">
+      <figure><img data-src="archive/peletier/carnavalet-maquette-facade-PM43-01.webp" alt="Model of the arcaded facade on rue Le Peletier." width="1600" height="1352"><figcaption>Model of&nbsp;the&nbsp;facade, Duclaux (maquettiste). Musée Carnavalet, CC0.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1865-marville-passage-opera-PH418.webp" alt="A long covered passage with a glass roof and a hanging lamp." width="1041" height="1600"><figcaption>Charles Marville, Passage de&nbsp;l’Opéra, rue Le&nbsp;Peletier, 1865 to&nbsp;1868. Musée Carnavalet.</figcaption></figure>
+      <figure><img data-src="archive/peletier/1875-leymonnerye-ruines-opera.webp" alt="Pencil drawing of the ruined arcade on rue Le Peletier, its arches boarded up." width="1483" height="1600"><figcaption>Léon Leymonnerye, ruins of&nbsp;the&nbsp;Opéra, March 1875. Musée Carnavalet.</figcaption></figure>
+    </div>
+    <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
+  </section>
+  <div class="pel-veil" aria-hidden="true"></div>
+</section>
+<!-- The album: the quiet hint, the station ribbon and the pinned cards. -->
+<!-- The menu: a Swiss page over everything, Esc closes it. -->
+<div id="menu" class="mn" data-own role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+        <li><button type="button" data-go="act1" data-nav="act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></button></li>
+        <li><button type="button" data-go="hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></button></li>
+        <li><button type="button" data-go="pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></button></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+        <li><button type="button" data-go="backstage">Machinery <span class="mn-sub">· How the stage worked</span></button></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+        <li><button type="button" data-go="walk">Walk <span class="mn-sub">· Back to&nbsp;where you were</span></button></li>
+        <li><button type="button" data-go="yours" aria-haspopup="dialog">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></button></li>
+        <li><button type="button" data-go="guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></button></li>
+        <li><button type="button" data-go="act2" data-nav="act2">Act&nbsp;II <span class="mn-sub">· The forest</span></button></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><button type="button" data-go="archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></button></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><button type="button" data-go="programme" aria-haspopup="dialog">Programme</button></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+        <li><button type="button" data-go="start">Start again</button></li>
+      </ul>
+      <h3>Settings</h3>
+      <button id="mn-motion" class="mn-toggle" type="button" aria-pressed="false">Reduce motion</button>
+      <h3>Controls</h3>
+      <p class="mn-hint" data-hint></p>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
+<div id="cards" class="cards"></div>
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Print" hidden>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button type="button" class="lb-close">Close</button>
+</div>
+<nav id="ribbon" class="ribbon" aria-label="Stations"><ol></ol><span class="bead" aria-hidden="true"></span></nav>
+<p id="hint" class="hint" data-hint>Scroll down for the next scene</p>
+
+<div id="hud" class="hud" hidden aria-hidden="true"></div>
+<!-- The scene bar: always in the same place while in an act. -->
+<nav id="scenes" class="scenes" aria-label="Scenes">
+  <button type="button" class="sm-open" id="sm-open" aria-expanded="false" aria-controls="sm-panel">More about this&nbsp;scene</button>
+  <section class="sm" id="sm-panel" role="region" aria-labelledby="sm-h" tabindex="-1" hidden><header><h2 id="sm-h">More about this&nbsp;scene</h2><button type="button" class="sm-x" id="sm-x">Close</button></header><div class="sm-body"></div></section>
+  <button type="button" class="sc-btn sc-prev" data-step="-1"><span aria-hidden="true">←</span> Previous</button>
+  <div class="sc-mid" aria-live="polite"><p class="sc-pos"></p><p class="sc-title"></p><p class="sc-line"></p></div>
+  <button type="button" class="sc-btn sc-next" data-step="1">Next <span aria-hidden="true">→</span></button>
+</nav>
+<!-- Cache: no ?v= stamps. GitHub Pages serves every file with max-age=600 and an ETag, so after a deploy
+     all files, ES module imports included, revalidate together within ten minutes; stamps on some URLs only mixed versions. -->
+<script src="js/sound.js"></script>
+<script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/deadance.js"></script>
+<script type="module" src="js/main.js"></script>
+<template id="wv-foot-tpl">
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.27</p>
+    </div>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+</template>
+<script type="module" src="js/walk-foot.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. -->

@@ -1,0 +1,129 @@
+// Versions in their own time: what surrounded each staging (the choreographer's road, the audience, the society
+// around it).
+// Every sentence is stated by the source in brackets. Each version is told by its own context, with no comparison
+// and no judgement. Shown in the Versions panel under "In its time"; the sources join the panel's list.
+const W = (t, u) => ({ t, u });
+// In-text citations become links: "(Homans, 2019)" or "(Khan in Berkeley News, 2019)" points at the source whose title
+// starts with that name. Runs on HTML that is already escaped.
+const SP = '(?:\\s|&nbsp;|\u00a0)';
+export function linkCites(html, sources) {
+  const done = new Set();
+  for (const w of sources) {
+    const key = w.t.split(/ \(|, /)[0];
+    if (key.length < 3 || done.has(key)) continue;
+    done.add(key);
+    const k = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, SP);
+    const re = new RegExp(`(?<![\\w>;])(${k}(?:${SP}et${SP}al\\.)?,${SP}(?:\\d{4}[a-z]?|n\\.d\\.))`, 'g');
+    const href = w.u.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    html = html.replace(re, `<a href="${href}" rel="noopener">$1</a>`);
+  }
+  return html;
+}
+const S = {
+  akc: W('Akram Khan Company, Giselle synopsis', 'https://www.akramkhancompany.net/article/giselle-synopsis/'),
+  akcProd: W('Akram Khan Company, Akram Khan’s Giselle', 'https://www.akramkhancompany.net/productions/giselle-english-national-ballet/'),
+  allen: W('Allen, Z. (n.d.), Arthur Mitchell’s Dance Theatre of Harlem: The early years, Columbia University Libraries', 'https://exhibitions.library.columbia.edu/exhibits/show/mitchell/dance-theatre-of-harlem--compa/zita-allen'),
+  berkeley: W('Berkeley News (2019, March 5), Berkeley Talks transcript: Akram Khan in conversation with Rob Bailis', 'https://news.berkeley.edu/2019/03/05/berkeley-talks-transcript-akram-kahn'),
+  britannica: W('Britannica, Kathak', 'https://www.britannica.com/art/kathak'),
+  cmajor: W('C Major Entertainment, Giselle (Mats Ek, Cullberg Ballet)', 'https://www.cmajor-entertainment.com/programs/giselle-r0353/'),
+  ccc: W('Clean Clothes Campaign, Rana Plaza', 'https://cleanclothes.org/campaigns/past/ua/2013/cases/ranaplaza'),
+  columbia: W('Columbia University Libraries, Dancing on Balanchine’s stage', 'https://exhibitions.library.columbia.edu/exhibits/show/mitchell/arthur-mitchell-artist/-dancing-on-balanchine-s-stage'),
+  cullbergA: W('Cullberg, Giselle (archived performance)', 'https://cms.cullberg.com/archived_performance/giselle/'),
+  cullbergB: W('Cullberg, Om Cullberg', 'https://cms.cullberg.com/om/'),
+  dth: W('Dance Theatre of Harlem, Our history', 'https://www.dancetheatreofharlem.org/our-history/'),
+  enbScore: W('English National Ballet (2024), Discover the score of Akram Khan’s Giselle', 'https://www.ballet.org.uk/?p=6236'),
+  crimson: W('Fastenberg, A. (1984, November 7), Challenging the norms, The Harvard Crimson', 'https://thecrimson.com/article/1984/11/7/challenging-the-norms-pbtbhe-dance-theatre'),
+  goldner: W('Goldner, N. (1982, November 18), Messing up a classic, The Christian Science Monitor', 'https://www.csmonitor.com/1982/1118/111803.html'),
+  govuk: W('GOV.UK, Population of England and Wales (Census 2021)', 'https://www.ethnicity-facts-figures.service.gov.uk/uk-population-by-ethnicity/national-and-regional-populations/population-of-england-and-wales/latest/'),
+  harss: W('Harss, M. (2019), Bolshoi Ballet, Giselle, DanceTabs', 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/'),
+  homans: W('Homans, J. (2019), Akram Khan remakes “Giselle”, The New Yorker (NYU Ballet Center)', 'https://balletcenter.nyu.edu/?p=16612'),
+  hrw: W('Human Rights Watch (2013, April 25), Bangladesh: Tragedy shows urgency of worker protections', 'https://www.hrw.org/news/2013/04/25/bangladesh-tragedy-shows-urgency-worker-protections'),
+  inaA: W('INA, Giselle de Mats Ek à l’Opéra de Paris', 'https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html'),
+  inaB: W('INA, Giselle et Le Sacre du printemps de Mats Ek au Théâtre de la Ville', 'https://fresques.ina.fr/en-scenes/fiche-media/Scenes00722/giselle-et-le-sacre-du-printemps-de-mats-ek-au-theatre-de-la-ville.html'),
+  ilo: W('International Labour Organization (2014), Rana Plaza anniversary', 'https://www.ilo.org/dhaka/Informationresources/Publicinformation/Pressreleases/WCMS_241591/lang--en/index.htm'),
+  iloChron: W('International Labour Organization, Chronology of recent events in the Bangladesh RMG sector', 'https://www.ilo.org/resource/chronology-recent-events-bangladesh-ready-made-garment-rmg-sector'),
+  jones: W('Jones, S. (2023, February 16), Thoughts on Mats Ek and metatheatre, The Massachusetts Review', 'https://massreview.org/2023/02/16/thoughts-on-mats-ek-and-metatheatre/'),
+  liber: W('Liber, V. (2016), Akram Khan’s Giselle, British Theatre Guide', 'https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728'),
+  macaulay: W('Macaulay, A., Smith, M., Fullington, D., et al., Giselle: Ninety-seven questions, with hundreds of answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'),
+  mead: W('Mead, D. (2020, June 8), Dance Theatre of Harlem’s Creole Giselle, SeeingDance', 'https://www.seeingdance.com/dance-theatre-of-harlem-creole-giselle-08062020/'),
+  npr: W('NPR (2018, September 20), Arthur Mitchell', 'https://www.npr.org/transcripts/649779345'),
+  petipa: W('Petipa Society, Giselle', 'https://petipasociety.com/giselle'),
+  playbill: W('Playbill (2018), Arthur Mitchell, founder of Dance Theatre of Harlem, dies at 84', 'https://playbill.com/article/arthur-mitchell-revolutionary-dancer-and-founder-of-dance-theatre-of-harlem-dies-at-84'),
+  pointe: W('Pointe, Dance Theatre of Harlem Creole Giselle', 'https://pointemagazine.com/dance-theatre-of-harlem-creole-giselle/'),
+  siddiqi: W('Siddiqi, D. M., What’s happening in Bangladesh’s garment industry?, Economics Observatory', 'https://www.economicsobservatory.com/?p=30832'),
+  sorenson: W('Sörenson, M. (2016), Mats Ek: On criticism, Critical Stages 10', 'https://www.critical-stages.org/10/mats-ek-on-criticism-%e2%94%81-interview-with-choreographer-and-director-mats-ek/'),
+  takte: W('Fullington, D., & Smith, M. (2024), Meticulous revision: “Giselle” on a firm footing at last, [t]akte', 'https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm'),
+  tower: W('Tower Hamlets Council, The Tower Hamlets context', 'https://www.towerhamlets.gov.uk/FAQs/Integrated-Commissioning/Marketing-Position-Statement/The-Tower-Hamlets-context.aspx'),
+  unnews: W('UN News (2025, March), Fast fashion', 'https://news.un.org/en/story/2025/03/1161636'),
+  westphal: W('Westphal, M. (2016, September 30), Why Akram Khan made Giselle into a ballet about migrant workers, ArtsJournal', 'https://www.artsjournal.org/?p=103174'),
+  wos: W('WhatsOnStage (2018, April 17), Akram Khan interview', 'https://www.whatsonstage.com/london-theatre/news/akram-khan-giselle-strong-woman-interview-xenos_46261.html'),
+  csm84: W('Willis, M. E. (1984, August 9), Dance Theater of Harlem in London, The Christian Science Monitor', 'https://csmonitor.com/1984/0809/080907.html'),
+  wnyc: W('WNYC Studios, The New Yorker Radio Hour, Giselle: rebuilding ballet', 'https://wnycstudios.org/podcasts/tnyradiohour/segments/giselle-rebuilding-ballet'),
+  gautier: W('Gautier, T. (1882), Giselle ou les Wilis, in Théâtre, pp. 245–266, Wikisource', 'sources.html#src-gautier-1882'),
+};
+
+export const CONTEXTS = {
+  coralli: { parts: [
+    { h: 'The libretto', p: [
+      'The scenario is by Théophile Gautier and Jules-Henri Vernoy de Saint-Georges: Gautier took the Wilis from Heine’s De l’Allemagne and passed the idea to Saint-Georges, who produced the two-act scenario after three days (Macaulay et al., 2022). The full text survives in Gautier’s Théâtre (Charpentier, 1882, pp. 245–266, edited by Maurice Dreyfous), headed “en collaboration avec MM. de Saint-Georges et Coralli”, with the cast of the premiere on 28 June 1841. In that edition Act I has twelve scènes and Act II thirteen (Gautier, 1882).'] },
+    { h: 'What was lost and what survives', p: [
+      'The choreography was officially by Jean Coralli, though “the ballet’s makers know that Giselle’s dances are by Perrot” (Macaulay et al., 2022). Giselle was performed for the last time at the Paris Opéra in 1868, and it was in Russia that it found a permanent home (Petipa Society, n.d.). Macaulay: “The Russian Giselle is the one that survived with an unbroken performance tradition” (Macaulay et al., 2022).',
+      'The 1842 répétiteur is a rehearsal score for violin and cello with many French notes on the action, possibly compiled in Paris by Antoine Titus for his 1842 St Petersburg staging, now at the Theatre Museum in St Petersburg (Macaulay et al., 2022). Titus’s choreographic notebook is lost (Fullington and Smith, 2024).',
+      'Henri Justamant wrote a prose description of the whole ballet with stick-figure drawings and the text of the mimed conversations; it may document the Paris production, but its date is uncertain (Macaulay et al., 2022). Harss dates it to the 1860s: “no-one is certain of the year” (Harss, 2019). The Deutsches Tanzarchiv published it in facsimile in 2008 (Macaulay et al., 2022).',
+      'Petipa’s final revival was notated by Nikolai Sergeyev in the Stepanov system, Act II in 1899 and Act I in 1903 during rehearsals with Anna Pavlova, and is part of the Sergeyev Collection (Petipa Society, n.d.; Macaulay et al., 2022). A new Bärenreiter edition of Adam’s score prints, above the staff, the annotations of the Titus score and of Adam’s autograph (Fullington and Smith, 2024).'] },
+  ], sources: [S.gautier, S.macaulay, S.petipa, S.harss, S.takte] },
+
+  ek: { parts: [
+    { h: 'Ek and the Cullberg Ballet', p: [
+      'The Cullberg Ballet was founded in 1967 by the choreographer Birgit Cullberg as part of Riksteatern, the Swedish national touring theatre, with an ensemble that could tour all of Sweden and abroad; under her it became known for dramatic, often politically coloured works in which dance mirrored society and inner conflict (Cullberg, n.d.-b). Her son Mats Ek, born in 1945 in Malmö, was the son of the actor Anders Ek (Jones, 2023). He began in theatre and experimental animation theatre before joining his mother’s company, which Sörenson calls the first contemporary touring company in Sweden (Sörenson, 2016).',
+      'He took over as artistic director in 1981 and reinterpreted classical ballets “with contemporary social perspectives”; the company writes that in his Giselle princes could become care staff, heroines mentally ill and the court a hospital, which brought ballet closer to everyday reality (Cullberg, n.d.-b; translated from Swedish).'] },
+    { h: 'In Ek’s own words', p: [
+      'Before the 1982 premiere Ek wrote that Giselle is one of the oldest surviving ballets, and its music, libretto and much of its choreography have stayed intact, so it still tells a great deal about its time. What had held him since he first saw it were its strong oppositions: the realism of Act I in a peasant village against the dreamlike romanticism of Act II in a night forest among menacing spirits; castle and cottage; the individual and the group. Giselle, set apart by her oversensitivity, takes no part in the village work, and among the Wilis she alone is still tormented by love for the man whose betrayal drove her to madness and death; she becomes the point where high and low, life and death meet in a union that “tears her apart, but creates a human being”. “My version is an attempt to shape the story anew” (Cullberg, n.d.-a; translated from Swedish).',
+      'In Paris in 1984 he said: “It is an old ballet, but I love fairy tales, and its psychological and social character seems very modern to me. I made this new ballet to show the path I want to take” (INA, n.d.-b; translated from French). For the film release he added that Giselle is about love, which in the old version conquers death: “That differs in mine. But love remains the main thing” (C Major, n.d.).'] },
+    { h: 'How it was received', p: [
+      'Swedish critics accused Ek of destroying the beauty of the classic with flexed feet, movement close to the floor and physical love between the lovers (Sörenson, 2016). Ek: “Some of the critics in Sweden understood my Giselle, some not”; his most encouraging reviews came on tour, in Germany, France and Italy (Sörenson, 2016). In Paris, at the Théâtre de la Ville in 1984, it struck “like a bomb”, with cries of scandal and of genius (INA, n.d.-a). It entered the repertoire of the Paris Opéra in June 1993 (INA, n.d.-a). The Cullberg counts Giselle among its most iconic works, the longest in its repertoire and the most performed (Cullberg, n.d.-a).'] },
+  ], sources: [S.cullbergA, S.cullbergB, S.jones, S.sorenson, S.inaA, S.inaB, S.cmajor] },
+
+  dth: { parts: [
+    { h: 'Arthur Mitchell', p: [
+      'Arthur Mitchell was born in New York City on 27 March 1934 (Columbia University Libraries, n.d.). A guidance counsellor sent him to audition for the High School of Performing Arts, and after graduating he took a scholarship at the School of American Ballet (Playbill, 2018; Dance Theatre of Harlem, n.d.). On 24 August 1955, on tour in the Netherlands with John Butler’s company, he received a telegram from Lincoln Kirstein offering him a place in the corps de ballet of New York City Ballet; on the first night of the season, 8 November 1955, he made an unexpected debut in a principal role, replacing Jacques d’Amboise in Western Symphony opposite Tanaquil Le Clercq (Columbia University Libraries, n.d.).',
+      'In September 1962 his name was listed on the company roster as principal dancer, “the first African American to achieve that rank in NYCB” (Columbia University Libraries, n.d.). He recalled that when he joined, “there was a myth at that time that blacks could not do classical ballet” (NPR, 2018). Balanchine made on him the pas de deux of Agon (1957), danced with Diana Adams, and Puck in A Midsummer Night’s Dream (1962) (Columbia University Libraries, n.d.).'] },
+    { h: 'Why Dance Theatre of Harlem', p: [
+      'Among his last works at City Ballet was the premiere of Balanchine’s Requiem Canticles on 2 May 1968, a tribute to Martin Luther King Jr., assassinated a month earlier (Playbill, 2018). The company’s history says his impulse to start it “is said to have been spurred” by the assassination; he was in Brazil, on a commission from the American government to help found the National Ballet of Brazil, and decided to come back to teach ballet in Harlem (Dance Theatre of Harlem, n.d.). With Karel Shook he founded Dance Theatre of Harlem in 1969, beginning in a converted garage with the doors left open so passers-by could watch (Dance Theatre of Harlem, n.d.; Playbill, 2018).',
+      'Virginia Johnson, a founding member and later artistic director: “it was not about making a ‘black ballet company’ […] It was to make people aware of the fact that this beautiful art form actually belongs to and can be done by anyone” (Dance Theatre of Harlem, n.d.). The company officially debuted at the Guggenheim Museum in 1971 (Dance Theatre of Harlem, n.d.).'] },
+    { h: 'The production', p: [
+      'Giselle was the company’s first full-length classic (Allen, n.d.). Johnson: “Our repertory showed that many classics were applicable to blacks. That’s why Mr. Mitchell commissioned a Creole ‘Giselle’ and an African ‘Firebird’ for us to dance” (Allen, n.d.). Mitchell moved Gautier’s 1841 scenario to the bayous of Louisiana, made the characters “a historically credible antebellum village of freed Blacks”, renamed Albrecht as Albert and gave dancers and audience detailed biographies of the characters (Allen, n.d.). “Our Giselle is a revitalization of one of the great classics, making it ours” (Mitchell, quoted in Allen, n.d.).',
+      'Mitchell had found in southern Louisiana a local legend of unrequited love and Creole customs that fitted the story: a daughter of a recently freed slave could not marry the son of a family freed a century earlier (Fastenberg, 1984; Willis, 1984). Frederic Franklin staged it, largely keeping the choreography handed down from Coralli and Perrot (Mead, 2020; Allen, n.d.). In Act II the grave is an above-ground mausoleum in the swamps, Albert arrives in a flatboat, and Carl Michel dressed the Wilis in pale mauve-grey silk that reads as old wedding gowns or shrouds, with Giselle in white (Mead, 2020).'] },
+    { h: 'Premiere and reception', p: [
+      'The world premiere was at the London Coliseum on 18 July 1984 and the American premiere at New York’s City Center on 26 September (Allen, n.d.). “The transition to Louisiana has been achieved,” wrote Mary Clarke in The Guardian, “and there is no question that DTH has a hit” (quoted in Allen, n.d.). In New York Anna Kisselgoff found it “tastefully and imaginatively staged, visually beautiful” (quoted in Allen, n.d.). In June 1985 Giselle opened the company’s two-week season at the Metropolitan Opera House (Allen, n.d.). The production was filmed for television in 1987 with Virginia Johnson as Giselle (Pointe, 2020).'] },
+  ], sources: [S.columbia, S.allen, S.dth, S.playbill, S.npr, S.mead, S.crimson, S.csm84, S.pointe] },
+
+  khan: { parts: [
+    { h: 'Khan and kathak', p: [
+      'Kathak is one of the main forms of classical dance in India, indigenous to northern India and shaped by both Hindu and Muslim cultures; it is known for intricate footwork and rhythmic patterns that the dancer articulates by controlling about a hundred ankle bells, and it takes its movements from life and stylises them (Britannica, 2026). Khan trained in kathak from the age of eight with Sri Pratap Pawar and became his disciple (WhatsOnStage, 2018).',
+      'Tamara Rojo became director of English National Ballet in 2012 and three years later commissioned him to make a new Giselle; it was first performed in Manchester in 2016 (Homans, 2019). Khan chose to keep the classical vocabulary and change it so it becomes “contemporary and relevant to me”, and wanted Giselle to be “a strong leader”, having grown up “with a very feminist mother” (WhatsOnStage, 2018).'] },
+    { h: 'Why him', p: [
+      'Three artistic directors asked him to make Giselle within the same month, and Tamara Rojo was the fourth (Berkeley News, 2019). Critics who had known him for years asked: “Why are you doing Giselle?” He answered: “Because I was asked to and I said, yeah.” They pressed: “But, why you?” In his words: “And that really made me think, ‘This is a reason to do Giselle’” (Khan in Berkeley News, 2019).',
+      'On the first day of rehearsal with English National Ballet, in a room of a few hundred people, he said: “Okay, so there’s no hierarchy. Everyone is a Giselle.” One dancer would still take the title role; he was trying, he said, “to liberate the others to say you matter to me equally” (Khan in Berkeley News, 2019).'] },
+    { h: 'Migrants and factories', p: [
+      '“My version is based on immigrants. When we started creating Giselle there was such a huge mass migration and we looked at how they became displaced and vulnerable. […] I was also fascinated by the factories, in China, but also Bangladesh because my parents are from there” (Khan in WhatsOnStage, 2018). Giselle belongs to the Outcasts, migrant garment workers dispossessed by the factory’s closure and separated by a high wall from their hopes of livelihood; Albrecht belongs to the Landlords; Giselle recognises Bathilde’s fine dress as the product of her own factory labour (Akram Khan Company, n.d.).',
+      'Act II is a wrecked, abandoned “ghost” factory where many workers died, and the Wilis are “ghosts of factory workers who seek revenge for the wrongs done to them in life” (Akram Khan Company, n.d.). Working with the dramaturg Ruth Little, Khan found the most fruitful theme in power, “the gulf of money and class” that separates aristocrats and peasants (Westphal, 2016).'] },
+    { h: 'British Bangladeshis', p: [
+      'The 2021 census counted 644,900 people of Bangladeshi ethnicity in England and Wales, 1.1 per cent of the population (GOV.UK, n.d.). At 34.6 per cent, Tower Hamlets in East London has the largest Bangladeshi population in England and Wales (Tower Hamlets Council, n.d.).'] },
+    { h: 'Bangladesh’s garment industry', p: [
+      'Apparel was less than 4 per cent of Bangladesh’s exports in 1983–84, 60 per cent a decade later and 84 per cent in 2022–23; Bangladesh is the world’s second-largest garment exporter after China (Siddiqi, n.d.). At its largest the industry employed around four million workers, about 80 per cent of them reported to be women (Siddiqi, n.d.). In 2012 the Labour Ministry had 18 inspectors for an estimated 100,000 factories in Dhaka district (Human Rights Watch, 2013).'] },
+    { h: 'Rana Plaza, 24 April 2013', p: [
+      'The eight-storey Rana Plaza building in Savar, outside Dhaka, contained five garment factories; it had been evacuated the day before when large cracks appeared, and it collapsed just before 9 a.m. on 24 April 2013 (Human Rights Watch, 2013). The ILO gives 1,135 lives lost, most of them workers in the garment factories in the building (ILO, 2014); the Clean Clothes Campaign gives 1,138 dead and nearly 2,600 injured (Clean Clothes Campaign, n.d.). It followed earlier disasters: 73 garment workers killed in a factory collapse in Savar in 2005, and the Tazreen Fashions fire in Dhaka in November 2012, in which the ILO counts 112 deaths (Human Rights Watch, 2013; ILO, n.d.). A reviewer links Khan’s ghost factory to Rana Plaza (Liber, 2016); Khan’s own words name Bangladesh’s factories.',
+      'In March 2025 the UN Secretary-General warned that the equivalent of one garbage truck of clothing is burned or sent to landfill every second, and that the fashion industry is responsible for up to 8 per cent of global greenhouse gas emissions (UN News, 2025).'] },
+    { h: 'The score', p: [
+      'Vincenzo Lamagna, Khan’s long-term collaborator, adapted the score from Adolphe Adam’s; sets and costumes are by Tim Yip and lighting by Mark Henderson (Akram Khan Company, n.d.). Lamagna: “Akram Khan found certain parts that he connected with and my job was to create a whole new score around these parts” (English National Ballet, 2024). For the mad scene he built the music on four chords, repeated “in a very mantra way”; the first sound is a taiko drum, which for Lamagna evokes something industrial (English National Ballet, 2024; WNYC, n.d.). Khan’s rule was that Lamagna “had to use 80 per cent of the original music. It had to be there like a ghost” (WhatsOnStage, 2018).'] },
+  ], sources: [S.akc, S.akcProd, S.berkeley, S.britannica, S.wos, S.homans, S.westphal, S.govuk, S.tower, S.siddiqi, S.hrw, S.ilo, S.iloChron, S.ccc, S.liber, S.unnews, S.enbScore, S.wnyc] },
+
+  ratmansky: { parts: [
+    { h: 'Ratmansky’s productions', p: [
+      'Alexei Ratmansky staged Giselle for the Bolshoi Ballet, premiered on 21 November 2019, based primarily on the Sergeyev notation scores with details from Justamant (Petipa Society, n.d.). In his words: “I’m using the Stepanov notation as my main source […] But my big discovery has been Henri Justamant’s records” (Macaulay et al., 2022). With a few exceptions he used Stepanov for the steps and Justamant for the mime and stage action, and he restored a fugue cut early in the ballet’s history (Harss, 2019).',
+      'He then staged a new production for the United Ukrainian Ballet, premiered in the Netherlands in August 2022 and shown at the London Coliseum in September (Macaulay et al., 2022). Doug Fullington calls Pacific Northwest Ballet’s 2011 staging “a hybrid production” that “can’t be considered a reconstruction” (Macaulay et al., 2022).'] },
+  ], sources: [S.petipa, S.macaulay, S.harss] },
+};
+
+// Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.
