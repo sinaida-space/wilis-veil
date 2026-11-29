@@ -13,6 +13,7 @@ import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
 import { createWisp } from './nav-wisp.js';
+import { createSfx } from './nav-sfx.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
@@ -98,6 +99,7 @@ function setActive(id, open = true) {
   goTimer = setTimeout(() => {
     if (shown !== id) return;
     el.classList.add('figure');
+    sfx.rustle(0.8);
     if (pts) cut(f).then(() => { if (shown === id) pts.show({ ...f, col: tintRGB(c.tint), at: FIG_AT }, { from: plan ? plan.anchor(id) : null }); }); else $('.ci-img').src = f.src;
   }, plan && pts ? 300 : 0);
 }
@@ -119,6 +121,8 @@ el.dataset.v = ['a', 'b', 'c'].includes(new URLSearchParams(location.search).get
 // The name stands large on the page; scrolled past it, the top line becomes a bar with the small mark.
 el.addEventListener('scroll', () => el.classList.toggle('scrolled', el.scrollTop > 48), { passive: true });
 // ...and the large name folds into that mark through points, scrubbed by the scroll.
+// Small sounds, only once the reader has turned the sound on.
+const sfx = createSfx({ level: () => (soundOn && soundStarted ? vol : 0) });
 // The cursor is a wisp of moon blue, and the figure's points part round it.
 createWisp({ host: el, onMove: (e) => { if (!e) { pts.hand(null); return; } const r = cv.getBoundingClientRect(); pts.hand(e.clientX - r.left, e.clientY - r.top); } });
 const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') });
@@ -205,8 +209,10 @@ const { ov, frame } = setup({
 function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(ch), ch === cur ? 0 : 140); }
 createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) }).then((p) => {
   plan = p; el.classList.add('plan-menu'); placePlan();
-  veil = createVeil({ scroller: el, fig, host: el });
+  veil = createVeil({ scroller: el, fig, host: el, onDone: () => sfx.rustle(1.4, 1.4) });
   const names = fig.querySelector('.pl-names');
+  // every room's name has its own string
+  names.addEventListener('pointerover', (e) => { const a = e.target.closest('.pl-name'); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) sfx.pluck(CHAPTERS.findIndex((c) => c.id === a.dataset.ch)); });
   names.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches && !el.classList.contains('finding')) restSoon(); });
   names.addEventListener('focusout', (e) => { if (!names.contains(e.relatedTarget)) restSoon(); });
   if (ov.isOpen) { shown = null; rest(); }
