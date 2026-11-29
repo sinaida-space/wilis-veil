@@ -47,10 +47,43 @@ pages.forEach((p) => [...read(p).matchAll(/href="([^"]+)">([^<]+)<span class="mn
 }));
 check('menu lines agree', [...subs].filter(([, m]) => m.size > 1).map(([href, m]) => `${href}: ${[...m].map(([s, ps]) => `“${s}” on ${ps.length} page(s)`).join(' vs ')}`));
 
-// Read as text carries its prebuilt text, and that text matches the data.
+// Read as text carries its prebuilt text (importing the builder also sets up the stand-in browser the data needs), and that text matches the data.
 const { render } = await import('./build-text.mjs');
 const textPage = read('text.html');
 check('text.html is prebuilt and current', render(textPage) === textPage ? [] : ['run: node tools/build-text.mjs']);
+
+// The menu's chapters say what the navigation data says (js/nav-map.js), on every page.
+const { CHAPTERS } = await import('../js/nav-map.js');
+const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const known = new Set(CHAPTERS.flatMap((c) => [`${c.title}|${c.line}`, ...c.items.map((i) => `${i.t}|${i.s}`)]).map(norm));
+check('menu chapters match the navigation data', pages.flatMap((p) => {
+  const m = read(p).match(/<h3 class="mn-h">Chapters<\/h3>\s*<ul>([\s\S]*?)<\/ul>/);
+  return m ? [...m[1].matchAll(/<a class="mn-a"[^>]*>([^<]+)<span class="mn-sub">· ([^<]+)<\/span>/g)]
+    .map(([, title, sub]) => `${norm(title)}|${norm(sub)}`).filter((k) => !known.has(k)).map((k) => `${p}: “${k.replace('|', ' · ')}” is not in js/nav-map.js`) : [];
+}));
+
+// A count written in words matches what it counts: Ballet 101's steps.
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+check('counts in words match', (() => {
+  const b = read('ballet-101.html'), said = norm(b.match(/class="toc-k">([^<]+)</)?.[1] || '').match(/in (\w+) steps/);
+  const n = (b.match(/<span class="toc-n"/g) || []).length;
+  return said && NUM.indexOf(said[1]) !== n ? [`ballet-101.html: “${said[1]} steps”, but the contents list ${n}`] : [];
+})());
+
+// Every version, story moment and change carries its source, and no text is empty.
+const { VERSIONS } = await import('../js/versions.js');
+const { BEATS, TURNS } = await import('../js/spine.js');
+const { changesOf } = await import('../js/deviation.js');
+const hasSrc = (list) => Array.isArray(list) && list.length && list.every((x) => x && x.t);
+check('every claim has a source', [
+  ...VERSIONS.flatMap((v) => [
+    ...['name', 'place', 'year', 'maker', 'why', 'symbols', 'design'].filter((k) => !norm(v[k] || '')).map((k) => `version ${v.id}: empty ${k}`),
+    ...(hasSrc(v.sources) && v.sources.every((x) => x.u) ? [] : [`version ${v.id}: a source without a link`]),
+    ...changesOf(v.id).filter((c) => !norm(c.text) || !hasSrc(c.src)).map((c) => `version ${v.id}: change “${c.name}” lacks text or source`),
+  ]),
+  ...BEATS.filter((b) => !norm(b.text) || !hasSrc(b.src)).map((b) => `story moment ${b.key}: lacks text or source`),
+  ...TURNS.filter((t) => !VERSIONS.some((v) => v.id === t.v)).map((t) => `turn at ${t.beat}: unknown version ${t.v}`),
+]);
 
 // The versions are not scored: a count of changes reads as a measurement the sources do not support.
 check('no change scores', [...pages, ...scripts].flatMap((f) => (/Changes \$?\{?\w*\}? of|Changes \d+ of/.test(read(f)) ? [f] : [])));

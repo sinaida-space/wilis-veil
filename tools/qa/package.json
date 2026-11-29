@@ -1,0 +1,8 @@
+{
+  "name": "wilis-veil-qa",
+  "private": true,
+  "description": "Browser smoke tests for the site. Development only: nothing here is loaded by the pages.",
+  "type": "module",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.57.0" }
+}
