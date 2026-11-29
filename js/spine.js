@@ -1,6 +1,7 @@
-// The story spine (comment 91): the plot of the 1841 libretto in six steps, and the turns later versions take at
-// each step. Every turn is a sentence that the text it cites states; the version ids are those of js/versions.js.
-// Versions not named at a step stage it as in 1841, or the sources this guide holds do not say.
+// The story spine (comment 91): key moments of the 1841 libretto, picked by this guide for comparison (the libretto
+// itself runs in scènes, see js/contexts.js), and the turns later versions take at each moment. Every turn is a
+// sentence that the text it cites states; the version ids are those of js/versions.js. A version not named at a
+// moment means only that the sources this guide holds do not record a change there.
 
 const S = {
   gautier: { t: 'Gautier and Saint-Georges, Giselle, libretto (1841), French Wikisource', u: 'https://fr.wikisource.org/wiki/Giselle' },
@@ -49,17 +50,17 @@ export const TURNS = [
   { beat: 'lie', v: 'lifar', kind: 'people', text: 'Lifar wanted Albrecht to have an ideal. Its symbol: his death for love.', src: [S.lifarF] },
   { beat: 'lie', v: 'alonso', kind: 'people', text: 'Albrecht stands for the court, “the exploiting classes”.', src: [S.tome] },
   { beat: 'lie', v: 'khan', kind: 'people', text: 'Albrecht is one of the Landlords, who own the factory.', src: [S.enb] },
-  { beat: 'lie', v: 'inger', kind: 'people', text: 'Giselle and Bathilde both love Albrecht, and jealousy and revenge run through both women.', src: [S.opera] },
+  { beat: 'lie', v: 'inger', kind: 'people', text: 'As announced, Giselle and Bathilde both love Albrecht, and jealousy and revenge run through both women.', src: [S.opera] },
   { beat: 'mask', v: 'alonso', kind: 'people', text: 'Hilarion is less of a brute blinded by jealousy.', src: [S.tome] },
   { beat: 'mask', v: 'ek', kind: 'people', text: 'Hilarion, in a grey suit, dances Giselle’s big solo.', src: [S.kisselgoff] },
   { beat: 'mask', v: 'khan', kind: 'people', text: 'Hilarion is a fixer, a go-between for the Landlords.', src: [S.btgKhan] },
   { beat: 'death', v: 'alonso', kind: 'death', text: 'She dies by the sword.', src: [S.mac] },
-  { beat: 'death', v: 'skeaping', kind: 'death', text: 'Her heart gives out from the shock, as Anna Pavlova played it.', src: [S.skeaping] },
+  { beat: 'death', v: 'skeaping', kind: 'death', text: 'In 1971, her heart gives out from the shock, as Anna Pavlova played it.', src: [S.skeaping] },
   { beat: 'death', v: 'eifman', kind: 'death', text: 'The ballerina breaks down and ends up in a sanatorium.', src: [S.eifman] },
   { beat: 'death', v: 'dawson', kind: 'death', text: 'A shock exposes a weakness in a robust Giselle.', src: [S.vass] },
   { beat: 'death', v: 'khan', kind: 'death', text: 'Hilarion murders her.', src: [S.btgKhan] },
   { beat: 'wilis', v: 'petipa', kind: 'world', text: 'The dances of the Wilis grow into an elaborate Grand Pas des Wilis.', src: [S.ps] },
-  { beat: 'wilis', v: 'skeaping', kind: 'world', text: 'A fugue for the Wilis from Adam’s score returns.', src: [S.mac] },
+  { beat: 'wilis', v: 'skeaping', kind: 'world', restored: true, text: 'In 1971, a fugue for the Wilis from Adam’s score returns.', src: [S.mac] },
   { beat: 'wilis', v: 'ek', kind: 'world', text: 'The graveyard becomes a mental institution: the Wilis are patients, and Myrtha is their chief nurse.', src: [S.goldner] },
   { beat: 'wilis', v: 'pnb', kind: 'world', text: 'The grave has no cross, which was seen as “too religious”.', src: [S.mac] },
   { beat: 'wilis', v: 'khan', kind: 'people', text: 'The Wilis are ghosts of factory workers who seek revenge, and they beat and stab Hilarion to death.', src: [S.btgKhan] },

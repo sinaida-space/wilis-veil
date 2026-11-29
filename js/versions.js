@@ -121,6 +121,7 @@ export const VERSIONS = [
     sources: [W('Opéra national de Paris, Giselle (Paris Opera Play)', 'https://play.operadeparis.fr/en/p/giselle'), W('Opéra national de Paris, Giselle (AROP programme)', 'https://arop.operadeparis.fr/en/programme/soiree/giselle-3'), W('Fjord Review, An eternal Giselle', 'https://fjordreview.com/blogs/all/paris-opera-ballet-giselle')],
     trailer: null },
   { id: 'inger', name: 'Johan Inger', place: 'Paris Opéra', year: '2027',
+    status: 'Announced: premiere on 25 June 2027. Described from the Opéra’s page.',
     maker: 'Johan Inger danced with Nederlands Dans Theater from 1990 to 2002, according to the company. From 2003 he led the Cullberg Ballet in Stockholm, the company for which Mats Ek had made his Giselle in 1982.',
     why: 'The Opéra describes a Giselle inspired by the romantic ballet that revisits it in a more contemporary dramaturgy, at the Palais Garnier from 25 June to 14 July 2027.',
     symbols: 'On the Opéra’s page, Giselle and Bathilde both love Albrecht, and the page sets a free spirit beside a lucid observer. Jealousy and revenge run through both women. The page names maternal love, friendship and passion, and describes two sides of love: its beauty and its destructive power.',
@@ -234,7 +235,7 @@ function show(i, focus) {
   idx = (i + VERSIONS.length) % VERSIONS.length;
   const v = VERSIONS[idx], H = UI.heads;
   const p = root.querySelector('.vs-panel');
-  p.innerHTML = `<p class="vs-k">${t(`${v.place} · ${v.year}`)}</p><h2 id="vs-h" tabindex="-1">${t(v.name)}</h2>
+  p.innerHTML = `<p class="vs-k">${t(`${v.place} · ${v.year}`)}</p>${v.status ? `<p class="vs-k">${t(v.status)}</p>` : ''}<h2 id="vs-h" tabindex="-1">${t(v.name)}</h2>
     ${figHTML(v.id)}
     <div class="vs-grid">
       <section><h3>${H[0]}</h3><p>${t(v.maker)}</p></section>
