@@ -1,0 +1,61 @@
+// Finds visible pieces of text that overlap each other on a page: every text line is measured as the browser lays it
+// out, and two lines from different elements may not share any pixel. Used by the smoke tests; runs in the page.
+export function overlaps(scope = document.body, pad = 2) {
+  // Shown at all: rendered, not inside a closed disclosure, and not (nearly) transparent anywhere up the tree.
+  const seen = (el) => {
+    if (!el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true, opacityProperty: true })) return false;
+    if (el.closest('details:not([open])') && !el.closest('summary')) return false;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return false;
+    return true;
+  };
+  // A line inside a box that hides its overflow shows only where the two meet (a folded list shows nothing).
+  const clip = (el, r) => {
+    let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {   // the line's own box clips too (line-clamp)
+      const c = getComputedStyle(e);
+      if (!/(hidden|clip|auto|scroll)/.test(c.overflow + c.overflowX + c.overflowY)) continue;
+      const q = e.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom);
+      if (R <= L || B <= T) return null;
+    }
+    return { left: L, top: T, right: R, bottom: B, width: R - L, height: B - T };
+  };
+  // Bars pinned over the page with a near-opaque ground (the sticky header) cover what scrolls beneath them.
+  const covers = [...document.querySelectorAll('body *')].filter((e) => {
+    const c = getComputedStyle(e);
+    if (!/^(fixed|sticky)$/.test(c.position)) return false;
+    const m = c.backgroundColor.match(/rgba?\(([^)]+)\)/), a = m ? (m[1].split(',')[3] === undefined ? 1 : +m[1].split(',')[3]) : 0;
+    return a >= 0.85 && seen(e);
+  }).map((e) => ({ e, r: e.getBoundingClientRect() }));
+  // What of a line shows below such a bar: the part under it is cut away, a line wholly under it is gone.
+  const uncover = (el, b) => {
+    for (const { e, r } of covers) {
+      if (e.contains(el) || b.left >= r.right || b.right <= r.left || b.top >= r.bottom || b.bottom <= r.top) continue;
+      if ((b.top >= r.top || r.top <= 0) && b.bottom <= r.bottom) return null;   // a bar at the top edge also hides what is above the screen
+      if (b.top < r.bottom && b.bottom > r.bottom && b.left >= r.left && b.right <= r.right) b = { ...b, top: r.bottom, height: b.bottom - r.bottom };
+    }
+    return b;
+  };
+  const boxes = [];
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+  for (let t; (t = walker.nextNode());) {
+    const el = t.parentElement;
+    if (!el || el.closest('[aria-hidden="true"], .vh, .sr, .skip, script, style, noscript') || !seen(el)) continue;
+    const r = document.createRange(); r.selectNodeContents(t);
+    for (const raw of r.getClientRects()) {
+      const c = clip(el, raw), b = c && uncover(el, c);   // what of the line shows through clipping boxes and pinned bars
+      if (b && b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < innerHeight) boxes.push({ el, b, lh: parseFloat(getComputedStyle(el).lineHeight) || 0, text: t.textContent.trim().slice(0, 40) });
+    }
+  }
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const p = boxes[i], q = boxes[j];
+    if (p.el === q.el || p.el.contains(q.el) || q.el.contains(p.el)) continue;
+    // A line's glyph box can be taller than its line height (display type set tight): half of that extra spills past
+    // each side of the line, and only that may meet the next line. A line's thickness is its short side, so turned
+    // titles are measured the same way.
+    const a = p.b, b = q.b, spill = (o) => Math.max(0, Math.min(o.b.width, o.b.height) - (o.lh || 1e9)) / 2;
+    const v = pad + spill(p) + spill(q);
+    if (a.left < b.right - v && b.left < a.right - v && a.top < b.bottom - v && b.top < a.bottom - v) out.push(`“${p.text}” × “${q.text}”`);
+  }
+  return [...new Set(out)];
+}

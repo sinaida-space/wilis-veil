@@ -2,6 +2,7 @@
 // the scenes step and keep their place on reload, the entrance choice is kept, and the answers survive a reload.
 import { test, expect } from '@playwright/test';
 import { readdirSync } from 'node:fs';
+import { overlaps } from './overlap.mjs';
 
 const PAGES = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html'));
 
@@ -100,5 +101,37 @@ test('Read as text reads without scripts', async ({ browser }) => {
   expect(await page.locator('#text section').count()).toBeGreaterThan(5);
   await context.close();
 });
+
+// No piece of text may sit on another, at any size, at rest or with a home chapter open. Each page is read screen by
+// screen down its length; the sizes run from a short laptop window to a phone.
+const SIZES = [[1000, 508], [1440, 900], [1920, 1080], [390, 844]];
+for (const [w, h] of SIZES) {
+  test(`no text overlaps at ${w}×${h}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width: w, height: h });
+    const found = [];
+    for (const file of PAGES) {
+      await page.goto(file);
+      await page.waitForTimeout(1500);
+      const H = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < Math.min(H, 12000); y += Math.round(h * 0.8)) {
+        await page.evaluate((v) => scrollTo(0, v), y);
+        await page.waitForTimeout(300);
+        found.push(...(await page.evaluate(overlaps)).map((o) => `${file} @${y}: ${o}`));
+      }
+    }
+    await page.goto('index.html');
+    await page.waitForTimeout(1500);
+    for (const id of ['story', 'premiere', 'music', 'machinery', 'versions', 'basics']) {
+      await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
+      for (const wait of [150, 1500]) {   // as it opens, and once it has settled
+        await page.waitForTimeout(wait);
+        found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
+      }
+    }
+    expect([...new Set(found)]).toEqual([]);
+  });
+}
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

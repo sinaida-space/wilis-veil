@@ -342,6 +342,8 @@ h1, h2, h3, p { margin: 0; }
 .pl-side a { writing-mode: vertical-rl; }
 .gx.figure .pl-svg, .gx.figure .pl-names li { opacity: 0; transition-delay: 0s; transition-duration: 0.3s; }
 .gx.figure .pl-names li { pointer-events: none; }
+/* A chapter open: the names leave at once, so its links never unfold over them. */
+.gx.chosen .pl-names li { opacity: 0; pointer-events: none; transition-delay: 0s; transition-duration: 0.12s; }
 
 /* Caption and source: two columns under the figure, on the same rule as the utilities. The 3 px tint edge marks the name. */
 .gx-cap { grid-column: 7 / 13; grid-row: 3; display: grid; grid-template-columns: subgrid; align-items: start; transition: opacity 0.35s; }

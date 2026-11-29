@@ -8,7 +8,7 @@
 const ROOMS = [
   ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
   ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
-  ['Act I', [0, 18], 'top', 'walk.html#act1', 'story'],
+  ['The performance', [0, 25], 'top', 'walk.html#act1', 'story'],   // the walk runs through both acts
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],
@@ -71,23 +71,37 @@ export async function createPlan(root, { onRoom } = {}) {
   names.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
   names.addEventListener('focusin', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
 
-  // Fit the model to the box, then the names in one column on its right, in the order the rooms come from top to
-  // bottom and spread evenly down the model's height; each leader goes straight down or up from its room, then level.
+  // Fit the model to the box, then the names on its right, in the order the rooms come from top to bottom, each
+  // leader going straight down or up from its room, then level. The names never touch each other or anything outside
+  // the box: every name keeps its own height plus AIR to the next, and stays inside the box with AIR to spare. When
+  // one column cannot hold them with that air, they take two columns (then three), and the model gives up the width.
+  const LH = 28, AIR = 16;   // a name's height (20 px line, 4 px padding each side) and the air round it
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
-    const wid = links.map((a) => a.parentElement.offsetWidth), COL = Math.max(...wid) + 32;
-    S = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
+    const wid = links.map((a) => a.parentElement.offsetWidth), n = links.length;
+    const top = Math.max(minY, LH / 2 + AIR), bottom = RH - LH / 2 - AIR;
+    let cols = 1, rows = n, S0 = 0, colW = [];
+    for (cols = 1; cols <= 3; cols++) {
+      rows = Math.ceil(n / cols);
+      colW = Array.from({ length: cols }, (_, k) => Math.max(...wid.slice(k * rows, (k + 1) * rows)));
+      const COL = colW.reduce((m, w) => m + w + 32, 0);
+      S0 = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
+      if ((rows - 1 + (cols - 1) / 2) * (LH + AIR) <= bottom - top || cols === 3) break;
+    }
+    S = Math.max(S0, 0.01);
     OX = 0; OY = RH - (by1 - by0) * S - 32;   // on the floor of its box, low, with the air above it for the figures
     grp.setAttribute('transform', `matrix(${S} 0 0 ${S} ${OX - bx0 * S} ${OY - by0 * S})`);
     const list = ROOMS.map(([, [x, z]], i) => { const [ax, ay] = screen(...P(x, z)); return { el: links[i].parentElement, ax, ay }; }).sort((p, q) => p.ay - q.ay);
-    const H = (by1 - by0) * S, n = list.length - 1;
-    let gap = Math.max(24, H / list.length), y0 = OY + H / 2 - gap * n / 2;
-    if (y0 < minY) { const end = y0 + gap * n; y0 = minY; gap = Math.max(32, (Math.max(end, RH - 24) - y0) / Math.max(n, 1)); if (y0 + gap * n > RH - 12) gap = Math.max(32, (RH - 12 - y0) / Math.max(n, 1)); }
-    const x = (bx1 - bx0) * S + 20;
-    let s = '';
+    // Spread each column evenly down the model's height, then pull it inside [top, bottom] without closing the air.
+    // A second column stands half a step lower, so its leaders pass between the names of the first.
+    const H = (by1 - by0) * S, span = rows - 1 + (cols - 1) / 2;
+    let gap = Math.max(LH + AIR, H / rows), y0 = OY + H / 2 - gap * span / 2;
+    if (y0 + gap * span > bottom) gap = Math.max(LH + AIR, (bottom - Math.max(top, y0)) / Math.max(span, 1));
+    y0 = Math.min(Math.max(y0, top), bottom - gap * span);
+    let x = (bx1 - bx0) * S + 20, s = '';
     list.forEach((o, i) => {
-      const y = y0 + i * gap;
-      o.el.className = 'pl-right'; o.el.style.left = `${x}px`; o.el.style.top = `${y}px`;
-      s += `<path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(x - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/>`;
+      const k = Math.floor(i / rows), y = y0 + ((i % rows) + k / 2) * gap, cx = x + colW.slice(0, k).reduce((m, w) => m + w + 32, 0);
+      o.el.className = 'pl-right'; o.el.style.left = `${cx}px`; o.el.style.top = `${y}px`;
+      s += `<path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/>`;
     });
     leads.innerHTML = s;
   }

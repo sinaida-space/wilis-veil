@@ -62,6 +62,7 @@ function caption(html, src, tint) {
 // At rest: the plan, drawn, with its names; the figure sinks back into its rooms.
 function rest() {
   clearTimeout(restTimer);
+  el.classList.remove('chosen');
   if (cur) { cur = null; list.querySelectorAll('.gx-ch').forEach((li) => { li.classList.remove('on'); li.querySelector('.gx-t').setAttribute('aria-expanded', 'false'); }); }
   if (shown === 'plan' || !plan) return; shown = 'plan';
   clearTimeout(goTimer); plan.unflash();
@@ -76,6 +77,7 @@ function setActive(id, open = true) {
   if (!CHAPTERS.some((x) => x.id === id)) return;
   if (open && id !== cur) {
     cur = id;
+    el.classList.add('chosen');   // the plan's names step aside at once, before the chapter's links unfold over them
     list.querySelectorAll('.gx-ch').forEach((li) => { const on = li.dataset.ch === id; li.classList.toggle('on', on); li.querySelector('.gx-t').setAttribute('aria-expanded', on); });
   }
   if (shown === id) return;
