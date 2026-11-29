@@ -11,6 +11,7 @@ import { startHall, stopHall, hallVolume } from './nav-hall.js';
 import { search } from './nav-search.js';
 import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
+import { createVeil } from './nav-veil.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
@@ -20,7 +21,7 @@ const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra fr
 const POINTS = 'Drawn in&nbsp;points by&nbsp;code, with depth estimated from the&nbsp;print.';
 // Where a figure appears: above the model, in the free space at the top right of the picture box.
 const FIG_AT = [0.36, 0.3, 0.5];
-let here = null, cur = null, shown = null, capTimer = 0, restTimer = 0, goTimer = 0, plan = null;
+let here = null, cur = null, shown = null, capTimer = 0, restTimer = 0, goTimer = 0, plan = null, veil = null;
 
 function paint() {
   list.innerHTML = CHAPTERS.map((c, i) => `<li class="gx-ch${c.id === cur ? ' on' : ''}" data-ch="${c.id}" style="--t: var(--tint-${c.tint}); --i: ${i}">
@@ -51,9 +52,11 @@ function placePlan() {
   // the names begin under the introduction, with air between (only where they share its column)
   // and under the tallest chapter title, which stands in the introduction's place while a chapter is open
   const intro = $('.gx-intro'), fr = cv.getBoundingClientRect(), ir = intro && intro.offsetParent ? intro.getBoundingClientRect() : null;
-  const list = $('.gx-list'), t = $('.gx-t');
-  const tb = list && t ? list.getBoundingClientRect().top + parseFloat(getComputedStyle(t).fontSize) * 1.1 + 48 : 0;
-  plan.layout(cv.clientWidth, cv.clientHeight, innerWidth >= 768 ? Math.max(ir ? ir.bottom + 72 : 0, tb) - fr.top : 0);
+  // (the title stands at the head of the column, where the introduction begins, at 1.45 times its resting size)
+  const main = $('.gx-main'), t = $('.gx-t');
+  const tb = main && t ? main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop) + parseFloat(getComputedStyle(t).fontSize) * 1.45 + 48 : 0;
+  plan.layout(cv.clientWidth, cv.clientHeight, innerWidth >= 768 ? Math.max(ir ? ir.bottom + 56 : 0, tb) - fr.top : 0);
+  if (veil && !veil.done()) veil.resample();
 }
 // A turned phone or a resized window lays the drawing out again (once per frame at most).
 let placing = 0;
@@ -199,6 +202,7 @@ const { ov, frame } = setup({
 function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(ch), ch === cur ? 0 : 140); }
 createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) }).then((p) => {
   plan = p; el.classList.add('plan-menu'); placePlan();
+  veil = createVeil({ scroller: el, fig, host: el });
   const names = fig.querySelector('.pl-names');
   names.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches && !el.classList.contains('finding')) restSoon(); });
   names.addEventListener('focusout', (e) => { if (!names.contains(e.relatedTarget)) restSoon(); });
