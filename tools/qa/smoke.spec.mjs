@@ -93,6 +93,20 @@ test('the answers survive a reload', async ({ page }) => {
   expect(kept.last).toBe('forgive');
 });
 
+test('the veil on the index gathers under the wheel, then the page scrolls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'a phone gathers it by itself');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('index.html');
+  await expect(page.locator('#ov')).toHaveClass(/veiled/);
+  await page.mouse.move(700, 450);
+  for (let i = 0; i < 14; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(60); }
+  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 5000 });
+  await expect.poll(() => page.locator('.gx-veil').count(), { timeout: 5000 }).toBe(0);
+  expect(await page.evaluate(() => sessionStorage.getItem('wv-veil'))).toBe('1');
+  await page.reload();
+  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 3000 });   // once a session: a short dissolve
+});
+
 test('Read as text reads without scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -110,6 +124,7 @@ for (const [w, h] of SIZES) {
     test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
     test.setTimeout(300_000);
     await page.setViewportSize({ width: w, height: h });
+    await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));   // the veil has its own test
     const found = [];
     for (const file of PAGES) {
       await page.goto(file);

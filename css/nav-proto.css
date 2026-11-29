@@ -736,6 +736,12 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 .gx-wisp { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 70; pointer-events: none; transition: opacity 0.2s; }
 .gx.wisp, .gx.wisp * { cursor: none; }
 .gx.wisp input, .gx.wisp textarea { cursor: text; }
+/* Drift (js/nav-g.js): at most 30 px between layers that keep 56 px of air. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .gx[data-v="a"].drift .gx-main { translate: calc(var(--dx, 0) * 5px) calc(var(--dy, 0) * 4px + var(--sy, 0) * 0.03px); }
+  .gx[data-v="a"].drift .gx-fig { translate: calc(var(--dx, 0) * -12px) calc(var(--dy, 0) * -8px - var(--sy, 0) * 0.06px); }
+  .gx[data-v="a"].drift .gx-cap { translate: calc(var(--dx, 0) * -18px) calc(var(--dy, 0) * -10px - var(--sy, 0) * 0.06px); }
+}
 /* The plan keeps room for the names, an open chapter's pages and the title above them; a short window scrolls instead of squeezing. */
 @media (min-width: 768px) { .gx[data-v="a"] .gx-in { height: auto; min-height: 100%; grid-template-rows: auto minmax(660px, 1fr) auto; } }
 @media (min-width: 768px) and (max-height: 720px) { .gx[data-v="a"] .gx-word { align-self: start; margin: 16px 0 0 -0.1em; } }

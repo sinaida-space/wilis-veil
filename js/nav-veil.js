@@ -63,6 +63,7 @@ export function createVeil({ scroller, fig, host, onDone }) {
   }
 
   const ease = (t) => t * t * (3 - 2 * t);
+  const LV = 8, cnt = new Int32Array(LV), bx = new Float32Array(LV * N * 3);
   function draw(now) {
     raf = 0;
     if (auto) { if (!autoFrom) { autoFrom = now; autoP = p; } p = Math.min(1, autoP + (now - autoFrom) / auto); target = p; }
@@ -76,7 +77,6 @@ export function createVeil({ scroller, fig, host, onDone }) {
     if (done) gone = Math.min(1, gone + 1 / 40);
     const t = now / 1000;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    g.globalAlpha = 1 - gone;
     for (let i = 0; i < N; i++) {
       const q = ease(Math.min(1, Math.max(0, (p - dl[i]) / 0.55)));
       // the mist: wide, slow, a little wider than the figure, every point on its own swell
@@ -90,9 +90,16 @@ export function createVeil({ scroller, fig, host, onDone }) {
       // thin towards the edges of the figure so the mist has no frame, full once a point has landed
       const edge = Math.min(1, Math.max(0, Math.min(x, W - x) / 60), Math.max(0, Math.min(y, H - y) / 60));
       const a = (0.3 + 0.45 * q + 0.2 * Math.sin(t * 0.8 + ph[i]) * (1 - q)) * (q + (1 - q) * edge);
-      g.fillStyle = `rgba(207, 204, 197, ${a.toFixed(3)})`;
-      const s = 1.2 + (1 - q) * 0.6;
-      g.fillRect(x - s / 2, y - s / 2, s, s);
+      // sorted into a few levels of brightness, so a frame sets its colour eight times, not once a point
+      const b = Math.max(0, Math.min(LV - 1, (a * LV) | 0)), k = (b * N + cnt[b]++) * 3;
+      bx[k] = x; bx[k + 1] = y; bx[k + 2] = 1.2 + (1 - q) * 0.6;
+    }
+    g.fillStyle = 'rgb(207, 204, 197)';
+    for (let b = 0; b < LV; b++) {
+      if (!cnt[b]) continue;
+      g.globalAlpha = ((b + 0.5) / LV) * (1 - gone); g.beginPath();
+      for (let j = 0; j < cnt[b]; j++) { const k = (b * N + j) * 3, z = bx[k + 2]; g.rect(bx[k] - z / 2, bx[k + 1] - z / 2, z, z); }
+      g.fill(); cnt[b] = 0;
     }
     if (gone < 1) raf = requestAnimationFrame(draw);
     else { cv.remove(); detach(); }
