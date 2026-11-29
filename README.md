@@ -9,7 +9,7 @@ Open it here: [sinaida-space.github.io/wilis-veil](https://sinaida-space.github
 ## How it is made
 
 - Plain HTML, CSS and JavaScript modules, with no frameworks.
-- Two small Node scripts write the search index and the Read as text page ahead of time, so the text reads without scripts: `node tools/build-search.mjs` and `node tools/build-text.mjs`.
+- `node tools/build-search.mjs` and `node tools/build-text.mjs` write the search index and the Read as text page ahead of time, so the text reads without scripts.
 - `node tools/check.mjs` checks scripts, links, the menu, the sources of every version and the prebuilt text, locally and on every push.
 - Browser smoke tests in `tools/qa` (Playwright, for development only) open every page at desktop and phone sizes and go through the main interactions.
 - WebGL2 turns public-domain prints of Giselle into fields of points of light.
