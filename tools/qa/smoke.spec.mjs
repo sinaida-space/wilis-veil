@@ -129,6 +129,19 @@ for (const [w, h] of SIZES) {
         await page.waitForTimeout(wait);
         found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
       }
+      // On a wide screen the chapter's pages unfold under its name on the plan; a short window scrolls down to them.
+      if (w >= 768) {
+        await page.locator(`.pl-name[data-ch="${id}"]`).hover();
+        for (const wait of [150, 1500]) {
+          await page.waitForTimeout(wait);
+          found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan: ${o}`));
+        }
+        await page.evaluate(() => document.querySelector('.gx')?.scrollTo(0, 1e5));
+        await page.waitForTimeout(300);
+        found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan, scrolled: ${o}`));
+        await page.evaluate(() => document.querySelector('.gx')?.scrollTo(0, 0));
+        await page.mouse.move(0, h - 1);
+      }
     }
     expect([...new Set(found)]).toEqual([]);
   });

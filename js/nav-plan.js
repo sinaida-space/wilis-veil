@@ -23,7 +23,7 @@ const AREAS = {
 const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['archive'], basics: ['foyer'] };
 const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
 
-export async function createPlan(root, { onRoom } = {}) {
+export async function createPlan(root, { onRoom, subs = {} } = {}) {
   const data = await (await fetch('js/plan-lines.json')).json();
   const [x0, z0, x1, z1] = data.box, Z0 = z0 - M, Z1 = z1 + M, X0 = x0 - M, X1 = x1 + M;
   // Seen as the plan page shows it: the street on the left, the stage and the foyer to the right.
@@ -65,46 +65,82 @@ export async function createPlan(root, { onRoom } = {}) {
     : `<rect data-room="${room}" x="${f1(u(a[2]) * w)}" y="${f1(v(a[1]) * h)}" width="${f1((a[3] - a[2]) / (Z1 - Z0) * w)}" height="${f1((a[1] - a[0]) / (X1 - X0) * h)}"/>`)).join('')).join('');
   grp.append(areas, mk(floor, 'pl-floor'), mk(up, 'pl-up'), mk(top, 'pl-top-w')); svg.append(grp, leads);
   const names = document.createElement('ul'); names.className = 'pl-names';
-  names.innerHTML = ROOMS.map(([t, , , href, ch]) => `<li><a href="${href}" data-ch="${ch}">${t.replace(/ (\S+)$/, '&nbsp;$1')}</a></li>`).join('');
+  // Each name is a menu entry: its chapter's pages unfold under it and push the names below it down (open()).
+  const nb = (x) => x.replace(/ (\S+)$/, '&nbsp;$1');
+  names.innerHTML = ROOMS.map(([t, , , href, ch]) => `<li data-ch="${ch}"><a class="pl-name" href="${href}" data-ch="${ch}">${nb(t)}</a>`
+    + ((subs[ch] || []).length ? `<div class="pl-sub"><div><div class="pl-pages">${subs[ch].map((it) => `<a href="${it.href}">${it.t}<span>${it.s}</span></a>`).join('')}</div></div></div>` : '') + '</li>').join('');
   root.append(svg, names);
-  const links = [...names.querySelectorAll('a')];
-  names.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
-  names.addEventListener('focusin', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
+  const links = [...names.querySelectorAll('.pl-name')];
+  const room = (e) => e.target.closest('li[data-ch]');
+  names.addEventListener('pointerover', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
+  names.addEventListener('focusin', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
+  // On a touch screen the first tap on a name opens its pages; the next one follows the link.
+  names.addEventListener('click', (e) => {
+    const a = e.target.closest('.pl-name'); if (!a || matchMedia('(hover: hover)').matches) return;
+    if (!a.parentElement.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); }
+  });
 
   // Fit the model to the box, then the names on its right, in the order the rooms come from top to bottom, each
   // leader going straight down or up from its room, then level. The names never touch each other or anything outside
-  // the box: every name keeps its own height plus AIR to the next, and stays inside the box with AIR to spare. When
-  // one column cannot hold them with that air, they take two columns (then three), and the model gives up the width.
-  const LH = 28, AIR = 16;   // a name's height (20 px line, 4 px padding each side) and the air round it
+  // the box: every name keeps its own height plus AIR to the next, and the column keeps room for the tallest list of
+  // pages to unfold under any name. When one column cannot hold that, the names take two columns (then three), and the
+  // model gives up the width.
+  const LH = 28, AIR = 16;   // a name's height (24 px line, 2 px padding each side) and the air round it
+  let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
-    const wid = links.map((a) => a.parentElement.offsetWidth), n = links.length;
-    const top = Math.max(minY, LH / 2 + AIR), bottom = RH - LH / 2 - AIR;
-    let cols = 1, rows = n, S0 = 0, colW = [];
+    const items = links.map((a) => a.parentElement), n = items.length;
+    const wid = items.map((li) => li.offsetWidth);
+    const sub = Math.max(0, ...items.map((li) => { const u = li.querySelector('.pl-pages'); return u ? u.offsetHeight : 0; }));
+    const top = Math.max(minY, AIR), bottom = RH - AIR;
+    let S0 = 0, colW = [];
     for (cols = 1; cols <= 3; cols++) {
       rows = Math.ceil(n / cols);
       colW = Array.from({ length: cols }, (_, k) => Math.max(...wid.slice(k * rows, (k + 1) * rows)));
       const COL = colW.reduce((m, w) => m + w + 32, 0);
       S0 = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
-      if ((rows - 1 + (cols - 1) / 2) * (LH + AIR) <= bottom - top || cols === 3) break;
+      if ((rows - 1 + (cols - 1) / 2) * (LH + AIR) + LH + sub <= bottom - top || cols === 3) break;
     }
     S = Math.max(S0, 0.01);
     OX = 0; OY = RH - (by1 - by0) * S - 32;   // on the floor of its box, low, with the air above it for the figures
     grp.setAttribute('transform', `matrix(${S} 0 0 ${S} ${OX - bx0 * S} ${OY - by0 * S})`);
-    const list = ROOMS.map(([, [x, z]], i) => { const [ax, ay] = screen(...P(x, z)); return { el: links[i].parentElement, ax, ay }; }).sort((p, q) => p.ay - q.ay);
-    // Spread each column evenly down the model's height, then pull it inside [top, bottom] without closing the air.
+    const list = ROOMS.map(([, [x, z]], i) => { const [ax, ay] = screen(...P(x, z)); return { el: items[i], ax, ay }; }).sort((p, q) => p.ay - q.ay);
+    // Spread each column evenly down the model's height, then pull it inside the box with room for the pages to open.
     // A second column stands half a step lower, so its leaders pass between the names of the first.
-    const H = (by1 - by0) * S, span = rows - 1 + (cols - 1) / 2;
-    let gap = Math.max(LH + AIR, H / rows), y0 = OY + H / 2 - gap * span / 2;
-    if (y0 + gap * span > bottom) gap = Math.max(LH + AIR, (bottom - Math.max(top, y0)) / Math.max(span, 1));
-    y0 = Math.min(Math.max(y0, top), bottom - gap * span);
-    let x = (bx1 - bx0) * S + 20, s = '';
-    list.forEach((o, i) => {
-      const k = Math.floor(i / rows), y = y0 + ((i % rows) + k / 2) * gap, cx = x + colW.slice(0, k).reduce((m, w) => m + w + 32, 0);
-      o.el.className = 'pl-right'; o.el.style.left = `${cx}px`; o.el.style.top = `${y}px`;
-      s += `<path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/>`;
+    const H = (by1 - by0) * S, span = rows - 1 + (cols - 1) / 2, last = bottom - LH - sub;
+    gap = Math.max(LH + AIR, H / rows);
+    let y0 = OY + H / 2 - gap * span / 2 - LH / 2;
+    if (y0 + gap * span > last) gap = Math.max(LH + AIR, (last - Math.max(top, y0)) / Math.max(span, 1));
+    y0 = Math.min(Math.max(y0, top), last - gap * span);
+    const x = (bx1 - bx0) * S + 20;
+    placed = list.map((o, i) => {
+      const k = Math.floor(i / rows), cx = x + colW.slice(0, k).reduce((m, w) => m + w + 32, 0);
+      o.el.className = 'pl-right'; o.el.style.left = `${cx}px`;
+      return { ...o, k, row: i % rows, cx, y: y0 + ((i % rows) + k / 2) * gap };
     });
-    leads.innerHTML = s;
+    place();
   }
+  // The names at their places; the open one's pages push the names under it in its column down by their height.
+  function place() {
+    const at = placed.find((o) => o.el.dataset.ch === openCh), push = at ? (at.el.querySelector('.pl-pages') || { offsetHeight: 0 }).offsetHeight : 0;
+    placed.forEach((o) => {
+      o.el.classList.toggle('open', o === at);
+      o.el.style.top = `${o.y + (at && o.k === at.k && o.row > at.row ? push : 0)}px`;
+    });
+    // The leaders follow the names while they slide (css: top 0.35 s), drawn from where each name stands this frame.
+    // A leader that would pass through the open pages steps back while they are open.
+    const draw = () => { leads.innerHTML = placed.map((o) => {
+      const y = o.el.offsetTop + LH / 2;
+      const hid = at && o !== at && o.k > at.k && y > at.el.offsetTop && y < at.el.offsetTop + at.el.offsetHeight + AIR / 2 && Math.min(o.ax, o.cx) < at.cx + at.el.offsetWidth ? ' opacity="0"' : '';
+      return `<g${hid}><path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(o.cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/></g>`;
+    }).join(''); };
+    const end = performance.now() + 450;
+    cancelAnimationFrame(sliding);
+    const step = () => { draw(); if (performance.now() < end) sliding = requestAnimationFrame(step); };
+    step();
+  }
+  let sliding = 0;
+  // Opens one chapter's pages under its name (null closes them).
+  function open(ch) { if (ch === openCh) return; openCh = ch; place(); }
   // A chapter's rooms light up in its colour for a moment, and their names with them.
   function flash(ch, tint) {
     const rooms = LIVES[ch] || [];
@@ -122,6 +158,6 @@ export async function createPlan(root, { onRoom } = {}) {
     return [sx / root.clientWidth, sy / root.clientHeight];
   }
   const unflash = () => { areas.querySelectorAll('.lit').forEach((n) => n.classList.remove('lit')); links.forEach((a) => a.classList.remove('lit')); };
-  return { pic, layout, links, flash, unflash, anchor };
+  return { pic, layout, links, flash, unflash, anchor, open };
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.

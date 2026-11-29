@@ -49,8 +49,11 @@ function cut(f) {
 function placePlan() {
   if (!plan) return;
   // the names begin under the introduction, with air between (only where they share its column)
+  // and under the tallest chapter title, which stands in the introduction's place while a chapter is open
   const intro = $('.gx-intro'), fr = cv.getBoundingClientRect(), ir = intro && intro.offsetParent ? intro.getBoundingClientRect() : null;
-  plan.layout(cv.clientWidth, cv.clientHeight, ir && innerWidth >= 768 ? ir.bottom + 72 - fr.top : 0);
+  const list = $('.gx-list'), t = $('.gx-t');
+  const tb = list && t ? list.getBoundingClientRect().top + parseFloat(getComputedStyle(t).fontSize) * 1.1 + 48 : 0;
+  plan.layout(cv.clientWidth, cv.clientHeight, innerWidth >= 768 ? Math.max(ir ? ir.bottom + 72 : 0, tb) - fr.top : 0);
 }
 // A turned phone or a resized window lays the drawing out again (once per frame at most).
 let placing = 0;
@@ -62,7 +65,7 @@ function caption(html, src, tint) {
 // At rest: the plan, drawn, with its names; the figure sinks back into its rooms.
 function rest() {
   clearTimeout(restTimer);
-  el.classList.remove('chosen');
+  if (plan) plan.open(null);
   if (cur) { cur = null; list.querySelectorAll('.gx-ch').forEach((li) => { li.classList.remove('on'); li.querySelector('.gx-t').setAttribute('aria-expanded', 'false'); }); }
   if (shown === 'plan' || !plan) return; shown = 'plan';
   clearTimeout(goTimer); plan.unflash();
@@ -77,7 +80,6 @@ function setActive(id, open = true) {
   if (!CHAPTERS.some((x) => x.id === id)) return;
   if (open && id !== cur) {
     cur = id;
-    el.classList.add('chosen');   // the plan's names step aside at once, before the chapter's links unfold over them
     list.querySelectorAll('.gx-ch').forEach((li) => { const on = li.dataset.ch === id; li.classList.toggle('on', on); li.querySelector('.gx-t').setAttribute('aria-expanded', on); });
   }
   if (shown === id) return;
@@ -87,6 +89,7 @@ function setActive(id, open = true) {
   caption(`${f.name}<span>${c.title}</span>`, `${esc(f.credit)}. ${POINTS}`, c.tint);
   // The chapter's rooms light up, then the figure rises out of them.
   clearTimeout(goTimer);
+  if (plan) plan.open(id);
   if (plan && pts) plan.flash(id, c.tint);
   goTimer = setTimeout(() => {
     if (shown !== id) return;
@@ -194,8 +197,8 @@ const { ov, frame } = setup({
 // The rooms' names are the index: resting on one opens its chapter (the figure rises, the title stands large where the
 // introduction was), with the same hover intent as the list.
 function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(ch), ch === cur ? 0 : 140); }
-createPlan(fig, { onRoom: roomOn }).then((p) => {
-  plan = p; placePlan();
+createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) }).then((p) => {
+  plan = p; el.classList.add('plan-menu'); placePlan();
   const names = fig.querySelector('.pl-names');
   names.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches && !el.classList.contains('finding')) restSoon(); });
   names.addEventListener('focusout', (e) => { if (!names.contains(e.relatedTarget)) restSoon(); });
