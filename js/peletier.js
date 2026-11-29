@@ -295,11 +295,12 @@ const CALL = 23.5;   // plan units from the axis to the callout rows, just past 
 const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the widest line of the building, and GAP px clear of it
 const TAGS = [
   // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
-  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Act I', [0, 0, 18], 'plan', 'act1', [CALL, 0, 18]],
-  ['Act II', [0, 0, 32.5], 'plan', 'act2', [CALL, 0, 32.5]], ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
+  // The stage carries one name, the performance: its walk runs through both acts and opens at the start of Act I.
+  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['The performance', [0, 0, 25], 'plan', 'act1', [CALL, 0, 25]],
+  ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
   ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
   ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
-  ['Act I', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]], ['Act II', [3, 3.6, 31], 'hall', 'act2', [11.5, 11.8, 10.4]],
+  ['The performance', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
   ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
   ['Backstage', [0, 19, 24], 'hall', 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'hall', 'rue', [0, 3, -36]],

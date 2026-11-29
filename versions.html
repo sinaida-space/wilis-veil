@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Versions · Wili’s Veil</title>
-<meta name="description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta name="description" content="How the story of the ballet Giselle changed: key moments of the 1841 plot, and the changes later versions make, as far as our sources record them.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wili’s Veil">
 <meta property="og:title" content="Versions · Wili’s Veil">
-<meta property="og:description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta property="og:description" content="How the story of the ballet Giselle changed: key moments of the 1841 plot, and the changes later versions make, as far as our sources record them.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/versions.html">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,7 +47,7 @@
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 /* Versions (js/prism.js): the hero (title,
-   an outline 1841 and the lede), the 1841 story in six scenes, then every version on a line of time that the scroll carries sideways, each
+   an outline 1841 and the lede), key moments of the 1841 story, then every version on a line of time that the scroll carries sideways, each
    year as high as its version moves from 1841. */
 .crp { padding: 0; }
 .lw { position: relative; }
@@ -103,7 +103,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .tl-view { --ax: 42%; --vt: 4%; --vb: 26%; --vh: 88px; position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 560px; overflow: clip; }
 .tl-axis { position: absolute; left: 0; right: 0; top: var(--ax); border-top: 1px solid rgba(207, 204, 197, 0.35); }
 .doc .tl-row { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; bottom: 0; left: 0; max-width: none; will-change: transform; }
-.doc .tl-col { position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
+.doc .tl-col { --h: 1; position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
 .tl-col::before { content: ""; position: absolute; left: 0; top: calc(var(--ax) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--paper); }
 .tl-col::after { content: ""; position: absolute; left: 3px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb) + var(--vh)); bottom: calc(100% - var(--ax)); border-left: 1px dotted rgba(207, 204, 197, 0.4); }
 .tl-card { position: absolute; top: calc(var(--ax) + 18px); left: 0; right: 0; bottom: 12px; overflow-y: auto; scrollbar-width: none; text-shadow: 0 0 12px #000; }
@@ -115,6 +115,8 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .tl-card ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 6px; }
 .doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: var(--night-text); }
 .tl-card li b { font-weight: 700; color: var(--paper); }
+.tl-soon .tl-y { -webkit-text-stroke-color: rgba(143, 165, 194, 0.45); }
+.doc .tl-card li i { font-style: normal; color: var(--moon-note); }
 .tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
 .lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
 .lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
@@ -238,10 +240,10 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
           <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
           <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html" aria-current="page">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
           <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
@@ -283,25 +285,25 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <div class="lw-pin">
       <div class="lw-side">
         <p class="lw-year" aria-hidden="true">1841</p>
-        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six scenes. Every later version keeps some of&nbsp;it and&nbsp;changes the&nbsp;rest. Scroll down to&nbsp;see how far each one&nbsp;moves.</p>
+        <p class="lw-lede">Key moments of&nbsp;the&nbsp;1841 story, picked by&nbsp;this guide for comparison. Scroll to&nbsp;see what each later version changes, as&nbsp;far as&nbsp;our sources record&nbsp;it.</p>
         <p class="lw-hint">Scroll to&nbsp;follow the&nbsp;versions&nbsp;↓</p>
       </div>
       <h1 class="lw-title v-title" id="lw-h">Versions</h1>
-      <figure class="lw-pic"><div class="lw-slot" aria-hidden="true"></div><figcaption>Giselle falls among the&nbsp;villagers, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845. Internet Archive. Public&nbsp;domain.</figcaption></figure>
+      <figure class="lw-pic"><div class="lw-slot" aria-hidden="true"></div><figcaption>Giselle falls among the&nbsp;villagers, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845. Internet Archive. Public&nbsp;domain. Drawn in&nbsp;points by&nbsp;code, with depth estimated from the&nbsp;print.</figcaption></figure>
       </div>
     </section>
     <section class="sp" id="sp" aria-labelledby="sp-h">
       <div class="sp-head">
         <h2 class="print" id="sp-h">The original story</h2>
-        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
+        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. These are the&nbsp;moments this guide follows through the&nbsp;later&nbsp;versions.</p>
       </div>
       <div class="sp-list" id="sp-list"></div>
       <p class="sp-src" id="sp-src"></p>
     </section>
     <section class="tl" id="tl" aria-labelledby="tl-h">
       <div class="tl-head">
-        <h2 class="print" id="tl-h">How far each version moves</h2>
-        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. The&nbsp;higher a&nbsp;year stands, the&nbsp;more of&nbsp;nine elements of&nbsp;1841 its version changes: the&nbsp;six scenes, the&nbsp;setting, the&nbsp;music and&nbsp;the&nbsp;dance. An&nbsp;element counts only where our sources say it&nbsp;changed.</p>
+        <h2 class="print" id="tl-h">What each version changes</h2>
+        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. Each card lists what the&nbsp;version changes from 1841, as&nbsp;far as&nbsp;our sources record&nbsp;it, with a&nbsp;source for every line. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof that a&nbsp;version kept the&nbsp;1841&nbsp;staging.</p>
       </div>
       <div class="tl-track" id="tl-track"><div class="tl-view"><div class="tl-axis" aria-hidden="true"></div><ol class="tl-row" id="tl-row" aria-label="Versions of&nbsp;Giselle in&nbsp;order of&nbsp;time"></ol></div></div>
     </section>

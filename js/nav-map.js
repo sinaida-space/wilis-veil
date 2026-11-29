@@ -5,7 +5,7 @@
 export const CHAPTERS = [
   // Six rooms of the plan, one heading each; each chapter takes its room's colour. Lines under
   // the titles say what is inside, never the room's name again (the plan names the room).
-  { id: 'story', title: 'The story', line: 'Two acts, eleven scenes', tint: 'act1',
+  { id: 'story', title: 'The story', line: 'The&nbsp;village, then the&nbsp;forest', tint: 'act1',
     pic: { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', w: 1845, h: 939, credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
       { t: 'Act I', s: 'The village', href: 'theatre.html#scene-1' },
@@ -20,7 +20,7 @@ export const CHAPTERS = [
   { id: 'music', title: 'The music', line: 'Adolphe Adam’s score', tint: 'pit',
     items: [
       { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
-      { t: 'The gramophone', s: 'Adam’s themes on&nbsp;old records', href: 'gramophone.html' },
+      { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
     ] },
   { id: 'machinery', title: 'Machinery', line: 'How the stage worked', tint: 'backstage',
     items: [
@@ -35,7 +35,7 @@ export const CHAPTERS = [
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
     pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
     items: [
-      { t: 'An evening at the ballet', s: 'Eight steps', href: 'ballet-101.html' },
+      { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
 ];
 

@@ -328,12 +328,13 @@ async function init() {
     if (safariUA && !light) { t.dpr = Math.min(t.dpr, 1.5); t.fd = 3; t.steps = Math.min(t.steps, 9); }   // Safari: same points, a lighter fill
     return t;
   };
-  // The painting the act is made of, credited in a small line above the scene bar.
+  // The painting the act is made of, credited in a small line above the scene bar, with how the scene is made.
+  const POINTS = 'Drawn in\u00a0points by\u00a0code, with depth estimated from the\u00a0print.';
   const credit = document.createElement('p');
   credit.className = 'act-credit';
   // Styled in css/main.css (13 px on an ink plate for contrast over the bright paintings).
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
-  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
+  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = `${t} ${POINTS}`; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
   setProgress(0.8); await nextFrame();
   $('graphics-note').textContent = GFX_NOTE;

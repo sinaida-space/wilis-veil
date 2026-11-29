@@ -15,7 +15,9 @@ import { foldWord } from './nav-word.js';
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, plan after François&nbsp;Debret</span>', ''];
+const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, a&nbsp;new drawing after François Debret’s&nbsp;plan</span>', ''];
+// How a print on the stage is made, said beside its credit wherever it shows in points.
+const POINTS = 'Drawn in&nbsp;points by&nbsp;code, with depth estimated from the&nbsp;print.';
 // Where a figure appears: above the model, in the free space at the top right of the picture box.
 const FIG_AT = [0.36, 0.3, 0.5];
 let here = null, cur = null, shown = null, capTimer = 0, restTimer = 0, goTimer = 0, plan = null;
@@ -80,7 +82,7 @@ function setActive(id, open = true) {
   const fromPlan = shown === 'plan' || (shown === null && plan); shown = id;
   const c = CHAPTERS.find((x) => x.id === id), f = FIGURES[id];
   if (!c || !f) return;   // a page outside the six rooms (Readings, Sources) has no figure
-  caption(`${f.name}<span>${c.title}</span>`, esc(f.credit) + '.', c.tint);
+  caption(`${f.name}<span>${c.title}</span>`, `${esc(f.credit)}. ${POINTS}`, c.tint);
   // The chapter's rooms light up, then the figure rises out of them.
   clearTimeout(goTimer);
   if (plan && pts) plan.flash(id, c.tint);
