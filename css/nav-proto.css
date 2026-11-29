@@ -732,6 +732,10 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 .gx-fig canvas.gx-veil { z-index: 3; pointer-events: none; }
 .gx.veiled .pl-svg, .gx.veiled .pl-names, .gx.veiled .gx-cap { opacity: 0; pointer-events: none; }
 .gx.gathered .pl-svg, .gx.gathered .pl-names, .gx.gathered .gx-cap { transition: opacity 0.9s var(--ease-stage); }
+/* The wisp (js/nav-wisp.js) stands in for the arrow; text fields keep their own cursor. */
+.gx-wisp { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 70; pointer-events: none; transition: opacity 0.2s; }
+.gx.wisp, .gx.wisp * { cursor: none; }
+.gx.wisp input, .gx.wisp textarea { cursor: text; }
 /* The plan keeps room for the names, an open chapter's pages and the title above them; a short window scrolls instead of squeezing. */
 @media (min-width: 768px) { .gx[data-v="a"] .gx-in { height: auto; min-height: 100%; grid-template-rows: auto minmax(660px, 1fr) auto; } }
 @media (min-width: 768px) and (max-height: 720px) { .gx[data-v="a"] .gx-word { align-self: start; margin: 16px 0 0 -0.1em; } }

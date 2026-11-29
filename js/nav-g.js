@@ -12,6 +12,7 @@ import { search } from './nav-search.js';
 import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
+import { createWisp } from './nav-wisp.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
@@ -118,6 +119,8 @@ el.dataset.v = ['a', 'b', 'c'].includes(new URLSearchParams(location.search).get
 // The name stands large on the page; scrolled past it, the top line becomes a bar with the small mark.
 el.addEventListener('scroll', () => el.classList.toggle('scrolled', el.scrollTop > 48), { passive: true });
 // ...and the large name folds into that mark through points, scrubbed by the scroll.
+// The cursor is a wisp of moon blue, and the figure's points part round it.
+createWisp({ host: el, onMove: (e) => { if (!e) { pts.hand(null); return; } const r = cv.getBoundingClientRect(); pts.hand(e.clientX - r.left, e.clientY - r.top); } });
 const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') });
 
 // ---------- Menu: the site's menu, top right everywhere ----------
