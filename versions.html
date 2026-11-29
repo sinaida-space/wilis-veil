@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Versions · Wili’s Veil</title>
+<meta name="description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta name="author" content="Sinaida Krivchenko">
+<link rel="author" href="https://sinaida.eu">
+<!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/versions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="Versions · Wili’s Veil">
+<meta property="og:description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/versions.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.doc h3:where(:not(.vs *)) { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul:where(:not(.vs *)), .doc ol:where(:not(.vs *)) { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(207, 204, 197, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+/* Versions (js/prism.js): the hero (title,
+   an outline 1841 and the lede), the 1841 story in six scenes, then every version on a line of time that the scroll carries sideways, each
+   year as high as its version moves from 1841. */
+.crp { padding: 0; }
+.lw { position: relative; }
+html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x: clip; }   /* a scrolling body would unstick the line of time */
+.lw-hero { position: relative; z-index: 1; height: calc(100svh - 64px); min-height: 540px; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(var(--bl) * 2) calc(var(--gutter) + 6vw) 0; }
+.lw-pin { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding-bottom: calc(var(--bl) * 4); }
+.doc .lw-kick { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em; color: var(--paper); }
+.lw-side { grid-column: 8 / 13; grid-row: 1; align-self: start; position: relative; padding-top: calc(var(--bl) * 2); }
+.doc .lw-year { margin: 0 0 calc(var(--bl) * 2) -6px; font-size: clamp(96px, 11vw, 190px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(143, 165, 194, 0.8); pointer-events: none; }
+.lw-title { grid-column: 1 / 13; grid-row: 2; align-self: end; margin: 0; font-size: clamp(56px, 8.6vw, 168px); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; text-shadow: 0 0 18px #000; }
+.doc .lw-lede { position: relative; margin: 0; max-width: 40ch; font-size: 18px; line-height: 27px; color: var(--paper); }
+.doc .lw-hint { margin: 12px 0 0; color: var(--silver); font-size: 15px; line-height: 22px; }
+.sp { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: calc(var(--bl) * 16) calc(var(--gutter) + 6vw) calc(var(--bl) * 18); }
+.sp-head, .sp-list, .sp-arc { grid-column: 1 / 9; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1 / 6; }
+.sp-head h2 { margin-top: 0; }
+.doc .sp-head p { max-width: 40ch; }
+.lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { cursor: auto; }
+.sp-list { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .sp-beat { margin: 0; padding: 30vh 0 22vh; min-height: 120svh; font-size: inherit; color: inherit; text-shadow: 0 0 14px #000; }
+.doc .sp-beat h3 { margin: 0 0 14px; font-size: clamp(36px, 4.4vw, 64px); line-height: 0.98; font-weight: 800; letter-spacing: -0.045em; }
+.doc .sp-text { margin: 0 0 8px; max-width: 34ch; font-size: 20px; line-height: 30px; }
+.doc .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); overflow-wrap: anywhere; }
+.sp-src a { color: inherit; text-underline-offset: 3px; }
+.doc .sp-turns { list-style: none; margin: 28px 0 0; padding: 0; max-width: none; display: grid; gap: 26px; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 20px; }
+.doc .sp-turn { margin: 0; max-width: 46ch; font-size: inherit; color: inherit; transition: opacity 0.4s; }
+.sp-any .sp-turn:not(.sp-me) { opacity: 0.4; }
+/* With the braid on, a version's line in the text comes out of the dark as its thread leaves the braid. */
+.lw-on:not(.lw-calm) .sp-turn { transition: opacity 0.9s var(--ease-stage); }
+.lw-on:not(.lw-calm) .sp-turn:not(.sp-on) { opacity: 0.14; }
+.lw-on:not(.lw-calm) .sp-turn.sp-me { opacity: 1; }
+.sp-turn button { min-height: 32px; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
+.sp-turn .sp-y { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sp-turn b { font-size: 17px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sp-kind { font-size: inherit; line-height: inherit; color: var(--silver); font-weight: 600; }
+.doc .sp-turn p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--night-text); }
+.doc .sp-turn .sp-src { font-size: 13px; line-height: 19px; color: var(--silver); }
+.sp-arc { margin-top: 10vh; }
+.doc .sp-arc p { max-width: 46ch; margin: 0; font-size: 20px; line-height: 30px; }
+/* The 1841 story, compact; then every version on a line of time that the scroll carries sideways. */
+.lw-on .sp-list, .sp-list { grid-column: 1 / -1; display: grid; gap: calc(var(--bl) * 4); margin-top: calc(var(--bl) * 4); }
+.sp-act { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.doc .sp-act h3 { grid-column: 1 / -1; margin: 0 0 calc(var(--bl) * 2); font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); }
+.doc .sp-act ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .sp-list .sp-beat { margin: 0; padding: 0; min-height: 0; }
+.doc .sp-list .sp-beat h4 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.doc .sp-list .sp-text { font-size: 17px; line-height: 26px; }
+.sp #sp-src { grid-column: 1 / -1; margin-top: calc(var(--bl) * 2); }
+.tl { position: relative; z-index: 1; padding: calc(var(--bl) * 4) 0 calc(var(--bl) * 10); }
+.tl-head { padding: 0 calc(var(--gutter) + 6vw); }
+.doc .tl-head p { max-width: 52ch; }
+.tl-track { position: relative; }
+.tl-view { --ax: 42%; --vt: 4%; --vb: 26%; --vh: 88px; position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 560px; overflow: clip; }
+.tl-axis { position: absolute; left: 0; right: 0; top: var(--ax); border-top: 1px solid rgba(207, 204, 197, 0.35); }
+.doc .tl-row { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; bottom: 0; left: 0; max-width: none; will-change: transform; }
+.doc .tl-col { position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
+.tl-col::before { content: ""; position: absolute; left: 0; top: calc(var(--ax) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--paper); }
+.tl-col::after { content: ""; position: absolute; left: 3px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb) + var(--vh)); bottom: calc(100% - var(--ax)); border-left: 1px dotted rgba(207, 204, 197, 0.4); }
+.tl-card { position: absolute; top: calc(var(--ax) + 18px); left: 0; right: 0; bottom: 12px; overflow-y: auto; scrollbar-width: none; text-shadow: 0 0 12px #000; }
+.doc .tl-y { position: absolute; left: -4px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb)); margin: 0; font-size: var(--vh); line-height: var(--vh); font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: transparent; -webkit-text-stroke: 1.5px rgba(143, 165, 194, 0.85); transition: color 0.3s, -webkit-text-stroke-color 0.3s; }
+.doc .tl-card h3 { margin: 6px 0 0; font-size: 20px; line-height: 26px; }
+.tl-card h3 button { padding: 0; font: inherit; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc .tl-p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .tl-n { margin: 10px 0 6px; font-size: 14px; line-height: 20px; color: var(--moon-note); }
+.doc .tl-card ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 6px; }
+.doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: var(--night-text); }
+.tl-card li b { font-weight: 700; color: var(--paper); }
+.tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
+.lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
+.lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
+.lb-kind { font-size: inherit; line-height: inherit; color: var(--moon-label); font-weight: 600; }
+.lb-v { font-size: 14px; line-height: 18px; color: var(--moon-text); cursor: pointer; }
+.lb-v b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.crp-more { position: relative; z-index: 1; padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 8); }
+.crp-more h2 { margin-top: calc(var(--bl) * 3); }
+.doc .crp-more > p { max-width: 40ch; }
+.crp .cr-lenses { list-style: none; margin: calc(var(--bl) * 4) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 4) 24px; }
+.crp .cr-lenses li { margin: 0; font-size: inherit; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 12px; }
+.crp .cr-lenses button { display: block; width: 100%; padding: 0; font: inherit; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; }
+.crp .cr-lenses h3 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.crp .cr-lenses p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 26px; color: var(--night-text); }
+.crp .cr-lenses button:hover h3, .crp .cr-lenses button:focus-visible h3 { text-decoration-thickness: 2px; }
+/* The version page on this page: paper, set as a Swiss poster on twelve columns. The name runs large across the
+   sheet; the four short answers stand in four columns under hairlines; the history reads in a measure with its
+   label in the margin; the index of themes and versions closes the sheet. */
+.vs .vs-sheet { grid-template-rows: auto auto auto; row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel { grid-column: 1 / 13; grid-row: 2; grid-template-columns: repeat(12, minmax(0, 1fr)); row-gap: calc(var(--bl) * 4); }
+.vs .vs-panel > * { grid-column: 1 / 13; }
+.vs .vs-panel .vs-k { margin-bottom: calc(var(--bl) * -3); font-size: 15px; line-height: 20px; }
+.vs .vs-panel h2 { font-size: clamp(64px, 11.5vw, 210px); line-height: 0.86; letter-spacing: -0.06em; }
+.vs .vs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--bl) * 3) 24px; }
+.vs .vs-grid h3, .vs .vs-ctx > h3, .vs .vs-foot h3 { font-size: 13px; line-height: 18px; letter-spacing: 0.06em; }
+.vs .vs-grid p { font-size: 17px; line-height: 26px; }
+.vs .vs-media { grid-column: 1 / 9 !important; }
+.vs .vs-ctx { grid-column: 1 / 13 !important; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.vs .vs-ctx > h3 { grid-column: 1 / 4; }
+.vs .vs-ctx > section { grid-column: 4 / 11; }
+.vs .vs-ctx > section + section { margin-top: calc(var(--bl) * 3); }
+.vs .vs-ctx h4 { margin-top: 0; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.vs .vs-ctx p { font-size: 17px; line-height: 26px; }
+.vs .vs-foot { grid-column: 1 / 13 !important; border-top: 1px solid var(--pi); padding-top: 8px; }
+.vs .vs-foot .lc-src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; }
+/* The index of themes and versions stands beside the page as one vertical column and stays in view. */
+.vs .vs-sheet { column-gap: 24px; }
+.vs .vs-panel { grid-column: 1 / 10; }
+.vs .vs-toc { grid-column: 10 / 13; grid-row: 2 / 4; align-self: start; position: sticky; top: calc(var(--bl) * 3); max-height: calc(100vh - var(--bl) * 6); overflow-y: auto; scrollbar-width: none; border-top: 2px solid var(--pi); padding-top: 10px; }
+.vs .vs-toc > ol { display: block; border-top: 0; }
+.vs .vs-toc > .vs-tl:nth-of-type(2) { margin-top: calc(var(--bl) * 4); }
+.vs .vs-nav { grid-column: 1 / 10; grid-row: 3; }
+.vs .vs-panel h2 { font-size: clamp(56px, 8.4vw, 160px); }
+@media (min-width: 761px) and (max-width: 1599px) {
+  .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .vs .vs-panel, .vs .vs-nav { grid-column: 1 / 9; }
+  .vs .vs-toc { grid-column: 9 / 13; }
+}
+@media (max-width: 760px) {
+  .vs .vs-panel, .vs .vs-ctx, .vs .vs-toc, .vs .vs-toc > ol, .vs .vs-grid, .vs .vs-foot .lc-src { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-panel > *, .vs .vs-media, .vs .vs-ctx > *, .vs .vs-toc > * { grid-column: 1 !important; grid-row: auto !important; }
+  .vs .vs-panel h2 { font-size: clamp(48px, 15vw, 80px); }
+  .vs .vs-sheet { grid-template-columns: minmax(0, 1fr); }
+  .vs .vs-head, .vs .vs-nav, .vs .vs-panel, .vs .vs-toc { grid-column: 1; grid-row: auto; }
+  .vs .vs-toc { position: static; max-height: none; overflow: visible; }
+  .lw-hero { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .lw-pin { grid-template-columns: minmax(0, 1fr); }
+  .lw-side, .lw-title { grid-column: 1; }
+  .lw-hero { height: auto; min-height: 0; }
+  .lw-side { padding-top: calc(var(--bl) * 2); }
+  .lw-title { margin-top: 64px; }
+  .doc .lw-year { font-size: 88px; }
+  .lw-title { font-size: clamp(48px, 15vw, 72px); }
+  .crp .cr-lenses { grid-template-columns: minmax(0, 1fr); }
+  .sp, .crp-more { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .sp { grid-template-columns: minmax(0, 1fr); }
+  .sp-head, .sp-list, .sp-arc, .lw-on .sp-head, .lw-on .sp-list, .lw-on .sp-arc { grid-column: 1; }
+  .doc .sp-beat { padding: 22vh 0 16vh; min-height: 0; }
+  .doc .sp-text { font-size: 18px; line-height: 27px; }
+  .doc .sp-arc p { font-size: 18px; line-height: 27px; }
+  .lb-step { font-size: 17px; line-height: 20px; }
+  .lb-v { font-size: 12px; line-height: 16px; }
+  .doc .sp-act ol { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .tl-head { padding: 0 var(--gutter); }
+  .tl-view { --ax: 31%; --vt: 3%; --vb: 17%; --vh: 60px; }
+  .doc .tl-card li { font-size: 13px; line-height: 18px; }
+}
+body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions dialog covers the page */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The hero on the twelve columns: the title up the left edge (1 to 3), the year and the lede from the top line (4 to 7),
+   the 1845 vignette of Giselle's fall breathing in points down to the foot line (6 to 12). */
+.lw-pic { margin: calc(var(--bl) * 3) 0 0; grid-column: 1 / -1; }
+.lw-slot { width: 100%; aspect-ratio: 1855 / 1091; }
+.doc .lw-pic figcaption { margin-top: var(--bl); font-size: 11px; line-height: 16px; color: var(--grey); opacity: 0.55; max-width: none; }
+.lw-burst { display: block; position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 40svh); pointer-events: none; }
+.lw-pin { position: relative; z-index: 1; }
+@media (min-width: 861px) {
+  .lw-hero { padding-top: calc(var(--bl) * 4); }
+  .lw-title.v-title { --vT: min(calc((100svh - 140px) / 4.9), 11vw); grid-column: 1 / span 3; grid-row: 1 / span 2; align-self: end; justify-self: start; font-weight: 900; line-height: 0.8; }
+  .lw-side { grid-column: 4 / span 4; padding-top: 0; }
+  .lw-pic { margin: 0; grid-column: 6 / span 7; grid-row: 1 / span 2; align-self: end; justify-self: end; width: min(100%, calc((100svh - 400px) * 1.7)); }
+}
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+<meta name="wv-ambient" content="eras">
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<header class="wv-top">
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
+</header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="versions.html" aria-current="page">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="walk.html#programme">Programme</a></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
+<main id="main" class="crp">
+  <div class="lw" id="lw">
+    <section class="lw-hero" aria-labelledby="lw-h">
+      <canvas id="lw-pic" class="lw-burst" aria-hidden="true"></canvas>
+      <div class="lw-pin">
+      <div class="lw-side">
+        <p class="lw-year" aria-hidden="true">1841</p>
+        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six scenes. Every later version keeps some of&nbsp;it and&nbsp;changes the&nbsp;rest. Scroll down to&nbsp;see how far each one&nbsp;moves.</p>
+        <p class="lw-hint">Scroll to&nbsp;follow the&nbsp;versions&nbsp;↓</p>
+      </div>
+      <h1 class="lw-title v-title" id="lw-h">Versions</h1>
+      <figure class="lw-pic"><div class="lw-slot" aria-hidden="true"></div><figcaption>Giselle falls among the&nbsp;villagers, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845. Internet Archive. Public&nbsp;domain.</figcaption></figure>
+      </div>
+    </section>
+    <section class="sp" id="sp" aria-labelledby="sp-h">
+      <div class="sp-head">
+        <h2 class="print" id="sp-h">The original story</h2>
+        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
+      </div>
+      <div class="sp-list" id="sp-list"></div>
+      <p class="sp-src" id="sp-src"></p>
+    </section>
+    <section class="tl" id="tl" aria-labelledby="tl-h">
+      <div class="tl-head">
+        <h2 class="print" id="tl-h">How far each version moves</h2>
+        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. The&nbsp;higher a&nbsp;year stands, the&nbsp;more of&nbsp;nine elements of&nbsp;1841 its version changes: the&nbsp;six scenes, the&nbsp;setting, the&nbsp;music and&nbsp;the&nbsp;dance. An&nbsp;element counts only where our sources say it&nbsp;changed.</p>
+      </div>
+      <div class="tl-track" id="tl-track"><div class="tl-view"><div class="tl-axis" aria-hidden="true"></div><ol class="tl-row" id="tl-row" aria-label="Versions of&nbsp;Giselle in&nbsp;order of&nbsp;time"></ol></div></div>
+    </section>
+  </div>
+  <section class="crp-more">
+    <h2 class="print" id="lenses">Explore further</h2>
+    <p>Every version tells the&nbsp;same story in&nbsp;its own way. Pick a&nbsp;theme to&nbsp;see all of&nbsp;them side by&nbsp;side.</p>
+    <ul class="cr-lenses" id="cr-lenses"></ul>
+    <p class="note">Videos open only when you press Play; see <a href="privacy.html">Privacy</a>. Full references are on&nbsp;the <a href="sources.html">sources page</a>.</p>
+  </section>
+</main>
+
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.27</p>
+    </div>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html" aria-current="page">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/wings.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sound-lab.js"></script>
+<script type="module" src="js/ambient.js"></script>
+<script type="module" src="js/site-search.js"></script>
+<script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/prism.js"></script>
+<script type="module" src="js/versions-hero.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

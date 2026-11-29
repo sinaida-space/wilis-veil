@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From the other side · Wili’s Veil</title>
+<meta name="description" content="From the other side: what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.">
+<meta name="author" content="Sinaida Krivchenko">
+<link rel="author" href="https://sinaida.eu">
+<!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/another.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:title" content="From the other side · Wili’s Veil">
+<meta property="og:description" content="From the other side: what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/another.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
+.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
+.site-top a:hover { color: var(--paper); }
+.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
+.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
+.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
+.site-top span.off { color: var(--grey); }
+.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
+.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
+.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(207, 204, 197, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
+.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
+.site-foot a { text-underline-offset: 3px; }
+@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
+/* Beyond ballet: a Swiss poster grid after Hofmann's Giselle (1959). One huge word per field, a grey plate, a hook.
+   A field opens across the full width into a spread; <details name> keeps one open at a time. */
+.doc .bbp { width: min(72rem, calc(100vw - 2 * var(--gutter) - 6vw)); list-style: none; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 4); padding: 0; max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
+.doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
+.doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
+.doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
+.bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
+.bbp summary::-webkit-details-marker { display: none; }
+.bbp-w { font-size: clamp(40px, 5.4vw, 84px); line-height: 0.86; font-weight: 800; letter-spacing: -0.055em; color: var(--paper); margin-left: -0.04em; }
+.bbp summary img { width: 100%; height: 180px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.8); transition: filter 0.4s var(--ease-stage); }
+.bbp-h { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--silver); }
+.bbp-h::after { content: " ↓"; }
+.bbp summary:hover img, .bbp summary:focus-visible img { filter: grayscale(1) contrast(1.1) brightness(1); }
+.bbp summary:hover .bbp-h, .bbp summary:focus-visible .bbp-h { color: var(--paper); }
+.bbp summary:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+.bbp details[open] summary { grid-template-rows: auto auto; padding-bottom: 14px; }
+.bbp details[open] summary img { display: none; }
+.bbp details[open] .bbp-h { font-size: clamp(26px, 3vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); max-width: 22ch; }
+.bbp details[open] .bbp-h::after { content: ""; }
+.bbp-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; padding-bottom: calc(var(--bl) * 4); animation: bbp-in 0.45s var(--ease-stage) both; }
+@keyframes bbp-in { from { opacity: 0; transform: translateY(8px); } }
+.bbp-body figure { grid-column: 1 / 5; margin: 0; }
+.bbp-body figure img { display: block; width: 100%; max-height: 460px; object-fit: contain; object-position: left top; filter: grayscale(1); }
+.bbp-body figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.bbp-text { grid-column: 5 / 13; columns: 2; column-gap: 24px; }
+.doc .bbp-text p { font-size: 16px; line-height: 25px; margin: 0 0 12px; max-width: none; }
+.bbp-read { grid-column: 5 / 13; border-top: 1px solid rgba(207, 204, 197, 0.28); padding-top: 8px; }
+.doc .bbp-read p { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--silver); }
+.doc .bbp-read ul { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .bbp-read li { font-size: 15px; line-height: 23px; margin: 0 0 4px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .doc .bbp { width: auto; }
+  .doc .bbp > li, .doc .bbp > li:nth-child(-n+2) { grid-column: 1 / -1; }
+  .bbp summary { grid-template-rows: auto 140px auto; }
+  .bbp summary img { height: 140px; }
+  .bbp-body figure, .bbp-text, .bbp-read { grid-column: 1 / -1; }
+  .bbp-text { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .bbp-body { animation: none; } .bbp summary img { transition: none; } }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+<meta name="wv-ambient" content="archive">
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<header class="wv-top">
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
+</header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html" aria-current="page">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="walk.html#programme">Programme</a></li>
+        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
+<main id="main" class="doc-main">
+  <h1 class="print">From the other&nbsp;side</h1>
+  <p class="updated">Last updated 27&nbsp;November&nbsp;2026</p>
+  <p>Giselle is&nbsp;still danced in&nbsp;its classical form. Read today, it&nbsp;tells of&nbsp;a&nbsp;nobleman who&nbsp;comes down to&nbsp;a&nbsp;village and&nbsp;of&nbsp;a&nbsp;peasant girl who&nbsp;dies of&nbsp;it. Critics have argued about this since the&nbsp;1980s (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The oldest documents of&nbsp;the&nbsp;ballet tell a&nbsp;different story from the&nbsp;one&nbsp;many stages show today.</p>
+
+  <h2 class="print" id="oldest">The oldest Giselle</h2>
+  <p>The 1842 Titus score and&nbsp;Henri Justamant’s manuscript of&nbsp;the&nbsp;1860s show a&nbsp;willful Giselle and&nbsp;a&nbsp;kind Bathilde. Nineteenth-century productions open with Giselle and&nbsp;Albert already a&nbsp;couple, and&nbsp;in&nbsp;Gautier’s libretto Giselle’s mother takes the&nbsp;sword away. Each finding is&nbsp;a&nbsp;star in&nbsp;its&nbsp;scene of&nbsp;the&nbsp;paper theatre:</p>
+  <ul>
+    <li><a href="theatre.html#scene-3">They already know each other</a></li>
+    <li><a href="theatre.html#scene-4">Giselle answers back</a></li>
+    <li><a href="theatre.html#scene-5">“Has your heart spoken?”</a></li>
+    <li><a href="theatre.html#scene-7">Bathilde runs to&nbsp;Giselle</a> and <a href="theatre.html#scene-7">He knew</a></li>
+    <li><a href="theatre.html#scene-11">Bathilde comes back at&nbsp;dawn</a></li>
+  </ul>
+
+  <h2 class="print" id="divertissement">The dances that were&nbsp;cut</h2>
+  <p>Lifar shows that both acts of&nbsp;Giselle follow the&nbsp;stock plan of the&nbsp;peasant ballets of the&nbsp;fifty years before it: ensemble, intrigue, the&nbsp;heroine’s entrance, dances, mime, pas de&nbsp;deux, a&nbsp;turn of the&nbsp;action and a&nbsp;finale. In both acts the&nbsp;story stops for a&nbsp;suite of&nbsp;dances, a&nbsp;divertissement, and&nbsp;both suites were cut down over time (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
+  <h3 id="divertissement-act-1">Act&nbsp;I: the&nbsp;harvest&nbsp;feast</h3>
+  <p>The libretto ends the&nbsp;harvest with a&nbsp;march: a&nbsp;cart decked with vine leaves and&nbsp;flowers, the&nbsp;peasants with baskets of&nbsp;grapes, and a&nbsp;little Bacchus carried in&nbsp;triumph astride a&nbsp;barrel (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>).</p>
+  <p>Giselle and&nbsp;Loys then dance the&nbsp;pas des vendanges. A second pas de&nbsp;deux, which Coralli arranged for&nbsp;Nathalie Fitz-James and&nbsp;Mabille to&nbsp;music by&nbsp;Friedrich Burgmüller, is for&nbsp;Lifar a&nbsp;classroom exercise on&nbsp;stage. Adam inserted a&nbsp;Burgmüller waltz into this divertissement. When the&nbsp;publisher Colombier reissued it&nbsp;with “Giselle” in&nbsp;large letters, Meissonnier, who held the&nbsp;rest of the&nbsp;score, sued him and&nbsp;won (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
+  <p>In Paris the&nbsp;dances stayed as&nbsp;they were from 1841 to&nbsp;1868, apart from additions by&nbsp;Zina Mérante. The cuts came in&nbsp;Russia, Lifar writes. Petipa halved the&nbsp;vintagers’ march, dropped the&nbsp;feast of&nbsp;Bacchus and the&nbsp;harvest dance, and&nbsp;put in a&nbsp;bravura variation by&nbsp;Minkus, and the&nbsp;Burgmüller divertissement went between 1884 and&nbsp;1887 (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
+  <h3 id="divertissement-act-2">Act&nbsp;II: Wilis of&nbsp;many&nbsp;nations</h3>
+  <p>In the&nbsp;1841 libretto Myrtha touches every plant with her&nbsp;sprig of&nbsp;rosemary, and&nbsp;from each one a&nbsp;Wili appears. Several then dance before their queen in&nbsp;turn: “First Moyna, the&nbsp;odalisque, performing an&nbsp;oriental dance; then Zulmé, the&nbsp;bayadère, who unfolds her&nbsp;Indian poses; then two Frenchwomen, dancing a&nbsp;kind of&nbsp;strange minuet; then German girls, waltzing together.” After them comes the&nbsp;whole troop of&nbsp;Wilis (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>; translated here).</p>
+  <p>Lifar traces these national Wilis to&nbsp;Gautier’s first idea. In his&nbsp;review in <em>La Presse</em>, written as a&nbsp;letter to&nbsp;Heine, Gautier imagined Act&nbsp;II as a&nbsp;grand reception of&nbsp;Wilis by a&nbsp;pond, each in the&nbsp;costume of her&nbsp;country: a&nbsp;dancer from Seville, a&nbsp;gypsy, a&nbsp;Hungarian, an&nbsp;Indian bayadère, a&nbsp;little “rat” of the&nbsp;Opéra, all faded to&nbsp;one spectral pallor. Of that plan, Lifar writes, only the&nbsp;names of&nbsp;two Wilis are&nbsp;left, Zulmé and&nbsp;Moyna (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
+  <p>The two names stayed with the&nbsp;ballet. In Justamant’s notation of the&nbsp;1860s the&nbsp;Wilis end their dance in&nbsp;four rows with Myrtha, Moyna and&nbsp;Zulme in&nbsp;front of&nbsp;them, and in&nbsp;Vladimir Vasiliev’s Bolshoi staging of&nbsp;1997 Moyna and&nbsp;Zulma throw Hilarion into the&nbsp;lake (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p>
+
+  <h2 class="print" id="father">Who is&nbsp;Giselle’s father?</h2>
+  <p>In the&nbsp;Paris Opéra staging with Alexandre Benois designs, seen in&nbsp;New York in&nbsp;2011, the&nbsp;Duke of&nbsp;Courland and&nbsp;Berthe seemed to&nbsp;recognise each other, and&nbsp;some spectators decided he&nbsp;might be&nbsp;Giselle’s father. Asked whether any nineteenth- or&nbsp;twentieth-century source says so, the&nbsp;historian Marian Smith answered: “Not that I’ve ever heard of” (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p>
+
+  <h2 class="print" id="argument">The argument</h2>
+  <p>“Depending on&nbsp;whom you read Giselle is&nbsp;either a&nbsp;blatant exploitation of&nbsp;a&nbsp;working-class woman by&nbsp;an&nbsp;aristocratic man or&nbsp;a&nbsp;masterwork that offers the&nbsp;ballerina a&nbsp;role as&nbsp;important as&nbsp;that of&nbsp;Hamlet” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>). Evan Alderson’s critique of&nbsp;1987, as&nbsp;Seaver sums it&nbsp;up: by&nbsp;forgiving and&nbsp;rescuing the&nbsp;man who&nbsp;betrays her, Giselle condones what he&nbsp;did&nbsp;(<a href="sources.html#src-seaver-2003">Seaver, 2003</a>; <a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The sociologist Angela McRobbie and&nbsp;the&nbsp;dance historian Sally Banes read the&nbsp;ballerina as&nbsp;a&nbsp;figure of&nbsp;strength (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). Jody Bruner stands between: “Any pleasure I feel is&nbsp;tinged with guilt, and&nbsp;any judgment I make is&nbsp;weakened by&nbsp;the&nbsp;rapture I experience at&nbsp;the&nbsp;most powerful choreographic moments” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>).</p>
+
+  <h2 class="print" id="theatre">The theatre it&nbsp;was&nbsp;made in</h2>
+  <p>At the&nbsp;Paris Opéra of&nbsp;the&nbsp;Romantic ballet, a&nbsp;dancer could earn her living through a&nbsp;contract as&nbsp;a&nbsp;patron’s mistress, a&nbsp;long-standing practice. Yukiko Takahashi calls the&nbsp;Opéra a&nbsp;microcosm of&nbsp;patriarchal society. Gautier loved Carlotta Grisi all his life and&nbsp;wrote the&nbsp;libretto of&nbsp;Giselle for&nbsp;her (<a href="sources.html#src-takahashi-2012">Takahashi, 2012</a>).</p>
+
+  <h2 class="print" id="answers">Giselles that answer back</h2>
+  <ul>
+    <li>Dada Masilo’s Giselle, staged at&nbsp;South Africa’s National Arts Festival in&nbsp;2017. “Giselle does not&nbsp;forgive,” Masilo said (<a href="sources.html#src-plaatjie-2017">Plaatjie, 2017</a>). Myrtha becomes a&nbsp;sangoma, a&nbsp;traditional South African healer, danced by&nbsp;a&nbsp;man; at&nbsp;the&nbsp;end there is&nbsp;no&nbsp;forgiveness (<a href="sources.html#src-gilbert-2020">Gilbert, 2020</a>).</li>
+    <li>Marie-Claude Pietragalla and&nbsp;Julien Derouault’s Giselle(s): many Giselles, all victims of&nbsp;violence and&nbsp;betrayal, hunt down their tormentors, led by&nbsp;the&nbsp;Queen of&nbsp;the&nbsp;Wilis, danced by&nbsp;Pietragalla (<a href="sources.html#src-levilar-2026">Le Vilar, 2026</a>).</li>
+    <li>François Gremaud’s Giselle…, 2021: on&nbsp;an&nbsp;empty stage the&nbsp;performer Samantha van Wissen tells the&nbsp;story of&nbsp;Giselle and&nbsp;ends by&nbsp;dancing the&nbsp;ballet in&nbsp;her&nbsp;own way (<a href="sources.html#src-automne-2021">Festival d’Automne à Paris, 2021</a>).</li>
+    <li><a href="text.html#v-ek">Mats Ek, 1982</a> and <a href="text.html#v-khan">Akram Khan, 2016</a>, in&nbsp;the&nbsp;Versions.</li>
+  </ul>
+
+  <h2 class="print" id="beyond">Beyond ballet</h2>
+  <p>Doctors, psychiatrists, folklorists, an&nbsp;opera and&nbsp;a&nbsp;lawyer have each read the&nbsp;story in&nbsp;their own way. Open a&nbsp;field to&nbsp;read its&nbsp;answer.</p>
+  <ul class="bbp">
+    <li id="bb-medicine"><details name="bb">
+      <summary><span class="bbp-w">Medicine</span><img src="assets/media/bb-heart.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">What killed&nbsp;Giselle?</span></summary>
+      <div class="bbp-body"><figure><img src="assets/media/bb-heart.webp" alt="Anatomical engraving of the human heart seen from the front." loading="lazy" decoding="async"><figcaption>The&nbsp;heart, plate 491 of&nbsp;Henry Gray’s <i>Anatomy of&nbsp;the&nbsp;Human Body</i>, 1918. Public domain, via Wikimedia Commons</figcaption></figure>
+        <div class="bbp-text"><p>In&nbsp;some versions Giselle stabs herself with&nbsp;Albert’s sword; in&nbsp;the&nbsp;1841 premiere and&nbsp;most later ones her&nbsp;weak heart fails. A&nbsp;doctor’s answer is&nbsp;stress cardiomyopathy, better known as&nbsp;“broken-heart” syndrome: emotional stress can suddenly weaken the&nbsp;heart muscle, and&nbsp;it&nbsp;happens more often to&nbsp;women. It&nbsp;was first described in&nbsp;Japan in&nbsp;the&nbsp;1990s and&nbsp;named takotsubo, after an&nbsp;octopus trap the&nbsp;heart’s shape resembles on&nbsp;the&nbsp;scan (<a href="sources.html#src-boyle-2017">Boyle, 2017</a>).</p></div>
+        <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://hekint.org/2017/01/27/the-heart-of-giselle/" rel="noopener">Emily Boyle, “The&nbsp;heart of&nbsp;Giselle”, Hektoen International, 2017&nbsp;↗</a></li></ul></div></div>
+    </details></li>
+    <li id="bb-psychiatry"><details name="bb">
+      <summary><span class="bbp-w">Psychiatry</span><img src="assets/media/bb-salpetriere.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">The&nbsp;mad scene and&nbsp;the&nbsp;clinic</span></summary>
+      <div class="bbp-body"><figure><img src="assets/media/bb-salpetriere.webp" alt="A painting of a crowded lecture hall: a doctor speaks while a fainting woman is held up before an audience of men." loading="lazy" decoding="async"><figcaption>André Brouillet, <i>Une leçon clinique à la Salpêtrière</i>, 1887. Public domain, via Wikimedia Commons</figcaption></figure>
+        <div class="bbp-text"><p>Two researchers, writing in&nbsp;the&nbsp;journal Medical Humanities, read Giselle as&nbsp;a&nbsp;story of&nbsp;hysteria and&nbsp;of&nbsp;suicide. In&nbsp;their reading, the&nbsp;mad scene packs the&nbsp;history of&nbsp;hysteria into a&nbsp;few minutes. Later in&nbsp;the&nbsp;century, crowds came to&nbsp;Charcot’s Tuesday lectures at&nbsp;the&nbsp;Salpêtrière in&nbsp;Paris to&nbsp;watch his&nbsp;patients perform their symptoms. The&nbsp;authors also note that Giselle’s grave lies in&nbsp;the&nbsp;forest, outside consecrated ground, which they read as&nbsp;a&nbsp;strong argument for&nbsp;suicide (<a href="sources.html#src-wainwright-2004">Wainwright & Williams, 2004</a>).</p></div>
+        <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">S. P. Wainwright and&nbsp;C. Williams, “Giselle, madness & death”, Medical Humanities, 2004 (the&nbsp;publisher’s page may ask for&nbsp;a&nbsp;subscription)&nbsp;↗</a></li><li><a href="https://massreview.org/sites/default/files/Franko.Giselle/index.pdf" rel="noopener">Mark Franko, “Notes on&nbsp;Giselle”, The&nbsp;Massachusetts Review&nbsp;↗</a></li></ul></div></div>
+    </details></li>
+    <li id="bb-folklore"><details name="bb">
+      <summary><span class="bbp-w">Folklore</span><img src="assets/media/lif-heine.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">Where the&nbsp;Wilis come&nbsp;from</span></summary>
+      <div class="bbp-body"><figure><img src="assets/media/lif-heine.webp" alt="A painted portrait of the young Heinrich Heine, arms folded on the back of a chair." loading="lazy" decoding="async"><figcaption>Heinrich Heine, painted by&nbsp;Moritz Daniel Oppenheim, 1831. Public domain, via Wikimedia Commons</figcaption></figure>
+        <div class="bbp-text"><p>Gautier wrote to&nbsp;Heine that the&nbsp;idea of&nbsp;the&nbsp;ballet came to&nbsp;him one&nbsp;night while reading Heine’s account of&nbsp;the&nbsp;Wilis (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>). Heine calls the&nbsp;legend Slavic: “Les wilis sont des fiancées qui sont mortes avant le jour des noces”, the&nbsp;Wilis are brides who&nbsp;died before their wedding day. At midnight they rise in&nbsp;their wedding dresses, and&nbsp;a&nbsp;young man who&nbsp;meets them must dance with&nbsp;them until he&nbsp;falls dead. In&nbsp;Heine’s passage nobody betrays them: they died young, with&nbsp;their love of&nbsp;dancing unsatisfied (<a href="sources.html#src-heine-1855">Heine, 1855</a>).</p></div>
+        <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://archive.org/details/delallemagne00heingoog?q=wilis" rel="noopener">Heine, <i>De l’Allemagne</i>, 1855, the&nbsp;Wilis on&nbsp;pages 60–61, in&nbsp;French&nbsp;↗</a></li><li><a href="https://projekt-gutenberg.org/authors/heinrich-heine/books/elementargeister-und-daemonen/chapter/2" rel="noopener">Heine, <i>Elementargeister</i>, in&nbsp;German, Projekt Gutenberg&nbsp;↗</a></li></ul></div></div>
+    </details></li>
+    <li id="bb-opera"><details name="bb">
+      <summary><span class="bbp-w">Opera</span><img src="assets/media/bb-villi.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">Puccini’s&nbsp;Willis</span></summary>
+      <div class="bbp-body"><figure><img src="assets/media/bb-villi.webp" alt="A page of an 1884 music journal announcing Puccini’s Le Villi." loading="lazy" decoding="async"><figcaption><i>Gazzetta Musicale di Milano</i>, 1884, a&nbsp;page on&nbsp;Le Villi. Biblioteca Nazionale Marciana. Public domain, via Wikimedia Commons</figcaption></figure>
+        <div class="bbp-text"><p>Puccini’s first opera, <i>Le Villi</i> (1884), comes from a&nbsp;story by&nbsp;Alphonse Karr, “Les Willis” (<a href="sources.html#src-seymour-2019">Seymour, 2019</a>). In&nbsp;Karr, the&nbsp;Wilis are “jeunes filles abandonnées par leurs promis et mortes sans époux”, girls abandoned by&nbsp;their betrothed who&nbsp;died unmarried. Henry leaves Anna for&nbsp;a&nbsp;rich cousin in&nbsp;Mainz; Anna dies, and&nbsp;one&nbsp;night in&nbsp;the&nbsp;forest she&nbsp;and&nbsp;the&nbsp;other dead girls waltz him to&nbsp;death (<a href="sources.html#src-karr-1857">Karr, 1857</a>). In&nbsp;the&nbsp;opera Anna’s father calls on&nbsp;the&nbsp;Willis to&nbsp;avenge her&nbsp;(<a href="sources.html#src-seymour-2019">Seymour, 2019</a>). Giselle saves the&nbsp;man who&nbsp;betrayed her; Anna takes his&nbsp;life.</p></div>
+        <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://archive.org/details/contesetnouvell00karrgoog?q=willis" rel="noopener">Alphonse Karr, “Les Willis”, in&nbsp;<i>Contes et nouvelles</i>, 1857, pages 1–9, in&nbsp;French&nbsp;↗</a></li><li><a href="https://operatoday.com/2019/10/puccinis_le_willis_a_fine_new_recording_from_opera_rara/" rel="noopener">Claire Seymour, “Puccini’s Le Willis”, Opera Today, 2019&nbsp;↗</a></li></ul></div></div>
+    </details></li>
+    <li id="bb-law"><details name="bb">
+      <summary><span class="bbp-w">Law</span><img src="assets/media/bb-rock.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">A&nbsp;broken&nbsp;contract</span></summary>
+      <div class="bbp-body"><figure><img src="assets/media/bb-rock.webp" alt="Engraving: Wilis in white close round a man who leaps from a rock above dark water." loading="lazy" decoding="async"><figcaption>A&nbsp;vignette of&nbsp;the&nbsp;Giselle chapter in&nbsp;<i>Les Beautés de l’Opéra</i>, 1845, page 19. Internet Archive. Public domain</figcaption></figure>
+        <div class="bbp-text"><p>A&nbsp;legal writer reads Giselle through the&nbsp;law: Giselle’s love rests on&nbsp;trust, “a&nbsp;social agreement whose violation brings about severe consequences”. The&nbsp;Wilis become “an&nbsp;extrajudicial force, enforcing a&nbsp;kind of&nbsp;supernatural justice”, which raises questions about the&nbsp;limits of&nbsp;legal authority and&nbsp;the&nbsp;nature of&nbsp;punishment. The&nbsp;gap between peasants and&nbsp;aristocrats, the&nbsp;article adds, shows how social rank shapes justice (<a href="sources.html#src-braun-2025">Braun, 2025</a>).</p></div>
+        <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://www.law360.ca/ca/articles/2345795" rel="noopener">Connie L. Braun, “A&nbsp;dance of&nbsp;justice and&nbsp;order: Legal themes in&nbsp;ballet”, Law360 Canada, 2025&nbsp;↗</a></li></ul></div></div>
+    </details></li>
+  </ul>
+
+  <h2 class="print" id="questions">Questions for&nbsp;you</h2>
+  <ul>
+    <li>What if&nbsp;Bathilde did&nbsp;not&nbsp;take Albert back at&nbsp;dawn?</li>
+    <li>What if&nbsp;Giselle and&nbsp;Bathilde, who&nbsp;liked each other in&nbsp;1842, were the&nbsp;couple of&nbsp;this story?</li>
+    <li>What if&nbsp;Myrtha judged Albert instead of&nbsp;dancing him to&nbsp;death?</li>
+    <li>Should Giselle forgive?</li>
+  </ul>
+  <p class="note">Full references are on&nbsp;the <a href="sources.html#another">sources page</a>.</p>
+</main>
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.27</p>
+    </div>
+    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html" aria-current="page">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/wings.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sound-lab.js"></script>
+<script type="module" src="js/ambient.js"></script>
+<script type="module" src="js/site-search.js"></script>
+<script type="module" src="js/eggs.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

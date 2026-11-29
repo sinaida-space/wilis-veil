@@ -1,0 +1,113 @@
+// The ground plan of the Salle Le Peletier for the chapter index (variant G): the drawing the site's plan page shows,
+// in a true isometric view with its main walls standing as a low model, the rooms named above and below it on vertical
+// leaders. The rooms are the lamps the chapters' figures rise out of (anchor()). Lines come from
+// js/plan-lines.json (tools/build-plan.mjs).
+
+// The rooms that stand for the chapters, one room to a chapter: the names on the plan are the
+// index itself. [name, [x, z] of the room, row, link, chapter].
+const ROOMS = [
+  ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
+  ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
+  ['Act I', [0, 18], 'top', 'walk.html#act1', 'story'],
+  ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
+  ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
+  ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],
+];
+// The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
+const AREAS = {
+  act1: [[-11.5, 11.5, 11.5, 26]], act2: [[-11.5, 11.5, 26, 39.4]], foyer: [[-11, 11, 40.4, 50.5]],
+  archive: [[-29.25, -12, -32.2, -21.6]], auditorium: [[0, -4, 16]], pit: [[-9, 9, 2.5, 11.5]],
+  backstage: [[-15.9, -11.5, 11.5, 39.4], [11.5, 15.9, 11.5, 39.4]], rue: [[-33.25, 33.25, -46, -32.4]],
+};
+// Where each chapter lives in the theatre.
+const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['archive'], basics: ['foyer'] };
+const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
+
+export async function createPlan(root, { onRoom } = {}) {
+  const data = await (await fetch('js/plan-lines.json')).json();
+  const [x0, z0, x1, z1] = data.box, Z0 = z0 - M, Z1 = z1 + M, X0 = x0 - M, X1 = x1 + M;
+  // Seen as the plan page shows it: the street on the left, the stage and the foyer to the right.
+  const u = (z) => (z - Z0) / (Z1 - Z0), v = (x) => (X1 - x) / (X1 - X0);
+  const w = 1600, h = Math.round(w * (X1 - X0) / (Z1 - Z0));
+
+  // At rest the points are away (a blank picture): the plan is the drawing alone, so nothing doubles it.
+  const c = document.createElement('canvas'); c.width = c.height = 4;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4);
+  const pic = { canvas: c, w: 4, h: 4, flat: true, blank: true };
+  // A true isometric view: the length of the building runs 30 degrees down to the right, its width 30 degrees down to
+  // the left, heights straight up. The heavy walls stand up as a low model; the rest stays on the floor.
+  const C = Math.cos(Math.PI / 6), WALL = 34;
+  const iso = (X, Y, Zh = 0) => [(X - Y) * C, (X + Y) * 0.5 - Zh];
+  const P = (x, z) => [u(z) * w, v(x) * h];
+  const f1 = (n) => n.toFixed(1);
+  let floor = '', top = '', up = ''; const seen = new Set();
+  for (const [ax, az, bx, bz, ink] of data.segs) {
+    const [Xa, Ya] = P(ax, az), [Xb, Yb] = P(bx, bz), a = iso(Xa, Ya), b = iso(Xb, Yb);
+    floor += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+    if (ink < 0.8) continue;
+    top += `M${f1(a[0])} ${f1(a[1] - WALL)}L${f1(b[0])} ${f1(b[1] - WALL)}`;
+    for (const q of [a, b]) { const k = `${Math.round(q[0] / 6)},${Math.round(q[1] / 6)}`; if (!seen.has(k)) { seen.add(k); up += `M${f1(q[0])} ${f1(q[1])}v${-WALL}`; } }
+  }
+  const corners = [[0, 0], [w, 0], [0, h], [w, h]].flatMap(([X, Y]) => [iso(X, Y), iso(X, Y, WALL)]);
+  const bx0 = Math.min(...corners.map((q) => q[0])), bx1 = Math.max(...corners.map((q) => q[0]));
+  const by0 = Math.min(...corners.map((q) => q[1])), by1 = Math.max(...corners.map((q) => q[1]));
+  let S = 1, OX = 0, OY = 0;   // scale and offset of the view on screen, set by layout()
+  const screen = (X, Y) => { const [a, b] = iso(X, Y); return [OX + (a - bx0) * S, OY + (b - by0) * S]; };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'pl-svg'); svg.setAttribute('aria-hidden', 'true');
+  const grp = document.createElementNS(NS, 'g'), leads = document.createElementNS(NS, 'g'); leads.setAttribute('class', 'pl-leads');
+  const mk = (d, cls) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('class', cls); e.setAttribute('vector-effect', 'non-scaling-stroke'); return e; };
+  // The rooms as floor areas, in plan units under the same isometric map.
+  const areas = document.createElementNS(NS, 'g'); areas.setAttribute('class', 'pl-areas'); areas.setAttribute('transform', `matrix(${C} 0.5 ${-C} 0.5 0 0)`);
+  areas.innerHTML = Object.entries(AREAS).map(([room, list]) => list.map((a) => (a.length === 3
+    ? `<circle data-room="${room}" cx="${f1(u(a[1]) * w)}" cy="${f1(v(a[0]) * h)}" r="${f1(a[2] / (Z1 - Z0) * w)}"/>`
+    : `<rect data-room="${room}" x="${f1(u(a[2]) * w)}" y="${f1(v(a[1]) * h)}" width="${f1((a[3] - a[2]) / (Z1 - Z0) * w)}" height="${f1((a[1] - a[0]) / (X1 - X0) * h)}"/>`)).join('')).join('');
+  grp.append(areas, mk(floor, 'pl-floor'), mk(up, 'pl-up'), mk(top, 'pl-top-w')); svg.append(grp, leads);
+  const names = document.createElement('ul'); names.className = 'pl-names';
+  names.innerHTML = ROOMS.map(([t, , , href, ch]) => `<li><a href="${href}" data-ch="${ch}">${t.replace(/ (\S+)$/, '&nbsp;$1')}</a></li>`).join('');
+  root.append(svg, names);
+  const links = [...names.querySelectorAll('a')];
+  names.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
+  names.addEventListener('focusin', (e) => { const a = e.target.closest('a'); if (a && onRoom) onRoom(a.dataset.ch); });
+
+  // Fit the model to the box, then the names in one column on its right, in the order the rooms come from top to
+  // bottom and spread evenly down the model's height; each leader goes straight down or up from its room, then level.
+  function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
+    const wid = links.map((a) => a.parentElement.offsetWidth), COL = Math.max(...wid) + 32;
+    S = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
+    OX = 0; OY = RH - (by1 - by0) * S - 32;   // on the floor of its box, low, with the air above it for the figures
+    grp.setAttribute('transform', `matrix(${S} 0 0 ${S} ${OX - bx0 * S} ${OY - by0 * S})`);
+    const list = ROOMS.map(([, [x, z]], i) => { const [ax, ay] = screen(...P(x, z)); return { el: links[i].parentElement, ax, ay }; }).sort((p, q) => p.ay - q.ay);
+    const H = (by1 - by0) * S, n = list.length - 1;
+    let gap = Math.max(24, H / list.length), y0 = OY + H / 2 - gap * n / 2;
+    if (y0 < minY) { const end = y0 + gap * n; y0 = minY; gap = Math.max(32, (Math.max(end, RH - 24) - y0) / Math.max(n, 1)); if (y0 + gap * n > RH - 12) gap = Math.max(32, (RH - 12 - y0) / Math.max(n, 1)); }
+    const x = (bx1 - bx0) * S + 20;
+    let s = '';
+    list.forEach((o, i) => {
+      const y = y0 + i * gap;
+      o.el.className = 'pl-right'; o.el.style.left = `${x}px`; o.el.style.top = `${y}px`;
+      s += `<path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(x - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/>`;
+    });
+    leads.innerHTML = s;
+  }
+  // A chapter's rooms light up in its colour for a moment, and their names with them.
+  function flash(ch, tint) {
+    const rooms = LIVES[ch] || [];
+    root.style.setProperty('--pl-tint', `var(--tint-${tint})`);
+    areas.querySelectorAll('[data-room]').forEach((n) => { n.classList.remove('lit'); if (rooms.includes(n.dataset.room)) { void n.getBBox(); n.classList.add('lit'); } });
+    links.forEach((a, i) => a.classList.toggle('lit', ROOMS[i][4] === ch));
+  }
+  // Where a chapter's figure rises from: the middle of its rooms on screen, as a fraction of the drawing's box.
+  function anchor(ch) {
+    const rooms = LIVES[ch] || [], pts = [];
+    rooms.forEach((r) => AREAS[r].forEach((a) => pts.push(a.length === 3 ? [a[0], a[1]] : [(a[0] + a[1]) / 2, (a[2] + a[3]) / 2])));
+    if (!pts.length) return [0.5, 0.7];
+    const [x, z] = pts.reduce((m, q) => [m[0] + q[0] / pts.length, m[1] + q[1] / pts.length], [0, 0]);
+    const [sx, sy] = screen(...P(x, z));
+    return [sx / root.clientWidth, sy / root.clientHeight];
+  }
+  const unflash = () => { areas.querySelectorAll('.lit').forEach((n) => n.classList.remove('lit')); links.forEach((a) => a.classList.remove('lit')); };
+  return { pic, layout, links, flash, unflash, anchor };
+}
+// Je suis le spectre d'une rose que tu portais hier au bal.
