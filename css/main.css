@@ -54,6 +54,7 @@ a { color: inherit; }
 .bar button[aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
 .bar button[aria-disabled="true"] { color: var(--grey); cursor: default; }
 .credit { padding: var(--bl) 0; white-space: nowrap; }
+#text .credit { white-space: normal; }   /* the text version: long picture credits wrap inside the column */
 
 /* The poster */
 .overlay { position: fixed; inset: 0; z-index: 2; overflow: hidden; opacity: 1; transition: opacity 1.8s ease, visibility 0s; }
