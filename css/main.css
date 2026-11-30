@@ -1645,3 +1645,51 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .pel-ask-go:hover { background: rgba(0, 0, 0, 0.06); }
 .pel-ask-no { font: inherit; color: inherit; background: none; border: 0; padding: 9px 4px 8px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pel-ask :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* ---------- Hypothesis essays: label, evidence, figures, open questions ---------- */
+.hy-tag { font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pi); }
+.hy-h { margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; padding-top: 6px; border-top: 1px solid var(--pi); }
+.hy-q ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.hy-q li { padding-left: 18px; position: relative; }
+.hy-q li::before { content: '?'; position: absolute; left: 0; font-weight: 700; color: var(--pi); }
+
+/* ---------- Archive: a full Swiss page over the theatre, in the look of the Menu ---------- */
+#pel-archive.pel-arch { position: fixed; inset: 0; z-index: 9; width: auto; max-height: none; overflow-y: auto; border: 0; animation: wv-rise 0.5s ease both;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-content: start;
+  padding: calc(64px + env(safe-area-inset-top)) var(--g) calc(var(--g) + env(safe-area-inset-bottom)); background: var(--pp); color: var(--pi); }
+#pel-archive.pel-arch[hidden] { display: none; }
+.pel-arch .arch-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pel-arch .arch-head .pel-back { margin: 0; padding: 0; min-height: 0; background: none; border: 0 !important; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; color: inherit; }
+.pel-arch .arch-title { grid-column: 1 / 13; margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px) !important; line-height: 0.8 !important; font-weight: 800; letter-spacing: -0.055em; }
+.pel-arch .arch-lib { grid-column: 1 / 4; }
+.pel-arch .arch-main { grid-column: 4 / 13; }
+.pel-arch .arch-h { margin: 0 0 6px; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pel-arch .arch-main .arch-h + .arch-list { margin-top: 0; }
+.pel-arch .arch-main .arch-list + .arch-h { margin-top: 40px; }
+.pel-arch .arch-note { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.pel-arch .arch-lib ul { list-style: none; margin: 0; padding: 0; }
+.pel-arch .arch-lib li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
+.pel-arch .arch-lib button, .pel-arch .arch-lib a { display: block; width: 100%; margin: 0; padding: 10px 0; text-align: left; font: inherit; font-size: 19px !important; line-height: 24px; font-weight: 700 !important; color: inherit; background: none; border: 0 !important; text-decoration: none; cursor: pointer; transition: padding 0.25s ease; }
+.pel-arch .arch-sub { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--pg); }
+.pel-arch .arch-list { border-top: 0; font-size: inherit; }
+.pel-arch .arch-list button { align-items: baseline; padding: 10px 0; }
+.pel-arch .arch-list button b { font-size: clamp(22px, 2.6vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+.pel-arch .arch-list button span { font-size: 13px; line-height: 18px; text-align: right; max-width: 40%; }
+.pel-arch .arch-lib button:hover, .pel-arch .arch-lib a:hover, .pel-arch .arch-list button:hover { padding-left: 10px; }
+.pel-arch .arch-plates { grid-column: 1 / 13; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }
+.pel-arch .arch-plates figcaption { font-size: 12px; }
+.pel-booktag { display: none !important; }   /* the floating book in the scene: the Library opens it now */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  #pel-archive.pel-arch { --g: 16px; column-gap: 16px; row-gap: 24px; padding-top: calc(56px + env(safe-area-inset-top)); }
+  .pel-arch .arch-lib, .pel-arch .arch-main { grid-column: 1 / 13; }
+  .pel-arch .arch-main { grid-row: 3; } .pel-arch .arch-lib { grid-row: 4; }
+  .pel-arch .arch-list button { flex-direction: column; gap: 4px; }
+  .pel-arch .arch-list button span { text-align: left; max-width: none; }
+  .pel-arch .arch-plates { grid-template-columns: 1fr; }
+}
+/* An essay opens as a window over the Archive: the Archive stays visible around it, dimmed. */
+@media (min-width: 721px) and (orientation: landscape), (min-width: 901px) {
+  #stories.vs { background: rgba(11, 11, 11, 0.55); padding: calc(64px + env(safe-area-inset-top)) var(--g) var(--g); }
+  #stories .vs-sheet { background: var(--pp); max-width: 1440px; margin: 0 auto; min-height: auto; padding: 24px 32px 32px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6); }
+}
+#stories .vs-close { font-weight: 700; }

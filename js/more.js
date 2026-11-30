@@ -49,11 +49,31 @@ const SRC = {
   odisseia: W('Camargo, Giselle e o Romantismo na primeira metade do século XIX, Odisseia 9 (2012), in Portuguese', 'https://periodicos.ufrn.br/odisseia/article/download/10826/7625/30842', 'Camargo 2012'),
   ntus: W('Chen Shih-Yun, Research the role of female ballet dancers under the social consciousness of the patriarchy (MA thesis, National Taiwan College of Physical Education, 2004), in Chinese', 'https://ir.ntus.edu.tw/bitstreams/38d21b8e-4733-499c-9485-7fba3aabe860/download', 'Chen 2004'),
   rappler: W('Jorge, Love, madness, mortality in ‘Giselle’, Rappler (27 September 2014)', 'https://www.rappler.com/life-and-style/arts-and-culture/70294-giselle-ballet-philippines-2014', 'Jorge 2014'),
+  // Hypotheses. Sources already gathered for the versions, readings and medicine notes; Italian and Chinese texts in our own translation.
+  brandt: W('Brandt, What to watch: Dance Theatre of Harlem streams its historic Creole Giselle, Pointe (2020)', 'https://pointemagazine.com/dance-theatre-of-harlem-creole-giselle/', 'Brandt 2020'),
+  notizie: W('Redazione Notizie.it, Giselle di Mats Ek (2010), in Italian', 'https://www.notizie.it/giselle-di-mats-ek-1982/', 'Notizie.it 2010'),
+  numeridanse: W('Numeridanse, La relecture des œuvres: Le Lac des cygnes, Giselle, in French', 'https://numeridanse.com/app/uploads/2024/12/La_relecture_des_oeuvresVLFR_0.pdf', 'Numeridanse'),
+  ina: W('INA, Giselle de Mats Ek à l’Opéra de Paris, Fresques En scènes, in French', 'https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html', 'INA'),
+  wos: W('WhatsOnStage, Akram Khan: I wanted to portray Giselle as a strong leader (2018)', 'https://www.whatsonstage.com/london-theatre/news/akram-khan-giselle-strong-woman-interview-xenos_46261.html', 'WhatsOnStage 2018'),
+  tatler: W('Huang, Akram Khan’s Giselle comes in May, Tatler Asia Taiwan (2025), in Chinese', 'https://www.tatlerasia.com/lifestyle/arts/art-tifa-akram-khan-interview-zh-hant-zh-hant', 'Huang 2025'),
+  plaatjie: W('Plaatjie, Dada’s feminist revision of Giselle on NAF stage, Daily Dispatch (2017)', 'https://www.dispatchlive.co.za/lifestyle/entertainment/2017-04-19-dadas-feminist-revision-of-giselle-on-naf-stage/', 'Plaatjie 2017'),
+  karr: W('Karr, Les Willis, in Contes et nouvelles (Hachette, 1857), in French', 'https://archive.org/details/contesetnouvell00karrgoog', 'Karr 1857'),
+  seymour: W('Seymour, Puccini’s Le Willis: a fine new recording from Opera Rara, Opera Today (2019)', 'https://operatoday.com/2019/10/puccinis_le_willis_a_fine_new_recording_from_opera_rara/', 'Seymour 2019'),
+  seaver: W('Seaver, Dance to the end of love, The Irish Times (2003)', 'https://www.irishtimes.com/news/dance-to-the-end-of-love-1.398037', 'Seaver 2003'),
+  siddiqi: W('Siddiqi, What’s happening in Bangladesh’s garment industry?, Economics Observatory', 'https://www.economicsobservatory.com/?p=30832', 'Siddiqi'),
+  hrw: W('Human Rights Watch, Bangladesh: Tragedy shows urgency of worker protections (2013)', 'https://www.hrw.org/news/2013/04/25/bangladesh-tragedy-shows-urgency-worker-protections', 'Human Rights Watch 2013'),
+  ccc: W('Clean Clothes Campaign, Rana Plaza', 'https://cleanclothes.org/campaigns/past/ua/2013/cases/ranaplaza', 'Clean Clothes Campaign'),
+  ilo: W('International Labour Organization, Rana Plaza anniversary event (2014)', 'https://www.ilo.org/dhaka/Informationresources/Publicinformation/Pressreleases/WCMS_241591/lang--en/index.htm', 'ILO 2014'),
+  wainwright: W('Wainwright and Williams, Giselle, madness and death, Medical Humanities 30 (2004), pp. 79 to 81', 'https://doi.org/10.1136/jmh.2003.000149', 'Wainwright and Williams 2004'),
+  enbkhan: W('English National Ballet, Akram Khan’s Giselle: the story (production page)', 'https://www.ballet.org.uk/production/akram-khan-giselle/', 'English National Ballet'),
+  parry: W('Parry, Dance Theatre of Harlem: Creole Giselle, DanceTabs (2020)', 'https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/', 'Parry 2020'),
+  boyle: W('Boyle, The heart of Giselle, Hektoen International (2017)', 'https://hekint.org/2017/01/27/the-heart-of-giselle/', 'Boyle 2017'),
 };
 export { SRC };
 
 export const UI = { theatre: 'Through the veil: see this scene', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Essays', sources: 'Sources', prev: 'Previous', next: 'Next',
-  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Essays', primaryHead: 'Archive · Primary sources', primary: 'Primary sources', credit: 'Picture' };
+  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Essays', primaryHead: 'Archive · Primary sources', primary: 'Primary sources', credit: 'Picture',
+  backArchive: '← Back to Archive', hypothesis: 'Hypothesis', evidence: 'Evidence', open: 'Open questions' };
 
 export const LINES = [
   'The first scene of Gautier’s 1841 libretto. Tap the glowing light for a print of the first Giselle.',
@@ -281,6 +301,62 @@ export const BEHIND = [
       { k: 'Writing for Rappler in September 2014, Rome Jorge called Giselle “a favorite of Filipino ballet lovers”.', d: 'That year Ballet Philippines staged it for the seventh time, by his count, since first performing it in August 1979. Jorge calls the story “very Pinoy” and suggests that it may have shaped popular local narratives: a love that cannot be between rich and poor, as in the telenovela Ikaw Lamang, a girl driven mad by grief, like Sisa in Rizal’s Noli Me Tangere, and the self-sacrificing “martir” heroine who loves despite deceit.', m: 'September 2014', s: 'rappler' },
       { k: 'Other Giselles from outside Europe appear elsewhere on this site.', d: 'They include Alicia Alonso’s Giselle in Cuba, Dance Theatre of Harlem’s Creole Giselle, Dada Masilo’s Giselle from South Africa and the ballet’s arrival in China.', m: 'On this site' },
     ], s: ['lanacion', 'uea', 'odisseia', 'ntus', 'rappler'] },
+  // ---------- Hypotheses: new conclusions drawn from the sources above. Each page states one hypothesis, its evidence and what is still open. ----------
+  { id: 'atlas', name: 'Atlas of endings', sub: 'What restagings keep and what they rewrite', kicker: 'Versions, 1841 to 2021', hyp: true,
+    lede: 'Restagings of Giselle move her across places and centuries, yet two things survive almost every move: the gap between rich and poor, and Giselle’s forgiveness. The versions that drop the forgiveness are the exceptions.',
+    p: [
+      { k: 'In the 1841 libretto Giselle is a peasant girl and Albert a duke in disguise.', d: 'In Act II she protects him from the Wilis until dawn.', m: 'Paris, 1841', s: 'gautier' },
+      { k: 'Critics still divide over that gap.', d: 'Michael Seaver wrote in 2003 that, depending on whom you read, Giselle is “a blatant exploitation of a working-class woman by an aristocratic man” or a role as large as Hamlet.', m: 'Seaver, 2003', s: 'seaver' },
+      { k: 'Mats Ek kept the gap and removed the death.', d: 'Ek named the contrasts he wanted to bring out, among them “between the common people and the court” (our translation from Italian). His Giselle does not die: she is committed to a psychiatric asylum.', m: 'Cullberg Ballet, 1982', s: 'notizie' },
+      { k: 'Dance Theatre of Harlem moved the class gap to free Black Louisiana.', d: 'There class depended on how many generations a family stood from slavery: Giselle is a field hand, Albert the son of a wealthy aristocrat.', m: 'Creole Giselle, 1984', s: 'brandt' },
+      { k: 'Creole Giselle keeps the forgiveness.', d: 'Reviewing the 1987 recording streamed in 2020, Jann Parry writes: “It’s clear that Giselle forgives him.”', m: 'Parry, 2020', s: 'parry' },
+      { k: 'Akram Khan’s Giselle and her community are migrants, and the landowners are the rich.', d: 'A Taiwanese festival text of 2025 calls it a cross-class love story of a textile-factory worker (our translation from Chinese).', m: 'English National Ballet, 2016', s: 'wos' },
+      { k: 'Khan’s Giselle forgives Albrecht too.', d: 'In English National Ballet’s synopsis she defies Myrtha’s command, forgives him and “releases him into life”; the Wilis leave with her, and Albrecht is left alone by the Wall.', m: 'English National Ballet', s: 'enbkhan' },
+      { k: 'Jorge Amarante removed the nobility and kept the class difference.', d: 'So writes Constanza Bertolini of his Giselle in Buenos Aires.', m: 'Buenos Aires, 2021', s: 'lanacion' },
+      { k: 'Dada Masilo is the exception: she rewrote the forgiveness.', d: 'Her Wilis “want revenge”, she said in 2017: “Giselle does not forgive.”', m: 'National Arts Festival, 2017', s: 'plaatjie' },
+      { k: 'The same legend had already ended in revenge outside ballet.', d: 'In Alphonse Karr’s story “Les Willis” the dead girls dance the faithless man to death; in Puccini’s opera Le Villi (1884), based on it, the girl’s father asks the Willis to avenge her.', m: 'Karr, Puccini', s: 'seymour' },
+    ],
+    q: [
+      'No staging found so far removes the class gap entirely. One that does would weaken this hypothesis.',
+      'How Giselle chooses at the end of Amarante’s version, and whether Ek’s Giselle forgives at all, is not yet documented here.',
+      'The versions here are the ones this archive already holds, chosen because they are well known. A wider sample could tell a different story.',
+    ],
+    s: ['gautier', 'seaver', 'notizie', 'numeridanse', 'brandt', 'parry', 'wos', 'tatler', 'enbkhan', 'lanacion', 'plaatjie', 'karr', 'seymour'] },
+  { id: 'cheapest-work', name: 'The cheapest work', sub: 'Who Giselle works as, in each new setting', kicker: 'Labour, 1841 to 2016', hyp: true,
+    lede: 'Each restaging that moves Giselle in place or time also moves her to the least protected work of its audience’s world.',
+    p: [
+      { k: 'In 1841 Giselle is a peasant girl in a village of vine-growers.', d: 'She is crowned queen of the harvest in Act I.', m: 'Paris, 1841', s: 'gautier' },
+      { k: 'At the Opéra itself, a dancer’s applause could be bought.', d: 'Louis Véron, director from 1831 to 1835, writes that several established dancers paid the chief of the claque a pension, as Chabernaud cites him. Women of the claque were paid to cry at moving passages.', m: 'Paris, 1830s', s: 'chabernaud' },
+      { k: 'Wainwright and Williams, drawing on Felicia McCarren, describe the typical Opéra dancer of the 1840s as a lower-class woman dancing for a largely male upper-class audience.', d: 'In their account, members of the Jockey Club went to the Foyer de la danse after the performance to choose a mistress. McCarren, as they quote her, reads Giselle as “a ballet not simply about dancing but also about its own dancers”.', m: 'Paris, 1840s', s: 'wainwright' },
+      { k: 'In Creole Giselle she is a field hand.', d: 'Louisiana’s free Black society ranked families by how many generations they stood from slavery.', m: 'Louisiana, 1984', s: 'brandt' },
+      { k: 'In Akram Khan’s version she belongs to migrant workers.', d: 'Khan said he was “fascinated by the factories, in China, but also Bangladesh”, where his parents come from.', m: 'London, 2016', s: 'wos' },
+      { k: 'Bangladesh’s garment industry employed up to about four million people, around 80 per cent of them reported to be women.', d: 'Dina M. Siddiqi gives these figures for the industry at its largest, writing for the Economics Observatory in 2025.', m: 'Bangladesh', s: 'siddiqi' },
+      { k: 'On 24 April 2013 the Rana Plaza building near Dhaka collapsed.', d: 'It housed five garment factories. The Clean Clothes Campaign reports that managers gave workers a choice that morning: work or go home and never come back. The ILO gives 1,135 lives lost.', m: 'Savar, 2013', s: 'hrw' },
+    ],
+    q: [
+      'Mats Ek and Dada Masilo move Giselle without making her a worker. They may break the pattern, or move it from money to mental health and gender.',
+      'What the women who danced the Wilis in 1841 were paid is not yet documented here; the Opéra’s pay registers would answer it.',
+      'Khan names factories and migration. A statement by him about Rana Plaza has not been found, so this page shows the two facts side by side and leaves the link open.',
+    ],
+    s: ['gautier', 'chabernaud', 'wainwright', 'brandt', 'wos', 'siddiqi', 'hrw', 'ccc', 'ilo'] },
+  { id: 'diagnosis', name: 'Diagnosing the Wilis', sub: 'Plague, hysteria, asylum, broken heart', kicker: 'Medicine, 1518 to 2017', hyp: true,
+    lede: 'Giselle’s dancing has been diagnosed again by the medicine of each age that staged or studied it: as a dancing plague, as hysteria or syphilis, as suicide, as a case for the asylum, as a broken heart.',
+    p: [
+      { k: 'The legend comes first.', d: 'Heine’s Willis are brides who died before their wedding and dance a man to death.', m: 'Heine, 1837', s: 'heine' },
+      { k: 'Plague: Macaulay asks whether the fatal dance came from thin air, and points to the dancing mania of the Rhineland.', d: 'He offers it as a suggestion. In Strasbourg in July 1518 a woman began dancing in the street and many followed; a chronicle of 1636 reports deaths.', m: 'Strasbourg, 1518', s: 'pdr' },
+      { k: 'Hysteria: in a 2004 article in Medical Humanities, S. P. Wainwright and C. Williams read Giselle as a narrative of hysteria and of suicide.', d: 'In their reading the mad scene distils the history of hysteria into a few minutes, and they draw on medical history to link ballet and medicine in the France of Giselle’s time.', m: 'Medical Humanities, 2004', s: 'wainwright' },
+      { k: 'The same authors note that chorea, the medical name for disorders of involuntary movement, is the Greek word for dance.', d: 'In the nineteenth century, they write, such disorders were seen as a silent madness in which the performing body carried the symptoms. Later in the century Charcot showed his patients at the Salpêtrière to audiences at his Tuesday lectures.', m: 'Wainwright and Williams', s: 'wainwright' },
+      { k: 'Syphilis: Wainwright and Williams quote Felicia McCarren, who links the Wilis’ power to dance men to death with “the sexual revenge of the pox”.', d: 'This is McCarren’s argument as the article presents it; the libretto does not name the disease.', m: 'McCarren, quoted 2004', s: 'wainwright' },
+      { k: 'Suicide: the article sets two of Gautier’s accounts side by side.', d: 'In the libretto Giselle dies of a broken heart; in a letter to Heine, as the authors cite it, she dies on the point of Albrecht’s sword. They argue that her grave in the forest, outside consecrated ground, is a strong argument for suicide, and note that productions differ: in one she stabs herself, in another the sword is taken from her first.', m: 'Wainwright and Williams', s: 'wainwright' },
+      { k: 'Asylum: in Mats Ek’s version the second act becomes a psychiatric asylum.', d: 'Giselle joins the mad Wilis under the watch of nurses.', m: 'Cullberg Ballet, 1982', s: 'numeridanse' },
+      { k: 'Broken heart: a 2017 essay reads Giselle’s death as stress cardiomyopathy.', d: 'The syndrome, also called “broken-heart” syndrome, was described in a Japanese population in the 1990s and named takotsubo.', m: 'Boyle, 2017', s: 'boyle' },
+    ],
+    q: [
+      'Whether the 1841 libretto already speaks in medical terms (a weak heart, madness) is the next text to check, in Gautier’s own French.',
+      'No nineteenth-century doctor writing about Giselle or the mad scene has been found yet. Wainwright and Williams read the ballet through medical history; they do not report a doctor of the time doing so.',
+      'The readings do not form one history: the plague is older than the ballet, the asylum and the broken heart are much younger. Each keeps its own date here.',
+    ],
+    s: ['heine', 'mac', 'pdr', 'wainwright', 'numeridanse', 'ina', 'boyle'] },
 ]
 
 // ---------- A small dialog for GISELLES and BEHIND, in the look of the Versions panel ----------
@@ -298,7 +374,7 @@ const block = (x) => typeof x === 'string' ? `<div class="st-b"><p>${t(x)}</p></
   : `<div class="st-b"><p><strong>${t(x.k)}</strong> ${t(x.d || '')}</p>${quote(x.q)}${x.m || x.s ? `<p class="st-m">${x.m ? `<b>${t(x.m)}</b>` : ''}${x.s && SRC[x.s] ? `<a href="${esc(SRC[x.s].u)}" target="_blank" rel="noopener">${t(SRC[x.s].short || SRC[x.s].t)}${NB}↗</a>` : ''}</p>` : ''}</div>`;
 const SETS = { giselles: { list: GISELLES, head: UI.foyerHead, label: UI.giselles }, behind: { list: BEHIND, head: UI.archiveHead, label: UI.behind }, primary: { list: PRIMARY, head: UI.primaryHead, label: UI.primary } };
 
-let root = null, set = 'giselles', idx = 0, lastFocus = null;
+let root = null, set = 'giselles', idx = 0, lastFocus = null, pushed = false;
 function build() {
   root = document.createElement('div');
   root.className = 'vs vs-story'; root.id = 'stories'; root.hidden = true;
@@ -329,14 +405,17 @@ function show(i, focus) {
   const L = SETS[set].list;
   idx = (i + L.length) % L.length;
   const d = L[idx], p = root.querySelector('.vs-panel');
+  root.querySelector('.vs-close').textContent = set !== 'giselles' ? UI.backArchive : UI.close;
   root.querySelector('.st-head').textContent = SETS[set].head.replace(/ /g, ' ');
   root.querySelector('.vs-toc ol').innerHTML = L.map((x, k) => `<li><button type="button" data-i="${k}"${k === idx ? ' aria-current="true"' : ''}>${t(x.name)} <span>${t(x.sub)}</span></button></li>`).join('');
   const img = d.img ? `<figure class="st-fig"><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '';
   p.innerHTML = `<p class="vs-k">${t(d.kicker)}</p><h2 id="st-h" tabindex="-1">${t(d.name)}</h2>
-    ${d.lede ? `<p class="st-lede">${t(d.lede)}</p>` : ''}<div class="st-prose">${d.p.map(block).join('')}</div>${img}
+    ${d.hyp ? `<p class="hy-tag">${UI.hypothesis}</p>` : ''}${d.lede ? `<p class="st-lede">${t(d.lede)}</p>` : ''}${d.hyp ? `<h3 class="hy-h">${UI.evidence}</h3>` : ''}<div class="st-prose">${d.p.map(block).join('')}</div>${img}
+    ${d.q ? `<div class="hy-q"><h3 class="hy-h">${UI.open}</h3><ul>${d.q.map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>` : ''}
     <div class="vs-foot st-foot"><h3>${UI.sources}</h3><ul class="lc-src">${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul></div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${L.length}`;
+  if (set !== 'giselles' && pushed) history.replaceState(history.state, '', `#essay-${d.id}`);   // the address follows the essay on screen
   root.scrollTop = 0;
   if (focus) root.querySelector('#st-h').focus({ preventScroll: true });
 }
@@ -344,15 +423,25 @@ export function openStory(which, id, from) {
   set = which; lastFocus = from || document.activeElement;
   if (!root) build();
   root.hidden = false;
+  // An essay gets its own step in the browser history, so the back button returns to the Archive.
+  if (set !== 'giselles' && location.hash !== `#essay-${id}`) { history.pushState(history.state, '', `#essay-${id}`); pushed = true; }
   show(Math.max(0, SETS[set].list.findIndex((x) => x.id === id)), true);
 }
-function close() { root.hidden = true; root.querySelector('.vs-panel').replaceChildren(); if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
-export function initStories(giselleList, behindList, primaryList) {
-  const fill = (el, which) => {
+// Back from an essay: the history step is gone, so the window closes without moving history again.
+addEventListener('popstate', () => { if (root && !root.hidden && pushed && !/^#essay-/.test(location.hash)) { pushed = false; close(); } });
+function close() {
+  if (pushed) { pushed = false; history.back(); }   // the Close button undoes the essay's history step
+  else if (/^#essay-/.test(location.hash)) history.replaceState(history.state, '', '#archive');
+  root.hidden = true; root.querySelector('.vs-panel').replaceChildren(); if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
+export function initStories(giselleList, behindList, primaryList, hypoList) {
+  const fill = (el, which, keep = () => true) => {
     if (!el) return;
-    const L = SETS[which].list;
+    const L = SETS[which].list.filter(keep);
     el.innerHTML = L.map((x) => `<li><button type="button" data-st="${x.id}"><b>${t(x.name)}</b> <span>${t(x.sub)}</span></button></li>`).join('');
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) openStory(which, b.dataset.st, b); });
   };
-  fill(giselleList, 'giselles'); fill(behindList, 'behind'); fill(primaryList, 'primary');
+  fill(giselleList, 'giselles');
+  // Essays retell the sources; hypotheses (hyp: true) draw new conclusions, so they get their own list.
+  if (hypoList) { fill(behindList, 'behind', (x) => !x.hyp); fill(hypoList, 'behind', (x) => !!x.hyp); } else fill(behindList, 'behind');
+  fill(primaryList, 'primary');
 }
