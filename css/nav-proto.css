@@ -372,7 +372,7 @@ h1, h2, h3, p { margin: 0; }
 .gx-sub a { display: block; text-decoration: none; font-weight: 500; padding: 4px 0; }
 .gx-sub a span { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--silver); }
 .gx-sub a:hover, .gx-sub a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-.gx-sub .you { display: block; font-style: normal; font-size: 13px; color: var(--t); }
+.gx-sub .you { display: block; font-style: normal; font-size: 13px; color: var(--t); background: none; padding: 0; margin: 2px 0 0; border-radius: 0; vertical-align: baseline; }   /* in a chapter's pages: a line in the chapter's tint, no pill */
 
 .fg-count { font-size: 13px; line-height: 18px; color: var(--grey); margin-bottom: 8px; }
 .fg-res li { border-top: 1px solid var(--rule, rgba(207, 204, 197, 0.2)); animation: sr-in 0.35s var(--ease-stage) both; }
@@ -570,11 +570,14 @@ h1, h2, h3, p { margin: 0; }
 .gx-vol::-moz-range-thumb, .nv-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
 .gx-vol:focus-visible, .nv-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
 .gx-top { position: sticky; top: 0; z-index: 30; background: #000; margin-top: calc(-24px - env(safe-area-inset-top)); padding-top: calc(24px + env(safe-area-inset-top)); }
+/* The bar's black runs into the side gutters too, so nothing scrolls past beside it. */
+.gx-top::before { content: ""; position: absolute; top: 0; bottom: 0; left: -100vw; right: -100vw; z-index: -1; background: #000; }
 .gx-brand .gx-mark, .gx-brand > span { transition: opacity 0.4s; }
 .gx:not(.scrolled) .gx-brand > :not(.nv-lily) { opacity: 0; }
 @media (max-width: 767px) {
   .gx-snd { grid-column: 3 / 4; } .gx-vol, .gx-loud { display: none; }
   .gx-search { grid-column: 1 / -1; }
+  .gx-search::after { display: none; }   /* on its own row Search sits between the rule above it and the bar's own rule: one line each */
   .gx-main { grid-row: 3; } .gx-fig { grid-row: 4; } .gx-cap { grid-row: 5; } .gx-foot { grid-row: 6; }
 }
 
