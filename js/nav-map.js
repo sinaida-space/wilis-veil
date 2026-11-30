@@ -37,12 +37,14 @@ export const CHAPTERS = [
     items: [
       { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
-  // The readings behind the walk: Lifar's book (its own link now, not only the book on the Archive table), the essay
-  // from the other side, and every reference.
-  { id: 'readings', title: 'Behind the story', line: 'The&nbsp;readings behind the&nbsp;walk', tint: 'rue',
+  // The archive: Lifar's book, the scholar Marian Smith, the essay from the other side, the Archive's essays and every
+  // reference. The essays open by their own links (walk.html#essay-…).
+  { id: 'readings', title: 'The archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
     items: [
-      { t: 'Lifar’s book', s: 'Serge Lifar, 1942', href: 'walk.html#lifar' },
+      { t: 'The 1942 book', s: 'Serge Lifar’s claims, checked', href: 'walk.html#lifar' },
+      { t: 'Marian Smith', s: 'The scholar of&nbsp;Giselle’s music', href: 'walk.html#essay-smith' },
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
+      { t: 'Essays', s: 'Stories around the&nbsp;ballet', href: 'walk.html#archive' },
       { t: 'Sources', s: 'Every reference', href: 'sources.html' },
     ] },
 ];
@@ -66,7 +68,7 @@ export const EVENING = [
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
     items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
-    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Behind the story', s: 'Archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
+    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Essays', s: 'The archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
 ];
 
 // Gaslight tints of css/tokens.css as colours for points, lifted halfway toward the paper so they read on black.
@@ -103,7 +105,7 @@ export const PAGES = [
   { ch: 'versions', t: 'All versions', s: 'Every version in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
   { ch: 'versions', t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
-  { ch: 'readings', t: 'Behind the story', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
+  { ch: 'readings', t: 'Essays', s: 'The archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
   { ch: 'readings', t: 'Sources', s: 'Every reference', href: 'sources.html', pic: ART('archive/peletier/1865-marville-passage-opera-PH418.webp', 1041, 1600, 'Charles Marville, Passage de l’Opéra, 1865 to 1868. Musée Carnavalet') },
 ];

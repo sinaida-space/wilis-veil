@@ -121,7 +121,7 @@ function atlas() {
   section('atlas', `The theatre atlas: ${N} theatres`, kids, `<p>Where Giselle was made, revived and taken, and a new hall where it is danced today.</p>${body}`);
 }
 
-// ---------- Sequences: the Giselles and Behind the story ----------
+// ---------- Sequences: the Giselles and the Essays ----------
 function sequence(id, title, lead, list) {
   const kids = list.map((d) => ({ id: `${id}-${d.id}`, title: `${d.name} (${d.sub})` }));
   const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.p.map((x) => `<p>${t(x)}</p>`).join('')}`
@@ -136,8 +136,8 @@ export function buildText() {
   toc = []; html = '';
   walk(); choices(); theatre(); lightScore(); atlas(); versions();
   sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
-  sequence('behind', 'Behind the story', 'Romanticism, ballet blanc, the literary sources and related ballets, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
-  sequence('smith', 'What Marian Smith showed', 'Marian Smith’s findings on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
+  sequence('behind', 'Essays', 'The literary sources, the claque, the dancing plagues and Giselle around the world, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
+  sequence('smith', 'Marian Smith', 'Marian Smith’s work and her findings on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
   lifar(); sources();
 
   const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>

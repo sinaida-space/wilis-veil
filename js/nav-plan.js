@@ -11,8 +11,8 @@ const ROOMS = [
   ['The story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
-  ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],
-  ['Behind the story', [0, -39], 'top', 'walk.html#lifar', 'readings'],   // the street front: the way in to the readings
+  ['The archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
+  ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
 ];
 // The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
 const AREAS = {
@@ -21,7 +21,7 @@ const AREAS = {
   backstage: [[-15.9, -11.5, 11.5, 39.4], [11.5, 15.9, 11.5, 39.4]], rue: [[-33.25, 33.25, -46, -32.4]],
 };
 // Where each chapter lives in the theatre.
-const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['archive'], basics: ['foyer'], readings: ['rue'] };
+const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['rue'], basics: ['foyer'], readings: ['archive'] };
 const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
 
 export async function createPlan(root, { onRoom, subs = {} } = {}) {

@@ -1,7 +1,7 @@
 // More about the ballet. Three data sets and one small panel.
 //   SCENE_MORE  one "More about this scene" note for each of the 11 plot scenes of the acts (opened from the scene bar).
 //   GISELLES    the Giselles through time (a sequence in the Foyer de la danse).
-//   BEHIND      "Behind the story" (a reading sequence in the Archive).
+//   BEHIND      "Essays" (a reading sequence in the Archive).
 // Every claim here is checked against a source that was read; full references are in sources.html.
 const W = (t, u) => ({ t, u });
 const SRC = {
@@ -19,11 +19,21 @@ const SRC = {
   urista: W('Urista, Giselle’s mad scene (MFA thesis, University of Oregon, 2011)', 'https://hdl.handle.net/1794/11502'),
   pnb: W('Pacific Northwest Ballet, Giselle: notes by Marian Smith and an essay by Marian Smith and Doug Fullington', 'https://www.pnb.org/repertory/giselle/'),
   takte: W('Fullington and Smith, Meticulous revision: Giselle on a firm footing at last, [t]akte 2/2024 (Bärenreiter)', 'https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm'),
+  princeton: W('Princeton University Press, Ballet and Opera in the Age of Giselle (book page)', 'https://press.princeton.edu/books/paperback/9780691146492/ballet-and-opera-in-the-age-of-giselle'),
+  // The claque. The books of Véron (1856–1857), Gautier (1858) and Hemmings (1993) are cited as Chabernaud (2022) cites them.
+  chabernaud: W('Chabernaud, Claque (théâtre), Publictionnaire, Sorbonne Université (2022)', 'https://publictionnaire.huma-num.fr/notice/claque-theatre/'),
+  pdr: W('Pennant-Rea, The Dancing Plague of 1518, The Public Domain Review (2018)', 'https://publicdomainreview.org/essay/the-dancing-plague-of-1518/'),
+  // Giselle outside Europe. Spanish, Portuguese and Chinese texts in our own translation.
+  lanacion: W('Bertolini, Poderosa versión de cámara de una Giselle siglo XXI, La Nación (2021), in Spanish', 'https://www.lanacion.com.ar/espectaculos/danza/poderosa-version-de-camara-de-una-giselle-siglo-xxi-nid08032021/'),
+  uea: W('Oliveira, Considerações poéticas e autoetnográficas (Universidade do Estado do Amazonas, 2023), in Portuguese', 'https://ri.uea.edu.br/handle/riuea/2761'),
+  odisseia: W('Camargo, Giselle e o Romantismo na primeira metade do século XIX, Odisseia 9 (2012), in Portuguese', 'https://periodicos.ufrn.br/odisseia/article/download/10826/7625/30842'),
+  ntus: W('National Taiwan University of Sport, thesis on gender stereotypes in ballet (n.d.), in Chinese', 'https://ir.ntus.edu.tw/bitstreams/38d21b8e-4733-499c-9485-7fba3aabe860/download'),
+  rappler: W('Jorge, Love, madness, mortality in ‘Giselle’, Rappler (2014)', 'https://www.rappler.com/life-and-style/arts-and-culture/70294-giselle-ballet-philippines-2014'),
 };
 export { SRC };
 
-export const UI = { theatre: 'Through the veil: see this scene', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Behind the story', sources: 'Sources', prev: 'Previous', next: 'Next',
-  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Behind the story', credit: 'Picture' };
+export const UI = { theatre: 'Through the veil: see this scene', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Essays', sources: 'Sources', prev: 'Previous', next: 'Next',
+  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'The archive · Essays', credit: 'Picture' };
 
 export const LINES = [
   'The first scene of Gautier’s 1841 libretto. Tap the glowing light for a print of the first Giselle.',
@@ -124,23 +134,41 @@ export const GISELLES = [
   ], img: null, s: ['mac'] },
 ]
 
-// ---------- Behind the story: reading sequence in the Archive ----------
+// ---------- Essays: reading sequence in the Archive ----------
 export const BEHIND = [
   { id: 'sources', name: 'Where the story came from', sub: 'Heine, Hugo, Gautier', kicker: 'The literary sources', p: [
     'Giselle has two literary parents. Heinrich Heine described the Willis in his essay Elementargeister, in Der Salon (volume 3, Hamburg, 1837): brides who died before their wedding and who dance a man to death.',
     'Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, mourns a fifteen-year-old Spanish girl who loved to dance and died after a ball. Gautier drew inspiration from it, according to Macaulay’s Q&A.',
     'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre (Charpentier, 1882), where it is credited as written in collaboration with Saint-Georges and Coralli.',
   ], s: ['heine', 'hugo', 'gautier', 'mac'] },
-  { id: 'smith', name: 'What Marian Smith showed', sub: 'Ballet and opera in Giselle’s Paris', kicker: 'Musicology · Smith, 2000', p: [
-    'The musicologist Marian Smith, whose 2000 book Ballet and Opera in the Age of Giselle won the de la Torre Bueno Prize for dance scholarship, studies ballet and opera at the Paris Opéra side by side. Sarah Hibberd’s review in Current Musicology gives her central argument: in the 1830s and 1840s the long partnership of opera and ballet at the Opéra had not yet ended, and audiences followed the conventions of both (Smith, 2000, pp. xiii–xiv, as cited in Hibberd, 2002, p. 228).',
-    'Marian Smith shows that a ballet-pantomime told its story largely through the orchestra. In her first chapter, as Sarah Hibberd summarises it, the music of a mime scene could set a mood, sketch a character, imitate noises, quote national tunes, bring back recurring motifs and borrow well-known passages, and critics of the time found it clearer than the gestures (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229).',
-    'Marian Smith describes the air parlant, a “speaking tune”: the orchestra played a few bars of a song or opera air that the audience knew, and its unsung words explained the action on stage (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229).',
-    'Marian Smith’s second chapter sets out the family resemblance of the two genres: shared subjects and settings, dance equivalents of aria, recitative, ensemble and chorus, the same taste for tableaux, and many of the same artists and stage staff (Smith, 2000, chapter 2, as cited in Hibberd, 2002, p. 230).',
-    'Marian Smith’s fourth chapter traces how words entered a silent genre through signs on stage, the printed libretto, instrumental recitative and the air parlant. By the 1830s, in Smith’s account, words were sinking out of sight in ballet scores, and composers wrote more new music in place of borrowed tunes (Smith, 2000, p. 97, as cited in Hibberd, 2002, pp. 231–232).',
-    'Marian Smith’s fifth chapter studies three works in which singers and dancers shared one drama: Auber’s opera La Muette de Portici (1828), whose heroine Fenella is mute and mimes her role, Auber’s Le Dieu et la bayadère (1830), written with Marie Taglioni in mind, and Halévy’s opera-ballet La Tentation (1832) (Smith, 2000, chapter 5, pp. 124–166, as cited in Hibberd, 2002, pp. 232–233).',
-    'Marian Smith’s last chapter argues that the first Giselle behaved much more like an opera than most productions today suggest. Sarah Hibberd sums up how, in Smith’s account, later stagings cut mime and action scenes, let the speaking tunes slip by unnoticed and put the dancer’s virtuosity above the plot (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234).',
-    'Marian Smith’s book prints the 1841 libretto of Gautier and Saint-Georges on pages 227 to 238, which Dawn Urista uses for her synopsis (Urista, 2011, p. 13). Maribeth Clark’s review in the Cambridge Opera Journal lists Smith’s evidence: rehearsal and performance scores, libretti, production books, costume lists and sketches (Clark, 2001, p. 191).',
-  ], s: ['smith2000', 'hibberd', 'clark', 'urista'] },
+  { id: 'smith', name: 'Marian Smith', sub: 'The scholar of Giselle’s music', kicker: 'Musicology · Smith, 2000', p: [
+    'Marian Smith is a musicologist who studies ballet and opera at the Paris Opéra side by side. Princeton University Press, which published her book Ballet and Opera in the Age of Giselle in 2000, describes her as Associate Professor of Music at the University of Oregon. The press lists the book as winner of the 2001 de la Torre Bueno Prize, given by the Dance Perspectives Foundation for the most distinguished book in dance scholarship.',
+    'Marian Smith and the dance historian Doug Fullington were the historical advisers of Pacific Northwest Ballet’s Giselle, Peter Boal’s production, which premiered on 3 June 2011. Fullington and Smith later edited Adam’s score for Bärenreiter, an edition with complete critical commentary that they describe as the first authentic edition of the music (Fullington and Smith, 2024).',
+    'Sarah Hibberd’s review in Current Musicology gives Smith’s central argument: in the 1830s and 1840s the long partnership of opera and ballet at the Opéra had not yet ended, and audiences followed the conventions of both (Smith, 2000, pp. xiii–xiv, as cited in Hibberd, 2002, p. 228). Smith’s second chapter sets out the family resemblance of the two genres: shared subjects and settings, dance equivalents of aria, recitative, ensemble and chorus, the same taste for tableaux, and many of the same artists and stage staff (Smith, 2000, chapter 2, as cited in Hibberd, 2002, p. 230).',
+    'Marian Smith shows that a ballet-pantomime told its story largely through the orchestra, whose mime music could set a mood, sketch a character, imitate noises, quote national tunes and bring back recurring motifs (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith describes the air parlant, a “speaking tune”: the orchestra played a few bars of a song or opera air that the audience knew, and its unsung words explained the action on stage (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). By the 1830s, in Smith’s account, words were sinking out of sight in ballet scores, and composers wrote more new music in place of borrowed tunes (Smith, 2000, p. 97, as cited in Hibberd, 2002, pp. 231–232).',
+    'Smith’s fifth chapter studies three works in which singers and dancers shared one drama: Auber’s La Muette de Portici (1828), Auber’s Le Dieu et la bayadère (1830), written with Marie Taglioni in mind, and Halévy’s La Tentation (1832) (Smith, 2000, chapter 5, pp. 124–166, as cited in Hibberd, 2002, pp. 232–233). Smith’s last chapter argues that the first Giselle behaved much more like an opera than most productions today suggest (Smith, 2000, p. 167, as cited in Hibberd, 2002, p. 234). In Hibberd’s summary of Smith, later stagings cut mime and action scenes, let the speaking tunes slip by unnoticed and put the dancer’s virtuosity above the plot (Hibberd, 2002, p. 234).',
+    'Maribeth Clark’s review in the Cambridge Opera Journal lists Smith’s evidence: rehearsal and performance scores, libretti, production books, costume lists and sketches (Clark, 2001, p. 191). Clark calls the chapter on ballet-pantomime and silent language the book’s most intriguing (Clark, 2001, p. 191). Smith’s book prints the 1841 libretto of Gautier and Saint-Georges on pages 227 to 238, which Dawn Urista uses for the synopsis in her 2011 thesis (Urista, 2011, p. 13).',
+  ], s: ['princeton', 'pnb', 'takte', 'smith2000', 'hibberd', 'clark', 'urista'] },
+  { id: 'claque', name: 'The claque', sub: 'Paid applause at the Opéra', kicker: 'The auditorium · Paris, 1830s to 1850s', p: [
+    'Around 1830 every Paris theatre had a chef de claque, the leader of its paid applause, according to C. Chabernaud in the Publictionnaire of Sorbonne Université. In the subsidised theatres he was a salaried employee, paid by the year and at the disposal of the management.',
+    'At the Opéra the claque was run by Auguste Levasseur. Louis Véron, director of the Opéra from 1831 to 1835, describes him in his memoirs as acting “like a general”. On first nights, Véron writes, Auguste had ten lieutenants, each in charge of a group, and his “army” entered before the public.',
+    'Véron had Auguste attend every dress rehearsal of a new work, and the night before each premiere the two went through it scene by scene. According to Véron, several established dancers paid Auguste a pension, and a debut brought him gratuities from the dancer’s family or protectors.',
+    'Women of the claque, the “dames-claques”, were paid to cry and sigh at moving passages, which was called “faire le mouchoir”. In 1858 Théophile Gautier, the librettist of Giselle, defended the claque: he wrote that it made performances lively and gave heart to a trembling young lead or a debutante.',
+    'In 1853 the minister’s office abolished the claque in the subsidised theatres, and the ban lasted less than a week, after nobody applauded Napoléon III at the Comédie-Française. The historian Hemmings links the end of the claque to the new habit of darkening the auditorium during the play, which electric light made easier, since claqueurs had to keep an eye on their leader.',
+  ], s: ['chabernaud'] },
+  { id: 'dance-mania', name: 'Dancing to death', sub: 'The dancing plagues and the Wilis', kicker: 'The Rhineland and Strasbourg, 1518', p: [
+    'The Wilis rise after the midnight hour to dance men to death, Alastair Macaulay writes, and Saint-Georges made the living Giselle mad about dancing. Macaulay suggests that Saint-Georges did not conjure the idea from thin air, and points to the fatal dance mania of the Rhineland in the late Middle Ages.',
+    'Macaulay names John Waller’s book The Dancing Plague (2009), printed in the United Kingdom as A Time to Dance, a Time to Die. He also names Lincoln Kirstein’s Dance, a Short History (1934), which records such reports from at least 1013 onwards and treats them as part of the medieval Dance of Death. Macaulay offers the link as a suggestion, and it is not a documented source of the libretto.',
+    'In Strasbourg, according to the chronicles, a woman called Frau Troffea began dancing in the street on 14 July 1518 with no music, and hundreds followed, Ned Pennant-Rea writes in The Public Domain Review. The authorities set up platforms in the horse and grain markets and paid musicians to play, hoping the dance would wear itself out, and the dancing spread. A chronicle of 1636 reports that dancers died.',
+    'John Waller rejects the theory of ergot poisoning, Pennant-Rea reports, because a poisoned body could not have danced for days.',
+  ], s: ['mac', 'pdr'] },
+  { id: 'world', name: 'Giselle around the world', sub: 'Argentina, Brazil, Taiwan, the Philippines', kicker: 'Readings outside Europe', p: [
+    'Reviewing Jorge Amarante’s Giselle in Buenos Aires in March 2021, Constanza Bertolini of La Nación asked what Giselle has to say hours before Women’s Day, in an Argentina that mourns femicides almost daily. Amarante removed the nobility while keeping the class difference, added a hyper-religious mother and a pregnant Bathilde, and kept Adam’s score, Bertolini writes. In her review his Wilis come closer to horror than to fairy tale: they crawl, show a clenched fist and threaten to strangle.',
+    'At the Universidade do Estado do Amazonas, the dance student Klara Cruz de Oliveira staged Giselle’s Act I variation and then a re-reading of it, drawing on Akram Khan’s version, and wrote it up as autoethnography in 2023. Katia Aily Franco de Camargo, writing in the Brazilian literary journal Odisseia in 2012, reads Giselle against the “double revolution”, French and industrial, of the nineteenth century.',
+    'A thesis on gender stereotypes in ballet from the National Taiwan University of Sport puts Giselle in a table of divided women: Bathilde, the fiancée, is the “angel in the house”, and the peasant girl Giselle is the “fallen woman”. The same thesis reads Giselle as a heroine of altruism, from whom the ballet expects unconditional giving without any return.',
+    'Writing for Rappler in 2014, Rome Jorge called Giselle “a favorite of Filipino ballet lovers”, the year Ballet Philippines staged it for the seventh time since August 1979. Jorge calls the story “very Pinoy” and lists its local echoes: a love that cannot be between rich and poor, as in the telenovela Ikaw Lamang, a girl driven mad by grief, like Sisa in Rizal’s Noli Me Tangere, and the self-sacrificing “martir” heroine who loves despite deceit.',
+    'Alicia Alonso’s Giselle in Cuba, Dance Theatre of Harlem’s Creole Giselle, Dada Masilo’s Giselle from South Africa and the ballet’s arrival in China appear elsewhere on this site.',
+  ], s: ['lanacion', 'uea', 'odisseia', 'ntus', 'rappler'] },
 ]
 
 // ---------- A small dialog for GISELLES and BEHIND, in the look of the Versions panel ----------
