@@ -44,6 +44,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
       frame.title = d.title || 'Page';
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
+      w.addEventListener('wv-address', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });   // a window over the page moved the address (js/more.js)
       // A link inside the page to another page of the guide is a step in the history too.
       d.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

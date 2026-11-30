@@ -415,23 +415,26 @@ function show(i, focus) {
     <div class="vs-foot st-foot"><h3>${UI.sources}</h3><ul class="lc-src">${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul></div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${L.length}`;
-  if (set !== 'giselles' && pushed) history.replaceState(history.state, '', `#essay-${d.id}`);   // the address follows the essay on screen
+  if (set !== 'giselles' && pushed) { history.replaceState(history.state, '', `#essay-${d.id}`); told(); }   // the address follows the essay on screen
   root.scrollTop = 0;
   if (focus) root.querySelector('#st-h').focus({ preventScroll: true });
 }
+// pushState and replaceState fire no event of their own; the site frame (js/nav-frame.js) listens for this one
+// so the address bar and breadcrumb follow the essay window.
+const told = () => dispatchEvent(new Event('wv-address'));
 export function openStory(which, id, from) {
   set = which; lastFocus = from || document.activeElement;
   if (!root) build();
   root.hidden = false;
   // An essay gets its own step in the browser history, so the back button returns to the Archive.
-  if (set !== 'giselles' && location.hash !== `#essay-${id}`) { history.pushState(history.state, '', `#essay-${id}`); pushed = true; }
+  if (set !== 'giselles' && location.hash !== `#essay-${id}`) { history.pushState(history.state, '', `#essay-${id}`); pushed = true; told(); }
   show(Math.max(0, SETS[set].list.findIndex((x) => x.id === id)), true);
 }
 // Back from an essay: the history step is gone, so the window closes without moving history again.
 addEventListener('popstate', () => { if (root && !root.hidden && pushed && !/^#essay-/.test(location.hash)) { pushed = false; close(); } });
 function close() {
   if (pushed) { pushed = false; history.back(); }   // the Close button undoes the essay's history step
-  else if (/^#essay-/.test(location.hash)) history.replaceState(history.state, '', '#archive');
+  else if (/^#essay-/.test(location.hash)) { history.replaceState(history.state, '', '#archive'); told(); }
   root.hidden = true; root.querySelector('.vs-panel').replaceChildren(); if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
 export function initStories(giselleList, behindList, primaryList, hypoList) {
   const fill = (el, which, keep = () => true) => {
