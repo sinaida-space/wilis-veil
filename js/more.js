@@ -13,7 +13,6 @@ const SRC = {
   hugo: W('Hugo, Fantômes, in Les Orientales', 'https://fr.wikisource.org/wiki/Les_Orientales/Fant%C3%B4mes', 'Hugo, Les Orientales'),
   eifman: W('Eifman Ballet, Red Giselle (official)', 'https://eifmanballet.com/performances/5'),
   rbo: W('Royal Ballet and Opera, Ballet essentials: Giselle', 'https://www.rbo.org.uk/ballet-essentials-giselle', 'Royal Ballet and Opera'),
-  tolmie: W('Hugo, Phantoms, trans. David Tolmie, in Select Poems and Tragedies (London: Ward, Lock, 1890), pp. 165 to 169', 'https://archive.org/details/selectpoemstrage0000hugo', 'Tolmie 1890'),
   // Ballet mime.
   pnbmime: W('Pacific Northwest Ballet, Giselle pantomime guide (2026)', 'https://www.pnb.org/blog/giselle-pantomime-guide/', 'PNB pantomime guide'),
   pbt: W('Pittsburgh Ballet Theatre, Mime vocabulary (education resource)', 'https://www.pbt.org/wp-content/uploads/2020/12/Mime-Vocabulary.pdf', 'Pittsburgh Ballet Theatre'),
@@ -153,13 +152,12 @@ export const BEHIND = [
     p: [
       { k: 'Heinrich Heine described the Willis in his essay Elementargeister.', d: 'The essay appeared in Der Salon, volume 3, published in Hamburg in 1837.', m: 'Hamburg, 1837', s: 'heine' },
       { k: 'In Heine’s essay the Willis are brides who died before their wedding.', d: 'Heine’s Willis dance a man to death.', m: 'Heine', s: 'heine' },
-      { k: 'Victor Hugo’s poem “Fantômes” mourns a fifteen-year-old Spanish girl who loved to dance.', d: 'The poem is number XXXIII of Les Orientales and is dated April 1828. In it the girl dies after a ball. The stanza below opens the third part of the poem; David Tolmie’s English version of 1890 renders it freely.', m: 'April 1828', s: 'hugo',
+      { k: 'Victor Hugo’s poem “Fantômes” mourns a fifteen-year-old Spanish girl who loved to dance.', d: 'The poem is number XXXIII of Les Orientales and is dated April 1828. In it the girl dies after a ball. The stanza below opens the third part of the poem.', m: 'April 1828', s: 'hugo',
         q: { lang: 'fr', text: 'Elle aimait trop le bal, c’est ce qui l’a tuée.\nLe bal éblouissant ! le bal délicieux !\nSa cendre encor frémit, doucement remuée,\nQuand, dans la nuit sereine, une blanche nuée\nDanse autour du croissant des cieux.',
-          tr: 'What caused her death? Balls, dances, dazzling balls —\nThey filled her soul with ecstasy and joy;\nIn dream and thought she glides through gilded halls,\nThe rhythmic music her whole soul enthralls,\nAnd revels even her sleeping thoughts employ.',
-          cite: 'Victor Hugo, “Fantômes”, part III, in Les Orientales (1829), French text from the Imprimerie nationale edition (Ollendorf, 1912), pp. 727 to 732. English: David Tolmie, “Phantoms”, in Victor Hugo, Select Poems and Tragedies (London: Ward, Lock, 1890), p. 167.' } },
+          cite: 'Victor Hugo, “Fantômes”, part III, in Les Orientales (1829), French text from the Imprimerie nationale edition (Ollendorf, 1912), pp. 727 to 732.' } },
       { k: 'Gautier drew inspiration from Hugo’s poem, according to Macaulay.', d: 'The link between “Fantômes” and Gautier rests on Macaulay’s account.', m: 'Macaulay', s: 'mac' },
       { k: 'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre, published by Charpentier in 1882.', d: 'There it is credited as written in collaboration with Saint-Georges and Coralli.', m: 'Charpentier, 1882', s: 'gautier' },
-    ], s: ['heine', 'hugo', 'tolmie', 'gautier', 'mac'] },
+    ], s: ['heine', 'hugo', 'gautier', 'mac'] },
   { id: 'smith', name: 'Marian Smith', sub: 'A musicologist on Giselle’s Paris', kicker: 'Musicology · Smith, 2000',
     lede: 'In Hibberd’s review, Smith argues that opera and ballet were still partners at the Paris Opéra in Giselle’s time.',
     p: [
