@@ -3,6 +3,8 @@
 // The record is drawn on a 2D canvas: grooves rendered once, then only rotated; the tone arm follows the music.
 // Reduced motion: the record stays still and the arm jumps. A hidden tab lifts the needle (timers throttle there).
 
+import { soundControl, readVolume } from './sound-ui.js';
+
 const Snd = Sound;                                  // classic-script globals (const), not window properties
 const cv = document.getElementById('disc'), list = document.getElementById('tracks'), btn = document.getElementById('needle'), now = document.getElementById('now');
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,5 +122,15 @@ cv.addEventListener('pointermove', (e) => { cv.style.cursor = onArm(e) ? 'pointe
 cv.addEventListener('click', (e) => { if (onArm(e)) (cur < 0 ? drop(0) : lift()); });
 document.fonts && document.fonts.load('16px "Geist Pixel"').then(render, render);
 ui();
+
+// The speaker and the volume line in the top bar, as on every page (js/sound-ui.js). Here the record is the sound:
+// the speaker mutes it, the line sets its level. Neither opens audio before the needle is down.
+{
+  let muted = false;
+  const apply = () => Lab.setUser(muted ? 0 : ctl.volume());
+  const ctl = soundControl({ on: true, onToggle: () => { muted = !muted; apply(); ctl.show(!muted); }, onVolume: () => { if (muted) { muted = false; } apply(); ctl.show(true); } });
+  Lab.setUser(readVolume());
+  const bar = document.querySelector('.wv-r'); if (bar) bar.prepend(ctl.el);
+}
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

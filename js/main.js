@@ -10,6 +10,7 @@ import { clamp, lerp, smoothstep } from './math.js';
 import { createActs, TIERS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
+import { soundControl, readVolume } from './sound-ui.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
@@ -199,10 +200,18 @@ initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(fr
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
-const sndBtn = $('snd'), menu = $('menu'), menuBtn = $('menu-open');
+const menu = $('menu'), menuBtn = $('menu-open');
 let soundOn = false, menuFrom = null;
 try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
-function showSound() { sndBtn.setAttribute('aria-pressed', String(soundOn)); sndBtn.querySelector('.snd-state').textContent = soundOn ? 'on' : 'off'; }
+// The speaker and the volume line, as on every page (js/sound-ui.js), in place of the old Sound button.
+const sndCtl = soundControl({
+  on: soundOn,
+  onToggle: () => setSound(!soundOn),
+  onVolume: (v) => { if (typeof Sound !== 'undefined') Sound.volume(v); if (v > 0 && !soundOn) setSound(true); },
+});
+$('snd').replaceWith(sndCtl.el);
+if (typeof Sound !== 'undefined') Sound.volume(readVolume());
+function showSound() { sndCtl.show(soundOn); }
 // Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
 function setSound(on) {
   soundOn = on;
@@ -211,7 +220,6 @@ function setSound(on) {
   showSound();
 }
 showSound();
-sndBtn.addEventListener('click', () => setSound(!soundOn));
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;

@@ -30,6 +30,7 @@ row.innerHTML = LIST.map((v, i) => {
   return `<li class="tl-col${v.status ? ' tl-soon' : ''}" data-i="${i}">
     <p class="tl-y">${yearOf(v)}</p>
     <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${nb(v.place + span)}</p>
+    ${v.key ? `<p class="tl-k">${nb(v.key)}</p>` : ''}
     <p class="tl-n">${nb(note(v, i, ch))}</p>
     ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${c.restored ? '<i>Restored.</i> ' : ''}${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
   </li>`;

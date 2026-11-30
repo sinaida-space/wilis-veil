@@ -5,7 +5,9 @@
 //   a music box in the nineteenth century, a gramophone record, a cassette, then digital stretched time.
 // Everything is synthesised (js/sound.js, js/sound-lab.js). The choice is shared with the walk ('wv-sound') and is on
 // unless turned off; browsers let sound start only after the visitor's first tap or key, so it waits for that.
-// The Sound button in the top bar turns it off and on.
+// The speaker in the top bar turns it off and on; the volume line beside it sets the level.
+
+import { soundControl, readVolume } from './sound-ui.js';
 
 const room = document.querySelector('meta[name="wv-ambient"]')?.content;
 // Lab and Sound are declared (const) by the classic scripts js/sound-lab.js and js/sound.js: global, not window properties.
@@ -13,8 +15,10 @@ const L = typeof Lab !== 'undefined' ? Lab : null, Snd = typeof Sound !== 'undef
 const LEVEL = 0.5;                                    // quiet: a room heard while reading
 
 if (room && L && Snd) {
-  let want = true, started = false, music = null, air = null, timer = 0, mode = '';
-  try { want = localStorage.getItem('wv-sound') !== 'off'; } catch (e) { /* storage unavailable */ }
+  let want = false, started = false, music = null, air = null, timer = 0, mode = '';
+  try { want = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+  // Silent until the entry screen is passed: its own clicks choose the mode and must never start the sound.
+  const entered = () => { try { return sessionStorage.getItem('wv-entered') === '1'; } catch (e) { return true; } };
 
   // The themes as the gramophone lists them, split by the act they belong to.
   const themes = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k]);
@@ -74,21 +78,27 @@ if (room && L && Snd) {
     music = air = null; mode = ''; started = false;
   }
 
-  // The Sound button, before Search in the top bar.
+  // The sound control, before Search in the top bar: a speaker and a volume line, as on every page (js/sound-ui.js).
   const bar = document.querySelector('.wv-r, .shell-r');
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'wv-btn wv-sound';
-  const show = () => { btn.textContent = want ? 'Sound on' : 'Sound off'; btn.setAttribute('aria-pressed', String(want)); };
-  btn.addEventListener('click', () => {
-    want = !want; show();
-    try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
-    want ? start() : stop();
+  L.setUser(readVolume());
+  const ctl = soundControl({
+    on: want,
+    onToggle: () => {
+      want = !want; ctl.show(want);
+      try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+      want ? start() : stop();
+    },
+    onVolume: (v) => {
+      L.setUser(v);
+      if (v > 0 && !want) { want = true; try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ } start(); }
+      ctl.show(want);
+    },
   });
-  show();
-  if (bar) bar.prepend(btn);
+  const btn = ctl.el;
+  if (bar) bar.prepend(ctl.el);
 
-  addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; show(); want ? start() : stop(); });   // the entry screen (js/gate.js)
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (e.target !== btn) start(); }, { passive: true });
+  addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; ctl.show(want); want ? start() : stop(); });   // the entry screen (js/gate.js)
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) start(); }, { passive: true });
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);
