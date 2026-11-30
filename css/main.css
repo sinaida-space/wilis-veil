@@ -1035,6 +1035,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
 .atlas-tabs button[hidden] { display: none; }
 
+/* A visit that has already chosen: the walk's gate only shows the scene loading. */
+.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
+
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }

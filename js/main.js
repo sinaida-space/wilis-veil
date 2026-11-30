@@ -116,13 +116,21 @@ goBtn.addEventListener('click', () => {
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
 });
-// Arriving by a room link (walk.html#pit from the index or the Menu) skips the entry step: sound stays off (the
-// sound button turns it on), graphics as last chosen, else Light on phones and small-memory devices.
-if (/^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
-  let g = null; try { g = localStorage.getItem('wv-graphics'); } catch (e) { /* storage unavailable */ }
-  if (g !== 'full' && g !== 'light') g = (navigator.deviceMemory || 8) <= 4 || matchMedia('(pointer: coarse)').matches ? 'light' : 'full';
-  for (const [k, v] of [['sound', 'off'], ['graphics', g]]) { const r = gate.querySelector(`input[name="${k}"][value="${v}"]`); if (r) { r.checked = true; choice[k] = v; } }
+// The entry step comes first on every visit (js/gate.js keeps it for the other pages). Choices made on this device
+// come preselected. Arriving by a room link (walk.html#pit from the index or the Menu) in a visit that has already
+// chosen skips the step: the screen only shows the scene loading.
+const G = window.WVGate;
+{
+  const r = G ? G.remembered() : { sound: null, graphics: null };
+  for (const k of ['sound', 'graphics']) { const el = r[k] && gate.querySelector(`input[name="${k}"][value="${r[k]}"]`); if (el) { el.checked = true; choice[k] = r[k]; } }
+  refreshGate();
+}
+goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
+if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
+  gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
+  // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn && typeof Sound !== 'undefined') Sound.init(); }, { once: true, passive: true });
 }
 function becomeReady() {
   ready = true;

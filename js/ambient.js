@@ -87,6 +87,7 @@ if (room && L && Snd) {
   show();
   if (bar) bar.prepend(btn);
 
+  addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; show(); want ? start() : stop(); });   // the entry screen (js/gate.js)
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (e.target !== btn) start(); }, { passive: true });
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
