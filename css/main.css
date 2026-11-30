@@ -1080,6 +1080,12 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .st-b > p:first-child { margin: 0; }
 @media (min-width: 721px) { .vs-story .st-b + .st-b { margin-top: 0; } }
 .st-b strong { font-weight: 700; }
+/* A quotation inside an essay block: the original lines, a translation, the citation. On the grid it sits under the
+   block's text, and the margin note stays level with the key sentence. */
+.st-q { margin: 0; padding-left: 16px; border-left: 1px solid var(--pi); font-style: normal; }
+.st-prose .st-q p, .st-q p { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-style: normal; }
+.st-q footer { font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (min-width: 721px) { .vs-story .st-q { grid-column: 1 / 7; } .vs-story .st-b > .st-m { grid-row: 1; } }
 .st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
 .st-m b { color: var(--pi); font-weight: 600; }
 .st-m a { color: inherit; text-underline-offset: 3px; }
