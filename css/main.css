@@ -1621,3 +1621,49 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .pel-ask-go:hover { background: rgba(0, 0, 0, 0.06); }
 .pel-ask-no { font: inherit; color: inherit; background: none; border: 0; padding: 9px 4px 8px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pel-ask :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* ---------- Hypothesis essays: label, evidence, figures, open questions ---------- */
+.hy-tag { font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pi); }
+.hy-h { margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; padding-top: 6px; border-top: 1px solid var(--pi); }
+.vs-story .vs-panel > .hy-fig { grid-column: 1 / -1; }
+.hy-q ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.hy-q li { padding-left: 18px; position: relative; }
+.hy-q li::before { content: '?'; position: absolute; left: 0; font-weight: 700; color: var(--pi); }
+/* atlas: points of light on a void panel */
+.hy-axes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.hy-axes button { font: inherit; font-size: 13px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--pi); background: none; color: var(--pi); cursor: pointer; }
+.hy-axes button[aria-pressed="true"] { background: var(--pi); color: var(--pp); }
+.hy-stage { position: relative; height: 600px; background: #050505; color: var(--pp); overflow: hidden; }
+.hy-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hy-heads span { position: absolute; top: 0; padding: 12px 10px 0; box-sizing: border-box; font-size: 12px; line-height: 16px; font-weight: 700; border-left: 1px solid rgba(242, 240, 236, 0.18); height: 100%; }
+.hy-heads span:first-child { border-left: 0; }
+.hy-heads em { display: block; font-style: normal; font-weight: 400; color: #a29f99; margin-top: 4px; }
+.hy-labels button { position: absolute; transform: translateX(-50%); font: inherit; font-size: 12px; line-height: 16px; color: var(--pp); background: none; border: 0; padding: 4px 6px; cursor: pointer; min-height: 24px; text-align: center; }
+.hy-labels button span { color: #a29f99; }
+.hy-labels button:focus-visible { outline: 1px solid var(--pp); outline-offset: 2px; }
+.hy-note { margin: 10px 0 0; min-height: 36px; font-size: 13px; line-height: 18px; color: var(--pg); }
+/* labour: a flat timeline on the grid */
+.hy-time { position: relative; }
+.hy-row-h { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--pg); }
+.hy-row-h2 { position: absolute; bottom: -26px; left: 0; margin: 0; }
+.hy-time ol { list-style: none; margin: 0 0 30px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: auto auto auto; column-gap: 16px; }
+.hy-time li { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.hy-time b { padding: 6px 0; border-top: 2px solid var(--pi); border-bottom: 1px solid var(--pi); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hy-up, .hy-down { margin: 0; font-size: 13px; line-height: 18px; }
+.hy-up { align-self: end; padding-bottom: 8px; }
+.hy-down { padding-top: 8px; color: var(--pi); }
+/* diagnosis: four flat columns */
+.hy-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; }
+.hy-cols li { border-top: 2px solid var(--pi); padding-top: 8px; display: grid; gap: 4px; align-content: start; }
+.hy-cols b { font-size: 16px; line-height: 20px; }
+.hy-cols span { font-size: 12px; line-height: 16px; color: var(--pg); font-variant-numeric: tabular-nums; }
+.hy-cols p { margin: 6px 0 0; font-size: 13px; line-height: 18px; }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .hy-time ol { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 14px; }
+  .hy-time li { grid-row: auto; display: flex; flex-direction: column; }
+  .hy-time b { order: -1; }
+  .hy-up, .hy-down { padding: 8px 0 0; align-self: auto; }
+  .hy-row-h, .hy-row-h2 { display: none; }
+  .hy-down:empty, .hy-up:empty { display: none; }
+  .hy-cols { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+}
