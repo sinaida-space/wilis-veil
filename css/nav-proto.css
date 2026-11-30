@@ -751,3 +751,9 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 /* The page's sound in the top bar over a page: the same switch and volume line as on the index. */
 .nv-snd { grid-column: auto; margin-right: 8px; }
 @media (max-width: 767px) { .nv-vol { display: none; } .nv-snd { margin-right: 0; } }
+/* The site map on the index: its groups flow in two columns and each group stays whole; the pages of a group stack. */
+.gx .wv-map > ul { display: block; columns: 2; column-gap: 24px; }
+.gx .wv-map > ul > li { break-inside: avoid; padding-bottom: 10px; }
+.gx .wv-map > ul > li + li { margin-top: 0; }
+.gx .wv-map ul ul { display: block; columns: auto; }
+@media (max-width: 767px) { .gx .wv-map > ul { columns: 1; } }

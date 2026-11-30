@@ -188,6 +188,17 @@ PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
 initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
 initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
+// Versions walk the theatre: each entry in the foyer's lists has its own place in the hall, and the eye flies there
+// while the hand (or the keyboard) rests on it (js/peletier.js look).
+{
+  const SPOTS = ['auditorium', 'pit', 'act1', 'backstage', 'act2', 'archive', 'rue'];
+  const foyer = document.getElementById('pel-foyer');
+  const spotOf = (b) => { const all = [...foyer.querySelectorAll('.vs-list button')], i = all.indexOf(b); return i < 0 ? null : SPOTS[i % SPOTS.length]; };
+  const at = (e) => { const b = e.target.closest && e.target.closest('.vs-list button'); pel.look(b ? spotOf(b) : null); };
+  foyer.addEventListener('pointerover', at);
+  foyer.addEventListener('focusin', at);
+  for (const l of foyer.querySelectorAll('.vs-list')) l.addEventListener('pointerleave', () => pel.look(null));
+}
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------

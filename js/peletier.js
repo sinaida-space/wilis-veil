@@ -877,6 +877,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
     turnV += (turnT - turnV) * (isReduced() ? 1 : 0.05); if (Math.abs(turnT - turnV) > 1e-4) need = true;
     let c = orbit(cam, turnV);
+    // The foyer breathes: in the Versions room the eye rises and falls a little, slowly, as a body at rest.
+    if (phase === 'room' && room === 'foyer' && !anim && !isReduced()) c = { ...c, e: [c.e[0] + Math.sin(time * 0.42) * 0.16, c.e[1] + Math.sin(time * 0.3) * 0.12, c.e[2]] };
     if (tour && frameT) {   // the evening: the hall framed in its own field of the page, clear of the text
       const q = isReduced() ? 1 : 0.06;
       for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) need = true; }
@@ -1119,7 +1121,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (phase !== 'room') return;
     const k = room; room = null; showPanel(k, false); current(null);
     const done = () => { atHall(); if (then) then(); else { const b = list.querySelector(`[data-room="${k}"]`); if (b) b.focus({ preventScroll: true }); } };
-    if (calm() || !gl) { dissolve(done); return; }
+    const looked = lookAt || anim; clearTimeout(lookTimer); lookAt = null; anim = null;   // away from the foyer's own view: a dissolve, no jump
+    if (calm() || !gl || (k === 'foyer' && looked)) { dissolve(done); return; }
     play(k, { rev: true, onU: (u) => { stream = Math.sin(Math.PI * u) * 0.9; if (k === 'foyer') fly = sm(0.05, 0.5, u); }, done });
   }
 
@@ -1208,6 +1211,22 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   function close() { root.hidden = true; root.classList.remove('out'); exiting = false; anim = null; cancelAnimationFrame(raf); }
 
+  // Versions walk the theatre: in the foyer a version under the hand sends the eye to a place of the hall (the stalls,
+  // the pit, the stage, the wings, the forest, the archive, the street), a slow flight; with no version, back to the
+  // foyer. Light graphics and reduced motion keep the foyer still.
+  let lookAt = null, lookTimer = 0;
+  function look(spot) {
+    clearTimeout(lookTimer);
+    if (phase !== 'room' || room !== 'foyer' || calm() || !gl || exiting) { lookAt = null; return; }
+    if (spot === lookAt) return;
+    lookTimer = setTimeout(() => {
+      if (phase !== 'room' || room !== 'foyer' || exiting) return;
+      lookAt = spot;
+      const to = sample(keysFor(spot && PATHS[spot] ? spot : 'foyer').slice(-1).concat(keysFor(spot && PATHS[spot] ? spot : 'foyer').slice(-1)), 1);
+      anim = { keys: [{ ...cam }, to], dur: spot ? 2.2 : 1.8, t0: performance.now(), onU: (u) => { stream = Math.sin(Math.PI * u) * 0.5; } };
+      need = true;
+    }, spot ? 180 : 700);   // a short wait, so a hand passing down the list does not set the hall spinning
+  }
   // Dev hooks for screenshots and timing (remove before release).
   window.__pel = {
     hold(name, u) { anim = null; const keys = keysFor(name); cam = sample(keys, u); if (name === 'foyer') fly = sm(0.05, 0.5, u);
@@ -1240,7 +1259,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
     need = true;
   }
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  return { open, close, look, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */
