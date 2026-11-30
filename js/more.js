@@ -10,6 +10,12 @@ const SRC = {
   gautier1841: W('Gautier, letter to Heine on Giselle (La Presse, 5 July 1841), in Histoire de l’art dramatique en France, vol. 2 (1858), pp. 133 to 142', 'https://archive.org/details/histoiredelartdr02gautuoft/page/133', 'Gautier 1841'),
   lovenjoul: W('Spoelberch de Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 1 (Charpentier, 1887), p. 220, no. 515', 'https://archive.org/details/histoiredesoeuvr01spoeuoft/page/n301', 'Lovenjoul 1887'),
   gautier1872: W('Gautier, note on Giselle, in Théâtre: mystère, comédies et ballets (Charpentier, 1872), pp. 565 to 567', 'https://archive.org/details/thtremystere00gautuoft/page/n374', 'Gautier 1872'),
+  adam1857: W('Adam, notes biographiques, in Souvenirs d’un musicien (Michel Lévy frères, 1857), pp. xxvii to xxxi', 'https://archive.org/details/souvenirsdunmus00adam/page/n32', 'Adam 1857'),
+  baschet1851: W('Gautier, letter to Armand Baschet, 27 October 1851, printed in Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 1 (1887), pp. xxiii to xxvi', 'https://archive.org/details/histoiredesoeuvr01spoeuoft/page/n47', 'Gautier 1851'),
+  lovcast: W('Spoelberch de Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 2 (Charpentier, 1887), p. 568, on no. 513', 'https://archive.org/details/histoiredesoeuvr02spoeuoft/page/n607', 'Lovenjoul 1887'),
+  lov684: W('Spoelberch de Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 1 (Charpentier, 1887), no. 684', 'https://archive.org/details/histoiredesoeuvr01spoeuoft', 'Lovenjoul 1887'),
+  beautes: W('Gautier, Giselle, in Les Beautés de l’Opéra (Soulié, 1845), pp. 3 to 4', 'https://archive.org/details/lesbeautsdelop00gaut/page/n67', 'Beautés de l’Opéra'),
+  moncrieff: W('Moncrieff, Giselle; or, The Phantom Night Dancers (J. Limbird, 1842)', 'https://archive.org/details/giselleorthephantomnightdancersmonc00', 'Moncrieff 1842'),
   mac: W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers', 'Macaulay, 97 Questions'),
   skeaping: W('English National Ballet (2024), Mary Skeaping and her research into recreating Giselle in the original Romantic style', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   heine: W('Heine, Elementargeister, in Der Salon, vol. 3 (1837)', 'https://de.wikisource.org/wiki/Elementargeister', 'Heine 1837'),
@@ -47,7 +53,7 @@ const SRC = {
 export { SRC };
 
 export const UI = { theatre: 'Through the veil: see this scene', more: 'More about this scene', close: 'Close', giselles: 'The Giselles', behind: 'Essays', sources: 'Sources', prev: 'Previous', next: 'Next',
-  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Essays', credit: 'Picture' };
+  foyerHead: 'Foyer de la danse · The Giselles', archiveHead: 'Archive · Essays', primaryHead: 'Archive · Primary sources', primary: 'Primary sources', credit: 'Picture' };
 
 export const LINES = [
   'The first scene of Gautier’s 1841 libretto. Tap the glowing light for a print of the first Giselle.',
@@ -149,19 +155,8 @@ export const GISELLES = [
 ]
 
 // ---------- Essays: reading sequence in the Archive ----------
-export const BEHIND = [
-  { id: 'sources', name: 'Where the story came from', sub: 'Heine, Hugo, Gautier', kicker: 'The literary sources',
-    lede: 'Giselle has two literary parents: an essay by Heinrich Heine and a poem by Victor Hugo, both named by Gautier in his letter to Heine of July 1841.',
-    p: [
-      { k: 'Heinrich Heine described the Willis in his essay Elementargeister.', d: 'The essay appeared in Der Salon, volume 3, published in Hamburg in 1837.', m: 'Hamburg, 1837', s: 'heine' },
-      { k: 'In Heine’s essay the Willis are brides who died before their wedding.', d: 'Heine’s Willis dance a man to death.', m: 'Heine', s: 'heine' },
-      { k: 'Victor Hugo’s poem “Fantômes” mourns a fifteen-year-old Spanish girl who loved to dance.', d: 'The poem is number XXXIII of Les Orientales and is dated April 1828. In it the girl dies after a ball. The stanza below is the third of the poem’s third part.', m: 'April 1828', s: 'hugo',
-        q: { lang: 'fr', text: 'Elle aimait trop le bal, c’est ce qui l’a tuée.\nLe bal éblouissant ! le bal délicieux !\nSa cendre encor frémit, doucement remuée,\nQuand, dans la nuit sereine, une blanche nuée\nDanse autour du croissant des cieux.',
-          cite: 'Victor Hugo, “Fantômes”, part III, in Les Orientales (1829), French text from the Imprimerie nationale edition (Ollendorf, 1912), pp. 727 to 732.' } },
-      { k: 'Gautier himself names Hugo’s poem as his first idea for Act I.', d: 'In his letter to Heine he writes that he had thought of staging “la délicieuse orientale de Victor Hugo”: a ball at a prince’s palace, where Giselle dances all night and the queen of the Wilis lays her icy hand on her heart. He adds that his plan would have lost the moving scene that ends Act I.', m: 'Gautier, July 1841', s: 'gautier1841' },
-      { k: 'Marian Smith also links the ballet to Hugo’s poem in Macaulay’s Q&A.', d: 'She gives this in her answers to Macaulay’s questions on the ballet’s sources and setting.', m: 'Smith in Macaulay', s: 'mac' },
-      { k: 'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre, published by Charpentier in 1882.', d: 'There it is credited as written in collaboration with Saint-Georges and Coralli.', m: 'Charpentier, 1882', s: 'gautier' },
-    ], s: ['heine', 'hugo', 'gautier1841', 'gautier', 'mac'] },
+// The Archive's primary sources: documents of the time, each read in a scan, summarised and linked.
+export const PRIMARY = [
   { id: 'gautier-letter', name: 'Gautier’s letter to Heine', sub: 'La Presse, July 1841', kicker: 'Primary source · Gautier, 1841',
     lede: 'A week after the premiere, Théophile Gautier wrote to Heinrich Heine in La Presse to tell him how his legend of the Wilis had become a ballet.',
     p: [
@@ -177,6 +172,60 @@ export const BEHIND = [
       { k: 'Gautier’s bibliographer dates the letter to La Presse of 5 July 1841.', d: 'Charles de Spoelberch de Lovenjoul lists it as number 515 of Gautier’s works, under the title “À M. Henri Heine, à Cauterets”, and notes a reprint in Paris élégant of 10 July 1841.', m: '5 July 1841', s: 'lovenjoul' },
       { k: 'In 1872 Gautier added a note recalling scenes cut from Act II.', d: 'In his Théâtre he describes a grand reception of the Wilis by the pond at midnight: a cachucha dancer from Seville, a gitana, a Hungarian dancer in a fur cap, a bayadère and, last and shy, a little “rat” of the Opéra in her practice clothes, all their costumes faded to one spectral sameness. He also recalls asking for the moonlit lake to be made of pieces of glass, “morceaux de glace”, an idea carried out, he writes, twenty-two years later at the ballet’s revival.', m: 'The 1872 note', s: 'gautier1872' },
     ], s: ['gautier1841', 'lovenjoul', 'gautier1872', 'heine', 'hugo', 'gautier'] },
+  { id: 'adam-memoirs', name: 'Adam’s memoirs', sub: 'Souvenirs d’un musicien, 1857', kicker: 'Primary source · Adam, 1857',
+    lede: 'In the autobiographical notes printed with his Souvenirs d’un musicien, Adolphe Adam says that part of Giselle’s music came from an earlier ballet of his.',
+    p: [
+      { k: 'Adam reused music from his London ballet Faust in Giselle.', d: 'He writes that the ballet he wrote for the King’s Theatre in London, to a libretto by the ballet master Deshayes, was a great success, its music included, and that he used some fragments of it in Giselle. His own list of works dates Faust, a ballet in three acts, to London in 1833.', m: 'Faust, 1833', s: 'adam1857',
+        q: { lang: 'fr', text: 'Il eut un grand succès, même de musique. J’en ai employé quelques fragments dans Giselle et un des motifs m’a servi à faire le chœur de la Bacchanale du Chalet.', cite: 'Adolphe Adam, notes biographiques, in Souvenirs d’un musicien (Michel Lévy frères, 1857), pp. xxvii to xxviii.' } },
+      { k: 'Giselle’s success consoled him for his failures at the Opéra-Comique.', d: 'Adam names Giselle and La Jolie Fille de Gand as the successes at the Opéra that made up a little for his defeats at the Opéra-Comique.', m: 'A consolation', s: 'adam1857' },
+      { k: 'His list of works gives Giselle as a ballet in two acts for the Opéra, 1841.', d: 'The list closes the notes he wrote himself, printed at the head of the book.', m: '1841', s: 'adam1857' },
+    ], s: ['adam1857', 'mac'] },
+  { id: 'gautier-baschet', name: 'Gautier on his ballet', sub: 'A letter to Armand Baschet, 1851', kicker: 'Primary source · Gautier, 1851',
+    lede: 'Ten years after the premiere, Gautier looked back on Giselle in a letter about his own career.',
+    p: [
+      { k: 'Gautier wrote the letter to the writer Armand Baschet, who planned a study of his work.', d: 'It is dated Paris, 27 October 1851. Spoelberch de Lovenjoul printed it from the autograph in the introduction to his Histoire des œuvres de Théophile Gautier of 1887.', m: '27 October 1851', s: 'baschet1851' },
+      { k: 'He calls Giselle his first work for the theatre, and its success humiliating for a poet.', d: 'Gautier writes that he began with a ballet so that no one would accuse him of abusing effects of style, and that the ballet, oddly, had an immense success and was danced all over the world.', m: 'A poet’s ballet', s: 'baschet1851',
+        q: { lang: 'fr', text: 'Je n’avais encore rien fait pour le théâtre, et, pour qu’on ne m’accusât pas d’abuser des effets de style, je débutai par un ballet : Giselle, où Carlotta parût pour la première fois. Ce ballet, chose bizarre, a eu un succès immense ; il s’est joué et se joue encore dans toutes les parties du monde. Pour un poète, ce succès chorégraphique ne laisse pas que d’être humiliant.', cite: 'Théophile Gautier, letter to Armand Baschet, 27 October 1851, in Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 1 (1887), p. xxvi.' } },
+      { k: 'Lovenjoul corrects one detail in a footnote.', d: 'Carlotta Grisi had already appeared at the Opéra in March 1841, in a pas de deux added to La Favorite; Lovenjoul suggests that Gautier meant her first new role.', m: 'A footnote', s: 'baschet1851' },
+    ], s: ['baschet1851'] },
+  { id: 'premiere-cast', name: 'The first-night cast', sub: 'Corrected by Lovenjoul, 1887', kicker: 'Primary source · Lovenjoul, 1887',
+    lede: 'Gautier’s bibliographer writes that the cast printed in both editions of Gautier’s Théâtre is wrong, and gives the cast of the first performance instead.',
+    p: [
+      { k: 'Lovenjoul’s cast for 28 June 1841.', d: 'Giselle, Carlotta Grisi; Myrtha, queen of the Wilis, the younger Mlle Dumilâtre; Bathilde, Forster; Berthe, Roland; Zulma, the elder Mlle Dumilâtre; Moyna, Carré; Duke Albert, Petipa; Hilarion, Simon; the Prince of Courland, Quériau; Wilfrid, Coralli; an old peasant, L. Petit.', m: '28 June 1841', s: 'lovcast' },
+      { k: 'Gautier’s letter to Heine matches it.', d: 'He names the three Graces of the Opéra in Giselle as Carlotta Grisi, Adèle Dumilâtre and Forster, the dancers Lovenjoul gives for Giselle, Myrtha and Bathilde.', m: 'Three Graces', s: 'gautier1841' },
+    ], s: ['lovcast', 'gautier1841'] },
+  { id: 'gautier-grisi', name: 'Gautier on Carlotta Grisi', sub: 'Les Beautés de l’Opéra, 1845', kicker: 'Primary source · Gautier, 1844 and 1845',
+    lede: 'In an illustrated book on the works of the Paris Opéra, the chapter on Giselle opens with a portrait of its first Giselle.',
+    p: [
+      { k: 'The chapter appeared unsigned on 1 June 1844; Lovenjoul attributes it to Gautier.', d: 'Les Beautés de l’Opéra came out in monthly parts, and only the table of the complete volume of 1845 named the authors. Lovenjoul lists the Giselle chapter as number 684 of Gautier’s works.', m: '1844 and 1845', s: 'lov684' },
+      { k: 'Gautier presents Grisi as the dancer who consoled Paris for Taglioni and Elssler.', d: 'He writes that she is light and modest like the first, lively and precise like the second, with the advantage of being only twenty-two.', m: 'After Taglioni', s: 'beautes' },
+      { k: 'He tells her birth as a legend.', d: 'Gautier writes that she was born in 1821 at Visinada in upper Istria, in an abandoned palace where Emperor Francis II had spent a few nights, in a place so wild that mice ate from the table and bears walked the streets. He offers it as an omen, and it reads as a story told about a star.', m: 'Visinada, 1821', s: 'beautes',
+        q: { lang: 'fr', text: 'C’est dans le lit même du César que vint au monde celle qui devait être plus tard l’impératrice de la danse.', cite: 'Théophile Gautier, Giselle, in Les Beautés de l’Opéra (Soulié, 1845), p. 4.' } },
+    ], s: ['beautes', 'lov684'] },
+  { id: 'moncrieff', name: 'Giselle in London, 1841', sub: 'Moncrieff’s play at Sadler’s Wells', kicker: 'Primary source · Moncrieff, 1842',
+    lede: 'Eight weeks after the Paris premiere, Giselle reached London as a spoken play with dances.',
+    p: [
+      { k: 'William Moncrieff’s Giselle; or, The Phantom Night Dancers opened at Sadler’s Wells on 23 August 1841.', d: 'The printed edition, published by J. Limbird in 1842, calls it a domestic, melodramatic and choreographic tale of superstition in two acts.', m: '23 August 1841', s: 'moncrieff' },
+      { k: 'Moncrieff wrote it without the French libretto.', d: 'In his preface he says he worked from his friend Gruneisen’s analysis of the ballet in The Morning Post, and that the libretto reached him only long after he had finished.', m: 'The Morning Post', s: 'moncrieff' },
+      { k: 'He changed the ending and added characters.', d: 'Moncrieff writes that he departed widely from most of the incidents and that the dénouement is entirely different. Among the new characters is Father Christoph, the hermit of St Walburg and Giselle’s godfather.', m: 'A new ending', s: 'moncrieff' },
+      { k: 'Mrs Honner played Giselle.', d: 'Moncrieff, by then blind, thanks the manager Honner for the staging and writes that Mrs Honner gave a voice to the part that Carlotta Grisi played in mute eloquence.', m: 'Mrs Honner', s: 'moncrieff' },
+      { k: 'He traces the Wilis to the Serbian Vilas.', d: 'Moncrieff prints a Serbian Vila song in two English versions, by Keightley and by Bowring, and suggests that the legend may also echo the will-o’-the-wisp.', m: 'Vilas', s: 'moncrieff' },
+    ], s: ['moncrieff'] },
+];
+
+export const BEHIND = [
+  { id: 'sources', name: 'Where the story came from', sub: 'Heine, Hugo, Gautier', kicker: 'The literary sources',
+    lede: 'Giselle has two literary parents: an essay by Heinrich Heine and a poem by Victor Hugo, both named by Gautier in his letter to Heine of July 1841.',
+    p: [
+      { k: 'Heinrich Heine described the Willis in his essay Elementargeister.', d: 'The essay appeared in Der Salon, volume 3, published in Hamburg in 1837.', m: 'Hamburg, 1837', s: 'heine' },
+      { k: 'In Heine’s essay the Willis are brides who died before their wedding.', d: 'Heine’s Willis dance a man to death.', m: 'Heine', s: 'heine' },
+      { k: 'Victor Hugo’s poem “Fantômes” mourns a fifteen-year-old Spanish girl who loved to dance.', d: 'The poem is number XXXIII of Les Orientales and is dated April 1828. In it the girl dies after a ball. The stanza below is the third of the poem’s third part.', m: 'April 1828', s: 'hugo',
+        q: { lang: 'fr', text: 'Elle aimait trop le bal, c’est ce qui l’a tuée.\nLe bal éblouissant ! le bal délicieux !\nSa cendre encor frémit, doucement remuée,\nQuand, dans la nuit sereine, une blanche nuée\nDanse autour du croissant des cieux.',
+          cite: 'Victor Hugo, “Fantômes”, part III, in Les Orientales (1829), French text from the Imprimerie nationale edition (Ollendorf, 1912), pp. 727 to 732.' } },
+      { k: 'Gautier himself names Hugo’s poem as his first idea for Act I.', d: 'In his letter to Heine he writes that he had thought of staging “la délicieuse orientale de Victor Hugo”: a ball at a prince’s palace, where Giselle dances all night and the queen of the Wilis lays her icy hand on her heart. He adds that his plan would have lost the moving scene that ends Act I.', m: 'Gautier, July 1841', s: 'gautier1841' },
+      { k: 'Marian Smith also links the ballet to Hugo’s poem in Macaulay’s Q&A.', d: 'She gives this in her answers to Macaulay’s questions on the ballet’s sources and setting.', m: 'Smith in Macaulay', s: 'mac' },
+      { k: 'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre, published by Charpentier in 1882.', d: 'There it is credited as written in collaboration with Saint-Georges and Coralli.', m: 'Charpentier, 1882', s: 'gautier' },
+    ], s: ['heine', 'hugo', 'gautier1841', 'gautier', 'mac'] },
   { id: 'smith', name: 'Marian Smith', sub: 'A musicologist on Giselle’s Paris', kicker: 'Musicology · Smith, 2000',
     lede: 'In Hibberd’s review, Smith argues that opera and ballet were still partners at the Paris Opéra in Giselle’s time.',
     p: [
@@ -247,7 +296,7 @@ const lines = (s) => String(s).split('\n').map(t).join('<br>');
 const quote = (q) => q ? `<blockquote class="st-q"><p${q.lang ? ` lang="${esc(q.lang)}"` : ''}>${lines(q.text)}</p>${q.tr ? `<p>${lines(q.tr)}</p>` : ''}${q.cite ? `<footer>${t(q.cite)}</footer>` : ''}</blockquote>` : '';
 const block = (x) => typeof x === 'string' ? `<div class="st-b"><p>${t(x)}</p></div>`
   : `<div class="st-b"><p><strong>${t(x.k)}</strong> ${t(x.d || '')}</p>${quote(x.q)}${x.m || x.s ? `<p class="st-m">${x.m ? `<b>${t(x.m)}</b>` : ''}${x.s && SRC[x.s] ? `<a href="${esc(SRC[x.s].u)}" target="_blank" rel="noopener">${t(SRC[x.s].short || SRC[x.s].t)}${NB}↗</a>` : ''}</p>` : ''}</div>`;
-const SETS = { giselles: { list: GISELLES, head: UI.foyerHead, label: UI.giselles }, behind: { list: BEHIND, head: UI.archiveHead, label: UI.behind } };
+const SETS = { giselles: { list: GISELLES, head: UI.foyerHead, label: UI.giselles }, behind: { list: BEHIND, head: UI.archiveHead, label: UI.behind }, primary: { list: PRIMARY, head: UI.primaryHead, label: UI.primary } };
 
 let root = null, set = 'giselles', idx = 0, lastFocus = null;
 function build() {
@@ -298,12 +347,12 @@ export function openStory(which, id, from) {
   show(Math.max(0, SETS[set].list.findIndex((x) => x.id === id)), true);
 }
 function close() { root.hidden = true; root.querySelector('.vs-panel').replaceChildren(); if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
-export function initStories(giselleList, behindList) {
+export function initStories(giselleList, behindList, primaryList) {
   const fill = (el, which) => {
     if (!el) return;
     const L = SETS[which].list;
     el.innerHTML = L.map((x) => `<li><button type="button" data-st="${x.id}"><b>${t(x.name)}</b> <span>${t(x.sub)}</span></button></li>`).join('');
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) openStory(which, b.dataset.st, b); });
   };
-  fill(giselleList, 'giselles'); fill(behindList, 'behind');
+  fill(giselleList, 'giselles'); fill(behindList, 'behind'); fill(primaryList, 'primary');
 }

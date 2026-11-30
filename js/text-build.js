@@ -11,7 +11,7 @@ import { SECTIONS } from './sections.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
 import { THEATRES, GROUPS } from './atlas.js';
-import { LINES, SCENE_MORE, GISELLES, BEHIND, srcList, UI as MUI } from './more.js';
+import { LINES, SCENE_MORE, GISELLES, BEHIND, PRIMARY, srcList, UI as MUI } from './more.js';
 import { FIRST, LAST, ASK, DIRECT, UI as DUI, nb } from './dialogue.js';
 import { LAYERS } from './layers.js';
 import { LIGHT } from './light.js';
@@ -139,6 +139,7 @@ export function buildText() {
   toc = []; html = '';
   walk(); choices(); theatre(); lightScore(); atlas(); versions();
   sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
+  sequence('primary', 'Primary sources', 'Documents of the time, each summarised from a scan: Gautier’s letters, Adam’s memoirs, the first-night cast, Gautier on Carlotta Grisi and the London Giselle of 1841.', PRIMARY);
   sequence('behind', 'Essays', 'The literary sources, ballet mime, the claque, the dancing plagues and Giselle around the world, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
   sequence('smith', 'Marian Smith', 'Marian Smith’s work and her arguments on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
   lifar(); sources();
