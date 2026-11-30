@@ -47,6 +47,7 @@ export function renderHere(el, w, chapterWord = (c) => c.title) {
 // Links inside a variant's navigation open in the frame; the variant then closes its index.
 export function wireLinks(root, go, after) {
   root.addEventListener('click', (e) => {
+    if (e.defaultPrevented) return;   // a link that opened something in place (a name's pages on the plan) stays put
     const a = e.target.closest('a[href]'); if (!a || !root.contains(a)) return;
     const h = a.getAttribute('href'); if (/^https?:/.test(h) || /^nav-/.test(h) || !/\.html(#|$)/.test(h)) return;
     e.preventDefault(); go(h); if (after) after(h);

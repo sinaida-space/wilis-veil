@@ -15,8 +15,8 @@ import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
 // The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
 if (!location.hash) location.replace('theatre.html');
-// The acts live in the black theatre now: an old link to the paper walk's acts lands there.
-if (/^#(act1|act2|walk)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
+// The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
+if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -120,7 +120,7 @@ goBtn.addEventListener('click', () => {
 });
 // Arriving by a room link (walk.html#pit from the index or the Menu) skips the entry step: sound stays off (the
 // sound button turns it on), graphics as last chosen, else Light on phones and small-memory devices.
-if (/^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
+if (/^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
   let g = null; try { g = localStorage.getItem('wv-graphics'); } catch (e) { /* storage unavailable */ }
   if (g !== 'full' && g !== 'light') g = (navigator.deviceMemory || 8) <= 4 || matchMedia('(pointer: coarse)').matches ? 'light' : 'full';
   for (const [k, v] of [['sound', 'off'], ['graphics', g]]) { const r = gate.querySelector(`input[name="${k}"][value="${v}"]`); if (r) { r.checked = true; choice[k] = v; } }
@@ -239,6 +239,8 @@ const ROUTES = {
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
+  // Lifar's book by its own link: the Archive, with the book already open.
+  lifar: () => { if (!gateDone) return; pel.open('archive'); const b = document.querySelector('.pel-book'); if (b) setTimeout(() => openReader(b), 1300); },   // after the entry fades (css .gate.gone, 1.2 s)
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };

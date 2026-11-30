@@ -37,6 +37,14 @@ export const CHAPTERS = [
     items: [
       { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
+  // The readings behind the walk: Lifar's book (its own link now, not only the book on the Archive table), the essay
+  // from the other side, and every reference.
+  { id: 'readings', title: 'Behind the story', line: 'The&nbsp;readings behind the&nbsp;walk', tint: 'rue',
+    items: [
+      { t: 'Lifar’s book', s: 'Serge Lifar, 1942', href: 'walk.html#lifar' },
+      { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
+      { t: 'Sources', s: 'Every reference', href: 'sources.html' },
+    ] },
 ];
 
 export const UTIL = [
@@ -100,7 +108,7 @@ export const PAGES = [
   { ch: 'readings', t: 'Sources', s: 'Every reference', href: 'sources.html', pic: ART('archive/peletier/1865-marville-passage-opera-PH418.webp', 1041, 1600, 'Charles Marville, Passage de l’Opéra, 1865 to 1868. Musée Carnavalet') },
 ];
 
-// Where a page sits: its chapter, item and evening stop. Paper theatre scenes 8 to 11 are Act II.
+// Where a page sits: its chapter, item and evening stop. Theatre scenes 8 to 11 are Act II.
 export function whereIs(path) {
   const [file, hash = ''] = path.replace(/^.*\//, '').split('#');
   const f = file || 'walk.html', href = hash ? `${f}#${hash}` : f;

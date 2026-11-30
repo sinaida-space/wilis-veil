@@ -157,15 +157,15 @@ for (const [w, h] of SIZES) {
     }
     await page.goto('index.html');
     await page.waitForTimeout(1500);
-    for (const id of ['story', 'premiere', 'music', 'machinery', 'versions', 'basics']) {
+    for (const id of ['story', 'premiere', 'music', 'machinery', 'versions', 'basics', 'readings']) {
       await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
       for (const wait of [150, 1500]) {   // as it opens, and once it has settled
         await page.waitForTimeout(wait);
         found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
       }
-      // On a wide screen the chapter's pages unfold under its name on the plan; a short window scrolls down to them.
+      // On a wide screen a click unfolds the chapter's pages under its name on the plan; a short window scrolls down to them.
       if (w >= 768) {
-        await page.locator(`.pl-name[data-ch="${id}"]`).hover();
+        await page.locator(`.pl-name[data-ch="${id}"]`).click({ force: true });   // the first click opens its pages (forced: the name leans towards the pointer, so it is never "stable")
         for (const wait of [150, 1500]) {
           await page.waitForTimeout(wait);
           found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan: ${o}`));

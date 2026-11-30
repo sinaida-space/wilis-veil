@@ -12,6 +12,7 @@ const ROOMS = [
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],
+  ['Behind the story', [0, -39], 'top', 'walk.html#lifar', 'readings'],   // the street front: the way in to the readings
 ];
 // The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
 const AREAS = {
@@ -20,7 +21,7 @@ const AREAS = {
   backstage: [[-15.9, -11.5, 11.5, 39.4], [11.5, 15.9, 11.5, 39.4]], rue: [[-33.25, 33.25, -46, -32.4]],
 };
 // Where each chapter lives in the theatre.
-const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['archive'], basics: ['foyer'] };
+const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['archive'], basics: ['foyer'], readings: ['rue'] };
 const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
 
 export async function createPlan(root, { onRoom, subs = {} } = {}) {
@@ -84,10 +85,11 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   const room = (e) => e.target.closest('li[data-ch]');
   names.addEventListener('pointerover', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
   names.addEventListener('focusin', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
-  // On a touch screen the first tap on a name opens its pages; the next one follows the link.
+  // The first click (or tap) on a name opens its pages under it; the next one follows the link. Hover only lights the
+  // name and its room, so the list never moves while the hand travels down it.
   names.addEventListener('click', (e) => {
-    const a = e.target.closest('.pl-name'); if (!a || matchMedia('(hover: hover)').matches) return;
-    if (!a.parentElement.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); }
+    const a = e.target.closest('.pl-name'); if (!a) return;
+    if (!a.parentElement.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); open(a.dataset.ch); }
   });
 
   // Fit the model to the box, then the names on its right, in the order the rooms come from top to bottom, each

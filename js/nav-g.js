@@ -93,7 +93,7 @@ function setActive(id, open = true) {
   caption(`${f.name}<span>${c.title}</span>`, `${esc(f.credit)}. ${POINTS}`, c.tint);
   // The chapter's rooms light up, then the figure rises out of them.
   clearTimeout(goTimer);
-  if (plan) plan.open(id);
+  // the pages under a name open on a click (js/nav-plan.js), never on hover: nothing slides from under the hand
   if (plan && pts) plan.flash(id, c.tint);
   goTimer = setTimeout(() => {
     if (shown !== id) return;

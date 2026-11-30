@@ -1,4 +1,4 @@
-// Paper theatre (comment 67e): the prints of Giselle cut into layers by their depth maps and set up on a stage as
+// The theatre (comment 67e): the prints of Giselle cut into layers by their depth maps and set up on a stage as
 // flats, the way a toy theatre of the 1840s stands its wings, borders and backcloth one behind the other. Every flat
 // is made of points of the print itself. A change of set works like the stage machinery: the wings slide off into
 // the side, the borders fly up, and the next set comes in the same way, shedding a little dust as it moves.
@@ -247,7 +247,7 @@ const decor = buildDecor();
 // ---------- State ----------
 let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = performance.now();
 // The walk: 0 = in the seat, 1 = deep in the set, behind the last wing. Wheel, arrow keys, or a vertical drag on touch.
-// The orbit: drag sideways to turn round the print, so the flats part like the wings of a paper theatre (mouse: up and
+// The orbit: drag sideways to turn round the print, so the flats part like the wings of a stage (mouse: up and
 // down tilts it). Points stir only under a pressed finger or button, so no ring follows the cursor.
 const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 }, orbit = { y: 0, p: 0, ty: 0, tp: 0 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
