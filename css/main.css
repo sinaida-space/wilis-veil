@@ -408,6 +408,8 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-plates figure { margin: 0; }
 .pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
 .pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
+html.arrive .gate { visibility: hidden; }   /* see js/in-shell.js */
+.pel-nextroom { display: flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
 .pel.nogl .pel-plan { display: none; }
 
@@ -1061,6 +1063,26 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .sm header { margin: -12px -16px 10px; padding: 8px 16px; top: -12px; }
 }
 .st-prose { grid-column: 1 / 10; max-width: 40em; }
+/* Essays on the 12-column grid: the index in columns 1 to 3, a column of air, the essay in 5 to 10, the margin notes in
+   11 and 12, each note level with its block. A one-sentence lede opens the essay; each block opens with its key sentence. */
+@media (min-width: 721px) {
+  .vs-story .vs-panel { grid-column: 5 / 13; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .vs-story .vs-panel > * { grid-column: 1 / 7; }
+  .vs-story .vs-panel > .vs-k, .vs-story .vs-panel > h2 { grid-column: 1 / -1; }
+  .vs-story .st-prose { grid-column: 1 / -1; max-width: none; display: grid; grid-template-columns: subgrid; row-gap: 22px; }
+  .vs-story .st-b { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .vs-story .st-b > p:first-child { grid-column: 1 / 7; }
+  .vs-story .st-m { grid-column: 7 / 9; }
+}
+.st-lede { margin: 0; font-size: clamp(22px, 2vw, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+.st-b { display: grid; row-gap: 10px; }
+.st-b + .st-b { margin-top: 22px; }
+.st-b > p:first-child { margin: 0; }
+@media (min-width: 721px) { .vs-story .st-b + .st-b { margin-top: 0; } }
+.st-b strong { font-weight: 700; }
+.st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
+.st-m b { color: var(--pi); font-weight: 600; }
+.st-m a { color: inherit; text-underline-offset: 3px; }
 .st-prose p { margin: 0 0 16px; font-size: 17px; line-height: 26px; text-wrap: pretty; }
 .st-fig { margin: 0; max-width: 520px; }
 .st-fig img { display: block; width: 100%; height: auto; }

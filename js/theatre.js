@@ -382,6 +382,7 @@ async function go(n) {
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
   const last = si === SCENES.length - 1; $('next').textContent = last ? 'Start over' : 'Next →'; $('next').setAttribute('aria-label', last ? 'Start over from scene 1' : 'Next scene');
   history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
+  dispatchEvent(new HashChangeEvent('hashchange'));   // the site frame follows the scene (its breadcrumb and address); the own handler sees the same scene and stays
   fillText();
   requestAnimationFrame(layout);
   $('credit').textContent = `${PAINTINGS[S.pic].credit} Drawn in\u00a0points by\u00a0code, with depth estimated from the\u00a0print.`;

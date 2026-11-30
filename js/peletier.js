@@ -298,11 +298,11 @@ const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the wi
 const TAGS = [
   // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
   // The stage carries one name, the performance: its walk runs through both acts and opens at the start of Act I.
-  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['The story', [0, 0, 25], 'plan', 'act1', [CALL, 0, 25]],
+  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Story', [0, 0, 25], 'plan', 'act1', [CALL, 0, 25]],
   ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
   ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
   ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
-  ['The story', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
+  ['Story', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
   ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
   ['Backstage', [0, 19, 24], 'hall', 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'hall', 'rue', [0, 3, -36]],
@@ -342,6 +342,8 @@ const STUB = [
   { id: 'pit', title: 'Adam’s score', color: '', spreads: [{ h: 'Orchestra pit', body: 'Text in preparation.', sources: [] }] },
 ];
 const SEC_NAME = { auditorium: 'Auditorium', rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
+// The way through the house, as an evening goes: in from the street, into the hall, down to the pit, behind the stage, then the archive.
+const NEXT_ROOM = { rue: ['auditorium', 'Auditorium'], auditorium: ['pit', 'Orchestra pit'], pit: ['backstage', 'Backstage'], backstage: ['archive', 'Archive'] };
 const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i, backstage: /back|mach/i, pit: /pit|orch|score|adam/i };
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
@@ -644,7 +646,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
         + '</div>' : '')
-      + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
+      + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>'
+      + `<a class="pel-nextroom" href="#${NEXT_ROOM[k][0]}">Next room: ${NEXT_ROOM[k][1]}&nbsp;→</a>`;
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };
     s.querySelector('h3').textContent = SEC_NAME[k];

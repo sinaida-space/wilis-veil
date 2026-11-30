@@ -68,7 +68,7 @@ test('the walk steps through scenes and keeps the scene on reload', async ({ pag
 test('the entrance choice is kept on this device', async ({ page }) => {
   const problems = watch(page);
   await page.goto('walk.html#hall');   // walk.html opens only for a room of the hall
-  await expect(page.locator('#gate')).toBeVisible();
+  await expect(page.locator('#gate')).toBeAttached();   // a room link skips the entry page without painting it
   // Every choice on the gate is answered (graphics: Light), then the visitor enters.
   for (const name of await page.locator('#gate input[type=radio]').evaluateAll((els) => [...new Set(els.map((e) => e.name))])) {
     const pick = name === 'graphics' ? page.locator('#gfx-light') : page.locator(`#gate input[name="${name}"]`).first();
@@ -158,10 +158,12 @@ for (const [w, h] of SIZES) {
     await page.goto('index.html');
     await page.waitForTimeout(1500);
     for (const id of ['story', 'premiere', 'music', 'machinery', 'versions', 'basics', 'readings']) {
-      await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
-      for (const wait of [150, 1500]) {   // as it opens, and once it has settled
-        await page.waitForTimeout(wait);
-        found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
+      if (w < 768) {   // on a phone the chapters are a list; wider, the plan's names are the menu
+        await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
+        for (const wait of [150, 1500]) {   // as it opens, and once it has settled
+          await page.waitForTimeout(wait);
+          found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
+        }
       }
       // On a wide screen hovering a name pops its chapter's pages out to the right of the names; a short window scrolls down to them.
       if (w >= 768) {

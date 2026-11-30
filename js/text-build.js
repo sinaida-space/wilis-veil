@@ -124,7 +124,7 @@ function atlas() {
 // ---------- Sequences: the Giselles and the Essays ----------
 function sequence(id, title, lead, list) {
   const kids = list.map((d) => ({ id: `${id}-${d.id}`, title: `${d.name} (${d.sub})` }));
-  const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.p.map((x) => `<p>${t(x)}</p>`).join('')}`
+  const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.lede ? `<p><strong>${t(d.lede)}</strong></p>` : ''}${d.p.map((x) => (typeof x === 'string' ? `<p>${t(x)}</p>` : `<p><strong>${t(x.k)}</strong> ${t(x.d || '')}</p>`)).join('')}`
     + (d.img ? `<figure><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '') + links(srcList(d.s))).join('');
   section(id, title, kids, `<p>${t(lead)}</p>${body}`);
 }
@@ -137,7 +137,7 @@ export function buildText() {
   walk(); choices(); theatre(); lightScore(); atlas(); versions();
   sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
   sequence('behind', 'Essays', 'The literary sources, the claque, the dancing plagues and Giselle around the world, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
-  sequence('smith', 'Marian Smith', 'Marian Smith’s work and her findings on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
+  sequence('smith', 'Marian Smith', 'Marian Smith’s work and her arguments on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
   lifar(); sources();
 
   const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>

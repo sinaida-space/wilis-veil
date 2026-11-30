@@ -11,10 +11,10 @@ export const CONTEXT = {
     ['Prometheus', 'Jacques Rouché, director of the Paris Opéra and a great friend and admirer of Serge Diaghilev, founder of the Ballets Russes, suggested that Lifar create a ballet to Beethoven’s Creatures of Prometheus. After its triumph Rouché entrusted the Opéra’s ballet company to Lifar, according to the Fondation Serge Lifar.'],
     ['Why Giselle', 'Perrot and Coralli’s version was performed for the last time at the Paris Opéra in 1868. The Ballets Russes brought Giselle back to Paris in 1910, and the Opéra staged it again later for the Russian ballerina Olga Spessivtseva.'],
     ['1932', 'The Fondation Serge Lifar dates the premiere of his Giselle to February 1932, with Olga Spessivtseva in the title role.'],
-    ['1940', 'The Fondation Serge Lifar writes that after the occupation of Paris in June 1940 the city asked Lifar to direct the Opéra and to keep the Nazi flag off the building.'],
-    ['1942', 'Lifar’s book on Giselle was published by Albin Michel in Paris in 1942, during the German occupation, while he led the Opéra’s ballet.'],
+    ['1940', 'The Fondation Serge Lifar writes that after German troops occupied Paris in June 1940, the City of Paris asked Lifar to direct the Opéra and to see that the Nazi flag did not fly on it.'],
+    ['1942', 'Lifar’s book on Giselle was published by Albin Michel in Paris in 1942, during the German occupation, a period in which, the Opéra notes, he was its ballet master.'],
     ['1945 and 1947', 'The Opéra reports that Lifar, ballet master during the Occupation, was condemned in 1945 by the Purification Committee and suspended from the Opéra for a year. He returned with Les Mirages in 1947 and remained in the position until 1958.'],
-    ['Franko, 2020', 'In The Fascist Turn in the Dance of Serge Lifar (Oxford University Press, 2020), Mark Franko holds that Lifar collaborated and rejects the claim that he was apolitical, according to Tanya Jayani Fernando’s review in The Brooklyn Rail.'],
+    ['Franko, 2020', 'Tanya Jayani Fernando’s review in The Brooklyn Rail (December 2021) reports that Mark Franko, in The Fascist Turn in the Dance of Serge Lifar (Oxford University Press, 2020), reads Lifar’s work at the Opéra under the Occupation as collaboration with the Nazi authorities.'],
   ],
   sources: [
     W('Opéra national de Paris, Serge Lifar', 'https://www.operadeparis.fr/en/artists/serge-lifar'),

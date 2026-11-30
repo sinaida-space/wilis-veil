@@ -83,6 +83,7 @@ function openPoster() {
   if (gateDone) return;
   gateDone = true;
   gate.classList.add('gone');
+  setTimeout(() => document.documentElement.classList.remove('arrive'), 1400);   // after the fade: the entry page can show again later
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
   const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after the choices

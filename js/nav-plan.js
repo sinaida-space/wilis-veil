@@ -8,10 +8,10 @@
 const ROOMS = [
   ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
   ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
-  ['The story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
+  ['Story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
-  ['The archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
+  ['Archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
   ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
 ];
 // The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
@@ -107,7 +107,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // pages to unfold under any name. When one column cannot hold that, the names take two columns (then three), and the
   // model gives up the width.
   // a name's height (24 px line, 2 px padding each side), the air round it, and how much it grows under the hand (css)
-  const LH = 28, AIR = 16, GROW = 1.2, LEAN = 6;   // LEAN: px a name leans towards the hand
+  const LH = 28, AIR = 16, GROW = 1.42, LEAN = 6;   // LEAN: px a name leans towards the hand
   let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
     const items = links.map((a) => a.parentElement), n = items.length;

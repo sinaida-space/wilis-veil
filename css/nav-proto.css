@@ -698,8 +698,7 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
   clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease) 0.2s, opacity 0.4s var(--ease); }
 .gx.on .gx-intro { clip-path: inset(-10% -10% -10% -10%); }
 @media (min-width: 768px) {
-  .gx-main:has(.gx-ch.on) .gx-intro { display: none; }
-  .gx-list .gx-ch:not(.on) { display: none; }
+  .gx-list { display: none; }   /* the plan's names and their pages are the menu here: no chapter title repeated above */
   .gx.figure .pl-names li { opacity: 1; pointer-events: auto; }
   .gx.figure .pl-leads { opacity: 1; }   /* the leaders stay with their names on hover */
   .pl-names a { font-size: 19px; line-height: 24px; font-weight: 600; color: var(--paper); }
@@ -738,7 +737,9 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 /* A room's name grows under the hand, to the right (the layout keeps the room for it, js/nav-plan.js). */
 .pl-names .pl-name { display: inline-block; transform-origin: 0 50%; transition: transform 0.25s var(--ease-stage), translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s; }
 .pl-names .pl-name:hover { transition: transform 0.25s var(--ease-stage), translate 0.12s ease-out, color 0.2s; }
-.pl-names .pl-name:hover, .pl-names .pl-name:focus-visible, .pl-names li.open > .pl-name { transform: scale(1.2); text-decoration: none; }
+.pl-names .pl-name:hover, .pl-names .pl-name:focus-visible, .pl-names li.open > .pl-name { transform: scale(1.42, 1.22); text-decoration: none; }
+/* A lens: the name under the hand stretches and grows, its neighbours swell a little. */
+.pl-names li:has(+ li > .pl-name:hover) > .pl-name, .pl-names li:hover + li > .pl-name { transform: scale(1.08); }
 /* The plan keeps room for the names, an open chapter's pages and the title above them; a short window scrolls instead of squeezing. */
 @media (min-width: 768px) { .gx[data-v="a"] .gx-in { height: auto; min-height: 100%; grid-template-rows: auto minmax(660px, 1fr) auto; } }
 @media (min-width: 768px) and (max-height: 720px) { .gx[data-v="a"] .gx-word { align-self: start; margin: 16px 0 0 -0.1em; } }
