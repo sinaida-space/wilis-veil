@@ -93,18 +93,37 @@ test('the answers survive a reload', async ({ page }) => {
   expect(kept.last).toBe('forgive');
 });
 
-test('the veil on the index gathers under the wheel, then the page scrolls', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'a phone gathers it by itself');
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the veil on the index gathers by itself and never holds the scroll', async ({ page }) => {
   await page.goto('index.html');
   await expect(page.locator('#ov')).toHaveClass(/veiled/);
-  await page.mouse.move(700, 450);
-  for (let i = 0; i < 14; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(60); }
-  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 5000 });
-  await expect.poll(() => page.locator('.gx-veil').count(), { timeout: 5000 }).toBe(0);
+  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 4000 });
+  await expect.poll(() => page.locator('.gx-veil').count(), { timeout: 4000 }).toBe(0);
   expect(await page.evaluate(() => sessionStorage.getItem('wv-veil'))).toBe('1');
   await page.reload();
-  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 3000 });   // once a session: a short dissolve
+  await expect(page.locator('#ov')).toHaveClass(/gathered/, { timeout: 2000 });   // once a session: a short dissolve
+});
+
+test('a room name grows under the hand and stays clear of its neighbours', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'hover is a mouse thing');
+  await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));
+  for (const [w, h] of [[1440, 900], [1000, 508]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('index.html');
+    await expect(page.locator('#ov')).toHaveClass(/gathered/);
+    const names = page.locator('.pl-names .pl-name');
+    for (let i = 0; i < await names.count(); i++) {
+      await names.nth(i).hover();
+      await page.waitForTimeout(350);
+      const clash = await page.evaluate((i) => {
+        const all = [...document.querySelectorAll('.pl-names .pl-name')], a = all[i].getBoundingClientRect();
+        if (a.width < 1) return 'no size';
+        const t = getComputedStyle(all[i]).transform; if (t === 'none') return 'did not grow';
+        for (const b of all) { if (b === all[i]) continue; const r = b.getBoundingClientRect(); if (r.width && a.left < r.right && r.left < a.right && a.top < r.bottom && r.top < a.bottom) return b.textContent; }
+        return '';
+      }, i);
+      expect(clash, `${w}x${h} name ${i}`).toBe('');
+    }
+  }
 });
 
 test('Read as text reads without scripts', async ({ browser }) => {

@@ -85,11 +85,12 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // the box: every name keeps its own height plus AIR to the next, and the column keeps room for the tallest list of
   // pages to unfold under any name. When one column cannot hold that, the names take two columns (then three), and the
   // model gives up the width.
-  const LH = 28, AIR = 16;   // a name's height (24 px line, 2 px padding each side) and the air round it
+  // a name's height (24 px line, 2 px padding each side), the air round it, and how much it grows under the hand (css)
+  const LH = 28, AIR = 16, GROW = 1.2;
   let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
     const items = links.map((a) => a.parentElement), n = items.length;
-    const wid = items.map((li) => li.offsetWidth);
+    const wid = items.map((li) => Math.max(li.offsetWidth, Math.ceil(li.firstElementChild.offsetWidth * GROW)));   // room for a name grown under the hand
     const sub = Math.max(0, ...items.map((li) => { const u = li.querySelector('.pl-pages'); return u ? u.offsetHeight : 0; }));
     const top = Math.max(minY, AIR), bottom = RH - AIR;
     let S0 = 0, colW = [];

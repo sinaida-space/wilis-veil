@@ -12,7 +12,6 @@ import { search } from './nav-search.js';
 import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
-import { createWisp } from './nav-wisp.js';
 import { createSfx } from './nav-sfx.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
@@ -121,23 +120,8 @@ el.dataset.v = ['a', 'b', 'c'].includes(new URLSearchParams(location.search).get
 // The name stands large on the page; scrolled past it, the top line becomes a bar with the small mark.
 el.addEventListener('scroll', () => el.classList.toggle('scrolled', el.scrollTop > 48), { passive: true });
 // ...and the large name folds into that mark through points, scrubbed by the scroll.
-// Drift: the title, the drawing and its caption move a few pixels apart with the hand and the scroll, as layers of a
-// stage set do. Never more than the air between them (css: .gx.drift), only with a mouse, never with reduced motion.
-if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  el.classList.add('drift');
-  const at = [0, 0], to = [0, 0]; let dr = 0;
-  const drift = () => {
-    dr = 0; at[0] += (to[0] - at[0]) * 0.08; at[1] += (to[1] - at[1]) * 0.08;
-    el.style.setProperty('--dx', at[0].toFixed(3)); el.style.setProperty('--dy', at[1].toFixed(3));
-    if (Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]) > 0.002) dr = requestAnimationFrame(drift);
-  };
-  el.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; to[0] = e.clientX / innerWidth * 2 - 1; to[1] = e.clientY / innerHeight * 2 - 1; if (!dr) dr = requestAnimationFrame(drift); });
-  el.addEventListener('scroll', () => el.style.setProperty('--sy', String(Math.min(200, el.scrollTop))), { passive: true });
-}
 // Small sounds, only once the reader has turned the sound on.
 const sfx = createSfx({ level: () => (soundOn && soundStarted ? vol : 0) });
-// The cursor is a wisp of moon blue, and the figure's points part round it.
-createWisp({ host: el, onMove: (e) => { if (!e) { pts.hand(null); return; } const r = cv.getBoundingClientRect(); pts.hand(e.clientX - r.left, e.clientY - r.top); } });
 const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') });
 
 // ---------- Menu: the site's menu, top right everywhere ----------
@@ -222,7 +206,7 @@ const { ov, frame } = setup({
 function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(ch), ch === cur ? 0 : 140); }
 createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) }).then((p) => {
   plan = p; el.classList.add('plan-menu'); placePlan();
-  veil = createVeil({ scroller: el, fig, host: el, onDone: () => sfx.rustle(1.4, 1.4) });
+  veil = createVeil({ fig, host: el, onDone: () => sfx.rustle(1.4, 1.4) });
   const names = fig.querySelector('.pl-names');
   // every room's name has its own string
   names.addEventListener('pointerover', (e) => { const a = e.target.closest('.pl-name'); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) sfx.pluck(CHAPTERS.findIndex((c) => c.id === a.dataset.ch)); });

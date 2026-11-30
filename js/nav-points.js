@@ -20,7 +20,6 @@ uniform vec3 uAtA, uAtB;          // where each picture stands: centre x, y in w
 uniform float uBreath;             // the figure's breath: its scale, a soft swell of a few per cent
 uniform float uM0A, uS0A;         // how far the outgoing figure had risen when the change came (1 = whole), and its split
 uniform mat4 uM;
-uniform vec4 uWisp;               // the cursor on screen (x, y in clip space), its strength, and the width over the height
 out float vInk;
 out float vGlow;                  // points in flight shine brighter, so the stream of the genie reads against the trail
 out vec3 vCol;
@@ -94,13 +93,6 @@ void main() {
   vInk = k; vGlow = glow;
   vCol = mix(uColA, uColB, side);
   gl_Position = uM * vec4(p, 1.0);
-  // The points part round the cursor, like mist round a hand, and shine a little where they are pushed.
-  if (uWisp.z > 0.0) {
-    vec2 n = gl_Position.xy / gl_Position.w, dv = (n - uWisp.xy) * vec2(uWisp.w, 1.0);
-    float d2 = dot(dv, dv), push = uWisp.z * 0.07 * exp(-d2 / 0.01);
-    n += dv / (sqrt(d2) + 1e-4) * push / vec2(uWisp.w, 1.0);
-    gl_Position.xy = n * gl_Position.w; vGlow += push * 30.0;
-  }
   float s = uFlat > 0.5 ? uSize * sqrt(k) : uSize * (0.45 + k) * 2.6 / gl_Position.w;
   gl_PointSize = k < 0.04 ? 0.0 : s * uDpr;
 }`;
@@ -140,7 +132,7 @@ export function createPoints(canvas, opts = {}) {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return null; }
   gl.useProgram(prog);
   const U = {};
-  ['uTa', 'uDa', 'uTb', 'uDb', 'uFa', 'uFb', 'uHasDa', 'uHasDb', 'uSeedA', 'uSeedB', 'uMix', 'uTime', 'uDepth', 'uSize', 'uDpr', 'uFlat', 'uM', 'uColor', 'uGain', 'uCa', 'uCb', 'uColA', 'uColB', 'uKa', 'uKb', 'uSwirl', 'uDissolve', 'uGenie', 'uAOn', 'uBOn', 'uSrcA', 'uSrcB', 'uAtA', 'uAtB', 'uM0A', 'uS0A', 'uBreath', 'uWisp']
+  ['uTa', 'uDa', 'uTb', 'uDb', 'uFa', 'uFb', 'uHasDa', 'uHasDb', 'uSeedA', 'uSeedB', 'uMix', 'uTime', 'uDepth', 'uSize', 'uDpr', 'uFlat', 'uM', 'uColor', 'uGain', 'uCa', 'uCb', 'uColA', 'uColB', 'uKa', 'uKb', 'uSwirl', 'uDissolve', 'uGenie', 'uAOn', 'uBOn', 'uSrcA', 'uSrcB', 'uAtA', 'uAtB', 'uM0A', 'uS0A', 'uBreath']
     .forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.uTa, 0); gl.uniform1i(U.uDa, 1); gl.uniform1i(U.uTb, 2); gl.uniform1i(U.uDb, 3);
   gl.uniform1f(U.uFlat, flat ? 1 : 0); gl.uniform3fv(U.uColor, color);
@@ -289,23 +281,14 @@ export function createPoints(canvas, opts = {}) {
     gl.uniform1f(U.uSeedA, A.seed); gl.uniform1f(U.uSeedB, B.seed);
     gl.uniform1f(U.uMix, mix); gl.uniform1f(U.uTime, reduced() ? 0 : time);
     gl.uniformMatrix4fv(U.uM, false, matrix());
-    wisp[2] += (wisp[3] - wisp[2]) * 0.1; if (wisp[2] < 0.005) wisp[2] = 0;
-    gl.uniform4f(U.uWisp, wisp[0], wisp[1], reduced() ? 0 : wisp[2], W / H);
     gl.bindVertexArray(vao); gl.drawArrays(gl.POINTS, 0, count);
     stats.frames++;
     // Depth keeps breathing while on screen; flat draws only while something changes.
     const live = !flat && !reduced() && !document.hidden && (opts.active ? opts.active() : true);
     if (trail) fadeOut = animating || live ? 40 : fadeOut - 1;   // a few more frames after the last change, until the trail is gone
-    if (animating || live || (trail && fadeOut > 0) || calm !== (B.pic && B.pic.still && !animating ? 1 : 0) || Math.abs(wisp[3] - wisp[2]) > 0.005 || Math.abs(view.ty - view.yaw) > 1e-3 || Math.abs(view.tp - view.pitch) > 1e-3) raf = requestAnimationFrame(draw);
+    if (animating || live || (trail && fadeOut > 0) || calm !== (B.pic && B.pic.still && !animating ? 1 : 0) || Math.abs(view.ty - view.yaw) > 1e-3 || Math.abs(view.tp - view.pitch) > 1e-3) raf = requestAnimationFrame(draw);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(draw); }
-  // The cursor over the canvas (px from its top left, or null when it leaves): x, y in clip space, strength, its target.
-  const wisp = [0, 0, 0, 0];
-  function hand(x, y) {
-    if (x === null) { wisp[3] = 0; kick(); return; }
-    const r = canvas.getBoundingClientRect();
-    wisp[0] = (x / r.width) * 2 - 1; wisp[1] = 1 - (y / r.height) * 2; wisp[3] = 1; kick();
-  }
   const stats = { frames: 0 };
   let ticket = 0;
   async function show(pic, how = {}) {
@@ -331,6 +314,6 @@ export function createPoints(canvas, opts = {}) {
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', kick);
   resize();
-  return { show, pointer, hand, resize, kick, stats, preload: (pic) => { if (pic.src) tex(pic.src); tex(pic.depth); }, size: () => [W, H], current: () => B.pic };
+  return { show, pointer, resize, kick, stats, preload: (pic) => { if (pic.src) tex(pic.src); tex(pic.depth); }, size: () => [W, H], current: () => B.pic };
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.
