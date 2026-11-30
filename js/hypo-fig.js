@@ -21,20 +21,22 @@ const VERSIONS = [
   { id: 'villi', name: 'Karr and Puccini', year: '1857, 1884', cls: 'unsourced', end: 'revenge', note: 'The same legend outside ballet: the dead girl and the Willis dance the faithless man to death.' },
 ];
 const AXES = {
-  cls: { label: 'Class gap', cols: [['kept', 'Kept'], ['removed', 'Removed'], ['unsourced', 'Not yet sourced']] },
-  end: { label: 'Giselle at the end', cols: [['forgives', 'Forgives'], ['revenge', 'Takes revenge'], ['neither', 'Neither'], ['unsourced', 'Not yet sourced']] },
+  cls: { label: 'Class gap', q: 'Does the staging keep the gap between rich and poor?', cols: [['kept', 'Kept'], ['removed', 'Removed'], ['unsourced', 'Not yet sourced', 'No source yet']] },
+  end: { label: 'Giselle at the end', q: 'What does Giselle do to the man who betrayed her?', cols: [['forgives', 'Forgives'], ['revenge', 'Takes revenge', 'Revenge'], ['neither', 'Neither'], ['unsourced', 'Not yet sourced', 'No source yet']] },
 };
 const PER = 90; // points per version: enough to read as a cloud, cheap on any phone
 
 function atlas(box) {
   box.innerHTML = `<div class="hy-axes" role="group" aria-label="Group the versions by">${Object.entries(AXES).map(([k, a], i) =>
     `<button type="button" data-axis="${k}" aria-pressed="${i === 0}">${esc(a.label)}</button>`).join('')}</div>
-    <div class="hy-stage"><canvas aria-hidden="true"></canvas><div class="hy-heads"></div><div class="hy-labels"></div></div>
-    <p class="hy-note" aria-live="polite">Tap or point at a cloud to read the sentence behind its place.</p>`;
+    <p class="hy-ask"></p>
+    <p class="hy-how">Each cloud of points is one staging. Its column is the answer the sources give; “Not yet sourced” marks what is still missing.</p>
+    <p class="hy-note" aria-live="polite"></p>
+    <div class="hy-stage"><canvas aria-hidden="true"></canvas><div class="hy-heads"></div><div class="hy-labels"></div></div>`;
   const stage = box.querySelector('.hy-stage'), cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
-  const heads = box.querySelector('.hy-heads'), labels = box.querySelector('.hy-labels'), note = box.querySelector('.hy-note');
+  const ask = box.querySelector('.hy-ask'), heads = box.querySelector('.hy-heads'), labels = box.querySelector('.hy-labels'), note = box.querySelector('.hy-note');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let axis = 'cls', W = 0, H = 0, hot = null, raf = 0, t0 = 0;
+  let axis = 'cls', W = 0, H = 0, hot = null, picked = null, raf = 0, t0 = 0;
   // Each point keeps a fixed offset inside its cloud, so a regroup moves whole clouds.
   const pts = VERSIONS.flatMap((v, vi) => Array.from({ length: PER }, (_, i) => {
     const a = (i * 2.399) % (Math.PI * 2), r = Math.sqrt((i + 0.5) / PER);
@@ -48,11 +50,13 @@ function atlas(box) {
       const c = cols.findIndex(([key]) => key === v[axis]), list = rowsIn[c], j = list.indexOf(v);
       // A row holds one cloud and its label below it, with air before the next cloud.
       const top = 64, rowH = (H - top - 12) / Math.max(1, list.length);
-      const r = Math.min(cw * 0.22, (rowH - 40) / 2);
+      const r = Math.min(30, cw * 0.22, (rowH - 40) / 2);   // one size for every cloud
       return { x: cw * (c + 0.5), y: top + (rowH - 28) / 2 + rowH * j, r };
     });
-    heads.innerHTML = cols.map(([key, name], c) => `<span style="left:${(c / cols.length) * 100}%;width:${100 / cols.length}%">${esc(name)}${rowsIn[c].length ? '' : `<em>None found</em>`}</span>`).join('');
-    labels.innerHTML = VERSIONS.map((v, i) => `<button type="button" data-i="${i}" style="left:${centres[i].x}px;top:${centres[i].y + centres[i].r + 4}px;max-width:${cw - 8}px">${plain(v.name)} <span>${plain(v.year)}</span></button>`).join('');
+    heads.innerHTML = cols.map(([key, name, short], c) => `<span style="left:${(c / cols.length) * 100}%;width:${100 / cols.length}%">${esc(cw < 120 && short ? short : name)}${rowsIn[c].length ? '' : `<em>None found</em>`}</span>`).join('');
+    ask.textContent = nb(AXES[axis].q);
+    // The button covers the cloud and its label, so a tap anywhere on either opens the sentence.
+    labels.innerHTML = VERSIONS.map((v, i) => { const c = centres[i]; return `<button type="button" data-i="${i}" aria-pressed="${picked === i}" style="left:${c.x}px;top:${c.y - c.r - 4}px;width:${cw - 8}px;padding-top:${c.r * 2 + 8}px">${plain(v.name)} <span>${plain(v.year)}</span></button>`; }).join('');
     for (const p of pts) { const c = centres[p.v]; p.fx = p.x; p.fy = p.y; p.tx = c.x + p.ox * c.r; p.ty = c.y + p.oy * c.r; }
     t0 = performance.now(); kick();
   }
@@ -79,18 +83,25 @@ function atlas(box) {
     raf = k < 1 ? requestAnimationFrame(frame) : 0; // stop drawing once the clouds have settled
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const HINT = 'Tap a cloud to read why it stands in its column.';
   function focusOn(i) {
     hot = i; kick(); if (still) frame(performance.now());
-    note.textContent = nb(i === null ? 'Tap or point at a cloud to read the sentence behind its place.' : `${VERSIONS[i].name}, ${VERSIONS[i].year}: ${VERSIONS[i].note}`);
+    const v = VERSIONS[i];
+    note.innerHTML = i === null ? esc(HINT) : `<b>${esc(`${v.name}, ${v.year}`)}</b> ${esc(v.note)}`;
   }
   box.querySelector('.hy-axes').addEventListener('click', (e) => {
     const b = e.target.closest('[data-axis]'); if (!b || b.dataset.axis === axis) return;
     axis = b.dataset.axis; box.querySelectorAll('[data-axis]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); layout();
   });
-  labels.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-i]'); if (b) focusOn(+b.dataset.i); });
+  // Hover previews a cloud; a tap or click keeps it chosen until another is chosen.
+  labels.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-i]'); if (b && e.pointerType === 'mouse') focusOn(+b.dataset.i); });
   labels.addEventListener('focusin', (e) => { const b = e.target.closest('[data-i]'); if (b) focusOn(+b.dataset.i); });
-  labels.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) focusOn(+b.dataset.i); });
-  stage.addEventListener('pointerleave', () => focusOn(null));
+  labels.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    picked = +b.dataset.i; labels.querySelectorAll('[data-i]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); focusOn(picked);
+  });
+  stage.addEventListener('pointerleave', () => focusOn(picked));
+  focusOn(null);
   const ro = new ResizeObserver(() => { if (stage.isConnected) size(); else ro.disconnect(); });
   ro.observe(stage);
 }

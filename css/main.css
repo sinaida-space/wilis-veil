@@ -1635,13 +1635,17 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .hy-axes button[aria-pressed="true"] { background: var(--pi); color: var(--pp); }
 .hy-stage { position: relative; height: 600px; background: #050505; color: var(--pp); overflow: hidden; }
 .hy-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hy-heads span { position: absolute; top: 0; padding: 12px 10px 0; box-sizing: border-box; font-size: 12px; line-height: 16px; font-weight: 700; border-left: 1px solid rgba(242, 240, 236, 0.18); height: 100%; }
+.hy-heads span { position: absolute; top: 0; padding: 12px 10px 0; box-sizing: border-box; overflow: hidden; font-size: 12px; line-height: 16px; font-weight: 700; border-left: 1px solid rgba(242, 240, 236, 0.18); height: 100%; }
 .hy-heads span:first-child { border-left: 0; }
 .hy-heads em { display: block; font-style: normal; font-weight: 400; color: #a29f99; margin-top: 4px; }
-.hy-labels button { position: absolute; transform: translateX(-50%); font: inherit; font-size: 12px; line-height: 16px; color: var(--pp); background: none; border: 0; padding: 4px 6px; cursor: pointer; min-height: 24px; text-align: center; }
+.hy-labels button { position: absolute; transform: translateX(-50%); font: inherit; font-size: 13px; line-height: 16px; color: var(--pp); background: none; border: 0; padding: 0 4px 4px; cursor: pointer; text-align: center; }
+.hy-labels button:hover, .hy-labels button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
 .hy-labels button span { color: #a29f99; }
 .hy-labels button:focus-visible { outline: 1px solid var(--pp); outline-offset: 2px; }
-.hy-note { margin: 10px 0 0; min-height: 36px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.hy-ask { margin: 6px 0 0; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.hy-how { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pg); }
+.hy-note { margin: 12px 0 12px; min-height: 54px; padding: 8px 0 0; border-top: 1px solid var(--pi); font-size: 15px; line-height: 22px; }
+.hy-note b { font-weight: 700; }
 /* labour: a flat timeline on the grid */
 .hy-time { position: relative; }
 .hy-row-h { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--pg); }
@@ -1659,6 +1663,7 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .hy-cols span { font-size: 12px; line-height: 16px; color: var(--pg); font-variant-numeric: tabular-nums; }
 .hy-cols p { margin: 6px 0 0; font-size: 13px; line-height: 18px; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .hy-heads span { padding: 10px 6px 0; font-size: 11px; line-height: 14px; }
   .hy-time ol { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 14px; }
   .hy-time li { grid-row: auto; display: flex; flex-direction: column; }
   .hy-time b { order: -1; }
