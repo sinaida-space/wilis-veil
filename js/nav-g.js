@@ -167,6 +167,14 @@ sndBtn.addEventListener('click', () => {
   if (soundOn) startSound(); else if (soundStarted) { Sound.mute(true); stopHall(); }
 });
 showSound();
+// The entry screen (js/gate.js): its Enter is the tap that lets the orchestra start tuning.
+addEventListener('wv-enter', (e) => {
+  soundOn = e.detail.sound === 'on';
+  if (soundOn) startSound(); else { if (soundStarted) { Sound.mute(true); stopHall(); } showSound(); }
+
+  // The walk under the screen asked with its own gate: now that the visit has chosen, it opens straight on its room.
+  try { const f = document.querySelector('.nv-page'), g = f && f.contentDocument.querySelector('#gate'); if (g && !g.classList.contains('gone')) f.contentWindow.location.reload(); } catch (err) { /* another page: nothing to do */ }
+});
 
 // ---------- Search: the field in the top line ----------
 let seq = 0, timer = 0;

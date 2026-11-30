@@ -174,7 +174,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
 .doc h1:where(:not(.vs *)) { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
 .doc h2:where(:not(.vs *)) { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; margin: calc(var(--bl) * 6) 0 calc(var(--bl) * 1.5); }
-.doc p:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
+.doc p:where(:not(.vs *, .gate *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
 .doc p.updated:where(:not(.vs *)) { color: var(--silver); font-size: 15px; }
 .doc p a:where(:not(.vs *)) { text-underline-offset: 3px; }
 
@@ -408,7 +408,6 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-plates figure { margin: 0; }
 .pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
 .pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
-html.arrive .gate { visibility: hidden; }   /* see js/in-shell.js */
 .pel-nextroom { display: flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
 .pel.nogl .pel-plan { display: none; }
@@ -619,6 +618,22 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .shell a, .shell button { pointer-events: auto; display: inline-block; min-height: 44px; padding: 13px 0; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
 .shell-mark { font-weight: 800; letter-spacing: -0.02em; }
 .shell-r { display: flex; gap: 24px; }
+/* The sound control of the top bar on every page (js/sound-ui.js): a speaker and a volume line, as on the home page. */
+.wv-snd { display: flex; align-items: center; gap: 8px; color: var(--silver); }
+.wv-spk { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 44px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+.wv-spk:hover, .wv-spk:focus-visible { color: var(--paper); }
+.wv-spk:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.wv-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wv-snd .spk, .wv-loud path:first-child { fill: currentColor; }
+.wv-spk .x { opacity: 0; } .wv-spk.off .x { opacity: 1; }
+.wv-vol { -webkit-appearance: none; appearance: none; width: 112px; height: 24px; background: none; margin: 0; cursor: pointer; }
+.wv-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
+.wv-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
+.wv-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+@media (max-width: 767px) { .wv-vol, .wv-loud { display: none; } }
+
 .snd-state { display: inline-block; min-width: 1.8em; }
 #snd[aria-pressed="true"] .snd-state { text-decoration: underline; text-underline-offset: 3px; }
 .shell :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -1038,6 +1053,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
 .atlas-tabs button[hidden] { display: none; }
 
+/* A visit that has already chosen: the walk's gate only shows the scene loading. */
+.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
+
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
@@ -1080,6 +1098,12 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .st-b > p:first-child { margin: 0; }
 @media (min-width: 721px) { .vs-story .st-b + .st-b { margin-top: 0; } }
 .st-b strong { font-weight: 700; }
+/* A quotation inside an essay block: the original lines, a translation, the citation. On the grid it sits under the
+   block's text, and the margin note stays level with the key sentence. */
+.st-q { margin: 0; padding-left: 16px; border-left: 1px solid var(--pi); font-style: normal; }
+.st-prose .st-q p, .st-q p { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-style: normal; }
+.st-q footer { font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (min-width: 721px) { .vs-story .st-q { grid-column: 1 / 7; } .vs-story .st-b > .st-m { grid-row: 1; } }
 .st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
 .st-m b { color: var(--pi); font-weight: 600; }
 .st-m a { color: inherit; text-underline-offset: 3px; }

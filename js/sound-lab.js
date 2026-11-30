@@ -3,7 +3,7 @@
  * so every arrangement plays Adam's notes and harmony as transcribed; only the sound around them changes.
  * Everything is synthesised; no audio files. */
 const Lab = (() => {
-  let ctx = null, master = null, noise = null, an = null;
+  let ctx = null, master = null, noise = null, an = null, user = null, userLevel = 1;   // user: the visitor's volume line
   const live = new Set();                      // running plays: { stop() }
 
   function init() {
@@ -11,7 +11,8 @@ const Lab = (() => {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.2;
-    master = ctx.createGain(); master.gain.value = 0.9; master.connect(lim).connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.9;
+    user = ctx.createGain(); user.gain.value = userLevel; master.connect(user).connect(lim).connect(ctx.destination);
     an = ctx.createAnalyser(); an.fftSize = 2048; lim.connect(an);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -758,8 +759,10 @@ const Lab = (() => {
   }
   // The whole output level, eased (the ambient pages keep it low).
   function volume(v, t = 0.8) { init(); master.gain.setTargetAtTime(v, ctx.currentTime, t / 3); }
+  // The visitor's volume (the line in the top bar, 0..1): kept until the sound starts, so it never opens audio by itself.
+  function setUser(v) { userLevel = Math.min(1, Math.max(0, +v || 0)); if (user) user.gain.setTargetAtTime(userLevel, ctx.currentTime, 0.05); }
   function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
-  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, suspend };
+  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, suspend };
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
