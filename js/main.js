@@ -189,7 +189,7 @@ const pel = initPeletier({
 holdFocus([document.querySelector('.shell'), $('peletier')], () => pel.covering && !document.querySelector('[role="dialog"]:not(#gate):not(#peletier):not([hidden])'));
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
-initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
+initStories(document.getElementById('gs-list'), document.getElementById('bs-list'), document.getElementById('hy-list'));
 initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
@@ -243,7 +243,7 @@ const ROUTES = {
   // Lifar's book by its own link: the Archive, with the book already open.
   lifar: () => { if (!gateDone) return; pel.open('archive'); const b = document.querySelector('.pel-book'); if (b) setTimeout(() => openReader(b), 1300); },   // after the entry fades (css .gate.gone, 1.2 s)
   // One essay of the Archive by its own link (walk.html#essay-smith): the Archive, with that essay open.
-  essay: () => { if (!gateDone) return; const id = location.hash.slice(7); pel.open('archive'); setTimeout(() => { const b = document.querySelector(`#bs-list [data-st="${CSS.escape(id)}"]`); if (b) b.click(); }, 1300); },
+  essay: () => { if (!gateDone) return; const id = location.hash.slice(7); pel.open('archive'); setTimeout(() => { const b = document.querySelector(`#pel-archive [data-st="${CSS.escape(id)}"]`); if (b) b.click(); }, 1300); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };

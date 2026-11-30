@@ -320,12 +320,14 @@ export function openStory(which, id, from) {
   show(Math.max(0, SETS[set].list.findIndex((x) => x.id === id)), true);
 }
 function close() { root.hidden = true; root.querySelector('.vs-panel').replaceChildren(); if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
-export function initStories(giselleList, behindList) {
-  const fill = (el, which) => {
+export function initStories(giselleList, behindList, hypoList) {
+  const fill = (el, which, keep = () => true) => {
     if (!el) return;
-    const L = SETS[which].list;
+    const L = SETS[which].list.filter(keep);
     el.innerHTML = L.map((x) => `<li><button type="button" data-st="${x.id}"><b>${t(x.name)}</b> <span>${t(x.sub)}</span></button></li>`).join('');
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (b) openStory(which, b.dataset.st, b); });
   };
-  fill(giselleList, 'giselles'); fill(behindList, 'behind');
+  fill(giselleList, 'giselles');
+  // Essays retell the sources; hypotheses (the entries with a figure) draw new conclusions, so they get their own list.
+  if (hypoList) { fill(behindList, 'behind', (x) => !x.fig); fill(hypoList, 'behind', (x) => !!x.fig); } else fill(behindList, 'behind');
 }
