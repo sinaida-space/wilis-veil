@@ -7,7 +7,7 @@ const HIDE = '.wv-top, header.shell .shell-brand, .pt-walk, #menu-open, header.s
 
 export function initFrame({ frame, fallback = 'another.html', onPage, onHome, onAway }) {
   const start = new URLSearchParams(location.search).get('p');
-  const ok = (h) => /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(h || '');
+  const ok = (h) => /^[a-z0-9-]+\.html(#[\w/-]*)?$/i.test(h || '');   // a hash may carry a step (#backstage/1720-…)
   const url = (p) => { const u = new URL(location.href); if (p) u.searchParams.set('p', p); else u.searchParams.delete('p'); return u; };
   // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
   // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
@@ -26,13 +26,15 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     show(href);
     if (onAway) onAway();
   }
+  let cur = null;   // the page the frame shows now
   function report(path) {
+    cur = path;
     history.replaceState({ p: path }, '', url(path));
     if (onPage) onPage(whereIs(path), path);
   }
   addEventListener('popstate', (e) => {
     const p = e.state && e.state.p;
-    if (p && ok(p)) { show(p); if (onAway) onAway(); } else if (onHome) onHome();
+    if (p && ok(p)) { if (p !== cur) show(p); if (onAway) onAway(); } else if (onHome) onHome();   // back from the menu to the same page: it stays as it is
   });
   frame.addEventListener('load', () => {
     let path = frame.getAttribute('src');
@@ -50,11 +52,13 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
         e.preventDefault(); go(h);
       });
     } catch (e) { /* a page from elsewhere: leave it as it is */ }
-    if (path && !(history.state && history.state.p === path)) report(path); else if (onPage) onPage(whereIs(path), path);
+    if (path && !(history.state && history.state.p === path)) report(path); else { cur = path; if (onPage) onPage(whereIs(path), path); }
   });
   if (ok(start)) { history.replaceState({ p: start }, '', url(start)); frame.setAttribute('src', start); }
   else { history.replaceState({ home: 1 }, '', url(null)); if (fallback) frame.setAttribute('src', fallback); }
-  return { go, hasPage: () => !!frame.getAttribute('src'), home: () => { if (!(history.state && history.state.home)) history.pushState({ home: 1 }, '', url(null)); } };
+  return { go, hasPage: () => !!frame.getAttribute('src'), home: () => { if (!(history.state && history.state.home)) history.pushState({ home: 1 }, '', url(null)); },
+    // The menu closed without a choice: its step in the history goes, so the address names the page again.
+    stay: () => { if (history.state && history.state.home && cur) history.back(); } };
 }
 
 // "You are here" in the bar: the chapter's tint, the chapter, the page.

@@ -24,7 +24,7 @@
   // Pages that stay open without the step: the privacy page the screen links to, the plain-text guide, 404.
   // The walk asks with its own gate (js/main.js).
   const page = location.pathname.split('/').pop();
-  if (WVGate.entered() || /^(privacy|text|404|walk)\.html$/.test(page)) return;
+  if (WVGate.entered() || window.top !== window.self || /^(privacy|text|404|walk)\.html$/.test(page)) return;   // inside the site frame the index asks
 
   // Until the screen is up, the page underneath stays hidden.
   const root = document.documentElement;

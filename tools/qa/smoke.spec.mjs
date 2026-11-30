@@ -6,6 +6,9 @@ import { overlaps } from './overlap.mjs';
 
 const PAGES = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html'));
 
+// The entry screen (js/gate.js) asks once per visit; these checks run as a visit that has already chosen.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('wv-entered', '1'); } catch (e) { /* storage unavailable */ } }); });
+
 // Collects what a visitor would never see but that means something broke: script errors, console errors and
 // requests to this site that fail.
 function watch(page) {
@@ -183,4 +186,3 @@ for (const [w, h] of SIZES) {
   });
 }
 
-// Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

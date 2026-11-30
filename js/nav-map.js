@@ -112,7 +112,7 @@ export const PAGES = [
 
 // Where a page sits: its chapter, item and evening stop. Theatre scenes 8 to 11 are Act II.
 export function whereIs(path) {
-  const [file, full = ''] = path.replace(/^.*\//, '').split('#'), hash = full.split('/')[0];   // #backstage/1720-… sits under Backstage
+  const [dir, full = ''] = path.split('#'), file = dir.replace(/^.*\//, ''), hash = full.split('/')[0];   // #backstage/1720-… sits under Backstage
   const f = file || 'walk.html', href = hash ? (/^essay-/.test(hash) && hash !== 'essay-smith' ? 'walk.html#archive' : `${f}#${hash}`) : f;   // an essay sits under Archive · Essays
   let ch = null, item = null;
   for (const c of CHAPTERS) for (const it of c.items) {

@@ -14,7 +14,7 @@ export function setup(opts) {
     onHome: () => { if (ov && !ov.isOpen) ov.open(); }, onAway: () => { if (ov && ov.isOpen) ov.close(); } });
   ov = overlay(el, {
     onOpen: () => { frame.home(); if (openBtn) openBtn.setAttribute('aria-expanded', 'true'); if (onOpen) onOpen(); },
-    onClose: () => { if (openBtn) openBtn.setAttribute('aria-expanded', 'false'); if (onClose) onClose(); if (!frame.hasPage()) frame.go('index.html'); },
+    onClose: () => { if (openBtn) openBtn.setAttribute('aria-expanded', 'false'); if (onClose) onClose(); if (!frame.hasPage()) frame.go('index.html'); else frame.stay(); },
   });
   wireLinks(el, frame.go, () => ov.close());
   if (openBtn) openBtn.addEventListener('click', () => ov.open(openBtn));

@@ -128,7 +128,7 @@ const G = window.WVGate;
   refreshGate();
 }
 goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
-if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+)$/.test(location.hash)) {
+if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+|backstage\/[\w-]+)$/.test(location.hash)) {
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
   // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
@@ -260,7 +260,7 @@ function closeOverlays() {
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 // Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
-function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); if (/^essay-[\w-]+$/.test(k)) return 'essay'; return k !== 'station' && k !== 'essay' && Object.hasOwn(ROUTES, k) ? k : null; }
+function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); if (/^essay-[\w-]+$/.test(k)) return 'essay'; if (/^backstage\/[\w-]+$/.test(k)) return 'backstage'; return k !== 'station' && k !== 'essay' && Object.hasOwn(ROUTES, k) ? k : null; }
 addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
