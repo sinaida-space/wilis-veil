@@ -159,8 +159,10 @@ function frame() {
   }
   // The title and the contents leave before the footer arrives.
   const off = foot && foot.getBoundingClientRect().top < vh * 1.1;
+  // On a phone the rail is one line over the page; a still block (a poster grid) scrolls under it, so it steps away.
+  const under = narrow.matches && blocks.some((b) => b.flat && b.el.getBoundingClientRect().top < vh * 0.4 && b.el.getBoundingClientRect().bottom > 0);
   if (title) title.classList.toggle('off', off);
-  if (toc) toc.classList.toggle('off', off);
+  if (toc) toc.classList.toggle('off', off || under);
 }
 
 // The contents jump to the start of a step, where its row has not turned yet.

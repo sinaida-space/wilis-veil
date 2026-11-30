@@ -95,6 +95,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .sp-act ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .sp-list .sp-beat { margin: 0; padding: 0; min-height: 0; }
 .doc .sp-list .sp-beat h4 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+@media (max-width: 1100px) { .doc .sp-act ol { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }   /* four moments to a row only where each title fits its column */
 .doc .sp-list .sp-text { font-size: 17px; line-height: 26px; }
 .sp #sp-src { grid-column: 1 / -1; margin-top: calc(var(--bl) * 2); }
 .tl { position: relative; z-index: 1; padding: calc(var(--bl) * 4) 0 calc(var(--bl) * 10); }
