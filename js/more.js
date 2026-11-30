@@ -8,6 +8,8 @@ const W = (t, u, short) => (short ? { t, u, short } : { t, u });
 const SRC = {
   gautier: W('Gautier, Giselle ou les Wilis, in Théâtre (1882), pp. 245 to 266', 'https://fr.wikisource.org/wiki/Giselle', 'Gautier 1882'),
   gautier1841: W('Gautier, letter to Heine on Giselle (La Presse, 5 July 1841), in Histoire de l’art dramatique en France, vol. 2 (1858), pp. 133 to 142', 'https://archive.org/details/histoiredelartdr02gautuoft/page/133', 'Gautier 1841'),
+  lovenjoul: W('Spoelberch de Lovenjoul, Histoire des œuvres de Théophile Gautier, vol. 1 (Charpentier, 1887), p. 220, no. 515', 'https://archive.org/details/histoiredesoeuvr01spoeuoft/page/n301', 'Lovenjoul 1887'),
+  gautier1872: W('Gautier, note on Giselle, in Théâtre: mystère, comédies et ballets (Charpentier, 1872), pp. 565 to 567', 'https://archive.org/details/thtremystere00gautuoft/page/n374', 'Gautier 1872'),
   mac: W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers', 'Macaulay, 97 Questions'),
   skeaping: W('English National Ballet (2024), Mary Skeaping and her research into recreating Giselle in the original Romantic style', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   heine: W('Heine, Elementargeister, in Der Salon, vol. 3 (1837)', 'https://de.wikisource.org/wiki/Elementargeister', 'Heine 1837'),
@@ -172,7 +174,9 @@ export const BEHIND = [
           cite: 'Théophile Gautier, letter to Heine, La Presse, July 1841, reprinted in Histoire de l’art dramatique en France, vol. 2 (Hetzel, 1858), p. 137.' } },
       { k: 'Gautier praises the dancers, the music and the sets.', d: 'He ranks Carlotta Grisi between Elssler and Taglioni, finds Lucien Petipa’s Loys graceful and touching, calls Adam’s score better than ordinary ballet music, fugue included, and singles out Cicéri’s sunrise at the end.', m: 'The premiere', s: 'gautier1841' },
       { k: 'He closes: “vos wilis allemandes ont parfaitement réussi à l’Opéra français.”', d: 'Gautier reprinted the letter in the second volume of his Histoire de l’art dramatique en France (Hetzel, 1858), pp. 133 to 142, which the Internet Archive has scanned.', m: 'Read the letter', s: 'gautier1841' },
-    ], s: ['gautier1841', 'heine', 'hugo', 'gautier'] },
+      { k: 'Gautier’s bibliographer dates the letter to La Presse of 5 July 1841.', d: 'Charles de Spoelberch de Lovenjoul lists it as number 515 of Gautier’s works, under the title “À M. Henri Heine, à Cauterets”, and notes a reprint in Paris élégant of 10 July 1841.', m: '5 July 1841', s: 'lovenjoul' },
+      { k: 'In 1872 Gautier added a note recalling scenes cut from Act II.', d: 'In his Théâtre he describes a grand reception of the Wilis by the pond at midnight: a cachucha dancer from Seville, a gitana, a Hungarian dancer in a fur cap, a bayadère and, last and shy, a little “rat” of the Opéra in her practice clothes, all their costumes faded to one spectral sameness. He also recalls asking for the moonlit lake to be made of pieces of glass, “morceaux de glace”, an idea carried out, he writes, twenty-two years later at the ballet’s revival.', m: 'The 1872 note', s: 'gautier1872' },
+    ], s: ['gautier1841', 'lovenjoul', 'gautier1872', 'heine', 'hugo', 'gautier'] },
   { id: 'smith', name: 'Marian Smith', sub: 'A musicologist on Giselle’s Paris', kicker: 'Musicology · Smith, 2000',
     lede: 'In Hibberd’s review, Smith argues that opera and ballet were still partners at the Paris Opéra in Giselle’s time.',
     p: [
