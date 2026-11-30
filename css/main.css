@@ -408,7 +408,6 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-plates figure { margin: 0; }
 .pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
 .pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
-html.arrive .gate { visibility: hidden; }   /* see js/in-shell.js */
 .pel-nextroom { display: flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
 .pel.nogl .pel-plan { display: none; }
@@ -1037,6 +1036,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .atlas-groups button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
 .atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
 .atlas-tabs button[hidden] { display: none; }
+
+/* A visit that has already chosen: the walk's gate only shows the scene loading. */
+.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
 
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
