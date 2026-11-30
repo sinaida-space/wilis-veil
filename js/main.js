@@ -204,6 +204,10 @@ function setSound(on) {
 }
 showSound();
 sndBtn.addEventListener('click', () => setSound(!soundOn));
+// Inside the index the volume line in its top bar sets the level for this page too (same key, read on load and on change).
+const navVol = (v) => { v = parseFloat(v); if (v >= 0 && v <= 1 && typeof Sound !== 'undefined' && Sound.volume) Sound.volume(v); };
+try { navVol(localStorage.getItem('wv-nav-vol')); } catch (e) { /* storage unavailable */ }
+addEventListener('storage', (e) => { if (e.key === 'wv-nav-vol') navVol(e.newValue); if (e.key === 'wv-sound') { soundOn = e.newValue === 'on'; showSound(); } });
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;

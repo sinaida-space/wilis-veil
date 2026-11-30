@@ -41,7 +41,7 @@ export const CHAPTERS = [
 
 export const UTIL = [
   { t: 'Your Giselle', href: 'walk.html#yours' },
-  { t: 'Read as text', href: 'text.html' },
+  { t: 'Text version', href: 'text.html' },
   { t: 'Sources', href: 'sources.html' },
   { t: 'Privacy', href: 'privacy.html' },
   { t: 'Contact ↗', href: 'https://sinaida.eu/#contact', ext: true },

@@ -139,7 +139,7 @@ menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropag
 let soundOn = true, soundStarted = false;
 try { soundOn = localStorage.getItem('wv-nav-sound') !== 'off'; } catch (e) { /* storage unavailable */ }
 const volEl = $('.gx-vol');
-let vol = 0.7;
+let vol = 0.5;
 try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) vol = v; } catch (e) { /* storage unavailable */ }
 function showSound() {
   const on = soundOn && soundStarted && vol > 0;
@@ -200,6 +200,25 @@ const { ov, frame } = setup({
   onPage: (w) => { here = w; paint(); },
   onOpen: () => { if (pts) { pts.resize(); Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
 });
+// The page's sound in the top bar: the page's own switch (hidden in the frame) and the same volume as the index.
+const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
+const pageOn = () => { try { return localStorage.getItem('wv-sound') === 'on'; } catch (e) { return false; } };
+function showPageSound() {
+  const on = pageOn() && vol > 0;
+  pSnd.setAttribute('aria-pressed', String(on)); pSnd.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); pSnd.classList.toggle('off', !on);
+  pVol.value = String(Math.round(vol * 100)); pVol.style.setProperty('--v', `${vol * 100}%`);
+}
+function pageSound(on) {
+  let sw = null; try { sw = pageFrame.contentDocument && pageFrame.contentDocument.getElementById('snd'); } catch (e) { /* a page from elsewhere */ }
+  if (sw) { if ((sw.getAttribute('aria-pressed') === 'true') !== on) sw.click(); }   // the click is the gesture that starts the page's audio
+  else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
+  showPageSound();
+}
+pSnd.addEventListener('click', () => pageSound(!(pageOn() && vol > 0)));
+pVol.addEventListener('input', () => { setVol(pVol.value / 100); if (vol > 0 && !pageOn()) pageSound(true); showPageSound(); });
+addEventListener('storage', (e) => { if (e.key === 'wv-sound') showPageSound(); });
+pageFrame.addEventListener('load', showPageSound);
+showPageSound();
 // A room on the plan lights itself and its chapter's other rooms, and names the chapter in the list; the plan stays.
 // The rooms' names are the index: resting on one opens its chapter (the figure rises, the title stands large where the
 // introduction was), with the same hover intent as the list.

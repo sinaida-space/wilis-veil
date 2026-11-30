@@ -71,6 +71,16 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     + ((subs[ch] || []).length ? `<div class="pl-sub"><div><div class="pl-pages">${subs[ch].map((it) => `<a href="${it.href}">${it.t}<span>${it.s}</span></a>`).join('')}</div></div></div>` : '') + '</li>').join('');
   root.append(svg, names);
   const links = [...names.querySelectorAll('.pl-name')];
+  // Magnetic lean: the name under the hand leans a few pixels towards it and springs back when the hand leaves
+  // (css: translate on .pl-name). Only the one name is touched, so it costs nothing on a weak laptop.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    names.addEventListener('pointermove', (e) => {
+      const a = e.target.closest('.pl-name'); if (!a) return;
+      const r = a.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
+      a.style.translate = `${(dx * 2 * LEAN).toFixed(1)}px ${(dy * 2 * LEAN * 0.6).toFixed(1)}px`;
+    });
+    names.addEventListener('pointerout', (e) => { const a = e.target.closest('.pl-name'); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) a.style.translate = ''; });
+  }
   const room = (e) => e.target.closest('li[data-ch]');
   names.addEventListener('pointerover', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
   names.addEventListener('focusin', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
@@ -86,11 +96,11 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // pages to unfold under any name. When one column cannot hold that, the names take two columns (then three), and the
   // model gives up the width.
   // a name's height (24 px line, 2 px padding each side), the air round it, and how much it grows under the hand (css)
-  const LH = 28, AIR = 16, GROW = 1.2;
+  const LH = 28, AIR = 16, GROW = 1.2, LEAN = 6;   // LEAN: px a name leans towards the hand
   let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
     const items = links.map((a) => a.parentElement), n = items.length;
-    const wid = items.map((li) => Math.max(li.offsetWidth, Math.ceil(li.firstElementChild.offsetWidth * GROW)));   // room for a name grown under the hand
+    const wid = items.map((li) => Math.max(li.offsetWidth, Math.ceil(li.firstElementChild.offsetWidth * GROW + LEAN)));   // room for a name grown under the hand
     const sub = Math.max(0, ...items.map((li) => { const u = li.querySelector('.pl-pages'); return u ? u.offsetHeight : 0; }));
     const top = Math.max(minY, AIR), bottom = RH - AIR;
     let S0 = 0, colW = [];

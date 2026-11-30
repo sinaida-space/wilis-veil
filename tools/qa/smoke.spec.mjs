@@ -126,7 +126,7 @@ test('a room name grows under the hand and stays clear of its neighbours', async
   }
 });
 
-test('Read as text reads without scripts', async ({ browser }) => {
+test('the text version reads without scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('text.html');

@@ -28,8 +28,10 @@ const FX = 29.25;                                           // facade 58.5 m, ni
 // filled shape, so this is the same form at its standard engraving: the full glyph, thick and thin, sampled as grains,
 // a denser line of them on the outline and an even fill inside. PTS packs 635 points, two characters per coordinate
 // (value - 2048 = thousandths of the glyph's height): u across from the stem, v up from the foot of the dot.
-// A click on it in the pit opens gramophone.html.
-const CLEF = { at: [-0.2, 0.75, 5.4], r: [-0.812, 0, 0.584], size: 1.75,
+// A click on it in the pit opens gramophone.html. Where the room's picture hangs in the middle of the view (css/main.css,
+// wide landscape screens), the clef stands to its left, clear of the picture; elsewhere it stays over the conductor's place.
+const CLEF_ASIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (orientation: landscape)').matches;
+const CLEF = { at: CLEF_ASIDE ? [1.4, 0.75, 4.23] : [-0.2, 0.75, 5.4], r: [-0.812, 0, 0.584], size: 1.75,
   pts: 'P4SSL`V2OXV<P^W[NM^7O\\ScMGR7MiShP=Q2NmSdNkQlPO^8MoXXMIYXNeX5OTTLPMWfNPP1NoQaPPVYN<Z@Na^`L_XjP9[DN`PGMYVSNF]bN^Xn'
     + 'OaSYKnW7NFW]O6VeOkRGOIU?NBUKOb\\DQ2TOOmZmNA[XP;_;P@[RNOPVNTT3LlUFNGT7OeRlO1QOKnV>OfPKQPV?N5WLO9VUNIZhO@V9P;SgOY\\7'
     + 'PbT?MZUYNHRGMNX;NbWlOXUmN>\\7M3QOMXTPM;YJO9]hN_R:NJ]nM`Z0N2P7M]V_N;ZJOLU4NgTgOB^2NNU;O^_WN<UjN0RJOIZ>MURAN>XgNRSd'
@@ -346,7 +348,7 @@ const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
-  listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it played by the small orchestra of this page.',
+  listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it, synthesised in your browser from Adam’s score.',
   findH: 'Find the Wilis',
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',
@@ -648,6 +650,15 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
+        // Sound is off: say so under the themes, with the switch that turns it on and plays the theme
+        const sw = document.getElementById('snd');
+        if (sw && sw.getAttribute('aria-pressed') !== 'true') {
+          let out = s.querySelector('.pel-motif-res');
+          if (!out) { out = document.createElement('p'); out.className = 'pel-motif-res pel-gnote'; out.setAttribute('aria-live', 'polite'); s.querySelector('.pel-themes').after(out); }
+          silentMsg(out, () => mo.click());
+          return;
+        }
+        const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;

@@ -121,3 +121,7 @@ html.sr-open { overflow: hidden; }
 .print { filter: url(#print); }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */
+
+/* The site map in the footer: every chapter with its pages, one grouped column. */
+.wv-map > ul > li + li { margin-top: 10px; }
+.wv-map-h { display: block; font-weight: 700; opacity: 0.6; }

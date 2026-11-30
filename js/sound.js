@@ -30,7 +30,7 @@ const Sound = (() => {
   'use strict';
 
   const MAX_TRANSIENT = 28;          // celesta, harp and glass voices are light (one to four sines each)
-  const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  const MASTER_LEVEL = 0.42;        // overall level, kept low (lowered from 0.6 after a listen: too loud) (about -24 LUFS-ish, check with Sound.level())
   let vol = 1;                       // the visitor's volume, 0..1, on top of the master level (Sound.volume)
   const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
@@ -1376,7 +1376,7 @@ const Sound = (() => {
       bed.out.connect(bed.dry); bed.dry.connect(dry); bed.out.connect(bed.wet); bed.wet.connect(wetIn);
       buildLayers(); ready = true;
       applyMix(1.5); cueCommit(); bedOn = true; bedStep();
-      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 1.6);
+      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 0.4);   // in within a second, no long wait
       document.addEventListener('visibilitychange', onVisibility);
       if (document.hidden) onVisibility();
       return true;

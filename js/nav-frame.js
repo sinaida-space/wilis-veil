@@ -3,7 +3,7 @@
 // ?p=another.html keeps the page in the address, so a prototype link can be shared.
 import { whereIs } from './nav-map.js';
 
-const HIDE = '.wv-top, header.shell .shell-brand, .pt-walk, .wv-foot nav[aria-label="Pages"], #menu-open { display: none !important; }';
+const HIDE = '.wv-top, header.shell .shell-brand, .pt-walk, #menu-open, header.shell #snd { display: none !important; }';
 
 export function initFrame({ frame, fallback = 'another.html', onPage }) {
   const start = new URLSearchParams(location.search).get('p');

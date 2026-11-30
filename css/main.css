@@ -168,7 +168,8 @@ a { color: inherit; }
 .hud { position: fixed; right: 12px; top: 56px; z-index: 4; font: 500 11px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--paper); background: rgba(0, 0, 0, 0.75); padding: 6px 9px; pointer-events: none; }
 
 /* Privacy and other reading pages */
-html:has(body.doc), body.doc { height: auto; overflow: auto; }
+html:has(body.doc) { height: auto; overflow: auto; }
+body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so sticky parts (the contents on the text version) hold */
 .doc-main { max-width: 40rem; padding: calc(var(--bl) * 10) var(--gutter) calc(var(--bl) * 12); margin: 0 auto 0 calc(var(--gutter) + 6vw); }
 .doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
 .doc h1:where(:not(.vs *)) { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
@@ -1508,9 +1509,9 @@ html.reduce .ltp .set { animation: none; }
 .pel-orch { margin-top: 8px; }
 
 /* Pit: the inline switch that turns sound on when it is off. */
-.pel .pel-ores .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
-.pel .pel-ores .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
-.pel .pel-ores .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.pel .pel-ores .pel-snd-on, .pel .pel-motif-res .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
+.pel .pel-ores .pel-snd-on:hover, .pel .pel-motif-res .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
+.pel .pel-ores .pel-snd-on:focus-visible, .pel .pel-motif-res .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
 /* The walk hint on the ink plate the painting credit uses, 13 px, readable over any print. */
 .hint, .night .hint { font-size: 13px; line-height: 18px; color: #cfccc5; background: rgba(11, 11, 11, 0.72); padding: 5px 10px 4px; border-top: 0; text-shadow: none; }
@@ -1572,3 +1573,7 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   .doc-main h2 { margin-top: calc(var(--bl) * 6); }
   .doc-main h3 { margin-top: calc(var(--bl) * 4); }
 }
+
+/* The site map in the footer of the walk (css/chrome.css has the same for the other pages). */
+.pel .wv-map > ul > li + li, .wv-foot .wv-map > ul > li + li { margin-top: 10px; }
+.wv-foot .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }

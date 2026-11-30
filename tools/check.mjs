@@ -47,7 +47,7 @@ pages.forEach((p) => [...read(p).matchAll(/href="([^"]+)">([^<]+)<span class="mn
 }));
 check('menu lines agree', [...subs].filter(([, m]) => m.size > 1).map(([href, m]) => `${href}: ${[...m].map(([s, ps]) => `“${s}” on ${ps.length} page(s)`).join(' vs ')}`));
 
-// Read as text carries its prebuilt text (importing the builder also sets up the stand-in browser the data needs), and that text matches the data.
+// The text version carries its prebuilt text (importing the builder also sets up the stand-in browser the data needs), and that text matches the data.
 const { render } = await import('./build-text.mjs');
 const textPage = read('text.html');
 check('text.html is prebuilt and current', render(textPage) === textPage ? [] : ['run: node tools/build-text.mjs']);
