@@ -8,7 +8,7 @@
 const ROOMS = [
   ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
   ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
-  ['The performance', [0, 25], 'top', 'walk.html#act1', 'story'],   // the walk runs through both acts
+  ['The story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
   ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'versions.html', 'versions'],

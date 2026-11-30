@@ -1577,3 +1577,13 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 /* The site map in the footer of the walk (css/chrome.css has the same for the other pages). */
 .pel .wv-map > ul > li + li, .wv-foot .wv-map > ul > li + li { margin-top: 10px; }
 .wv-foot .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+
+/* The clef's question (js/peletier.js askGramophone): a small paper box over the pit. */
+.pel-ask { position: fixed; inset: 0; margin: auto; height: fit-content; max-width: min(92vw, 380px); padding: 20px 20px 16px; border: 0; background: var(--paper, #cfccc5); color: #000; font: inherit; font-size: 16px; line-height: 24px; }
+.pel-ask::backdrop { background: rgba(0, 0, 0, 0.55); }
+.pel-ask p { margin: 0 0 16px; }
+.pel-ask-b { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.pel-ask-go { font-weight: 600; color: inherit; padding: 9px 12px 8px; box-shadow: inset 0 0 0 1px currentColor; text-decoration: none; }
+.pel-ask-go:hover { background: rgba(0, 0, 0, 0.06); }
+.pel-ask-no { font: inherit; color: inherit; background: none; border: 0; padding: 9px 4px 8px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pel-ask :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }

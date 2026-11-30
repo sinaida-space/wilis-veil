@@ -84,8 +84,8 @@ export const FIGURES = {
 // Variant F: every page of the guide as one tile, with its own picture.
 const ART = (src, w, h, credit, depth) => ({ src, w, h, credit, depth });
 export const PAGES = [
-  { ch: 'story', t: 'Act I', s: 'The village', href: 'walk.html#act1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
-  { ch: 'story', t: 'Act II', s: 'The forest', href: 'walk.html#act2', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
+  { ch: 'story', t: 'Act I', s: 'The village', href: 'theatre.html#scene-1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
+  { ch: 'story', t: 'Act II', s: 'The forest', href: 'theatre.html#scene-8', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
   { ch: 'story', t: 'Through the veil', s: 'Every star holds a note', href: 'theatre.html', pic: ART('assets/acts/act-hunt-1845.webp', 1600, 1067, 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-hunt-1845-depth.webp') },
   { ch: 'premiere', t: 'The theatre', s: 'Salle Le Peletier', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
   { ch: 'premiere', t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },

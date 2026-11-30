@@ -15,6 +15,8 @@ import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
 // The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
 if (!location.hash) location.replace('theatre.html');
+// The acts live in the black theatre now: an old link to the paper walk's acts lands there.
+if (/^#(act1|act2|walk)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -188,17 +190,6 @@ PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
 initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
 initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
-// Versions walk the theatre: each entry in the foyer's lists has its own place in the hall, and the eye flies there
-// while the hand (or the keyboard) rests on it (js/peletier.js look).
-{
-  const SPOTS = ['auditorium', 'pit', 'act1', 'backstage', 'act2', 'archive', 'rue'];
-  const foyer = document.getElementById('pel-foyer');
-  const spotOf = (b) => { const all = [...foyer.querySelectorAll('.vs-list button')], i = all.indexOf(b); return i < 0 ? null : SPOTS[i % SPOTS.length]; };
-  const at = (e) => { const b = e.target.closest && e.target.closest('.vs-list button'); pel.look(b ? spotOf(b) : null); };
-  foyer.addEventListener('pointerover', at);
-  foyer.addEventListener('focusin', at);
-  for (const l of foyer.querySelectorAll('.vs-list')) l.addEventListener('pointerleave', () => pel.look(null));
-}
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
