@@ -13,6 +13,7 @@ export const OTHER = [
 ];
 
 const LINES = {
+  fokine: { music: { text: 'Heavily cut, the 1910 piano scores at Harvard show.', src: src('fokine', 1) } },
   dawson: { dance: { text: 'Dawson’s neoclassical vocabulary.', src: src('dawson', 0) } },
   eifman: { music: { text: 'Tchaikovsky, Schnittke and Bizet.', src: src('eifman', 0) } },
   khan: {

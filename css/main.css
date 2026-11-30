@@ -174,7 +174,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
 .doc h1:where(:not(.vs *)) { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
 .doc h2:where(:not(.vs *)) { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; margin: calc(var(--bl) * 6) 0 calc(var(--bl) * 1.5); }
-.doc p:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
+.doc p:where(:not(.vs *, .gate *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
 .doc p.updated:where(:not(.vs *)) { color: var(--silver); font-size: 15px; }
 .doc p a:where(:not(.vs *)) { text-underline-offset: 3px; }
 
@@ -618,6 +618,22 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .shell a, .shell button { pointer-events: auto; display: inline-block; min-height: 44px; padding: 13px 0; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
 .shell-mark { font-weight: 800; letter-spacing: -0.02em; }
 .shell-r { display: flex; gap: 24px; }
+/* The sound control of the top bar on every page (js/sound-ui.js): a speaker and a volume line, as on the home page. */
+.wv-snd { display: flex; align-items: center; gap: 8px; color: var(--silver); }
+.wv-spk { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 44px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+.wv-spk:hover, .wv-spk:focus-visible { color: var(--paper); }
+.wv-spk:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.wv-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wv-snd .spk, .wv-loud path:first-child { fill: currentColor; }
+.wv-spk .x { opacity: 0; } .wv-spk.off .x { opacity: 1; }
+.wv-vol { -webkit-appearance: none; appearance: none; width: 112px; height: 24px; background: none; margin: 0; cursor: pointer; }
+.wv-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
+.wv-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
+.wv-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+@media (max-width: 767px) { .wv-vol, .wv-loud { display: none; } }
+
 .snd-state { display: inline-block; min-width: 1.8em; }
 #snd[aria-pressed="true"] .snd-state { text-decoration: underline; text-underline-offset: 3px; }
 .shell :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
