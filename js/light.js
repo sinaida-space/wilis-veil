@@ -403,7 +403,7 @@ async function init() {
     $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name;
     const kd = $('.ltp-kind'); kd.textContent = KIND[m.kind || 'light']; kd.dataset.kind = m.kind || 'light'; $('.ltp-who').textContent = m.who;
     $('.ltp-count span').textContent = `${i + 1} / ${n}`;
-    $('.ltp-prev').disabled = i === 0; $('.ltp-next').disabled = i === n - 1;
+    $('.ltp-prev').disabled = i === 0; const nx = $('.ltp-next'); nx.textContent = i === n - 1 ? 'Start over' : '→'; nx.setAttribute('aria-label', i === n - 1 ? 'Start over' : 'Next moment');
     let e = i; while (e > 0 && !M[e].era) e--;
     eras.forEach((b) => b.setAttribute('aria-current', String(+b.dataset.era === e)));
     ticks.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
@@ -446,7 +446,7 @@ async function init() {
   ticks.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
   eras.forEach((b) => b.addEventListener('click', () => show(+b.dataset.era, true)));
   $('.ltp-prev').addEventListener('click', () => show(cur - 1, true));
-  $('.ltp-next').addEventListener('click', () => show(cur + 1, true));
+  $('.ltp-next').addEventListener('click', () => show(cur === n - 1 ? 0 : cur + 1, true));   // the last moment's button starts over
   P.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (d && !e.target.closest('.ltp-col')) { e.preventDefault(); step(d); }

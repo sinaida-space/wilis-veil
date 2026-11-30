@@ -234,6 +234,7 @@ function ctxHTML(id) {
 function show(i, focus) {
   idx = (i + VERSIONS.length) % VERSIONS.length;
   const v = VERSIONS[idx], H = UI.heads;
+  root.querySelector('.vs-next').textContent = idx === VERSIONS.length - 1 ? 'Start over' : UI.next;   // the last card leads back to the first
   const p = root.querySelector('.vs-panel');
   p.innerHTML = `<p class="vs-k">${t(`${v.place} · ${v.year}`)}</p>${v.status ? `<p class="vs-k">${t(v.status)}</p>` : ''}<h2 id="vs-h" tabindex="-1">${t(v.name)}</h2>
     ${figHTML(v.id)}

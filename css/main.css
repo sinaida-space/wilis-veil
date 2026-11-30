@@ -1364,17 +1364,17 @@ html.reduce .pel-fig img { transition: none; }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { filter: grayscale(1) contrast(1.06) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { color: rgba(207, 204, 197, 0.72); text-align: center; max-width: 60ch; margin: 10px auto 0; }
 }
-/* The orchestra pit on a wide screen: the page's picture fills the whole room behind the pit's points, dimmed and fading
-   towards the panel, and the panel widens to a reading measure. The clef and the points stay live over the picture. */
+/* The orchestra pit and Rue Le Peletier on a wide screen: the page's picture fills the whole room behind the pit's points, dimmed and fading
+   towards the panel, and the panel widens to a reading measure. The points (and the pit's clef) stay live over the picture. */
 @media (min-width: 1100px) and (orientation: landscape) {
-  #pel-pit.pel-room { width: clamp(440px, 36vw, 600px); padding: 14px 24px 24px; }
-  #pel-pit.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig { animation: wv-in 1s 0.4s ease backwards; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: 0; transform: none;
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) { width: clamp(440px, 36vw, 600px); padding: 14px 24px 24px; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig { animation: wv-in 1s 0.4s ease backwards; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: 0; transform: none;
     right: calc(clamp(440px, 36vw, 600px) + var(--g)); }
-  #pel-pit.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig .fr { position: absolute; inset: 0; height: auto; background: none;
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig .fr { position: absolute; inset: 0; height: auto; background: none;
     -webkit-mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-composite: intersect; -webkit-mask-composite: source-in; }
-  #pel-pit.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.1) brightness(0.9); }
-  #pel-pit.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img.on { opacity: 0.42; }
-  #pel-pit.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { position: absolute; left: var(--g); bottom: var(--g); max-width: 52ch; margin: 0; text-align: left; color: rgba(207, 204, 197, 0.72); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.1) brightness(0.9); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img.on { opacity: 0.42; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { position: absolute; left: var(--g); bottom: var(--g); max-width: 52ch; margin: 0; text-align: left; color: rgba(207, 204, 197, 0.72); }
 }
 /* Her rule: a heading is never smaller than the body text it heads. Room labels match the body; fact headings sit above it. */
 .pel-room > h3 { font-size: 15px; line-height: 20px; }

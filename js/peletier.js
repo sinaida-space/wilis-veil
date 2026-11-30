@@ -650,7 +650,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.querySelector('h3').textContent = SEC_NAME[k];
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
-      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
         // Sound is off: say so under the themes, with the switch that turns it on and plays the theme
@@ -723,7 +723,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     }
     const nav = P.el.querySelector('.pel-sec-nav'); nav.hidden = n < 2;
     nav.querySelector('.pel-pos').textContent = `${P.i + 1} of ${n}`;
-    nav.querySelector('[data-step="-1"]').disabled = P.i === 0; nav.querySelector('[data-step="1"]').disabled = P.i === n - 1;
+    nav.querySelector('[data-step="-1"]').disabled = P.i === 0; nav.querySelector('[data-step="1"]').textContent = P.i === n - 1 ? 'Start over' : 'Next';
   }
   function fillSections(all) {
     const arr = Array.isArray(all) ? all : [], used = new Set();

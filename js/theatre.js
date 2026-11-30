@@ -380,6 +380,7 @@ async function go(n) {
   $('act').classList.toggle('dd-door', !!S.act);
   document.body.classList.toggle('night', !!S.act);   // the stars' colour: warm by day, cool by night
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
+  const last = si === SCENES.length - 1; $('next').textContent = last ? 'Start over' : 'Next →'; $('next').setAttribute('aria-label', last ? 'Start over from scene 1' : 'Next scene');
   history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
   fillText();
   requestAnimationFrame(layout);
