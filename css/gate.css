@@ -82,6 +82,7 @@
   .gate-welcome { grid-column: 1; grid-row: 2; font-size: 19px; line-height: 25px; }
   .gate-line { grid-row: 3; }
   .gate .choice, .gate-privacy, .gate-go { grid-row: auto; }
+}
 
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }

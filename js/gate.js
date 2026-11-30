@@ -107,7 +107,8 @@
       gate.classList.add('gone');
       setTimeout(() => gate.remove(), 1400);
     });
-    (gate.querySelector('input:checked') || gate.querySelector('input')).focus({ preventScroll: true });
+    // Focus the screen itself, not a button: no focus ring until the visitor uses the keyboard.
+    gate.tabIndex = -1; gate.style.outline = 'none'; gate.focus({ preventScroll: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
