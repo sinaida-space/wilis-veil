@@ -24,14 +24,15 @@ document.getElementById('sp-src').innerHTML = `Source: ${cite(BEATS[0].src)}`;
 // ---------- every version on a line of time, with the changes on record ----------
 // The big year is where the version starts; when it spans years, the card gives the whole span.
 const row = document.getElementById('tl-row');
-const note = (v, i, ch) => (i === 0 ? 'The original' : v.status || (ch.length ? 'Changes on record' : 'No changes recorded in our sources'));
+// No note when the sources record no change: silence is never a claim that nothing changed.
+const note = (v, i, ch) => (i === 0 ? 'The original' : v.status || (ch.length ? 'Changes on record' : ''));
 row.innerHTML = LIST.map((v, i) => {
   const ch = changesOf(v.id), span = String(yearOf(v)) !== v.year ? ` · ${v.year}` : '';
   return `<li class="tl-col${v.status ? ' tl-soon' : ''}" data-i="${i}">
     <p class="tl-y">${yearOf(v)}</p>
     <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${nb(v.place + span)}</p>
     ${v.key ? `<p class="tl-k">${nb(v.key)}</p>` : ''}
-    <p class="tl-n">${nb(note(v, i, ch))}</p>
+    ${note(v, i, ch) ? `<p class="tl-n">${nb(note(v, i, ch))}</p>` : ''}
     ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${c.restored ? '<i>Restored.</i> ' : ''}${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
   </li>`;
 }).join('');
