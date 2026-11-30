@@ -41,6 +41,7 @@ export const CHAPTERS = [
   // reference. The essays open by their own links (walk.html#essay-…).
   { id: 'readings', title: 'Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
     items: [
+      { t: 'Gautier’s letter', s: 'To Heine, a&nbsp;week after the&nbsp;premiere', href: 'walk.html#essay-gautier-letter' },
       { t: 'Lifar’s 1942 book', s: 'Serge Lifar’s claims and&nbsp;the&nbsp;sources', href: 'walk.html#lifar' },
       { t: 'Marian Smith', s: 'A musicologist on&nbsp;Giselle’s Paris', href: 'walk.html#essay-smith' },
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
@@ -113,7 +114,7 @@ export const PAGES = [
 // Where a page sits: its chapter, item and evening stop. Theatre scenes 8 to 11 are Act II.
 export function whereIs(path) {
   const [dir, full = ''] = path.split('#'), file = dir.replace(/^.*\//, ''), hash = full.split('/')[0];   // #backstage/1720-… sits under Backstage
-  const f = file || 'walk.html', href = hash ? (/^essay-/.test(hash) && hash !== 'essay-smith' ? 'walk.html#archive' : `${f}#${hash}`) : f;   // an essay sits under Archive · Essays
+  const f = file || 'walk.html', href = hash ? (/^essay-/.test(hash) && !['essay-smith', 'essay-gautier-letter'].includes(hash) ? 'walk.html#archive' : `${f}#${hash}`) : f;   // an essay sits under Archive · Essays
   let ch = null, item = null;
   for (const c of CHAPTERS) for (const it of c.items) {
     if (it.href === href || (!item && it.href.split('#')[0] === f && !it.href.includes('#'))) { ch = c; item = it; }
