@@ -16,6 +16,8 @@ import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
 // The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
 if (!location.hash) location.replace('theatre.html');
+// The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
+if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -127,7 +129,7 @@ const G = window.WVGate;
   refreshGate();
 }
 goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
-if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
+if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+|backstage\/[\w-]+)$/.test(location.hash)) {
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
   // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
@@ -249,6 +251,10 @@ const ROUTES = {
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
+  // Lifar's book by its own link: the Archive, with the book already open.
+  lifar: () => { if (!gateDone) return; pel.open('archive'); const b = document.querySelector('.pel-book'); if (b) setTimeout(() => openReader(b), 1300); },   // after the entry fades (css .gate.gone, 1.2 s)
+  // One essay of the Archive by its own link (walk.html#essay-smith): the Archive, with that essay open.
+  essay: () => { if (!gateDone) return; const id = location.hash.slice(7); pel.open('archive'); setTimeout(() => { const b = document.querySelector(`#bs-list [data-st="${CSS.escape(id)}"]`); if (b) b.click(); }, 1300); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };
@@ -258,7 +264,7 @@ function closeOverlays() {
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 // Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
-function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); return k !== 'station' && Object.hasOwn(ROUTES, k) ? k : null; }
+function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); if (/^essay-[\w-]+$/.test(k)) return 'essay'; if (/^backstage\/[\w-]+$/.test(k)) return 'backstage'; return k !== 'station' && k !== 'essay' && Object.hasOwn(ROUTES, k) ? k : null; }
 addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).

@@ -168,7 +168,8 @@ a { color: inherit; }
 .hud { position: fixed; right: 12px; top: 56px; z-index: 4; font: 500 11px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--paper); background: rgba(0, 0, 0, 0.75); padding: 6px 9px; pointer-events: none; }
 
 /* Privacy and other reading pages */
-html:has(body.doc), body.doc { height: auto; overflow: auto; }
+html:has(body.doc) { height: auto; overflow: auto; }
+body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so sticky parts (the contents on the text version) hold */
 .doc-main { max-width: 40rem; padding: calc(var(--bl) * 10) var(--gutter) calc(var(--bl) * 12); margin: 0 auto 0 calc(var(--gutter) + 6vw); }
 .doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
 .doc h1:where(:not(.vs *)) { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
@@ -407,6 +408,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-plates figure { margin: 0; }
 .pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
 .pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
+.pel-nextroom { display: flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
 .pel.nogl .pel-plan { display: none; }
 
@@ -1079,6 +1081,32 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .sm header { margin: -12px -16px 10px; padding: 8px 16px; top: -12px; }
 }
 .st-prose { grid-column: 1 / 10; max-width: 40em; }
+/* Essays on the 12-column grid: the index in columns 1 to 3, a column of air, the essay in 5 to 10, the margin notes in
+   11 and 12, each note level with its block. A one-sentence lede opens the essay; each block opens with its key sentence. */
+@media (min-width: 721px) {
+  .vs-story .vs-panel { grid-column: 5 / 13; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .vs-story .vs-panel > * { grid-column: 1 / 7; }
+  .vs-story .vs-panel > .vs-k, .vs-story .vs-panel > h2 { grid-column: 1 / -1; }
+  .vs-story .st-prose { grid-column: 1 / -1; max-width: none; display: grid; grid-template-columns: subgrid; row-gap: 22px; }
+  .vs-story .st-b { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .vs-story .st-b > p:first-child { grid-column: 1 / 7; }
+  .vs-story .st-m { grid-column: 7 / 9; }
+}
+.st-lede { margin: 0; font-size: clamp(22px, 2vw, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+.st-b { display: grid; row-gap: 10px; }
+.st-b + .st-b { margin-top: 22px; }
+.st-b > p:first-child { margin: 0; }
+@media (min-width: 721px) { .vs-story .st-b + .st-b { margin-top: 0; } }
+.st-b strong { font-weight: 700; }
+/* A quotation inside an essay block: the original lines, a translation, the citation. On the grid it sits under the
+   block's text, and the margin note stays level with the key sentence. */
+.st-q { margin: 0; padding-left: 16px; border-left: 1px solid var(--pi); font-style: normal; }
+.st-prose .st-q p, .st-q p { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-style: normal; }
+.st-q footer { font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (min-width: 721px) { .vs-story .st-q { grid-column: 1 / 7; } .vs-story .st-b > .st-m { grid-row: 1; } }
+.st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
+.st-m b { color: var(--pi); font-weight: 600; }
+.st-m a { color: inherit; text-underline-offset: 3px; }
 .st-prose p { margin: 0 0 16px; font-size: 17px; line-height: 26px; text-wrap: pretty; }
 .st-fig { margin: 0; max-width: 520px; }
 .st-fig img { display: block; width: 100%; height: auto; }
@@ -1382,6 +1410,18 @@ html.reduce .pel-fig img { transition: none; }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { filter: grayscale(1) contrast(1.06) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { color: rgba(207, 204, 197, 0.72); text-align: center; max-width: 60ch; margin: 10px auto 0; }
 }
+/* The orchestra pit and Rue Le Peletier on a wide screen: the page's picture fills the whole room behind the pit's points, dimmed and fading
+   towards the panel, and the panel widens to a reading measure. The points (and the pit's clef) stay live over the picture. */
+@media (min-width: 1100px) and (orientation: landscape) {
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) { width: clamp(440px, 36vw, 600px); padding: 14px 24px 24px; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig { animation: wv-in 1s 0.4s ease backwards; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: 0; transform: none;
+    right: calc(clamp(440px, 36vw, 600px) + var(--g)); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig .fr { position: absolute; inset: 0; height: auto; background: none;
+    -webkit-mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-composite: intersect; -webkit-mask-composite: source-in; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.1) brightness(0.9); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img.on { opacity: 0.42; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { position: absolute; left: var(--g); bottom: var(--g); max-width: 52ch; margin: 0; text-align: left; color: rgba(207, 204, 197, 0.72); }
+}
 /* Her rule: a heading is never smaller than the body text it heads. Room labels match the body; fact headings sit above it. */
 .pel-room > h3 { font-size: 15px; line-height: 20px; }
 .pel-room .pel-sp h4, .pel-room .atlas-card h5, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
@@ -1527,9 +1567,9 @@ html.reduce .ltp .set { animation: none; }
 .pel-orch { margin-top: 8px; }
 
 /* Pit: the inline switch that turns sound on when it is off. */
-.pel .pel-ores .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
-.pel .pel-ores .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
-.pel .pel-ores .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.pel .pel-ores .pel-snd-on, .pel .pel-motif-res .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
+.pel .pel-ores .pel-snd-on:hover, .pel .pel-motif-res .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
+.pel .pel-ores .pel-snd-on:focus-visible, .pel .pel-motif-res .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
 /* The walk hint on the ink plate the painting credit uses, 13 px, readable over any print. */
 .hint, .night .hint { font-size: 13px; line-height: 18px; color: #cfccc5; background: rgba(11, 11, 11, 0.72); padding: 5px 10px 4px; border-top: 0; text-shadow: none; }
@@ -1591,3 +1631,17 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   .doc-main h2 { margin-top: calc(var(--bl) * 6); }
   .doc-main h3 { margin-top: calc(var(--bl) * 4); }
 }
+
+/* The site map in the footer of the walk (css/chrome.css has the same for the other pages). */
+.pel .wv-map > ul > li + li, .wv-foot .wv-map > ul > li + li { margin-top: 10px; }
+.wv-foot .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+
+/* The clef's question (js/peletier.js askGramophone): a small paper box over the pit. */
+.pel-ask { position: fixed; inset: 0; margin: auto; height: fit-content; max-width: min(92vw, 380px); padding: 20px 20px 16px; border: 0; background: var(--paper, #cfccc5); color: #000; font: inherit; font-size: 16px; line-height: 24px; }
+.pel-ask::backdrop { background: rgba(0, 0, 0, 0.55); }
+.pel-ask p { margin: 0 0 16px; }
+.pel-ask-b { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.pel-ask-go { font-weight: 600; color: inherit; padding: 9px 12px 8px; box-shadow: inset 0 0 0 1px currentColor; text-decoration: none; }
+.pel-ask-go:hover { background: rgba(0, 0, 0, 0.06); }
+.pel-ask-no { font: inherit; color: inherit; background: none; border: 0; padding: 9px 4px 8px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pel-ask :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }

@@ -8,7 +8,10 @@ Open it here: [sinaida-space.github.io/wilis-veil](https://sinaida-space.github
 
 ## How it is made
 
-- Plain HTML, CSS and JavaScript modules, with no build step and no frameworks.
+- Plain HTML, CSS and JavaScript modules, with no frameworks.
+- `node tools/build-search.mjs` and `node tools/build-text.mjs` write the search index and the Read as text page ahead of time, so the text reads without scripts.
+- `node tools/check.mjs` checks the data and the links on every push.
+- Browser smoke tests in `tools/qa` (Playwright, for development only) go through every page and its main interactions at desktop and phone sizes.
 - WebGL2 turns public-domain prints of Giselle into fields of points of light.
 - All sound is synthesised live with the Web Audio API. The site has no audio files.
 - The cover picture was made with Midjourney.

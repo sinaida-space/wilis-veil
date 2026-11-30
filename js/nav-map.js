@@ -5,19 +5,19 @@
 export const CHAPTERS = [
   // Six rooms of the plan, one heading each; each chapter takes its room's colour. Lines under
   // the titles say what is inside, never the room's name again (the plan names the room).
-  { id: 'story', title: 'The story', line: 'The&nbsp;village, then the&nbsp;forest', tint: 'act1',
+  { id: 'story', title: 'Story', line: 'The&nbsp;village, then the&nbsp;forest', tint: 'act1',
     pic: { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', w: 1845, h: 939, credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
       { t: 'Act I', s: 'The village', href: 'theatre.html#scene-1' },
       { t: 'Act II', s: 'The forest', href: 'theatre.html#scene-8' },
     ] },
-  { id: 'premiere', title: 'The premiere', line: 'Paris, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
+  { id: 'premiere', title: 'Premiere', line: 'Paris, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
     pic: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
     items: [
       { t: 'The theatre', s: 'Home of&nbsp;the Paris Opéra', href: 'walk.html#hall' },
       { t: 'Premiere night', s: 'The first evening', href: 'walk.html#auditorium' },
     ] },
-  { id: 'music', title: 'The music', line: 'Adolphe Adam’s score', tint: 'pit',
+  { id: 'music', title: 'Music', line: 'Adolphe Adam’s score', tint: 'pit',
     items: [
       { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
       { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
@@ -37,11 +37,21 @@ export const CHAPTERS = [
     items: [
       { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
+  // The archive: Lifar's book, the scholar Marian Smith, the essay from the other side, the Archive's essays and every
+  // reference. The essays open by their own links (walk.html#essay-…).
+  { id: 'readings', title: 'Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
+    items: [
+      { t: 'Lifar’s 1942 book', s: 'Serge Lifar’s claims and&nbsp;the&nbsp;sources', href: 'walk.html#lifar' },
+      { t: 'Marian Smith', s: 'A musicologist on&nbsp;Giselle’s Paris', href: 'walk.html#essay-smith' },
+      { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
+      { t: 'Essays', s: 'Stories around the&nbsp;ballet', href: 'walk.html#archive' },
+      { t: 'Sources', s: 'Every reference', href: 'sources.html' },
+    ] },
 ];
 
 export const UTIL = [
   { t: 'Your Giselle', href: 'walk.html#yours' },
-  { t: 'Read as text', href: 'text.html' },
+  { t: 'Text version', href: 'text.html' },
   { t: 'Sources', href: 'sources.html' },
   { t: 'Privacy', href: 'privacy.html' },
   { t: 'Contact ↗', href: 'https://sinaida.eu/#contact', ext: true },
@@ -58,7 +68,7 @@ export const EVENING = [
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
     items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
-    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Behind the story', s: 'Archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
+    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Essays', s: 'Archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
 ];
 
 // Gaslight tints of css/tokens.css as colours for points, lifted halfway toward the paper so they read on black.
@@ -84,8 +94,8 @@ export const FIGURES = {
 // Variant F: every page of the guide as one tile, with its own picture.
 const ART = (src, w, h, credit, depth) => ({ src, w, h, credit, depth });
 export const PAGES = [
-  { ch: 'story', t: 'Act I', s: 'The village', href: 'walk.html#act1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
-  { ch: 'story', t: 'Act II', s: 'The forest', href: 'walk.html#act2', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
+  { ch: 'story', t: 'Act I', s: 'The village', href: 'theatre.html#scene-1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
+  { ch: 'story', t: 'Act II', s: 'The forest', href: 'theatre.html#scene-8', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
   { ch: 'story', t: 'Through the veil', s: 'Every star holds a note', href: 'theatre.html', pic: ART('assets/acts/act-hunt-1845.webp', 1600, 1067, 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-hunt-1845-depth.webp') },
   { ch: 'premiere', t: 'The theatre', s: 'Salle Le Peletier', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
   { ch: 'premiere', t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },
@@ -95,21 +105,22 @@ export const PAGES = [
   { ch: 'versions', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
   { ch: 'versions', t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
-  { ch: 'readings', t: 'Behind the story', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
+  { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
   { ch: 'readings', t: 'Sources', s: 'Every reference', href: 'sources.html', pic: ART('archive/peletier/1865-marville-passage-opera-PH418.webp', 1041, 1600, 'Charles Marville, Passage de l’Opéra, 1865 to 1868. Musée Carnavalet') },
 ];
 
-// Where a page sits: its chapter, item and evening stop. Paper theatre scenes 8 to 11 are Act II.
+// Where a page sits: its chapter, item and evening stop. Theatre scenes 8 to 11 are Act II.
 export function whereIs(path) {
-  const [file, hash = ''] = path.replace(/^.*\//, '').split('#');
-  const f = file || 'walk.html', href = hash ? `${f}#${hash}` : f;
+  const [dir, full = ''] = path.split('#'), file = dir.replace(/^.*\//, ''), hash = full.split('/')[0];   // #backstage/1720-… sits under Backstage
+  const f = file || 'walk.html', href = hash ? (/^essay-/.test(hash) && hash !== 'essay-smith' ? 'walk.html#archive' : `${f}#${hash}`) : f;   // an essay sits under Archive · Essays
   let ch = null, item = null;
   for (const c of CHAPTERS) for (const it of c.items) {
     if (it.href === href || (!item && it.href.split('#')[0] === f && !it.href.includes('#'))) { ch = c; item = it; }
   }
-  if (!ch && f === 'walk.html') { ch = CHAPTERS[0]; item = ch.items[0]; }
   const scene = +((hash.match(/^scene-(\d+)$/) || [])[1] || 0);
+  if (!ch && f === 'theatre.html') { ch = CHAPTERS[0]; item = ch.items.find((it) => it.href === `theatre.html#scene-${scene >= 8 ? 8 : 1}`) || ch.items[0]; }   // every scene sits under its act
+  if (!ch && f === 'walk.html') { ch = CHAPTERS[0]; item = ch.items[0]; }
   const stop = f === 'theatre.html' ? (scene >= 8 ? 'act2' : 'act1')
     : (EVENING.find((e) => e.items.some((i) => i.href === href)) || EVENING.find((e) => e.items.some((i) => i.href.split('#')[0] === f && f !== 'walk.html')) || { id: f === 'walk.html' ? 'act1' : 'after' }).id;
   return { ch, item, stop, file: f, label: UTIL.find((u) => u.href === f)?.t || null };

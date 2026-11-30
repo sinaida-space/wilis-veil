@@ -10,7 +10,7 @@ Every value below lives in `css/tokens.css`. `css/main.css` imports that file an
 
 | Ground | Use | Tokens |
 |---|---|---|
-| Night | the walk, the paper theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #cfccc5, `--silver` #a29f99, `--grey` #7d7a75 |
+| Night | the walk, the theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #cfccc5, `--silver` #a29f99, `--grey` #7d7a75 |
 | Magazine page | the gate, the plan, Versions, Sources, Privacy | `--pp` #f2f0ec paper, `--pi` #0b0b0b ink, `--pg` #57554f grey |
 
 Light stays light on the night ground: prints are set in negative, their lines in cream on black, so the engravings read like the blurred dancer of the poster.
