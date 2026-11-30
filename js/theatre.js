@@ -489,6 +489,8 @@ function frame(now) {
 }
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways on the print to turn round it, up to walk into it.';
 layout();
+// A scene link while the page is already open (Act II from the index after Act I): go there, as on load.
+addEventListener('hashchange', () => { const m = location.hash.match(/^#scene-(\d+)$/); if (m && +m[1] - 1 !== si) go(+m[1] - 1); });
 go(Math.max(0, (+(location.hash.match(/^#scene-(\d+)$/) || [])[1] || 1) - 1)).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
 

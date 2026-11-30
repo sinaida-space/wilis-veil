@@ -718,10 +718,9 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
    The pages under the large title give way to these, so nothing ever lies on the names. */
 .pl-names li { transition: top 0.35s var(--ease-stage), opacity 0.7s 1.5s; }
 .pl-names .pl-name { padding: 2px 2px; }
-.pl-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease-stage); }
-.pl-names li.open .pl-sub { grid-template-rows: 1fr; }
-.pl-sub > div { overflow: hidden; }
-.pl-pages { padding: 4px 0 12px 2px; display: grid; gap: 4px; }
+.pl-sub { position: absolute; top: 0; left: 100%; opacity: 0; translate: -8px 0; pointer-events: none; transition: opacity 0.2s, translate 0.25s var(--ease-stage); padding-left: 24px; }
+.pl-names li.open .pl-sub { opacity: 1; translate: 0 0; pointer-events: auto; }
+.pl-pages { padding: 0 0 0 16px; display: grid; gap: 4px; border-left: 1px solid var(--pl-tint, var(--rule)); white-space: nowrap; }
 .pl-names .pl-sub a { display: block; padding: 4px 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--paper); white-space: nowrap; }
 .pl-names .pl-sub a span { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--silver); }
 .pl-names li:not(.open) .pl-sub a { visibility: hidden; }

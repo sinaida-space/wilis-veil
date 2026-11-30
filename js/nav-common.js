@@ -9,9 +9,11 @@ export function setup(opts) {
   const { onPage, onOpen, onClose } = opts;
   const el = $('#ov'), openBtn = $('.nv-open'), hereEl = $('.nv-here');
   document.querySelectorAll('.nv-util').forEach((u) => { u.innerHTML = utilHTML(UTIL); });
-  const frame = initFrame({ frame: $('.nv-page'), fallback: null, onPage: (w, path) => { renderHere(hereEl, w); if (onPage) onPage(w, path); } });
-  const ov = overlay(el, {
-    onOpen: () => { if (openBtn) openBtn.setAttribute('aria-expanded', 'true'); if (onOpen) onOpen(); },
+  let ov = null;
+  const frame = initFrame({ frame: $('.nv-page'), fallback: null, onPage: (w, path) => { renderHere(hereEl, w); if (onPage) onPage(w, path); },
+    onHome: () => { if (ov && !ov.isOpen) ov.open(); }, onAway: () => { if (ov && ov.isOpen) ov.close(); } });
+  ov = overlay(el, {
+    onOpen: () => { frame.home(); if (openBtn) openBtn.setAttribute('aria-expanded', 'true'); if (onOpen) onOpen(); },
     onClose: () => { if (openBtn) openBtn.setAttribute('aria-expanded', 'false'); if (onClose) onClose(); if (!frame.hasPage()) frame.go('index.html'); },
   });
   wireLinks(el, frame.go, () => ov.close());

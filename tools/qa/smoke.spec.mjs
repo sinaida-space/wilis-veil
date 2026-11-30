@@ -163,9 +163,9 @@ for (const [w, h] of SIZES) {
         await page.waitForTimeout(wait);
         found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
       }
-      // On a wide screen a click unfolds the chapter's pages under its name on the plan; a short window scrolls down to them.
+      // On a wide screen hovering a name pops its chapter's pages out to the right of the names; a short window scrolls down to them.
       if (w >= 768) {
-        await page.locator(`.pl-name[data-ch="${id}"]`).click({ force: true });   // the first click opens its pages (forced: the name leans towards the pointer, so it is never "stable")
+        await page.locator(`.pl-name[data-ch="${id}"]`).hover({ force: true });   // hover pops its pages out (forced: the name leans towards the pointer)
         for (const wait of [150, 1500]) {
           await page.waitForTimeout(wait);
           found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan: ${o}`));

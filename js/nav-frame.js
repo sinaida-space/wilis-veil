@@ -5,34 +5,56 @@ import { whereIs } from './nav-map.js';
 
 const HIDE = '.wv-top, header.shell .shell-brand, .pt-walk, #menu-open, header.shell #snd { display: none !important; }';
 
-export function initFrame({ frame, fallback = 'another.html', onPage }) {
+export function initFrame({ frame, fallback = 'another.html', onPage, onHome, onAway }) {
   const start = new URLSearchParams(location.search).get('p');
   const ok = (h) => /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(h || '');
+  const url = (p) => { const u = new URL(location.href); if (p) u.searchParams.set('p', p); else u.searchParams.delete('p'); return u; };
+  // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
+  // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
+  function show(href) {
+    const cur = frame.getAttribute('src') || '';
+    if (cur.split('#')[0] === href.split('#')[0] && href.includes('#') && frame.contentWindow) {
+      try { frame.contentWindow.location.replace(href); report(href); return; } catch (e) { /* not loaded yet */ }
+    }
+    frame.setAttribute('src', href);
+    try { frame.contentWindow.location.replace(href); } catch (e) { /* first load: the src does it */ }
+  }
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
     if (!ok(href)) return;
-    const cur = frame.getAttribute('src') || '';
-    // Same file, new hash: the page does not reload, so tell the variant at once.
-    if (cur.split('#')[0] === href.split('#')[0] && href.includes('#')) { frame.contentWindow.location.hash = href.split('#')[1]; report(href); return; }
-    frame.setAttribute('src', href);
+    history.pushState({ p: href }, '', url(href));
+    show(href);
+    if (onAway) onAway();
   }
   function report(path) {
-    const u = new URL(location.href); u.searchParams.set('p', path); history.replaceState(null, '', u);
+    history.replaceState({ p: path }, '', url(path));
     if (onPage) onPage(whereIs(path), path);
   }
+  addEventListener('popstate', (e) => {
+    const p = e.state && e.state.p;
+    if (p && ok(p)) { show(p); if (onAway) onAway(); } else if (onHome) onHome();
+  });
   frame.addEventListener('load', () => {
     let path = frame.getAttribute('src');
     try {
-      const d = frame.contentDocument, l = frame.contentWindow.location;
+      const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
       path = l.pathname.replace(/^.*\//, '') + l.hash;
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
       frame.title = d.title || 'Page';
-      frame.contentWindow.addEventListener('hashchange', () => { const L = frame.contentWindow.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
+      w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
+      // A link inside the page to another page of the guide is a step in the history too.
+      d.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+        const h = a.getAttribute('href'); if (!ok(h) || h.split('#')[0] === l.pathname.replace(/^.*\//, '')) return;
+        e.preventDefault(); go(h);
+      });
     } catch (e) { /* a page from elsewhere: leave it as it is */ }
-    report(path);
+    if (path && !(history.state && history.state.p === path)) report(path); else if (onPage) onPage(whereIs(path), path);
   });
-  if (ok(start)) frame.setAttribute('src', start); else if (fallback) frame.setAttribute('src', fallback);
-  return { go, hasPage: () => !!frame.getAttribute('src') };
+  if (ok(start)) { history.replaceState({ p: start }, '', url(start)); frame.setAttribute('src', start); }
+  else { history.replaceState({ home: 1 }, '', url(null)); if (fallback) frame.setAttribute('src', fallback); }
+  return { go, hasPage: () => !!frame.getAttribute('src'), home: () => { if (!(history.state && history.state.home)) history.pushState({ home: 1 }, '', url(null)); } };
 }
 
 // "You are here" in the bar: the chapter's tint, the chapter, the page.

@@ -85,12 +85,21 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   const room = (e) => e.target.closest('li[data-ch]');
   names.addEventListener('pointerover', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
   names.addEventListener('focusin', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
-  // The first click (or tap) on a name opens its pages under it; the next one follows the link. Hover only lights the
-  // name and its room, so the list never moves while the hand travels down it.
+  // On a touch screen the first tap on a name opens its pages; the next one follows the link.
   names.addEventListener('click', (e) => {
-    const a = e.target.closest('.pl-name'); if (!a) return;
+    const a = e.target.closest('.pl-name'); if (!a || matchMedia('(hover: hover)').matches) return;
     if (!a.parentElement.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); open(a.dataset.ch); }
   });
+  // With a mouse the pages pop out on hover: a short wait, so a hand crossing other names on its way to the pages
+  // does not switch them; leaving the names (and their pages) closes them.
+  let hoverT = 0;
+  names.addEventListener('pointerover', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const li = e.target.closest('li[data-ch]'); if (!li) return;
+    clearTimeout(hoverT); hoverT = setTimeout(() => open(li.dataset.ch), li.dataset.ch === openCh ? 0 : 140);
+  });
+  names.addEventListener('pointerleave', (e) => { if (e.pointerType && e.pointerType !== 'mouse') return; clearTimeout(hoverT); hoverT = setTimeout(() => open(null), 350); });
+  names.addEventListener('focusin', (e) => { const li = e.target.closest('li[data-ch]'); if (li) open(li.dataset.ch); });
 
   // Fit the model to the box, then the names on its right, in the order the rooms come from top to bottom, each
   // leader going straight down or up from its room, then level. The names never touch each other or anything outside
@@ -102,14 +111,15 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
     const items = links.map((a) => a.parentElement), n = items.length;
-    const wid = items.map((li) => Math.max(li.offsetWidth, Math.ceil(li.firstElementChild.offsetWidth * GROW + LEAN)));   // room for a name grown under the hand
-    const sub = Math.max(0, ...items.map((li) => { const u = li.querySelector('.pl-pages'); return u ? u.offsetHeight : 0; }));
+    const wid = items.map((li) => Math.ceil(li.firstElementChild.offsetWidth * GROW + LEAN));   // room for a name grown under the hand
+    // The pages pop out to the right of all the names (place()): their widest list is kept free there, once.
+    const PW = Math.max(0, ...items.map((li) => { const u = li.querySelector('.pl-pages'); return u ? u.scrollWidth : 0; })), sub = 0;
     const top = Math.max(minY, AIR), bottom = RH - AIR;
     let S0 = 0, colW = [];
     for (cols = 1; cols <= 3; cols++) {
       rows = Math.ceil(n / cols);
       colW = Array.from({ length: cols }, (_, k) => Math.max(...wid.slice(k * rows, (k + 1) * rows)));
-      const COL = colW.reduce((m, w) => m + w + 32, 0);
+      const COL = colW.reduce((m, w) => m + w + 32, 0) + (PW ? PW + 24 : 0);   // the pages: 24 px of air, then the list
       S0 = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
       if ((rows - 1 + (cols - 1) / 2) * (LH + AIR) + LH + sub <= bottom - top || cols === 3) break;
     }
@@ -130,20 +140,25 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
       o.el.className = 'pl-right'; o.el.style.left = `${cx}px`;
       return { ...o, k, row: i % rows, cx, y: y0 + ((i % rows) + k / 2) * gap };
     });
+    right = x + colW.reduce((m, w) => m + w + 32, 0); boxH = RH; boxTop = top;
     place();
   }
-  // The names at their places; the open one's pages push the names under it in its column down by their height.
+  let right = 0, boxH = 0, boxTop = 0;
+  // The names stay where they are; the open one's pages pop out to the right of all the names, level with it and kept
+  // inside the box, so nothing moves under the hand.
   function place() {
-    const at = placed.find((o) => o.el.dataset.ch === openCh), push = at ? (at.el.querySelector('.pl-pages') || { offsetHeight: 0 }).offsetHeight : 0;
+    const at = placed.find((o) => o.el.dataset.ch === openCh);
     placed.forEach((o) => {
       o.el.classList.toggle('open', o === at);
-      o.el.style.top = `${o.y + (at && o.k === at.k && o.row > at.row ? push : 0)}px`;
+      o.el.style.top = `${o.y}px`;
+      const sub = o.el.querySelector('.pl-sub');
+      if (sub && o === at) { const h = sub.scrollHeight; sub.style.left = `${right - o.cx}px`; sub.style.top = `${Math.max(boxTop - o.y, Math.min(0, boxH - AIR - o.y - h))}px`; }
     });
     // The leaders follow the names while they slide (css: top 0.35 s), drawn from where each name stands this frame.
     // A leader that would pass through the open pages steps back while they are open.
     const draw = () => { leads.innerHTML = placed.map((o) => {
       const y = o.el.offsetTop + LH / 2;
-      const hid = at && o !== at && o.k > at.k && y > at.el.offsetTop && y < at.el.offsetTop + at.el.offsetHeight + AIR / 2 && Math.min(o.ax, o.cx) < at.cx + at.el.offsetWidth ? ' opacity="0"' : '';
+      const hid = '';
       return `<g${hid}><path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(o.cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/></g>`;
     }).join(''); };
     const end = performance.now() + 450;
