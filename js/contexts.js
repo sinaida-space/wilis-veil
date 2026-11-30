@@ -20,6 +20,14 @@ export function linkCites(html, sources) {
   return html;
 }
 const S = {
+  lockspeiser: W('Lockspeiser, E., and the Editors of Encyclopaedia Britannica, Serge Diaghilev, Encyclopaedia Britannica', 'https://www.britannica.com/biography/Serge-Pavlovich-Diaghilev'),
+  britBR: W('Britannica, Ballets Russes, Encyclopaedia Britannica', 'https://www.britannica.com/topic/Ballets-Russes-ballet-company'),
+  nycbBalanchine: W('New York City Ballet, George Balanchine', 'https://www.nycballet.com/discover/our-history/george-balanchine'),
+  rboDeValois: W('Royal Ballet and Opera, Ninette de Valois', 'https://www.rbo.org.uk/people/ninette-de-valois'),
+  illarionov: W('Illarionov, B. A. (2017), 1910: Petipa and Diaghilev, Vestnik of the Vaganova Ballet Academy 3 (50), pp. 117–122', 'https://vaganov.elpub.ru/jour/article/download/428/420'),
+  vamDiaghilev: W('Victoria and Albert Museum, Diaghilev and the Ballets Russes: an introduction', 'https://www.vam.ac.uk/articles/diaghilev-and-the-ballets-russes'),
+  locDiaghilev: W('Library of Congress, Serge Diaghilev and His World, exhibition overview', 'https://www.loc.gov/exhibits/ballets-russes/overview.html'),
+  harvardDiaghilev: W('Wilson, F. W., Diaghilev’s Ballets Russes, 1909–1929: Twenty Years That Changed the World of Art, Houghton Library, Harvard (archived)', 'https://wayback.archive-it.org/5456/20250308094023/https://library.harvard.edu/sites/default/files/static/onlineexhibits/diaghilev/introduction.html'),
   akc: W('Akram Khan Company, Giselle synopsis', 'https://www.akramkhancompany.net/article/giselle-synopsis/'),
   akcProd: W('Akram Khan Company, Akram Khan’s Giselle', 'https://www.akramkhancompany.net/productions/giselle-english-national-ballet/'),
   allen: W('Allen, Z. (n.d.), Arthur Mitchell’s Dance Theatre of Harlem: The early years, Columbia University Libraries', 'https://exhibitions.library.columbia.edu/exhibits/show/mitchell/dance-theatre-of-harlem--compa/zita-allen'),
@@ -72,6 +80,30 @@ export const CONTEXTS = {
       'Henri Justamant wrote a prose description of the whole ballet with stick-figure drawings and the text of the mimed conversations; it may document the Paris production, but its date is uncertain (Macaulay et al., 2022). Harss dates it to the 1860s: “no-one is certain of the year” (Harss, 2019). The Deutsches Tanzarchiv published it in facsimile in 2008 (Macaulay et al., 2022).',
       'Petipa’s final revival was notated by Nikolai Sergeyev in the Stepanov system, Act II in 1899 and Act I in 1903 during rehearsals with Anna Pavlova, and is part of the Sergeyev Collection (Petipa Society, n.d.; Macaulay et al., 2022). A new Bärenreiter edition of Adam’s score prints, above the staff, the annotations of the Titus score and of Adam’s autograph (Fullington and Smith, 2024).'] },
   ], sources: [S.gautier, S.macaulay, S.petipa, S.harss, S.takte] },
+
+  fokine: { parts: [
+    { h: 'Who Diaghilev was', p: [
+      'Serge Diaghilev (1872–1929) was an impresario, a promoter of the arts who revitalised ballet by uniting it with the other arts (Lockspeiser, n.d.). He studied law in St Petersburg, where his circle of friends included the painters Alexandre Benois and Léon Bakst, and the composer Rimsky-Korsakov talked him out of composing. From 1899 to 1904 he edited the review Mir iskusstva (World of Art), and in 1905 he organised a historic exhibition of Russian portraits at the Tauride Palace (Lockspeiser, n.d.).',
+      'In 1906 he left for Paris and brought Russian art there one form at a time: an exhibition of Russian art, concerts of Russian composers in 1907, and Mussorgsky’s Boris Godunov at the Paris Opéra in 1908, with Feodor Chaliapin as the Tsar. In 1909 he opened his first ballet season at the Théâtre du Châtelet, with Michel Fokine as choreographer and Anna Pavlova and Vaslav Nijinsky among the dancers (Lockspeiser, n.d.).',
+    ] },
+    { h: 'Whom he worked with', p: [
+      'Seasons of the Diaghilev ballet ran every year from 1909 to 1929. He produced Stravinsky’s The Firebird (1910), Petrushka (1911) and The Rite of Spring (1913), whose first performance caused an uproar in the theatre, and his repertory took in Debussy, Ravel, Richard Strauss and Prokofiev. He also worked with the poet Jean Cocteau (Lockspeiser, n.d.). Picasso, Matisse, Derain and Rouault designed for the company (Britannica, n.d.).',
+    ] },
+    { h: 'Why he still matters', p: [
+      'The Victoria and Albert Museum names his greatest achievement as “the close integration of story, music, choreography and design” (Victoria and Albert Museum, 2024). The Library of Congress credits the company with “pioneering innovations in choreography and scene and costume design” and with “changing the concept of ballet music” (Library of Congress, 2009). Harvard’s Houghton Library writes that under Diaghilev “management and administration were elevated to a creative art” (Wilson, n.d.).',
+      'George Balanchine joined the Ballets Russes in 1924, and Diaghilev made him the company’s ballet master; he stayed until the company dissolved after Diaghilev’s death (New York City Ballet, n.d.). Ninette de Valois, who founded The Royal Ballet, danced with the Ballets Russes from 1923 to 1926 (Royal Ballet and Opera, n.d.). Diaghilev died in Venice on 19 August 1929 and lies in the island cemetery of San Michele (Lockspeiser, n.d.).',
+    ] },
+    { h: 'Why it nearly didn’t happen', p: [
+      'Diaghilev’s second ballet season in Paris, in 1910, brought Schéhérazade, Carnaval, Giselle, The Firebird and two divertissements (Illarionov, 2017). The idea of taking Giselle came from Alexandre Benois. Diaghilev was against it and agreed under pressure from his colleagues, for practical reasons, Illarionov writes after Sergei Grigoriev, the company’s régisseur (Illarionov, 2017). Benois had admired Giselle since the 1880s in St Petersburg (Macaulay et al., 2022).',
+      'Illarionov calls 1910 the year of the second season’s unconditional success. Of Giselle, Grigoriev recalled that Parisians found it old-fashioned and not very inspiring (Illarionov, 2017). Harvard holds two annotated piano scores of the production, and in them the whole ballet is heavily cut (Fullington in Macaulay et al., 2022).',
+      'Paris was not Karsavina’s first Giselle. Coached by Evgenia Sokolova, she first danced the role in Prague, and in May and June 1910 she danced it twice nightly at the London Coliseum, 24 performances in all. Her first Giselle at the Mariinsky came after Paris, on 9 October 1910 (Macaulay et al., 2022).',
+    ] },
+    { h: 'What happened next', p: [
+      'Marius Petipa, who had kept Giselle alive in St Petersburg, died in Gurzuf on 14 July 1910. A month earlier, a person close to him reported, he called the Paris success of Russian ballet a triumph of twentieth-century advertising (Illarionov, 2017).',
+      'On 5 February 1911 Nijinsky danced Albrecht at the Mariinsky for the first time, in Benois’s Act I costume, and was dismissed from the theatre’s staff. The dismissal freed him to sign permanently with Diaghilev’s company (Macaulay et al., 2022).',
+      'The Ballets Russes danced its Benois Giselle until 1914: in Monte Carlo every year from 1911, in London in the Coronation season of 1911 with Karsavina and Anna Pavlova as the two Giselles and Enrico Cecchetti as Giselle’s mother, and in Buenos Aires and Rio de Janeiro in 1913. The Paris Opéra took Giselle back into its own repertory in 1924, in Nikolai Sergeyev’s staging for Olga Spessivtseva (Macaulay et al., 2022).',
+    ] },
+  ], sources: [S.lockspeiser, S.britBR, S.vamDiaghilev, S.locDiaghilev, S.harvardDiaghilev, S.nycbBalanchine, S.rboDeValois, S.illarionov, S.macaulay] },
 
   ek: { parts: [
     { h: 'Ek and the Cullberg Ballet', p: [
