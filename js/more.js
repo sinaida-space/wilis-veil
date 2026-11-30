@@ -7,6 +7,7 @@
 const W = (t, u, short) => (short ? { t, u, short } : { t, u });
 const SRC = {
   gautier: W('Gautier, Giselle ou les Wilis, in Théâtre (1882), pp. 245 to 266', 'https://fr.wikisource.org/wiki/Giselle', 'Gautier 1882'),
+  gautier1841: W('Gautier, letter to Heine on Giselle (La Presse, 5 July 1841), in Histoire de l’art dramatique en France, vol. 2 (1858), pp. 133 to 142', 'https://archive.org/details/histoiredelartdr02gautuoft/page/133', 'Gautier 1841'),
   mac: W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers', 'Macaulay, 97 Questions'),
   skeaping: W('English National Ballet (2024), Mary Skeaping and her research into recreating Giselle in the original Romantic style', 'https://www.ballet.org.uk/blog/mary-skeapings-research-into-recreating-giselle/'),
   heine: W('Heine, Elementargeister, in Der Salon, vol. 3 (1837)', 'https://de.wikisource.org/wiki/Elementargeister', 'Heine 1837'),
@@ -91,10 +92,10 @@ export const SCENE_MORE = [
   ], s: ['gautier'] },
   { p: [
     'In Gautier’s libretto Giselle, after learning of Albert’s betrayal, loses her reason and takes up his sword, and is about to fall on its point when her mother Berthe tears it from her. Giselle then dances until she is exhausted, and she dies.',
-    'Marian Smith notes in Alastair Macaulay’s Q&A that Gautier’s open letter to Heine, printed in La Presse on 5 July 1841, has the sword’s point pierce Giselle’s heart before it is snatched away. Smith adds that the Titus and Justamant manuscripts show that Giselle did not stab herself in performance, and in her reading Giselle dies because Albert breaks her heart.',
+    'Gautier’s open letter to Heine, printed in La Presse on 5 July 1841, tells the scene differently: Giselle seizes the sword Hilarion brought, Albrecht turns the blade aside, and Gautier calls this a useless precaution, since “le coup de poignard est porté; il a atteint le cœur” (the blow has been struck; it has reached the heart). Marian Smith, in Alastair Macaulay’s Q&A, reads the letter as the point reaching Giselle’s heart. Smith adds that the Titus and Justamant manuscripts show that Giselle did not stab herself in performance, and in her reading Giselle dies because Albert breaks her heart.',
     'English National Ballet’s article on Mary Skeaping states that Fanny Elssler’s dramatic interpretation is the basis of every present-day mad scene. Alastair Macaulay writes that in the 1840s Elssler made the scene more powerful than Carlotta Grisi did.',
     'Marian Smith hears Giselle’s voice in Adam’s score: a high, trembling figure in the violins at the start of the mad scene is her laughter (Smith, 2000, p. 183, as cited in Urista, 2011, p. 21). Dawn Urista notes that Henri Justamant’s notation of the 1860s also has Giselle laugh foolishly at this point.',
-  ], s: ['gautier', 'mac', 'skeaping', 'smith2000', 'urista'] },
+  ], s: ['gautier', 'gautier1841', 'mac', 'skeaping', 'smith2000', 'urista'] },
   { p: [
     'Act II is set in a forest beside a pond, lit by the moon. Gautier’s libretto gives Giselle’s grave a cross of white marble.',
     'A review of Fanny Elssler in the Morning Herald of 1843, quoted by Macaulay, already mentions “the pale glimmer of the moon”.',
@@ -148,16 +149,17 @@ export const GISELLES = [
 // ---------- Essays: reading sequence in the Archive ----------
 export const BEHIND = [
   { id: 'sources', name: 'Where the story came from', sub: 'Heine, Hugo, Gautier', kicker: 'The literary sources',
-    lede: 'Giselle has two literary parents: an essay by Heinrich Heine and, according to Marian Smith in Macaulay’s Q&A, a poem by Victor Hugo.',
+    lede: 'Giselle has two literary parents: an essay by Heinrich Heine and a poem by Victor Hugo, both named by Gautier in his letter to Heine of July 1841.',
     p: [
       { k: 'Heinrich Heine described the Willis in his essay Elementargeister.', d: 'The essay appeared in Der Salon, volume 3, published in Hamburg in 1837.', m: 'Hamburg, 1837', s: 'heine' },
       { k: 'In Heine’s essay the Willis are brides who died before their wedding.', d: 'Heine’s Willis dance a man to death.', m: 'Heine', s: 'heine' },
       { k: 'Victor Hugo’s poem “Fantômes” mourns a fifteen-year-old Spanish girl who loved to dance.', d: 'The poem is number XXXIII of Les Orientales and is dated April 1828. In it the girl dies after a ball. The stanza below is the third of the poem’s third part.', m: 'April 1828', s: 'hugo',
         q: { lang: 'fr', text: 'Elle aimait trop le bal, c’est ce qui l’a tuée.\nLe bal éblouissant ! le bal délicieux !\nSa cendre encor frémit, doucement remuée,\nQuand, dans la nuit sereine, une blanche nuée\nDanse autour du croissant des cieux.',
           cite: 'Victor Hugo, “Fantômes”, part III, in Les Orientales (1829), French text from the Imprimerie nationale edition (Ollendorf, 1912), pp. 727 to 732.' } },
-      { k: 'Gautier was inspired by Hugo’s poem, Marian Smith says in Macaulay’s Q&A.', d: 'Smith gives this in her answers to Macaulay’s questions on the ballet’s sources and setting.', m: 'Smith in Macaulay', s: 'mac' },
+      { k: 'Gautier himself names Hugo’s poem as his first idea for Act I.', d: 'In his letter to Heine he writes that he had thought of staging “la délicieuse orientale de Victor Hugo”: a ball at a prince’s palace, where Giselle dances all night and the queen of the Wilis lays her icy hand on her heart. He adds that his plan would have lost the moving scene that ends Act I.', m: 'Gautier, July 1841', s: 'gautier1841' },
+      { k: 'Marian Smith also links the ballet to Hugo’s poem in Macaulay’s Q&A.', d: 'She gives this in her answers to Macaulay’s questions on the ballet’s sources and setting.', m: 'Smith in Macaulay', s: 'mac' },
       { k: 'Théophile Gautier’s Giselle ou les Wilis appears in his Théâtre, published by Charpentier in 1882.', d: 'There it is credited as written in collaboration with Saint-Georges and Coralli.', m: 'Charpentier, 1882', s: 'gautier' },
-    ], s: ['heine', 'hugo', 'gautier', 'mac'] },
+    ], s: ['heine', 'hugo', 'gautier1841', 'gautier', 'mac'] },
   { id: 'smith', name: 'Marian Smith', sub: 'A musicologist on Giselle’s Paris', kicker: 'Musicology · Smith, 2000',
     lede: 'In Hibberd’s review, Smith argues that opera and ballet were still partners at the Paris Opéra in Giselle’s time.',
     p: [
