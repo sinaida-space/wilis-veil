@@ -102,7 +102,7 @@ function lifar() {
 }
 
 
-// ---------- The theatre atlas: theatres in four groups ----------
+// ---------- The theatre atlas: theatres in three groups ----------
 // ---------- The light of Giselle, the score in Backstage ----------
 function lightScore() {
   const actName = (a) => (['Both acts', 'Act I', 'Act II'][a] || 'Both acts');
@@ -118,7 +118,7 @@ function atlas() {
     `<h4>${t(x.name)}, ${t(x.year)}</h4><p>${t(x.why)}</p>` + (x.spots || []).map((s) => `<p><strong>${t(s.t)}.</strong> ${t(s.d)}</p>`).join('')
     + (x.credit ? `<p class="credit">${t(x.credit)}${x.link ? ` <a href="${esc(x.link)}" rel="noopener">Picture${NB}↗</a>` : ''}</p>` : '')).join('')).join('');
   const N = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'][THEATRES.length] || String(THEATRES.length);
-  section('atlas', `The theatre atlas: ${N} theatres`, kids, `<p>Where Giselle was made, revived and taken, and a new hall where it is danced today.</p>${body}`);
+  section('atlas', `The theatre atlas: ${N} theatres`, kids, `<p>Where Giselle was made, revived and taken.</p>${body}`);
 }
 
 // ---------- Sequences: the Giselles and the Essays ----------

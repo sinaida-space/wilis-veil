@@ -37,14 +37,12 @@ export const MEDIA = {
   lifar: [
     { factId: 'perrot', src: M('lif-grisi-darmstadt'), alt: 'An engraving of Carlotta Grisi as Giselle, seated, in a dark bodice and a wreath of flowers, holding a garland.', caption: 'Carlotta Grisi as Giselle, by A.\u00a0E. Chalon and H.\u00a0Robinson, 1841', credit: 'University and State Library Darmstadt, his-Port-G-0111-01. Public domain (published 1841; faithful scan)' },
     { factId: 'story', src: M('lif-stgeorges'), alt: 'A studio photograph of Jules-Henri Vernoy de Saint-Georges, standing, in a long dark coat.', caption: 'Jules-Henri Vernoy de Saint-Georges, photographed by the Carjat studio, 1860s to 1880s', credit: 'Musée Carnavalet, Paris Musées, PH56150. CC0' },
-    { factId: 'vila', src: M('lif-heine'), alt: 'A painted portrait of the young Heinrich Heine, arms folded on the back of a chair.', caption: 'Heinrich Heine, painted by Moritz Daniel Oppenheim, 1831', credit: 'Hamburger Kunsthalle, inv. 1162. Public domain (author died 70+ years ago; faithful scan)' },
-    { factId: 'pointe', src: M('lif-sylphide'), alt: 'A lithograph of Marie Taglioni as the Sylphide, winged, balanced on the tip of one foot.', caption: 'Marie Taglioni as the Sylphide, lithograph after Faustin Herr, 1832', credit: 'Austrian National Library, Vienna (original lithograph). Public domain (published 1832; faithful photograph)' },
     { factId: 'motifs', src: M('pit-adam'), alt: 'A lithograph portrait of Adolphe Adam in spectacles and a dark coat.', caption: 'Adolphe Adam, lithograph by Gebroeders van Lier, Den Haag, between 1834 and 1850', credit: 'Rijksmuseum, Amsterdam, RP-P-OB-76.156. Public domain' },
-    { factId: 'act2', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 26 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
+    { factId: 'act2', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 26 November 1946', credit: 'Nationaal Archief, Anefo / AFP. Rights-free (Rechtenvrij), as stated on the record.' },
   ],
   versions: [
     { factId: 'coralli', src: M('pit-vendanges'), alt: 'A music cover: Carlotta Grisi and Lucien Petipa dance the harvest pas, each balanced on the left foot.', caption: 'The first Giselle and Albert: Carlotta Grisi and Lucien Petipa in the Pas des vendanges, 1840–49', credit: NYPL('b12149133', '1840s') },
-    { factId: 'lifar', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 26 November 1946', credit: 'Nationaal Archief, Anefo. CC0' },
+    { factId: 'lifar', src: M('lif-1946'), alt: 'Dancers holding flowers on stage around a male dancer in white.', caption: 'A first performance by Serge Lifar’s company in the Netherlands, 26 November 1946', credit: 'Nationaal Archief, Anefo / AFP. Rights-free (Rechtenvrij), as stated on the record.' },
   ],
   archive: [
     { factId: 'book', src: M('ver-grisi'), alt: 'A print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries and a leafy staff.', caption: 'Carlotta Grisi as Giselle, print, 1844–45', credit: NYPL('b12149132', '1840s') },
