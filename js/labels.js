@@ -8,7 +8,7 @@
 //   text    the visible label
 //   down    optional: true draws the leader line downwards (for elements near the top of the frame)
 //
-// uv values sit on the stage pictures of js/acts.js (Act I: the 1841 engraving; Act II: the 1910 photograph). A label whose point falls off screen or under the scene bar is simply not drawn.
+// uv values sit on the stage pictures of js/acts.js (Act I: the 1841 engraving; Act II: the 1909 photograph). A label whose point falls off screen or under the scene bar is simply not drawn.
 export const LABELS = [
   // Act I: the village
   { id: 'cottage', act: 0, scenes: [0, 1], uv: [0.075, 0.5], text: 'Giselle’s cottage', story: { title: 'Berthe’s warning', body: ['Giselle lives in this cottage with her mother, Berthe. In Gautier’s libretto Berthe tells her daughter that if she died she would become a Wili and dance even after death, like every girl who loved the ball too much.', 'Berthe says it without words. Pacific Northwest Ballet notes that nearly half of Giselle is action and pantomime, and in its staging, restored with the historians Doug Fullington and Marian Smith, Berthe’s mime tells how the earth opens in the dark night and phantoms come out.'], refs: [{ t: 'Pacific Northwest Ballet, Giselle pantomime guide (2026)', u: 'sources.html#src-pnb-mime' }, { t: 'Gautier, Giselle ou les Wilis (1882)', u: 'sources.html#src-gautier-1882' }] } },

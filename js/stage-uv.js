@@ -1,11 +1,11 @@
 // Where the layer notes (js/layers.js) sit on the two stage pictures of the acts (js/acts.js): Act I, the 1841
-// premiere set as a vignette in Les Beautés de l'Opéra (1845); Act II, the 1910 photograph of Pavlova and Mordkin.
+// premiere set as a vignette in Les Beautés de l'Opéra (1845); Act II, the 1909 photograph of Pavlova by Bert.
 // { [layerId]: { uv: [u, t], act } }: u from the left, t from the top (0..1); act as in layers.js (1 = Act I,
 // 2 = Act II); at: { [scene]: uv } for a scene that walks in its own print or looks another way across one (Berthe at her cottage,
 // the hunt and the harvest on the 1845 Beautés de l’Opéra vignettes). js/spots.js prefers these over layers.js.
 export const STAGE_UV = {
   // Act I: the village of 1841
-  'why-they-dance': { uv: [0.41, 0.8], act: 2 },   // the line of Wilis on the right of the 1910 photograph
+  'why-they-dance': { uv: [0.41, 0.8], act: 2 },   // the line of Wilis on the right of the Act II picture
   'moon-phase': { uv: [0.53, 0.5], act: 2 },   // the night sky over the lake
   'how-wilis-flew': { uv: [0.6, 0.6], act: 2, at: { 8: [0.52, 0.62] } },   // the hem of Myrtha's skirt, where the stage car would carry her
   'wili-hops': { uv: [0.42, 0.72], act: 2 },
@@ -27,7 +27,7 @@ export const STAGE_UV = {
   'reading-mime': { uv: [0.8, 0.36], act: 1, at: { 3: [0.48, 0.62] } },          // Berthe's scene in the village: the path before the cottage
   'heart-not-in-sources': { uv: [0.6, 0.4], act: 1, at: { 3: [0.2, 0.4] } },     // the cottage roof
   'willy-1836': { uv: [0.4, 0.25], act: 1, at: { 3: [0.38, 0.28] } },            // the crown of the great tree
-  // Act II: the forest of 1910
+  // Act II: the 1909 photograph
   'fx-moon': { uv: [0.45, 0.32], act: 2, at: { 8: [0.48, 0.4], 10: [0.42, 0.3] } },   // forest prints: the moonlit sky through the trees
   'danced-to-death': { uv: [0.3, 0.4], act: 2, at: { 9: [0.45, 0.5] } },   // forest prints: the path into the forest
   'vila-scholars': { uv: [0.72, 0.4], act: 2, at: { 8: [0.75, 0.3] } },   // forest prints: the trees over the Wilis

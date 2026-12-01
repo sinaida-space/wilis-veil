@@ -1,5 +1,5 @@
 // Layers: short notes pinned to objects in the acts. Their uv were set on earlier paintings; the anchors on the
-// stage pictures now in use (Act I: the 1841 engraving; Act II: the 1910 photograph) live in js/stage-uv.js.
+// stage pictures now in use (Act I: the 1841 engraving; Act II: the 1909 photograph) live in js/stage-uv.js.
 // uv is 0..1 from the top-left of the picture. scenes are indices 0-10 (see TITLES in programme.js).
 // Every ref is an id on sources.html.
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.
@@ -42,7 +42,7 @@ export const LAYERS = [
   { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Familiar tunes',
     body: 'The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside the dancers’ mime, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 20).',
     refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
-  // ---------- Act II: the forest (the 1910 photograph of Pavlova and Mordkin) ----------
+  // ---------- Act II: the forest (the 1909 photograph of Pavlova by Bert) ----------
   { id: 'marble-cross', act: 2, scenes: [7, 9], uv: [0.755, 0.91], type: 'Libretto', title: 'The marble cross',
     body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks was seen in Seattle as too religious.',
     refs: ['src-gautier-1882', 'src-macaulay-qa'] },
