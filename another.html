@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/in-shell.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,7 +16,7 @@
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/another.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:site_name" content="sinaida.eu">
 <meta property="og:title" content="From the other side · Wili’s Veil">
 <meta property="og:description" content="From the other side: what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/another.html">
@@ -50,6 +51,7 @@
 .doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
 .doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
 .doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
+.bbp > li { scroll-margin-top: calc(var(--bl) * 10); }   /* an opened field comes into view below the header */
 .bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
 .bbp summary::-webkit-details-marker { display: none; }
 .bbp-w { font-size: clamp(40px, 5.4vw, 84px); line-height: 0.86; font-weight: 800; letter-spacing: -0.055em; color: var(--paper); margin-left: -0.04em; }
@@ -86,8 +88,10 @@
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 </style>
+<link rel="stylesheet" href="css/poster.css">
 <link rel="stylesheet" href="css/chrome.css">
 <meta name="wv-ambient" content="archive">
+<script src="js/gate.js"></script>
 </head>
 <body class="doc">
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
@@ -114,31 +118,29 @@
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
           <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
           <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
-          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
       </ul>
       <h3 class="mn-h">Readings</h3>
       <ul>
           <li><a class="mn-a" href="another.html" aria-current="page">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
-        <li><a href="walk.html#programme">Programme</a></li>
-        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="text.html">Text version</a></li>
         <li><a href="sources.html">Sources</a></li>
         <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
         <li><a href="privacy.html">Privacy</a></li>
@@ -152,51 +154,52 @@
     </footer>
   </div>
 </div>
-<main id="main" class="doc-main">
-  <h1 class="print">From the other&nbsp;side</h1>
-  <p class="updated">Last updated 27&nbsp;November&nbsp;2026</p>
-  <p>Giselle is&nbsp;still danced in&nbsp;its classical form. Read today, it&nbsp;tells of&nbsp;a&nbsp;nobleman who&nbsp;comes down to&nbsp;a&nbsp;village and&nbsp;of&nbsp;a&nbsp;peasant girl who&nbsp;dies of&nbsp;it. Critics have argued about this since the&nbsp;1980s (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The oldest documents of&nbsp;the&nbsp;ballet tell a&nbsp;different story from the&nbsp;one&nbsp;many stages show today.</p>
-
-  <h2 class="print" id="oldest">The oldest Giselle</h2>
-  <p>The 1842 Titus score and&nbsp;Henri Justamant’s manuscript of&nbsp;the&nbsp;1860s show a&nbsp;willful Giselle and&nbsp;a&nbsp;kind Bathilde. Nineteenth-century productions open with Giselle and&nbsp;Albert already a&nbsp;couple, and&nbsp;in&nbsp;Gautier’s libretto Giselle’s mother takes the&nbsp;sword away. Each finding is&nbsp;a&nbsp;star in&nbsp;its&nbsp;scene of&nbsp;the&nbsp;paper theatre:</p>
-  <ul>
-    <li><a href="theatre.html#scene-3">They already know each other</a></li>
-    <li><a href="theatre.html#scene-4">Giselle answers back</a></li>
-    <li><a href="theatre.html#scene-5">“Has your heart spoken?”</a></li>
-    <li><a href="theatre.html#scene-7">Bathilde runs to&nbsp;Giselle</a> and <a href="theatre.html#scene-7">He knew</a></li>
-    <li><a href="theatre.html#scene-11">Bathilde comes back at&nbsp;dawn</a></li>
-  </ul>
-
-  <h2 class="print" id="divertissement">The dances that were&nbsp;cut</h2>
-  <p>Lifar shows that both acts of&nbsp;Giselle follow the&nbsp;stock plan of the&nbsp;peasant ballets of the&nbsp;fifty years before it: ensemble, intrigue, the&nbsp;heroine’s entrance, dances, mime, pas de&nbsp;deux, a&nbsp;turn of the&nbsp;action and a&nbsp;finale. In both acts the&nbsp;story stops for a&nbsp;suite of&nbsp;dances, a&nbsp;divertissement, and&nbsp;both suites were cut down over time (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
-  <h3 id="divertissement-act-1">Act&nbsp;I: the&nbsp;harvest&nbsp;feast</h3>
-  <p>The libretto ends the&nbsp;harvest with a&nbsp;march: a&nbsp;cart decked with vine leaves and&nbsp;flowers, the&nbsp;peasants with baskets of&nbsp;grapes, and a&nbsp;little Bacchus carried in&nbsp;triumph astride a&nbsp;barrel (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>).</p>
-  <p>Giselle and&nbsp;Loys then dance the&nbsp;pas des vendanges. A second pas de&nbsp;deux, which Coralli arranged for&nbsp;Nathalie Fitz-James and&nbsp;Mabille to&nbsp;music by&nbsp;Friedrich Burgmüller, is for&nbsp;Lifar a&nbsp;classroom exercise on&nbsp;stage. Adam inserted a&nbsp;Burgmüller waltz into this divertissement. When the&nbsp;publisher Colombier reissued it&nbsp;with “Giselle” in&nbsp;large letters, Meissonnier, who held the&nbsp;rest of the&nbsp;score, sued him and&nbsp;won (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
-  <p>In Paris the&nbsp;dances stayed as&nbsp;they were from 1841 to&nbsp;1868, apart from additions by&nbsp;Zina Mérante. The cuts came in&nbsp;Russia, Lifar writes. Petipa halved the&nbsp;vintagers’ march, dropped the&nbsp;feast of&nbsp;Bacchus and the&nbsp;harvest dance, and&nbsp;put in a&nbsp;bravura variation by&nbsp;Minkus, and the&nbsp;Burgmüller divertissement went between 1884 and&nbsp;1887 (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
-  <h3 id="divertissement-act-2">Act&nbsp;II: Wilis of&nbsp;many&nbsp;nations</h3>
-  <p>In the&nbsp;1841 libretto Myrtha touches every plant with her&nbsp;sprig of&nbsp;rosemary, and&nbsp;from each one a&nbsp;Wili appears. Several then dance before their queen in&nbsp;turn: “First Moyna, the&nbsp;odalisque, performing an&nbsp;oriental dance; then Zulmé, the&nbsp;bayadère, who unfolds her&nbsp;Indian poses; then two Frenchwomen, dancing a&nbsp;kind of&nbsp;strange minuet; then German girls, waltzing together.” After them comes the&nbsp;whole troop of&nbsp;Wilis (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>; translated here).</p>
-  <p>Lifar traces these national Wilis to&nbsp;Gautier’s first idea. In his&nbsp;review in <em>La Presse</em>, written as a&nbsp;letter to&nbsp;Heine, Gautier imagined Act&nbsp;II as a&nbsp;grand reception of&nbsp;Wilis by a&nbsp;pond, each in the&nbsp;costume of her&nbsp;country: a&nbsp;dancer from Seville, a&nbsp;gypsy, a&nbsp;Hungarian, an&nbsp;Indian bayadère, a&nbsp;little “rat” of the&nbsp;Opéra, all faded to&nbsp;one spectral pallor. Of that plan, Lifar writes, only the&nbsp;names of&nbsp;two Wilis are&nbsp;left, Zulmé and&nbsp;Moyna (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p>
-  <p>The two names stayed with the&nbsp;ballet. In Justamant’s notation of the&nbsp;1860s the&nbsp;Wilis end their dance in&nbsp;four rows with Myrtha, Moyna and&nbsp;Zulme in&nbsp;front of&nbsp;them, and in&nbsp;Vladimir Vasiliev’s Bolshoi staging of&nbsp;1997 Moyna and&nbsp;Zulma throw Hilarion into the&nbsp;lake (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p>
-
-  <h2 class="print" id="father">Who is&nbsp;Giselle’s father?</h2>
-  <p>In the&nbsp;Paris Opéra staging with Alexandre Benois designs, seen in&nbsp;New York in&nbsp;2011, the&nbsp;Duke of&nbsp;Courland and&nbsp;Berthe seemed to&nbsp;recognise each other, and&nbsp;some spectators decided he&nbsp;might be&nbsp;Giselle’s father. Asked whether any nineteenth- or&nbsp;twentieth-century source says so, the&nbsp;historian Marian Smith answered: “Not that I’ve ever heard of” (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p>
-
-  <h2 class="print" id="argument">The argument</h2>
-  <p>“Depending on&nbsp;whom you read Giselle is&nbsp;either a&nbsp;blatant exploitation of&nbsp;a&nbsp;working-class woman by&nbsp;an&nbsp;aristocratic man or&nbsp;a&nbsp;masterwork that offers the&nbsp;ballerina a&nbsp;role as&nbsp;important as&nbsp;that of&nbsp;Hamlet” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>). Evan Alderson’s critique of&nbsp;1987, as&nbsp;Seaver sums it&nbsp;up: by&nbsp;forgiving and&nbsp;rescuing the&nbsp;man who&nbsp;betrays her, Giselle condones what he&nbsp;did&nbsp;(<a href="sources.html#src-seaver-2003">Seaver, 2003</a>; <a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The sociologist Angela McRobbie and&nbsp;the&nbsp;dance historian Sally Banes read the&nbsp;ballerina as&nbsp;a&nbsp;figure of&nbsp;strength (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). Jody Bruner stands between: “Any pleasure I feel is&nbsp;tinged with guilt, and&nbsp;any judgment I make is&nbsp;weakened by&nbsp;the&nbsp;rapture I experience at&nbsp;the&nbsp;most powerful choreographic moments” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>).</p>
-
-  <h2 class="print" id="theatre">The theatre it&nbsp;was&nbsp;made in</h2>
-  <p>At the&nbsp;Paris Opéra of&nbsp;the&nbsp;Romantic ballet, a&nbsp;dancer could earn her living through a&nbsp;contract as&nbsp;a&nbsp;patron’s mistress, a&nbsp;long-standing practice. Yukiko Takahashi calls the&nbsp;Opéra a&nbsp;microcosm of&nbsp;patriarchal society. Gautier loved Carlotta Grisi all his life and&nbsp;wrote the&nbsp;libretto of&nbsp;Giselle for&nbsp;her (<a href="sources.html#src-takahashi-2012">Takahashi, 2012</a>).</p>
-
-  <h2 class="print" id="answers">Giselles that answer back</h2>
-  <ul>
-    <li>Dada Masilo’s Giselle, staged at&nbsp;South Africa’s National Arts Festival in&nbsp;2017. “Giselle does not&nbsp;forgive,” Masilo said (<a href="sources.html#src-plaatjie-2017">Plaatjie, 2017</a>). Myrtha becomes a&nbsp;sangoma, a&nbsp;traditional South African healer, danced by&nbsp;a&nbsp;man; at&nbsp;the&nbsp;end there is&nbsp;no&nbsp;forgiveness (<a href="sources.html#src-gilbert-2020">Gilbert, 2020</a>).</li>
-    <li>Marie-Claude Pietragalla and&nbsp;Julien Derouault’s Giselle(s): many Giselles, all victims of&nbsp;violence and&nbsp;betrayal, hunt down their tormentors, led by&nbsp;the&nbsp;Queen of&nbsp;the&nbsp;Wilis, danced by&nbsp;Pietragalla (<a href="sources.html#src-levilar-2026">Le Vilar, 2026</a>).</li>
-    <li>François Gremaud’s Giselle…, 2021: on&nbsp;an&nbsp;empty stage the&nbsp;performer Samantha van Wissen tells the&nbsp;story of&nbsp;Giselle and&nbsp;ends by&nbsp;dancing the&nbsp;ballet in&nbsp;her&nbsp;own way (<a href="sources.html#src-automne-2021">Festival d’Automne à Paris, 2021</a>).</li>
-    <li><a href="text.html#v-ek">Mats Ek, 1982</a> and <a href="text.html#v-khan">Akram Khan, 2016</a>, in&nbsp;the&nbsp;Versions.</li>
-  </ul>
-
-  <h2 class="print" id="beyond">Beyond ballet</h2>
-  <p>Doctors, psychiatrists, folklorists, an&nbsp;opera and&nbsp;a&nbsp;lawyer have each read the&nbsp;story in&nbsp;their own way. Open a&nbsp;field to&nbsp;read its&nbsp;answer.</p>
+<main id="main" class="ev-main">
+  <h1 class="ev-h1 print">From the other&nbsp;side</h1>
+  <nav class="b101-toc" aria-label="Contents of the page">
+    <ol>
+      <li><a href="#oldest"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The oldest Giselle</span></a></li>
+      <li><a href="#divertissement"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The dances that were&nbsp;cut</span></a></li>
+      <li><a href="#father"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Who is&nbsp;Giselle’s father?</span></a></li>
+      <li><a href="#argument"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The argument</span></a></li>
+      <li><a href="#theatre"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">The theatre it&nbsp;was&nbsp;made in</span></a></li>
+      <li><a href="#answers"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Giselles that answer back</span></a></li>
+      <li><a href="#beyond"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Beyond ballet</span></a></li>
+      <li><a href="#questions"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Questions for&nbsp;you</span></a></li>
+    </ol>
+  </nav>
+</main>
+<section class="ev" aria-label="From the other side">
+  <ol class="ev-steps">
+    <li class="ev-step" id="intro"><div class="ev-pin">
+      <div class="ev-head dot-in"><p class="updated">Last updated 27&nbsp;November&nbsp;2026</p><p class="ev-lead">Giselle is&nbsp;still danced in&nbsp;its classical form. Read today, it&nbsp;tells of&nbsp;a&nbsp;nobleman who&nbsp;comes down to&nbsp;a&nbsp;village and&nbsp;of&nbsp;a&nbsp;peasant girl who&nbsp;dies of&nbsp;it. Critics have argued about this since the&nbsp;1980s (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The oldest documents of&nbsp;the&nbsp;ballet tell a&nbsp;different story from the&nbsp;one&nbsp;many stages show today.</p></div>
+    </div></li>
+    <li class="ev-step" id="oldest"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>The oldest Giselle</h2><p class="ev-lead">The 1842 Titus score and&nbsp;Henri Justamant’s manuscript of&nbsp;the&nbsp;1860s show a&nbsp;willful Giselle and&nbsp;a&nbsp;kind Bathilde. Nineteenth-century productions open with Giselle and&nbsp;Albert already a&nbsp;couple, and&nbsp;in&nbsp;Gautier’s libretto Giselle’s mother takes the&nbsp;sword away. Each finding is&nbsp;a&nbsp;star in&nbsp;its&nbsp;scene of&nbsp;the&nbsp;theatre:</p></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p><a href="theatre.html#scene-3">They already know each other</a></p></div><div class="b101-i dot-in"><p><a href="theatre.html#scene-4">Giselle answers back</a></p></div><div class="b101-i dot-in"><p><a href="theatre.html#scene-5">“Has your heart spoken?”</a></p></div><div class="b101-i dot-in"><p><a href="theatre.html#scene-7">Bathilde runs to&nbsp;Giselle</a> and <a href="theatre.html#scene-7">He knew</a></p></div><div class="b101-i dot-in"><p><a href="theatre.html#scene-11">Bathilde comes back at&nbsp;dawn</a></p></div></div></div>
+    </div></li>
+    <li class="ev-step" id="divertissement"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>The dances that were&nbsp;cut</h2><p class="ev-lead">Lifar shows that both acts of&nbsp;Giselle follow the&nbsp;stock plan of the&nbsp;peasant ballets of the&nbsp;fifty years before it: ensemble, intrigue, the&nbsp;heroine’s entrance, dances, mime, pas de&nbsp;deux, a&nbsp;turn of the&nbsp;action and a&nbsp;finale. In both acts the&nbsp;story stops for a&nbsp;suite of&nbsp;dances, a&nbsp;divertissement, and&nbsp;both suites were cut down over time (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><h3 id="divertissement-act-1">Act&nbsp;I: the&nbsp;harvest&nbsp;feast</h3><p>The libretto ends the&nbsp;harvest with a&nbsp;march: a&nbsp;cart decked with vine leaves and&nbsp;flowers, the&nbsp;peasants with baskets of&nbsp;grapes, and a&nbsp;little Bacchus carried in&nbsp;triumph astride a&nbsp;barrel (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>).</p></div><div class="b101-i dot-in"><p>Giselle and&nbsp;Loys then dance the&nbsp;pas des vendanges. A second pas de&nbsp;deux, which Coralli arranged for&nbsp;Nathalie Fitzjames and&nbsp;Mabille to&nbsp;music by&nbsp;Friedrich Burgmüller, is for&nbsp;Lifar a&nbsp;classroom exercise on&nbsp;stage. Adam inserted a&nbsp;Burgmüller waltz into this divertissement. When the&nbsp;publisher Colombier reissued it&nbsp;with “Giselle” in&nbsp;large letters, Meissonnier, who held the&nbsp;rest of the&nbsp;score, sued him and&nbsp;won (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p></div><div class="b101-i dot-in"><p>In Paris the&nbsp;dances stayed as&nbsp;they were from 1841 to&nbsp;1868, apart from additions by&nbsp;Zina Mérante. The cuts came in&nbsp;Russia, Lifar writes. Petipa halved the&nbsp;vintagers’ march, dropped the&nbsp;feast of&nbsp;Bacchus and the&nbsp;harvest dance, and&nbsp;put in a&nbsp;bravura variation by&nbsp;Minkus, and the&nbsp;Burgmüller divertissement went between 1884 and&nbsp;1887 (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p></div><div class="b101-i dot-in"><h3 id="divertissement-act-2">Act&nbsp;II: Wilis of&nbsp;many&nbsp;nations</h3><p>In the&nbsp;1841 libretto Myrtha touches every plant with her&nbsp;sprig of&nbsp;rosemary, and&nbsp;from each one a&nbsp;Wili appears. Several then dance before their queen in&nbsp;turn: “First Moyna, the&nbsp;odalisque, performing an&nbsp;oriental dance; then Zulmé, the&nbsp;bayadère, who unfolds her&nbsp;Indian poses; then two Frenchwomen, dancing a&nbsp;kind of&nbsp;strange minuet; then German girls, waltzing together.” After them comes the&nbsp;whole troop of&nbsp;Wilis (<a href="sources.html#src-gautier-1882">Gautier, 1882</a>; translated here).</p></div><div class="b101-i dot-in"><p>Lifar traces these national Wilis to&nbsp;Gautier’s first idea. Lifar writes that Gautier imagined Act&nbsp;II as a&nbsp;grand reception of&nbsp;Wilis by a&nbsp;pond, each in the&nbsp;costume of her&nbsp;country: a&nbsp;dancer from Seville, a&nbsp;gypsy, a&nbsp;Hungarian, an&nbsp;Indian bayadère, a&nbsp;little “rat” of the&nbsp;Opéra, all faded to&nbsp;one spectral pallor. Gautier himself describes this reception in&nbsp;a&nbsp;note he&nbsp;added to&nbsp;his&nbsp;letter to&nbsp;Heine in&nbsp;1872, among scenes cut from Act&nbsp;II; it is not in&nbsp;the&nbsp;letter of&nbsp;1841 (<a href="sources.html#src-gautier-1872">Gautier, 1872</a>). Of that plan, Lifar writes, only the&nbsp;names of&nbsp;two Wilis are&nbsp;left, Zulmé and&nbsp;Moyna (<a href="sources.html#src-lifar-1942">Lifar, 1942/1982</a>).</p></div><div class="b101-i dot-in"><p>The two names stayed with the&nbsp;ballet. In Justamant’s notation of the&nbsp;1860s the&nbsp;Wilis end their dance in&nbsp;four rows with Myrtha, Moyna and&nbsp;Zulme in&nbsp;front of&nbsp;them, and in&nbsp;Vladimir Vasiliev’s Bolshoi staging of&nbsp;1997 Moyna and&nbsp;Zulma throw Hilarion into the&nbsp;lake (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div></div>
+    </div></li>
+    <li class="ev-step" id="father"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>Who is&nbsp;Giselle’s father?</h2></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>In the&nbsp;Paris Opéra staging with Alexandre Benois designs, seen in&nbsp;New York in&nbsp;2011, the&nbsp;Duke of&nbsp;Courland and&nbsp;Berthe seemed to&nbsp;recognise each other, and&nbsp;some spectators decided he&nbsp;might be&nbsp;Giselle’s father. Asked whether any nineteenth- or&nbsp;twentieth-century source says so, the&nbsp;historian Marian Smith answered: “Not that I’ve ever heard of” (<a href="sources.html#src-macaulay-qa">Macaulay et al., 2020</a>).</p></div></div></div>
+    </div></li>
+    <li class="ev-step" id="argument"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>The argument</h2></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>“Depending on&nbsp;whom you read Giselle is&nbsp;either a&nbsp;blatant exploitation of&nbsp;a&nbsp;working-class woman by&nbsp;an&nbsp;aristocratic man or&nbsp;a&nbsp;masterwork that offers the&nbsp;ballerina a&nbsp;role as&nbsp;important as&nbsp;that of&nbsp;Hamlet” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>). Evan Alderson’s critique of&nbsp;1987, as&nbsp;Seaver sums it&nbsp;up: by&nbsp;forgiving and&nbsp;rescuing the&nbsp;man who&nbsp;betrays her, Giselle condones what he&nbsp;did&nbsp;(<a href="sources.html#src-seaver-2003">Seaver, 2003</a>; <a href="sources.html#src-fisher-2007">Fisher, 2007</a>). The sociologist Angela McRobbie and&nbsp;the&nbsp;dance historian Sally Banes read the&nbsp;ballerina as&nbsp;a&nbsp;figure of&nbsp;strength (<a href="sources.html#src-fisher-2007">Fisher, 2007</a>). Jody Bruner stands between: “Any pleasure I feel is&nbsp;tinged with guilt, and&nbsp;any judgment I make is&nbsp;weakened by&nbsp;the&nbsp;rapture I experience at&nbsp;the&nbsp;most powerful choreographic moments” (<a href="sources.html#src-seaver-2003">Seaver, 2003</a>).</p></div></div></div>
+    </div></li>
+    <li class="ev-step" id="theatre"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>The theatre it&nbsp;was&nbsp;made in</h2></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>At the&nbsp;Paris Opéra of&nbsp;the&nbsp;Romantic ballet, a&nbsp;dancer could earn her living through a&nbsp;contract as&nbsp;a&nbsp;patron’s mistress, a&nbsp;long-standing practice. Yukiko Takahashi calls the&nbsp;Opéra a&nbsp;microcosm of&nbsp;patriarchal society. Gautier loved Carlotta Grisi all his life and&nbsp;wrote the&nbsp;libretto of&nbsp;Giselle for&nbsp;her (<a href="sources.html#src-takahashi-2012">Takahashi, 2012</a>).</p></div></div></div>
+    </div></li>
+    <li class="ev-step" id="answers"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>Giselles that answer back</h2></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Dada Masilo’s Giselle, staged at&nbsp;South Africa’s National Arts Festival in&nbsp;2017. “Giselle does not&nbsp;forgive,” Masilo said (<a href="sources.html#src-plaatjie-2017">Plaatjie, 2017</a>). Myrtha becomes a&nbsp;sangoma, a&nbsp;traditional South African healer, danced by&nbsp;a&nbsp;man; at&nbsp;the&nbsp;end there is&nbsp;no&nbsp;forgiveness (<a href="sources.html#src-gilbert-2020">Gilbert, 2020</a>).</p></div><div class="b101-i dot-in"><p>Marie-Claude Pietragalla and&nbsp;Julien Derouault’s Giselle(s): many Giselles, all victims of&nbsp;violence and&nbsp;betrayal, hunt down their tormentors, led by&nbsp;the&nbsp;Queen of&nbsp;the&nbsp;Wilis, danced by&nbsp;Pietragalla (<a href="sources.html#src-levilar-2026">Le Vilar, 2026</a>).</p></div><div class="b101-i dot-in"><p>François Gremaud’s Giselle…, 2021: on&nbsp;an&nbsp;empty stage the&nbsp;performer Samantha van Wissen tells the&nbsp;story of&nbsp;Giselle and&nbsp;ends by&nbsp;dancing the&nbsp;ballet in&nbsp;her&nbsp;own way (<a href="sources.html#src-automne-2021">Festival d’Automne à Paris, 2021</a>).</p></div><div class="b101-i dot-in"><p><a href="text.html#v-ek">Mats Ek, 1982</a> and <a href="text.html#v-khan">Akram Khan, 2016</a>, in&nbsp;the&nbsp;Versions.</p></div></div></div>
+    </div></li>
+    <li class="ev-step ev-flat" id="beyond"><div class="ev-pin">
+      <div class="ev-head"><h2>Beyond ballet</h2><p class="ev-lead">Doctors, psychiatrists, folklorists, an&nbsp;opera and&nbsp;a&nbsp;lawyer have each read the&nbsp;story in&nbsp;their own way. Open a&nbsp;field to&nbsp;read its&nbsp;answer.</p></div>
   <ul class="bbp">
     <li id="bb-medicine"><details name="bb">
       <summary><span class="bbp-w">Medicine</span><img src="assets/media/bb-heart.webp" alt="" loading="lazy" decoding="async"><span class="bbp-h">What killed&nbsp;Giselle?</span></summary>
@@ -229,16 +232,13 @@
         <div class="bbp-read"><p>Read in&nbsp;full</p><ul><li><a href="https://www.law360.ca/ca/articles/2345795" rel="noopener">Connie L. Braun, “A&nbsp;dance of&nbsp;justice and&nbsp;order: Legal themes in&nbsp;ballet”, Law360 Canada, 2025&nbsp;↗</a></li></ul></div></div>
     </details></li>
   </ul>
-
-  <h2 class="print" id="questions">Questions for&nbsp;you</h2>
-  <ul>
-    <li>What if&nbsp;Bathilde did&nbsp;not&nbsp;take Albert back at&nbsp;dawn?</li>
-    <li>What if&nbsp;Giselle and&nbsp;Bathilde, who&nbsp;liked each other in&nbsp;1842, were the&nbsp;couple of&nbsp;this story?</li>
-    <li>What if&nbsp;Myrtha judged Albert instead of&nbsp;dancing him to&nbsp;death?</li>
-    <li>Should Giselle forgive?</li>
-  </ul>
-  <p class="note">Full references are on&nbsp;the <a href="sources.html#another">sources page</a>.</p>
-</main>
+    </div></li>
+    <li class="ev-step" id="questions"><div class="ev-pin">
+      <div class="ev-head dot-in"><h2>Questions for&nbsp;you</h2></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>What if&nbsp;Bathilde did&nbsp;not&nbsp;take Albert back at&nbsp;dawn?</p></div><div class="b101-i dot-in"><p>What if&nbsp;Giselle and&nbsp;Bathilde, who&nbsp;liked each other in&nbsp;1842, were the&nbsp;couple of&nbsp;this story?</p></div><div class="b101-i dot-in"><p>What if&nbsp;Myrtha judged Albert instead of&nbsp;dancing him to&nbsp;death?</p></div><div class="b101-i dot-in"><p>Should Giselle forgive?</p></div><div class="b101-i dot-in"><p class="note">Full references are on&nbsp;the <a href="sources.html#another">sources page</a>.</p></div></div></div>
+    </div></li>
+  </ol>
+</section>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
@@ -247,7 +247,7 @@
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html" aria-current="page">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Versions</span><ul><li><a href="versions.html">Versions</a></li><li><a href="walk.html#versions">Foyer de la danse</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html" aria-current="page">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -259,6 +259,7 @@
   </div>
 </footer>
 <script type="module" src="js/wings.js"></script>
+<script type="module" src="js/b101.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/sound-lab.js"></script>
 <script type="module" src="js/ambient.js"></script>

@@ -6,8 +6,6 @@
 // standing in points of light. Each step lights its room. Each block's row of notes turns sideways with the scroll,
 // in the direction of reading, and ends at the block's own left edge. Text gathers out of points as it comes in and
 // goes back into points as it leaves. No WebGL or reduced motion: everything still reads.
-import { initPeletier } from './peletier.js';
-
 const steps = [...document.querySelectorAll('.ev-step')];
 const codas = [...document.querySelectorAll('.ev-coda')];
 const blocks0 = [...steps, ...codas];
@@ -24,8 +22,11 @@ const light = () => { try { return localStorage.getItem('wv-graphics') === 'ligh
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (v) => v * v * (3 - 2 * v);
 
+// The hall loads only on a page that has one (From the other side shares this script without it).
 let pel = null;
-try { pel = initPeletier({ isLight: light, isReduced: () => reduce.matches, onRoom() {}, onVisit() {}, onBook() {}, tour: true }); } catch (e) { pel = null; }
+if (pelRoot) {
+  try { const { initPeletier } = await import('./peletier.js'); pel = initPeletier({ isLight: light, isReduced: () => reduce.matches, onRoom() {}, onVisit() {}, onBook() {}, tour: true }); } catch (e) { pel = null; }
+}
 
 // The step nearest the band is the one on stage: its room is lit.
 let cur = null;
@@ -44,12 +45,12 @@ steps.forEach((li, i) => li.style.setProperty('--x', i % 2));
 
 // Each block: its pin, its row, how far the row travels (until the last note stands at the block's left edge).
 const blocks = blocks0.map((el, i) => ({
-  el, i, coda: el.classList.contains('ev-coda'), pin: el.querySelector('.ev-pin'),
+  el, i, coda: el.classList.contains('ev-coda'), flat: el.classList.contains('ev-flat'), pin: el.querySelector('.ev-pin'),
   track: el.querySelector('.ev-track, .ev-ctrack'), row: el.querySelector('.ev-row, .ev-river'),
   items: [...el.querySelectorAll('.dot-in')], dist: 0, stick: 0, dwell: 0,
 }));
 const probe = document.createElement('div');
-probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--L);height:var(--rail);pointer-events:none';
+probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;width:var(--L);height:var(--rail);pointer-events:none';
 document.body.append(probe);
 
 let vw = innerWidth, vh = innerHeight, fy = 0, fx = 0, headH = 0, stripH = 0, frameBox = null, fyT = null, fyRaf = 0;
@@ -74,9 +75,11 @@ function measure() {
   vw = innerWidth; vh = innerHeight;
   headH = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
   const L = probe.getBoundingClientRect().width, rail = probe.getBoundingClientRect().height;
+  const h1 = document.querySelector('.ev-h1');   // a horizontal title: on phones the contents start under it
+  if (h1 && toc) toc.style.setProperty('--top0', `${Math.round(h1.getBoundingClientRect().bottom + scrollY + 24)}px`);
   const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
   for (const b of blocks) {
-    b.el.style.height = 'auto'; b.pin.style.position = 'static';
+    b.el.style.height = 'auto'; if (!b.flat) b.pin.style.position = 'static';
     if (b.row) b.row.style.transform = 'none';
   }
   stripH = narrow.matches ? 48 : 0;
@@ -85,12 +88,14 @@ function measure() {
   if (pelRoot) pelRoot.style.setProperty('--fx', `${fx}px`);
   const dwell = Math.round(vh * (reduce.matches ? 0.05 : 0.12));
   for (const b of blocks) {
+    if (b.flat) { b.fy = b.stick = Math.round(headH + stripH + vh * 0.12); b.dist = 0; b.el.style.marginBottom = `${Math.round(vh * 0.06)}px`; continue; }   // a still block scrolls as it is
     const h = b.pin.offsetHeight;
     const last = b.row && b.row.lastElementChild;
     b.dist = last ? last.offsetLeft : 0;
     b.dwell = dwell;
     // Each step gives the hall the field its text leaves free above it; the rivers, with no hall, sit in the middle.
-    b.fy = Math.round(clamp(vh - h - 8, Math.max(headH + stripH + 120, vh * 0.2), vh * 0.55));
+    // Without the hall the band starts under the page head, so the text sits high with air above it.
+    b.fy = pelRoot ? Math.round(clamp(vh - h - 8, Math.max(headH + stripH + 120, vh * 0.2), vh * 0.55)) : Math.round(Math.max(headH + stripH + 120, Math.min(vh * 0.2, vh - h - 8)));
     b.stick = b.coda ? Math.round(Math.max(headH + stripH + 16, Math.min((vh - h) / 2, vh - h))) : Math.round(Math.max(headH + stripH, Math.min(b.fy + 8, vh - h)));
     b.pin.style.position = ''; b.pin.style.top = `${b.stick}px`;
     b.el.style.height = `${h + dwell * 2 + b.dist}px`;
@@ -134,14 +139,15 @@ function frame() {
   for (const b of blocks) if (b.el.getBoundingClientRect().top <= b.stick + 40) k = b.i;
   if (k !== onStage) {
     onStage = k;
-    tocItems.forEach((li, i) => { li.classList.toggle('on', i === k); const a = li.querySelector('a'); if (i === k) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    const id = k >= 0 ? `#${blocks[k].el.id}` : '';
+    tocItems.forEach((li) => { const on = !!id && li.querySelector('a').getAttribute('href') === id; li.classList.toggle('on', on); const a = li.querySelector('a'); if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
     const b = blocks[k];
     if (b && !b.coda) show(b.el);
     const f = (b && !b.coda ? b : blocks[0]).fy;
     if (f !== fyT) field(f);
   }
   // The contents slide from the poster column into the rail as the evening starts.
-  if (toc) {
+  if (toc && ev) {
     const evTop = ev.getBoundingClientRect().top + scrollY;
     const t = reduce.matches ? (scrollY > 8 ? 1 : 0) : smooth(clamp(scrollY / Math.max(1, evTop * 0.85)));
     toc.style.setProperty('--t', t.toFixed(3));
@@ -149,14 +155,16 @@ function frame() {
     if (pelRoot) pelRoot.style.opacity = clamp((t - 0.5) * 2).toFixed(3);   // the hall comes up once the contents have stepped aside
   }
   // The camera walks round the hall through the evening, and the hall rises from its plan.
-  if (pel && pel.tourView) {
+  if (pel && pel.tourView && ev) {
     const r = ev.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
     pel.tourView(reduce.matches ? { yaw: 0, rise: 1 } : { yaw: -0.55 + 1.25 * q, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
   }
   // The title and the contents leave before the footer arrives.
   const off = foot && foot.getBoundingClientRect().top < vh * 1.1;
+  // On a phone the rail is one line over the page; a still block (a poster grid) scrolls under it, so it steps away.
+  const under = narrow.matches && blocks.some((b) => b.flat && b.el.getBoundingClientRect().top < vh * 0.4 && b.el.getBoundingClientRect().bottom > 0);
   if (title) title.classList.toggle('off', off);
-  if (toc) toc.classList.toggle('off', off);
+  if (toc) toc.classList.toggle('off', off || under);
 }
 
 // The contents jump to the start of a step, where its row has not turned yet.
@@ -174,8 +182,43 @@ if (toc) toc.addEventListener('click', (e) => {
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener('resize', () => requestAnimationFrame(measure));
 narrow.addEventListener('change', measure);
+// A poster field opened or closed: the blocks below move. The field stays where the reader clicked it.
+document.addEventListener('toggle', (e) => {
+  const el = e.target; if (!(el instanceof Element)) return;
+  const y0 = el.getBoundingClientRect().top;
+  requestAnimationFrame(() => { measure(); const dy = el.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) scrollBy(0, dy); });
+}, true);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', measure);
 measure();
+
+// A poster field is a step in the browser history: opening one adds #its-id, Back closes it,
+// Forward opens it again, and a link to #its-id opens it. A field the reader opens is brought into view.
+const fields = [...document.querySelectorAll('.bbp > li[id] > details')];
+let quiet = 0;
+const bring = (li, smooth) => requestAnimationFrame(() => requestAnimationFrame(() => li.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })));
+const follow = () => {
+  const li = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const d = li && fields.includes(li.firstElementChild) ? li.firstElementChild : null;
+  if (!d && !(location.hash && li)) fields.forEach((f) => { if (f.open) { quiet++; f.open = false; } });
+  if (d && !d.open) { quiet++; d.open = true; }
+  if (d) { bring(li, false); setTimeout(() => bring(li, false), 600); }   // again once the pictures above have their size
+};
+fields.forEach((d) => d.addEventListener('toggle', () => {
+  // a closed field folds back into the grid; keep it on screen
+  if (!d.open && !fields.some((f) => f.open)) setTimeout(() => { const r = d.parentElement.getBoundingClientRect(); if (r.top < 80 || r.top > innerHeight - 120) d.parentElement.scrollIntoView({ block: 'center' }); }, 120);
+  if (quiet) { quiet--; return; }
+  const h = '#' + d.parentElement.id;
+  if (d.open) { if (location.hash !== h) history.pushState({ field: 1 }, '', h); bring(d.parentElement, true); }
+  else if (location.hash === h && !fields.some((f) => f.open)) {
+    if (history.state && history.state.field) history.back(); else history.replaceState(null, '', location.pathname + location.search);
+  }
+}));
+addEventListener('popstate', follow);
+if (fields.length) { history.scrollRestoration = 'manual'; if (location.hash) addEventListener('load', follow); }   // the fields place the page themselves
+
+// A sentence never runs from one column of a field's text into the next.
+import('./dither.js').catch(() => {});
+import('./sentence-columns.js').then((m) => m.sentenceColumns([...document.querySelectorAll('.bbp-text')])).catch(() => {});
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

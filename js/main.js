@@ -1,5 +1,7 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
 import * as A from './album.js';
+import { menuHistory } from './menu-history.js';
+import './dither.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader, setReaderNav } from './reader.js';
@@ -10,11 +12,14 @@ import { clamp, lerp, smoothstep } from './math.js';
 import { createActs, TIERS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
+import { soundControl, readVolume } from './sound-ui.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
 // The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
 if (!location.hash) location.replace('theatre.html');
+// The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
+if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
@@ -116,13 +121,21 @@ goBtn.addEventListener('click', () => {
   wantIn = true;
   if (ready) openPoster(); else gate.classList.add('waiting');
 });
-// Arriving by a room link (walk.html#pit from the index or the Menu) skips the entry step: sound stays off (the
-// sound button turns it on), graphics as last chosen, else Light on phones and small-memory devices.
-if (/^#(act1|act2|hall|versions|archive|auditorium|pit|backstage|rue|yours|guide|programme|walk)$/.test(location.hash)) {
-  let g = null; try { g = localStorage.getItem('wv-graphics'); } catch (e) { /* storage unavailable */ }
-  if (g !== 'full' && g !== 'light') g = (navigator.deviceMemory || 8) <= 4 || matchMedia('(pointer: coarse)').matches ? 'light' : 'full';
-  for (const [k, v] of [['sound', 'off'], ['graphics', g]]) { const r = gate.querySelector(`input[name="${k}"][value="${v}"]`); if (r) { r.checked = true; choice[k] = v; } }
+// The entry step comes first on every visit (js/gate.js keeps it for the other pages). Choices made on this device
+// come preselected. Arriving by a room link (walk.html#pit from the index or the Menu) in a visit that has already
+// chosen skips the step: the screen only shows the scene loading.
+const G = window.WVGate;
+{
+  const r = G ? G.remembered() : { sound: null, graphics: null };
+  for (const k of ['sound', 'graphics']) { const el = r[k] && gate.querySelector(`input[name="${k}"][value="${r[k]}"]`); if (el) { el.checked = true; choice[k] = r[k]; } }
+  refreshGate();
+}
+goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
+if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+|backstage\/[\w-]+)$/.test(location.hash)) {
+  gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
+  // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn && typeof Sound !== 'undefined') Sound.init(); }, { once: true, passive: true });
 }
 function becomeReady() {
   ready = true;
@@ -186,15 +199,23 @@ const pel = initPeletier({
 holdFocus([document.querySelector('.shell'), $('peletier')], () => pel.covering && !document.querySelector('[role="dialog"]:not(#gate):not(#peletier):not([hidden])'));
 PG.init(ANCHORS);
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
-initStories(document.getElementById('gs-list'), document.getElementById('bs-list'));
+initStories(document.getElementById('gs-list'), document.getElementById('bs-list'), document.getElementById('ps-list'), document.getElementById('hy-list'));
 initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
 function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
-const sndBtn = $('snd'), menu = $('menu'), menuBtn = $('menu-open');
+const menu = $('menu'), menuBtn = $('menu-open');
 let soundOn = false, menuFrom = null;
 try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
-function showSound() { sndBtn.setAttribute('aria-pressed', String(soundOn)); sndBtn.querySelector('.snd-state').textContent = soundOn ? 'on' : 'off'; }
+// The speaker and the volume line, as on every page (js/sound-ui.js), in place of the old Sound button.
+const sndCtl = soundControl({
+  on: soundOn,
+  onToggle: () => setSound(!soundOn),
+  onVolume: (v) => { if (typeof Sound !== 'undefined') Sound.volume(v); if (v > 0 && !soundOn) setSound(true); },
+});
+$('snd').replaceWith(sndCtl.el);
+if (typeof Sound !== 'undefined') Sound.volume(readVolume());
+function showSound() { sndCtl.show(soundOn); }
 // Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
 function setSound(on) {
   soundOn = on;
@@ -203,7 +224,6 @@ function setSound(on) {
   showSound();
 }
 showSound();
-sndBtn.addEventListener('click', () => setSound(!soundOn));
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -233,6 +253,10 @@ const ROUTES = {
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
+  // Lifar's book by its own link: the Archive, with the book already open.
+  lifar: () => { if (!gateDone) return; pel.open('archive'); const b = document.querySelector('.pel-book'); if (b) setTimeout(() => openReader(b), 1300); },   // after the entry fades (css .gate.gone, 1.2 s)
+  // One essay of the Archive by its own link (walk.html#essay-smith): the Archive, with that essay open.
+  essay: () => { if (!gateDone) return; const id = location.hash.slice(7); pel.open('archive'); setTimeout(() => { const b = document.querySelector(`#pel-archive [data-st="${CSS.escape(id)}"]`); if (b) b.click(); }, 1300); },
   act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
   guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
 };
@@ -242,11 +266,12 @@ function closeOverlays() {
 }
 setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
 // Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
-function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); return k !== 'station' && Object.hasOwn(ROUTES, k) ? k : null; }
+function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); if (/^essay-[\w-]+$/.test(k)) return 'essay'; if (/^backstage\/[\w-]+$/.test(k)) return 'backstage'; return k !== 'station' && k !== 'essay' && Object.hasOwn(ROUTES, k) ? k : null; }
 addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
 document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
+menuHistory(menu, openMenu, () => closeMenu());
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');
@@ -328,12 +353,13 @@ async function init() {
     if (safariUA && !light) { t.dpr = Math.min(t.dpr, 1.5); t.fd = 3; t.steps = Math.min(t.steps, 9); }   // Safari: same points, a lighter fill
     return t;
   };
-  // The painting the act is made of, credited in a small line above the scene bar.
+  // The painting the act is made of, credited in a small line above the scene bar, with how the scene is made.
+  const POINTS = 'Drawn in\u00a0points by\u00a0code, with depth estimated from the\u00a0print.';
   const credit = document.createElement('p');
   credit.className = 'act-credit';
   // Styled in css/main.css (13 px on an ink plate for contrast over the bright paintings).
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
-  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = t; } });
+  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = `${t} ${POINTS}`; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
   setProgress(0.8); await nextFrame();
   $('graphics-note').textContent = GFX_NOTE;

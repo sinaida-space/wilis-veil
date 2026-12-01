@@ -1,0 +1,35 @@
+// The sound control of the top bar on every page, as on the home page (js/nav-g.js): a speaker that turns the sound
+// off and on, and a volume line beside it, as on a phone. The level is shared by every page ('wv-nav-vol').
+// The page wires it to its own sound engine through onToggle (the speaker) and onVolume (the line, 0..1).
+const SPK = '<path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/>';
+
+export function readVolume() {
+  try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) return v; } catch (e) { /* storage unavailable */ }
+  return 0.7;
+}
+
+export function soundControl({ on = false, onToggle, onVolume }) {
+  const el = document.createElement('div');
+  el.className = 'wv-snd';
+  el.innerHTML = `<button type="button" class="wv-spk" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SPK}<path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="wv-vol" type="range" min="0" max="100" step="1" aria-label="Volume"><svg class="wv-loud" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SPK}<path d="M15 10a3 3 0 0 1 0 4M17.5 7.5a6.5 6.5 0 0 1 0 9M20 5a10 10 0 0 1 0 14"/></svg>`;
+  const btn = el.querySelector('.wv-spk'), line = el.querySelector('.wv-vol');
+  let vol = readVolume(), isOn = on;
+  function show(nowOn = isOn) {
+    isOn = nowOn;
+    const audible = isOn && vol > 0;
+    btn.setAttribute('aria-pressed', String(audible)); btn.setAttribute('aria-label', audible ? 'Sound on' : 'Sound off');
+    btn.classList.toggle('off', !audible);
+    line.value = String(Math.round(vol * 100)); line.style.setProperty('--v', `${vol * 100}%`);
+  }
+  btn.addEventListener('click', () => onToggle && onToggle());
+  line.addEventListener('input', () => {
+    vol = line.value / 100;
+    try { localStorage.setItem('wv-nav-vol', String(vol)); } catch (e) { /* storage unavailable */ }
+    if (onVolume) onVolume(vol);
+    show();
+  });
+  show();
+  return { el, btn, show, volume: () => vol };
+}
+
+// Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

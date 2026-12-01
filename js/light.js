@@ -8,6 +8,7 @@ const L = (t, u) => ({ t, u });
 const SRC = {
   gautier: L('Gautier, libretto, 1882', 'https://fr.wikisource.org/wiki/Giselle'),
   opera: L('Paris Opéra, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'),
+  peletierFocus: L('Paris Opéra, The Le Peletier Opera, the home of grand opera', 'https://www.operadeparis.fr/en/visits/exhibitions/grand-opera-1828-1867-history-made-spectacular/focus-the-le-peletier-opera-the-home-of-grand-opera'),
   peletier: L('Paris Opéra, Salle Le Peletier', 'https://www.operadeparis.fr/en/about/history/salle-le-peletier'),
   kaufmann: L('Architectonographie des théâtres, 2nd series, 1840', 'https://archive.org/details/architectonograp01donn'),
   moynet75: L('Moynet, L’envers du théâtre, 1875', 'https://archive.org/details/lenversdutheatre0000mjmo'),
@@ -195,7 +196,7 @@ const MOMENTS = [
   { year: '1873', level: 0.7, kind: 'life', name: 'Salle Le Peletier', who: 'The fire',
     quote: { t: '“Nearly everything was destroyed in the blaze”', by: 'The Paris Opéra' },
     lines: [
-      { act: 0, t: 'The Opéra dates the great fire to 28 October 1873. Sets, costumes and scores were lost.', s: [SRC.peletier] },
+      { act: 0, t: 'The Opéra’s history dates the great fire to 28 October 1873, its exhibition on the Salle Le Peletier to the night of 28 to 29 October. Sets, costumes and scores were lost.', s: [SRC.peletier, SRC.peletierFocus] },
       { act: 0, t: 'The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.', s: [SRC.peletier] },
       { act: 0, t: 'The Palais Garnier was not yet finished, so the company moved to the Salle Ventadour in the meantime.', s: [SRC.peletier] },
     ] },
@@ -403,7 +404,7 @@ async function init() {
     $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name;
     const kd = $('.ltp-kind'); kd.textContent = KIND[m.kind || 'light']; kd.dataset.kind = m.kind || 'light'; $('.ltp-who').textContent = m.who;
     $('.ltp-count span').textContent = `${i + 1} / ${n}`;
-    $('.ltp-prev').disabled = i === 0; $('.ltp-next').disabled = i === n - 1;
+    $('.ltp-prev').disabled = i === 0; const nx = $('.ltp-next'); nx.textContent = i === n - 1 ? 'Start over' : '→'; nx.setAttribute('aria-label', i === n - 1 ? 'Start over' : 'Next moment');
     let e = i; while (e > 0 && !M[e].era) e--;
     eras.forEach((b) => b.setAttribute('aria-current', String(+b.dataset.era === e)));
     ticks.forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
@@ -446,7 +447,7 @@ async function init() {
   ticks.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
   eras.forEach((b) => b.addEventListener('click', () => show(+b.dataset.era, true)));
   $('.ltp-prev').addEventListener('click', () => show(cur - 1, true));
-  $('.ltp-next').addEventListener('click', () => show(cur + 1, true));
+  $('.ltp-next').addEventListener('click', () => show(cur === n - 1 ? 0 : cur + 1, true));   // the last moment's button starts over
   P.addEventListener('keydown', (e) => {
     const d = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[e.key];
     if (d && !e.target.closest('.ltp-col')) { e.preventDefault(); step(d); }

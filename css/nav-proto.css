@@ -337,7 +337,7 @@ h1, h2, h3, p { margin: 0; }
 .pl-bottom { transform: translate(-50%, 0); }
 .pl-side { transform: translate(-50%, -50%); }
 .pl-left { transform: translate(-100%, -50%); text-align: right; }
-.pl-right { transform: translate(0, -50%); }
+.pl-right { transform: none; }   /* placed by its top edge (js/nav-plan.js), so a name keeps its place as its pages open */
 .pl-leads path { fill: none; stroke: rgba(207, 204, 197, 0.75); stroke-width: 1; opacity: 1; }
 .pl-side a { writing-mode: vertical-rl; }
 .gx.figure .pl-svg, .gx.figure .pl-names li { opacity: 0; transition-delay: 0s; transition-duration: 0.3s; }
@@ -372,7 +372,7 @@ h1, h2, h3, p { margin: 0; }
 .gx-sub a { display: block; text-decoration: none; font-weight: 500; padding: 4px 0; }
 .gx-sub a span { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--silver); }
 .gx-sub a:hover, .gx-sub a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-.gx-sub .you { display: block; font-style: normal; font-size: 13px; color: var(--t); }
+.gx-sub .you { display: block; font-style: normal; font-size: 13px; color: var(--t); background: none; padding: 0; margin: 2px 0 0; border-radius: 0; vertical-align: baseline; }   /* in a chapter's pages: a line in the chapter's tint, no pill */
 
 .fg-count { font-size: 13px; line-height: 18px; color: var(--grey); margin-bottom: 8px; }
 .fg-res li { border-top: 1px solid var(--rule, rgba(207, 204, 197, 0.2)); animation: sr-in 0.35s var(--ease-stage) both; }
@@ -536,10 +536,11 @@ h1, h2, h3, p { margin: 0; }
 /* The footer of the index: the full width on the 12-column grid, three even blocks and a legal line under them. */
 .gx .wv-foot { padding: 48px 40px calc(32px + env(safe-area-inset-bottom)); }
 .gx .wv-foot-grid { max-width: none; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; }
-.gx .wv-foot-grid > div:first-child { grid-column: 1 / 5; }
-.gx .wv-foot-grid > nav { grid-column: 5 / 9; }
-.gx .wv-foot-grid > nav ul { columns: 2; column-gap: 24px; }
-.gx .wv-foot-grid > div:last-child { grid-column: 9 / 13; }
+.gx .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+.gx .wv-foot-grid > nav { grid-column: 4 / 10; }
+.gx .wv-foot-grid > nav > ul { columns: 3; column-gap: 24px; }
+.gx .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+@media (max-width: 1023px) { .gx .wv-foot-grid > div:first-child { grid-column: 1 / 7; } .gx .wv-foot-grid > div:last-child { grid-column: 7 / 13; } .gx .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; } }
 .gx .wv-legal { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .gx .wv-legal p { max-width: none; }
 @media (max-width: 767px) {
@@ -558,23 +559,26 @@ h1, h2, h3, p { margin: 0; }
 .gx-search:focus-within::after { background: var(--paper); }
 .gx-search kbd { display: none; }
 .gx-snd { grid-column: 9 / 12; justify-self: end; display: flex; align-items: center; gap: 8px; color: var(--silver); }
-.gx-sound { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 24px; color: inherit; }
-.gx-sound:hover, .gx-sound:focus-visible { color: var(--paper); }
+.gx-sound, .nv-sound { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 24px; color: inherit; }
+.gx-sound:hover, .gx-sound:focus-visible, .nv-sound:hover, .nv-sound:focus-visible { color: var(--paper); }
 .gx-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .gx-snd .spk, .gx-loud path:first-child { fill: currentColor; }
-.gx-sound .x { opacity: 0; } .gx-sound.off .x { opacity: 1; }
-.gx-vol { -webkit-appearance: none; appearance: none; width: 112px; height: 24px; background: none; margin: 0; cursor: pointer; }
-.gx-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
-.gx-vol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
-.gx-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
-.gx-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
-.gx-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+.gx-sound .x, .nv-sound .x { opacity: 0; } .gx-sound.off .x, .nv-sound.off .x { opacity: 1; }
+.gx-vol, .nv-vol { -webkit-appearance: none; appearance: none; width: 112px; height: 24px; background: none; margin: 0; cursor: pointer; }
+.gx-vol::-webkit-slider-runnable-track, .nv-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.gx-vol::-moz-range-track, .nv-vol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.gx-vol::-webkit-slider-thumb, .nv-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
+.gx-vol::-moz-range-thumb, .nv-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
+.gx-vol:focus-visible, .nv-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
 .gx-top { position: sticky; top: 0; z-index: 30; background: #000; margin-top: calc(-24px - env(safe-area-inset-top)); padding-top: calc(24px + env(safe-area-inset-top)); }
+/* The bar's black runs into the side gutters too, so nothing scrolls past beside it. */
+.gx-top::before { content: ""; position: absolute; top: 0; bottom: 0; left: -100vw; right: -100vw; z-index: -1; background: #000; }
 .gx-brand .gx-mark, .gx-brand > span { transition: opacity 0.4s; }
 .gx:not(.scrolled) .gx-brand > :not(.nv-lily) { opacity: 0; }
 @media (max-width: 767px) {
   .gx-snd { grid-column: 3 / 4; } .gx-vol, .gx-loud { display: none; }
   .gx-search { grid-column: 1 / -1; }
+  .gx-search::after { display: none; }   /* on its own row Search sits between the rule above it and the bar's own rule: one line each */
   .gx-main { grid-row: 3; } .gx-fig { grid-row: 4; } .gx-cap { grid-row: 5; } .gx-foot { grid-row: 6; }
 }
 
@@ -698,8 +702,7 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
   clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease) 0.2s, opacity 0.4s var(--ease); }
 .gx.on .gx-intro { clip-path: inset(-10% -10% -10% -10%); }
 @media (min-width: 768px) {
-  .gx-main:has(.gx-ch.on) .gx-intro { display: none; }
-  .gx-list .gx-ch:not(.on) { display: none; }
+  .gx-list { display: none; }   /* the plan's names and their pages are the menu here: no chapter title repeated above */
   .gx.figure .pl-names li { opacity: 1; pointer-events: auto; }
   .gx.figure .pl-leads { opacity: 1; }   /* the leaders stay with their names on hover */
   .pl-names a { font-size: 19px; line-height: 24px; font-weight: 600; color: var(--paper); }
@@ -712,3 +715,56 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 @media (min-width: 768px) {
   .gx-intro { max-width: 13em; margin-bottom: 96px; font-size: clamp(28px, min(2.6vw, 4.6vh), 46px); }
 }
+
+/* The names are the menu (her note, 2026-11-30): resting on one unfolds its chapter's pages right under it and pushes
+   the names below down, so the pointer goes straight from the name to a page; the chapter's title stands large above.
+   The pages under the large title give way to these, so nothing ever lies on the names. */
+.pl-names li { transition: top 0.35s var(--ease-stage), opacity 0.7s 1.5s; }
+.pl-names .pl-name { padding: 2px 2px; }
+.pl-sub { position: absolute; top: 0; left: 100%; opacity: 0; translate: -8px 0; pointer-events: none; transition: opacity 0.2s, translate 0.25s var(--ease-stage); padding-left: 24px; }
+.pl-names li.open .pl-sub { opacity: 1; translate: 0 0; pointer-events: auto; }
+.pl-pages { padding: 0 0 0 16px; display: grid; gap: 4px; border-left: 1px solid var(--pl-tint, var(--rule)); white-space: nowrap; }
+.pl-names .pl-sub a { display: block; padding: 4px 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--paper); white-space: nowrap; }
+.pl-names .pl-sub a span { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--silver); }
+.pl-names li:not(.open) .pl-sub a { visibility: hidden; }
+.pl-names li.open > .pl-name { color: var(--pl-tint, var(--paper)); }
+.pl-sub a:hover, .pl-sub a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 768px) { .gx.plan-menu .gx-sub { display: none; } }
+/* The veil (js/nav-veil.js): until the mist has gathered, the drawing, its names and the caption wait. */
+.gx-fig canvas.gx-veil { z-index: 3; pointer-events: none; }
+.gx.veiled .pl-svg, .gx.veiled .pl-names, .gx.veiled .gx-cap { opacity: 0; pointer-events: none; }
+.gx.gathered .pl-svg, .gx.gathered .pl-names, .gx.gathered .gx-cap { transition: opacity 0.9s var(--ease-stage); }
+/* The cursor on the index: a moon-blue dot of Act II, drawn by the browser itself, so it never lags the hand. Over a
+   link it becomes a ring. */
+.gx { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='rgb(143,165,194)' stop-opacity='.95'/%3E%3Cstop offset='.35' stop-color='rgb(143,165,194)' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='rgb(143,165,194)' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='14' cy='14' r='14' fill='url(%23g)'/%3E%3Ccircle cx='14' cy='14' r='2.5' fill='rgb(232,239,250)'/%3E%3C/svg%3E") 14 14, auto; }
+.gx a, .gx button, .gx [role="button"], .gx label, .gx summary { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='rgb(143,165,194)' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='rgb(232,239,250)'/%3E%3C/svg%3E") 16 16, pointer; }
+/* A room's name grows under the hand, to the right (the layout keeps the room for it, js/nav-plan.js). */
+.pl-names .pl-name { display: inline-block; transform-origin: 0 50%; transition: transform 0.25s var(--ease-stage), translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s; }
+.pl-names .pl-name:hover { transition: transform 0.25s var(--ease-stage), translate 0.12s ease-out, color 0.2s; }
+.pl-names .pl-name:hover, .pl-names .pl-name:focus-visible, .pl-names li.open > .pl-name { transform: scale(1.42, 1.22); text-decoration: none; }
+/* A lens: the name under the hand stretches and grows, its neighbours swell a little. */
+.pl-names li:has(+ li > .pl-name:hover) > .pl-name, .pl-names li:hover + li > .pl-name { transform: scale(1.08); }
+/* The plan keeps room for the names, an open chapter's pages and the title above them; a short window scrolls instead of squeezing. */
+@media (min-width: 768px) { .gx[data-v="a"] .gx-in { height: auto; min-height: 100%; grid-template-rows: auto minmax(660px, 1fr) auto; } }
+@media (min-width: 768px) and (max-height: 720px) { .gx[data-v="a"] .gx-word { align-self: start; margin: 16px 0 0 -0.1em; } }
+@media (max-width: 767px) { .pl-sub { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pl-names li, .pl-sub { transition: none; } }
+
+/* The index opens with focus on its name (a dialog label), so no ring lands on the lily. */
+#ov-title:focus { outline: none; }
+/* The page's sound in the top bar over a page: the same switch and volume line as on the index. */
+.nv-snd { grid-column: auto; margin-right: 8px; }
+@media (max-width: 767px) { .nv-vol { display: none; } .nv-snd { margin-right: 0; } }
+/* The site map on the index: its groups flow in two columns and each group stays whole; the pages of a group stack. */
+.gx .wv-map > ul { display: block; columns: 3; column-gap: 24px; }
+.gx .wv-map > ul > li { padding-bottom: 10px; }
+.gx .wv-map > ul > li + li { margin-top: 0; }
+.gx .wv-map ul ul { display: block; columns: auto; }
+@media (max-width: 767px) { .gx .wv-map > ul { columns: 2; } }
+@media (max-width: 359px) { .gx .wv-map > ul { columns: 1; } }
+
+/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
+@media (min-width: 768px) { .gx .wv-foot-grid > nav > ul > li:nth-child(5), .gx .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+.gx .wv-foot-grid > nav > ul > li { break-inside: avoid; }
+@media (max-width: 767px) { .gx .wv-foot-grid > nav > ul { columns: 2; } }
+@media (max-width: 359px) { .gx .wv-foot-grid > nav > ul { columns: 1; } }

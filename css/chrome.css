@@ -9,7 +9,18 @@
 .wv-top a:focus-visible, .wv-foot a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 
 .wv-foot { margin-top: 128px; padding: 40px calc(var(--gutter) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(var(--gutter) + env(safe-area-inset-left)); border-top: 1px solid rgba(207, 204, 197, 0.18); color: var(--silver); font-size: 14px; line-height: 22px; }
-.wv-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; max-width: 60rem; }
+.wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; max-width: none; }
+/* Three parts on the twelve columns: the name (1 to 3), the site map in three even columns (4 to 9), contact (10 to 12).
+   Between tablet and laptop the map takes its own row; on a phone everything stacks and the map keeps two columns. */
+.wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+.wv-foot-grid > nav { grid-column: 4 / 10; }
+.wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
+.wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; }
+
+.wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+@media (max-width: 1023px) { .wv-foot-grid > div:first-child { grid-column: 1 / 7; } .wv-foot-grid > div:last-child { grid-column: 7 / 13; } .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 672px) { .wv-foot-grid { grid-template-columns: minmax(0, 1fr); } .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; } .wv-foot-grid > nav > ul { columns: 2; } }
+@media (max-width: 359px) { .wv-foot-grid > nav > ul { columns: 1; } }
 .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; letter-spacing: 0; color: var(--paper); }
 .wv-foot p, .wv-foot li { margin: 0; font-size: 14px; line-height: 22px; color: inherit; max-width: 36ch; }
 .wv-foot ul { list-style: none; margin: 0; padding: 0; }
@@ -17,7 +28,7 @@
 .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .wv-foot .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 0 0 6px; }
 /* The footer lily opens a playlist: drawn larger, with room round it, so it reads as something to press. */
-.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 16px 0 28px; }
+.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 0 0 28px; }
 /* The name stands as tall as the lily: at 37 px its letters rise about 27 px, the height of the drawn lily. The lily has no
    baseline, so it sits on the name's baseline by its bottom edge, and the tops meet. */
 .wv-foot .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
@@ -26,9 +37,8 @@
 /* Drawn large, the lily needs a heavier line to stand beside the bold name. */
 .wv-foot .wv-brand .lily .o { stroke-width: 2; } .wv-foot .wv-brand .lily .h { stroke-width: 1; }
 .wv-foot .wv-ver { margin-top: 10px; color: var(--grey); font-size: 12px; }
-.wv-legal { max-width: 60rem; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(207, 204, 197, 0.12); color: var(--grey); font-size: 12px; line-height: 18px; }
+.wv-legal { max-width: none; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(207, 204, 197, 0.12); color: var(--grey); font-size: 12px; line-height: 18px; }
 .wv-legal p { max-width: 78ch; font-size: 12px; line-height: 18px; }
-@media (max-width: 672px) { .wv-foot-grid { grid-template-columns: 1fr; } }
 @media print { .wv-top { display: none; } .wv-foot { color: #000; } }
 @media (max-width: 600px) { .wv-top { position: static; } .wv-top ul { gap: 0 16px; } }
 /* D3: the lily beside the wordmark */
@@ -121,3 +131,13 @@ html.sr-open { overflow: hidden; }
 .print { filter: url(#print); }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */
+
+/* The site map in the footer: every chapter with its pages, one grouped column. */
+.wv-map > ul > li + li { margin-top: 10px; }
+.wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+/* A long group of the site map may go on in the next column; its heading never stays behind alone. */
+.wv-map .wv-map-h { break-after: avoid; } .wv-map li li { break-inside: avoid; }
+
+/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
+@media (min-width: 673px) { .wv-foot-grid > nav > ul > li:nth-child(5), .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+.wv-foot-grid > nav > ul > li { break-inside: avoid; }

@@ -2,7 +2,7 @@
  * Act II at night: the Wilis make Albert dance. Tap, click or press Space and he leaps; let him sink and the
  * gravestones and crosses below, or the tree crowns above, end the dance. Endless; the count is kept for this
  * visit only (nothing is stored).
- * Opened by: dance() in the console, a click on "Act II" in the paper theatre, three clicks on a cross
+ * Opened by: dance() in the console, a click on "Act II" in the theatre, three clicks on a cross
  * (the marble cross note in the theatre and on the walk), or openDance() from any module.
  * Music: Adam, Giselle (1841), No. 16, the animato after Myrtha refuses Giselle's plea for Albert, read by eye
  * from the 1841 piano score (printed p. 101) and arranged as a chip loop: pulse lead, triangle bass, noise.

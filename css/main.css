@@ -54,6 +54,7 @@ a { color: inherit; }
 .bar button[aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
 .bar button[aria-disabled="true"] { color: var(--grey); cursor: default; }
 .credit { padding: var(--bl) 0; white-space: nowrap; }
+#text .credit { white-space: normal; }   /* the text version: long picture credits wrap inside the column */
 
 /* The poster */
 .overlay { position: fixed; inset: 0; z-index: 2; overflow: hidden; opacity: 1; transition: opacity 1.8s ease, visibility 0s; }
@@ -70,6 +71,11 @@ a { color: inherit; }
   color: var(--paper);
 }
 .title span { display: block; }
+/* A name of several words lies across the top at an accent size; only a single word stands up the edge. The details
+   then start at the gutter, under it. */
+.poster:has(.title-h) { --cols: 0; --hT: clamp(56px, 9vw, 140px); }
+.title.title-h { writing-mode: horizontal-tb; transform: none; bottom: auto; left: var(--gutter); top: calc(var(--bl) * 7 + env(safe-area-inset-top)); padding-top: 0; font-size: var(--hT); line-height: 0.9; }
+.poster:has(.title-h) .details { left: var(--gutter); top: calc(var(--bl) * 7 + env(safe-area-inset-top) + var(--hT) * 0.9 + var(--bl) * 4); }
 
 /* Details, upper left, beside the title */
 .details {
@@ -168,12 +174,13 @@ a { color: inherit; }
 .hud { position: fixed; right: 12px; top: 56px; z-index: 4; font: 500 11px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--paper); background: rgba(0, 0, 0, 0.75); padding: 6px 9px; pointer-events: none; }
 
 /* Privacy and other reading pages */
-html:has(body.doc), body.doc { height: auto; overflow: auto; }
+html:has(body.doc) { height: auto; overflow: auto; }
+body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so sticky parts (the contents on the text version) hold */
 .doc-main { max-width: 40rem; padding: calc(var(--bl) * 10) var(--gutter) calc(var(--bl) * 12); margin: 0 auto 0 calc(var(--gutter) + 6vw); }
 .doc-back { display: inline-block; font-size: 15px; font-weight: 600; margin-bottom: calc(var(--bl) * 6); text-underline-offset: 3px; }
 .doc h1:where(:not(.vs *)) { font-size: clamp(56px, 10vw, 120px); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; margin-bottom: calc(var(--bl) * 2); }
 .doc h2:where(:not(.vs *)) { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.01em; margin: calc(var(--bl) * 6) 0 calc(var(--bl) * 1.5); }
-.doc p:where(:not(.vs *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
+.doc p:where(:not(.vs *, .gate *)) { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 2); max-width: 62ch; }
 .doc p.updated:where(:not(.vs *)) { color: var(--silver); font-size: 15px; }
 .doc p a:where(:not(.vs *)) { text-underline-offset: 3px; }
 
@@ -380,6 +387,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-text, .pel-title, .pel-enter { transition: opacity 0.8s ease, visibility 0s; }
 .pel.risen .pel-text, .pel.risen .pel-title, .pel.risen .pel-enter { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
 .pel.risen[data-phase="fly"] .pel-rooms, .pel.risen[data-phase="rising"] .pel-rooms { opacity: 0.35; }
+.pel.pel[data-phase="room"] .pel-title, .pel.pel[data-phase="room"] .pel-title + .pel-text { opacity: 0; visibility: hidden; }   /* inside a room the hall's own name and note step out of the way */
 /* Inside the hall and its rooms the room list is the Menu's job (her note 75): the column steps away. */
 .pel.risen .pel-act.pel-act { display: none; }
 /* In the hall the list becomes a column of the page: full height, paper, a rule on its right. The view sits beside it. */
@@ -407,6 +415,7 @@ html:has(body.doc), body.doc { height: auto; overflow: auto; }
 .pel-plates figure { margin: 0; }
 .pel-plates img { display: block; width: 100%; height: auto; filter: grayscale(1) contrast(1.04); background: #dedbd5; }
 .pel-plates figcaption { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--pi); font-size: 10.5px; line-height: 1.4; color: var(--pg); }
+.pel-nextroom { display: flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .pel-back { margin-top: 20px; font-size: 13px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; }
 .pel.nogl .pel-plan { display: none; }
 
@@ -616,6 +625,22 @@ body:has(.pel:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; }   /* 
 .shell a, .shell button { pointer-events: auto; display: inline-block; min-height: 44px; padding: 13px 0; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; }
 .shell-mark { font-weight: 800; letter-spacing: -0.02em; }
 .shell-r { display: flex; gap: 24px; }
+/* The sound control of the top bar on every page (js/sound-ui.js): a speaker and a volume line, as on the home page. */
+.wv-snd { display: flex; align-items: center; gap: 8px; color: var(--silver); }
+.wv-spk { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 44px; padding: 0; color: inherit; background: none; border: 0; cursor: pointer; }
+.wv-spk:hover, .wv-spk:focus-visible { color: var(--paper); }
+.wv-spk:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.wv-snd svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wv-snd .spk, .wv-loud path:first-child { fill: currentColor; }
+.wv-spk .x { opacity: 0; } .wv-spk.off .x { opacity: 1; }
+.wv-vol { -webkit-appearance: none; appearance: none; width: 112px; height: 24px; background: none; margin: 0; cursor: pointer; }
+.wv-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 70%), rgba(207, 204, 197, 0.22) var(--v, 70%)); }
+.wv-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
+.wv-vol::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
+.wv-vol:focus-visible { outline: 1px solid var(--paper); outline-offset: 4px; }
+@media (max-width: 767px) { .wv-vol, .wv-loud { display: none; } }
+
 .snd-state { display: inline-block; min-width: 1.8em; }
 #snd[aria-pressed="true"] .snd-state { text-decoration: underline; text-underline-offset: 3px; }
 .shell :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
@@ -1035,6 +1060,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
 .atlas-tabs button[hidden] { display: none; }
 
+/* A visit that has already chosen: the walk's gate only shows the scene loading. */
+.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
+
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
@@ -1060,6 +1088,32 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .sm header { margin: -12px -16px 10px; padding: 8px 16px; top: -12px; }
 }
 .st-prose { grid-column: 1 / 10; max-width: 40em; }
+/* Essays on the 12-column grid: the index in columns 1 to 3, a column of air, the essay in 5 to 10, the margin notes in
+   11 and 12, each note level with its block. A one-sentence lede opens the essay; each block opens with its key sentence. */
+@media (min-width: 721px) {
+  .vs-story .vs-panel { grid-column: 5 / 13; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .vs-story .vs-panel > * { grid-column: 1 / 7; }
+  .vs-story .vs-panel > .vs-k, .vs-story .vs-panel > h2 { grid-column: 1 / -1; }
+  .vs-story .st-prose { grid-column: 1 / -1; max-width: none; display: grid; grid-template-columns: subgrid; row-gap: 22px; }
+  .vs-story .st-b { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .vs-story .st-b > p:first-child { grid-column: 1 / 7; }
+  .vs-story .st-m { grid-column: 7 / 9; }
+}
+.st-lede { margin: 0; font-size: clamp(22px, 2vw, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+.st-b { display: grid; row-gap: 10px; }
+.st-b + .st-b { margin-top: 22px; }
+.st-b > p:first-child { margin: 0; }
+@media (min-width: 721px) { .vs-story .st-b + .st-b { margin-top: 0; } }
+.st-b strong { font-weight: 700; }
+/* A quotation inside an essay block: the original lines, a translation, the citation. On the grid it sits under the
+   block's text, and the margin note stays level with the key sentence. */
+.st-q { margin: 0; padding-left: 16px; border-left: 1px solid var(--pi); font-style: normal; }
+.st-prose .st-q p, .st-q p { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-style: normal; }
+.st-q footer { font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (min-width: 721px) { .vs-story .st-q { grid-column: 1 / 7; } .vs-story .st-b > .st-m { grid-row: 1; } }
+.st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
+.st-m b { color: var(--pi); font-weight: 600; }
+.st-m a { color: inherit; text-underline-offset: 3px; }
 .st-prose p { margin: 0 0 16px; font-size: 17px; line-height: 26px; text-wrap: pretty; }
 .st-fig { margin: 0; max-width: 520px; }
 .st-fig img { display: block; width: 100%; height: auto; }
@@ -1363,6 +1417,18 @@ html.reduce .pel-fig img { transition: none; }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { filter: grayscale(1) contrast(1.06) drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)); }
   .pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { color: rgba(207, 204, 197, 0.72); text-align: center; max-width: 60ch; margin: 10px auto 0; }
 }
+/* The orchestra pit and Rue Le Peletier on a wide screen: the page's picture fills the whole room behind the pit's points, dimmed and fading
+   towards the panel, and the panel widens to a reading measure. The points (and the pit's clef) stay live over the picture. */
+@media (min-width: 1100px) and (orientation: landscape) {
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) { width: clamp(440px, 36vw, 600px); padding: 14px 24px 24px; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig { animation: wv-in 1s 0.4s ease backwards; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: 0; transform: none;
+    right: calc(clamp(440px, 36vw, 600px) + var(--g)); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig .fr { position: absolute; inset: 0; height: auto; background: none;
+    -webkit-mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-image: linear-gradient(to right, #000 55%, transparent), linear-gradient(to top, transparent, #000 18%); mask-composite: intersect; -webkit-mask-composite: source-in; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img { object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.1) brightness(0.9); }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig img.on { opacity: 0.42; }
+  .pel-sec.pel-room:not(#pel-auditorium):not(#pel-backstage) .pel-fig figcaption { position: absolute; left: var(--g); bottom: var(--g); max-width: 52ch; margin: 0; text-align: left; color: rgba(207, 204, 197, 0.72); }
+}
 /* Her rule: a heading is never smaller than the body text it heads. Room labels match the body; fact headings sit above it. */
 .pel-room > h3 { font-size: 15px; line-height: 20px; }
 .pel-room .pel-sp h4, .pel-room .atlas-card h5, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
@@ -1508,9 +1574,9 @@ html.reduce .ltp .set { animation: none; }
 .pel-orch { margin-top: 8px; }
 
 /* Pit: the inline switch that turns sound on when it is off. */
-.pel .pel-ores .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
-.pel .pel-ores .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
-.pel .pel-ores .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.pel .pel-ores .pel-snd-on, .pel .pel-motif-res .pel-snd-on { display: block; margin-top: 8px; padding: 9px 12px 8px; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 1px currentColor; cursor: pointer; }
+.pel .pel-ores .pel-snd-on:hover, .pel .pel-motif-res .pel-snd-on:hover { background: rgba(0, 0, 0, 0.06); }
+.pel .pel-ores .pel-snd-on:focus-visible, .pel .pel-motif-res .pel-snd-on:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
 /* The walk hint on the ink plate the painting credit uses, 13 px, readable over any print. */
 .hint, .night .hint { font-size: 13px; line-height: 18px; color: #cfccc5; background: rgba(11, 11, 11, 0.72); padding: 5px 10px 4px; border-top: 0; text-shadow: none; }
@@ -1552,7 +1618,18 @@ body:has(.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidde
 body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; visibility: visible; }
 .pg-sheet, .rd-sheet { padding-top: calc(56px + env(safe-area-inset-top)) !important; }
 .pg .wv-foot, .rd .wv-foot { grid-column: 1 / -1; margin-top: 64px; padding: 32px 0 0; border-top: 1px solid var(--pi); color: var(--pg); font-size: 14px; line-height: 22px; }
-.pg .wv-foot-grid, .rd .wv-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; max-width: 60rem; }
+:is(.pg, .rd) .wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; max-width: none; }
+/* Three parts on the twelve columns: the name (1 to 3), the site map in three even columns (4 to 9), contact (10 to 12).
+   Between tablet and laptop the map takes its own row; on a phone everything stacks and the map keeps two columns. */
+:is(.pg, .rd) .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+:is(.pg, .rd) .wv-foot-grid > nav { grid-column: 4 / 10; }
+:is(.pg, .rd) .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
+:is(.pg, .rd) .wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; }
+
+:is(.pg, .rd) .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+@media (max-width: 1023px) { :is(.pg, .rd) .wv-foot-grid > div:first-child { grid-column: 1 / 7; } :is(.pg, .rd) .wv-foot-grid > div:last-child { grid-column: 7 / 13; } :is(.pg, .rd) .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 672px) { :is(.pg, .rd) .wv-foot-grid { grid-template-columns: minmax(0, 1fr); } :is(.pg, .rd) .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; } :is(.pg, .rd) .wv-foot-grid > nav > ul { columns: 2; } }
+@media (max-width: 359px) { :is(.pg, .rd) .wv-foot-grid > nav > ul { columns: 1; } }
 .pg .wv-foot h2, .rd .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; color: var(--pi); }
 .pg .wv-foot p, .pg .wv-foot li, .rd .wv-foot p, .rd .wv-foot li { margin: 0; max-width: 36ch; }
 .pg .wv-foot ul, .rd .wv-foot ul { list-style: none; margin: 0; padding: 0; }
@@ -1563,7 +1640,6 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .pg .wv-brand .lily .o, .rd .wv-brand .lily .o { stroke-width: 2; } .pg .wv-brand .lily .h, .rd .wv-brand .lily .h { stroke-width: 1; }
 .pg .wv-brand span, .rd .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
 .pg .wv-ver, .rd .wv-ver { margin-top: 10px; font-size: 12px; }
-@media (max-width: 700px) { .pg .wv-foot-grid, .rd .wv-foot-grid { grid-template-columns: 1fr; } }
 /* Phones: more air between the blocks of the walk's pages and the reading pages. */
 @media (max-width: 760px) {
   .pg-sheet, .rd-sheet { row-gap: 56px; }
@@ -1572,3 +1648,94 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   .doc-main h2 { margin-top: calc(var(--bl) * 6); }
   .doc-main h3 { margin-top: calc(var(--bl) * 4); }
 }
+
+/* The site map in the footer of the walk (css/chrome.css has the same for the other pages). */
+.pel .wv-map > ul > li + li, .wv-foot .wv-map > ul > li + li { margin-top: 10px; }
+.wv-foot .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+
+/* The clef's question (js/peletier.js askGramophone): a small paper box over the pit. */
+.pel-ask { position: fixed; inset: 0; margin: auto; height: fit-content; max-width: min(92vw, 380px); padding: 20px 20px 16px; border: 0; background: var(--paper, #cfccc5); color: #000; font: inherit; font-size: 16px; line-height: 24px; }
+.pel-ask::backdrop { background: rgba(0, 0, 0, 0.55); }
+.pel-ask p { margin: 0 0 16px; }
+.pel-ask-b { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.pel-ask-go { font-weight: 600; color: inherit; padding: 9px 12px 8px; box-shadow: inset 0 0 0 1px currentColor; text-decoration: none; }
+.pel-ask-go:hover { background: rgba(0, 0, 0, 0.06); }
+.pel-ask-no { font: inherit; color: inherit; background: none; border: 0; padding: 9px 4px 8px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pel-ask :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* ---------- Hypothesis essays: label, evidence, figures, open questions ---------- */
+.hy-tag { font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pi); }
+.hy-h { margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 700; padding-top: 6px; border-top: 1px solid var(--pi); }
+.hy-q ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.hy-q li { padding-left: 18px; position: relative; }
+.hy-q li::before { content: '?'; position: absolute; left: 0; font-weight: 700; color: var(--pi); }
+
+/* ---------- Archive: a full Swiss page over the theatre, in the look of the Menu ---------- */
+#pel-archive.pel-arch { position: fixed; inset: 0; z-index: 9; width: auto; max-height: none; overflow-y: auto; border: 0; animation: wv-rise 0.5s ease both;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-content: start;
+  padding: calc(64px + env(safe-area-inset-top)) var(--g) calc(var(--g) + env(safe-area-inset-bottom)); background: var(--pp); color: var(--pi); }
+#pel-archive.pel-arch[hidden] { display: none; }
+.pel-arch .arch-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pel-arch .arch-head .pel-back { margin: 0; padding: 0; min-height: 0; background: none; border: 0 !important; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; color: inherit; }
+.pel-arch .arch-title { grid-column: 1 / 13; margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px) !important; line-height: 0.8 !important; font-weight: 800; letter-spacing: -0.055em; }
+.pel-arch .arch-lib { grid-column: 1 / 4; }
+.pel-arch .arch-main { grid-column: 4 / 13; }
+.pel-arch .arch-h { margin: 0 0 6px; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pel-arch .arch-main .arch-h + .arch-list { margin-top: 0; }
+.pel-arch .arch-main .arch-list + .arch-h { margin-top: 40px; }
+.pel-arch .arch-note { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.pel-arch .arch-lib ul { list-style: none; margin: 0; padding: 0; }
+.pel-arch .arch-lib li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
+.pel-arch .arch-lib button, .pel-arch .arch-lib a { display: block; width: 100%; margin: 0; padding: 10px 0; text-align: left; font: inherit; font-size: 19px !important; line-height: 24px; font-weight: 700 !important; color: inherit; background: none; border: 0 !important; text-decoration: none; cursor: pointer; transition: padding 0.25s ease; }
+.pel-arch .arch-sub { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--pg); }
+.pel-arch .arch-list { border-top: 0; font-size: inherit; }
+.pel-arch .arch-list button { align-items: baseline; padding: 10px 0; }
+.pel-arch .arch-list button b { font-size: clamp(22px, 2.6vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+.pel-arch .arch-list button span { font-size: 13px; line-height: 18px; text-align: right; max-width: 40%; }
+.pel-arch .arch-lib button:hover, .pel-arch .arch-lib a:hover, .pel-arch .arch-list button:hover { padding-left: 10px; }
+.pel-arch .arch-plates { grid-column: 1 / 13; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }
+.pel-arch .arch-plates figcaption { font-size: 12px; }
+.pel-booktag { display: none !important; }   /* the floating book in the scene: the Library opens it now */
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  #pel-archive.pel-arch { --g: 16px; column-gap: 16px; row-gap: 24px; padding-top: calc(56px + env(safe-area-inset-top)); }
+  .pel-arch .arch-lib, .pel-arch .arch-main { grid-column: 1 / 13; }
+  .pel-arch .arch-main { grid-row: 3; } .pel-arch .arch-lib { grid-row: 4; }
+  .pel-arch .arch-list button { flex-direction: column; gap: 4px; }
+  .pel-arch .arch-list button span { text-align: left; max-width: none; }
+  .pel-arch .arch-plates { grid-template-columns: 1fr; }
+}
+/* An essay opens as a window over the Archive: the Archive stays visible around it, dimmed. */
+@media (min-width: 721px) and (orientation: landscape), (min-width: 901px) {
+  #stories.vs { background: rgba(11, 11, 11, 0.55); padding: calc(64px + env(safe-area-inset-top)) var(--g) var(--g); }
+  #stories .vs-sheet { background: var(--pp); max-width: 1440px; margin: 0 auto; min-height: auto; padding: 24px 32px 32px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6); }
+}
+#stories .vs-close { font-weight: 700; }
+
+/* site map groups may continue in the next column; a heading never stays behind alone */
+.wv-foot .wv-map .wv-map-h { break-after: avoid; } .wv-foot .wv-map li li { break-inside: avoid; }
+
+/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
+@media (min-width: 673px) { :is(.pg, .rd) .wv-foot-grid > nav > ul > li:nth-child(5), :is(.pg, .rd) .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+:is(.pg, .rd) .wv-foot-grid > nav > ul > li { break-inside: avoid; }
+
+/* Dithered pictures (js/dither.js): the dots lie over the picture and dissolve on hover, or on a tap in an opened field */
+.dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity 0.9s ease; }
+@media (hover: hover) { :is(summary, figure):hover > .dz { opacity: 0; } }
+.dz-clear > .dz { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dz { transition: none; } }
+
+/* The contents rail of a long reading page (js/doc-rail.js), drawn like the rail of From the other side:
+   wide screens only, the text column moves right to make room. */
+.doc-rail { display: none; }
+@media (min-width: 1200px) {
+  .has-rail .doc-main { margin-left: calc(var(--gutter) + 280px); }
+  .doc-rail { display: block; position: fixed; z-index: 5; left: var(--gutter); top: calc(var(--bl) * 10 + env(safe-area-inset-top)); width: 232px;
+    max-height: calc(100svh - var(--bl) * 14); overflow-y: auto; scrollbar-width: none; transition: opacity 0.6s ease, visibility 0s; }
+  .doc-rail.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+  .doc .doc-rail ol { list-style: none; margin: 0; padding: 0; max-width: none; }
+  .doc .doc-rail li { margin: 0; max-width: none; font-size: 13px; line-height: 1.25; }
+  .doc-rail a { display: block; position: relative; padding: 3px 0 3px 22px; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; transition: color 0.35s ease; }
+  .doc-rail a:hover, .doc-rail a:focus-visible, .doc-rail a.on { color: var(--paper); }
+  .doc-rail a.on::before { content: ""; position: absolute; left: 4px; top: 0.75em; width: 6px; height: 6px; background: currentColor; }
+}
+@media (min-width: 1200px) and (prefers-reduced-motion: reduce) { .doc-rail, .doc-rail a { transition: none; } }
