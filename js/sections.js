@@ -87,7 +87,7 @@ export const SECTIONS = [
       },
       {
         h: "The fire",
-        body: "The hall burned in the great fire of 28 October 1873. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.",
+        body: "The hall burned in the great fire of 1873: the Opéra’s history dates it to 28 October, its exhibition on the Salle Le Peletier to the night of 28 to 29 October. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.",
         sources: [S.opera, S.operaFocus],
       },
       {

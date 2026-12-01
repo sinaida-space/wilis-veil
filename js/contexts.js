@@ -64,6 +64,9 @@ const S = {
   tower: W('Tower Hamlets Council, The Tower Hamlets context', 'https://www.towerhamlets.gov.uk/FAQs/Integrated-Commissioning/Marketing-Position-Statement/The-Tower-Hamlets-context.aspx'),
   unnews: W('UN News (2025, March), Fast fashion', 'https://news.un.org/en/story/2025/03/1161636'),
   westphal: W('Westphal, M. (2016, September 30), Why Akram Khan made Giselle into a ballet about migrant workers, ArtsJournal', 'https://www.artsjournal.org/?p=103174'),
+  benois: W('Benois de la Danse (n.d.), Mats Ek', 'https://benois.theatre.ru/english/participants/laureates/ek/'),
+  dconsort: W('Dance Consortium (n.d.), Mats Ek', 'https://danceconsortium.com/?p=652'),
+  sanders: W('Sanders, L. (2003), Akram Khan, Akram Khan Company', 'https://www.akramkhancompany.net/?p=9589'),
   wos: W('WhatsOnStage (2018, April 17), Akram Khan interview', 'https://www.whatsonstage.com/london-theatre/news/akram-khan-giselle-strong-woman-interview-xenos_46261.html'),
   csm84: W('Willis, M. E. (1984, August 9), Dance Theater of Harlem in London, The Christian Science Monitor', 'https://csmonitor.com/1984/0809/080907.html'),
   wnyc: W('WNYC Studios, The New Yorker Radio Hour, Giselle: rebuilding ballet', 'https://wnycstudios.org/podcasts/tnyradiohour/segments/giselle-rebuilding-ballet'),
@@ -108,13 +111,13 @@ export const CONTEXTS = {
   ek: { parts: [
     { h: 'Ek and the Cullberg Ballet', p: [
       'The Cullberg Ballet was founded in 1967 by the choreographer Birgit Cullberg as part of Riksteatern, the Swedish national touring theatre, with an ensemble that could tour all of Sweden and abroad; under her it became known for dramatic, often politically coloured works in which dance mirrored society and inner conflict (Cullberg, n.d.-b). Her son Mats Ek, born in 1945 in Malmö, was the son of the actor Anders Ek (Jones, 2023). He began in theatre and experimental animation theatre before joining his mother’s company, which Sörenson calls the first contemporary touring company in Sweden (Sörenson, 2016).',
-      'He took over as artistic director in 1981 and reinterpreted classical ballets “with contemporary social perspectives”; the company writes that in his Giselle princes could become care staff, heroines mentally ill and the court a hospital, which brought ballet closer to everyday reality (Cullberg, n.d.-b; translated from Swedish).'] },
+      'The company dates his appointment as artistic director to 1981 (Cullberg, n.d.-b); other accounts have him share the direction with Birgit Cullberg from 1978 (Benois de la Danse, n.d.) or 1980 (Dance Consortium, n.d.) and lead alone from 1985 until 1993. He reinterpreted classical ballets “with contemporary social perspectives”; the company writes that in his Giselle princes could become care staff, heroines mentally ill and the court a hospital, which brought ballet closer to everyday reality (Cullberg, n.d.-b; translated from Swedish).'] },
     { h: 'In Ek’s own words', p: [
       'Before the 1982 premiere Ek wrote that Giselle is one of the oldest surviving ballets, and its music, libretto and much of its choreography have stayed intact, so it still tells a great deal about its time. What had held him since he first saw it were its strong oppositions: the realism of Act I in a peasant village against the dreamlike romanticism of Act II in a night forest among menacing spirits; castle and cottage; the individual and the group. Giselle, set apart by her oversensitivity, takes no part in the village work, and among the Wilis she alone is still tormented by love for the man whose betrayal drove her to madness and death; she becomes the point where high and low, life and death meet in a union that “tears her apart, but creates a human being”. “My version is an attempt to shape the story anew” (Cullberg, n.d.-a; translated from Swedish).',
       'In Paris in 1984 he said: “It is an old ballet, but I love fairy tales, and its psychological and social character seems very modern to me. I made this new ballet to show the path I want to take” (INA, n.d.-b; translated from French). For the film release he added that Giselle is about love, which in the old version conquers death: “That differs in mine. But love remains the main thing” (C Major, n.d.).'] },
     { h: 'How it was received', p: [
       'Swedish critics accused Ek of destroying the beauty of the classic with flexed feet, movement close to the floor and physical love between the lovers (Sörenson, 2016). Ek: “Some of the critics in Sweden understood my Giselle, some not”; his most encouraging reviews came on tour, in Germany, France and Italy (Sörenson, 2016). In Paris, at the Théâtre de la Ville in 1984, it struck “like a bomb”, with cries of scandal and of genius (INA, n.d.-a). It entered the repertoire of the Paris Opéra in June 1993 (INA, n.d.-a). The Cullberg counts Giselle among its most iconic works, the longest in its repertoire and the most performed (Cullberg, n.d.-a).'] },
-  ], sources: [S.cullbergA, S.cullbergB, S.jones, S.sorenson, S.inaA, S.inaB, S.cmajor] },
+  ], sources: [S.cullbergA, S.cullbergB, S.benois, S.dconsort, S.jones, S.sorenson, S.inaA, S.inaB, S.cmajor] },
 
   dth: { parts: [
     { h: 'Arthur Mitchell', p: [
@@ -132,7 +135,7 @@ export const CONTEXTS = {
 
   khan: { parts: [
     { h: 'Khan and kathak', p: [
-      'Kathak is one of the main forms of classical dance in India, indigenous to northern India and shaped by both Hindu and Muslim cultures; it is known for intricate footwork and rhythmic patterns that the dancer articulates by controlling about a hundred ankle bells, and it takes its movements from life and stylises them (Britannica, 2026). Khan trained in kathak from the age of eight with Sri Pratap Pawar and became his disciple (WhatsOnStage, 2018).',
+      'Kathak is one of the main forms of classical dance in India, indigenous to northern India and shaped by both Hindu and Muslim cultures; it is known for intricate footwork and rhythmic patterns that the dancer articulates by controlling about a hundred ankle bells, and it takes its movements from life and stylises them (Britannica, 2026). Khan trained in kathak from the age of eight with Sri Pratap Pawar and became his disciple (WhatsOnStage, 2018); Lorna Sanders, in a profile on his company’s site, writes that his mother took him to Pawar when he was seven (Sanders, 2003).',
       'Tamara Rojo became director of English National Ballet in 2012 and three years later commissioned him to make a new Giselle; it was first performed in Manchester in 2016 (Homans, 2019). Khan chose to keep the classical vocabulary and change it so it becomes “contemporary and relevant to me”, and wanted Giselle to be “a strong leader”, having grown up “with a very feminist mother” (WhatsOnStage, 2018).'] },
     { h: 'Why him', p: [
       'Three artistic directors asked him to make Giselle within the same month, and Tamara Rojo was the fourth (Berkeley News, 2019). Critics who had known him for years asked: “Why are you doing Giselle?” He answered: “Because I was asked to and I said, yeah.” They pressed: “But, why you?” In his words: “And that really made me think, ‘This is a reason to do Giselle’” (Khan in Berkeley News, 2019).',
@@ -149,7 +152,7 @@ export const CONTEXTS = {
       'In March 2025 the UN Secretary-General warned that the equivalent of one garbage truck of clothing is burned or sent to landfill every second, and that the fashion industry is responsible for up to 8 per cent of global greenhouse gas emissions (UN News, 2025).'] },
     { h: 'The score', p: [
       'Vincenzo Lamagna, Khan’s long-term collaborator, adapted the score from Adolphe Adam’s; sets and costumes are by Tim Yip and lighting by Mark Henderson (Akram Khan Company, n.d.). Lamagna: “Akram Khan found certain parts that he connected with and my job was to create a whole new score around these parts” (English National Ballet, 2024). For the mad scene he built the music on four chords, repeated “in a very mantra way”; the first sound is a taiko drum, which for Lamagna evokes something industrial (English National Ballet, 2024; WNYC, n.d.). Khan’s rule was that Lamagna “had to use 80 per cent of the original music. It had to be there like a ghost” (WhatsOnStage, 2018).'] },
-  ], sources: [S.akc, S.akcProd, S.berkeley, S.britannica, S.wos, S.homans, S.westphal, S.govuk, S.tower, S.siddiqi, S.hrw, S.ilo, S.iloChron, S.ccc, S.liber, S.unnews, S.enbScore, S.wnyc] },
+  ], sources: [S.akc, S.akcProd, S.berkeley, S.britannica, S.sanders, S.wos, S.homans, S.westphal, S.govuk, S.tower, S.siddiqi, S.hrw, S.ilo, S.iloChron, S.ccc, S.liber, S.unnews, S.enbScore, S.wnyc] },
 
   ratmansky: { parts: [
     { h: 'Ratmansky’s productions', p: [
