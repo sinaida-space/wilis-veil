@@ -631,12 +631,16 @@ const Lab = (() => {
     archive: { level: 2.7, name: 'Archive: reading room', note: 'Close at the desk: pages turned, riffled and smoothed, a card drawer, a ribbon, a box, pencil and pen, a lens; steps on parquet, the clock, rain at the window; now and then a theme far off.',
       start(S) {
         const d = S.bus; bed(S, 240, 0.015); rain(S, d, 0.12);
-        let hi = true; every(S, 1, 1, (t) => { FOLEY.tick(d, t, hi = !hi, 0.008); }, 0.5);
-        every(S, 2.5, 6, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.riffle, FOLEY.smooth, FOLEY.taps])(d, t), 0.8);
-        every(S, 9, 18, (t) => pick([FOLEY.book, FOLEY.drawer, FOLEY.lid, FOLEY.ribbon])(d, t), 4);
-        every(S, 8, 16, (t) => pick([FOLEY.pencil, FOLEY.pen])(d, t), 6);
-        every(S, 18, 32, (t) => FOLEY.lens(d, t), 12);
-        every(S, 10, 20, (t) => FOLEY.ink(d, t), 7);
+        // The clock is heard in short runs, then the room forgets it: 8-16 s of ticking, 30-60 s without.
+        let hi = true; const clock = () => { if (S.dead) return; const n = Math.floor(rnd(8, 16)), t = ctx.currentTime + 0.1;
+          for (let k = 0; k < n; k++) FOLEY.tick(d, t + k, hi = !hi, 0.006);
+          S.timers.push(setTimeout(clock, (n + rnd(30, 60)) * 1000)); };
+        S.timers.push(setTimeout(clock, 500));
+        every(S, 5, 12, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.riffle, FOLEY.smooth, FOLEY.taps])(d, t), 0.8);
+        every(S, 16, 30, (t) => pick([FOLEY.book, FOLEY.drawer, FOLEY.lid, FOLEY.ribbon])(d, t), 6);
+        every(S, 14, 26, (t) => pick([FOLEY.pencil, FOLEY.pen])(d, t), 9);
+        every(S, 30, 50, (t) => FOLEY.lens(d, t), 18);
+        every(S, 20, 35, (t) => FOLEY.ink(d, t), 12);
         gas(S, 0.003);
         every(S, 16, 30, (t) => FOLEY.walk(d, t, Math.floor(rnd(5, 9)), 0.04), 3);
         every(S, 14, 26, (t) => FOLEY.creak(d, t, 0.018, rnd(0.5, 1.1), rnd(90, 140)), 10);
@@ -700,14 +704,33 @@ const Lab = (() => {
         every(S, 10, 20, (t) => FOLEY.lorgnette(d, t), 8);
         every(S, 40, 55, (t) => FOLEY.applause(d, t, 0.02, 6), 25);
       } },
+    hush: { level: 2.2, name: 'The mad scene: hush', note: 'Only the wind in the vines, far and slow. The village has stopped.',
+      start(S) { air(S, lowpass(S.bus, 1800), 0.7); bed(S, 160, 0.008); } },
+    calm: { level: 2.1, name: 'Quiet studio', note: 'An empty rehearsal studio after class, on a worn tape: soft rain at the window, warm hiss, a slow breathing tone, now and then a ribbon drawn through fingers, rosin under a shoe, a page, the floor settling. No voices, no tune.',
+      start(S) {
+        const d = lowpass(S.bus, 4200);
+        bed(S, 900, 0.006); rain(S, lowpass(d, 3000), 0.18);                       // tape hiss, rain at the window
+        const hum = bed(S, 120, 0.01), hl = ctx.createOscillator(), hg = ctx.createGain();   // the room breathing in and out
+        hl.frequency.value = 0.07; hg.gain.value = 0.006; hl.connect(hg).connect(hum.gain); hl.start(); S.srcs.push(hl); S.nodes.push(hg);
+        [[98, -0.3], [146.8, 0.3]].forEach(([f, p]) => {                           // G and D, very low, swelling slowly
+          const g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); g.gain.value = 0.004; g.connect(pan(d, p));
+          l.frequency.value = rnd(0.03, 0.05); lg.gain.value = 0.0035; l.connect(lg).connect(g.gain);
+          const o = ctx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(); l.start(); S.srcs.push(o, l); S.nodes.push(g, lg);
+        });
+        every(S, 14, 26, (t) => FOLEY.ribbon(d, t, 0.018), 6);
+        every(S, 18, 34, (t) => grains(d, t, rnd(0.3, 0.6), { f: 1500, Q: 1.2, v: 0.014, rate: 90, pan: rnd(-0.6, 0.6) }), 11);   // rosin under a shoe
+        every(S, 20, 40, (t) => FOLEY.page(d, t, 0.025), 16);
+        every(S, 25, 45, (t) => FOLEY.creak(d, t, 0.012, rnd(0.8, 1.6), rnd(80, 110)), 22);
+        every(S, 30, 55, (t) => FOLEY.tulle(d, t, 0.008), 28);
+      } },
     act1: { level: 3, name: 'Act I: the village', note: 'A morning in the Rhineland hills: blackbirds and sparrows, a brook, cowbells on the slope, the harvesters’ voices far off, a cart, the wind in the vines.',
       start(S) {
         const d = S.bus; air(S, d, 0.8);
         const brook = bed(S, 1500, 0.006, 'bandpass'); const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 9; lg.gain.value = 0.004; l.connect(lg).connect(brook.gain); l.start(); S.srcs.push(l); S.nodes.push(lg);
-        every(S, 0.2, 0.6, (t) => { if (Math.random() < 0.6) tone(pan(d, rnd(0.3, 0.9)), rnd(400, 1200), t, { a: 0.002, dec: 0.03, v: 0.004, glide: [rnd(250, 500), 0.02] }); }, 0.2);   // the brook's bubbles
-        every(S, 2, 6, (t) => FOLEY.chirp(d, t), 0.5);
-        every(S, 5, 12, (t) => FOLEY.blackbird(d, t), 2);
-        every(S, 3, 8, (t) => FOLEY.cowbell(lowpass(d, 2500), t), 3);
+        every(S, 1, 2.2, (t) => { if (Math.random() < 0.6) tone(pan(d, rnd(0.3, 0.9)), rnd(400, 1200), t, { a: 0.002, dec: 0.03, v: 0.004, glide: [rnd(250, 500), 0.02] }); }, 0.2);   // the brook's bubbles
+        every(S, 4, 9, (t) => FOLEY.chirp(d, t), 0.5);
+        every(S, 8, 16, (t) => FOLEY.blackbird(d, t), 2);
+        every(S, 9, 16, (t) => FOLEY.cowbell(lowpass(d, 2500), t), 3);
         [[130, -0.9], [220, 0.8]].forEach(([f0, p]) => talker(S, lowpass(d, 900), { f0, v: 0.01, p }));
         every(S, 30, 50, (t) => FOLEY.creak(d, t, 0.02, 2, 120), 15);
       } },

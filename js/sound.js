@@ -671,10 +671,11 @@ const Sound = (() => {
     makeLayer('archive', 0.5, (L) => {
       roomTone(L, 0.05, 180);
       let tick = 0;
-      const clock = () => {                                          // four seconds of tick-tock, scheduled ahead on the audio clock
+      const clock = () => {                                          // a run of 8-16 s of tick-tock on the audio clock, then 30-60 s without
         if (!L.on) return;
-        if (!hidden && !muted) { const t = ctx.currentTime + 0.1; for (let i = 0; i < 4; i++) hit(L.bus, t + i, { f: tick++ % 2 ? 2100 : 2700, q: 6, lv: 0.035, dec: 0.008, pan: 0.35 }); }
-        L.timers.push(setTimeout(clock, 4000));
+        const n = 8 + ((Math.random() * 9) | 0);
+        if (!hidden && !muted) { const t = ctx.currentTime + 0.1; for (let i = 0; i < n; i++) hit(L.bus, t + i, { f: tick++ % 2 ? 2100 : 2700, q: 6, lv: 0.03, dec: 0.008, pan: 0.35 }); }
+        L.timers.push(setTimeout(clock, (n + rnd(30, 60)) * 1000));
       };
       clock();
       L.every(() => { const t = ctx.currentTime + 0.1;                // a page lifted and laid down
