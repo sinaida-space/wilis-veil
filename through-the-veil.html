@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/in-shell.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Through the Veil · Wili’s Veil</title>
+<meta name="description" content="Each character of the ballet Giselle on two axes, with every version placed only where a source says where it stands.">
+<meta name="author" content="Sinaida Krivchenko">
+<link rel="author" href="https://sinaida.eu">
+<!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/through-the-veil.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sinaida.eu">
+<meta property="og:title" content="Through the Veil · Wili’s Veil">
+<meta property="og:description" content="Each character of the ballet Giselle on two axes, with every version placed only where a source says where it stands.">
+<meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/through-the-veil.html">
+<meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/main.css">
+<style>
+.tv { padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 10); }
+.tv-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-bottom: calc(var(--bl) * 8); }
+.tv-hero h1 { grid-column: 1 / -1; margin: calc(var(--bl) * 4) 0 calc(var(--bl) * 3); font-size: clamp(56px, 9vw, 168px); line-height: 0.88; font-weight: 900; letter-spacing: -0.05em; }
+.doc .tv-hero p { grid-column: 1 / 7; margin: 0 0 calc(var(--bl) * 2); max-width: 44ch; font-size: 18px; line-height: 27px; }
+.doc .tv-hero p.tv-how { grid-column: 7 / 12; color: var(--silver); font-size: 15px; line-height: 22px; }
+.tv-chars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--bl) * 10) 48px; }
+.tv-char { min-width: 0; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 12px; }
+.tv-ch h2 { margin: 0 0 6px; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
+.doc .tv-ch p { margin: 0 0 calc(var(--bl) * 3); max-width: 46ch; font-size: 16px; line-height: 24px; color: var(--night-text); }
+.tv-plot { position: relative; }
+.tv-ax-yh { display: block; text-align: center; margin-bottom: 6px; }
+.tv-ax, .tv-axb { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--moon-label); letter-spacing: 0.02em; }
+.tv-ax-yh::before { content: "↑ "; }
+.tv-axb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
+.tv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(140px, auto) auto minmax(140px, auto); border: 1px solid rgba(207, 204, 197, 0.35); }
+.tv-vl, .tv-hl { pointer-events: none; background: rgba(207, 204, 197, 0.35); }
+.tv-vl { grid-area: 1 / 2 / 4 / 3; position: relative; justify-self: center; width: 1px; }
+.tv-hl { grid-area: 2 / 1 / 3 / 4; position: relative; align-self: center; height: 1px; }
+.tv-cell { padding: 10px 12px 12px; min-width: 0; }
+.tv-cn { display: block; margin-bottom: 8px; font-size: 12px; line-height: 16px; color: var(--grey); }
+.tv-on { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.tv-on-h { justify-content: center; }
+.tv-cell ul, .tv-on ul { list-style: none; margin: 0; padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.tv-on-v ul { flex-direction: column; align-items: center; }
+.doc .tv-cell li, .doc .tv-on li { margin: 0; font-size: 14px; line-height: 20px; }
+.tv-chip { display: inline-block; padding: 4px 9px 5px; border: 1px solid rgba(207, 204, 197, 0.5); border-radius: 999px; background: #000; color: var(--paper); text-decoration: none; max-width: 100%; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.tv-chip:hover, .tv-chip:focus-visible, .tv-chip.tv-lit { background: var(--paper); color: #000; border-color: var(--paper); }
+.tv-chip-h { border-style: dashed; }
+.doc .tv-key { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--grey); }
+.tv-why { margin-top: calc(var(--bl) * 2); }
+.tv-why summary { cursor: pointer; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc .tv-why ol { margin: calc(var(--bl) * 2) 0 0 1.2em; max-width: 60ch; }
+.doc .tv-why li { margin: 0 0 10px; font-size: 15px; line-height: 23px; color: var(--night-text); }
+.tv-why li b { color: var(--paper); }
+.doc .tv-src, .doc .tv-off { display: block; font-size: 13px; line-height: 19px; color: var(--silver); overflow-wrap: anywhere; }
+.tv-src a { color: inherit; text-underline-offset: 3px; }
+.tv-cast { margin-top: calc(var(--bl) * 16); border-top: 2px solid var(--paper); padding-top: 12px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.tv-cast > header { grid-column: 1 / 5; }
+.tv-cast h2 { margin: 0 0 12px; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
+.doc .tv-cast > header p { max-width: 36ch; font-size: 16px; line-height: 24px; color: var(--night-text); }
+#tv-form { grid-column: 5 / 9; margin: 0; }
+.tv-pick { margin: 0 0 calc(var(--bl) * 2); padding: 0; border: 0; }
+.tv-pick legend { padding: 0; margin-bottom: 6px; font-size: 18px; line-height: 24px; font-weight: 800; }
+.tv-pick label { display: block; min-height: 28px; font-size: 15px; line-height: 22px; color: var(--night-text); cursor: pointer; }
+.tv-pick input { accent-color: var(--paper); margin: 0 8px 0 0; }
+.tv-out { grid-column: 9 / 13; align-self: start; position: sticky; top: 88px; }
+.doc .tv-out h3 { margin: 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 800; color: var(--paper); }
+.tv-res { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: calc(var(--bl) * 3); }
+.doc .tv-res li { margin: 0; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 8px; }
+.tv-res a { color: var(--paper); text-decoration: none; }
+.tv-res b { font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tv-ry { display: block; font-size: 56px; line-height: 56px; font-weight: 800; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(143, 165, 194, 0.85); }
+.doc .tv-res p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--silver); }
+.doc .tv-res p.tv-match { color: var(--moon-note); }
+.doc .tv-empty { font-size: 15px; line-height: 22px; color: var(--silver); max-width: 32ch; }
+@media (max-width: 1000px) { .tv-chars { grid-template-columns: minmax(0, 1fr); } .tv-cast > header { grid-column: 1 / -1; } #tv-form { grid-column: 1 / 7; } .tv-out { grid-column: 7 / 13; } }
+@media (max-width: 700px) {
+  .tv { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .tv-hero, .tv-cast { grid-template-columns: minmax(0, 1fr); }
+  .tv-hero > *, .tv-cast > *, #tv-form, .tv-out { grid-column: 1 !important; }
+  .tv-out { position: static; margin-top: calc(var(--bl) * 3); }
+  .tv-grid { grid-template-rows: minmax(120px, auto) minmax(120px, auto); }
+  .tv-cell { padding: 8px; }
+  .doc .tv-cell li { font-size: 13px; }
+}
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+<meta name="wv-ambient" content="eras">
+<script src="js/gate.js"></script>
+</head>
+<body class="doc">
+<p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<header class="wv-top">
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
+</header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main">
+      <h3 class="mn-h">Chapters</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+      </ul>
+      <h3 class="mn-h">The walk</h3>
+      <ul>
+          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
+          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+      </ul>
+      <h3 class="mn-h">Readings</h3>
+      <ul>
+          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+      </ul>
+    </nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="text.html">Text version</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version 26.11.27</p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
+<main id="main" class="tv">
+  <section class="tv-hero" aria-labelledby="tv-h">
+    <h1 id="tv-h">Through the&nbsp;Veil</h1>
+    <p>Every staging of&nbsp;Giselle bends the&nbsp;same story through its own lens. Here each character stands on&nbsp;two axes, and each version sits where a&nbsp;source puts&nbsp;it. Pick a&nbsp;version to&nbsp;open its&nbsp;page.</p>
+    <p class="tv-how">These squares are a&nbsp;reading of&nbsp;the&nbsp;sources this guide has gathered so&nbsp;far, and&nbsp;nothing more. A&nbsp;place on&nbsp;a&nbsp;square shows how one review, company or&nbsp;historian sees a&nbsp;character in&nbsp;one version; another source may see it&nbsp;differently. Each character holds more sides than two axes can show, and&nbsp;new sources may move a&nbsp;version or&nbsp;add one. The&nbsp;reasons and&nbsp;sources open under each&nbsp;square.</p>
+  </section>
+  <div class="tv-chars" id="tv-chars"></div>
+  <section class="tv-cast" aria-labelledby="tv-cast-h">
+    <header><h2 class="print" id="tv-cast-h">Cast your Giselle</h2><p>Choose how you&nbsp;see each character. Three versions on&nbsp;record come closest to&nbsp;your&nbsp;cast.</p></header>
+    <form id="tv-form"><div id="tv-pickers"></div></form>
+    <div class="tv-out" aria-live="polite"><h3>Your three versions</h3><div id="tv-out"></div></div>
+  </section>
+</main>
+
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version 26.11.27</p>
+    </div>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html" aria-current="page">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/wings.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/sound-lab.js"></script>
+<script type="module" src="js/ambient.js"></script>
+<script type="module" src="js/site-search.js"></script>
+<script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/through-veil.js"></script>
+</body>
+</html>
+<!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->
