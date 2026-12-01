@@ -116,3 +116,6 @@ body.doc:has(.ev-h1) { --cols: 0; }
 .doc .ev-head .updated { margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--silver); }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */
+
+/* Poster field text in two columns: js/sentence-columns.js moves each column break to a sentence end */
+.bbp-text .col-next { break-before: column; }
