@@ -1014,6 +1014,9 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--pg); }
 .atl-plan svg { flex: none; color: var(--pi); }
 .atl-why { margin: 12px 0 0; max-width: 62ch; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
+.atl-next { margin: 10px 0 0; max-width: 62ch; font-size: 14px; line-height: 21px; color: var(--pg); text-wrap: pretty; }
+.atl-next b { color: var(--pi); font-weight: 600; }
+.atl-next a { color: inherit; }
 .atl-notes { list-style: none; max-width: 62ch; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
 .atl-notes li { margin: 0 0 8px; font-size: 14px; line-height: 21px; text-wrap: pretty; }
 .atl-notes li:last-child { margin-bottom: 0; }

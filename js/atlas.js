@@ -22,6 +22,10 @@ export const THEATRES = [
   },
   {
     id: 'majesty', g: 'premieres', name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
+    w: 1600, h: 1184, img: '1850s-her-majestys-theatre-plan-nypl.webp',
+    alt: 'A coloured seating plan of Her Majesty’s Theatre: a horseshoe of numbered boxes in tiers around the pit, with the orchestra and the stage at the bottom and gallery stalls at the top.',
+    credit: 'A Plan of Her Majesty’s Theatre, chromolithograph by M. & N. Hanhart, London, 1850s. NYPL believes it is in the public domain (record checked 1 December 2026).',
+    link: 'https://digitalcollections.nypl.org/items/79a73ff0-2a5e-0133-4988-58d385a7b928',
     why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
     spots: [
       { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
@@ -38,6 +42,7 @@ export const THEATRES = [
   },
   {
     id: 'garnier', g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
+    next: 'A new Giselle by Johan Inger for the Paris Opera Ballet, 25 June to 14 July 2027, as announced by the Opéra (checked 1 December 2026).', nextLink: 'https://www.operadeparis.fr/saison-26-27/ballet/giselle',
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
     credit: 'Neurdein Frères, “Le Grand Escalier de l’Opéra”, between 1880 and 1900, Musée Carnavalet, Paris Musées, CC0.',
@@ -94,6 +99,7 @@ export const THEATRES = [
   },
   {
     id: 'mariinsky', w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
+    next: 'Giselle stays in the repertoire in Petipa’s version; the theatre’s site lists no dates yet (checked 1 December 2026).', nextLink: 'https://www.mariinsky.ru/ru/playbill/repertoire/ballet/giselle/',
     img: 'photo-mariinsky.webp',
     alt: 'A panorama of the Mariinsky Theatre auditorium from the stalls: the painted curtain closed on the stage, tiers of gilded boxes lit by small lamps on both sides, and the audience in the stalls.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -105,6 +111,7 @@ export const THEATRES = [
   },
   {
     id: 'met', w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
+    next: 'American Ballet Theatre’s Giselle, staged by Kevin McKenzie after Coralli, Perrot and Petipa, 28 June to 3 July 2027, as announced by the company (checked 1 December 2026).', nextLink: 'https://www.abt.org/events/giselle/',
     img: 'photo-metropolitan-opera.webp',
     alt: 'Starburst chandeliers of glass rods and small lights hanging one below another in front of tall arched windows, under a gold ceiling, at the Metropolitan Opera House.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -183,7 +190,7 @@ function row(T) {
 <p class="atl-y">${esc(T.year)}</p>
 <div class="atl-txt"><h4 class="atl-n">${esc(name)}</h4>${city ? `<p class="atl-c">${esc(city)}</p>` : ''}
 ${T.plan ? `<p class="atl-plan"><svg viewBox="0 0 60 44" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">${GLYPH[T.plan]}</svg><span>Seating: ${esc(T.plan)}</span></p>` : ''}
-<p class="atl-why">${esc(nb(T.why))}</p>${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
+<p class="atl-why">${esc(nb(T.why))}</p>${T.next ? `<p class="atl-next"><b>Next here.</b> ${esc(nb(T.next))}${T.nextLink ? ` <a href="${esc(T.nextLink)}" target="_blank" rel="noopener">Programme\u00a0↗</a>` : ''}</p>` : ''}${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
 ${pics ? `<div class="atl-pics">${pics}</div>` : ''}</li>`;
 }
 
