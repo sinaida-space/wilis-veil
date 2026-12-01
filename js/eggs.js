@@ -38,8 +38,8 @@ console.log(
 const PAIRS = [
   { id: 'act1', src: 'assets/acts/act-village-1845.webp', fit: 'cover', pos: '50% 50%', alt: 'Engraving of Giselle’s village, 1845',
     cap: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845', ref: 'src-beautes-1845' },
-  { id: 'act2', src: 'assets/acts/giselle-1909-pavlova-bert.webp', fit: 'cover', pos: '50% 30%', alt: 'Studio photograph of Anna Pavlova in a white tulle bodice with a flower crown, Paris, 1909',
-    cap: 'Anna Pavlova in Giselle, Paris, 1909', ref: 'src-bert-1909' },
+  { id: 'act2', src: 'archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle at her grave, 1845',
+    cap: 'Carlotta Grisi as Giselle at her grave, 1845', ref: 'img-aud-grisi' },
   { id: 'grisi', src: 'archive/1844-grisi-la-giselle-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle, 1844',
     cap: 'Carlotta Grisi, the first Giselle, 1841', ref: 'src-opera-19c' },
   { id: 'spess', src: 'archive/1917-spessivtseva-bain-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Olga Spessivtseva, 1917',

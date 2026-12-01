@@ -303,7 +303,7 @@ const TAGS = [
   ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
   ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
   ['Story', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
-  ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
+  ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
   ['Backstage', [0, 19, 24], 'hall', 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'hall', 'rue', [0, 3, -36]],
 ];

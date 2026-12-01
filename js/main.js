@@ -18,6 +18,7 @@ import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
 // The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
 if (!location.hash) location.replace('theatre.html');
+if (location.hash === '#versions') location.replace('versions.html');   // the old Foyer room is closed: the Versions page took its place
 // The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
 if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
@@ -248,7 +249,7 @@ function walkTo(p) {
   enter(); prog = progTarget = p;
 }
 const ROUTES = {
-  hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { if (gateDone) pel.open('foyer'); },
+  hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { location.href = 'versions.html'; },
   ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet

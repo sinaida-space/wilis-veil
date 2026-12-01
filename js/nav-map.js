@@ -26,11 +26,6 @@ export const CHAPTERS = [
     items: [
       { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
     ] },
-  { id: 'versions', title: 'Versions', line: 'From 1841 to&nbsp;today', tint: 'archive',
-    pic: { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', w: 1600, h: 990, credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive' },
-    items: [
-      { t: 'Foyer de la danse', s: 'Dancers who made the&nbsp;role', href: 'walk.html#versions' },
-    ] },
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
     pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
     items: [
@@ -65,7 +60,7 @@ export const EVENING = [
   { id: 'act1', t: 'Act I', s: 'The village', tint: 'act1',
     items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'theatre.html#scene-1' }] },
   { id: 'interval', t: 'Entr’acte', s: 'Behind the curtain', tint: 'backstage',
-    items: [{ t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit' }, { t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'Foyer de la danse', s: 'The Giselles', href: 'walk.html#versions' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
+    items: [{ t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit' }, { t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
     items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
@@ -84,8 +79,6 @@ export const FIGURES = {
   story: { src: 'archive/1841-grisi-petipa-pas-des-vendanges-nypl-1.webp', w: 941, h: 1200, crop: [0.29, 0.21, 0.64, 0.52], ink: [0.93, 0.55], pin: [0.66, 0.13], name: 'Giselle and Albrecht',
     mask: [[[0.593, 0.232], [0.616, 0.246], [0.607, 0.277], [0.6, 0.314], [0.597, 0.343], [0.58, 0.366], [0.567, 0.408], [0.54, 0.465], [0.527, 0.497], [0.509, 0.497], [0.52, 0.455], [0.473, 0.46], [0.447, 0.497], [0.433, 0.491], [0.44, 0.45], [0.387, 0.423], [0.367, 0.423], [0.313, 0.418], [0.32, 0.408], [0.353, 0.392], [0.36, 0.371], [0.42, 0.335], [0.48, 0.314], [0.5, 0.288], [0.509, 0.256], [0.527, 0.246], [0.549, 0.256], [0.56, 0.272], [0.576, 0.24]]], credit: 'Carlotta Grisi and Lucien Petipa in the pas des vendanges, 1841. New York Public Library' },
   premiere: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, pin: [0.7, 0.32], name: 'The Salle Le Peletier', credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
-  versions: { src: 'archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', w: 854, h: 1200, crop: [0.29, 0.24, 0.77, 0.75], pin: [0.4, 0.12], name: 'The first Giselle',
-    mask: [[[0.473, 0.262], [0.54, 0.285], [0.527, 0.342], [0.553, 0.394], [0.567, 0.456], [0.553, 0.513], [0.6, 0.532], [0.64, 0.575], [0.753, 0.655], [0.693, 0.646], [0.66, 0.674], [0.627, 0.717], [0.52, 0.731], [0.373, 0.727], [0.307, 0.693], [0.313, 0.598], [0.327, 0.489], [0.367, 0.513], [0.36, 0.456], [0.367, 0.413], [0.42, 0.39], [0.407, 0.333], [0.413, 0.281]]], credit: 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library' },
   readings: { src: 'archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', w: 879, h: 1200, crop: [0.13, 0.23, 0.78, 0.78], ink: [0.95, 0.45], pin: [0.32, 0.08], name: 'Giselle at her grave',
     mask: [[[0.333, 0.256], [0.38, 0.271], [0.424, 0.291], [0.447, 0.332], [0.507, 0.356], [0.593, 0.356], [0.64, 0.376], [0.649, 0.42], [0.627, 0.469], [0.687, 0.527], [0.757, 0.552], [0.727, 0.566], [0.7, 0.561], [0.731, 0.61], [0.7, 0.613], [0.64, 0.571], [0.56, 0.561], [0.44, 0.581], [0.4, 0.561], [0.393, 0.488], [0.38, 0.42], [0.32, 0.391], [0.24, 0.381], [0.224, 0.347], [0.26, 0.303], [0.304, 0.275]], [[0.233, 0.604], [0.267, 0.604], [0.273, 0.649], [0.367, 0.664], [0.367, 0.684], [0.273, 0.693], [0.273, 0.752], [0.24, 0.752], [0.24, 0.693], [0.153, 0.684], [0.153, 0.664], [0.24, 0.649]]], credit: 'Carlotta Grisi in Giselle, 1845. New York Public Library' },
   basics: { src: 'archive/1842-fitzjames-mabille-giselle-lithograph-nypl.webp', w: 899, h: 1200, crop: [0.32, 0.36, 0.69, 0.71], ink: [0.92, 0.45], pin: [0.45, 0.15], name: 'A pas de deux',
@@ -104,7 +97,6 @@ export const PAGES = [
   { ch: 'machinery', t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
   { ch: 'readings', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
-  { ch: 'versions', t: 'Foyer de la danse', s: 'The Giselles', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
   { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
