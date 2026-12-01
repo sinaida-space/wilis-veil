@@ -113,7 +113,7 @@ export const SECTIONS = [
         sources: [S.opera19, S.skeaping, S.donnet],
       },
       {
-        h: "Ciceri, the painter of moonlight",
+        h: "Cicéri, the painter of moonlight",
         body: "Pierre-Luc-Charles Cicéri, hired by the Opéra in 1805 as a staff painter of landscapes, became its head painter in 1816, when he replaced his father-in-law Jean-Baptiste Isabey. From 1820 to 1822 he shared the post of chief designer with Louis Daguerre. Barry Daniels quotes a paper of April 1821 reporting that for six months the Menus-Plaisirs workshops had been full of drops, free-standing pieces and flats for Aladin.",
         sources: [S.princeton, S.daniels],
       },
