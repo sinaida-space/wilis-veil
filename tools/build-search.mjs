@@ -41,6 +41,10 @@ const another = read('another.html');
 for (const m of another.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2|<\/main>)/g)) {
   add({ t: strip(m[2]), w: 'Readings · From the other side', ch: 'readings', href: `another.html#${m[1]}`, x: strip(m[3]) });
 }
+const giselles = read('giselles.html');
+for (const m of giselles.matchAll(/<li class="ev-step" id="([^"]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<li class="ev-step"|<\/ol>)/g)) {
+  add({ t: strip(m[2]), w: 'Readings · The Giselles', ch: 'readings', href: `giselles.html#${m[1]}`, x: strip(m[3]) });
+}
 const b101 = read('ballet-101.html');
 for (const m of b101.matchAll(/<li class="ev-step" id="([^"]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<li class="ev-step"|<\/ol>)/g)) {
   add({ t: strip(m[2]), w: 'Ballet 101', ch: 'basics', href: `ballet-101.html#${m[1]}`, x: strip(m[3]) });

@@ -103,7 +103,7 @@ export const SCENE_MORE = [
   ], s: ['gautier', 'smith2000', 'urista', 'mac'] },
   { p: [
     'Giselle’s love of dancing has a literary source. In Victor Hugo’s poem “Fantômes”, poem XXXIII of Les Orientales, dated April 1828, a Spanish girl of fifteen loves the ball too much, catches a chill when she leaves it in the early morning, and dies.',
-    'Alastair Macaulay’s Q&A reports that Gautier was inspired by Hugo’s poem, and that the music historian Marian Smith links it to Giselle’s weak heart.',
+    'Alastair Macaulay’s Q&A reports that Gautier was inspired by Hugo’s poem, and that the music historian Marian Smith links it to the weak heart ascribed to Giselle.',
   ], s: ['hugo', 'mac'] },
   { p: [
     'In the libretto Berthe describes her daughter as “bien délicate”, a mother’s worry about a fragile heart.',
@@ -129,7 +129,7 @@ export const SCENE_MORE = [
     'Act II is set in a forest beside a pond, lit by the moon. Gautier’s libretto gives Giselle’s grave a cross of white marble.',
     'A review of Fanny Elssler in the Morning Herald of 1843, quoted by Macaulay, already mentions “the pale glimmer of the moon”.',
     'Some productions say Giselle lies in unconsecrated ground because she took her life. Peter Wright, quoted in Macaulay’s Q&A, said suicide was a mortal sin that denied her a Christian burial in hallowed ground. Marian Smith calls that idea “fan fiction”, according to Macaulay.',
-    'Pacific Northwest Ballet’s Giselle has no cross on the grave. Doug Fullington, quoted in Macaulay’s Q&A, says the cross was seen as “too religious”, and the grave is modelled on the one designed for Dutch National Opera & Ballet.',
+    'Pacific Northwest Ballet’s Giselle has no cross on the grave. Doug Fullington, quoted in Macaulay’s Q&A, says the grave follows the Dutch National Opera & Ballet staging, and thinks the cross may also have been seen as too religious in Seattle.',
     'Marian Smith says in Alastair Macaulay’s Q&A that Act II first opened with a comic scene. Gamekeepers camp and drink in the woods, Hilarion warns them, they take off their caps at Giselle’s grave, count the midnight chimes on their fingers and leap away from the will-o’-the-wisps. Smith and Doug Fullington write for Pacific Northwest Ballet that light scenes often leavened serious operas and ballets at the Paris Opéra.',
   ], s: ['gautier', 'mac', 'pnb'] },
   { p: [
@@ -153,7 +153,7 @@ export const GISELLES = [
   { id: 'grisi', name: 'Carlotta Grisi', sub: '1840s', kicker: 'Paris and London · 1840s', p: [
     'Macaulay, after the scholar John Chapman, notes that French critics praised Grisi for seeming to dance for dance’s sake, while Elssler was the great actress of the day.',
     'At the Opéra, Macaulay notes, Grisi danced the title role through the 1840s. In London, at Her Majesty’s Theatre, Fanny Elssler first danced it on 30 March 1843, coached by Jules Perrot (after Ivor Guest).',
-  ], img: { f: '1844-grisi-la-giselle-nypl.webp', alt: 'Print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries.', cap: 'Carlotta Grisi as Giselle, print by A. E. Chalon and J. H. Robinson, 1844–45 (questionable). New York Public Library. Public domain by age. NYPL Digital Collections.' }, s: ['mac'] },
+  ], img: { f: '1844-grisi-la-giselle-nypl.webp', alt: 'Print of Carlotta Grisi as Giselle, seated, with a wreath of leaves and berries.', cap: 'Carlotta Grisi as Giselle, print by A. E. Chalon and J. H. Robinson, 1844–45 (questionable). New York Public Library Digital Collections, b12149132. Public domain (published 1840s; faithful scan).' }, s: ['mac'] },
   { id: 'elssler', name: 'Fanny Elssler', sub: '1843 to 1850', kicker: 'London, Milan and Moscow', p: [
     'Fanny Elssler danced Giselle in London in 1843, in Milan on 15 February 1844 in a three-act version, and at the Bolshoi in Moscow in 1850.',
     'A Moscow critic wrote in 1850 that Elssler was the first dancer to have made the end of Giselle intelligible to him. English National Ballet’s article on Mary Skeaping states that Elssler’s dramatic interpretation is the basis of every present-day mad scene.',
@@ -166,10 +166,10 @@ export const GISELLES = [
     'In London in 1932 Spessivtseva danced Giselle with Anton Dolin in Nicholas Sergueyev’s staging for the Camargo Society; Macaulay notes that a silent film survives of parts of her Act I.',
     'Maina Gielgud says in Macaulay’s Q&A that the mime Anton Dolin used in Act II, which she believes he learned from Spessivtseva, runs “Do you remember, when we plucked the marguerite, and danced”.',
     'Boris Eifman’s ballet Red Giselle, premiered on 28 January 1997, follows Spessivtseva’s life, according to the company’s page: a dancer who lived through the revolution, emigrated from Russia and ended up in a sanatorium.',
-  ], img: { f: '1917-spessivtseva-bain-loc.webp', alt: 'Portrait photograph of the ballerina Olga Spessivtseva, 1917.', cap: 'Olga Spessivtseva, 1917. Bain, Library of Congress, via Wikimedia Commons. Public domain by age.' }, s: ['mac', 'eifman'] },
+  ], s: ['mac', 'eifman'] },
   { id: 'markova', name: 'Alicia Markova', sub: '1934 to 1959', kicker: 'London', p: [
     'Alicia Markova danced Giselle until 1959. Macaulay calls her interpretation legendary and influential, and notes that films of it survive from 1940 into the 1950s.',
-  ], img: { f: '1948-markova-van-vechten-loc.webp', alt: 'Portrait photograph of the ballerina Alicia Markova by Carl Van Vechten, 1948.', cap: 'Alicia Markova, photograph by Carl Van Vechten, 1948. Library of Congress (LCCN2004663270), via Wikimedia Commons. Public domain.' }, s: ['mac'] },
+  ], s: ['mac'] },
   { id: 'fracci', name: 'Carla Fracci', sub: '1969', kicker: 'American Ballet Theatre on film', p: [
     'A 1969 film of American Ballet Theatre’s Giselle shows Erik Bruhn and Carla Fracci. Alastair Macaulay finds it at least fairly clear there that Albrecht makes a choice between the cross and Giselle.',
   ], img: null, s: ['mac'] },
@@ -348,12 +348,12 @@ export const BEHIND = [
       { k: 'Hysteria: in a 2004 article in Medical Humanities, S. P. Wainwright and C. Williams read Giselle as a narrative of hysteria and of suicide.', d: 'In their reading the mad scene distils the history of hysteria into a few minutes, and they draw on medical history to link ballet and medicine in the France of Giselle’s time.', m: 'Medical Humanities, 2004', s: 'wainwright' },
       { k: 'The same authors note that chorea, the medical name for disorders of involuntary movement, is the Greek word for dance.', d: 'In the nineteenth century, they write, such disorders were seen as a silent madness in which the performing body carried the symptoms. Later in the century Charcot showed his patients at the Salpêtrière to audiences at his Tuesday lectures.', m: 'Wainwright and Williams', s: 'wainwright' },
       { k: 'Syphilis: Wainwright and Williams quote Felicia McCarren, who links the Wilis’ power to dance men to death with “the sexual revenge of the pox”.', d: 'This is McCarren’s argument as the article presents it; the libretto does not name the disease.', m: 'McCarren, quoted 2004', s: 'wainwright' },
-      { k: 'Suicide: the article sets two of Gautier’s accounts side by side.', d: 'In the libretto Giselle dies of a broken heart; in a letter to Heine, as the authors cite it, she dies on the point of Albrecht’s sword. They argue that her grave in the forest, outside consecrated ground, is a strong argument for suicide, and note that productions differ: in one she stabs herself, in another the sword is taken from her first.', m: 'Wainwright and Williams', s: 'wainwright' },
+      { k: 'Suicide: in a 2004 article, Wainwright and Williams read Giselle as an example of narratives of hysteria and of suicide.', d: 'The libretto leaves the cause of her death to grief and exhaustion; the article reads the story through the medical history of the time.', m: 'Wainwright and Williams', s: 'wainwright' },
       { k: 'Asylum: in Mats Ek’s version the second act becomes a psychiatric asylum.', d: 'Giselle joins the mad Wilis under the watch of nurses.', m: 'Cullberg Ballet, 1982', s: 'numeridanse' },
-      { k: 'Broken heart: a 2017 essay reads Giselle’s death as stress cardiomyopathy.', d: 'The syndrome, also called “broken-heart” syndrome, was described in a Japanese population in the 1990s and named takotsubo.', m: 'Boyle, 2017', s: 'boyle' },
+      { k: 'Broken heart: a 2017 essay offers stress cardiomyopathy as a modern medical explanation for Giselle’s sudden death.', d: 'The syndrome, also called “broken-heart” syndrome, was described in a Japanese population in the 1990s and named takotsubo. The essay offers it, and hypertrophic cardiomyopathy, as plausible explanations.', m: 'Boyle, 2017', s: 'boyle' },
     ],
     q: [
-      'Whether the 1841 libretto already speaks in medical terms (a weak heart, madness) is the next text to check, in Gautier’s own French.',
+      'Whether the libretto already speaks in medical terms is the next text to check, in Gautier’s own French. It names the exhaustion and a heart that often pains her; in Gautier’s letter after the premiere, Albrecht turns the blade aside, yet ‘the blow has reached the heart’.',
       'No nineteenth-century doctor writing about Giselle or the mad scene has been found yet. Wainwright and Williams read the ballet through medical history; they do not report a doctor of the time doing so.',
       'The readings do not form one history: the plague is older than the ballet, the asylum and the broken heart are much younger. Each keeps its own date here.',
     ],

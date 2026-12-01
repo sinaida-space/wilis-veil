@@ -160,7 +160,7 @@ for (const [w, h] of SIZES) {
     }
     await page.goto('index.html');
     await page.waitForTimeout(1500);
-    for (const id of ['story', 'premiere', 'music', 'machinery', 'versions', 'basics', 'readings']) {
+    for (const id of ['story', 'premiere', 'music', 'machinery', 'basics', 'readings']) {
       if (w < 768) {   // on a phone the chapters are a list; wider, the plan's names are the menu
         await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
         for (const wait of [150, 1500]) {   // as it opens, and once it has settled

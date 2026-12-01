@@ -2,8 +2,8 @@
 // the theatre is drawn (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
 // Act I: the set of the 1841 premiere (Cicéri), from the 1845 vignette in Les Beautés de l'Opéra: Giselle's cottage left, Loys's hut
 // right, the road up to the castle in the distance. The engraving's ink is turned into warm light (offline grade).
-// Act II: Pavlova and Mordkin in Giselle, 1910: the painted forest, the grave cross, the line of Wilis, the lake.
-// Graded to moonlight, its edges lifted as silver light.
+// Act II: the forest at Giselle's cross, from the same book (the 1845 vignette in Les Beautés de l'Opéra): the cross top left, the pond
+// below it, the path through the trees, Albrecht and his squire at the lower right. Graded to moonlight, its edges lifted as silver light.
 // Depth: one small depth map per act (assets/acts/act*-depth.webp), estimated offline from the source pictures with a
 // monocular depth model and snapped at depth steps (the model is asset preparation only; nothing of it ships). Every
 // pixel is unprojected from the act's home eye into a real volume, so the scene cameras stand INSIDE the world.
@@ -34,28 +34,28 @@ export const TIERS = [
 const W = 16;
 export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
-    credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. Internet Archive. Public domain by\u00a0age.' },
-  { src: 'assets/acts/giselle-1910-act2.webp', depth: 'assets/acts/act2-depth.webp', aspect: 1024 / 754, home: [0, 5.89, 11.4], near: 4.5, far: 50, n: 160000,
-    credit: 'Anna Pavlova and Michael Mordkin in a scene from Giselle, 1910. University of Washington Libraries, Sayre collection. Public domain by\u00a0age.' },
+    credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
+  { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, home: [0, 4.2, 13], near: 5, far: 50, n: 130000,
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library. Public\u00a0domain by\u00a0age.' },
+    credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library Digital Collections, b12169173. Public\u00a0domain (published 1844; faithful\u00a0scan).' },
   // Act II: the forest of Les Beautés de l'Opéra (1845), the same book as Act I, so both acts are one hand.
   { src: 'assets/acts/act-clearing-1845.webp', depth: 'assets/acts/act-clearing-1845-depth.webp', aspect: 1600 / 984, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, lith. E. Brown Jr., music E. J. Loder, 1847. New York Public Library. Public\u00a0domain by\u00a0age.' },
+    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, lith. E. Brown Jr., music E. J. Loder, 1847. New York Public Library Digital Collections, b12147557. Public\u00a0domain (published 1847; faithful\u00a0scan).' },
   { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', aspect: 1600 / 990, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
   { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
 // A home for the new pictures: centred, close enough that the picture's width fills a wide screen (16:10), so the set
@@ -100,7 +100,7 @@ export const SCENES = [
   { ...stand(8, [0.5, 0.9, 4, 0.8], [0.45, 0.55, 0.4]), act: 0, pic: 8, print: [0.8, 0.6] },   // up the road toward the castle: the hunt
   { ...stand(7, [0.5, 0.9, 4, 0.8], [0.5, 0.45, 0.4]), act: 0, pic: 7, print: null },             // the centre of the stage: the harvest
   { ...stand(9, [0.5, 0.9, 4, 0.8], [0.45, 0.6, 0.4]), act: 0, pic: 9, print: [0.2, 0.75] },     // the centre again: the sword, the mad scene
-  { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.7, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
+  { ...stand(1, [0.3, 0.95, 3.2, 0.6], [0.08, 0.3, 0.75]), act: 1, pic: 1, print: [0.13, 0.92] },   // the grave and the cross
   { ...stand(5, [0.52, 0.85, 4, 0.8], [0.55, 0.58, 0.4]), act: 1, pic: 5, print: null },           // among the Wilis: the clearing under the trees where they gather, the lake behind
   { ...stand(6, [0.55, 0.85, 4, 0.8], [0.55, 0.52, 0.35]), act: 1, pic: 6, print: null },           // Albrecht and his squire on the path, the cross across the pond
   { ...stand(3, [0.5, 0.88, 4, 0.8], [0.53, 0.55, 0.3]), act: 1, pic: 3, print: [0.62, 0.4] },      // dawn: Giselle in the light of the clearing, Albrecht reaching for her, the cross on the left

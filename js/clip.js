@@ -3,7 +3,7 @@
 const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const CLIP_UI = {
-  notice: `Pressing play leaves this website. The${NB}video is${NB}played by${NB}YouTube (Google), which may${NB}set its${NB}own cookies.`,
+  notice: `Pressing play loads YouTube’s${NB}player on${NB}this page, from${NB}youtube-nocookie.com. From${NB}then on, YouTube (Google) may${NB}receive data from${NB}your browser.`,
   privacy: 'YouTube privacy', play: 'Play', official: `Official video`,
 };
 export function clipHTML(v) {

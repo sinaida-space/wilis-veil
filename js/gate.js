@@ -38,7 +38,7 @@
   <div class="gate-in">
     <p id="gate-title" class="gate-title">Wili’s Veil</p>
     <div class="gate-welcome">
-      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle.</p>
+      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
@@ -82,8 +82,12 @@
     const gate = document.getElementById('gate');
     gate.style.zIndex = '1000';   // above every page's own layers (the theatre's veil, the menu)
     const go = document.getElementById('go'), hint = document.getElementById('go-hint');
-    const rest = [...document.body.children].filter((el) => el !== gate && !el.inert);
+    // The site frame is never made inert (nor pointer-events: none): a browser that has done so goes on refusing the
+    // frame the wheel after it is lifted. The screen covers it anyway; the frame only leaves the tab order.
+    const rest = [...document.body.children].filter((el) => el !== gate && !el.inert && el.tagName !== 'IFRAME');
+    const frames = [...document.body.children].filter((el) => el.tagName === 'IFRAME');
     rest.forEach((el) => { el.inert = true; });
+    frames.forEach((f) => { f.dataset.tab = f.getAttribute('tabindex') ?? ''; f.tabIndex = -1; });
     root.classList.remove('wv-gating');
 
     const choice = WVGate.remembered();
@@ -104,6 +108,7 @@
       // Dispatched inside the click, so a page may start its sound now: browsers allow audio only after a gesture.
       dispatchEvent(new CustomEvent('wv-enter', { detail: { ...choice } }));
       rest.forEach((el) => { el.inert = false; });
+      frames.forEach((f) => { if (f.dataset.tab) f.setAttribute('tabindex', f.dataset.tab); else f.removeAttribute('tabindex'); delete f.dataset.tab; });
       gate.classList.add('gone');
       setTimeout(() => gate.remove(), 1400);
     });
