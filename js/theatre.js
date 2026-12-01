@@ -371,7 +371,7 @@ function fillText() {
   $('details').scrollTop = 0;
 }
 $('open').onclick = () => { const o = $('details').classList.toggle('open'); $('open').setAttribute('aria-expanded', String(o)); $('open').textContent = o ? 'Close' : 'Read on'; layout(); };
-async function go(n) {
+async function go(n, push = false) {
   si = (n + SCENES.length) % SCENES.length;
   orbit.ty = 0; orbit.tp = 0; walk.t = 0;   // every scene opens square on, from the seat
   const S = SCENES[si];
@@ -381,7 +381,8 @@ async function go(n) {
   document.body.classList.toggle('night', !!S.act);   // the stars' colour: warm by day, cool by night
   $('count').textContent = `${si + 1} of${NB}${SCENES.length}`;
   const last = si === SCENES.length - 1; $('next').textContent = last ? 'Start over' : 'Next →'; $('next').setAttribute('aria-label', last ? 'Start over from scene 1' : 'Next scene');
-  history.replaceState(null, '', `#scene-${si + 1}`);   // a scene can be linked from the walk and kept on reload
+  const h = `#scene-${si + 1}`;   // a scene can be linked from the walk and kept on reload
+  if (push && location.hash !== h) history.pushState(null, '', h); else history.replaceState(null, '', h);   // a step the visitor takes is a step the browser's Back can undo
   dispatchEvent(new HashChangeEvent('hashchange'));   // the site frame follows the scene (its breadcrumb and address); the own handler sees the same scene and stays
   fillText();
   requestAnimationFrame(layout);
@@ -394,9 +395,9 @@ async function go(n) {
   $('load').hidden = true; document.documentElement.classList.add('ready');
   getSet(SCENES[(si + 1) % SCENES.length].pic); getSet(SCENES[(si - 1 + SCENES.length) % SCENES.length].pic);   // the next and previous sets wait in the flies
 }
-$('next').onclick = () => go(si + 1);
-$('prev').onclick = () => go(si - 1);
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1); if (e.key === 'ArrowLeft') go(si - 1); if (e.key === 'ArrowUp') { pushed = performance.now(); walk.t = Math.min(1, walk.t + 0.1); } if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
+$('next').onclick = () => go(si + 1, true);
+$('prev').onclick = () => go(si - 1, true);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(si + 1, true); if (e.key === 'ArrowLeft') go(si - 1, true); if (e.key === 'ArrowUp') { pushed = performance.now(); walk.t = Math.min(1, walk.t + 0.1); } if (e.key === 'ArrowDown') walk.t = Math.max(0, walk.t - 0.1); });
 
 // The stage box: the eight right-hand columns in landscape, the screen under the text in portrait. The canvas itself
 // covers the whole screen; the projection is shifted so the stage stands centred in the box (see frame).
@@ -492,7 +493,8 @@ function frame(now) {
 if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Drag sideways on the print to turn round it, up to walk into it.';
 layout();
 // A scene link while the page is already open (Act II from the index after Act I): go there, as on load.
-addEventListener('hashchange', () => { const m = location.hash.match(/^#scene-(\d+)$/); if (m && +m[1] - 1 !== si) go(+m[1] - 1); });
+const follow = () => { const m = location.hash.match(/^#scene-(\d+)$/); if (m && +m[1] - 1 !== si) go(+m[1] - 1); };
+addEventListener('hashchange', follow); addEventListener('popstate', follow);
 go(Math.max(0, (+(location.hash.match(/^#scene-(\d+)$/) || [])[1] || 1) - 1)).catch((e) => { document.documentElement.classList.add('ready'); $('load').textContent = 'The stage could not be set: ' + e.message; });
 requestAnimationFrame(frame);
 
