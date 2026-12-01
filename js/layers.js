@@ -1,5 +1,5 @@
 // Layers: short notes pinned to objects in the acts. Their uv were set on earlier paintings; the anchors on the
-// stage pictures now in use (Act I: the 1841 engraving; Act II: the 1909 photograph) live in js/stage-uv.js.
+// stage pictures now in use (Act I: the 1841 engraving; Act II: the 1845 vignette at the cross) live in js/stage-uv.js.
 // uv is 0..1 from the top-left of the picture. scenes are indices 0-10 (see TITLES in programme.js).
 // Every ref is an id on sources.html.
 // Scene numbers in the bodies (scene VIII and so on) are those of Gautier's libretto, 1841.
@@ -42,7 +42,7 @@ export const LAYERS = [
   { id: 'speaking-music', act: 1, scenes: [1], uv: [0.345, 0.545], type: 'History', title: 'Familiar tunes',
     body: 'The musicologist Marian Smith shows that in Giselle’s Paris the orchestra told much of a ballet’s story alongside the dancers’ mime, and a few bars of a tune the audience knew could explain the mime through its unsung words, a device called the air parlant (Smith, 2000, chapter 1, as cited in Hibberd, 2002, p. 229). Smith hears the first quarrel between Albert and his squire Wilfrid as a dialogue of two instruments (Smith, 2000, p. 178, as cited in Urista, 2011, p. 20).',
     refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
-  // ---------- Act II: the forest (the 1909 photograph of Pavlova by Bert) ----------
+  // ---------- Act II: the forest (the 1845 vignette at the cross) ----------
   { id: 'marble-cross', act: 2, scenes: [7, 9], uv: [0.755, 0.91], type: 'Libretto', title: 'The marble cross',
     body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks was seen in Seattle as too religious.',
     refs: ['src-gautier-1882', 'src-macaulay-qa'] },
@@ -202,10 +202,10 @@ export const LAYERS = [
   { id: 'sylph-wings', act: 2, scenes: [9], uv: [0.69, 0.36], type: 'History', title: 'Wings borrowed from a\u00a0sylph',
     body: 'The Sylph wore wings first. In 1832 Marie Taglioni’s father made the Sylph, a spirit of the air, for her, and pointe work became her unearthly lightness. Achille Devéria’s lithograph shows her skimming between rose bushes with peacock-eyed wings at her back. Her costume, a fashionable dress of the early 1830s with a bell skirt and low neck, became the uniform of the ballerina (Victoria and Albert Museum, n.d.). The first Wilis of 1841 wore wings too (English National Ballet, 2024). This print shows Emma Harding as Queen of the Wilis in The Phantom Dancers, in the same kind of dress.',
     refs: ['src-vam-taglioni', 'src-enb-skeaping-2024'] },
-  { id: 'rising-from-grave', act: 2, scenes: [7], uv: [0.15, 0.82], type: 'Productions', title: 'Rising from the\u00a0grave',
+  { id: 'rising-from-grave', act: 2, scenes: [7], uv: [0.2, 0.7], type: 'Productions', title: 'Rising from the\u00a0grave',
     body: 'Romantic Giselle was full of stage marvels: flights, Myrtha gliding over the lake, Myrtha and Giselle rising out of their graves. Violetta Mainiece writes that in Grigorovich’s 1987 staging at the Bolshoi these effects slowly disappeared. Giselle often simply ran on from the wings to stand by her cross, because the trap no longer worked and was hard to build on the theatre’s New Stage, and nobody stopped to ask how much the scene needed it (Mainiece, 2020).',
     refs: ['src-mainiece-2020'] },
-  { id: 'arms-like-dead', act: 2, scenes: [7], uv: [0.61, 0.78], type: 'Interpretation', title: 'Arms crossed like the\u00a0dead',
+  { id: 'arms-like-dead', act: 2, scenes: [7], uv: [0.56, 0.74], type: 'Interpretation', title: 'Arms crossed like the\u00a0dead',
     body: 'Alexei Ratmansky reminded the Bolshoi that the Wilis are no airy sylphs. Violetta Mainiece, who watched his rehearsals in 2019, reports his view of them as pagan spirits tied to the earth by passion, beautiful vampires who drain young men by making them dance and throw the empty body into the lake, as they do with Hilarion. He asked the corps de ballet to hold their crossed arms higher, like dead women, turned the great circling dance into a whirlpool that sucks in its victim, and restaged the long-lost fugue in which the Wilis rush at Giselle and Albrecht by the cross (Mainiece, 2020).',
     refs: ['src-mainiece-2020'] },
   { id: 'justamant-doubt', act: 1, scenes: [1], uv: [0.72, 0.36], type: 'History', title: 'Whose Giselle did Justamant write\u00a0down?',
