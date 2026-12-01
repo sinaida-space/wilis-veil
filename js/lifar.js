@@ -59,7 +59,7 @@ export const CLAIMS = [
     sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Petipa Society', 'https://petipasociety.com/giselle')],
   },
   {
-    id: 'pointe', fact: 'La Sylphide was danced entirely on pointe in 1832, nine years before Giselle.', short: 'Grisi came first on pointe',
+    id: 'pointe', fact: 'Marie Taglioni danced on pointe in La Sylphide in 1832, nine years before Giselle; the Paris Opéra calls it the first ballet danced entirely on pointe.', short: 'Grisi came first on pointe',
     claim: 'Grisi stayed on pointe the whole evening. Nobody had done it before.',
     for: 'The claim rests on Lifar’s book, which points to remarks by the critic Gautier on Grisi’s flesh-coloured shoes.',
     against: 'The Paris Opéra’s own history calls La Sylphide, staged by Philippe Taglioni in 1832, the first ballet entirely danced on pointe, nine years before Giselle.',
