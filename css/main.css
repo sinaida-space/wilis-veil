@@ -1618,7 +1618,18 @@ body:has(.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidde
 body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; visibility: visible; }
 .pg-sheet, .rd-sheet { padding-top: calc(56px + env(safe-area-inset-top)) !important; }
 .pg .wv-foot, .rd .wv-foot { grid-column: 1 / -1; margin-top: 64px; padding: 32px 0 0; border-top: 1px solid var(--pi); color: var(--pg); font-size: 14px; line-height: 22px; }
-.pg .wv-foot-grid, .rd .wv-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px 40px; max-width: 60rem; }
+:is(.pg, .rd) .wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; max-width: none; }
+/* Three parts on the twelve columns: the name (1 to 3), the site map in three even columns (4 to 9), contact (10 to 12).
+   Between tablet and laptop the map takes its own row; on a phone everything stacks and the map keeps two columns. */
+:is(.pg, .rd) .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+:is(.pg, .rd) .wv-foot-grid > nav { grid-column: 4 / 10; }
+:is(.pg, .rd) .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
+:is(.pg, .rd) .wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; }
+
+:is(.pg, .rd) .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+@media (max-width: 1023px) { :is(.pg, .rd) .wv-foot-grid > div:first-child { grid-column: 1 / 7; } :is(.pg, .rd) .wv-foot-grid > div:last-child { grid-column: 7 / 13; } :is(.pg, .rd) .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; } }
+@media (max-width: 672px) { :is(.pg, .rd) .wv-foot-grid { grid-template-columns: minmax(0, 1fr); } :is(.pg, .rd) .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; } :is(.pg, .rd) .wv-foot-grid > nav > ul { columns: 2; } }
+@media (max-width: 359px) { :is(.pg, .rd) .wv-foot-grid > nav > ul { columns: 1; } }
 .pg .wv-foot h2, .rd .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; color: var(--pi); }
 .pg .wv-foot p, .pg .wv-foot li, .rd .wv-foot p, .rd .wv-foot li { margin: 0; max-width: 36ch; }
 .pg .wv-foot ul, .rd .wv-foot ul { list-style: none; margin: 0; padding: 0; }
@@ -1629,7 +1640,6 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 .pg .wv-brand .lily .o, .rd .wv-brand .lily .o { stroke-width: 2; } .pg .wv-brand .lily .h, .rd .wv-brand .lily .h { stroke-width: 1; }
 .pg .wv-brand span, .rd .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
 .pg .wv-ver, .rd .wv-ver { margin-top: 10px; font-size: 12px; }
-@media (max-width: 700px) { .pg .wv-foot-grid, .rd .wv-foot-grid { grid-template-columns: 1fr; } }
 /* Phones: more air between the blocks of the walk's pages and the reading pages. */
 @media (max-width: 760px) {
   .pg-sheet, .rd-sheet { row-gap: 56px; }
@@ -1700,3 +1710,16 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   #stories .vs-sheet { background: var(--pp); max-width: 1440px; margin: 0 auto; min-height: auto; padding: 24px 32px 32px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6); }
 }
 #stories .vs-close { font-weight: 700; }
+
+/* site map groups may continue in the next column; a heading never stays behind alone */
+.wv-foot .wv-map .wv-map-h { break-after: avoid; } .wv-foot .wv-map li li { break-inside: avoid; }
+
+/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
+@media (min-width: 673px) { :is(.pg, .rd) .wv-foot-grid > nav > ul > li:nth-child(5), :is(.pg, .rd) .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+:is(.pg, .rd) .wv-foot-grid > nav > ul > li { break-inside: avoid; }
+
+/* Dithered pictures (js/dither.js): the dots lie over the picture and dissolve on hover, or on a tap in an opened field */
+.dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity 0.9s ease; }
+@media (hover: hover) { :is(summary, figure):hover > .dz { opacity: 0; } }
+.dz-clear > .dz { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dz { transition: none; } }

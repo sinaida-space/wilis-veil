@@ -1,6 +1,7 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
 import * as A from './album.js';
 import { menuHistory } from './menu-history.js';
+import './dither.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader, setReaderNav } from './reader.js';
