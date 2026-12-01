@@ -41,8 +41,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'garnier', g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
-    next: 'A new Giselle by Johan Inger for the Paris Opera Ballet, 25 June to 14 July 2027, as announced by the Opéra (checked 1 December 2026).', nextLink: 'https://www.operadeparis.fr/saison-26-27/ballet/giselle',
+    id: 'garnier', today: [{ t: 'Paris Opera Ballet, season 2025/26', u: 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle' }, { t: 'season 2026/27', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle' }], g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
     credit: 'Neurdein Frères, “Le Grand Escalier de l’Opéra”, between 1880 and 1900, Musée Carnavalet, Paris Musées, CC0.',
@@ -54,7 +53,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'roh', w: 900, h: 1600, g: 'travels', name: 'Royal Opera House, London', year: '1946', plan: AMPH,
+    id: 'roh', today: [{ t: 'The Royal Ballet', u: 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details' }], w: 900, h: 1600, g: 'travels', name: 'Royal Opera House, London', year: '1946', plan: AMPH,
     img: 'photo-royal-opera-house.webp',
     alt: 'The auditorium of the Royal Opera House in low light: a pale ribbed dome with a round opening at its centre, and three curving tiers of balconies lined with small lamps, with red-curtained boxes on the lowest tier.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -67,7 +66,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'dno', g: 'travels', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
+    id: 'dno', today: [{ t: 'Dutch National Ballet', u: 'https://www.operaballet.nl/en/dutch-national-ballet/2023-2024/giselle' }], g: 'travels', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
     img: '1986-muziektheater-opening-demonstrators-anefo.webp', pos: '50% 50%',
     alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.',
     credit: 'Opening night, 23 September 1986, photograph by Rob Croes / Anefo, Nationaal Archief, 933-7681. CC0.',
@@ -98,8 +97,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'mariinsky', w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
-    next: 'Giselle stays in the repertoire in Petipa’s version; the theatre’s site lists no dates yet (checked 1 December 2026).', nextLink: 'https://www.mariinsky.ru/ru/playbill/repertoire/ballet/giselle/',
+    id: 'mariinsky', today: [{ t: 'Mariinsky Theatre', u: 'https://www.mariinsky.ru/playbill/repertoire/ballet/giselle/' }], w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
     img: 'photo-mariinsky.webp',
     alt: 'A panorama of the Mariinsky Theatre auditorium from the stalls: the painted curtain closed on the stage, tiers of gilded boxes lit by small lamps on both sides, and the audience in the stalls.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -110,8 +108,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'met', w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
-    next: 'American Ballet Theatre’s Giselle, staged by Kevin McKenzie after Coralli, Perrot and Petipa, 28 June to 3 July 2027, as announced by the company (checked 1 December 2026).', nextLink: 'https://www.abt.org/events/giselle/',
+    id: 'met', today: [{ t: 'American Ballet Theatre', u: 'https://www.abt.org/events/giselle/' }], w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
     img: 'photo-metropolitan-opera.webp',
     alt: 'Starburst chandeliers of glass rods and small lights hanging one below another in front of tall arched windows, under a gold ceiling, at the Metropolitan Opera House.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -122,7 +119,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'coliseum', g: 'travels', name: 'London Coliseum', year: '1984', plan: '',
+    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khans-giselle/' }], g: 'travels', name: 'London Coliseum', year: '1984', plan: '',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
       { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
@@ -190,7 +187,7 @@ function row(T) {
 <p class="atl-y">${esc(T.year)}</p>
 <div class="atl-txt"><h4 class="atl-n">${esc(name)}</h4>${city ? `<p class="atl-c">${esc(city)}</p>` : ''}
 ${T.plan ? `<p class="atl-plan"><svg viewBox="0 0 60 44" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">${GLYPH[T.plan]}</svg><span>Seating: ${esc(T.plan)}</span></p>` : ''}
-<p class="atl-why">${esc(nb(T.why))}</p>${T.next ? `<p class="atl-next"><b>Next here.</b> ${esc(nb(T.next))}${T.nextLink ? ` <a href="${esc(T.nextLink)}" target="_blank" rel="noopener">Programme\u00a0↗</a>` : ''}</p>` : ''}${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
+<p class="atl-why">${esc(nb(T.why))}</p>${T.today ? `<p class="atl-next"><b>Giselle here today.</b> ${T.today.map((l) => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(nb(l.t))}\u00a0↗</a>`).join(' · ')}</p>` : ''}${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
 ${pics ? `<div class="atl-pics">${pics}</div>` : ''}</li>`;
 }
 
