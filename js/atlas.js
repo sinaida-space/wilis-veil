@@ -1,6 +1,6 @@
-// The Theatre Atlas, inside the Auditorium room. Tabs per theatre, one large picture, tappable points on it.
+// The Theatre Atlas, inside the Auditorium room: a timeline of years, one theatre per row, oldest first.
 // Facts and sources: sources.html, group "Theatres".
-// Hotspot positions are percentages of the picture (x, y). `off` items sit under the picture as chips (things the picture does not show).
+// A picture shows only where a theatre has one (`img`). Hotspot items (x, y) and `off` items are shown as text notes under each row.
 
 const IMG = 'archive/theatres/';
 const BOX = 'boxes', AMPH = 'boxes and amphitheatre', BALC = 'two balconies';
@@ -21,6 +21,22 @@ export const THEATRES = [
     ],
   },
   {
+    id: 'majesty', g: 'premieres', name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
+    why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
+    spots: [
+      { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
+      { x: 62, y: 40, t: 'A new name', d: 'The house was called the King’s Theatre until Queen Victoria’s accession in 1837 and Her Majesty’s Theatre from 1837 to 1901. John Nash and George Repton gave it new façades in 1816 to 1818.' },
+      { x: 50, y: 16, t: 'The fire', d: 'Fire destroyed the house in 1867, and Charles Lee rebuilt it in 1868 to 1869.' },
+    ],
+  },
+  {
+    id: 'kamenny', g: 'premieres', name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
+    why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
+    spots: [
+      { x: 55, y: 20, t: 'A benefit night', d: 'The Russian premiere of Giselle was a benefit night for Antoine Titus, the ballet master who staged it. Doug Fullington notes in Alastair Macaulay’s Q&A that in St Petersburg in 1842 the ballet appears to have been given on its own, while in Paris it shared the bill with an act of an opera.' },
+    ],
+  },
+  {
     id: 'garnier', g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
@@ -30,6 +46,19 @@ export const THEATRES = [
     spots: [
       { x: 41, y: 73, t: 'The Grand Staircase', d: 'The staircase is white Carrara marble set with marbles of other colours, and each step has its own curve, from concave to convex, to sharpen the perspective. The Opéra’s guide calls it a stage of its own, where the audience paraded and watched from the balconies. The house opened on 5 January 1875.' },
       { x: 71, y: 46, t: 'Lamps', d: 'Bronze figures bearing lamps stand at the foot of the balustrade, as this photograph from the 1880s or 1890s shows.' },
+    ],
+  },
+  {
+    id: 'roh', w: 900, h: 1600, g: 'travels', name: 'Royal Opera House, London', year: '1946', plan: AMPH,
+    img: 'photo-royal-opera-house.webp',
+    alt: 'The auditorium of the Royal Opera House in low light: a pale ribbed dome with a round opening at its centre, and three curving tiers of balconies lined with small lamps, with red-curtained boxes on the lowest tier.',
+    credit: 'Photo: Sinaida Krivchenko.',
+    why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
+    spots: [
+      { x: 42, y: 26, t: 'Above the stage', d: 'Edward Middleton Barry rebuilt the house in 1858, and his proscenium carried a medallion portrait of Queen Victoria.' },
+      { x: 50, y: 8, t: 'The ceiling', d: 'A great gas chandelier hung in the 1858 hall and was lowered through the opening in the domed ceiling.' },
+      { x: 9, y: 66, t: 'Boxes by the stage', d: 'The royal box sat on the north side of the grand tier next to the proscenium, and the royal boxes were entered from Floral Street.' },
+      { off: 1, t: 'A smoking-room', d: 'The royal suite had an ante-room with a mirror, so that attendants could see the stage, and a basement foyer that the Survey of London calls a “foyer or smoking-room”.' },
     ],
   },
   {
@@ -51,12 +80,80 @@ export const THEATRES = [
       { src: '1986-muziektheater-opening-artists-entrance-anefo.webp', alt: 'Queen Beatrix and Prince Claus arriving at the Muziektheater on 23 September 1986.', caption: 'The Queen and the Prince arrive by the artists’ entrance because of the disturbances.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7684. CC0.' },
     ],
   },
+  {
+    id: 'bolshoi', w: 1200, h: 1600, g: 'travels', name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
+    img: 'photo-bolshoi.webp',
+    alt: 'Looking up in the Bolshoi Theatre: the painted ceiling with figures in its panels and a round gilded chandelier, curving tiers of gilded balconies, and the royal box under a red canopy with gold tassels.',
+    credit: 'Photo: Sinaida Krivchenko.',
+    why: 'Alexei Ratmansky’s Giselle premiered at the Bolshoi on 21 November 2019, built from the notations of 1899 and 1903 and Justamant’s manuscript.',
+    spots: [
+      { x: 64, y: 38, t: 'The central box', d: 'In Moscow the Bolshoi’s central box was the royal box, and the Russian imperial crest of 1856 still hangs above it.' },
+      { x: 38, y: 44, t: 'Tiers of boxes', d: 'The hall rises in tiers of gilded boxes around the stalls. Mihály Zichy, a court painter, showed it full for the coronation of Alexander II in 1856.' },
+      { off: 1, t: 'After the fire', d: 'A fire in 1853 caused extensive damage, and the architect Alberto Cavos led the rebuilding.' },
+    ],
+  },
+  {
+    id: 'mariinsky', w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
+    img: 'photo-mariinsky.webp',
+    alt: 'A panorama of the Mariinsky Theatre auditorium from the stalls: the painted curtain closed on the stage, tiers of gilded boxes lit by small lamps on both sides, and the audience in the stalls.',
+    credit: 'Photo: Sinaida Krivchenko.',
+    why: 'Marius Petipa’s first revival of Giselle opened here on 17 February 1884, and he revived it again in 1887, 1889, 1899, and 1903.',
+    spots: [
+      { off: 1, t: 'The house', d: 'The Mariinsky opened on 2 October 1860 with Glinka’s A Life for the Tsar, in a building by the architect Alberto Cavos.' },
+      { x: 82, y: 30, t: 'The last revival', d: 'Petipa’s final revival of Giselle, on 13 May 1903, was made for the ballerina Anna Pavlova.' },
+    ],
+  },
+  {
+    id: 'met', w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
+    img: 'photo-metropolitan-opera.webp',
+    alt: 'Starburst chandeliers of glass rods and small lights hanging one below another in front of tall arched windows, under a gold ceiling, at the Metropolitan Opera House.',
+    credit: 'Photo: Sinaida Krivchenko.',
+    why: 'Ballet Theatre, now American Ballet Theatre, first staged Giselle on 12 January 1940 in New York, a day after the company’s debut at the Center Theatre. The Metropolitan Opera House at Lincoln Center dates from 1966.',
+    spots: [
+      { x: 45, y: 62, t: 'Chandeliers', d: 'The chandeliers were a gift of the Republic of Austria to the United States. Hans Harald Rath of the Viennese glassmakers Lobmeyr designed them in close work with Wallace K. Harrison, the architect of the house, according to Lobmeyr.' },
+      { off: 1, t: 'The 1940 staging', d: 'Google Arts & Culture credits the dancer Anton Dolin with the 1940 staging, after Jean Coralli.' },
+    ],
+  },
+  {
+    id: 'coliseum', g: 'travels', name: 'London Coliseum', year: '1984', plan: '',
+    why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
+    spots: [
+      { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
+      { off: 1, t: 'Louisiana', d: 'Creole Giselle moves the story from the German village of the 1841 libretto to pre-Civil War Louisiana, among free people of colour, with sets and costumes by Carl Michel.' },
+      { off: 1, t: 'Class, not nobility', d: 'Rank in the story follows how many generations a family stands from slavery, an idea Mitchell took from a New Orleans tour, where he heard of wealthy free Black plantation owners.' },
+      { off: 1, t: 'Why Mitchell did it', d: 'Jann Parry reports that Arthur Mitchell, who founded Dance Theatre of Harlem in 1969, saw no point in his dancers pretending to be Rhineland peasants.' },
+    ],
+  },
+  {
+    id: 'ncpa', g: 'halls', name: 'National Centre for the Performing Arts, Beijing', year: '2015', plan: '',
+    why: 'The National Ballet of China danced Giselle in the Opera House of this centre on 4 December 2015, in a production credited to Coralli, Perrot and Petipa and directed by Ying Feng.',
+    spots: [
+      { x: 46, y: 46, t: 'Four halls', d: 'The centre lists four major auditoriums: the Opera House, the Concert Hall, the Theatre and a multi-functional theatre.' },
+      { off: 1, t: 'The Opera House', d: 'The centre says its Opera House holds 2,081 seats and serves mainly opera, dance drama and large-scale performances.' },
+    ],
+  },
+  {
+    id: 'guangzhou', g: 'halls', name: 'Guangzhou Opera House', year: '2010', plan: '',
+    why: 'The National Ballet of China brought La Bayadère to this house on 8 and 9 March 2025, its first staging of that ballet in Guangzhou.',
+    spots: [
+      { x: 70, y: 60, t: 'Two boulders', d: 'Zaha Hadid Architects, who worked on the project from 2004 to 2010, describe a twin boulder design and a building overlooking the Pearl River.' },
+    ],
+  },
+  {
+    id: 'harbin', g: 'halls', name: 'Harbin Opera House', year: '2015', plan: '',
+    why: 'MAD, the studio of Ma Yansong, completed this house in December 2015 among the wetlands of the Songhua River.',
+    spots: [
+      { x: 46, y: 52, t: 'The shell', d: 'Dezeen describes an exterior of smooth white aluminium panels and glass.' },
+      { off: 1, t: 'Two theatres', d: 'The grand theatre holds up to 1,600 people, and a smaller, more intimate hall 400.' },
+    ],
+  },
 ];
 
 export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
-  { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was brought back to Paris.' },
+  { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
+  { id: 'halls', name: 'New halls', blurb: 'Halls of this century: two boulders above a river, a shell among wetlands, and the Beijing centre where Giselle was danced in 2015.' },
 ];
 
 const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in currentColor
@@ -66,64 +163,39 @@ const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in c
 };
 
 // Typography: a no-break space after one- and two-letter words and between the last two words of a line of text.
-const nb = (s) => String(s).replace(/(^|\s)([A-Za-z]{1,2}|[0-9]{1,2})\s(?=\S)/g, '$1$2\u00a0').replace(/\s(\S+)$/, '\u00a0$1');
+const nb = (s) => String(s).replace(/(^|\s)([A-Za-z]{1,2}|[0-9]{1,2})\s(?=\S)/g, '$1$2 ').replace(/\s(\S+)$/, ' $1');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+// "Salle Le Peletier, Paris" -> name and city; a name without a comma keeps its city inside it.
+function split(name) { const i = name.lastIndexOf(', '); return i < 0 ? [name, ''] : [name.slice(0, i), name.slice(i + 2)]; }
+
+function figure(src, w, h, alt, cap, credit, link) {
+  const a = link ? ` <a href="${esc(link)}" rel="noopener" target="_blank">Source&nbsp;↗</a>` : '';
+  return `<figure class="atl-fig"><img src="${IMG + esc(src)}"${w ? ` width="${w}" height="${h}"` : ''} alt="${esc(alt)}" loading="lazy" decoding="async"><figcaption>${cap ? `${esc(nb(cap))} ` : ''}<span>${esc(credit)}${a}</span></figcaption></figure>`;
+}
+
+function row(T) {
+  const [name, city] = split(T.name), group = GROUPS.find((g) => g.id === T.g);
+  const notes = (T.spots || []).map((s) => `<li><b>${esc(s.t)}.</b> ${esc(nb(s.d))}</li>`).join('');
+  const pics = T.img ? figure(T.img, T.w, T.h, T.alt, '', T.credit, T.link) + (T.archive || []).map((p) => figure(p.src, 0, 0, p.alt, p.caption, p.credit)).join('') : '';
+  return `<li class="atl-row${pics ? ' pic' : ''}" id="atl-${T.id}">
+<p class="atl-g"><span>${esc(group ? group.name : '')}</span></p>
+<p class="atl-y">${esc(T.year)}</p>
+<div class="atl-txt"><h4 class="atl-n">${esc(name)}</h4>${city ? `<p class="atl-c">${esc(city)}</p>` : ''}
+${T.plan ? `<p class="atl-plan"><svg viewBox="0 0 60 44" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">${GLYPH[T.plan]}</svg><span>Seating: ${esc(T.plan)}</span></p>` : ''}
+<p class="atl-why">${esc(nb(T.why))}</p>${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
+${pics ? `<div class="atl-pics">${pics}</div>` : ''}</li>`;
+}
 
 export function theatreAtlas(isReduced) {
   const el = document.createElement('section');
   el.className = 'atlas'; el.setAttribute('aria-label', 'Theatre atlas');
-  el.innerHTML = `<div class="atlas-k"><span>Where Giselle played</span><span class="atlas-groups" role="group" aria-label="Groups">${GROUPS.map((g) => `<button type="button" data-g="${g.id}" aria-pressed="false">${esc(g.name)}</button>`).join('')}</span><span class="atlas-blurb"></span></div>
-<div class="atlas-tabs" role="group" aria-label="Theatres">${THEATRES.map((t, i) => `<button type="button" data-i="${i}" data-g="${t.g}" aria-pressed="false"><b>${esc(t.name)}</b><span>${esc(t.year)}</span></button>`).join('')}</div>
-<figure class="atlas-fig"><div class="atlas-img"><img alt="" decoding="async"><span class="atlas-pts"></span></div></figure>
-<div class="atlas-card" role="region" aria-live="polite" aria-label="Details"><h5></h5><p></p></div>
-<p class="atlas-why"></p>
-<p class="atlas-tag"><svg viewBox="0 0 60 44" width="40" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"></svg><span></span></p>
-<div class="atlas-chips" role="group" aria-label="Not in the picture"></div>
-<div class="atlas-arch" hidden aria-label="Archive photographs"></div>
-<p class="atlas-credit"></p>`;
-  const $ = (s) => el.querySelector(s), img = $('img'), pts = $('.atlas-pts'), chips = $('.atlas-chips'), card = $('.atlas-card'), tabs = $('.atlas-tabs');
-  let cur = -1, open = null;
-
-  function show(btn, s) {
-    el.querySelectorAll('.atlas-pt[aria-pressed="true"], .atlas-chips button[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    if (!s || btn === open) { open = null; card.classList.remove('on'); return; }
-    open = btn; btn.setAttribute('aria-pressed', 'true');
-    card.querySelector('h5').textContent = s.t; card.querySelector('p').textContent = nb(s.d); card.classList.add('on');
-    if (!isReduced()) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else card.scrollIntoView({ block: 'nearest' });
-  }
-  function setGroup(g) {
-    el.querySelectorAll('.atlas-groups button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === g)));
-    tabs.querySelectorAll('button').forEach((b) => { b.hidden = b.dataset.g !== g; });
-    $('.atlas-blurb').textContent = nb(GROUPS.find((x) => x.id === g).blurb);
-  }
-  function select(i) {
-    if (i === cur) return;
-    cur = i; const T = THEATRES[i]; open = null; card.classList.remove('on'); setGroup(T.g);
-    tabs.querySelectorAll('button').forEach((b) => { const on = +b.dataset.i === i; b.setAttribute('aria-pressed', String(on)); if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, b.offsetLeft - 16), behavior: isReduced() ? 'auto' : 'smooth' }); });
-    img.classList.remove('in'); img.alt = T.alt; img.parentElement.style.aspectRatio = `${T.w} / ${T.h}`; img.src = IMG + T.img;   // the picture loads when its tab is first chosen
-    const done = () => img.classList.add('in'); img.complete ? done() : (img.onload = done);
-    $('.atlas-credit').innerHTML = `${esc(T.credit)} <a href="${esc(T.link)}" rel="noopener" target="_blank">Source&nbsp;↗</a>`;
-    $('.atlas-why').textContent = nb(T.why);
-    const tag = $('.atlas-tag'); tag.hidden = !T.plan; if (T.plan) { tag.querySelector('svg').innerHTML = GLYPH[T.plan]; tag.querySelector('span').textContent = `Seating: ${T.plan}`; }
-    pts.replaceChildren(); chips.replaceChildren();
-    T.spots.forEach((s) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-      if (s.off) { b.textContent = s.t; chips.appendChild(b); }
-      else { b.className = 'atlas-pt'; b.style.left = s.x + '%'; b.style.top = s.y + '%'; b.setAttribute('aria-label', s.t); b.innerHTML = `<i aria-hidden="true">+</i>`; pts.appendChild(b); }
-      b.addEventListener('click', () => show(b, s));
-    });
-    chips.hidden = !chips.children.length;
-    const arch = $('.atlas-arch'); arch.replaceChildren(); arch.hidden = !(T.archive && T.archive.length); arch.style.cssText = arch.hidden ? '' : 'display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px';
-    (T.archive || []).forEach((p) => {
-      const f = document.createElement('figure'); f.style.cssText = 'flex:1 1 240px;margin:0';
-      f.innerHTML = `<img src="${IMG + esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="display:block;width:100%;height:auto"><figcaption style="font-size:13px;line-height:20px;margin-top:4px">${esc(nb(p.caption))}<br><span style="opacity:.7">${esc(p.credit)}</span></figcaption>`;
-      arch.appendChild(f);
-    });
-    const first = T.spots.find((s) => !s.off); if (first && pts.firstChild) show(pts.firstChild, first);
-  }
-  tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) select(+b.dataset.i); });
-  el.querySelector('.atlas-groups').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (b) select(THEATRES.findIndex((t) => t.g === b.dataset.g)); });
-  select(0);
+  const byYear = THEATRES.map((t, i) => [t, i]).sort((a, b) => (+a[0].year - +b[0].year) || (a[1] - b[1])).map((x) => x[0]);
+  el.innerHTML = `<h4 class="atl-k">Where Giselle played</h4>
+<dl class="atl-key">${GROUPS.map((g) => `<div><dt>${esc(g.name)}</dt><dd>${esc(nb(g.blurb))}</dd></div>`).join('')}</dl>
+<ol class="atl-list">${byYear.map(row).join('')}</ol>`;
+  // Scroll a theatre's row into view (kept for callers that pick a theatre by index).
+  function select(i) { const T = THEATRES[i]; const r = T && el.querySelector(`#atl-${T.id}`); if (r) r.scrollIntoView({ block: 'start', behavior: isReduced() ? 'auto' : 'smooth' }); }
   return { el, select };
 }
 
