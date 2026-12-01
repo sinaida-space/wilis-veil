@@ -44,6 +44,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
   .gr-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--bl) * 3); align-items: start; }
   .gr-side > * { grid-column: 2; }
   .gr h1.v-title { --vT: min(calc((100svh - 220px) / 6), 6.4vw); grid-column: 1; grid-row: 1 / span 20; align-self: start; position: sticky; top: calc(var(--bl) * 8); margin: 0; }
+  .gr h1.v-title span + span { margin-block-start: 0.1em; }   /* air between the two columns of the title */
 }
 </style>
 <link rel="stylesheet" href="css/chrome.css">

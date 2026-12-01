@@ -83,7 +83,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 /* Phones and portrait screens: the title stays a slim column, the contents fold into one line under the header, the
    hall takes the top of the screen and the text the bottom. */
 @media (max-width: 700px), (orientation: portrait) {
-  body.doc:has(.ev) { --T: min(11svh, 15vw); --L: calc(var(--col) + var(--gutter) * 1.2); --cw: min(22rem, 100vw - var(--L) - var(--gutter) * 2); }
+  body.doc:has(.ev) { --T: min(11svh, 15vw); --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.2); --cw: min(22rem, 100vw - var(--L) - var(--gutter) * 2); }
   .b101-toc { left: var(--L); width: calc(100vw - var(--L) - var(--gutter)); font-size: calc(13px + (1 - var(--t)) * 7px); top: calc(16px + (1 - var(--t)) * 52px + env(safe-area-inset-top)); }
   .b101-toc.rail li:not(.on) { display: none; }
   .b101-toc.rail li.on .toc-n { margin-left: 0; }
@@ -97,7 +97,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 /* ev:end */
 
 /* A title in two columns (From the other side): the contents and the steps move one column further right. */
-body.doc:has(.b101-title > span + span) { --cols: 2; }
+@media (min-width: 701px) { body.doc:has(.b101-title > span + span) { --cols: 2; } }   /* phones set the title on one line (main.css) */
 /* A page without the hall in points: the steps start under the page head, not under a drawing. */
 .ev:not(:has(.ev-pel)) .ev-steps { margin-top: 0; }
 /* A still block among the steps (a poster grid that opens in place): no pin, no sideways row. */
