@@ -248,7 +248,7 @@ document.addEventListener('click', (e) => {
 const PLAYLIST = 'https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy';
 const PL = {
   title: 'Giselle’s playlist',
-  text: 'Giselle loved music and dancing more than anything. Here is a playlist for you &lt;3',
+  text: 'In the libretto, after Loys, dancing is what Giselle loves most in the world. Here is a playlist for you &lt;3',
   listen: 'Listen on Spotify ↗',
   back: 'Back to Wili’s Veil',
 };

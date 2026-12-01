@@ -44,7 +44,7 @@ export const LAYERS = [
     refs: ['src-smith-2000', 'src-hibberd-2002', 'src-urista-2011'] },
   // ---------- Act II: the forest (the 1910 photograph of Pavlova and Mordkin) ----------
   { id: 'marble-cross', act: 2, scenes: [7, 9], uv: [0.755, 0.91], type: 'Libretto', title: 'The marble cross',
-    body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks was seen in Seattle as too religious.',
+    body: 'Gautier’s stage direction for Act II puts a cross of white marble under a cypress, with Giselle’s name engraved on it. In scene II Hilarion points out her grave by the crown of vine leaves from the harvest, now hung on the cross. Doug Fullington says in Macaulay’s Q&A that Pacific Northwest Ballet’s Giselle has a tombstone without a cross, which he thinks may also have been seen in Seattle as too religious.',
     refs: ['src-gautier-1882', 'src-macaulay-qa'] },
   { id: 'brides-heine', act: 2, scenes: [8], uv: [0.39, 0.46], type: 'History', title: 'The brides who dance',
     body: 'Gautier opens his libretto with a passage by Heine from De l’Allemagne. Heine writes there that the Wilis are brides who died before their wedding day and cannot rest in their graves. At midnight they rise in wedding dress, with flower crowns, and dance until any young man they meet falls dead. In this French text the tradition is known in the Slavic lands, while Heine’s German original of 1837 places it in a part of Austria and calls it Slavic in origin. Alastair Macaulay writes that Gautier took his idea from Heine’s account of the legend.',
@@ -119,8 +119,8 @@ export const LAYERS = [
     refs: ['src-macaulay-qa', 'src-pnb-giselle'] },
   // ---------- Adjacent fields: medicine, folklore, opera, notation ----------
   { id: 'heart-broken', act: 1, scenes: [6], uv: [0.25, 0.62], type: 'Interpretation', title: 'A\u00a0heart that breaks',
-    body: 'Most productions give Giselle a weak heart. Emily Boyle, writing in the medical humanities journal Hektoen International, notes that in the 1841 staging and in most later versions it is this heart that fails, while some Giselles fall on the sword. She points to two real conditions that fit: stress cardiomyopathy, called takotsubo or broken-heart syndrome, a sudden and temporary weakening of the heart muscle that emotional shock can set off; and hypertrophic cardiomyopathy, a known cause of sudden death in young people (Boyle, 2017).',
-    refs: ['src-boyle-2017'] },
+    body: 'Sources differ on how Giselle dies. The published libretto has her mother take the sword away, so her weak heart gives way; Gautier’s letter after the premiere says the point struck her (Macaulay et al., 2020). Emily Boyle, writing in the medical humanities journal Hektoen International, reads the weak heart as the cause and sets two modern conditions beside it as analogies only: stress cardiomyopathy, called takotsubo or broken-heart syndrome, a sudden and temporary weakening of the heart muscle that emotional shock can set off; and hypertrophic cardiomyopathy, a known cause of sudden death in young people (Boyle, 2017).',
+    refs: ['src-boyle-2017', 'src-macaulay-qa'] },
   { id: 'danced-to-death', act: 2, scenes: [9], uv: [0.3, 0.4], type: 'Interpretation', title: 'Danced to\u00a0death',
     body: 'Can a person be danced to death? Boyle compares the Wilis’ curse with what medicine knows of extreme exertion: overheating, a dangerous fall in blood salt, spent muscle fuel and injury. She also notes that Hilarion’s own death is drowning, once the Wilis have danced him to exhaustion and thrown him into the lake (Boyle, 2017).',
     refs: ['src-boyle-2017'] },

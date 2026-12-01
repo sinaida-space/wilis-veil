@@ -13,6 +13,7 @@ const S = {
   eifman: { t: 'Eifman Ballet, Red Giselle (official)', u: 'https://eifmanballet.com/performances/5' },
   enb: { t: 'English National Ballet, five things to know about Akram Khan’s Giselle (official)', u: 'https://www.ballet.org.uk/blog/five-things-you-should-know-about-akram-khans-giselle/' },
   btgKhan: { t: 'British Theatre Guide, Akram Khan’s Giselle', u: 'https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728' },
+  akc: { t: 'Akram Khan Company, Giselle synopsis', u: 'https://www.akramkhancompany.net/article/giselle-synopsis/' },
   btgMasilo: { t: 'Liber, V., Dada Masilo’s Giselle, British Theatre Guide', u: 'https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243' },
   harss: { t: 'Harss, M. (2019, November 24), Bolshoi Ballet, Giselle, Dancetabs', u: 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/' },
   vass: { t: 'Vass-Rhee, F., Reconciling Giselle, Kent Academic Repository', u: 'https://kar.kent.ac.uk/66298/' },
@@ -24,7 +25,7 @@ const S = {
 };
 
 export const BEATS = [
-  { key: 'dance', title: 'She lives to dance', text: 'Giselle, a peasant girl in a German village, loves dancing more than anything. Her mother warns her about the Wilis.', src: [S.gautier] },
+  { key: 'dance', title: 'She lives to dance', text: 'Giselle, a peasant girl in a German village, loves Loys, and after Loys, dancing is what she loves most in the world. Her mother warns her about the Wilis.', src: [S.gautier] },
   { key: 'lie', title: 'A duke in disguise', text: 'Albrecht, a duke engaged to Bathilde, courts her as the villager Loys.', src: [S.gautier] },
   { key: 'mask', title: 'The unmasking', text: 'Hilarion, the gamekeeper who loves her, proves who Loys really is.', src: [S.gautier] },
   { key: 'death', title: 'Madness and death', text: 'The truth breaks her mind and her heart. She takes up his sword, her mother takes it away, and Giselle dies in her mother’s arms.', src: [S.gautier] },
@@ -58,11 +59,11 @@ export const TURNS = [
   { beat: 'death', v: 'skeaping', kind: 'death', text: 'In 1971, her heart gives out from the shock, as Anna Pavlova played it.', src: [S.skeaping] },
   { beat: 'death', v: 'eifman', kind: 'death', text: 'The ballerina breaks down and ends up in a sanatorium.', src: [S.eifman] },
   { beat: 'death', v: 'dawson', kind: 'death', text: 'A shock exposes a weakness in a robust Giselle.', src: [S.vass] },
-  { beat: 'death', v: 'khan', kind: 'death', text: 'Hilarion murders her.', src: [S.btgKhan] },
+  { beat: 'death', v: 'khan', kind: 'death', text: 'In one critic’s reading, Hilarion kills her on the landlord’s order; the synopsis leaves what happens inside the crowd open.', src: [S.btgKhan, S.akc] },
   { beat: 'wilis', v: 'petipa', kind: 'world', text: 'The dances of the Wilis grow into an elaborate Grand Pas des Wilis.', src: [S.ps] },
   { beat: 'wilis', v: 'skeaping', kind: 'world', restored: true, text: 'In 1971, a fugue for the Wilis from Adam’s score returns.', src: [S.mac] },
   { beat: 'wilis', v: 'ek', kind: 'world', text: 'The graveyard becomes a mental institution: the Wilis are patients, and Myrtha is their chief nurse.', src: [S.goldner] },
-  { beat: 'wilis', v: 'pnb', kind: 'world', text: 'The grave has no cross, which was seen as “too religious”.', src: [S.mac] },
+  { beat: 'wilis', v: 'pnb', kind: 'world', text: 'The grave has no cross. Doug Fullington thinks it may also have been seen as too religious in Seattle.', src: [S.mac] },
   { beat: 'wilis', v: 'khan', kind: 'people', text: 'The Wilis are ghosts of factory workers who seek revenge, and they beat and stab Hilarion to death.', src: [S.btgKhan] },
   { beat: 'wilis', v: 'masilo', kind: 'people', text: 'Myrtha is a sangoma, a healer, and the Wilis are spirit ancestors.', src: [S.btgMasilo] },
   { beat: 'dawn', v: 'petipa', kind: 'end', text: 'In the 1899 notation of the St Petersburg staging, Albrecht collapses and dies.', src: [S.mac] },
