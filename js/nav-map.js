@@ -41,6 +41,7 @@ export const CHAPTERS = [
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
       { t: 'Essays', s: 'Stories around the&nbsp;ballet', href: 'walk.html#archive' },
       { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' },
+      { t: 'The Giselles', s: 'First Giselles of each city', href: 'giselles.html' },
       { t: 'Sources', s: 'Every reference', href: 'sources.html' },
     ] },
 ];
@@ -97,6 +98,7 @@ export const PAGES = [
   { ch: 'machinery', t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
   { ch: 'readings', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
+  { ch: 'readings', t: 'The Giselles', s: 'First Giselles of each city', href: 'giselles.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
   { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
