@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/in-shell.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,7 +16,7 @@
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/ballet-101.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:site_name" content="sinaida.eu">
 <meta property="og:title" content="Ballet 101 · Wili’s Veil">
 <meta property="og:description" content="Ballet 101: how a classical ballet is put together, part by part, with Giselle as the example.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/ballet-101.html">
@@ -91,104 +92,11 @@
 .b101 summary { grid-template-rows: auto auto; padding-bottom: 30px; }
 .b101 .bbp-text { grid-column: 1 / -1; }
 @media (max-width: 700px) { .b101 .bbp-text { columns: 1; } }
-.b101-i { break-inside: avoid; margin: 0 0 18px; }
-.doc .b101-i p { margin: 0 0 4px; }
-.doc .b101-i .b101-src { font-size: 13px; line-height: 19px; color: var(--silver); }
-.b101-src a { color: var(--silver); overflow-wrap: anywhere; }
-/* ev:start */
-/* Ballet 101 as an evening (comment 89). A Swiss poster in four fields: the title runs up the left edge, the contents sit
-   at the top beside it, the hall in points fills the field to their right, and the text of each step lives in the band
-   below. The drawing never enters the text: the canvas is masked to its own field (js/b101.js sets --fx and --fy). */
-/* body.doc scrolls itself (main.css), which would hold the sticky hall in place: the page scrolls the viewport. */
-body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 1;
-  --L: calc(var(--col) + var(--gutter) * 1.6); --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
-.ev-main { position: relative; height: 64svh; margin: 0; padding: 0; }
-.doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; transition: opacity 0.6s var(--ease-stage); }
-.b101-title.off { opacity: 0; }
-
-/* The contents: a poster column at first, then, as the evening starts, it slides left into a rail and marks the step
-   on stage. --t (0 to 1) is that slide, set by js/b101.js. */
-.b101-toc { --t: 0; position: fixed; z-index: 5; top: calc(var(--bl) * 10 + env(safe-area-inset-top));
-  left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
-  font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage); }
-.b101-toc.off { opacity: 0; pointer-events: none; }
-.doc .toc-k { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
-.doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
-.doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
-.b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
-.b101-toc .toc-n { font-size: max(11px, 0.5em); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-.b101-toc:not(.rail) a { color: var(--paper); }
-.b101-toc a:hover, .b101-toc a:focus-visible { color: var(--paper); }
-.b101-toc a:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-.b101-toc li.on a { color: var(--paper); }
-.b101-toc li.on .toc-n::before { content: "■ "; font-size: 0.8em; }
-.b101-toc li.on .toc-n { margin-left: -1.2em; }
-
-.ev { position: relative; }
-.pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
-.pel.ev-pel[hidden] { display: block; visibility: hidden; }
-.ev-pel canvas { pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
-  mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
-  -webkit-mask-composite: source-in; mask-composite: intersect; }
-.ev-pel .pel-tags, .ev-pel .pel-plan, .ev-pel .pel-veil { display: none; }
-.doc .ev-steps { max-width: none; }
-.ev-steps { position: relative; z-index: 2; list-style: none; margin: -100vh 0 0; margin-top: -100svh; padding: 0; }
-
-/* A step: the head and its row stick in the band under the hall while the row turns sideways. --x (0 or 1) sets the
-   slight checkerboard; the row is clipped at the block's own left edge and ends there. */
-.ev-step, .ev-coda { margin: 0; max-width: none; }
-.ev-pin { position: sticky; top: 0; display: flex; flex-direction: column; gap: calc(var(--bl) * 2.5); box-sizing: border-box; padding-bottom: calc(var(--bl) * 3); }
-.ev-step .ev-pin { padding-left: calc(var(--Lc) + var(--x, 0) * min(7vw, 7rem)); }
-.ev-head { width: min(38rem, 100% - var(--gutter)); }
-.doc .ev-head h2 { margin: 0 0 10px; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
-.doc .ev-lead { margin: 0 0 6px; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: none; }
-.ev-track { overflow: hidden; margin-right: 0; }
-.ev-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
-.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(207, 204, 197, 0.3); }
-.doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 25px; margin: 0 0 10px; max-width: none; color: #dedbd5; }
-.doc .b101-src { font-size: 13px; line-height: 18px; color: var(--silver); }
-.doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 13px; line-height: 18px; color: var(--silver); margin: 0; }
-
-/* The rivers: on black, past the hall, pinned and turned sideways the same way. */
-.ev-coda { position: relative; z-index: 4; background: #000; }
-.ev-cpin { padding-left: var(--Lc); }
-.doc .ev-coda h2 { margin: 0; font-size: clamp(34px, 4.4vw, 64px); line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; color: var(--paper); max-width: 16ch; }
-.doc .ev-sub { margin: 0; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: 40ch; }
-.ev-cpin .ev-river { margin: 0; }
-.ev-ctrack { overflow: hidden; }
-.ev-river { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
-.doc .ev-river { max-width: none; }
-.doc .ev-r { flex: 0 0 var(--cw); margin: 0; padding: 0; max-width: none; }
-.doc .ev-r .ev-y { margin: 0 0 4px; font-size: clamp(38px, 4.4vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: var(--paper); font-variant-numeric: tabular-nums; }
-.doc .ev-r h3 { margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--silver); }
-.ev-fig { margin: 0 0 10px; }
-.ev-fig img { display: block; width: 100%; height: 150px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.85); }
-.doc .ev-fig figcaption { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
-@media (max-height: 800px) { .ev-fig img { height: 110px; } .doc .ev-r .ev-y { font-size: 40px; } }
-
-/* Text gathers out of points: a dot screen whose dots grow with --a until the text is whole. */
-.dot-in { opacity: var(--a, 1); -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); -webkit-mask-size: 3px 3px; mask-size: 3px 3px; }
-.dot-in.whole { -webkit-mask-image: none; mask-image: none; }
-
-/* Phones and portrait screens: the title stays a slim column, the contents fold into one line under the header, the
-   hall takes the top of the screen and the text the bottom. */
-@media (max-width: 700px), (orientation: portrait) {
-  body.doc:has(.ev) { --T: min(11svh, 15vw); --L: calc(var(--col) + var(--gutter) * 1.2); --cw: min(22rem, 100vw - var(--L) - var(--gutter) * 2); }
-  .b101-toc { left: var(--L); width: calc(100vw - var(--L) - var(--gutter)); font-size: calc(13px + (1 - var(--t)) * 7px); top: calc(16px + (1 - var(--t)) * 52px + env(safe-area-inset-top)); }
-  .b101-toc.rail li:not(.on) { display: none; }
-  .b101-toc.rail li.on .toc-n { margin-left: 0; }
-  .ev-step .ev-pin, .ev-cpin { padding-left: var(--L); }
-  .doc .ev-lead { font-size: 16px; line-height: 24px; }
-  .doc .ev-head h2 { font-size: 28px; }
-  .ev-row .b101-i { padding-left: 10px; }
-  .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 15px; line-height: 23px; }
-}
-@media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
-/* ev:end */
 </style>
+<link rel="stylesheet" href="css/poster.css">
 <link rel="stylesheet" href="css/chrome.css">
-<meta name="wv-ambient" content="foyer">
+<meta name="wv-ambient" content="calm">
+<script src="js/gate.js"></script>
 </head>
 <body class="doc">
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
@@ -215,31 +123,29 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html" aria-current="page">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
           <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
           <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
-          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
       </ul>
       <h3 class="mn-h">Readings</h3>
       <ul>
           <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
-        <li><a href="walk.html#programme">Programme</a></li>
-        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="text.html">Text version</a></li>
         <li><a href="sources.html">Sources</a></li>
         <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
         <li><a href="privacy.html">Privacy</a></li>
@@ -273,7 +179,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     </ol>
   </nav>
 </main>
-<section class="ev" aria-label="An evening at the ballet">
+<section class="ev" aria-label="Ballet 101">
   <div id="peletier" class="pel ev-pel" aria-hidden="true" hidden><canvas id="pel-canvas"></canvas><div class="pel-tags"></div><div class="pel-plan"></div><nav class="pel-rooms" hidden></nav><div class="pel-veil"></div></div>
   <ol class="ev-steps">
     <li class="ev-step" id="b101-what" data-cam="rue" data-sec="rue"><div class="ev-pin">
@@ -281,8 +187,8 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
       <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>It is the&nbsp;epitome of&nbsp;classical dance in&nbsp;Western cultures: a&nbsp;structured, stylised technique that takes years of&nbsp;rigorous formal&nbsp;training.</p><p class="b101-src">Source: <a href="https://louis.pressbooks.pub/danceappreciation/chapter/chapter-3-ballet/" rel="noopener">Whipp et al., So You Think You Know Dance?,&nbsp;2022&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>In seventeenth-century France dance was a&nbsp;major art form with social and&nbsp;political meaning, and&nbsp;part of a&nbsp;noble education. In February 1653 Louis XIV, aged fifteen, appeared on&nbsp;stage “dressed as the&nbsp;Rising Sun” in the&nbsp;Ballet royal de&nbsp;la Nuit, a&nbsp;show of&nbsp;43 entrées designed to&nbsp;show the&nbsp;victory of&nbsp;legitimate power and&nbsp;order. He instituted the&nbsp;Académie Royale de&nbsp;Danse before the&nbsp;Académie Royale de&nbsp;Musique.</p><p class="b101-src">Source: <a href="https://cmbv.fr/en/node/5021" rel="noopener">Centre de&nbsp;musique baroque de&nbsp;Versailles, Ballet de&nbsp;cour&nbsp;↗</a></p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-seat" data-cam="auditorium" data-sec="auditorium"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>Where&nbsp;to&nbsp;sit</h2><p class="ev-lead">Seasoned ballet-goers choose height: a&nbsp;level above the&nbsp;stage, where the&nbsp;corps de ballet turns&nbsp;into&nbsp;drawing.</p><p class="b101-src">Sources: <a href="https://playbill.com/article/esprit-de-corps" rel="noopener">Playbill, Esprit de Corps&nbsp;↗</a>; <a href="https://www.pnb.org/blog/where-are-the-best-seats-how-to-pick-where-to-sit-in-mccaw-hall/" rel="noopener">Pacific Northwest Ballet, Where are the&nbsp;best seats?&nbsp;↗</a></p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p><b>Choose height.</b> In&nbsp;a&nbsp;tiered house, seasoned ballet-goers rarely take the&nbsp;front stalls. From&nbsp;the&nbsp;upper tiers of&nbsp;the&nbsp;Metropolitan Opera House you can see the&nbsp;two arrows the&nbsp;swans form during Odette and&nbsp;Siegfried’s pas de deux. In&nbsp;Giselle the&nbsp;same corps circles Hilarion and&nbsp;dances him to&nbsp;death, then forms a&nbsp;long diagonal that&nbsp;leads Giselle&nbsp;on.</p><p class="b101-src">Source: <a href="https://playbill.com/article/esprit-de-corps" rel="noopener">Playbill, Esprit de Corps&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Near the&nbsp;stage the&nbsp;stalls are often flat. A&nbsp;ballet company’s own box office warns that&nbsp;the&nbsp;first rows of&nbsp;its&nbsp;hall have no&nbsp;rake, so&nbsp;the&nbsp;heads in&nbsp;front can hide the&nbsp;stage, and&nbsp;points to&nbsp;the&nbsp;raised tiers, where every row stands higher&nbsp;than&nbsp;the&nbsp;last.</p><p class="b101-src">Source: <a href="https://www.pnb.org/blog/where-are-the-best-seats-how-to-pick-where-to-sit-in-mccaw-hall/" rel="noopener">Pacific Northwest Ballet, Where are the&nbsp;best seats?&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>The&nbsp;level of&nbsp;the&nbsp;royal box.</b> The&nbsp;classic choice is&nbsp;the&nbsp;tier of&nbsp;the&nbsp;royal box, in&nbsp;the&nbsp;centre or&nbsp;close to&nbsp;the&nbsp;stage. At&nbsp;Covent Garden this is&nbsp;the&nbsp;Grand Tier, where the&nbsp;royal box sits beside&nbsp;the&nbsp;stage.</p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>In&nbsp;a&nbsp;box, take the&nbsp;front row.</b> Side boxes were never built for&nbsp;the&nbsp;view. In&nbsp;the&nbsp;first Covent Garden of&nbsp;1732, the&nbsp;“slips” high above the&nbsp;boxes gave “a&nbsp;very limited view of&nbsp;the&nbsp;stage”; in&nbsp;today’s house the&nbsp;box partitions have been reshaped “to&nbsp;give better&nbsp;sighting”.</p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>The&nbsp;gallery.</b> At&nbsp;the&nbsp;top of&nbsp;the&nbsp;house sit the&nbsp;true regulars. La Scala’s gallery, the&nbsp;loggione, has its&nbsp;own society, and&nbsp;its&nbsp;founding was greeted with&nbsp;the&nbsp;words that&nbsp;these opera-goers would judge the&nbsp;theatre “in&nbsp;the&nbsp;independence of&nbsp;their reactions, in&nbsp;the&nbsp;passion of&nbsp;their behaviour, in&nbsp;the&nbsp;freedom of&nbsp;their love”. The&nbsp;very top can clip the&nbsp;view: in&nbsp;1794 Covent Garden rebuilt its&nbsp;ceiling because a&nbsp;painted gallery “impeded the&nbsp;sight” from&nbsp;the&nbsp;cheapest&nbsp;seats.</p><p class="b101-src">Source: <a href="https://teatroallascala.org/en/the-theater/close-to-la-scala/amici-del-loggione.html" rel="noopener">Teatro alla Scala, Amici del Loggione&nbsp;↗</a></p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div></div></div>
+      <div class="ev-head dot-in"><h2>Where&nbsp;to&nbsp;sit</h2><p class="ev-lead">From a&nbsp;level above the&nbsp;stage the&nbsp;corps de ballet turns into drawing; close&nbsp;to the&nbsp;stage you see each dancer’s detail. Choose what you want&nbsp;to&nbsp;see.</p><p class="b101-src">Sources: <a href="https://playbill.com/article/esprit-de-corps" rel="noopener">Playbill, Esprit de Corps&nbsp;↗</a>; <a href="https://www.pnb.org/blog/where-are-the-best-seats-how-to-pick-where-to-sit-in-mccaw-hall/" rel="noopener">Pacific Northwest Ballet, Where are the&nbsp;best seats?&nbsp;↗</a></p></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p><b>Height shows the&nbsp;pattern.</b> In&nbsp;a&nbsp;tiered house, the&nbsp;upper levels show the&nbsp;whole floor of&nbsp;the&nbsp;stage. From&nbsp;the&nbsp;upper tiers of&nbsp;the&nbsp;Metropolitan Opera House you can see the&nbsp;two arrows the&nbsp;swans form during Odette and&nbsp;Siegfried’s pas de deux. In&nbsp;Giselle the&nbsp;same corps circles Hilarion and&nbsp;dances him to&nbsp;death, then forms a&nbsp;long diagonal that&nbsp;leads Giselle&nbsp;on.</p><p class="b101-src">Source: <a href="https://playbill.com/article/esprit-de-corps" rel="noopener">Playbill, Esprit de Corps&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Near the&nbsp;stage the&nbsp;stalls are often flat. A&nbsp;ballet company’s own box office warns that&nbsp;the&nbsp;first rows of&nbsp;its&nbsp;hall have no&nbsp;rake, so&nbsp;the&nbsp;heads in&nbsp;front can hide the&nbsp;stage, and&nbsp;points to&nbsp;the&nbsp;raised tiers, where every row stands higher&nbsp;than&nbsp;the&nbsp;last.</p><p class="b101-src">Source: <a href="https://www.pnb.org/blog/where-are-the-best-seats-how-to-pick-where-to-sit-in-mccaw-hall/" rel="noopener">Pacific Northwest Ballet, Where are the&nbsp;best seats?&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>The&nbsp;level of&nbsp;the&nbsp;royal box.</b> The&nbsp;classic choice is&nbsp;the&nbsp;tier of&nbsp;the&nbsp;royal box, in&nbsp;the&nbsp;centre or&nbsp;close to&nbsp;the&nbsp;stage. At&nbsp;Covent Garden this is&nbsp;the&nbsp;Grand Tier, where the&nbsp;royal box sits beside&nbsp;the&nbsp;stage.</p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>In&nbsp;a&nbsp;box, take the&nbsp;front row.</b> Side boxes were never built for&nbsp;the&nbsp;view. In&nbsp;the&nbsp;first Covent Garden of&nbsp;1732, the&nbsp;“slips” high above the&nbsp;boxes gave “a&nbsp;very limited view of&nbsp;the&nbsp;stage”; in&nbsp;today’s house the&nbsp;box partitions have been reshaped “to&nbsp;give better&nbsp;sighting”.</p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div><div class="b101-i dot-in"><p><b>The&nbsp;gallery.</b> Some theatres have a&nbsp;devoted public at&nbsp;the&nbsp;top of&nbsp;the&nbsp;house. La Scala’s gallery, the&nbsp;loggione, has its&nbsp;own society, and&nbsp;its&nbsp;founding was greeted with&nbsp;the&nbsp;words that&nbsp;these opera-goers would judge the&nbsp;theatre “in&nbsp;the&nbsp;independence of&nbsp;their reactions, in&nbsp;the&nbsp;passion of&nbsp;their behaviour, in&nbsp;the&nbsp;freedom of&nbsp;their love”. The&nbsp;very top can clip the&nbsp;view: in&nbsp;1794 Covent Garden rebuilt its&nbsp;ceiling because a&nbsp;painted gallery “impeded the&nbsp;sight” from&nbsp;the&nbsp;cheapest&nbsp;seats.</p><p class="b101-src">Source: <a href="https://teatroallascala.org/en/the-theater/close-to-la-scala/amici-del-loggione.html" rel="noopener">Teatro alla Scala, Amici del Loggione&nbsp;↗</a></p><p class="b101-src">Source: <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">Survey of&nbsp;London, vol. 35, Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings, 1970&nbsp;↗</a></p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-watch" data-cam="auditorium" data-sec="auditorium"><div class="ev-pin">
       <div class="ev-head dot-in"><h2>How to&nbsp;watch</h2><p class="ev-lead">You watch with your body: spectators respond to&nbsp;movement in&nbsp;their&nbsp;own.</p><p class="b101-src">Source: <a href="https://doi.org/10.1017/S0149767700001030" rel="noopener">Reason and&nbsp;Reynolds, Kinesthesia, empathy, and&nbsp;related pleasures, Dance Research Journal,&nbsp;2010&nbsp;↗</a></p></div>
@@ -302,14 +208,14 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
     </div></li>
     <li class="ev-step" id="b101-makers" data-cam="backstage" data-sec="backstage"><div class="ev-pin">
       <div class="ev-head dot-in"><h2>Who makes a&nbsp;ballet</h2><p class="ev-lead">Today a&nbsp;ballet master teaches the&nbsp;company’s classes and&nbsp;helps rehearse its&nbsp;performances. A répétiteur guides a&nbsp;ballet from the&nbsp;first rehearsal to the&nbsp;last performance: teaching steps, rehearsing dancers, keeping the&nbsp;choreography consistent and&nbsp;giving notes.</p><p class="b101-src">Source: <a href="https://louis.pressbooks.pub/danceappreciation/back-matter/appendix/" rel="noopener">Whipp et al., So You Think You Know Dance?, glossary,&nbsp;2022&nbsp;↗</a></p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>At the&nbsp;premiere on&nbsp;28 June 1841 the&nbsp;scenario was by&nbsp;Théophile Gautier and&nbsp;Jules-Henri Vernoy de&nbsp;Saint-Georges, the&nbsp;designs by&nbsp;Pierre-Luc-Charles Ciceri and the&nbsp;score by&nbsp;Adolphe Adam. The choreography was&nbsp;officially by&nbsp;Jean Coralli, though the&nbsp;ballet’s makers knew that Giselle’s own dances were by&nbsp;Jules&nbsp;Perrot.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>In a&nbsp;new work, the&nbsp;répétiteur learns it&nbsp;closely enough to&nbsp;act as&nbsp;“guardian of the&nbsp;piece” once the&nbsp;choreographer&nbsp;leaves.</p><p class="b101-src">Source: <a href="https://www.ballet.org.uk/blog/inside-the-rehearsal-room-a-repetiteurs-journey-to-opening-night/" rel="noopener">English National Ballet, Inside the&nbsp;rehearsal&nbsp;room&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>The Royal Ballet lists répétiteurs, Benesh choreologists and a&nbsp;music director among its&nbsp;staff, each a&nbsp;post of its&nbsp;own.</p><p class="b101-src">Source: <a href="https://www.roh.org.uk/about/the-royal-ballet/staff" rel="noopener">Royal Opera House, The Royal Ballet:&nbsp;staff&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Principal dancers hold the&nbsp;highest rank and the&nbsp;leading roles. Soloists rank in the&nbsp;middle and&nbsp;dance smaller solo roles. The corps de&nbsp;ballet are the&nbsp;lowest-ranking members, an&nbsp;ensemble that dances in&nbsp;unison as a&nbsp;backdrop for the&nbsp;principals and&nbsp;soloists.</p><p class="b101-src">Source: <a href="https://louis.pressbooks.pub/danceappreciation/back-matter/appendix/" rel="noopener">Whipp et al., So You Think You Know Dance?, glossary,&nbsp;2022&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>At the&nbsp;Paris Opéra Ballet the&nbsp;ranks run from quadrille and&nbsp;coryphée to&nbsp;sujet, still part of the&nbsp;corps but&nbsp;often seen in&nbsp;solo roles, then premier danseur. The highest, étoile, is&nbsp;given by&nbsp;nomination&nbsp;only.</p><p class="b101-src">Source: <a href="https://pointemagazine.com/?p=8047" rel="noopener">Pointe, Inside the&nbsp;Paris Opéra Ballet’s concours de&nbsp;promotion&nbsp;↗</a></p></div></div></div>
+      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>At the&nbsp;premiere on&nbsp;28 June 1841 the&nbsp;scenario was by&nbsp;Théophile Gautier and&nbsp;Jules-Henri Vernoy de&nbsp;Saint-Georges, the&nbsp;designs by&nbsp;Pierre-Luc-Charles Cicéri and the&nbsp;score by&nbsp;Adolphe Adam. The choreography was&nbsp;officially by&nbsp;Jean Coralli, though the&nbsp;ballet’s makers knew that Giselle’s own dances were by&nbsp;Jules&nbsp;Perrot.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>In a&nbsp;new work, the&nbsp;répétiteur learns it&nbsp;closely enough to&nbsp;act as&nbsp;“guardian of the&nbsp;piece” once the&nbsp;choreographer&nbsp;leaves.</p><p class="b101-src">Source: <a href="https://www.ballet.org.uk/blog/inside-the-rehearsal-room-a-repetiteurs-journey-to-opening-night/" rel="noopener">English National Ballet, Inside the&nbsp;rehearsal&nbsp;room&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>The Royal Ballet lists répétiteurs, Benesh choreologists and a&nbsp;music director among its&nbsp;staff, each a&nbsp;post of its&nbsp;own.</p><p class="b101-src">Source: <a href="https://www.roh.org.uk/about/the-royal-ballet/staff" rel="noopener">Royal Opera House, The Royal Ballet:&nbsp;staff&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Principal dancers hold the&nbsp;highest rank and the&nbsp;leading roles. Soloists rank in the&nbsp;middle and&nbsp;dance smaller solo roles. The corps de&nbsp;ballet are the&nbsp;lowest-ranking members, an&nbsp;ensemble that dances in&nbsp;unison as a&nbsp;backdrop for the&nbsp;principals and&nbsp;soloists.</p><p class="b101-src">Source: <a href="https://louis.pressbooks.pub/danceappreciation/back-matter/appendix/" rel="noopener">Whipp et al., So You Think You Know Dance?, glossary,&nbsp;2022&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>At the&nbsp;Paris Opéra Ballet the&nbsp;ranks run from quadrille and&nbsp;coryphée to&nbsp;sujet, still part of the&nbsp;corps but&nbsp;often seen in&nbsp;solo roles, then premier danseur. The highest, étoile, is&nbsp;given by&nbsp;nomination&nbsp;only.</p><p class="b101-src">Source: <a href="https://pointemagazine.com/?p=8047" rel="noopener">Pointe, Inside the&nbsp;Paris Opéra Ballet’s concours de&nbsp;promotion&nbsp;↗</a></p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-act2" data-cam="act2" data-sec="act2"><div class="ev-pin">
       <div class="ev-head dot-in"><h2>The&nbsp;white act</h2><p class="ev-lead">The corps de&nbsp;ballet moves in&nbsp;unison, a&nbsp;backdrop for the&nbsp;principals; the&nbsp;grand pas de deux, a&nbsp;duet in&nbsp;five parts, is&nbsp;the&nbsp;high point of&nbsp;a&nbsp;classical&nbsp;evening.</p><p class="b101-src">Sources: <a href="https://louis.pressbooks.pub/danceappreciation/chapter/chapter-3-ballet/" rel="noopener">Whipp et al., So You Think You Know Dance?,&nbsp;2022&nbsp;↗</a>; <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">Milwaukee Ballet, When to&nbsp;clap during classical&nbsp;ballet&nbsp;↗</a></p></div>
       <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p><b>The corps de ballet.</b> White Romantic tutus are the&nbsp;norm for the&nbsp;sylphs, fairies and&nbsp;Wilis of the&nbsp;Romantic ballet, and a&nbsp;ballet whose corps wears them, like La Sylphide, is&nbsp;called a&nbsp;ballet&nbsp;blanc.</p><p class="b101-src">Source: <a href="https://louis.pressbooks.pub/danceappreciation/chapter/chapter-3-ballet/" rel="noopener">Whipp et al., So You Think You Know Dance?,&nbsp;2022&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>The entrée brings them on. In the&nbsp;adagio the&nbsp;man supports, lifts and&nbsp;turns the&nbsp;woman in&nbsp;slow partnering. In the&nbsp;variations each dances a&nbsp;solo, usually the&nbsp;man first. The coda, Italian for&nbsp;“tail”, recalls what came before and&nbsp;often ends in a&nbsp;grand musical&nbsp;climax.</p><p class="b101-src">Source: <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">Milwaukee Ballet, When to&nbsp;clap during classical&nbsp;ballet&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Giselle has unusually few such numbers. Apart from the&nbsp;peasant pas de&nbsp;deux there are&nbsp;only three isolated variations, and&nbsp;two of&nbsp;them, both for&nbsp;Giselle, were added in the&nbsp;late nineteenth&nbsp;century.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-versions" data-cam="bows" data-sec="auditorium"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>When to&nbsp;clap, and&nbsp;what&nbsp;comes after</h2><p class="ev-lead">Clap at a&nbsp;principal’s first entrance, after a&nbsp;striking moment in the&nbsp;adagio, at the&nbsp;end of&nbsp;each variation and at the&nbsp;end of the&nbsp;coda.</p><p class="b101-src">Source: <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">Milwaukee Ballet, When to&nbsp;clap during classical&nbsp;ballet&nbsp;↗</a></p></div>
+      <div class="ev-head dot-in"><h2>When to&nbsp;clap, and&nbsp;what&nbsp;comes after</h2><p class="ev-lead">In&nbsp;many theatres the&nbsp;audience claps at a&nbsp;principal’s first entrance or&nbsp;after a&nbsp;striking moment. When in&nbsp;doubt, clap along with the&nbsp;rest of&nbsp;the&nbsp;audience to&nbsp;support the&nbsp;dancers.</p><p class="b101-src">Source: <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">Milwaukee Ballet, When to&nbsp;clap during classical&nbsp;ballet&nbsp;↗</a></p></div>
       <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Rudolf Nureyev held that taking up a&nbsp;work exactly as it was is&nbsp;sterile conservatism, and&nbsp;that a&nbsp;revival should offer a&nbsp;new reading and a&nbsp;point of&nbsp;view.</p><p class="b101-src">Source: <a href="https://numeridanse.com/app/uploads/2024/12/La_relecture_des_oeuvresVLFR_0.pdf" rel="noopener">Numeridanse, La relecture des œuvres (in&nbsp;French)&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Vida Midgelow shows how contemporary reworkings destroy and&nbsp;recreate their source material, turning ballet into an&nbsp;exploration of&nbsp;gender, sexuality and&nbsp;cultural&nbsp;difference.</p><p class="b101-src">Source: <a href="https://www.routledge.com/Reworking-the-Ballet-Counter-Narratives-and-Alternative-Bodies/Midgelow/p/book/9780415976039" rel="noopener">Midgelow, Reworking the&nbsp;Ballet, Routledge,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Since the&nbsp;1980s feminist critics have read the&nbsp;ballerina in&nbsp;two ways: as a&nbsp;picture of&nbsp;women’s oppression, and as a&nbsp;figure of&nbsp;strength.</p><p class="b101-src">Source: <a href="https://doi.org/10.1017/S0149767700000048" rel="noopener">Fisher, Tulle as&nbsp;tool, Dance Research Journal,&nbsp;2007&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Rainy Demerson argues that Dada Masilo uses the&nbsp;story of&nbsp;Giselle “to decolonize through ballet” in&nbsp;South Africa, where ballet had served colonisation.</p><p class="b101-src">Source: <a href="https://www.cambridge.org/core/journals/dance-research-journal/article/dada-masilos-giselle-a-decolonial-love-story/BB262AA23CB95C2F5FA6DD739F60F8EF" rel="noopener">Demerson, Dada Masilo’s Giselle: A decolonial love story, Dance Research&nbsp;Journal&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Even the&nbsp;classical Giselle has gaps in&nbsp;what is&nbsp;known. Its historians point to&nbsp;“lack of&nbsp;confirmed information and&nbsp;misinformation” in&nbsp;Giselle scholarship.</p><p class="b101-src">Source: <a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" rel="noopener">Macaulay, Smith, Fullington et al., Giselle: Ninety-seven questions,&nbsp;2020&nbsp;↗</a></p></div><div class="b101-i dot-in"><p>Every version in&nbsp;this guide, in&nbsp;one family tree: <a href="versions.html#all">How the versions&nbsp;branch</a>.</p></div></div></div>
     </div></li>
     <li class="ev-step" id="b101-feel" data-cam="foyer" data-sec="foyer"><div class="ev-pin">
@@ -361,7 +267,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Versions</span><ul><li><a href="versions.html">Versions</a></li><li><a href="walk.html#versions">Foyer de la danse</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html" aria-current="page">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

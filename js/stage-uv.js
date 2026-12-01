@@ -12,7 +12,7 @@ export const STAGE_UV = {
   'wili-wings': { uv: [0.7, 0.4], act: 2, at: { 8: [0.83, 0.6] } },   // Myrtha's wings on the 1844 Fleury print
   'valley-thuringia': { uv: [0.44, 0.36], act: 1 },      // the hills on the backdrop
   'castle-prince': { uv: [0.6, 0.3], act: 1, at: { 4: [0.47, 0.47] } },        // the castle hill, below the castle orb
-  'gas-ciceri': { uv: [0.68, 0.3], act: 1 },             // Ciceri's painted backdrop, the hillside
+  'gas-ciceri': { uv: [0.68, 0.3], act: 1 },             // Cicéri's painted backdrop, the hillside
   'cottage-sides': { uv: [0.14, 0.78], act: 1 },         // the cottage door
   'speaking-music': { uv: [0.6, 0.74], act: 1 },         // Giselle and Loys at centre stage
   'daisy-test': { uv: [0.62, 0.84], act: 1 },            // Giselle and Loys, closer

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/in-shell.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,7 +16,7 @@
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/walk.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:site_name" content="sinaida.eu">
 <meta property="og:title" content="The walk · Wili’s Veil">
 <meta property="og:description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/walk.html">
@@ -25,6 +26,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/main.css">
+<script src="js/gate.js"></script>
 </head>
 <body>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
@@ -69,7 +71,7 @@
 
 <div id="overlay" class="overlay wait" inert>
   <main class="poster">
-    <h1 class="title print"><span>Wili’s</span> <span>Veil</span></h1>
+    <h1 class="title title-h print">Wili’s Veil</h1>
     <div class="details print-s">
       <p class="lede">Walk through a&nbsp;village and a&nbsp;moonlit forest, make the choices every production of&nbsp;Giselle has to&nbsp;make, and find the Giselle that is&nbsp;yours.</p>
       <button id="enter" class="enter" type="button"><span class="enter-text">Enter the forest</span><span class="enter-arrow" aria-hidden="true">→</span></button>
@@ -135,14 +137,13 @@
       <p class="pel-kicker">Paris Opéra, rue Le&nbsp;Peletier, 1821 to&nbsp;1873</p>
       <p class="pel-facts">Giselle premiered here on&nbsp;28&nbsp;June 1841. The&nbsp;hall burned in&nbsp;October 1873.</p>
       <p class="pel-facts">Auditorium 22.7&nbsp;m across, five tiers. Stage 27.9&nbsp;×&nbsp;31.8&nbsp;m, 13&nbsp;planes of&nbsp;scenery.</p>
-      <p class="pel-src">Plan after François Debret, 1821.</p>
+      <p class="pel-src">A&nbsp;new drawing after François Debret’s plan of&nbsp;1821.</p>
     </div>
     <div class="pel-plan" aria-hidden="true"></div>
     <div class="pel-act">
       <nav class="pel-rooms" aria-label="Rooms">
         <ul>
-          <li><button type="button" data-room="act1">Stage · Act&nbsp;I</button></li>
-          <li><button type="button" data-room="act2">Stage · Act&nbsp;II</button></li>
+          <li><button type="button" data-room="act1">Stage · The&nbsp;story</button></li>
           <li><a href="theatre.html">Through the&nbsp;veil · Every star holds a&nbsp;note</a></li>
           <li><a href="another.html">From the&nbsp;other side</a></li>
           <li><a href="versions.html">Versions · The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</a></li>
@@ -170,18 +171,30 @@
     </div>
     <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
   </section>
-  <section id="pel-archive" class="pel-room" aria-labelledby="pel-archive-h" hidden>
-    <h3 id="pel-archive-h" tabindex="-1">Archive</h3>
-    <p class="pel-word"><a href="sources.html">Sources <span aria-hidden="true">→</span></a></p>
-    <button type="button" class="pel-book" aria-haspopup="dialog">Open the&nbsp;book</button>
-    <h4 class="pel-sub">Behind the&nbsp;story</h4>
-    <ol class="vs-list" id="bs-list" aria-label="Behind the story"></ol>
-    <div class="pel-plates">
+  <section id="pel-archive" class="pel-room pel-arch" aria-labelledby="pel-archive-h" hidden>
+    <header class="arch-head"><span>Wili’s Veil · Le&nbsp;Peletier</span><button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button></header>
+    <h3 id="pel-archive-h" class="arch-title" tabindex="-1">Archive</h3>
+    <nav class="arch-lib" aria-label="Library">
+      <h4 class="arch-h">Library</h4>
+      <ul>
+        <li><button type="button" class="pel-book" aria-haspopup="dialog">Lifar’s 1942&nbsp;book <span class="arch-sub">Open the&nbsp;book</span></button></li>
+        <li><a href="sources.html">Sources <span class="arch-sub">Every reference on&nbsp;the&nbsp;site</span></a></li>
+      </ul>
+    </nav>
+    <div class="arch-main">
+      <h4 class="arch-h">Primary sources</h4>
+      <ol class="vs-list arch-list" id="ps-list" aria-label="Primary sources"></ol>
+      <h4 class="arch-h">Essays</h4>
+      <ol class="vs-list arch-list" id="bs-list" aria-label="Essays"></ol>
+      <h4 class="arch-h">Hypotheses</h4>
+      <p class="arch-note">New conclusions drawn from&nbsp;the&nbsp;sources, each with its evidence and&nbsp;open&nbsp;questions.</p>
+      <ol class="vs-list arch-list" id="hy-list" aria-label="Hypotheses"></ol>
+    </div>
+    <div class="pel-plates arch-plates">
       <figure><img data-src="archive/peletier/carnavalet-maquette-facade-PM43-01.webp" alt="Model of the arcaded facade on rue Le Peletier." width="1600" height="1352"><figcaption>Model of&nbsp;the&nbsp;facade, Duclaux (maquettiste). Musée Carnavalet, CC0.</figcaption></figure>
       <figure><img data-src="archive/peletier/1865-marville-passage-opera-PH418.webp" alt="A long covered passage with a glass roof and a hanging lamp." width="1041" height="1600"><figcaption>Charles Marville, Passage de&nbsp;l’Opéra, rue Le&nbsp;Peletier, 1865 to&nbsp;1868. Musée Carnavalet.</figcaption></figure>
       <figure><img data-src="archive/peletier/1875-leymonnerye-ruines-opera.webp" alt="Pencil drawing of the ruined arcade on rue Le Peletier, its arches boarded up." width="1483" height="1600"><figcaption>Léon Leymonnerye, ruins of&nbsp;the&nbsp;Opéra, March 1875. Musée Carnavalet.</figcaption></figure>
     </div>
-    <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
   </section>
   <div class="pel-veil" aria-hidden="true"></div>
 </section>
@@ -194,13 +207,13 @@
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-        <li><button type="button" data-go="act1" data-nav="act1">The story <span class="mn-sub">· Two acts, eleven scenes</span></button></li>
-        <li><button type="button" data-go="hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></button></li>
-        <li><button type="button" data-go="pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></button></li>
-        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+        <li><button type="button" data-go="act1" data-nav="act1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></button></li>
+        <li><button type="button" data-go="hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></button></li>
+        <li><button type="button" data-go="pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></button></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
         <li><button type="button" data-go="backstage">Machinery <span class="mn-sub">· How the stage worked</span></button></li>
         <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
-        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
@@ -212,14 +225,14 @@
       <h3 class="mn-h">Readings</h3>
       <ul>
         <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><button type="button" data-go="archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></button></li>
+        <li><button type="button" data-go="archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></button></li>
       </ul>
     </nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
         <li><button type="button" data-go="programme" aria-haspopup="dialog">Programme</button></li>
-        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="text.html">Text version</a></li>
         <li><a href="sources.html">Sources</a></li>
         <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
         <li><a href="privacy.html">Privacy</a></li>
@@ -270,7 +283,7 @@
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Versions</span><ul><li><a href="versions.html">Versions</a></li><li><a href="walk.html#versions">Foyer de la danse</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

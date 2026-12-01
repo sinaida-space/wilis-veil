@@ -1,11 +1,15 @@
 // Ambient sound for the pages around the walk. Each page names its room in <meta name="wv-ambient">:
 //   a room of the theatre ('archive', 'foyer', 'act2' …) plays that room's atmosphere from js/sound-lab.js;
-//   'acts' (Through the veil) plays the village or the forest with Adam's themes for the act being read;
+//   'acts' (Through the veil) plays the village or the forest with the numbers Adam wrote for the scene on stage,
+//   the same ones the walk plays for that scene (CUES in js/sound.js); the mad scene keeps only wind and one slow love theme;
+//   'silence' shows the speaker and plays nothing (the plain-text version, privacy);
 //   'eras' (Versions) changes with the years on screen: the music reaches us through the medium of its time,
 //   a music box in the nineteenth century, a gramophone record, a cassette, then digital stretched time.
-// Everything is synthesised (js/sound.js, js/sound-lab.js). The choice is shared with the walk ('wv-sound') and is on
-// unless turned off; browsers let sound start only after the visitor's first tap or key, so it waits for that.
-// The Sound button in the top bar turns it off and on.
+// Everything is synthesised (js/sound.js, js/sound-lab.js). The choice is shared with the walk ('wv-sound') and is off
+// until the visitor turns it on; browsers let sound start only after the visitor's first tap or key, so it waits for that.
+// The speaker in the top bar turns it off and on; the volume line beside it sets the level.
+
+import { soundControl, readVolume } from './sound-ui.js';
 
 const room = document.querySelector('meta[name="wv-ambient"]')?.content;
 // Lab and Sound are declared (const) by the classic scripts js/sound-lab.js and js/sound.js: global, not window properties.
@@ -13,26 +17,32 @@ const L = typeof Lab !== 'undefined' ? Lab : null, Snd = typeof Sound !== 'undef
 const LEVEL = 0.5;                                    // quiet: a room heard while reading
 
 if (room && L && Snd) {
-  let want = true, started = false, music = null, air = null, timer = 0, mode = '';
-  try { want = localStorage.getItem('wv-sound') !== 'off'; } catch (e) { /* storage unavailable */ }
+  let want = false, started = false, music = null, air = null, timer = 0, mode = '';
+  try { want = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+  // Silent until the entry screen is passed: its own clicks choose the mode and must never start the sound.
+  const entered = () => { try { return sessionStorage.getItem('wv-entered') === '1'; } catch (e) { return true; } };
 
   // The themes as the gramophone lists them, split by the act they belong to.
   const themes = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k]);
   const ofAct = (a) => { const t = themes.filter((k) => (Snd.MOTIFS[k].act === 'act2') === (a === 'act2')); return t.length ? t : themes; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // One state = an atmosphere and, if any, an arrangement playing themes in turn with a breath between them.
-  function play(atmos, arr, pool) {
-    const key = `${atmos}|${arr}`;
+  // One state = an atmosphere and, if any, an arrangement playing themes with a breath between them: picked at random
+  // from the pool, or in the pool's order when it is an arc (a scene's numbers), or once when once is set.
+  function play(atmos, arr, pool, o = {}) {
+    const key = `${atmos}|${arr}|${o.tag || ''}`;
     if (key === mode) return;
     mode = key; clearTimeout(timer);
     if (music) music.stop(2.5); if (air) air.stop(2.5);
     music = air = null;
     if (atmos) air = L.atmos(atmos, { keep: true });
     if (!arr) return;
+    let i = 0;
     const next = () => {
-      music = L.arrange(pick(pool), arr, { keep: true });
-      timer = setTimeout(next, ((music.end || 40) + 6 + Math.random() * 6) * 1000);
+      music = L.arrange(o.arc ? pool[i++ % pool.length] : pick(pool), arr, { keep: true });
+      if (o.once) return;
+      const rest = o.arc && i % pool.length === 0 ? 14 : 6;   // a longer breath after the scene's last number
+      timer = setTimeout(next, ((music.end || 40) + rest + Math.random() * 6) * 1000);
     };
     timer = setTimeout(next, 1500);
   }
@@ -51,8 +61,13 @@ if (room && L && Snd) {
     const m = best && best.textContent.match(/\b(1[89]\d\d|20\d\d)\b/);
     return m ? +m[1] : year;
   }
-  // Through the veil: which act the scene on stage belongs to (#scene-8 to #scene-11 are Act II).
-  const actNow = () => (+((location.hash.match(/^#scene-(\d+)$/) || [])[1] || 1) >= 8 ? 'act2' : 'act1');
+  // Through the veil: the scene on stage (#scene-1 to #scene-11; 8 to 11 are Act II) and the numbers Adam wrote for it,
+  // in the order the walk's scene cues play them (CUES in js/sound.js).
+  const SCENE_MUSIC = [['vendanges'], ['giselle'], ['love'], ['valse', 'berthe', 'wiliTale'], ['chasse'], ['marche', 'reveal'],
+    ['love'], ['halte'], ['wilis', 'wdance'], ['albert', 'adagio'], ['finale']];
+  const MAD = 7;                                       // the mad scene: wind, and the love theme once, slow, then silence
+  const sceneNow = () => Math.min(11, Math.max(1, +((location.hash.match(/^#scene-(\d+)$/) || [])[1] || 1)));
+  let shown = 0, since = 0;                            // a scene must stay 0.6 s before its music starts: quick clicks pass by
 
   function update() {
     if (!started || !want) return;
@@ -61,33 +76,46 @@ if (room && L && Snd) {
       const [, arr, atmos] = ERAS.filter(([y]) => year >= y).pop();
       play(atmos, arr, themes);
     } else if (room === 'acts') {
-      const a = actNow(); play(a, 'celesta', ofAct(a));
-    } else play(room, null, null);
+      const n = sceneNow(), now = performance.now();
+      if (n !== shown) { shown = n; since = now; setTimeout(update, 650); return; }
+      if (now - since < 600) return;
+      const a = n >= 8 ? 'act2' : 'act1', pool = SCENE_MUSIC[n - 1].filter((k) => Snd.THEMES[k] && Snd.MOTIFS[k]);
+      if (n === MAD) play('hush', 'stretch', ['love'], { tag: n, arc: true, once: true });
+      else play(a, 'celesta', pool.length ? pool : ofAct(a), { tag: n, arc: pool.length > 0 });
+    } else if (room !== 'silence') play(room, null, null);
   }
 
   function start() {
     if (started || !want) return;
-    started = true; L.init(); L.volume(LEVEL, 3); update();
+    started = true; if (room === 'silence') return;       // nothing to play: no audio context either
+    L.init(); L.volume(LEVEL, 3); update();
   }
   function stop() {
     clearTimeout(timer); if (music) music.stop(1); if (air) air.stop(1);
     music = air = null; mode = ''; started = false;
   }
 
-  // The Sound button, before Search in the top bar.
+  // The sound control, before Search in the top bar: a speaker and a volume line, as on every page (js/sound-ui.js).
   const bar = document.querySelector('.wv-r, .shell-r');
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'wv-btn wv-sound';
-  const show = () => { btn.textContent = want ? 'Sound on' : 'Sound off'; btn.setAttribute('aria-pressed', String(want)); };
-  btn.addEventListener('click', () => {
-    want = !want; show();
-    try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
-    want ? start() : stop();
+  L.setUser(readVolume());
+  const ctl = soundControl({
+    on: want,
+    onToggle: () => {
+      want = !want; ctl.show(want);
+      try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+      want ? start() : stop();
+    },
+    onVolume: (v) => {
+      L.setUser(v);
+      if (v > 0 && !want) { want = true; try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ } start(); }
+      ctl.show(want);
+    },
   });
-  show();
-  if (bar) bar.prepend(btn);
+  const btn = ctl.el;
+  if (bar) bar.prepend(ctl.el);
 
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (e.target !== btn) start(); }, { passive: true });
+  addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; ctl.show(want); want ? start() : stop(); });   // the entry screen (js/gate.js)
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) start(); }, { passive: true });
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);

@@ -1,41 +1,36 @@
-// How far each version moves from 1841 (comment 91): nine elements, the six scenes of the 1841 story (js/spine.js)
-// plus the setting, the music and the language of the dance. An element counts as changed only where a source this
-// guide holds says so; where the sources are silent it counts as kept. Every line here restates a sentence of the
-// version's own text in js/versions.js and cites that version's source.
+// What each version changes from 1841, as far as the sources this guide holds record it (comment 91). There is no
+// score: a missing line means the sources are silent, never that the element was kept. Changes sit at the moments of
+// the 1841 story (js/spine.js), then the music and the language of the dance. A change of place is recorded once, at
+// the story moment where it shows. Every line restates a sentence of the version's own text in js/versions.js and
+// cites that version's source; a line flagged `restored` brings back material of 1841 rather than replacing it.
 import { VERSIONS } from './versions.js';
 import { BEATS, TURNS } from './spine.js';
 
 const src = (id, k) => [VERSIONS.find((v) => v.id === id).sources[k]];
 export const OTHER = [
-  { key: 'setting', name: 'Setting' },
   { key: 'music', name: 'Music' },
   { key: 'dance', name: 'Dance' },
 ];
-export const TOTAL = BEATS.length + OTHER.length;
 
 const LINES = {
-  dth: { setting: { text: 'South Louisiana before the Civil War.', src: src('dth', 1) } },
+  fokine: { music: { text: 'Heavily cut, the 1910 piano scores at Harvard show.', src: src('fokine', 1) } },
   dawson: { dance: { text: 'Dawson’s neoclassical vocabulary.', src: src('dawson', 0) } },
-  eifman: {
-    setting: { text: 'The life of the ballerina Olga Spessivtseva, through the revolution and emigration.', src: src('eifman', 0) },
-    music: { text: 'Tchaikovsky, Schnittke and Bizet.', src: src('eifman', 0) },
-  },
+  eifman: { music: { text: 'Tchaikovsky, Schnittke and Bizet.', src: src('eifman', 0) } },
   khan: {
-    setting: { text: 'A divided world of migrant Outcasts by a huge wall, and the Landlords.', src: src('khan', 0) },
     music: { text: 'A new score by Vincenzo Lamagna, keeping four chords of Adam’s mad scene.', src: src('khan', 1) },
     dance: { text: 'Ballet merged with kathak, the classical dance of north India.', src: src('khan', 0) },
   },
   masilo: {
-    setting: { text: 'Rural South Africa.', src: src('masilo', 0) },
     music: { text: 'A score by Philip Miller, with a mix of voices.', src: src('masilo', 0) },
     dance: { text: 'Contemporary and African dance, mostly Tswana.', src: src('masilo', 0) },
   },
+  inger: { music: { text: 'A new score by Grégoire Hetzel, the Opéra credits.', src: src('inger', 0) } },
 };
 
-// Every change of a version, in the order of the elements: { name, text, src }.
+// Every change of a version on record, in the order of the elements: { name, text, src, restored }.
 export function changesOf(id) {
   const out = [];
-  BEATS.forEach((b) => TURNS.filter((t) => t.v === id && t.beat === b.key).forEach((t) => out.push({ name: b.title, text: t.text, src: t.src })));
+  BEATS.forEach((b) => TURNS.filter((t) => t.v === id && t.beat === b.key).forEach((t) => out.push({ name: b.title, text: t.text, src: t.src, restored: !!t.restored })));
   OTHER.forEach((o) => { const l = (LINES[id] || {})[o.key]; if (l) out.push({ name: o.name, ...l }); });
   return out;
 }

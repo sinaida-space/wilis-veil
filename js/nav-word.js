@@ -1,16 +1,16 @@
-// The name folds into the bar. As the index scrolls, the large name on the page comes apart into points that stream,
-// like the figures' genie, into the small mark in the top line; scrolling back pours them out again. The scroll drives
-// it frame by frame, so it is as slow or as quick as the reader's hand. A 2D canvas over the index, drawn only while
-// the name is between the two places.
+// The name folds into the bar. Once the index scrolls past its first lines, the large name on the page comes apart
+// into points that stream, like the figures' genie, into the small mark in the top line; scrolling back to the top
+// pours them out again. Each fold runs on its own clock to the end, so the name is never left half way as a cloud
+// of points wherever the reader's hand stops. A 2D canvas over the index, drawn only while the name is moving.
 
-export function foldWord({ scroller, word, mark, range = 360 }) {
+export function foldWord({ scroller, word, mark, at = 24, ms = 900 }) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.createElement('canvas');
   cv.className = 'gx-fold'; cv.setAttribute('aria-hidden', 'true');
   scroller.append(cv);
   const g = cv.getContext('2d');
   const N = matchMedia('(pointer: coarse)').matches ? 700 : 1400;
-  let pts = null, dpr = 1, raf = 0, last = -1;
+  let pts = null, dpr = 1, raf = 0, p = 0, t0 = 0;
 
   // Ink of a text box as offsets from its top left: the text drawn as the page shows it (upright, or turned to run
   // upward), fitted to the box, then sampled.
@@ -53,13 +53,17 @@ export function foldWord({ scroller, word, mark, range = 360 }) {
 
   function draw() {
     raf = 0;
-    const span = Math.max(80, Math.min(range, scroller.scrollHeight - scroller.clientHeight - 8));   // a short page still folds all the way
-    const p = Math.min(1, Math.max(0, scroller.scrollTop / span));
+    // the fold heads for the bar once the page has moved, and back out at the very top; it eases there on its clock
+    const goal = scroller.scrollTop > at ? 1 : 0;
+    const now = performance.now(), dt = t0 ? Math.min(64, now - t0) : 16; t0 = now;
+    if (reduced()) p = goal;
+    else if (p !== goal) { p += Math.sign(goal - p) * dt / ms; p = Math.min(1, Math.max(0, p)); if (Math.abs(goal - p) < 0.002) p = goal; }
+    if (p !== goal) raf = requestAnimationFrame(draw); else t0 = 0;
     scroller.style.setProperty('--fold', p.toFixed(3));
     scroller.classList.toggle('folding', p > 0 && p < 1 && !reduced());
     scroller.classList.toggle('folded', p >= 1);
     // Cross-fades at both ends, so nothing blinks: the large name hands over to its points in the first steps of the
-    // scroll, and the points hand over to the mark in the last, once every one of them has arrived.
+    // fold, and the points hand over to the mark in the last, once every one of them has arrived.
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const inP = sm(0, 0.08, p), outP = 1 - sm(0.9, 1, p);
     word.style.opacity = reduced() ? '' : String(1 - inP);
@@ -74,7 +78,7 @@ export function foldWord({ scroller, word, mark, range = 360 }) {
     const { a, b, seed } = pts;
     for (let i = 0; i < N; i++) {
       const z = seed[i];
-      // each point leaves at its own moment; the last of them arrive as the scroll reaches its end
+      // each point leaves at its own moment; the last of them arrive as the fold ends
       const e = ease(Math.min(1, Math.max(0, (p - z * 0.45) / 0.45)));   // all of them in by nine tenths of the way
       const x0 = ra.left + a[i * 2], y0 = ra.top + a[i * 2 + 1], x1 = rb.left + b[i * 2] * sx, y1 = rb.top + b[i * 2 + 1] * sy;
       // the genie: the stream narrows toward the mark along a soft curve and turns a little round its own axis

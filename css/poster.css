@@ -1,0 +1,127 @@
+/* Poster pages after Ballet 101 (js/b101.js): the title up the left edge, the contents that slide into a rail, and
+   steps whose rows of notes turn sideways with the scroll. Shared by Ballet 101 and From the other side. */
+.b101-i { break-inside: avoid; margin: 0 0 18px; }
+.doc .b101-i p { margin: 0 0 4px; }
+.doc .b101-i .b101-src { font-size: 13px; line-height: 19px; color: var(--silver); }
+.b101-src a { color: var(--silver); overflow-wrap: anywhere; }
+/* ev:start */
+/* Ballet 101 as an evening (comment 89). A Swiss poster in four fields: the title runs up the left edge, the contents sit
+   at the top beside it, the hall in points fills the field to their right, and the text of each step lives in the band
+   below. The drawing never enters the text: the canvas is masked to its own field (js/b101.js sets --fx and --fy). */
+/* body.doc scrolls itself (main.css), which would hold the sticky hall in place: the page scrolls the viewport. */
+body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 1;
+  --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.6); --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
+.ev-main { position: relative; height: 64svh; margin: 0; padding: 0; }
+.doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; transition: opacity 0.6s var(--ease-stage); }
+.b101-title.off { opacity: 0; }
+
+/* The contents: a poster column at first, then, as the evening starts, it slides left into a rail and marks the step
+   on stage. --t (0 to 1) is that slide, set by js/b101.js. */
+.b101-toc { --t: 0; position: fixed; z-index: 5; top: calc(var(--bl) * 10 + env(safe-area-inset-top));
+  left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
+  font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage), visibility 0s; }
+.b101-toc.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s 0.2s; }   /* it leaves quickly, so nothing scrolls through it */
+.doc .toc-k { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
+.doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
+.b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
+.b101-toc .toc-n { font-size: max(11px, 0.5em); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.b101-toc:not(.rail) a { color: var(--paper); }
+.b101-toc a:hover, .b101-toc a:focus-visible { color: var(--paper); }
+.b101-toc a:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.b101-toc li.on a { color: var(--paper); }
+.b101-toc li.on .toc-n::before { content: "■ "; font-size: 0.8em; }
+.b101-toc li.on .toc-n { margin-left: -1.2em; }
+
+.ev { position: relative; }
+.pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
+.pel.ev-pel[hidden] { display: block; visibility: hidden; }
+.ev-pel canvas { pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.ev-pel .pel-tags, .ev-pel .pel-plan, .ev-pel .pel-veil { display: none; }
+.doc .ev-steps { max-width: none; }
+.ev-steps { position: relative; z-index: 2; list-style: none; margin: -100vh 0 0; margin-top: -100svh; padding: 0; }
+
+/* A step: the head and its row stick in the band under the hall while the row turns sideways. --x (0 or 1) sets the
+   slight checkerboard; the row is clipped at the block's own left edge and ends there. */
+.ev-step, .ev-coda { margin: 0; max-width: none; }
+.ev-pin { position: sticky; top: 0; display: flex; flex-direction: column; gap: calc(var(--bl) * 2.5); box-sizing: border-box; padding-bottom: calc(var(--bl) * 3); }
+.ev-step .ev-pin { padding-left: calc(var(--Lc) + var(--x, 0) * min(7vw, 7rem)); }
+.ev-head { width: min(38rem, 100% - var(--gutter)); }
+.doc .ev-head h2 { margin: 0 0 10px; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
+.doc .ev-lead { margin: 0 0 6px; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: none; }
+.ev-track { overflow: hidden; margin-right: 0; }
+.ev-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
+.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(207, 204, 197, 0.3); }
+.doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 25px; margin: 0 0 10px; max-width: none; color: #dedbd5; }
+.doc .b101-src { font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 13px; line-height: 18px; color: var(--silver); margin: 0; }
+
+/* The rivers: on black, past the hall, pinned and turned sideways the same way. */
+.ev-coda { position: relative; z-index: 4; background: #000; }
+.ev-cpin { padding-left: var(--Lc); }
+.doc .ev-coda h2 { margin: 0; font-size: clamp(34px, 4.4vw, 64px); line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; color: var(--paper); max-width: 16ch; }
+.doc .ev-sub { margin: 0; font-size: 19px; line-height: 28px; color: #dedbd5; max-width: 40ch; }
+.ev-cpin .ev-river { margin: 0; }
+.ev-ctrack { overflow: hidden; }
+.ev-river { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
+.doc .ev-river { max-width: none; }
+.doc .ev-r { flex: 0 0 var(--cw); margin: 0; padding: 0; max-width: none; }
+.doc .ev-r .ev-y { margin: 0 0 4px; font-size: clamp(38px, 4.4vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: var(--paper); font-variant-numeric: tabular-nums; }
+.doc .ev-r h3 { margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--silver); }
+.ev-fig { margin: 0 0 10px; }
+.ev-fig img { display: block; width: 100%; height: 150px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.85); }
+.doc .ev-fig figcaption { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
+@media (max-height: 800px) { .ev-fig img { height: 110px; } .doc .ev-r .ev-y { font-size: 40px; } }
+
+/* Text gathers out of points: a dot screen whose dots grow with --a until the text is whole. */
+.dot-in { opacity: var(--a, 1); -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); -webkit-mask-size: 3px 3px; mask-size: 3px 3px; }
+.dot-in.whole { -webkit-mask-image: none; mask-image: none; }
+
+/* Phones and portrait screens: the title stays a slim column, the contents fold into one line under the header, the
+   hall takes the top of the screen and the text the bottom. */
+@media (max-width: 700px), (orientation: portrait) {
+  body.doc:has(.ev) { --T: min(11svh, 15vw); --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.2); --cw: min(22rem, 100vw - var(--L) - var(--gutter) * 2); }
+  .b101-toc { left: var(--L); width: calc(100vw - var(--L) - var(--gutter)); font-size: calc(13px + (1 - var(--t)) * 7px); top: calc(16px + (1 - var(--t)) * 52px + env(safe-area-inset-top)); }
+  .b101-toc.rail li:not(.on) { display: none; }
+  .b101-toc.rail li.on .toc-n { margin-left: 0; }
+  .ev-step .ev-pin, .ev-cpin { padding-left: var(--L); }
+  .doc .ev-lead { font-size: 16px; line-height: 24px; }
+  .doc .ev-head h2 { font-size: 28px; }
+  .ev-row .b101-i { padding-left: 10px; }
+  .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 15px; line-height: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
+/* ev:end */
+
+/* A title of several words lies across the top at an accent size (only a single word stands up the edge). The page
+   then has no title column: the contents and the steps start at the gutter, and the contents sit under the title
+   until they slide into the rail (js/b101.js measures --top0). */
+body.doc:has(.ev-h1) { --cols: 0; }
+.doc .ev-h1 { position: absolute; z-index: 5; left: var(--gutter); top: calc(var(--bl) * 9 + env(safe-area-inset-top)); width: min(46vw, 40rem); margin: 0;
+  font-size: clamp(44px, 6.2vw, 104px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
+@media (max-width: 700px), (orientation: portrait) { .doc .ev-h1 { width: calc(100vw - var(--gutter) * 2); font-size: clamp(40px, 11vw, 72px); }
+  body.doc:has(.ev-h1) .b101-toc { top: calc(16px + (1 - var(--t)) * (var(--top0, 68px) - 16px) + env(safe-area-inset-top)); } }
+/* A page without the hall in points: the steps start under the page head, not under a drawing. */
+.ev:not(:has(.ev-pel)) .ev-steps { margin-top: 0; }
+/* A still block among the steps (a poster grid that opens in place): no pin, no sideways row. */
+.ev-flat .ev-pin { position: static; }
+.doc .ev-flat .bbp { width: auto; margin: 0; }
+.ev-flat .ev-pin > * { min-width: 0; }
+.ev-flat .bbp-w { font-size: clamp(32px, 4vw, 64px); }   /* the grid sits beside the rail, so its words come down a step */
+/* A subhead at the top of a note (From the other side: the two acts of the cut dances). */
+.doc .ev-row .b101-i h3 { margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--silver); }
+.doc .ev-head .updated { margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--silver); }
+
+/* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */
+
+/* Poster field text in two columns: js/sentence-columns.js moves each column break to a sentence end */
+.bbp-text .col-next { break-before: column; }
+
+/* Dithered pictures (js/dither.js): the dots lie over the picture and dissolve on hover, or on a tap in an opened field */
+.dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity 0.9s ease; }
+@media (hover: hover) { :is(summary, figure):hover > .dz { opacity: 0; } }
+.dz-clear > .dz { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dz { transition: none; } }

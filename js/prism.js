@@ -1,10 +1,10 @@
-// Versions: the 1841 story in its two acts (js/spine.js), then every version on a line of
-// time that the vertical scroll carries sideways. Each version's year stands as high as the number of the nine
-// elements of 1841 it changes, by our sources (js/deviation.js); its card lists what changes.
+// Versions: key moments of the 1841 story in its two acts (js/spine.js), then every version on a line of time that
+// the vertical scroll carries sideways. There is no score: each card lists only the changes the sources this guide
+// holds record (js/deviation.js), with their dates where the sources give them.
 import { VERSIONS, openVersion, openPrism } from './versions.js';
 import { PRISMS } from './prisms.js';
 import { BEATS } from './spine.js';
-import { changesOf, TOTAL } from './deviation.js';
+import { changesOf } from './deviation.js';
 
 const NB = '\u00a0';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -14,23 +14,26 @@ const LIST = VERSIONS.slice().sort((a, b) => yearOf(a) - yearOf(b));
 const IDX = new Map(LIST.map((v, i) => [v.id, i]));
 const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
-// ---------- the 1841 story, in six scenes ----------
+// ---------- the 1841 story, in key moments ----------
 // The 1841 story in its two acts: the village up to her death, then the night among the Wilis.
 const beat = (b) => `<li class="sp-beat"><h4>${nb(b.title)}</h4><p class="sp-text">${nb(b.text)}</p></li>`;
 document.getElementById('sp-list').innerHTML = [['Act I', BEATS.slice(0, 4)], ['Act II', BEATS.slice(4)]]
   .map(([act, bs]) => `<section class="sp-act" aria-label="${act}"><h3>${act}</h3><ol>${bs.map(beat).join('')}</ol></section>`).join('');
 document.getElementById('sp-src').innerHTML = `Source: ${cite(BEATS[0].src)}`;
 
-// ---------- every version on a line of time, as high as it moves from 1841 ----------
+// ---------- every version on a line of time, with the changes on record ----------
+// The big year is where the version starts; when it spans years, the card gives the whole span.
 const row = document.getElementById('tl-row');
-const COUNT = LIST.map((v) => changesOf(v.id).length);
+// No note when the sources record no change: silence is never a claim that nothing changed.
+const note = (v, i, ch) => (i === 0 ? 'The original' : v.status || (ch.length ? 'Changes on record' : ''));
 row.innerHTML = LIST.map((v, i) => {
-  const ch = changesOf(v.id);
-  return `<li class="tl-col" data-i="${i}" style="--h:${(COUNT[i] / TOTAL).toFixed(3)}">
+  const ch = changesOf(v.id), span = String(yearOf(v)) !== v.year ? ` · ${v.year}` : '';
+  return `<li class="tl-col${v.status ? ' tl-soon' : ''}" data-i="${i}">
     <p class="tl-y">${yearOf(v)}</p>
-    <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${esc(v.place)}</p>
-    <p class="tl-n">${i === 0 ? 'The original' : `Changes ${COUNT[i]} of${NB}${TOTAL}`}</p>
-    ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="tl-card"><h3><button type="button" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${nb(v.place + span)}</p>
+    ${v.key ? `<p class="tl-k">${nb(v.key)}</p>` : ''}
+    ${note(v, i, ch) ? `<p class="tl-n">${nb(note(v, i, ch))}</p>` : ''}
+    ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${c.restored ? '<i>Restored.</i> ' : ''}${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
   </li>`;
 }).join('');
 row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });

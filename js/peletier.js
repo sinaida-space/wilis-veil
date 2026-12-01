@@ -28,8 +28,10 @@ const FX = 29.25;                                           // facade 58.5 m, ni
 // filled shape, so this is the same form at its standard engraving: the full glyph, thick and thin, sampled as grains,
 // a denser line of them on the outline and an even fill inside. PTS packs 635 points, two characters per coordinate
 // (value - 2048 = thousandths of the glyph's height): u across from the stem, v up from the foot of the dot.
-// A click on it in the pit opens gramophone.html.
-const CLEF = { at: [-0.2, 0.75, 5.4], r: [-0.812, 0, 0.584], size: 1.75,
+// A click on it in the pit opens gramophone.html. Where the room's picture hangs in the middle of the view (css/main.css,
+// wide landscape screens), the clef stands to its left, clear of the picture; elsewhere it stays over the conductor's place.
+const CLEF_ASIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 1100px) and (orientation: landscape)').matches;
+const CLEF = { at: CLEF_ASIDE ? [1.4, 0.75, 4.23] : [-0.2, 0.75, 5.4], r: [-0.812, 0, 0.584], size: 1.75,
   pts: 'P4SSL`V2OXV<P^W[NM^7O\\ScMGR7MiShP=Q2NmSdNkQlPO^8MoXXMIYXNeX5OTTLPMWfNPP1NoQaPPVYN<Z@Na^`L_XjP9[DN`PGMYVSNF]bN^Xn'
     + 'OaSYKnW7NFW]O6VeOkRGOIU?NBUKOb\\DQ2TOOmZmNA[XP;_;P@[RNOPVNTT3LlUFNGT7OeRlO1QOKnV>OfPKQPV?N5WLO9VUNIZhO@V9P;SgOY\\7'
     + 'PbT?MZUYNHRGMNX;NbWlOXUmN>\\7M3QOMXTPM;YJO9]hN_R:NJ]nM`Z0N2P7M]V_N;ZJOLU4NgTgOB^2NNU;O^_WN<UjN0RJOIZ>MURAN>XgNRSd'
@@ -295,11 +297,12 @@ const CALL = 23.5;   // plan units from the axis to the callout rows, just past 
 const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the widest line of the building, and GAP px clear of it
 const TAGS = [
   // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
-  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Act I', [0, 0, 18], 'plan', 'act1', [CALL, 0, 18]],
-  ['Act II', [0, 0, 32.5], 'plan', 'act2', [CALL, 0, 32.5]], ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
+  // The stage carries one name, the performance: its walk runs through both acts and opens at the start of Act I.
+  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Story', [0, 0, 25], 'plan', 'act1', [CALL, 0, 25]],
+  ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
   ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
   ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
-  ['Act I', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]], ['Act II', [3, 3.6, 31], 'hall', 'act2', [11.5, 11.8, 10.4]],
+  ['Story', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
   ['Foyer de la danse', [0, 9.5, 44], 'hall', 'foyer', [0, 15.9, 10.4]], ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
   ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
   ['Backstage', [0, 19, 24], 'hall', 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'hall', 'rue', [0, 3, -36]],
@@ -339,19 +342,24 @@ const STUB = [
   { id: 'pit', title: 'Adam’s score', color: '', spreads: [{ h: 'Orchestra pit', body: 'Text in preparation.', sources: [] }] },
 ];
 const SEC_NAME = { auditorium: 'Auditorium', rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
+// The way through the house, as an evening goes: in from the street, into the hall, down to the pit, behind the stage, then the archive.
+const NEXT_ROOM = { rue: ['auditorium', 'Auditorium'], auditorium: ['pit', 'Orchestra pit'], pit: ['backstage', 'Backstage'], backstage: ['archive', 'Archive'] };
 const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i, backstage: /back|mach/i, pit: /pit|orch|score|adam/i };
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
 const PIT_UI = {
   listenH: 'Listen to Adam’s themes',
-  listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it played by the small orchestra of this page.',
+  listenQ: 'Adolphe Adam gave the main characters tunes of their own, a device the musicologist Marian Smith finds common in ballets of the time, such as La Sylphide of 1832. Tap a theme to hear it, synthesised in your browser from Adam’s score.',
   findH: 'Find the Wilis',
   findQ: 'Three short themes play in turn. Tap the one that belongs to the Wilis.',
   start: 'Play the three themes', again: 'Play them again',
   pick: 'Which one was the Wilis’ theme?',
   silent: 'Sound is off.',
   soundOn: 'Turn sound on and play',
+  gramQ: 'All of&nbsp;Adam’s themes, on&nbsp;the&nbsp;gramophone.',
+  gramGo: 'Listen ↗',
+  gramNo: 'Not now',
   right: 'Yes, that slow, sinking phrase is the Wilis’ theme. The dance historian Poesio, as Dawn Urista cites him, points out that it returns in the mad scene, where Giselle hears it as if her name were being called (Urista, 2011).',
   wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
 };
@@ -638,15 +646,25 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.innerHTML = `<h3 id="pel-${k}-h" tabindex="-1"></h3>` + '<nav class="pel-sec-nav" aria-label="Pages"><button type="button" data-step="-1">Previous</button><span class="pel-pos"></span><button type="button" data-step="1">Next</button></nav>' + `<p class="pel-word"></p><div class="pel-sp" aria-live="polite"></div>`
       + (k === 'pit' ? `<div class="pel-motifs" hidden><p class="pel-motifs-h">${PIT_UI.listenH}</p><p class="pel-gnote">${PIT_UI.listenQ}</p><div class="pel-themes">${MOTIFS.map(([m, t]) => `<button type="button" data-motif="${m}" aria-pressed="false"><span class="pm-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="pm-t">${t}</span></button>`).join('')}</div>`
         + '</div>' : '')
-      + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>';
+      + '<button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>'
+      + `<a class="pel-nextroom" href="#${NEXT_ROOM[k][0]}">Next room: ${NEXT_ROOM[k][1]}&nbsp;→</a>`;
     root.insertBefore(s, veil);
     secPanels[k] = { el: s, data: null, i: 0 };
     s.querySelector('h3').textContent = SEC_NAME[k];
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
-      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
+        // Sound is off: say so under the themes, with the switch that turns it on and plays the theme
+        const sw = document.getElementById('snd');
+        if (sw && sw.getAttribute('aria-pressed') !== 'true') {
+          let out = s.querySelector('.pel-motif-res');
+          if (!out) { out = document.createElement('p'); out.className = 'pel-motif-res pel-gnote'; out.setAttribute('aria-live', 'polite'); s.querySelector('.pel-themes').after(out); }
+          silentMsg(out, () => mo.click());
+          return;
+        }
+        const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
@@ -708,7 +726,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     }
     const nav = P.el.querySelector('.pel-sec-nav'); nav.hidden = n < 2;
     nav.querySelector('.pel-pos').textContent = `${P.i + 1} of ${n}`;
-    nav.querySelector('[data-step="-1"]').disabled = P.i === 0; nav.querySelector('[data-step="1"]').disabled = P.i === n - 1;
+    nav.querySelector('[data-step="-1"]').disabled = P.i === 0; nav.querySelector('[data-step="1"]').textContent = P.i === n - 1 ? 'Start over' : 'Next';
   }
   function fillSections(all) {
     const arr = Array.isArray(all) ? all : [], used = new Set();
@@ -814,7 +832,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     return k;
   };
 
-  const TURN = 0.045;
+  const TURN = 0;   // a page turn leaves the camera still (the swing read as motion for its own sake)
   let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null;
   function orbit(c, a) {
     if (!a) return c;
@@ -934,6 +952,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
     // The plan names: each stands wholly outside the building, past the facade (its widest line) and GAP px clear of it,
     // on one of two rows. Each row is then laid out as a whole: in order, never touching, inside the plan box.
+    // The hall's own title and text stay clear: a name that would land on them steps past them, on its own row.
+    const keep = [];
+    if (show !== 'plan') for (const id of ['pel-title']) { const h = $(id), x = h && h.nextElementSibling; for (const e of [h, x]) { if (!e || !e.offsetParent || +getComputedStyle(e).opacity < 0.05) continue; const r = e.getBoundingClientRect(); if (r.width) keep.push(r); } }
     const callPos = new Map();
     if (show === 'plan' && M) {
       const rows = {};
@@ -960,6 +981,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
         const l = t.lp ? proj(t.lp) : a, hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
         let sx = Math.min(Math.max(l[0], x0 + hw), x1 - hw), sy = Math.min(Math.max(l[1], y0 + hh), y1 - hh);
         if (t.call && callPos.has(t)) { const q = callPos.get(t); sx = q.sx; sy = q.sy; }
+        for (const r of keep) if (sx + hw > r.left - 12 && sx - hw < r.right + 12 && sy + hh > r.top - 8 && sy - hh < r.bottom + 8) { if (pt) sy = r.bottom + hh + 12; else sx = r.right + hw + 12; }
         if (!t.call) for (let pass = 0; pass < 3; pass++) for (const q of placed) {
           if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) {
             if (t.call) sx = sx >= q.x ? q.x + q.hw + hw + 8 : q.x - q.hw - hw - 8;   // a callout row steps sideways, it keeps its row
@@ -1091,6 +1113,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     requestAnimationFrame(tick);
   }
   function go(k) {
+    if (k === 'act1' || k === 'act2') { location.href = `theatre.html#scene-${k === 'act1' ? 1 : 8}`; return; }   // the acts live in the black theatre now
     if (exiting || curtain) return;
     if (anim) { queued = k; skip(); return; }   // never swallow a tap made mid-flight: finish the flight, then go
     if (phase === 'plan' && (k === 'act1' || k === 'act2')) { current(k); toWorld(k); return; }   // the stage opens straight from the plan
@@ -1138,6 +1161,19 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     return best;
   }
   const setHot = (k) => { if (k !== hot) { hot = k; need = true; if (VP) placeTags(); } };
+  // The clef asks first: the gramophone opens in a new tab, or the reader stays in the pit as before.
+  let gramAsk = null;
+  function askGramophone() {
+    if (!gramAsk) {
+      gramAsk = document.createElement('dialog'); gramAsk.className = 'pel-ask'; gramAsk.setAttribute('aria-labelledby', 'pel-ask-t');
+      gramAsk.innerHTML = `<p id="pel-ask-t">${PIT_UI.gramQ}</p><div class="pel-ask-b"><a class="pel-ask-go" href="gramophone.html" target="_blank" rel="noopener">${PIT_UI.gramGo}</a><button type="button" class="pel-ask-no">${PIT_UI.gramNo}</button></div>`;
+      gramAsk.querySelector('.pel-ask-go').addEventListener('click', () => gramAsk.close());
+      gramAsk.querySelector('.pel-ask-no').addEventListener('click', () => gramAsk.close());
+      gramAsk.addEventListener('click', (ev) => { if (ev.target === gramAsk) gramAsk.close(); });   // a click outside the box cancels
+      root.appendChild(gramAsk);
+    }
+    gramAsk.showModal(); gramAsk.querySelector('.pel-ask-go').focus();
+  }
   // The clef in the pit: its box on screen, from the projected top and foot of the stroke.
   function onClef(ev) {
     if (phase !== 'room' || room !== 'pit' || anim || !VP) return false;
@@ -1151,7 +1187,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   cv.addEventListener('pointerleave', () => setHot(null));
   // Touch has no hover: the first tap on a room lights it in its tint, a second tap on the same room opens it.
   cv.addEventListener('click', (e) => {
-    if (onClef(e)) { location.href = 'gramophone.html'; return; }   // the easter egg: the clef opens the gramophone
+    if (onClef(e)) { askGramophone(); return; }   // the easter egg: the clef offers the gramophone
     const k = pick(e); if (!k) { setHot(null); return; }
     if (e.pointerType && e.pointerType !== 'mouse' && hot !== k) { setHot(k); return; }
     go(k);
@@ -1162,7 +1198,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-room]'); if (b) { setHot(b.dataset.room); go(b.dataset.room); return; }
     if (e.target.closest('.pel-back')) back();
-    if (e.target.closest('#pel-enter')) go('act1');   // the primary way in: the walk at scene 1
+    if (e.target.closest('#pel-enter')) { location.href = 'theatre.html#scene-1'; return; }   // the way in: Act I in the black theatre
   });
   // Skip a flight: a tap, a key or the wheel lands it at once.
   let skipCurtain = null;

@@ -3,7 +3,7 @@
  * so every arrangement plays Adam's notes and harmony as transcribed; only the sound around them changes.
  * Everything is synthesised; no audio files. */
 const Lab = (() => {
-  let ctx = null, master = null, noise = null, an = null;
+  let ctx = null, master = null, noise = null, an = null, user = null, userLevel = 1;   // user: the visitor's volume line
   const live = new Set();                      // running plays: { stop() }
 
   function init() {
@@ -11,7 +11,8 @@ const Lab = (() => {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.2;
-    master = ctx.createGain(); master.gain.value = 0.9; master.connect(lim).connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.9;
+    user = ctx.createGain(); user.gain.value = userLevel; master.connect(user).connect(lim).connect(ctx.destination);
     an = ctx.createAnalyser(); an.fftSize = 2048; lim.connect(an);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -630,12 +631,16 @@ const Lab = (() => {
     archive: { level: 2.7, name: 'Archive: reading room', note: 'Close at the desk: pages turned, riffled and smoothed, a card drawer, a ribbon, a box, pencil and pen, a lens; steps on parquet, the clock, rain at the window; now and then a theme far off.',
       start(S) {
         const d = S.bus; bed(S, 240, 0.015); rain(S, d, 0.12);
-        let hi = true; every(S, 1, 1, (t) => { FOLEY.tick(d, t, hi = !hi, 0.008); }, 0.5);
-        every(S, 2.5, 6, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.riffle, FOLEY.smooth, FOLEY.taps])(d, t), 0.8);
-        every(S, 9, 18, (t) => pick([FOLEY.book, FOLEY.drawer, FOLEY.lid, FOLEY.ribbon])(d, t), 4);
-        every(S, 8, 16, (t) => pick([FOLEY.pencil, FOLEY.pen])(d, t), 6);
-        every(S, 18, 32, (t) => FOLEY.lens(d, t), 12);
-        every(S, 10, 20, (t) => FOLEY.ink(d, t), 7);
+        // The clock is heard in short runs, then the room forgets it: 8-16 s of ticking, 30-60 s without.
+        let hi = true; const clock = () => { if (S.dead) return; const n = Math.floor(rnd(8, 16)), t = ctx.currentTime + 0.1;
+          for (let k = 0; k < n; k++) FOLEY.tick(d, t + k, hi = !hi, 0.006);
+          S.timers.push(setTimeout(clock, (n + rnd(30, 60)) * 1000)); };
+        S.timers.push(setTimeout(clock, 500));
+        every(S, 5, 12, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.riffle, FOLEY.smooth, FOLEY.taps])(d, t), 0.8);
+        every(S, 16, 30, (t) => pick([FOLEY.book, FOLEY.drawer, FOLEY.lid, FOLEY.ribbon])(d, t), 6);
+        every(S, 14, 26, (t) => pick([FOLEY.pencil, FOLEY.pen])(d, t), 9);
+        every(S, 30, 50, (t) => FOLEY.lens(d, t), 18);
+        every(S, 20, 35, (t) => FOLEY.ink(d, t), 12);
         gas(S, 0.003);
         every(S, 16, 30, (t) => FOLEY.walk(d, t, Math.floor(rnd(5, 9)), 0.04), 3);
         every(S, 14, 26, (t) => FOLEY.creak(d, t, 0.018, rnd(0.5, 1.1), rnd(90, 140)), 10);
@@ -699,14 +704,28 @@ const Lab = (() => {
         every(S, 10, 20, (t) => FOLEY.lorgnette(d, t), 8);
         every(S, 40, 55, (t) => FOLEY.applause(d, t, 0.02, 6), 25);
       } },
+    hush: { level: 2.2, name: 'The mad scene: hush', note: 'Only the wind in the vines, far and slow. The village has stopped.',
+      start(S) { air(S, lowpass(S.bus, 1800), 0.7); bed(S, 160, 0.008); } },
+    calm: { level: 2.1, name: 'Quiet studio', note: 'An empty rehearsal studio after class, on a worn tape: soft rain at the window, warm hiss, and only small soft sounds: steps on the boards, a rustle, a page turned, a ribbon, rosin under a shoe. No voices, no tones.',
+      start(S) {
+        const d = lowpass(S.bus, 4200);
+        bed(S, 900, 0.006); rain(S, lowpass(d, 3000), 0.15);                       // tape hiss, rain at the window
+        every(S, 9, 18, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.smooth, FOLEY.riffle])(d, t, 0.02), 4);   // paper, turned and smoothed
+        every(S, 14, 28, (t) => FOLEY.walk(d, t, Math.floor(rnd(4, 8)), 0.025, 0, 0.7), 8);              // slow steps across the floor
+        every(S, 10, 20, (t) => FOLEY.rustle(d, t, 0.008), 6);
+        every(S, 18, 32, (t) => FOLEY.ribbon(d, t, 0.015), 12);
+        every(S, 22, 40, (t) => grains(d, t, rnd(0.3, 0.6), { f: 1500, Q: 1.2, v: 0.012, rate: 90, pan: rnd(-0.6, 0.6) }), 17);   // rosin under a shoe
+        every(S, 25, 45, (t) => FOLEY.tulle(d, t, 0.007), 24);
+        every(S, 30, 55, (t) => FOLEY.creak(d, t, 0.01, rnd(0.8, 1.6), rnd(80, 110)), 30);
+      } },
     act1: { level: 3, name: 'Act I: the village', note: 'A morning in the Rhineland hills: blackbirds and sparrows, a brook, cowbells on the slope, the harvesters’ voices far off, a cart, the wind in the vines.',
       start(S) {
         const d = S.bus; air(S, d, 0.8);
         const brook = bed(S, 1500, 0.006, 'bandpass'); const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 9; lg.gain.value = 0.004; l.connect(lg).connect(brook.gain); l.start(); S.srcs.push(l); S.nodes.push(lg);
-        every(S, 0.2, 0.6, (t) => { if (Math.random() < 0.6) tone(pan(d, rnd(0.3, 0.9)), rnd(400, 1200), t, { a: 0.002, dec: 0.03, v: 0.004, glide: [rnd(250, 500), 0.02] }); }, 0.2);   // the brook's bubbles
-        every(S, 2, 6, (t) => FOLEY.chirp(d, t), 0.5);
-        every(S, 5, 12, (t) => FOLEY.blackbird(d, t), 2);
-        every(S, 3, 8, (t) => FOLEY.cowbell(lowpass(d, 2500), t), 3);
+        every(S, 1, 2.2, (t) => { if (Math.random() < 0.6) tone(pan(d, rnd(0.3, 0.9)), rnd(400, 1200), t, { a: 0.002, dec: 0.03, v: 0.004, glide: [rnd(250, 500), 0.02] }); }, 0.2);   // the brook's bubbles
+        every(S, 4, 9, (t) => FOLEY.chirp(d, t), 0.5);
+        every(S, 8, 16, (t) => FOLEY.blackbird(d, t), 2);
+        every(S, 9, 16, (t) => FOLEY.cowbell(lowpass(d, 2500), t), 3);
         [[130, -0.9], [220, 0.8]].forEach(([f0, p]) => talker(S, lowpass(d, 900), { f0, v: 0.01, p }));
         every(S, 30, 50, (t) => FOLEY.creak(d, t, 0.02, 2, 120), 15);
       } },
@@ -758,8 +777,10 @@ const Lab = (() => {
   }
   // The whole output level, eased (the ambient pages keep it low).
   function volume(v, t = 0.8) { init(); master.gain.setTargetAtTime(v, ctx.currentTime, t / 3); }
+  // The visitor's volume (the line in the top bar, 0..1): kept until the sound starts, so it never opens audio by itself.
+  function setUser(v) { userLevel = Math.min(1, Math.max(0, +v || 0)); if (user) user.gain.setTargetAtTime(userLevel, ctx.currentTime, 0.05); }
   function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
-  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, suspend };
+  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, suspend };
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

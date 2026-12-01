@@ -9,15 +9,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wili’s Veil</title>
-<meta name="description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta name="description" content="An interactive site about Giselle, from the 1841 Paris premiere to the versions that came after.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wili’s Veil">
-<meta property="og:title" content="Wili’s Veil">
-<meta property="og:description" content="Walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.">
+<meta property="og:site_name" content="sinaida.eu">
+<meta property="og:title" content="Wili’s Veil · Sinaida Krivchenko">
+<meta property="og:description" content="An interactive site about Giselle, from the 1841 Paris premiere to the versions that came after.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,20 +27,22 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/chrome.css">
 <link rel="stylesheet" href="css/nav-proto.css">
+<link rel="stylesheet" href="css/gate.css">
+<script src="js/gate.js"></script>
 </head>
 <body>
 <header class="nv-bar">
   <div class="nv-brand"><button type="button" class="nv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="nv-mark" href="index.html">Wili’s&#8202;Veil</a></div>
   <p class="nv-here" aria-live="polite"></p>
-  <div class="nv-r"><button type="button" class="nv-btn nv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button type="button" class="nv-btn nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button></div>
+  <div class="nv-r"><div class="gx-snd nv-snd"><button type="button" class="nv-sound off" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="nv-vol" type="range" min="0" max="100" step="1" value="50" aria-label="Volume"></div><button type="button" class="nv-btn nv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button type="button" class="nv-btn nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button></div>
 </header>
 <iframe class="nv-page" title="Page"></iframe>
 <div class="gx nv-ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
   <div class="gx-in">
     <div class="gx-top">
-      <div class="gx-brand"><button type="button" class="nv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><p class="gx-mark" id="ov-title">Wili’s&#8202;Veil</p></div>
+      <div class="gx-brand"><button type="button" class="nv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><p class="gx-mark" id="ov-title" tabindex="-1" data-first>Wili’s&#8202;Veil</p></div>
       <form class="gx-search" role="search" action="#"><label for="fg-q" class="vh">Search the guide by meaning</label><input id="fg-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-controls="fg-res"></form>
-      <div class="gx-snd"><button type="button" class="gx-sound" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="gx-vol" type="range" min="0" max="100" step="1" value="70" aria-label="Volume"><svg class="gx-loud" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path d="M15 10a3 3 0 0 1 0 4M17.5 7.5a6.5 6.5 0 0 1 0 9M20 5a10 10 0 0 1 0 14"/></svg></div>
+      <div class="gx-snd"><button type="button" class="gx-sound" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="gx-vol" type="range" min="0" max="100" step="1" value="50" aria-label="Volume"><svg class="gx-loud" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path d="M15 10a3 3 0 0 1 0 4M17.5 7.5a6.5 6.5 0 0 1 0 9M20 5a10 10 0 0 1 0 14"/></svg></div>
       <button type="button" class="gx-menu nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button>
     </div>
     <div class="gx-fig"><canvas class="fg-cv" aria-hidden="true"></canvas><img class="ci-img" alt="" hidden></div>
@@ -60,7 +62,7 @@
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Versions</span><ul><li><a href="versions.html">Versions</a></li><li><a href="walk.html#versions">Foyer de la danse</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -79,31 +81,29 @@
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
           <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
           <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
-          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
       </ul>
       <h3 class="mn-h">Readings</h3>
       <ul>
           <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
-        <li><a href="walk.html#programme">Programme</a></li>
-        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="text.html">Text version</a></li>
         <li><a href="sources.html">Sources</a></li>
         <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
         <li><a href="privacy.html">Privacy</a></li>

@@ -68,10 +68,10 @@ export function startHall() {
     verb.connect(lp).connect(vg).connect(out);
   }
   ctx.resume(); on = true;
-  out.gain.setTargetAtTime(0.9 * vol, ctx.currentTime, 1.5);
+  out.gain.setTargetAtTime(0.6 * vol, ctx.currentTime, 0.4);
   every(steps, 4, 9); every(seat, 6, 14); every(rustle, 5, 11); every(door, 25, 45);
 }
-export function hallVolume(v) { vol = v; if (ctx && on) out.gain.setTargetAtTime(0.9 * vol, ctx.currentTime, 0.15); }
+export function hallVolume(v) { vol = v; if (ctx && on) out.gain.setTargetAtTime(0.6 * vol, ctx.currentTime, 0.15); }
 export function stopHall() {
   on = false; timers.forEach(clearTimeout); timers = [];
   if (ctx) out.gain.setTargetAtTime(0, ctx.currentTime, 0.4);

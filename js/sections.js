@@ -87,7 +87,7 @@ export const SECTIONS = [
       },
       {
         h: "The fire",
-        body: "The hall burned in the great fire of 28 October 1873. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.",
+        body: "The hall burned in the great fire of 1873: the Opéra’s history dates it to 28 October, its exhibition on the Salle Le Peletier to the night of 28 to 29 October. The Opéra’s history says nearly everything was destroyed, including sets, costumes and scores. The Opéra’s prompter and Charles Nuitter saved some of the house’s historic documents.",
         sources: [S.opera, S.operaFocus],
       },
       {
@@ -113,7 +113,7 @@ export const SECTIONS = [
         sources: [S.opera19, S.skeaping, S.donnet],
       },
       {
-        h: "Ciceri, the painter of moonlight",
+        h: "Cicéri, the painter of moonlight",
         body: "Pierre-Luc-Charles Cicéri, hired by the Opéra in 1805 as a staff painter of landscapes, became its head painter in 1816, when he replaced his father-in-law Jean-Baptiste Isabey. From 1820 to 1822 he shared the post of chief designer with Louis Daguerre. Barry Daniels quotes a paper of April 1821 reporting that for six months the Menus-Plaisirs workshops had been full of drops, free-standing pieces and flats for Aladin.",
         sources: [S.princeton, S.daniels],
       },

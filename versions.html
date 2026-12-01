@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="js/in-shell.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -9,15 +10,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Versions · Wili’s Veil</title>
-<meta name="description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta name="description" content="How the story of the ballet Giselle changed: key moments of the 1841 plot, and the changes later versions make, as far as our sources record them.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
 <link rel="canonical" href="https://sinaida-space.github.io/wilis-veil/versions.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wili’s Veil">
+<meta property="og:site_name" content="sinaida.eu">
 <meta property="og:title" content="Versions · Wili’s Veil">
-<meta property="og:description" content="How the story of the ballet Giselle changed: the 1841 plot in six steps, and the turns every later version takes.">
+<meta property="og:description" content="How the story of the ballet Giselle changed: key moments of the 1841 plot, and the changes later versions make, as far as our sources record them.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/versions.html">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,7 +48,7 @@
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 /* Versions (js/prism.js): the hero (title,
-   an outline 1841 and the lede), the 1841 story in six scenes, then every version on a line of time that the scroll carries sideways, each
+   an outline 1841 and the lede), key moments of the 1841 story, then every version on a line of time that the scroll carries sideways, each
    year as high as its version moves from 1841. */
 .crp { padding: 0; }
 .lw { position: relative; }
@@ -94,6 +95,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .sp-act ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .sp-list .sp-beat { margin: 0; padding: 0; min-height: 0; }
 .doc .sp-list .sp-beat h4 { margin: 0 0 8px; font-size: 26px; line-height: 30px; font-weight: 800; letter-spacing: -0.03em; }
+@media (max-width: 1100px) { .doc .sp-act ol { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }   /* four moments to a row only where each title fits its column */
 .doc .sp-list .sp-text { font-size: 17px; line-height: 26px; }
 .sp #sp-src { grid-column: 1 / -1; margin-top: calc(var(--bl) * 2); }
 .tl { position: relative; z-index: 1; padding: calc(var(--bl) * 4) 0 calc(var(--bl) * 10); }
@@ -103,7 +105,7 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .tl-view { --ax: 42%; --vt: 4%; --vb: 26%; --vh: 88px; position: sticky; top: 64px; height: calc(100svh - 64px); min-height: 560px; overflow: clip; }
 .tl-axis { position: absolute; left: 0; right: 0; top: var(--ax); border-top: 1px solid rgba(207, 204, 197, 0.35); }
 .doc .tl-row { list-style: none; margin: 0; padding: 0; position: absolute; top: 0; bottom: 0; left: 0; max-width: none; will-change: transform; }
-.doc .tl-col { position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
+.doc .tl-col { --h: 1; position: absolute; top: 0; bottom: 0; margin: 0; font-size: inherit; color: inherit; }
 .tl-col::before { content: ""; position: absolute; left: 0; top: calc(var(--ax) - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--paper); }
 .tl-col::after { content: ""; position: absolute; left: 3px; top: calc(var(--vt) + (1 - var(--h)) * var(--vb) + var(--vh)); bottom: calc(100% - var(--ax)); border-left: 1px dotted rgba(207, 204, 197, 0.4); }
 .tl-card { position: absolute; top: calc(var(--ax) + 18px); left: 0; right: 0; bottom: 12px; overflow-y: auto; scrollbar-width: none; text-shadow: 0 0 12px #000; }
@@ -111,10 +113,13 @@ html:has(body.doc .lw-on), body.doc:has(.lw-on) { overflow: visible; overflow-x:
 .doc .tl-card h3 { margin: 6px 0 0; font-size: 20px; line-height: 26px; }
 .tl-card h3 button { padding: 0; font: inherit; font-weight: 700; color: var(--paper); background: none; border: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .doc .tl-p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .tl-k { margin: 10px 0 0; max-width: 30ch; font-size: 15px; line-height: 21px; font-weight: 600; color: var(--paper); }   /* the version's turning point, where one is on record */
 .doc .tl-n { margin: 10px 0 6px; font-size: 14px; line-height: 20px; color: var(--moon-note); }
 .doc .tl-card ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 6px; }
 .doc .tl-card li { margin: 0; font-size: 14px; line-height: 19px; color: var(--night-text); }
 .tl-card li b { font-weight: 700; color: var(--paper); }
+.tl-soon .tl-y { -webkit-text-stroke-color: rgba(143, 165, 194, 0.45); }
+.doc .tl-card li i { font-style: normal; color: var(--moon-note); }
 .tl-col:hover .tl-y, .tl-col:focus-within .tl-y { color: var(--paper); -webkit-text-stroke-color: var(--paper); }
 .lb { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; text-shadow: 0 0 10px #000, 0 0 3px #000; will-change: transform, opacity; }
 .lb-step { font-size: 22px; line-height: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); }
@@ -212,6 +217,7 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 <meta name="wv-ambient" content="eras">
+<script src="js/gate.js"></script>
 </head>
 <body class="doc">
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
@@ -238,31 +244,29 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">The story <span class="mn-sub">· Two acts, eleven scenes</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">The premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">The music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes on&nbsp;old records</span></a></li>
+          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
+          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
+          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
           <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
           <li><a class="mn-a" href="versions.html" aria-current="page">Versions <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
       <h3 class="mn-h">The walk</h3>
       <ul>
           <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
           <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
-          <li><a class="mn-a" href="walk.html#guide">How this works <span class="mn-sub">· A&nbsp;short guide</span></a></li>
       </ul>
       <h3 class="mn-h">Readings</h3>
       <ul>
           <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Behind the&nbsp;story <span class="mn-sub">· In&nbsp;the&nbsp;archive</span></a></li>
+          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
-        <li><a href="walk.html#programme">Programme</a></li>
-        <li><a href="text.html">Read as&nbsp;text</a></li>
+        <li><a href="text.html">Text version</a></li>
         <li><a href="sources.html">Sources</a></li>
         <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
         <li><a href="privacy.html">Privacy</a></li>
@@ -283,32 +287,32 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <div class="lw-pin">
       <div class="lw-side">
         <p class="lw-year" aria-hidden="true">1841</p>
-        <p class="lw-lede">In&nbsp;1841 the&nbsp;ballet told one story in&nbsp;six scenes. Every later version keeps some of&nbsp;it and&nbsp;changes the&nbsp;rest. Scroll down to&nbsp;see how far each one&nbsp;moves.</p>
+        <p class="lw-lede">Key moments of&nbsp;the&nbsp;1841 story, picked by&nbsp;this guide for comparison. Scroll to&nbsp;see what each later version changes, as&nbsp;far as&nbsp;our sources record&nbsp;it.</p>
         <p class="lw-hint">Scroll to&nbsp;follow the&nbsp;versions&nbsp;↓</p>
       </div>
       <h1 class="lw-title v-title" id="lw-h">Versions</h1>
-      <figure class="lw-pic"><div class="lw-slot" aria-hidden="true"></div><figcaption>Giselle falls among the&nbsp;villagers, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845. Internet Archive. Public&nbsp;domain.</figcaption></figure>
+      <figure class="lw-pic"><div class="lw-slot" aria-hidden="true"></div><figcaption>Giselle falls among the&nbsp;villagers, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845. Internet Archive. Public&nbsp;domain. Drawn in&nbsp;points by&nbsp;code, with depth estimated from the&nbsp;print.</figcaption></figure>
       </div>
     </section>
     <section class="sp" id="sp" aria-labelledby="sp-h">
       <div class="sp-head">
         <h2 class="print" id="sp-h">The original story</h2>
-        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. Most later versions keep the&nbsp;lie and&nbsp;change who is&nbsp;to&nbsp;blame and&nbsp;how it&nbsp;ends. </p>
+        <p>In&nbsp;1841 Albrecht lies about who he&nbsp;is, and&nbsp;another man exposes him. These are the&nbsp;moments this guide follows through the&nbsp;later&nbsp;versions.</p>
       </div>
       <div class="sp-list" id="sp-list"></div>
       <p class="sp-src" id="sp-src"></p>
     </section>
     <section class="tl" id="tl" aria-labelledby="tl-h">
       <div class="tl-head">
-        <h2 class="print" id="tl-h">How far each version moves</h2>
-        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. The&nbsp;higher a&nbsp;year stands, the&nbsp;more of&nbsp;nine elements of&nbsp;1841 its version changes: the&nbsp;six scenes, the&nbsp;setting, the&nbsp;music and&nbsp;the&nbsp;dance. An&nbsp;element counts only where our sources say it&nbsp;changed.</p>
+        <h2 class="print" id="tl-h">What each version changes</h2>
+        <p>An&nbsp;overview of&nbsp;the&nbsp;different versions of&nbsp;Giselle. Time runs to&nbsp;the&nbsp;right. Each card lists what the&nbsp;version changes from 1841, as&nbsp;far as&nbsp;our sources record&nbsp;it, with a&nbsp;source for every line. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof that a&nbsp;version kept the&nbsp;1841&nbsp;staging.</p>
       </div>
       <div class="tl-track" id="tl-track"><div class="tl-view"><div class="tl-axis" aria-hidden="true"></div><ol class="tl-row" id="tl-row" aria-label="Versions of&nbsp;Giselle in&nbsp;order of&nbsp;time"></ol></div></div>
     </section>
   </div>
   <section class="crp-more">
     <h2 class="print" id="lenses">Explore further</h2>
-    <p>Every version tells the&nbsp;same story in&nbsp;its own way. Pick a&nbsp;theme to&nbsp;see all of&nbsp;them side by&nbsp;side.</p>
+    <p>Each version here tells the&nbsp;same story in&nbsp;its own way. Pick a&nbsp;theme to&nbsp;see them side by&nbsp;side.</p>
     <ul class="cr-lenses" id="cr-lenses"></ul>
     <p class="note">Videos open only when you press Play; see <a href="privacy.html">Privacy</a>. Full references are on&nbsp;the <a href="sources.html">sources page</a>.</p>
   </section>
@@ -322,7 +326,7 @@ body:has(.vs:not([hidden])) .wv-top { visibility: hidden; }   /* the Versions di
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="theatre.html">The walk</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="versions.html" aria-current="page">Versions</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="ballet-101.html">Ballet&nbsp;101</a></li><li><a href="text.html">Read as&nbsp;text</a></li><li><a href="sources.html">Sources and&nbsp;credits</a></li><li><a href="privacy.html">Privacy</a></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Versions</span><ul><li><a href="versions.html" aria-current="page">Versions</a></li><li><a href="walk.html#versions">Foyer de la danse</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

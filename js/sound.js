@@ -30,7 +30,7 @@ const Sound = (() => {
   'use strict';
 
   const MAX_TRANSIENT = 28;          // celesta, harp and glass voices are light (one to four sines each)
-  const MASTER_LEVEL = 0.6;         // overall level, kept low (about -24 LUFS-ish, check with Sound.level())
+  const MASTER_LEVEL = 0.42;        // overall level, kept low (lowered from 0.6 after a listen: too loud) (about -24 LUFS-ish, check with Sound.level())
   let vol = 1;                       // the visitor's volume, 0..1, on top of the master level (Sound.volume)
   const BED_LEVEL = 1;               // the theme bed, against the pit's full theme
   const MIN_ATTACK = 0.08;           // seconds; no envelope is faster than this
@@ -671,10 +671,11 @@ const Sound = (() => {
     makeLayer('archive', 0.5, (L) => {
       roomTone(L, 0.05, 180);
       let tick = 0;
-      const clock = () => {                                          // four seconds of tick-tock, scheduled ahead on the audio clock
+      const clock = () => {                                          // a run of 8-16 s of tick-tock on the audio clock, then 30-60 s without
         if (!L.on) return;
-        if (!hidden && !muted) { const t = ctx.currentTime + 0.1; for (let i = 0; i < 4; i++) hit(L.bus, t + i, { f: tick++ % 2 ? 2100 : 2700, q: 6, lv: 0.035, dec: 0.008, pan: 0.35 }); }
-        L.timers.push(setTimeout(clock, 4000));
+        const n = 8 + ((Math.random() * 9) | 0);
+        if (!hidden && !muted) { const t = ctx.currentTime + 0.1; for (let i = 0; i < n; i++) hit(L.bus, t + i, { f: tick++ % 2 ? 2100 : 2700, q: 6, lv: 0.03, dec: 0.008, pan: 0.35 }); }
+        L.timers.push(setTimeout(clock, (n + rnd(30, 60)) * 1000));
       };
       clock();
       L.every(() => { const t = ctx.currentTime + 0.1;                // a page lifted and laid down
@@ -1353,6 +1354,38 @@ const Sound = (() => {
     if (ready) cueQueue();
   }
 
+  // ---- Behind the wall: the corridor round the boxes ----
+  // While a page is read in the index's frame, the hall is heard from the corridor that runs round the tiers outside
+  // the boxes: through the wall (low-passed, quiet), from a direction that turns round the listener as the page scrolls
+  // (HRTF, so it is heard round the head in headphones), a little brighter each time a box door is passed.
+  // Two paths from the limiter, crossfaded: straight out, or through the wall.
+  const WALL = { level: 0.45, lp: 520, door: 650, doors: 9, dist: 3 };
+  let wallOn = false, wallAt = 0, wDirect = null, wLp = null, wPan = null, wGain = null;
+  function buildWall() {
+    wDirect = ctx.createGain(); wLp = ctx.createBiquadFilter(); wGain = ctx.createGain();
+    wLp.type = 'lowpass'; wLp.frequency.value = WALL.lp; wLp.Q.value = 0.6;
+    wPan = ctx.createPanner(); wPan.panningModel = 'HRTF'; wPan.distanceModel = 'linear'; wPan.rolloffFactor = 0;   // level comes from wGain
+    wDirect.gain.value = wallOn ? 0 : 1; wGain.gain.value = wallOn ? WALL.level : 0;
+    limiter.connect(wDirect); wDirect.connect(ctx.destination);
+    limiter.connect(wLp); wLp.connect(wPan); wPan.connect(wGain); wGain.connect(ctx.destination);
+    placeWall(0.01);
+  }
+  function placeWall(tc) {
+    const a = wallAt * Math.PI * 2, t = ctx.currentTime;                 // front at the top of the page, then right, behind, left
+    const x = Math.sin(a) * WALL.dist, z = -Math.cos(a) * WALL.dist;
+    if (wPan.positionX) { wPan.positionX.setTargetAtTime(x, t, tc); wPan.positionZ.setTargetAtTime(z, t, tc); wPan.positionY.value = 0.4; }
+    else wPan.setPosition(x, 0.4, z);
+    const door = Math.pow(Math.max(0, Math.cos(wallAt * Math.PI * 2 * WALL.doors)), 8);   // a box door opening onto the hall
+    wLp.frequency.setTargetAtTime(WALL.lp + WALL.door * door, t, tc * 2);
+  }
+  function wall(on) {
+    wallOn = !!on;
+    if (!ctx || !wDirect) return;
+    const t = ctx.currentTime;
+    wDirect.gain.setTargetAtTime(wallOn ? 0 : 1, t, 0.6); wGain.gain.setTargetAtTime(wallOn ? WALL.level : 0, t, 0.6);
+  }
+  function wallPos(f) { wallAt = Math.min(1, Math.max(0, +f || 0)); if (ctx && wPan) placeWall(0.25); }
+
   // ---- Public ----
   function init() {
     if (ctx) { resumeIfAllowed(); return true; }
@@ -1370,13 +1403,13 @@ const Sound = (() => {
       dry = ctx.createGain(); wetIn = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = 0.9;
       reverb = ctx.createConvolver(); reverb.buffer = makeImpulse(6.5, 2.4);
       dry.connect(master); wetIn.connect(reverb); reverb.connect(wet); wet.connect(master);
-      master.connect(limiter); limiter.connect(analyser); limiter.connect(ctx.destination);
+      master.connect(limiter); limiter.connect(analyser); buildWall();
       bed.in = ctx.createGain(); bed.lp = ctx.createBiquadFilter(); bed.out = ctx.createGain(); bed.dry = ctx.createGain(); bed.wet = ctx.createGain();
       bed.lp.type = 'lowpass'; bed.lp.Q.value = 0.5; bed.out.gain.value = 0; bed.in.connect(bed.lp); bed.lp.connect(bed.out);
       bed.out.connect(bed.dry); bed.dry.connect(dry); bed.out.connect(bed.wet); bed.wet.connect(wetIn);
       buildLayers(); ready = true;
       applyMix(1.5); cueCommit(); bedOn = true; bedStep();
-      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 1.6);
+      master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 0.4);   // in within a second, no long wait
       document.addEventListener('visibilitychange', onVisibility);
       if (document.hidden) onVisibility();
       return true;
@@ -1413,7 +1446,7 @@ const Sound = (() => {
   }
 
   return {
-    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
+    init, wall, wallPos, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
     useMotifs: (b) => { useMotifs = !!b; },
     volume(v) { vol = Math.min(1, Math.max(0, +v || 0)); if (ctx && ready && !muted && !hidden) master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.15); },
     MOTIFS,
@@ -1424,7 +1457,7 @@ const Sound = (() => {
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, foley, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, wall: { on: wallOn, at: +wallAt.toFixed(3), direct: wDirect && +wDirect.gain.value.toFixed(3), through: wGain && +wGain.gain.value.toFixed(3), lp: wLp && Math.round(wLp.frequency.value), x: wPan && wPan.positionX && +wPan.positionX.value.toFixed(2), z: wPan && wPan.positionZ && +wPan.positionZ.value.toFixed(2) }, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, foley, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 

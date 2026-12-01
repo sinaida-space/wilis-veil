@@ -1,6 +1,6 @@
 // The two acts as two public-domain pictures of the ballet itself, opened into worlds you walk through, drawn the way
 // the theatre is drawn (js/peletier.js): a raymarched haze at a fraction of the screen, glow particles, one print pass.
-// Act I: the set of the 1841 premiere (Ciceri), from the 1845 vignette in Les Beautés de l'Opéra: Giselle's cottage left, Loys's hut
+// Act I: the set of the 1841 premiere (Cicéri), from the 1845 vignette in Les Beautés de l'Opéra: Giselle's cottage left, Loys's hut
 // right, the road up to the castle in the distance. The engraving's ink is turned into warm light (offline grade).
 // Act II: Pavlova and Mordkin in Giselle, 1910: the painted forest, the grave cross, the line of Wilis, the lake.
 // Graded to moonlight, its edges lifted as silver light.
