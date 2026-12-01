@@ -38,7 +38,7 @@
   <div class="gate-in">
     <p id="gate-title" class="gate-title">Wili’s Veil</p>
     <div class="gate-welcome">
-      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;interactive guide to&nbsp;Giselle.</p>
+      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;art project, an&nbsp;interactive guide to&nbsp;Giselle drawn from published sources.</p>
       <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
     <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
@@ -71,7 +71,6 @@
       <p id="go-hint" class="go-hint" aria-live="polite"></p>
       <a class="gate-text" href="text.html">Older device, screen reader or&nbsp;just want to&nbsp;read? The same guide as&nbsp;plain&nbsp;text</a>
       <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen.<br>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
-      <p class="gate-contact gate-fine">An interactive guide made by a&nbsp;new media artist with an&nbsp;engineering background. I&nbsp;am not a&nbsp;dance historian.</p>
     </div>
   </div>
 </div>`;
