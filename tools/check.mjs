@@ -75,7 +75,7 @@ const { VERSIONS } = await import('../js/versions.js');
 const { BEATS, TURNS } = await import('../js/spine.js');
 const { changesOf } = await import('../js/deviation.js');
 const hasSrc = (list) => Array.isArray(list) && list.length && list.every((x) => x && x.t);
-check('every claim has a source', [
+check('checked cards name a source', [
   ...VERSIONS.flatMap((v) => [
     ...['name', 'place', 'year', 'maker', 'why', 'symbols', 'design'].filter((k) => !norm(v[k] || '')).map((k) => `version ${v.id}: empty ${k}`),
     ...(hasSrc(v.sources) && v.sources.every((x) => x.u) ? [] : [`version ${v.id}: a source without a link`]),

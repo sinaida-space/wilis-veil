@@ -2,6 +2,7 @@
 //   a room of the theatre ('archive', 'foyer', 'act2' …) plays that room's atmosphere from js/sound-lab.js;
 //   'acts' (Through the veil) plays the village or the forest with the numbers Adam wrote for the scene on stage,
 //   the same ones the walk plays for that scene (CUES in js/sound.js); the mad scene keeps only wind and one slow love theme;
+//   'quiet' (Sources) is almost silence: a faint wind with slow gusts that lift a few loose sheets of paper and, very rarely, a pair of steps; it starts as the page shows;
 //   'silence' shows the speaker and plays nothing (the plain-text version, privacy);
 //   'eras' (Versions) changes with the years on screen: the music reaches us through the medium of its time,
 //   a music box in the nineteenth century, a gramophone record, a cassette, then digital stretched time.
@@ -115,7 +116,10 @@ if (room && L && Snd) {
   if (bar) bar.prepend(ctl.el);
 
   addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; ctl.show(want); want ? start() : stop(); });   // the entry screen (js/gate.js)
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) start(); }, { passive: true });
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) { start(); if (started && room === 'quiet') L.init(); } }, { passive: true });   // init() resumes a context the browser held back
+  // Sources ('quiet'): do not wait for a tap. With sound on the wind starts as the page shows; if the browser holds the
+  // audio context back, the first tap or key above lets it through.
+  if (room === 'quiet' && want && entered()) start();
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);

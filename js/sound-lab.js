@@ -628,6 +628,29 @@ const Lab = (() => {
         };
         cycle();
       } },
+    quiet: { level: 1, fade: 0.3, name: 'Almost silence: steps and a little wind', note: 'Nothing tuned and no room tone: a faint wind with slow gusts, dark and with no hiss, and with a gust now and then a loose sheet of paper lifts and scatters; once in a long while a pair of soft steps on a wooden floor, 20 to 40 seconds apart.',
+      start(S) {
+        const d = S.bus;
+        // The wind: noise through a band-pass and a low-pass at 1.8 kHz (no hiss), almost nothing between the gusts.
+        const w = ctx.createBufferSource(), wb = ctx.createBiquadFilter(), wl = ctx.createBiquadFilter(), wg = ctx.createGain(), wp = ctx.createStereoPanner();
+        w.buffer = noise; w.loop = true; wb.type = 'bandpass'; wb.frequency.value = 380; wb.Q.value = 0.6; wl.type = 'lowpass'; wl.frequency.value = 1800; wl.Q.value = 0.5;
+        const calm = 0.003; wg.gain.value = calm;
+        w.connect(wb).connect(wl).connect(wg).connect(wp).connect(d); w.start(); S.srcs.push(w); S.nodes.push(wb, wl, wg, wp);
+        const gust = (t) => {
+          const dur = rnd(2.5, 5), peak = rnd(0.016, 0.03), p = rnd(-0.6, 0.6);
+          wp.pan.setTargetAtTime(p, t, 1);
+          wg.gain.setTargetAtTime(peak, t, dur * 0.25); wg.gain.setTargetAtTime(calm, t + dur * 0.55, dur * 0.3);
+          wb.frequency.setTargetAtTime(rnd(520, 800), t, dur * 0.25); wb.frequency.setTargetAtTime(380, t + dur * 0.55, dur * 0.3);
+          // paper lifted by the gust: a few short flutters of filtered noise, one sheet turning over, on the side the wind blows from
+          for (let k = 0, n = Math.floor(rnd(2, 5)); k < n; k++) {
+            const o = rnd(0.3, dur * 0.8);
+            at(S, o, (tt) => grains(d, tt, rnd(0.12, 0.35), { f: rnd(1700, 2800), Q: 1, v: rnd(0.008, 0.016), rate: rnd(60, 100), pan: p + rnd(-0.3, 0.3) }));
+          }
+          if (Math.random() < 0.6) at(S, rnd(0.6, dur * 0.7), (tt) => FOLEY.page(d, tt, 0.014, p));
+        };
+        every(S, 9, 20, gust, 0.8);                                                   // the first gust is heard at once
+        every(S, 20, 40, (t) => FOLEY.walk(d, t, 2, 0.02, 0, 0.62), rnd(6, 12));       // one soft step pair, rarely
+      } },
     archive: { level: 2.7, name: 'Archive: reading room', note: 'Close at the desk: pages turned, riffled and smoothed, a card drawer, a ribbon, a box, pencil and pen, a lens; steps on parquet, the clock, rain at the window; now and then a theme far off.',
       start(S) {
         const d = S.bus; bed(S, 240, 0.015); rain(S, d, 0.12);
@@ -757,7 +780,7 @@ const Lab = (() => {
   function atmos(id, o = {}) {
     init(); if (!o.keep) stopAll();
     const A = ATMOS[id], out = ctx.createGain(), bus = ctx.createGain(), rv = verb(id === 'archive' ? 1.2 : id === 'pit' ? 3 : 2), wet = ctx.createGain();
-    out.gain.value = 0; out.gain.setTargetAtTime(A.level, ctx.currentTime, 0.6); out.connect(master);
+    out.gain.value = 0; out.gain.setTargetAtTime(A.level, ctx.currentTime, A.fade || 0.6); out.connect(master);
     bus.connect(out); bus.connect(rv).connect(wet).connect(out); wet.gain.value = id === 'archive' || id === 'backstage' ? 0.12 : 0.3;
     const S = { bus, srcs: [], nodes: [bus, rv, wet], timers: [], dead: false,
       mute(t) { bus.gain.setTargetAtTime(0.12, t, 0.4); }, unmute() { bus.gain.setTargetAtTime(1, ctx.currentTime, 1.2); } };
