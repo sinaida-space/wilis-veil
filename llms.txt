@@ -2,6 +2,8 @@
 
 > An interactive guide to the ballet Giselle (Paris Opéra, 1841), made by Sinaida Krivchenko, a new media artist based in Prague. A walk through a village and a moonlit forest, with the choices every production of Giselle has to make.
 
+Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.
+
 The site is a static web page with a WebGL2 scene and sound synthesised in the browser. It has no accounts and no analytics.
 
 ## Pages

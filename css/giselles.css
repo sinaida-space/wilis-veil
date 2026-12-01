@@ -1,0 +1,19 @@
+/* The Giselles: the intro sits closer under the title and the contents, and below it a figure in points
+   (js/giselle-figure.js) that the wind blows away once the reader starts to scroll. The contents slide into their rail as
+   the page scrolls (js/b101.js, timed by where the steps start): the head is just tall enough that the title has left
+   before the contents cross it, and the intro sits just low enough that the contents are in the rail before it arrives. */
+body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 14 + 2.6 * clamp(44px, 6.2vw, 104px)); }
+/* The intro scrolls as it is (no pin). */
+#intro .ev-pin { position: static; padding-top: calc(var(--bl) * 9); }
+/* The figure's box is reserved before the canvas mounts and stays, empty, after the gust: nothing below it moves.
+   On a wide screen it takes the intro column and the free field to its right, capped so it fits a short window. */
+.gz-fig { position: relative; flex: none; width: min(100% - var(--gutter), 72svh * 1456 / 816); aspect-ratio: 1456 / 816; pointer-events: none; }
+.gz-fig canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (max-width: 700px), (orientation: portrait) {
+  /* The contents start under the title here: the intro clears the title and the four lines of the contents. */
+  body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 12); }
+  #intro .ev-pin { padding-top: calc(clamp(40px, 11vw, 72px) * 0.92 + var(--bl) * 18); }
+  .gz-fig { width: calc(100% + var(--L)); margin-left: calc(-1 * var(--L)); }
+}
+
+/* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

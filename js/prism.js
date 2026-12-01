@@ -37,6 +37,8 @@ row.innerHTML = LIST.map((v, i) => {
   </li>`;
 }).join('');
 row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
+// A shared link to one version (versions.html#v-coralli) opens that version's window.
+{ const m = /^#v-([\w-]+)$/.exec(location.hash); if (m && VERSIONS.some((v) => v.id === m[1])) openVersion(m[1], row.querySelector(`[data-i="${LIST.findIndex((v) => v.id === m[1])}"]`)); }
 
 // ---------- one theme, every version side by side ----------
 const lenses = document.getElementById('cr-lenses');

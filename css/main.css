@@ -996,69 +996,50 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 
 /* ---------- Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
-.atlas { --a-t: var(--tint-auditorium, #bea464); margin: 4px 0 18px; color: var(--pi); }
-.atlas-k { margin: 0 0 8px; font-size: inherit; font-weight: 600; }
-.atlas-tabs { display: flex; gap: 0 14px; overflow-x: auto; scroll-snap-type: x proximity; border-bottom: 1px solid var(--pi); margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
-.atlas-tabs::-webkit-scrollbar { display: none; }
-.atlas-tabs button { flex: 0 0 auto; min-height: 48px; width: 138px; padding: 6px 0; text-align: left; font-size: 12px; line-height: 15px; scroll-snap-align: start; border-bottom: 3px solid transparent !important; }
-.atlas-tabs button b { display: block; font-weight: 600; }
-.atlas-tabs button span { color: var(--pg); }
-.atlas-tabs button[aria-pressed="true"] { border-bottom-color: var(--a-t) !important; }
-.atlas-tabs button[aria-pressed="true"] span { color: var(--pi); font-weight: 700; }
-.atlas-fig { margin: 10px 0 0; }
-.atlas-img { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: rgba(11, 11, 11, 0.06); overflow: hidden; }
-.atlas-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
-.atlas-img img.in { opacity: 1; }
-.atlas-pts { position: absolute; inset: 0; }
-.atlas-pt { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; display: grid; place-items: center; border: 0 !important; background: none; cursor: pointer; }
-.atlas-pt i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--pp); color: var(--pi); border: 2px solid var(--pi); font: 700 16px/1 var(--font); font-style: normal; transition: background 0.2s ease, transform 0.2s ease; }
-.atlas-pt[aria-pressed="true"] i { background: var(--a-t); transform: rotate(45deg); }
-.atlas-pt:focus-visible, .atlas-chips button:focus-visible, .atlas-tabs button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
-.atlas-pt:focus-visible i { box-shadow: 0 0 0 3px var(--pp), 0 0 0 5px var(--pi); }
-.atlas-credit { margin: 6px 0 0; font-size: 11.5px; line-height: 15px; color: var(--pg); }
-.atlas-credit a { color: inherit; }
-.atlas-why { margin: 12px 0 8px; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
-.atlas-tag { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; color: var(--pg); }
-.atlas-tag[hidden], .atlas-chips[hidden] { display: none; }
-.atlas-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-.atlas-chips button { min-height: 44px; padding: 0 14px; font-size: 13px; border: 1px solid var(--pi) !important; background: none; }
-.atlas-chips button[aria-pressed="true"] { background: var(--a-t); }
-.atlas-card { margin-top: 10px; min-height: 96px; padding: 10px 12px; border-left: 4px solid var(--a-t); background: rgba(11, 11, 11, 0.04); }
-.atlas-card h5 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
-.atlas-card p { margin: 0; font-size: 15px; line-height: 22px; text-wrap: pretty; }
-.atlas-card:not(.on) { visibility: hidden; }
-@media (min-width: 900px) { .atlas-tabs { margin: 0; padding: 0; } .atlas-tabs button { width: 150px; } }
-@media (prefers-reduced-motion: reduce) { .atlas-img img, .atlas-pt i { transition: none; } .atlas-pt[aria-pressed="true"] i { transform: none; } }
-.sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
-@media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
-
-/* Wide screens: the Auditorium room opens wide so the atlas picture is large. Tabs on one row, the picture on the
-   left, the why line, the seating tag, the chips and the card on the right. */
+.atlas { --a-t: var(--tint-auditorium, #bea464); --ys: 60px; container-type: inline-size; margin: 4px 0 18px; color: var(--pi); }
+.atl-k { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.atl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 0 0 22px; }
+.atl-key div { min-width: 0; }
+.atl-key dt { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.atl-key dd { margin: 2px 0 0; font-size: 12.5px; line-height: 18px; color: var(--pg); text-wrap: pretty; }
+.atl-list { list-style: none; margin: 0; padding: 0; }
+/* One row per theatre: the group label on a thin line, then the year, the text, and a picture only where one exists. */
+.atl-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "g" "y" "t" "p"; padding: 0 0 30px; scroll-margin-top: 72px; }
+.atl-g { grid-area: g; display: flex; align-items: center; gap: 10px; margin: 0 0 max(12px, calc(var(--ys) * 0.2)); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pg); }
+.atl-g::after { content: ""; flex: 1 1 auto; border-top: 1px solid var(--pi); }
+.atl-y { grid-area: y; margin: 0; font-size: var(--ys); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.atl-txt { grid-area: t; min-width: 0; margin-top: 12px; }
+.atl-n { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.atl-c { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--pg); }
+.atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--pg); }
+.atl-plan svg { flex: none; color: var(--pi); }
+.atl-why { margin: 12px 0 0; max-width: 62ch; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
+.atl-next { margin: 10px 0 0; max-width: 62ch; font-size: 14px; line-height: 21px; color: var(--pg); text-wrap: pretty; }
+.atl-next b { color: var(--pi); font-weight: 600; }
+.atl-next a { color: inherit; }
+.atl-notes { list-style: none; max-width: 62ch; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
+.atl-notes li { margin: 0 0 8px; font-size: 14px; line-height: 21px; text-wrap: pretty; }
+.atl-notes li:last-child { margin-bottom: 0; }
+.atl-pics { grid-area: p; min-width: 0; display: grid; gap: 16px; margin-top: 16px; }
+.atl-fig { margin: 0; min-width: 0; }
+.atl-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(60vh, 640px); background: rgba(11, 11, 11, 0.06); }
+.atl-fig figcaption { margin-top: 6px; font-size: 11.5px; line-height: 16px; color: var(--pg); text-wrap: pretty; }
+.atl-fig figcaption span { display: block; }
+.atl-fig figcaption a { color: inherit; }
+/* A wider room: the year gets its own column, sized from its own type size, and the picture sits beside the text. */
+@container (min-width: 620px) {
+  .atl-list { --ys: clamp(64px, 9cqi, 104px); }
+  .atl-row { column-gap: 28px; grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr); grid-template-areas: "g g" "y t" ". p"; }
+  .atl-row.pic { grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr) minmax(0, 0.85fr); grid-template-areas: "g g g" "y t p"; }
+  .atl-txt { margin-top: 4px; }
+  .atl-pics { margin-top: 4px; }
+}
 @media (min-width: 1100px) {
   #pel-auditorium.pel-room { width: calc(100vw - 2 * var(--g) - 360px); max-width: 1180px; }
-  #pel-auditorium .atlas { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  #pel-auditorium .atlas-k, #pel-auditorium .atlas-tabs { grid-column: 1 / -1; }
-  #pel-auditorium .atlas-tabs { flex-wrap: wrap; overflow: visible; }
-  #pel-auditorium .atlas-tabs button { width: auto; min-width: 120px; padding-right: 10px; }
-  #pel-auditorium .atlas-fig { grid-column: 1; grid-row: 3 / span 5; }
-  #pel-auditorium .atlas-credit { grid-column: 1; grid-row: 8; }
-  #pel-auditorium .atlas-why, #pel-auditorium .atlas-tag, #pel-auditorium .atlas-chips, #pel-auditorium .atlas-card { grid-column: 2; }
-  #pel-auditorium .atlas-why { grid-row: 3; margin-top: 10px; font-size: 17px; line-height: 24px; }
-  #pel-auditorium .atlas-tag { grid-row: 4; }
-  #pel-auditorium .atlas-chips { grid-row: 5; }
-  #pel-auditorium .atlas-card { grid-row: 6; }
-  #pel-auditorium .atlas-img { aspect-ratio: 3 / 2; max-height: 58vh; }
   #pel-auditorium .pel-sp { max-width: 62ch; }
 }
-
-/* Groups of theatres (Premieres, Revivals, Travels, New halls). */
-.atlas-k { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
-.atlas-groups { display: inline-flex; flex-wrap: wrap; gap: 0 4px; }
-.atlas-groups button { min-height: 44px; padding: 0 10px; font-size: 13px; font-weight: 400; border-bottom: 2px solid transparent !important; }
-.atlas-groups button[aria-pressed="true"] { font-weight: 700; border-bottom-color: var(--a-t) !important; }
-.atlas-groups button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
-.atlas-blurb { flex: 1 0 100%; margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--pg); font-weight: 400; text-wrap: pretty; }
-.atlas-tabs button[hidden] { display: none; }
+.sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+@media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
 
 /* A visit that has already chosen: the walk's gate only shows the scene loading. */
 .gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
@@ -1431,7 +1412,7 @@ html.reduce .pel-fig img { transition: none; }
 }
 /* Her rule: a heading is never smaller than the body text it heads. Room labels match the body; fact headings sit above it. */
 .pel-room > h3 { font-size: 15px; line-height: 20px; }
-.pel-room .pel-sp h4, .pel-room .atlas-card h5, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
+.pel-room .pel-sp h4, .pel-sec .pel-sp h4 { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; }
 .sm-body h3 { font-size: 15px; line-height: 20px; }
 .sm-pt a { display: inline-block; min-height: 44px; padding: 10px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
 .mn-nav .mn-h { font-size: 16px; line-height: 22px; }

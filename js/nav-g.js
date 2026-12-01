@@ -161,7 +161,13 @@ function startSound() {
   try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ }
   // Only the hall before the curtain here: the scene is set before init so no theme starts, and Adam's motifs stay off.
   if (!soundStarted) { soundStarted = true; Sound.setScene('plan'); Sound.useMotifs(false); Sound.init(); }
-  Sound.volume(vol); hallVolume(vol); Sound.mute(false); el.classList.add('seated'); showSound(); placeSound();
+  Sound.volume(vol); hallVolume(vol); Sound.mute((ovRef && !ovRef.isOpen) || pageIsQuiet()); el.classList.add('seated'); showSound(); placeSound();
+}
+// A page that sets its own near-silence (<meta name="wv-ambient" content="quiet"> for Sources, "silence" for the plain
+// text and privacy pages) is read without the orchestra behind the wall: the page's own sound is the only one.
+function pageIsQuiet() {
+  if (ovRef && ovRef.isOpen) return false;
+  try { const m = document.querySelector('.nv-page').contentDocument.querySelector('meta[name="wv-ambient"]'); return !!m && /^(quiet|silence)$/.test(m.content); } catch (e) { return false; }   // a page from elsewhere
 }
 // Where the visitor is: in the hall while the index is open; in the corridor round the boxes while a page is read,
 // the orchestra behind the wall turning round them as the page scrolls (js/sound.js, wall), the hall's own steps and
@@ -170,7 +176,8 @@ let ovRef = null;
 function placeSound() {
   if (!(soundOn && soundStarted)) return;
   const home = !ovRef || ovRef.isOpen;
-  Sound.wall(!home); if (home) startHall(); else stopHall();
+  // The tuning orchestra belongs to the home page; every other page brings its own sound.
+  Sound.wall(!home); Sound.mute(!home || pageIsQuiet()); if (home) startHall(); else stopHall();
 }
 sndBtn.addEventListener('click', () => {
   soundOn = !(soundOn && soundStarted); showSound();
@@ -240,6 +247,7 @@ pVol.addEventListener('input', () => { setVol(pVol.value / 100); if (vol > 0 && 
 addEventListener('storage', (e) => { if (e.key === 'wv-sound') showPageSound(); });
 pageFrame.addEventListener('load', showPageSound);
 ovRef = ov; placeSound();
+pageFrame.addEventListener('load', placeSound);   // the page just opened may keep to its own quiet
 // The page's scroll walks the corridor: any scroller in the page that holds most of its length.
 pageFrame.addEventListener('load', () => {
   let d = null; try { d = pageFrame.contentDocument; } catch (e) { return; }

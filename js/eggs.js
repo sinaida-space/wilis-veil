@@ -38,14 +38,14 @@ console.log(
 const PAIRS = [
   { id: 'act1', src: 'assets/acts/act-village-1845.webp', fit: 'cover', pos: '50% 50%', alt: 'Engraving of Giselle’s village, 1845',
     cap: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845', ref: 'src-beautes-1845' },
-  { id: 'act2', src: 'assets/acts/giselle-1910-act2.webp', fit: 'cover', pos: '50% 50%', alt: 'Photograph of Anna Pavlova and Michael Mordkin among painted trees, 1910',
-    cap: 'Anna Pavlova and Michael Mordkin in a scene from Giselle, 1910', ref: 'src-sayre-1910' },
+  { id: 'act2', src: 'archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle at her grave, 1845',
+    cap: 'Carlotta Grisi as Giselle at her grave, 1845', ref: 'img-aud-grisi' },
   { id: 'grisi', src: 'archive/1844-grisi-la-giselle-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle, 1844',
     cap: 'Carlotta Grisi, the first Giselle, 1841', ref: 'src-opera-19c' },
-  { id: 'spess', src: 'archive/1917-spessivtseva-bain-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Olga Spessivtseva, 1917',
-    cap: 'Olga Spessivtseva, whose Act I survives in part on silent film', ref: 'src-macaulay-qa' },
-  { id: 'markova', src: 'archive/1948-markova-van-vechten-loc.webp', fit: 'cover', pos: '50% 25%', alt: 'Portrait of Alicia Markova, 1948',
-    cap: 'Alicia Markova, judged the dominant Giselle from 1934 to 1959', ref: 'src-macaulay-qa' },
+  { id: 'willy', src: 'archive/1836-die-willy-lyser-nypl.webp', fit: 'cover', pos: '50% 40%', alt: 'Drawing of a Willy, 1836',
+    cap: 'Die Willy, drawn by Johann Peter Lyser in 1836, five years before the ballet', ref: 'img-willy-lyser' },
+  { id: 'fitzjames', src: 'archive/1842-fitzjames-mabille-giselle-lithograph-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Lithograph of Nathalie Fitzjames and Auguste Mabille in Giselle, 1842',
+    cap: 'Nathalie Fitzjames and Auguste Mabille (probably) in Giselle, lithograph, 1842', ref: 'img-fitzjames-mabille' },
   { id: 'albrecht', bg: '#0b0b0b', src: 'assets/albrecht.webp', fit: 'contain', pos: '50% 50%', alt: 'Albrecht cut from the 1841 sheet-music illustration of Grisi and Petipa',
     cap: 'Albrecht, from the 1841 sheet-music illustration, danced by Grisi and Petipa', ref: 'src-valse-1841' },
 ];
@@ -248,7 +248,7 @@ document.addEventListener('click', (e) => {
 const PLAYLIST = 'https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy';
 const PL = {
   title: 'Giselle’s playlist',
-  text: 'Giselle loved music and dancing more than anything. Here is a playlist for you &lt;3',
+  text: 'In the libretto, after Loys, dancing is what Giselle loves most in the world. Here is a playlist for you &lt;3',
   listen: 'Listen on Spotify ↗',
   back: 'Back to Wili’s Veil',
 };

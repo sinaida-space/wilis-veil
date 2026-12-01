@@ -16,10 +16,10 @@ export const VERSIONS = [
     design: 'The libretto is by Théophile Gautier and Jules-Henri Vernoy de Saint-Georges, an experienced ballet librettist who produced the two-act scenario in three days. Adolphe Adam wrote the music and Pierre-Luc-Charles Cicéri designed the sets. For the Paris premiere, the Opéra ballerina Nathalie Fitzjames wanted a pas of her own, and Coralli arranged a peasant pas de deux for her to music by the German composer Friedrich Burgmüller.',
     sources: [W('Petipa Society, Giselle', 'https://petipasociety.com/giselle'), W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers')],
     trailer: { id: 'rqm-JMVe1Pc', channel: 'Opéra national de Paris', note: 'Official trailer from the Opéra national de Paris.' } },
-  { id: 'petipa', name: 'Marius Petipa', place: 'Imperial Ballet, St Petersburg', year: '1850 to 1903',
-    key: 'Gave Giselle a permanent home in Russia after Paris dropped it.',
+  { id: 'petipa', name: 'Marius Petipa', place: 'Imperial Ballet, St Petersburg', year: '1884 to 1903',
+    key: 'Perrot, with Petipa, 1850; attribution debated. Petipa’s revivals, 1884 to 1903, gave Giselle a permanent home in Russia.',
     maker: 'Marius Petipa revived Giselle in St Petersburg in 1884, 1887, 1889, 1899 and 1903. The Petipa Society calls his revival the definitive version of the ballet, the one from which all modern productions derive.',
-    why: 'Perrot and Coralli’s version was performed for the last time at the Paris Opéra in 1868, and it was in Russia that Giselle found a permanent home. Perrot staged the ballet in St Petersburg on 20 October 1850, with Carlotta Grisi as Giselle; an account quoted by Macaulay has Petipa beside him as the producer. Petipa then revived it four more times after his first revival of 1884.',
+    why: 'Perrot and Coralli’s version was performed for the last time at the Paris Opéra in 1868, and it was in Russia that Giselle found a permanent home. Perrot staged the ballet in St Petersburg on 20 October 1850, with Carlotta Grisi as Giselle; an account quoted by Macaulay has Petipa beside him as the producer, and the attribution is debated. Petipa then revived it four more times after his first revival of 1884.',
     symbols: 'For the 1884 revival, danced by the ballerina Maria Gorshenkova, Ludwig Minkus composed a new pas de deux that Petipa added to Act I. It did not find a permanent home in the ballet. In Act II, Petipa expanded the dances for the Wilis into an elaborate Grand Pas des Wilis. The Petipa Society writes that the solo many productions keep in Act I was composed by Riccardo Drigo in 1887 for the ballerina Elena Cornalba in another ballet, Fiametta, and reasons that she must have carried it into Giselle. Doug Fullington and Marian Smith, reviewing the Bärenreiter score, call Drigo’s authorship likely, spell the ballet Fiammetta and find the solo in the St Petersburg Giselle by 1888.',
     design: 'The peasant pas de deux in Act I is older than Petipa. For the 1841 premiere, Jean Coralli arranged it to music by the German composer Friedrich Burgmüller. In 1903 Petipa staged his final and most important revival for the young Anna Pavlova, which opened at the Mariinsky Theatre on 13 May (30 April in the old calendar), and he coached her himself. The Petipa Society writes that her jumps, abandon and soulfulness set a new standard for Giselle.',
     sources: [W('Petipa Society, Giselle', 'https://petipasociety.com/giselle'), W('Fullington, D. and Smith, M. (2024), Akribische Revision: Giselle endlich auf sicherem Boden, [t]akte 2/2024', 'https://www.takte-online.de/en/orchestra/detail/browse/17/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm')],
@@ -123,7 +123,7 @@ export const VERSIONS = [
   { id: 'pnb', name: 'Pacific Northwest Ballet', place: 'Seattle', year: '2011',
     key: 'Peter Boal’s staging, with the scholars Marian Smith and Doug Fullington.',
     maker: 'Peter Boal made the production with the scholars Marian Smith and Doug Fullington, Macaulay’s Q&A records. Doug Fullington, a dance historian at Pacific Northwest Ballet, answers questions about this production in Alastair Macaulay’s Giselle Q&A.',
-    why: 'In Pacific Northwest Ballet’s Giselle the grave has no cross, and it is modelled on the grave designed for Dutch National Opera & Ballet. Fullington says the cross was seen as “too religious”.',
+    why: 'In Pacific Northwest Ballet’s Giselle the grave has no cross, and it is modelled on the grave designed for Dutch National Opera & Ballet. Doug Fullington thinks the cross may also have been seen as too religious in Seattle.',
     symbols: 'Alastair Macaulay recalls that Peter Boal, who directed the Seattle production, put in the Bolshoi overhead lift.',
     design: 'Peter Boal staged the production in 2011 with the historians Marian Smith and Doug Fullington as advisers, and revised it in 2014, according to Macaulay.',
     sources: [W('Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers')],
@@ -150,7 +150,7 @@ export const VERSIONS = [
 
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'], ctx: 'In its time',
   trailer: 'Materials', none: 'No official video found', official: 'Official channel',
-  notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
+  notice: 'Pressing play loads YouTube’s player on this page, from youtube-nocookie.com. From then on, YouTube (Google) may receive data from your browser.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Side by side', prismNote: 'One lens, the versions in this guide side by side. A name opens that version.', all: 'Selected versions' };
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
@@ -271,7 +271,11 @@ function show(i, focus) {
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${VERSIONS.length}`;
   root.scrollTop = 0;
   if (focus) root.querySelector('#vs-h').focus({ preventScroll: true });
+  if (pushed) { history.replaceState(history.state, '', `#v-${v.id}`); told(); }   // the address names the version on screen
 }
+// pushState and replaceState fire no event of their own; the site frame (js/nav-frame.js) listens for this one.
+const told = () => dispatchEvent(new Event('wv-address'));
+let pushed = false;
 
 function trap(e) {
   const f = [...root.querySelectorAll('button:not([disabled]), a[href], iframe')].filter((x) => x.offsetParent);
@@ -286,10 +290,21 @@ export function openVersion(id, from) {
   if (!root) build();
   root.hidden = false;
   const i = VERSIONS.findIndex((v) => v.id === id);
+  // Each version has its own address (#v-coralli), and its own step in the history, so a link opens that version.
+  const want = `#v-${VERSIONS[i < 0 ? 0 : i].id}`;
+  if (location.hash !== want) { history.pushState(history.state, '', want); told(); }
+  pushed = true;
   show(i < 0 ? 0 : i, true);
 }
+// Back from a version: the history step is gone, so the window closes without moving history again.
+addEventListener('popstate', () => { if (root && !root.hidden && pushed && !/^#v-/.test(location.hash)) { pushed = false; shut(); } });
 // Closing removes any player, so the video stops and nothing keeps talking to YouTube.
 function close() {
+  if (/^#v-/.test(location.hash)) { history.replaceState(history.state, '', location.pathname + location.search); told(); }
+  pushed = false;
+  shut();
+}
+function shut() {
   root.hidden = true;
   root.querySelector('.vs-panel').replaceChildren();
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
