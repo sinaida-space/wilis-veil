@@ -12,12 +12,13 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
   // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
   // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
   function show(href) {
-    const cur = frame.getAttribute('src') || '';
+    const cur = frame.dataset.src || frame.getAttribute('src') || '';
     if (cur.split('#')[0] === href.split('#')[0] && href.includes('#') && frame.contentWindow) {
       try { frame.contentWindow.location.replace(href); report(href); return; } catch (e) { /* not loaded yet */ }
     }
+    frame.dataset.src = href;   // the page in the frame; changing the src attribute itself would add a step to the history
+    try { frame.contentWindow.location.replace(new URL(href, location.href).href); return; } catch (e) { /* no window yet: the src does it */ }
     frame.setAttribute('src', href);
-    try { frame.contentWindow.location.replace(href); } catch (e) { /* first load: the src does it */ }
   }
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
@@ -37,7 +38,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     if (p && ok(p)) { if (p !== cur) show(p); if (onAway) onAway(); } else if (onHome) onHome();   // back from the menu to the same page: it stays as it is
   });
   frame.addEventListener('load', () => {
-    let path = frame.getAttribute('src');
+    let path = frame.dataset.src || frame.getAttribute('src');
     try {
       const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
       path = l.pathname.replace(/^.*\//, '') + l.hash;
@@ -55,9 +56,9 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     } catch (e) { /* a page from elsewhere: leave it as it is */ }
     if (path && !(history.state && history.state.p === path)) report(path); else { cur = path; if (onPage) onPage(whereIs(path), path); }
   });
-  if (ok(start)) { history.replaceState({ p: start }, '', url(start)); frame.setAttribute('src', start); }
-  else { history.replaceState({ home: 1 }, '', url(null)); if (fallback) frame.setAttribute('src', fallback); }
-  return { go, hasPage: () => !!frame.getAttribute('src'), home: () => { if (!(history.state && history.state.home)) history.pushState({ home: 1 }, '', url(null)); },
+  if (ok(start)) { history.replaceState({ p: start }, '', url(start)); frame.dataset.src = start; frame.setAttribute('src', start); }
+  else { history.replaceState({ home: 1 }, '', url(null)); if (fallback) { frame.dataset.src = fallback; frame.setAttribute('src', fallback); } }
+  return { go, hasPage: () => !!(frame.dataset.src || frame.getAttribute('src')), home: () => { if (!(history.state && history.state.home)) history.pushState({ home: 1 }, '', url(null)); },
     // The menu closed without a choice: its step in the history goes, so the address names the page again.
     stay: () => { if (history.state && history.state.home && cur) history.back(); } };
 }

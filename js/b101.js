@@ -192,4 +192,29 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 addEventListener('load', measure);
 measure();
 
+// A poster field is a step in the browser history: opening one adds #its-id, Back closes it,
+// Forward opens it again, and a link to #its-id opens it. A field the reader opens is brought into view.
+const fields = [...document.querySelectorAll('.bbp > li[id] > details')];
+let quiet = 0;
+const bring = (li, smooth) => requestAnimationFrame(() => requestAnimationFrame(() => li.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })));
+const follow = () => {
+  const li = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const d = li && fields.includes(li.firstElementChild) ? li.firstElementChild : null;
+  if (!d && !(location.hash && li)) fields.forEach((f) => { if (f.open) { quiet++; f.open = false; } });
+  if (d && !d.open) { quiet++; d.open = true; }
+  if (d) { bring(li, false); setTimeout(() => bring(li, false), 600); }   // again once the pictures above have their size
+};
+fields.forEach((d) => d.addEventListener('toggle', () => {
+  // a closed field folds back into the grid; keep it on screen
+  if (!d.open && !fields.some((f) => f.open)) setTimeout(() => { const r = d.parentElement.getBoundingClientRect(); if (r.top < 80 || r.top > innerHeight - 120) d.parentElement.scrollIntoView({ block: 'center' }); }, 120);
+  if (quiet) { quiet--; return; }
+  const h = '#' + d.parentElement.id;
+  if (d.open) { if (location.hash !== h) history.pushState({ field: 1 }, '', h); bring(d.parentElement, true); }
+  else if (location.hash === h && !fields.some((f) => f.open)) {
+    if (history.state && history.state.field) history.back(); else history.replaceState(null, '', location.pathname + location.search);
+  }
+}));
+addEventListener('popstate', follow);
+if (fields.length) { history.scrollRestoration = 'manual'; if (location.hash) addEventListener('load', follow); }   // the fields place the page themselves
+
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
