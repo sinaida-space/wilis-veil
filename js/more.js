@@ -30,6 +30,7 @@ const SRC = {
   smith2000: W('Smith, Ballet and Opera in the Age of Giselle (Princeton University Press, 2000)', 'https://doi.org/10.1515/9781400832477'),
   hibberd: W('Hibberd, review of Smith (2000), Current Musicology 74 (2002), pp. 228 to 236', 'https://doi.org/10.7916/cm.v0i74.4918', 'Hibberd 2002'),
   clark: W('Clark, review of Smith (2000), Cambridge Opera Journal 13(2) (2001), pp. 191 to 196', 'https://doi.org/10.1017/S0954586701001914', 'Clark 2001'),
+  scala1843: W('Bajetti, G. and Cortesi, A., Gisella ossia Le Willi, ballo fantastico in cinque quadri (Milan, 1843), Bayerische Staatsbibliothek', 'https://www.deutsche-digitale-bibliothek.de/item/SXPDJ3AC4QYVLGRG2UZL2EOGGQCMLBPJ', 'Libretto 1843'),
   urista: W('Urista, Giselle’s mad scene (MFA thesis, University of Oregon, 2011)', 'https://hdl.handle.net/1794/11502', 'Urista 2011'),
   pnb: W('Pacific Northwest Ballet, Giselle: notes by Marian Smith and an essay by Marian Smith and Doug Fullington', 'https://www.pnb.org/repertory/giselle/', 'Pacific Northwest Ballet'),
   takte: W('Fullington and Smith, Meticulous revision: Giselle on a firm footing at last, [t]akte 2/2024 (Bärenreiter)', 'https://www.takte-online.de/en/orchestra/detail/artikel/akribische-revision-giselle-endlich-auf-sicherem-boden/index.htm', 'Fullington and Smith 2024'),
@@ -112,9 +113,9 @@ export const SCENE_MORE = [
   ], s: ['gautier', 'heine', 'mac'] },
   { p: [
     'In the libretto Bathilde is the daughter of the Prince of Courland and the fiancée of Albert.',
-    'Later stagings changed the court. On 17 January 1843 Fanny Cerrito danced a four-act version at La Scala in Milan, in which the Duke of Courland becomes a “Prince of Serbia” and the action moves to Bosnia.',
+    'Later stagings changed the court. Macaulay dates to 17 January 1843 a four-act version danced by Fanny Cerrito at La Scala in Milan, in which the Duke of Courland becomes a “Prince of Serbia” and the action moves to Bosnia. The printed libretto for that carnival season, by Giovanni Bajetti and Antonio Cortesi, calls it a ballet in five scenes.',
     'Marian Smith says in Alastair Macaulay’s Q&A that the 1842 rehearsal score scripts a real conversation between the two young women. Bathilde asks about Giselle’s life, Giselle answers that she works in the morning and dances in the evening, and Bathilde gives her a necklace and invites her to her own wedding.',
-  ], s: ['gautier', 'mac'] },
+  ], s: ['gautier', 'mac', 'scala1843'] },
   { p: [
     'In Gautier’s libretto the villagers declare Giselle queen of the grape harvest and crown her with flowers and vine leaves. Hilarion then exposes Loys by showing the village the sword and cloak found in his hut.',
   ], s: ['gautier'] },
