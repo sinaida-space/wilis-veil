@@ -82,8 +82,12 @@
     const gate = document.getElementById('gate');
     gate.style.zIndex = '1000';   // above every page's own layers (the theatre's veil, the menu)
     const go = document.getElementById('go'), hint = document.getElementById('go-hint');
-    const rest = [...document.body.children].filter((el) => el !== gate && !el.inert);
+    // The site frame is never made inert (nor pointer-events: none): a browser that has done so goes on refusing the
+    // frame the wheel after it is lifted. The screen covers it anyway; the frame only leaves the tab order.
+    const rest = [...document.body.children].filter((el) => el !== gate && !el.inert && el.tagName !== 'IFRAME');
+    const frames = [...document.body.children].filter((el) => el.tagName === 'IFRAME');
     rest.forEach((el) => { el.inert = true; });
+    frames.forEach((f) => { f.dataset.tab = f.getAttribute('tabindex') ?? ''; f.tabIndex = -1; });
     root.classList.remove('wv-gating');
 
     const choice = WVGate.remembered();
@@ -104,6 +108,7 @@
       // Dispatched inside the click, so a page may start its sound now: browsers allow audio only after a gesture.
       dispatchEvent(new CustomEvent('wv-enter', { detail: { ...choice } }));
       rest.forEach((el) => { el.inert = false; });
+      frames.forEach((f) => { if (f.dataset.tab) f.setAttribute('tabindex', f.dataset.tab); else f.removeAttribute('tabindex'); delete f.dataset.tab; });
       gate.classList.add('gone');
       setTimeout(() => gate.remove(), 1400);
     });

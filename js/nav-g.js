@@ -161,7 +161,7 @@ function startSound() {
   try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ }
   // Only the hall before the curtain here: the scene is set before init so no theme starts, and Adam's motifs stay off.
   if (!soundStarted) { soundStarted = true; Sound.setScene('plan'); Sound.useMotifs(false); Sound.init(); }
-  Sound.volume(vol); hallVolume(vol); Sound.mute(pageIsQuiet()); el.classList.add('seated'); showSound(); placeSound();
+  Sound.volume(vol); hallVolume(vol); Sound.mute((ovRef && !ovRef.isOpen) || pageIsQuiet()); el.classList.add('seated'); showSound(); placeSound();
 }
 // A page that sets its own near-silence (<meta name="wv-ambient" content="quiet"> for Sources, "silence" for the plain
 // text and privacy pages) is read without the orchestra behind the wall: the page's own sound is the only one.
@@ -176,7 +176,8 @@ let ovRef = null;
 function placeSound() {
   if (!(soundOn && soundStarted)) return;
   const home = !ovRef || ovRef.isOpen;
-  Sound.wall(!home); Sound.mute(pageIsQuiet()); if (home) startHall(); else stopHall();
+  // The tuning orchestra belongs to the home page; every other page brings its own sound.
+  Sound.wall(!home); Sound.mute(!home || pageIsQuiet()); if (home) startHall(); else stopHall();
 }
 sndBtn.addEventListener('click', () => {
   soundOn = !(soundOn && soundStarted); showSound();
