@@ -206,7 +206,8 @@ res.addEventListener('focusin', follow);
 const { ov, frame } = setup({
   ownSearch: true,
   onPage: (w) => { here = w; paint(); },
-  onOpen: () => { if (pts) { pts.resize(); Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
+  // the chapter prints load once the plan and its names are up, not alongside them
+  onOpen: () => { if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
 });
 // The page's sound in the top bar: the page's own switch (hidden in the frame) and the same volume as the index.
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
