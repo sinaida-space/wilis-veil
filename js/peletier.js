@@ -952,6 +952,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
     // The plan names: each stands wholly outside the building, past the facade (its widest line) and GAP px clear of it,
     // on one of two rows. Each row is then laid out as a whole: in order, never touching, inside the plan box.
+    // The hall's own title and text stay clear: a name that would land on them steps past them, on its own row.
+    const keep = [];
+    if (show !== 'plan') for (const id of ['pel-title']) { const h = $(id), x = h && h.nextElementSibling; for (const e of [h, x]) { if (!e || !e.offsetParent || +getComputedStyle(e).opacity < 0.05) continue; const r = e.getBoundingClientRect(); if (r.width) keep.push(r); } }
     const callPos = new Map();
     if (show === 'plan' && M) {
       const rows = {};
@@ -978,6 +981,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
         const l = t.lp ? proj(t.lp) : a, hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
         let sx = Math.min(Math.max(l[0], x0 + hw), x1 - hw), sy = Math.min(Math.max(l[1], y0 + hh), y1 - hh);
         if (t.call && callPos.has(t)) { const q = callPos.get(t); sx = q.sx; sy = q.sy; }
+        for (const r of keep) if (sx + hw > r.left - 12 && sx - hw < r.right + 12 && sy + hh > r.top - 8 && sy - hh < r.bottom + 8) { if (pt) sy = r.bottom + hh + 12; else sx = r.right + hw + 12; }
         if (!t.call) for (let pass = 0; pass < 3; pass++) for (const q of placed) {
           if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) {
             if (t.call) sx = sx >= q.x ? q.x + q.hw + hw + 8 : q.x - q.hw - hw - 8;   // a callout row steps sideways, it keeps its row

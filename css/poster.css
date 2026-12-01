@@ -96,8 +96,14 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 @media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
 /* ev:end */
 
-/* A title in two columns (From the other side): the contents and the steps move one column further right. */
-@media (min-width: 701px) { body.doc:has(.b101-title > span + span) { --cols: 2; } }   /* phones set the title on one line (main.css) */
+/* A title of several words lies across the top at an accent size (only a single word stands up the edge). The page
+   then has no title column: the contents and the steps start at the gutter, and the contents sit under the title
+   until they slide into the rail (js/b101.js measures --top0). */
+body.doc:has(.ev-h1) { --cols: 0; }
+.doc .ev-h1 { position: absolute; z-index: 5; left: var(--gutter); top: calc(var(--bl) * 9 + env(safe-area-inset-top)); width: min(46vw, 40rem); margin: 0;
+  font-size: clamp(44px, 6.2vw, 104px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
+@media (max-width: 700px), (orientation: portrait) { .doc .ev-h1 { width: calc(100vw - var(--gutter) * 2); font-size: clamp(40px, 11vw, 72px); }
+  body.doc:has(.ev-h1) .b101-toc { top: calc(16px + (1 - var(--t)) * (var(--top0, 68px) - 16px) + env(safe-area-inset-top)); } }
 /* A page without the hall in points: the steps start under the page head, not under a drawing. */
 .ev:not(:has(.ev-pel)) .ev-steps { margin-top: 0; }
 /* A still block among the steps (a poster grid that opens in place): no pin, no sideways row. */

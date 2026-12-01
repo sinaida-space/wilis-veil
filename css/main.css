@@ -71,6 +71,11 @@ a { color: inherit; }
   color: var(--paper);
 }
 .title span { display: block; }
+/* A name of several words lies across the top at an accent size; only a single word stands up the edge. The details
+   then start at the gutter, under it. */
+.poster:has(.title-h) { --cols: 0; --hT: clamp(56px, 9vw, 140px); }
+.title.title-h { writing-mode: horizontal-tb; transform: none; bottom: auto; left: var(--gutter); top: calc(var(--bl) * 7 + env(safe-area-inset-top)); padding-top: 0; font-size: var(--hT); line-height: 0.9; }
+.poster:has(.title-h) .details { left: var(--gutter); top: calc(var(--bl) * 7 + env(safe-area-inset-top) + var(--hT) * 0.9 + var(--bl) * 4); }
 
 /* Details, upper left, beside the title */
 .details {
@@ -382,6 +387,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-text, .pel-title, .pel-enter { transition: opacity 0.8s ease, visibility 0s; }
 .pel.risen .pel-text, .pel.risen .pel-title, .pel.risen .pel-enter { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
 .pel.risen[data-phase="fly"] .pel-rooms, .pel.risen[data-phase="rising"] .pel-rooms { opacity: 0.35; }
+.pel.pel[data-phase="room"] .pel-title, .pel.pel[data-phase="room"] .pel-title + .pel-text { opacity: 0; visibility: hidden; }   /* inside a room the hall's own name and note step out of the way */
 /* Inside the hall and its rooms the room list is the Menu's job (her note 75): the column steps away. */
 .pel.risen .pel-act.pel-act { display: none; }
 /* In the hall the list becomes a column of the page: full height, paper, a rule on its right. The view sits beside it. */

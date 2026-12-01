@@ -75,6 +75,8 @@ function measure() {
   vw = innerWidth; vh = innerHeight;
   headH = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
   const L = probe.getBoundingClientRect().width, rail = probe.getBoundingClientRect().height;
+  const h1 = document.querySelector('.ev-h1');   // a horizontal title: on phones the contents start under it
+  if (h1 && toc) toc.style.setProperty('--top0', `${Math.round(h1.getBoundingClientRect().bottom + scrollY + 24)}px`);
   const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
   for (const b of blocks) {
     b.el.style.height = 'auto'; if (!b.flat) b.pin.style.position = 'static';
