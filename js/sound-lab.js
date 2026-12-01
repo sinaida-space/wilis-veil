@@ -706,22 +706,17 @@ const Lab = (() => {
       } },
     hush: { level: 2.2, name: 'The mad scene: hush', note: 'Only the wind in the vines, far and slow. The village has stopped.',
       start(S) { air(S, lowpass(S.bus, 1800), 0.7); bed(S, 160, 0.008); } },
-    calm: { level: 2.1, name: 'Quiet studio', note: 'An empty rehearsal studio after class, on a worn tape: soft rain at the window, warm hiss, a slow breathing tone, now and then a ribbon drawn through fingers, rosin under a shoe, a page, the floor settling. No voices, no tune.',
+    calm: { level: 2.1, name: 'Quiet studio', note: 'An empty rehearsal studio after class, on a worn tape: soft rain at the window, warm hiss, and only small soft sounds: steps on the boards, a rustle, a page turned, a ribbon, rosin under a shoe. No voices, no tones.',
       start(S) {
         const d = lowpass(S.bus, 4200);
-        bed(S, 900, 0.006); rain(S, lowpass(d, 3000), 0.18);                       // tape hiss, rain at the window
-        const hum = bed(S, 120, 0.01), hl = ctx.createOscillator(), hg = ctx.createGain();   // the room breathing in and out
-        hl.frequency.value = 0.07; hg.gain.value = 0.006; hl.connect(hg).connect(hum.gain); hl.start(); S.srcs.push(hl); S.nodes.push(hg);
-        [[98, -0.3], [146.8, 0.3]].forEach(([f, p]) => {                           // G and D, very low, swelling slowly
-          const g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); g.gain.value = 0.004; g.connect(pan(d, p));
-          l.frequency.value = rnd(0.03, 0.05); lg.gain.value = 0.0035; l.connect(lg).connect(g.gain);
-          const o = ctx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(); l.start(); S.srcs.push(o, l); S.nodes.push(g, lg);
-        });
-        every(S, 14, 26, (t) => FOLEY.ribbon(d, t, 0.018), 6);
-        every(S, 18, 34, (t) => grains(d, t, rnd(0.3, 0.6), { f: 1500, Q: 1.2, v: 0.014, rate: 90, pan: rnd(-0.6, 0.6) }), 11);   // rosin under a shoe
-        every(S, 20, 40, (t) => FOLEY.page(d, t, 0.025), 16);
-        every(S, 25, 45, (t) => FOLEY.creak(d, t, 0.012, rnd(0.8, 1.6), rnd(80, 110)), 22);
-        every(S, 30, 55, (t) => FOLEY.tulle(d, t, 0.008), 28);
+        bed(S, 900, 0.006); rain(S, lowpass(d, 3000), 0.15);                       // tape hiss, rain at the window
+        every(S, 9, 18, (t) => pick([FOLEY.page, FOLEY.page, FOLEY.smooth, FOLEY.riffle])(d, t, 0.02), 4);   // paper, turned and smoothed
+        every(S, 14, 28, (t) => FOLEY.walk(d, t, Math.floor(rnd(4, 8)), 0.025, 0, 0.7), 8);              // slow steps across the floor
+        every(S, 10, 20, (t) => FOLEY.rustle(d, t, 0.008), 6);
+        every(S, 18, 32, (t) => FOLEY.ribbon(d, t, 0.015), 12);
+        every(S, 22, 40, (t) => grains(d, t, rnd(0.3, 0.6), { f: 1500, Q: 1.2, v: 0.012, rate: 90, pan: rnd(-0.6, 0.6) }), 17);   // rosin under a shoe
+        every(S, 25, 45, (t) => FOLEY.tulle(d, t, 0.007), 24);
+        every(S, 30, 55, (t) => FOLEY.creak(d, t, 0.01, rnd(0.8, 1.6), rnd(80, 110)), 30);
       } },
     act1: { level: 3, name: 'Act I: the village', note: 'A morning in the Rhineland hills: blackbirds and sparrows, a brook, cowbells on the slope, the harvesters’ voices far off, a cart, the wind in the vines.',
       start(S) {
