@@ -10,7 +10,7 @@ const ROOMS = [
   ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
   ['Story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
   ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
-  ['Foyer de la danse', [0, 46], 'top', 'ballet-101.html', 'basics'],
+  ['Ballet 101', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
   ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
 ];
