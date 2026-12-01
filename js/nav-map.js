@@ -14,12 +14,12 @@ export const CHAPTERS = [
   { id: 'premiere', title: 'Premiere', line: 'Paris, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
     pic: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
     items: [
-      { t: 'The theatre', s: 'Home of&nbsp;the Paris Opéra', href: 'walk.html#hall' },
-      { t: 'Premiere night', s: 'The first evening', href: 'walk.html#auditorium' },
+      { t: 'Le Peletier', s: 'Home of&nbsp;the Paris Opéra', href: 'walk.html#hall' },
+      { t: 'Auditorium', s: 'The first evening', href: 'walk.html#auditorium' },
     ] },
   { id: 'music', title: 'Music', line: 'Adolphe Adam’s score', tint: 'pit',
     items: [
-      { t: 'Adam’s score', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
+      { t: 'Orchestra pit', s: 'How the music tells the&nbsp;story', href: 'walk.html#pit' },
       { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
     ] },
   { id: 'machinery', title: 'Machinery', line: 'How the stage worked', tint: 'backstage',
@@ -30,12 +30,12 @@ export const CHAPTERS = [
     pic: { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', w: 1600, h: 990, credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
       { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' },
-      { t: 'The Giselles', s: 'Dancers who made the&nbsp;role', href: 'walk.html#versions' },
+      { t: 'Foyer de la danse', s: 'Dancers who made the&nbsp;role', href: 'walk.html#versions' },
     ] },
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
     pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
     items: [
-      { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
+      { t: 'Ballet 101', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
   // The archive: Lifar's book, the scholar Marian Smith, the essay from the other side, the Archive's essays and every
   // reference. The essays open by their own links (walk.html#essay-…).
@@ -61,11 +61,11 @@ export const UTIL = [
 // Variant D: the same places in the order of one evening at the theatre.
 export const EVENING = [
   { id: 'before', t: 'Before', s: 'Arrive and take your seat', tint: 'rue',
-    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium' }] },
+    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Auditorium', s: 'Premiere night', href: 'walk.html#auditorium' }] },
   { id: 'act1', t: 'Act I', s: 'The village', tint: 'act1',
     items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'theatre.html#scene-1' }] },
   { id: 'interval', t: 'Entr’acte', s: 'Behind the curtain', tint: 'backstage',
-    items: [{ t: 'Adam’s score', s: 'Orchestra pit', href: 'walk.html#pit' }, { t: 'Machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
+    items: [{ t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit' }, { t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'Foyer de la danse', s: 'The Giselles', href: 'walk.html#versions' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
     items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
@@ -98,13 +98,13 @@ export const PAGES = [
   { ch: 'story', t: 'Act I', s: 'The village', href: 'theatre.html#scene-1', pic: ART('assets/acts/act-village-1845.webp', 1845, 939, 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-village-1845-depth.webp') },
   { ch: 'story', t: 'Act II', s: 'The forest', href: 'theatre.html#scene-8', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
   { ch: 'story', t: 'Through the veil', s: 'Every star holds a note', href: 'theatre.html', pic: ART('assets/acts/act-hunt-1845.webp', 1600, 1067, 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-hunt-1845-depth.webp') },
-  { ch: 'premiere', t: 'The theatre', s: 'Salle Le Peletier', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
-  { ch: 'premiere', t: 'Premiere night', s: 'Auditorium', href: 'walk.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },
-  { ch: 'music', t: 'Adam’s score', s: 'Orchestra pit', href: 'walk.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, CC0') },
-  { ch: 'machinery', t: 'Machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
+  { ch: 'premiere', t: 'Le Peletier', s: 'The theatre', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
+  { ch: 'premiere', t: 'Auditorium', s: 'Premiere night', href: 'walk.html#auditorium', pic: ART('assets/media/aud-hall.webp', 720, 498, 'The hall of the Salle Le Peletier, engraved by Gustave Janet, 1858. Public domain') },
+  { ch: 'music', t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, CC0') },
+  { ch: 'machinery', t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
   { ch: 'versions', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
-  { ch: 'versions', t: 'The Giselles', s: 'Foyer de la danse', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
+  { ch: 'versions', t: 'Foyer de la danse', s: 'The Giselles', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
   { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },

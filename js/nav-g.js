@@ -161,7 +161,16 @@ function startSound() {
   try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ }
   // Only the hall before the curtain here: the scene is set before init so no theme starts, and Adam's motifs stay off.
   if (!soundStarted) { soundStarted = true; Sound.setScene('plan'); Sound.useMotifs(false); Sound.init(); }
-  Sound.volume(vol); hallVolume(vol); Sound.mute(false); startHall(); el.classList.add('seated'); showSound();
+  Sound.volume(vol); hallVolume(vol); Sound.mute(false); el.classList.add('seated'); showSound(); placeSound();
+}
+// Where the visitor is: in the hall while the index is open; in the corridor round the boxes while a page is read,
+// the orchestra behind the wall turning round them as the page scrolls (js/sound.js, wall), the hall's own steps and
+// seats left to the page's room.
+let ovRef = null;
+function placeSound() {
+  if (!(soundOn && soundStarted)) return;
+  const home = !ovRef || ovRef.isOpen;
+  Sound.wall(!home); if (home) startHall(); else stopHall();
 }
 sndBtn.addEventListener('click', () => {
   soundOn = !(soundOn && soundStarted); showSound();
@@ -207,9 +216,10 @@ res.addEventListener('focusin', follow);
 
 const { ov, frame } = setup({
   ownSearch: true,
+  onClose: () => placeSound(),
   onPage: (w) => { here = w; paint(); },
   // the chapter prints load once the plan and its names are up, not alongside them
-  onOpen: () => { if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
+  onOpen: () => { placeSound(); if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
 });
 // The page's sound in the top bar: the page's own switch (hidden in the frame) and the same volume as the index.
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
@@ -229,6 +239,23 @@ pSnd.addEventListener('click', () => pageSound(!(pageOn() && vol > 0)));
 pVol.addEventListener('input', () => { setVol(pVol.value / 100); if (vol > 0 && !pageOn()) pageSound(true); showPageSound(); });
 addEventListener('storage', (e) => { if (e.key === 'wv-sound') showPageSound(); });
 pageFrame.addEventListener('load', showPageSound);
+ovRef = ov; placeSound();
+// The page's scroll walks the corridor: any scroller in the page that holds most of its length.
+pageFrame.addEventListener('load', () => {
+  let d = null; try { d = pageFrame.contentDocument; } catch (e) { return; }
+  if (!d) return;
+  let raf = 0;
+  d.addEventListener('scroll', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const t = e.target === d ? d.scrollingElement : e.target;
+      if (!t || t.scrollHeight < t.clientHeight * 1.5) return;
+      if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(t.scrollTop / (t.scrollHeight - t.clientHeight));
+    });
+  }, { capture: true, passive: true });
+  if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(0);
+});
 showPageSound();
 // A room on the plan lights itself and its chapter's other rooms, and names the chapter in the list; the plan stays.
 // The rooms' names are the index: resting on one opens its chapter (the figure rises, the title stands large where the
