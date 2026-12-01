@@ -43,9 +43,9 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 @media (min-width: 861px) {
   .gr-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--bl) * 3); align-items: start; }
   .gr-side > * { grid-column: 2; }
-  .gr h1.v-title { --vT: min(calc((100svh - 220px) / 6), 6.4vw); grid-column: 1; grid-row: 1 / span 20; align-self: start; position: sticky; top: calc(var(--bl) * 8); margin: 0; }
-  .gr h1.v-title span + span { margin-block-start: 0.1em; }   /* air between the two columns of the title */
 }
+/* The title lies across the top of its column at an accent size: only a single word stands up the edge. */
+.doc .gr h1.gr-h1 { margin: 0 0 calc(var(--bl) * 2); font-size: clamp(40px, 4.8vw, 76px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 <script src="js/gate.js"></script>
@@ -102,7 +102,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 <main id="main" class="gr">
   <div class="gr-rec"><canvas id="disc" aria-hidden="true"></canvas></div>
   <div class="gr-side">
-    <h1 class="v-title"><span>Adam</span> <span>on&nbsp;a&nbsp;record</span></h1>
+    <h1 class="gr-h1">Adam on&nbsp;a&nbsp;record</h1>
     <p class="gr-lead">A&nbsp;synthesised sketch of&nbsp;Adolphe Adam’s music for&nbsp;Giselle, to&nbsp;get to&nbsp;know its&nbsp;main motifs. The&nbsp;sound is&nbsp;made live in&nbsp;your browser with the&nbsp;Web Audio API, from the&nbsp;notes of&nbsp;the&nbsp;<a href="https://imslp.org/wiki/Special:ImagefromIndex/706471" target="_blank" rel="noopener">1841 piano score&nbsp;↗</a>.</p>
     <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
     <p id="now" aria-live="polite"></p>
