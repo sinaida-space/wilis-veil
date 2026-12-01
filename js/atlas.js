@@ -55,7 +55,7 @@ export const THEATRES = [
 
 export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
-  { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
+  { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
 ];
 
