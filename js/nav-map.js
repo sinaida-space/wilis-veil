@@ -29,7 +29,6 @@ export const CHAPTERS = [
   { id: 'versions', title: 'Versions', line: 'From 1841 to&nbsp;today', tint: 'archive',
     pic: { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', w: 1600, h: 990, credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
-      { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' },
       { t: 'Foyer de la danse', s: 'Dancers who made the&nbsp;role', href: 'walk.html#versions' },
     ] },
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
@@ -46,6 +45,7 @@ export const CHAPTERS = [
       { t: 'Marian Smith', s: 'A musicologist on&nbsp;Giselle’s Paris', href: 'walk.html#essay-smith' },
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
       { t: 'Essays', s: 'Stories around the&nbsp;ballet', href: 'walk.html#archive' },
+      { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' },
       { t: 'Sources', s: 'Every reference', href: 'sources.html' },
     ] },
 ];
@@ -103,7 +103,7 @@ export const PAGES = [
   { ch: 'music', t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, CC0') },
   { ch: 'machinery', t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888') },
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('assets/media/rue-fire.webp', 720, 501, 'The fire at the Salle Le Peletier, October 1873. Public domain') },
-  { ch: 'versions', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
+  { ch: 'readings', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-1910.webp', 720, 915, 'Tamara Karsavina and Vaslav Nijinsky in the Ballets Russes Giselle, Paris, 1910. Public domain') },
   { ch: 'versions', t: 'Foyer de la danse', s: 'The Giselles', href: 'walk.html#versions', pic: ART('archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp', 854, 1200, 'Carlotta Grisi, La Giselle, anonymous, 1844. New York Public Library') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library') },
   { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library') },
