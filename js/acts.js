@@ -34,28 +34,28 @@ export const TIERS = [
 const W = 16;
 export const PAINTINGS = [
   { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', aspect: 1845 / 939, home: [0, 3.99, 13], near: 5, far: 55, n: 170000,
-    credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. Internet Archive. Public domain by\u00a0age.' },
+    credit: 'Giselle’s village, a vignette in Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, home: [0, 4.2, 13], near: 5, far: 50, n: 130000,
-    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   // Scene pictures: each scene walks inside its own print; the change of print is the cloud of points re-forming.
   { src: 'assets/acts/act-waltz-1844.webp', depth: 'assets/acts/act-waltz-1844-depth.webp', aspect: 1239 / 1450, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library. Public\u00a0domain by\u00a0age.' },
+    credit: 'The Night Dancers Waltzes, J. Brandard (lithographer), c. 1844. New York Public Library Digital Collections, b12169173. Public\u00a0domain (published 1844; faithful\u00a0scan).' },
   // Act II: the forest of Les Beautés de l'Opéra (1845), the same book as Act I, so both acts are one hand.
   { src: 'assets/acts/act-clearing-1845.webp', depth: 'assets/acts/act-clearing-1845-depth.webp', aspect: 1600 / 984, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'Giselle in the clearing, the cross on the left, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-harvest-1847.webp', depth: 'assets/acts/act-harvest-1847-depth.webp', aspect: 1998 / 2338, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, lith. E. Brown Jr., music E. J. Loder, 1847. New York Public Library. Public\u00a0domain by\u00a0age.' },
+    credit: 'Admired Songs from the Opera of Giselle, or the Night Dancers, lith. E. Brown Jr., music E. J. Loder, 1847. New York Public Library Digital Collections, b12147557. Public\u00a0domain (published 1847; faithful\u00a0scan).' },
   { src: 'assets/acts/act-wilis-glade-1845.webp', depth: 'assets/acts/act-wilis-glade-1845-depth.webp', aspect: 1600 / 990, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-cross-1845.webp', depth: 'assets/acts/act-cross-1845-depth.webp', aspect: 1600 / 862, act: 1, near: 5, far: 50, n: 130000,
-    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain by\u00a0age.' },
+    credit: 'At the cross in the forest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   // Act I scenes from Les Beautés de l'Opéra (1845), the Giselle chapter: the harvest queen, the hunt, Giselle's death.
   { src: 'assets/acts/act-harvest-1845.webp', depth: 'assets/acts/act-harvest-1845-depth.webp', aspect: 1602 / 1126, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle crowned at the harvest, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-hunt-1845.webp', depth: 'assets/acts/act-hunt-1845-depth.webp', aspect: 1611 / 1074, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
   { src: 'assets/acts/act-mad-1845.webp', depth: 'assets/acts/act-mad-1845-depth.webp', aspect: 1855 / 1091, act: 0, near: 5, far: 45, n: 120000,
-    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. Internet Archive. Public\u00a0domain.' },
+    credit: 'Giselle falls among the villagers, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public\u00a0domain (author died 70+\u00a0years ago; faithful\u00a0scan).' },
 ];
 PAINTINGS[0].act = 0; PAINTINGS[1].act = 1;
 // A home for the new pictures: centred, close enough that the picture's width fills a wide screen (16:10), so the set

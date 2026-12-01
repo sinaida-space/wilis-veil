@@ -1,6 +1,6 @@
-// The Theatre Atlas, inside the Auditorium room. Tabs per theatre, one large picture, tappable points on it.
+// The Theatre Atlas, inside the Auditorium room: a timeline of years, one theatre per row, oldest first.
 // Facts and sources: sources.html, group "Theatres".
-// Hotspot positions are percentages of the picture (x, y). `off` items sit under the picture as chips (things the picture does not show).
+// A picture shows only where a theatre has one (`img`). Hotspot items (x, y) and `off` items are shown as text notes under each row.
 
 const IMG = 'archive/theatres/';
 const BOX = 'boxes', AMPH = 'boxes and amphitheatre', BALC = 'two balconies';
@@ -11,7 +11,7 @@ export const THEATRES = [
     img: '1820-le-peletier-facade-maquette.webp', pos: '50% 50%',
     alt: 'A pale model of the Salle Le Peletier façade standing on an oval gilded base, with arched windows in two storeys and a pitched roof.',
     credit: 'Model of the façade, maker Duclaux, between 1820 and 1873, Musée Carnavalet, Paris Musées, CC0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_de_l%27ancien_Op%C3%A9ra_de_Paris,_PM43(01).jpg',
+    link: 'https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/facade-de-l-ancien-opera-de-paris',
     why: 'Giselle was born in this house: Carlotta Grisi danced the first Giselle at the Salle Le Peletier on 28 June 1841.',
     spots: [
       { x: 38, y: 36, t: 'The façade', d: 'Alexis Donnet, who recorded the Paris theatres, measured the façade at 180 feet across, with two storeys of nine arches each. The Opéra’s own history says the hall was designed and built as a temporary theatre, and the company stayed fifty-two years, until it moved to the Palais Garnier in 1875.' },
@@ -21,11 +21,11 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'majesty', g: 'premieres', w: 1280, h: 896, name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
-    img: '1842-her-majestys-theatre-haymarket-shepherd.webp', pos: '50% 50%',
-    alt: 'A hand-coloured print of the Haymarket opera house seen from Pall Mall East: a long stone frontage with an arcade at street level, carriages and walkers in front.',
-    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket”, print, 1827–28. Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Italian_Opera_House,_Haymarket_by_Thomas_Hosmer_Shepherd_1827-28.JPG',
+    id: 'majesty', g: 'premieres', name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
+    w: 1600, h: 1184, img: '1850s-her-majestys-theatre-plan-nypl.webp',
+    alt: 'A coloured seating plan of Her Majesty’s Theatre: a horseshoe of numbered boxes in tiers around the pit, with the orchestra and the stage at the bottom and gallery stalls at the top.',
+    credit: 'A Plan of Her Majesty’s Theatre, chromolithograph by M. & N. Hanhart, London, 1850s. NYPL believes it is in the public domain (record checked 1 December 2026).',
+    link: 'https://digitalcollections.nypl.org/items/79a73ff0-2a5e-0133-4988-58d385a7b928',
     why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
     spots: [
       { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
@@ -34,22 +34,18 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'kamenny', g: 'premieres', w: 1600, h: 986, name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
-    img: '1886-bolshoi-kamenny-theatre.webp', pos: '50% 50%',
-    alt: 'A black-and-white photograph of a long neoclassical theatre with a pillared portico on a wide square, a carriage and a few people in front.',
-    credit: 'Bolshoi Kamenny Theatre before its demolition, 1886, author unknown, from G. K. Lukomsky, Old Petersburg (1917). Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Bolshoi_Kamenny_Theatre,_1886.jpg',
+    id: 'kamenny', g: 'premieres', name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
     why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
     spots: [
       { x: 55, y: 20, t: 'A benefit night', d: 'The Russian premiere of Giselle was a benefit night for Antoine Titus, the ballet master who staged it. Doug Fullington notes in Alastair Macaulay’s Q&A that in St Petersburg in 1842 the ballet appears to have been given on its own, while in Paris it shared the bill with an act of an opera.' },
     ],
   },
   {
-    id: 'garnier', g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
+    id: 'garnier', today: [{ t: 'Paris Opera Ballet, season 2025/26', u: 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle' }, { t: 'season 2026/27', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle' }], g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
     credit: 'Neurdein Frères, “Le Grand Escalier de l’Opéra”, between 1880 and 1900, Musée Carnavalet, Paris Musées, CC0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Le_Grand_Escalier_de_l%27Op%C3%A9ra,_9%C3%A8me_arrondissement,_Paris._PH2801.jpg',
+    link: 'https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/le-grand-escalier-de-l-opera-9eme-arrondissement-paris',
     why: 'The Ballets Russes brought Giselle back to the Paris Opéra in June 1910 with Tamara Karsavina and Vaslav Nijinsky, and Olga Spessivtseva danced it there in the 1924 revival.',
     spots: [
       { x: 41, y: 73, t: 'The Grand Staircase', d: 'The staircase is white Carrara marble set with marbles of other colours, and each step has its own curve, from concave to convex, to sharpen the perspective. The Opéra’s guide calls it a stage of its own, where the audience paraded and watched from the balconies. The house opened on 5 January 1875.' },
@@ -57,11 +53,10 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'roh', g: 'travels', w: 1600, h: 1062, name: 'Royal Opera House, London', year: '1946', plan: AMPH,
-    img: '2011-royal-opera-house-auditorium.webp', pos: '50% 50%',
-    alt: 'The gilded auditorium of the Royal Opera House seen from the upper tiers: a domed ceiling, a black stage opening framed by a decorated arch, and tiers of boxes lit along both sides.',
-    credit: 'Auditorium of the Royal Opera House, photograph by the user FA2010, June 2011, released to the public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:ROH_auditorium_001.jpg',
+    id: 'roh', today: [{ t: 'The Royal Ballet', u: 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details' }], w: 900, h: 1600, g: 'travels', name: 'Royal Opera House, London', year: '1946', plan: AMPH,
+    img: 'photo-royal-opera-house.webp',
+    alt: 'The auditorium of the Royal Opera House in low light: a pale ribbed dome with a round opening at its centre, and three curving tiers of balconies lined with small lamps, with red-curtained boxes on the lowest tier.',
+    credit: 'Photo: Sinaida Krivchenko.',
     why: 'The Royal Ballet first danced Giselle on this stage on 12 June 1946, under its old name, the Sadler’s Wells Ballet. Peter Wright made The Royal Ballet’s own staging of Giselle here in 1985.',
     spots: [
       { x: 42, y: 26, t: 'Above the stage', d: 'Edward Middleton Barry rebuilt the house in 1858, and his proscenium carried a medallion portrait of Queen Victoria.' },
@@ -71,31 +66,29 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'dno', g: 'travels', w: 1600, h: 1200, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
-    img: '2025-dutch-national-opera-ballet-auditorium.webp', pos: '50% 50%',
-    alt: 'A view along a curved balcony rail in the auditorium of the Dutch National Opera & Ballet, with rows of seats rising to the right and the stage and orchestra pit at the far left.',
-    credit: 'Auditorium of the Dutch National Opera & Ballet, photograph by Christian Michelides, 7 November 2025. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:De_Nationale_Opera_-_Innenansicht_(Amsterdam).jpg',
+    id: 'dno', today: [{ t: 'Dutch National Ballet', u: 'https://www.operaballet.nl/en/dutch-national-ballet/2023-2024/giselle' }], g: 'travels', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
+    img: '1986-muziektheater-opening-demonstrators-anefo.webp', pos: '50% 50%',
+    alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.',
+    credit: 'Opening night, 23 September 1986, photograph by Rob Croes / Anefo, Nationaal Archief, 933-7681. CC0.',
+    link: 'https://commons.wikimedia.org/wiki/File:Opening_Muziektheater_in_Amsterdam_in_aanwezigheid_van_Koningin_Beatrix_en_Prins_Claus,_23_september_1986,_Bestanddeelnr_933-7681.jpg',
     why: 'Rachel Beaujean and Ricardo Bustamante made Dutch National Ballet’s own Giselle in 2009, after Petipa, Coralli and Perrot, with designs by Toer van Schayk. It returned to the main stage from 12 October to 19 November 2023.',
     spots: [
-      { x: 52, y: 46, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
-      { x: 12, y: 24, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
-      { x: 90, y: 50, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
+      { off: 1, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
+      { off: 1, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
+      { off: 1, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
       { off: 1, t: 'Opening night, 1986', d: 'On 23 September 1986, the evening the house opened, demonstrators gathered outside. Riot police pushed them back over the Blaauwbrug, and Queen Beatrix and Prince Claus came in through the artists’ entrance because of the disturbances, according to the captions of the Nationaal Archief photographs.' },
       { off: 1, t: 'Royal evenings', d: 'The house is also where the company that dances Giselle here marks its royal occasions. On 13 September 2011 Dutch National Ballet opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
       { off: 1, t: 'Het', d: 'In Dutch the company is Het Nationale Ballet, and het is the Dutch article, like the English the. Hans van Manen’s Three Pieces for HET, first danced in Amsterdam on 14 June 1997, carries that short form in its title.' },
     ],
     archive: [
-      { src: '1986-muziektheater-opening-demonstrators-anefo.webp', alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.', caption: 'Opening night, 23 September 1986: demonstrators outside the new house.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7682. CC0.' },
       { src: '1986-muziektheater-opening-artists-entrance-anefo.webp', alt: 'Queen Beatrix and Prince Claus arriving at the Muziektheater on 23 September 1986.', caption: 'The Queen and the Prince arrive by the artists’ entrance because of the disturbances.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7684. CC0.' },
     ],
   },
   {
-    id: 'bolshoi', g: 'travels', w: 1600, h: 1196, name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
-    img: '1856-bolshoi-theatre-zichy.webp', pos: '50% 50%',
-    alt: 'A painting of the Bolshoi Theatre auditorium in Moscow: a huge crystal chandelier, tiers of gilded boxes full of spectators, and a royal party in the large central box.',
-    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, chromolithograph from the Coronation Book of Alexander II. Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Performance_in_the_Bolshoi_Theatre.JPG',
+    id: 'bolshoi', w: 1200, h: 1600, g: 'travels', name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
+    img: 'photo-bolshoi.webp',
+    alt: 'Looking up in the Bolshoi Theatre: the painted ceiling with figures in its panels and a round gilded chandelier, curving tiers of gilded balconies, and the royal box under a red canopy with gold tassels.',
+    credit: 'Photo: Sinaida Krivchenko.',
     why: 'Alexei Ratmansky’s Giselle premiered at the Bolshoi on 21 November 2019, built from the notations of 1899 and 1903 and Justamant’s manuscript.',
     spots: [
       { x: 64, y: 38, t: 'The central box', d: 'In Moscow the Bolshoi’s central box was the royal box, and the Russian imperial crest of 1856 still hangs above it.' },
@@ -104,11 +97,10 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'mariinsky', g: 'revivals', w: 1280, h: 882, name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
-    img: '2022-mariinsky-theatre-stalls-and-boxes.webp',
-    alt: 'The gilded main hall of the Mariinsky Theatre seen from the stalls: a painted ceiling with a chandelier, curving tiers of gold-ornamented boxes and a large central box under a canopy.',
-    credit: 'Stalls and boxes of the main hall of the Mariinsky Theatre, photograph by Voltmetro, 18 May 2022. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:2022-05-18_-_Panorama_of_Stalls_and_Boxes_at_the_Main_Mariinsky_Theatre.jpg',
+    id: 'mariinsky', today: [{ t: 'Mariinsky Theatre', u: 'https://www.mariinsky.ru/playbill/repertoire/ballet/giselle/' }], w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
+    img: 'photo-mariinsky.webp',
+    alt: 'A panorama of the Mariinsky Theatre auditorium from the stalls: the painted curtain closed on the stage, tiers of gilded boxes lit by small lamps on both sides, and the audience in the stalls.',
+    credit: 'Photo: Sinaida Krivchenko.',
     why: 'Marius Petipa’s first revival of Giselle opened here on 17 February 1884, and he revived it again in 1887, 1889, 1899, and 1903.',
     spots: [
       { off: 1, t: 'The house', d: 'The Mariinsky opened on 2 October 1860 with Glinka’s A Life for the Tsar, in a building by the architect Alberto Cavos.' },
@@ -116,11 +108,10 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'met', g: 'travels', w: 1280, h: 854, name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
-    img: '2025-metropolitan-opera-house-auditorium.webp',
-    alt: 'Three starburst chandeliers of gold-coloured rods and small lights hanging in the dark auditorium of the Metropolitan Opera House.',
-    credit: 'Chandeliers in the auditorium of the Metropolitan Opera House, photograph by Julian Lupyan, 5 November 2025. CC0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Chandeliers_inside_the_Auditorium_of_the_Metropolitan_Opera_House.jpg',
+    id: 'met', today: [{ t: 'American Ballet Theatre', u: 'https://www.abt.org/events/giselle/' }], w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
+    img: 'photo-metropolitan-opera.webp',
+    alt: 'Starburst chandeliers of glass rods and small lights hanging one below another in front of tall arched windows, under a gold ceiling, at the Metropolitan Opera House.',
+    credit: 'Photo: Sinaida Krivchenko.',
     why: 'Ballet Theatre, now American Ballet Theatre, first staged Giselle on 12 January 1940 in New York, a day after the company’s debut at the Center Theatre. The Metropolitan Opera House at Lincoln Center dates from 1966.',
     spots: [
       { x: 45, y: 62, t: 'Chandeliers', d: 'The chandeliers were a gift of the Republic of Austria to the United States. Hans Harald Rath of the Viennese glassmakers Lobmeyr designed them in close work with Wallace K. Harrison, the architect of the house, according to Lobmeyr.' },
@@ -128,11 +119,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'coliseum', g: 'travels', w: 1280, h: 812, name: 'London Coliseum', year: '1984', plan: '',
-    img: '2011-london-coliseum-auditorium.webp',
-    alt: 'The ornate Edwardian auditorium of the London Coliseum: a curved proscenium arch with the word Coliseum on the curtain, sculpted figures in niches and a pale painted dome above.',
-    credit: 'Auditorium of the London Coliseum, photograph by the user FA2010, June 2011, released to the public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:London_Coliseum_auditorium_001.jpg',
+    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khans-giselle/' }], g: 'travels', name: 'London Coliseum', year: '1984', plan: '',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
       { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
@@ -142,11 +129,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'ncpa', g: 'halls', w: 1280, h: 854, name: 'National Centre for the Performing Arts, Beijing', year: '2015', plan: '',
-    img: '2009-ncpa-beijing-dome.webp',
-    alt: 'A huge silver dome of titanium and glass, shaped like an egg, low above green lawns and clipped hedges under a blue sky.',
-    credit: 'National Centre for the Performing Arts, Beijing, photograph by Gary Todd, 26 October 2009. CC0.',
-    link: 'https://commons.wikimedia.org/wiki/File:National_Center_for_Performing_Arts_(9870577115).jpg',
+    id: 'ncpa', g: 'halls', name: 'National Centre for the Performing Arts, Beijing', year: '2015', plan: '',
     why: 'The National Ballet of China danced Giselle in the Opera House of this centre on 4 December 2015, in a production credited to Coralli, Perrot and Petipa and directed by Ying Feng.',
     spots: [
       { x: 46, y: 46, t: 'Four halls', d: 'The centre lists four major auditoriums: the Opera House, the Concert Hall, the Theatre and a multi-functional theatre.' },
@@ -154,22 +137,14 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'guangzhou', g: 'halls', w: 1280, h: 720, name: 'Guangzhou Opera House', year: '2010', plan: '',
-    img: '2011-guangzhou-opera-house.webp',
-    alt: 'The Guangzhou Opera House by daylight: a large white pebble-shaped volume with a faceted skin and a wall of triangulated glass, a second smaller volume behind it, and still water in front.',
-    credit: 'Guangzhou Opera House, photograph by Mr a, 23 November 2011. CC BY 3.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Guangzhou_Opera_House(Near).JPG',
+    id: 'guangzhou', g: 'halls', name: 'Guangzhou Opera House', year: '2010', plan: '',
     why: 'The National Ballet of China brought La Bayadère to this house on 8 and 9 March 2025, its first staging of that ballet in Guangzhou.',
     spots: [
       { x: 70, y: 60, t: 'Two boulders', d: 'Zaha Hadid Architects, who worked on the project from 2004 to 2010, describe a twin boulder design and a building overlooking the Pearl River.' },
     ],
   },
   {
-    id: 'harbin', g: 'halls', w: 1280, h: 960, name: 'Harbin Opera House', year: '2015', plan: '',
-    img: '2023-harbin-opera-house.webp',
-    alt: 'A tree-lined road leads towards the white, flowing, sculpted shell of the Harbin Opera House, with smooth white mounds rising on both sides under a blue sky.',
-    credit: 'Harbin Opera House, photograph by EditQ, 15 October 2023. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Theatre_1.jpg',
+    id: 'harbin', g: 'halls', name: 'Harbin Opera House', year: '2015', plan: '',
     why: 'MAD, the studio of Ma Yansong, completed this house in December 2015 among the wetlands of the Songhua River.',
     spots: [
       { x: 46, y: 52, t: 'The shell', d: 'Dezeen describes an exterior of smooth white aluminium panels and glass.' },
@@ -192,64 +167,39 @@ const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in c
 };
 
 // Typography: a no-break space after one- and two-letter words and between the last two words of a line of text.
-const nb = (s) => String(s).replace(/(^|\s)([A-Za-z]{1,2}|[0-9]{1,2})\s(?=\S)/g, '$1$2\u00a0').replace(/\s(\S+)$/, '\u00a0$1');
+const nb = (s) => String(s).replace(/(^|\s)([A-Za-z]{1,2}|[0-9]{1,2})\s(?=\S)/g, '$1$2 ').replace(/\s(\S+)$/, ' $1');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+// "Salle Le Peletier, Paris" -> name and city; a name without a comma keeps its city inside it.
+function split(name) { const i = name.lastIndexOf(', '); return i < 0 ? [name, ''] : [name.slice(0, i), name.slice(i + 2)]; }
+
+function figure(src, w, h, alt, cap, credit, link) {
+  const a = link ? ` <a href="${esc(link)}" rel="noopener" target="_blank">Source&nbsp;↗</a>` : '';
+  return `<figure class="atl-fig"><img src="${IMG + esc(src)}"${w ? ` width="${w}" height="${h}"` : ''} alt="${esc(alt)}" loading="lazy" decoding="async"><figcaption>${cap ? `${esc(nb(cap))} ` : ''}<span>${esc(credit)}${a}</span></figcaption></figure>`;
+}
+
+function row(T) {
+  const [name, city] = split(T.name), group = GROUPS.find((g) => g.id === T.g);
+  const notes = (T.spots || []).map((s) => `<li><b>${esc(s.t)}.</b> ${esc(nb(s.d))}</li>`).join('');
+  const pics = T.img ? figure(T.img, T.w, T.h, T.alt, '', T.credit, T.link) + (T.archive || []).map((p) => figure(p.src, 0, 0, p.alt, p.caption, p.credit)).join('') : '';
+  return `<li class="atl-row${pics ? ' pic' : ''}" id="atl-${T.id}">
+<p class="atl-g"><span>${esc(group ? group.name : '')}</span></p>
+<p class="atl-y">${esc(T.year)}</p>
+<div class="atl-txt"><h4 class="atl-n">${esc(name)}</h4>${city ? `<p class="atl-c">${esc(city)}</p>` : ''}
+${T.plan ? `<p class="atl-plan"><svg viewBox="0 0 60 44" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">${GLYPH[T.plan]}</svg><span>Seating: ${esc(T.plan)}</span></p>` : ''}
+<p class="atl-why">${esc(nb(T.why))}</p>${T.today ? `<p class="atl-next"><b>Giselle here today.</b> ${T.today.map((l) => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(nb(l.t))}\u00a0↗</a>`).join(' · ')}</p>` : ''}${notes ? `<ul class="atl-notes">${notes}</ul>` : ''}</div>
+${pics ? `<div class="atl-pics">${pics}</div>` : ''}</li>`;
+}
 
 export function theatreAtlas(isReduced) {
   const el = document.createElement('section');
   el.className = 'atlas'; el.setAttribute('aria-label', 'Theatre atlas');
-  el.innerHTML = `<div class="atlas-k"><span>Where Giselle played</span><span class="atlas-groups" role="group" aria-label="Groups">${GROUPS.map((g) => `<button type="button" data-g="${g.id}" aria-pressed="false">${esc(g.name)}</button>`).join('')}</span><span class="atlas-blurb"></span></div>
-<div class="atlas-tabs" role="group" aria-label="Theatres">${THEATRES.map((t, i) => `<button type="button" data-i="${i}" data-g="${t.g}" aria-pressed="false"><b>${esc(t.name)}</b><span>${esc(t.year)}</span></button>`).join('')}</div>
-<figure class="atlas-fig"><div class="atlas-img"><img alt="" decoding="async"><span class="atlas-pts"></span></div></figure>
-<div class="atlas-card" role="region" aria-live="polite" aria-label="Details"><h5></h5><p></p></div>
-<p class="atlas-why"></p>
-<p class="atlas-tag"><svg viewBox="0 0 60 44" width="40" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"></svg><span></span></p>
-<div class="atlas-chips" role="group" aria-label="Not in the picture"></div>
-<div class="atlas-arch" hidden aria-label="Archive photographs"></div>
-<p class="atlas-credit"></p>`;
-  const $ = (s) => el.querySelector(s), img = $('img'), pts = $('.atlas-pts'), chips = $('.atlas-chips'), card = $('.atlas-card'), tabs = $('.atlas-tabs');
-  let cur = -1, open = null;
-
-  function show(btn, s) {
-    el.querySelectorAll('.atlas-pt[aria-pressed="true"], .atlas-chips button[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-    if (!s || btn === open) { open = null; card.classList.remove('on'); return; }
-    open = btn; btn.setAttribute('aria-pressed', 'true');
-    card.querySelector('h5').textContent = s.t; card.querySelector('p').textContent = nb(s.d); card.classList.add('on');
-    if (!isReduced()) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else card.scrollIntoView({ block: 'nearest' });
-  }
-  function setGroup(g) {
-    el.querySelectorAll('.atlas-groups button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === g)));
-    tabs.querySelectorAll('button').forEach((b) => { b.hidden = b.dataset.g !== g; });
-    $('.atlas-blurb').textContent = nb(GROUPS.find((x) => x.id === g).blurb);
-  }
-  function select(i) {
-    if (i === cur) return;
-    cur = i; const T = THEATRES[i]; open = null; card.classList.remove('on'); setGroup(T.g);
-    tabs.querySelectorAll('button').forEach((b) => { const on = +b.dataset.i === i; b.setAttribute('aria-pressed', String(on)); if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, b.offsetLeft - 16), behavior: isReduced() ? 'auto' : 'smooth' }); });
-    img.classList.remove('in'); img.alt = T.alt; img.parentElement.style.aspectRatio = `${T.w} / ${T.h}`; img.src = IMG + T.img;   // the picture loads when its tab is first chosen
-    const done = () => img.classList.add('in'); img.complete ? done() : (img.onload = done);
-    $('.atlas-credit').innerHTML = `${esc(T.credit)} <a href="${esc(T.link)}" rel="noopener" target="_blank">Source&nbsp;↗</a>`;
-    $('.atlas-why').textContent = nb(T.why);
-    const tag = $('.atlas-tag'); tag.hidden = !T.plan; if (T.plan) { tag.querySelector('svg').innerHTML = GLYPH[T.plan]; tag.querySelector('span').textContent = `Seating: ${T.plan}`; }
-    pts.replaceChildren(); chips.replaceChildren();
-    T.spots.forEach((s) => {
-      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-      if (s.off) { b.textContent = s.t; chips.appendChild(b); }
-      else { b.className = 'atlas-pt'; b.style.left = s.x + '%'; b.style.top = s.y + '%'; b.setAttribute('aria-label', s.t); b.innerHTML = `<i aria-hidden="true">+</i>`; pts.appendChild(b); }
-      b.addEventListener('click', () => show(b, s));
-    });
-    chips.hidden = !chips.children.length;
-    const arch = $('.atlas-arch'); arch.replaceChildren(); arch.hidden = !(T.archive && T.archive.length); arch.style.cssText = arch.hidden ? '' : 'display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px';
-    (T.archive || []).forEach((p) => {
-      const f = document.createElement('figure'); f.style.cssText = 'flex:1 1 240px;margin:0';
-      f.innerHTML = `<img src="${IMG + esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="display:block;width:100%;height:auto"><figcaption style="font-size:13px;line-height:20px;margin-top:4px">${esc(nb(p.caption))}<br><span style="opacity:.7">${esc(p.credit)}</span></figcaption>`;
-      arch.appendChild(f);
-    });
-    const first = T.spots.find((s) => !s.off); if (first && pts.firstChild) show(pts.firstChild, first);
-  }
-  tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) select(+b.dataset.i); });
-  el.querySelector('.atlas-groups').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (b) select(THEATRES.findIndex((t) => t.g === b.dataset.g)); });
-  select(0);
+  const byYear = THEATRES.map((t, i) => [t, i]).sort((a, b) => (+a[0].year - +b[0].year) || (a[1] - b[1])).map((x) => x[0]);
+  el.innerHTML = `<h4 class="atl-k">Where Giselle played</h4>
+<dl class="atl-key">${GROUPS.map((g) => `<div><dt>${esc(g.name)}</dt><dd>${esc(nb(g.blurb))}</dd></div>`).join('')}</dl>
+<ol class="atl-list">${byYear.map(row).join('')}</ol>`;
+  // Scroll a theatre's row into view (kept for callers that pick a theatre by index).
+  function select(i) { const T = THEATRES[i]; const r = T && el.querySelector(`#atl-${T.id}`); if (r) r.scrollIntoView({ block: 'start', behavior: isReduced() ? 'auto' : 'smooth' }); }
   return { el, select };
 }
 

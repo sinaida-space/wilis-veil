@@ -271,7 +271,11 @@ function show(i, focus) {
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${VERSIONS.length}`;
   root.scrollTop = 0;
   if (focus) root.querySelector('#vs-h').focus({ preventScroll: true });
+  if (pushed) { history.replaceState(history.state, '', `#v-${v.id}`); told(); }   // the address names the version on screen
 }
+// pushState and replaceState fire no event of their own; the site frame (js/nav-frame.js) listens for this one.
+const told = () => dispatchEvent(new Event('wv-address'));
+let pushed = false;
 
 function trap(e) {
   const f = [...root.querySelectorAll('button:not([disabled]), a[href], iframe')].filter((x) => x.offsetParent);
@@ -286,10 +290,21 @@ export function openVersion(id, from) {
   if (!root) build();
   root.hidden = false;
   const i = VERSIONS.findIndex((v) => v.id === id);
+  // Each version has its own address (#v-coralli), and its own step in the history, so a link opens that version.
+  const want = `#v-${VERSIONS[i < 0 ? 0 : i].id}`;
+  if (location.hash !== want) { history.pushState(history.state, '', want); told(); }
+  pushed = true;
   show(i < 0 ? 0 : i, true);
 }
+// Back from a version: the history step is gone, so the window closes without moving history again.
+addEventListener('popstate', () => { if (root && !root.hidden && pushed && !/^#v-/.test(location.hash)) { pushed = false; shut(); } });
 // Closing removes any player, so the video stops and nothing keeps talking to YouTube.
 function close() {
+  if (/^#v-/.test(location.hash)) { history.replaceState(history.state, '', location.pathname + location.search); told(); }
+  pushed = false;
+  shut();
+}
+function shut() {
   root.hidden = true;
   root.querySelector('.vs-panel').replaceChildren();
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
