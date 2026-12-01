@@ -21,30 +21,6 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'majesty', g: 'premieres', w: 1280, h: 896, name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
-    img: '1842-her-majestys-theatre-haymarket-shepherd.webp', pos: '50% 50%',
-    alt: 'A hand-coloured print of the Haymarket opera house seen from Pall Mall East: a long stone frontage with an arcade at street level, carriages and walkers in front.',
-    credit: 'Thomas Hosmer Shepherd, “Italian Opera House, Haymarket”, print, 1827–28. Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Italian_Opera_House,_Haymarket_by_Thomas_Hosmer_Shepherd_1827-28.JPG',
-    why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
-    spots: [
-      { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
-      { x: 62, y: 40, t: 'A new name', d: 'The house was called the King’s Theatre until Queen Victoria’s accession in 1837 and Her Majesty’s Theatre from 1837 to 1901. John Nash and George Repton gave it new façades in 1816 to 1818.' },
-      { x: 50, y: 16, t: 'The fire', d: 'Fire destroyed the house in 1867, and Charles Lee rebuilt it in 1868 to 1869.' },
-    ],
-  },
-  {
-    id: 'kamenny', g: 'premieres', w: 1600, h: 986, name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
-    img: '1886-bolshoi-kamenny-theatre.webp', pos: '50% 50%',
-    alt: 'A black-and-white photograph of a long neoclassical theatre with a pillared portico on a wide square, a carriage and a few people in front.',
-    credit: 'Bolshoi Kamenny Theatre before its demolition, 1886, author unknown, from G. K. Lukomsky, Old Petersburg (1917). Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Bolshoi_Kamenny_Theatre,_1886.jpg',
-    why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
-    spots: [
-      { x: 55, y: 20, t: 'A benefit night', d: 'The Russian premiere of Giselle was a benefit night for Antoine Titus, the ballet master who staged it. Doug Fullington notes in Alastair Macaulay’s Q&A that in St Petersburg in 1842 the ballet appears to have been given on its own, while in Paris it shared the bill with an act of an opera.' },
-    ],
-  },
-  {
     id: 'garnier', g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
@@ -71,48 +47,22 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'dno', g: 'travels', w: 1600, h: 1200, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
-    img: '2025-dutch-national-opera-ballet-auditorium.webp', pos: '50% 50%',
-    alt: 'A view along a curved balcony rail in the auditorium of the Dutch National Opera & Ballet, with rows of seats rising to the right and the stage and orchestra pit at the far left.',
-    credit: 'Auditorium of the Dutch National Opera & Ballet, photograph by Christian Michelides, 7 November 2025. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:De_Nationale_Opera_-_Innenansicht_(Amsterdam).jpg',
+    id: 'dno', g: 'travels', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
+    img: '1986-muziektheater-opening-demonstrators-anefo.webp', pos: '50% 50%',
+    alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.',
+    credit: 'Opening night, 23 September 1986, photograph by Rob Croes / Anefo, Nationaal Archief, 933-7681. CC0.',
+    link: 'https://commons.wikimedia.org/wiki/File:Opening_Muziektheater_in_Amsterdam_in_aanwezigheid_van_Koningin_Beatrix_en_Prins_Claus,_23_september_1986,_Bestanddeelnr_933-7681.jpg',
     why: 'Rachel Beaujean and Ricardo Bustamante made Dutch National Ballet’s own Giselle in 2009, after Petipa, Coralli and Perrot, with designs by Toer van Schayk. It returned to the main stage from 12 October to 19 November 2023.',
     spots: [
-      { x: 52, y: 46, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
-      { x: 12, y: 24, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
-      { x: 90, y: 50, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
+      { off: 1, t: 'The balconies', d: 'The hall is a proscenium theatre with two semi-circular balconies, which keep the balcony seats comparatively close to the stage.' },
+      { off: 1, t: 'The stage', d: 'The house opened on 23 September 1986 and seats about 1,600 people.' },
+      { off: 1, t: 'A bowl', d: 'Where Le Peletier arranged the audience as a ring to be seen, this hall arranges it as a bowl pointed at the stage.' },
       { off: 1, t: 'Opening night, 1986', d: 'On 23 September 1986, the evening the house opened, demonstrators gathered outside. Riot police pushed them back over the Blaauwbrug, and Queen Beatrix and Prince Claus came in through the artists’ entrance because of the disturbances, according to the captions of the Nationaal Archief photographs.' },
       { off: 1, t: 'Royal evenings', d: 'The house is also where the company that dances Giselle here marks its royal occasions. On 13 September 2011 Dutch National Ballet opened its fiftieth anniversary season with a gala attended by Queen Beatrix, Crown Prince Willem-Alexander and Princess Máxima.' },
       { off: 1, t: 'Het', d: 'In Dutch the company is Het Nationale Ballet, and het is the Dutch article, like the English the. Hans van Manen’s Three Pieces for HET, first danced in Amsterdam on 14 June 1997, carries that short form in its title.' },
     ],
     archive: [
-      { src: '1986-muziektheater-opening-demonstrators-anefo.webp', alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.', caption: 'Opening night, 23 September 1986: demonstrators outside the new house.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7682. CC0.' },
       { src: '1986-muziektheater-opening-artists-entrance-anefo.webp', alt: 'Queen Beatrix and Prince Claus arriving at the Muziektheater on 23 September 1986.', caption: 'The Queen and the Prince arrive by the artists’ entrance because of the disturbances.', credit: 'Rob Croes / Anefo, Nationaal Archief, 933-7684. CC0.' },
-    ],
-  },
-  {
-    id: 'bolshoi', g: 'travels', w: 1600, h: 1196, name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
-    img: '1856-bolshoi-theatre-zichy.webp', pos: '50% 50%',
-    alt: 'A painting of the Bolshoi Theatre auditorium in Moscow: a huge crystal chandelier, tiers of gilded boxes full of spectators, and a royal party in the large central box.',
-    credit: 'Mihály Zichy, “Performance in the Bolshoi Theatre”, 1856, chromolithograph from the Coronation Book of Alexander II. Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Performance_in_the_Bolshoi_Theatre.JPG',
-    why: 'Alexei Ratmansky’s Giselle premiered at the Bolshoi on 21 November 2019, built from the notations of 1899 and 1903 and Justamant’s manuscript.',
-    spots: [
-      { x: 64, y: 38, t: 'The central box', d: 'In Moscow the Bolshoi’s central box was the royal box, and the Russian imperial crest of 1856 still hangs above it.' },
-      { x: 38, y: 44, t: 'Tiers of boxes', d: 'The hall rises in tiers of gilded boxes around the stalls. Mihály Zichy, a court painter, showed it full for the coronation of Alexander II in 1856.' },
-      { off: 1, t: 'After the fire', d: 'A fire in 1853 caused extensive damage, and the architect Alberto Cavos led the rebuilding.' },
-    ],
-  },
-  {
-    id: 'mariinsky', g: 'revivals', w: 1280, h: 882, name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
-    img: '2022-mariinsky-theatre-stalls-and-boxes.webp',
-    alt: 'The gilded main hall of the Mariinsky Theatre seen from the stalls: a painted ceiling with a chandelier, curving tiers of gold-ornamented boxes and a large central box under a canopy.',
-    credit: 'Stalls and boxes of the main hall of the Mariinsky Theatre, photograph by Voltmetro, 18 May 2022. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:2022-05-18_-_Panorama_of_Stalls_and_Boxes_at_the_Main_Mariinsky_Theatre.jpg',
-    why: 'Marius Petipa’s first revival of Giselle opened here on 17 February 1884, and he revived it again in 1887, 1889, 1899, and 1903.',
-    spots: [
-      { off: 1, t: 'The house', d: 'The Mariinsky opened on 2 October 1860 with Glinka’s A Life for the Tsar, in a building by the architect Alberto Cavos.' },
-      { x: 82, y: 30, t: 'The last revival', d: 'Petipa’s final revival of Giselle, on 13 May 1903, was made for the ballerina Anna Pavlova.' },
     ],
   },
   {
@@ -153,36 +103,13 @@ export const THEATRES = [
       { off: 1, t: 'The Opera House', d: 'The centre says its Opera House holds 2,081 seats and serves mainly opera, dance drama and large-scale performances.' },
     ],
   },
-  {
-    id: 'guangzhou', g: 'halls', w: 1280, h: 720, name: 'Guangzhou Opera House', year: '2010', plan: '',
-    img: '2011-guangzhou-opera-house.webp',
-    alt: 'The Guangzhou Opera House by daylight: a large white pebble-shaped volume with a faceted skin and a wall of triangulated glass, a second smaller volume behind it, and still water in front.',
-    credit: 'Guangzhou Opera House, photograph by Mr a, 23 November 2011. CC BY 3.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Guangzhou_Opera_House(Near).JPG',
-    why: 'The National Ballet of China brought La Bayadère to this house on 8 and 9 March 2025, its first staging of that ballet in Guangzhou.',
-    spots: [
-      { x: 70, y: 60, t: 'Two boulders', d: 'Zaha Hadid Architects, who worked on the project from 2004 to 2010, describe a twin boulder design and a building overlooking the Pearl River.' },
-    ],
-  },
-  {
-    id: 'harbin', g: 'halls', w: 1280, h: 960, name: 'Harbin Opera House', year: '2015', plan: '',
-    img: '2023-harbin-opera-house.webp',
-    alt: 'A tree-lined road leads towards the white, flowing, sculpted shell of the Harbin Opera House, with smooth white mounds rising on both sides under a blue sky.',
-    credit: 'Harbin Opera House, photograph by EditQ, 15 October 2023. CC BY-SA 4.0.',
-    link: 'https://commons.wikimedia.org/wiki/File:Harbin_Grand_Theatre_1.jpg',
-    why: 'MAD, the studio of Ma Yansong, completed this house in December 2015 among the wetlands of the Songhua River.',
-    spots: [
-      { x: 46, y: 52, t: 'The shell', d: 'Dezeen describes an exterior of smooth white aluminium panels and glass.' },
-      { off: 1, t: 'Two theatres', d: 'The grand theatre holds up to 1,600 people, and a smaller, more intimate hall 400.' },
-    ],
-  },
 ];
 
 export const GROUPS = [
   { id: 'premieres', name: 'Premieres', blurb: 'Where Giselle was made and first staged.' },
   { id: 'revivals', name: 'Revivals', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
   { id: 'travels', name: 'Travels', blurb: 'Where Giselle went next, in companies that made it their own.' },
-  { id: 'halls', name: 'New halls', blurb: 'Halls of this century: two boulders above a river, a shell among wetlands, and the Beijing centre where Giselle was danced in 2015.' },
+  { id: 'halls', name: 'New halls', blurb: 'A hall of this century: the Beijing centre where Giselle was danced in 2015.' },
 ];
 
 const GLYPH = {   // a plan glyph per seating type, stage at the top, drawn in currentColor
