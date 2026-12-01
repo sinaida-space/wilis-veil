@@ -35,7 +35,7 @@ export const CHAPTERS = [
   { id: 'basics', title: 'Ballet 101', line: 'How a ballet is built', tint: 'foyer',
     pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
     items: [
-      { t: 'An evening at the ballet', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
+      { t: 'Ballet 101', s: 'One evening, step by&nbsp;step', href: 'ballet-101.html' },
     ] },
   // The archive: Lifar's book, the scholar Marian Smith, the essay from the other side, the Archive's essays and every
   // reference. The essays open by their own links (walk.html#essay-…).

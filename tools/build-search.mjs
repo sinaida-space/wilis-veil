@@ -43,7 +43,7 @@ for (const m of another.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>([\s
 }
 const b101 = read('ballet-101.html');
 for (const m of b101.matchAll(/<li class="ev-step" id="([^"]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<li class="ev-step"|<\/ol>)/g)) {
-  add({ t: strip(m[2]), w: 'Ballet 101 · An evening at the ballet', ch: 'basics', href: `ballet-101.html#${m[1]}`, x: strip(m[3]) });
+  add({ t: strip(m[2]), w: 'Ballet 101', ch: 'basics', href: `ballet-101.html#${m[1]}`, x: strip(m[3]) });
 }
 
 // Concept weights: how often each concept's English words open a word in the entry, title counted three times.
