@@ -71,6 +71,7 @@
       <p id="go-hint" class="go-hint" aria-live="polite"></p>
       <a class="gate-text" href="text.html">Older device, screen reader or&nbsp;just want to&nbsp;read? The same guide as&nbsp;plain&nbsp;text</a>
       <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen.<br>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="gate-contact gate-fine">An interactive guide made by a&nbsp;new media artist with an&nbsp;engineering background. I&nbsp;am not a&nbsp;dance historian.</p>
     </div>
   </div>
 </div>`;

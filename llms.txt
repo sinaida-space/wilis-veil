@@ -2,6 +2,8 @@
 
 > An interactive guide to the ballet Giselle (Paris Opéra, 1841), made by Sinaida Krivchenko, a new media artist based in Prague. A walk through a village and a moonlit forest, with the choices every production of Giselle has to make.
 
+An interactive guide made by a new media artist with an engineering background. I am not a dance historian.
+
 The site is a static web page with a WebGL2 scene and sound synthesised in the browser. It has no accounts and no analytics.
 
 ## Pages

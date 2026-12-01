@@ -93,7 +93,7 @@ export function initSearch({ go, openers = [] }) {
   el.className = 'sr'; el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Search the guide');
   el.innerHTML = `<div class="sr-in">
-    <div class="sr-head"><label for="sr-q" class="sr-l">Search the guide by meaning</label><button type="button" class="sr-x">Close</button></div>
+    <div class="sr-head"><label for="sr-q" class="sr-l">Search the guide by topic</label><button type="button" class="sr-x">Close</button></div>
     <input id="sr-q" class="sr-q" type="search" autocomplete="off" spellcheck="false" placeholder="music in the ballet" aria-describedby="sr-note" aria-controls="sr-res">
     <p id="sr-note" class="sr-note">Ask in&nbsp;your own words. Try:</p>
     <ul class="sr-try">${['music in the ballet', 'why does Giselle go mad', 'gas light on stage', 'who were the Wilis', 'how to watch a ballet'].map((t) => `<li><button type="button">${t}</button></li>`).join('')}</ul>

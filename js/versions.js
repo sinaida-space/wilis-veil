@@ -150,7 +150,7 @@ export const VERSIONS = [
 
 export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this setting', 'What the characters stand for', 'Design and music', 'Sources'], ctx: 'In its time',
   trailer: 'Materials', none: 'No official video found', official: 'Official channel',
-  notice: 'Pressing play leaves this website. The video is played by YouTube (Google), which may set its own cookies.',
+  notice: 'Pressing play loads YouTube’s player on this page, from youtube-nocookie.com. From then on, YouTube (Google) may receive data from your browser.',
   privacy: 'YouTube privacy', play: 'Play', prev: 'Previous', next: 'Next', close: 'Close', claims: 'Lifar’s claims', prism: 'Side by side', prismNote: 'One lens, the versions in this guide side by side. A name opens that version.', all: 'Selected versions' };
 
 // A period picture for a version from js/media.js (MEDIA.versions, factId = version id), or nothing.
