@@ -41,7 +41,7 @@ export const STAGE_UV = {
   'marble-cross': { uv: [0.05, 0.38], act: 2, at: { 9: [0.08, 0.32] } },   // the foot of the cross (the cross orb sits on its arms)
   'brides-heine': { uv: [0.5, 0.62], act: 2, at: { 8: [0.44, 0.74] } },   // the path where the Wilis gather; Fleury print: the cross behind Myrtha
   'lost-comic-scene': { uv: [0.32, 0.5], act: 2 },   // the opening in the trees near the cross, the path into the forest
-  'myrtha-rosemary': { uv: [0.36, 0.6], act: 2, at: { 8: [0.62, 0.76] } },   // the clearing where Myrtha would rise; Fleury print: Myrtha’s hands
+  'myrtha-rosemary': { uv: [0.36, 0.6], act: 2, at: { 8: [0.72, 0.62] } },   // the clearing where Myrtha would rise; Fleury print: Myrtha’s hands
   'ek-asylum': { uv: [0.6, 0.46], act: 2, at: { 8: [0.3, 0.45] } },   // the dark roots of the great tree (clear of the phone’s “What you see” toggle)
   'albert-at-grave': { uv: [0.7, 0.7], act: 2, at: { 9: [0.68, 0.68] } },   // Albrecht, with his squire
   'hilarion-lake-cross': { uv: [0.4, 0.9], act: 2, at: { 9: [0.36, 0.8] } },   // the pond

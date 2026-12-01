@@ -28,7 +28,7 @@ The first maps came from Depth Anything V2 Small. It returns maps of 512 px,
 
 ## Sources
 
-The site lists its sources: the 1841 libretto and score, scholarship on the ballet and its history, the pages of companies, theatres and archives, reviews, books on stage lighting, recordings, and public-domain prints and photographs from the New York Public Library, the Library of Congress, the Metropolitan Museum of Art, the Musée Carnavalet and the Internet Archive. Each one is listed on the [Sources](sources.html) page.
+The site lists its sources: the 1841 libretto and score, scholarship on the ballet and its history, the pages of companies, theatres and archives, reviews, books on stage lighting, recordings, and public-domain prints and photographs from the New York Public Library, the Library of Congress, the Metropolitan Museum of Art, the Musée Carnavalet, the Bibliothèque nationale de France and the Internet Archive. Each one is listed on the [Sources](sources.html) page.
 
 ## Licences
 
