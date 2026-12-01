@@ -13,6 +13,7 @@ import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
 import { createSfx } from './nav-sfx.js';
+import { menuHistory } from './menu-history.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
@@ -131,6 +132,7 @@ function openMenu(from) { menuFrom = from || document.activeElement; menu.hidden
 function closeMenu() { menu.hidden = true; if (!ov.isOpen) document.documentElement.classList.remove('nv-lock'); if (menuFrom && menuFrom.focus) menuFrom.focus(); }
 document.querySelectorAll('.nv-menu').forEach((b) => b.addEventListener('click', () => openMenu(b)));
 $('.mn-close').addEventListener('click', closeMenu);
+menuHistory(menu, () => openMenu(), closeMenu);
 menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } });
 
 // ---------- Sound: the hall before the curtain, started from the speaker or the volume line in the top line: the orchestra tuning up (the site's own
@@ -245,7 +247,7 @@ createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [
 menu.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]'); if (!a) return;
   const h = a.getAttribute('href'); if (/^https?:/.test(h)) return;
-  e.preventDefault(); closeMenu(); if (ov.isOpen) ov.close(); frame.go(h);
+  e.preventDefault(); closeMenu(); frame.go(h); if (ov.isOpen) ov.close();   // the page first, so closing the index adds no step of its own
 });
 // The bar's Search and the "/" key open the index with the field ready.
 const toSearch = (from) => { if (!ov.isOpen) ov.open(from); fq.focus(); };

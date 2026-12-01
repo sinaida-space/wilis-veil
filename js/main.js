@@ -1,5 +1,6 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
 import * as A from './album.js';
+import { menuHistory } from './menu-history.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
 import { openReader, setReaderNav } from './reader.js';
@@ -269,6 +270,7 @@ addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone)
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
 document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
+menuHistory(menu, openMenu, () => closeMenu());
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');

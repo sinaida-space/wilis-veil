@@ -51,6 +51,7 @@
 .doc .bbp > li { grid-column: span 4; margin: 0; max-width: none; border-top: 1px solid rgba(207, 204, 197, 0.55); }
 .doc .bbp > li:nth-child(-n+2) { grid-column: span 6; }
 .doc .bbp > li:has(details[open]) { grid-column: 1 / -1; }
+.bbp > li { scroll-margin-top: calc(var(--bl) * 10); }   /* an opened field comes into view below the header */
 .bbp summary { display: grid; grid-template-rows: auto 180px auto; gap: 10px; padding: 10px 0 26px; cursor: pointer; list-style: none; }
 .bbp summary::-webkit-details-marker { display: none; }
 .bbp-w { font-size: clamp(40px, 5.4vw, 84px); line-height: 0.86; font-weight: 800; letter-spacing: -0.055em; color: var(--paper); margin-left: -0.04em; }
