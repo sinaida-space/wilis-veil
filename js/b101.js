@@ -218,6 +218,7 @@ addEventListener('popstate', follow);
 if (fields.length) { history.scrollRestoration = 'manual'; if (location.hash) addEventListener('load', follow); }   // the fields place the page themselves
 
 // A sentence never runs from one column of a field's text into the next.
+import('./dither.js').catch(() => {});
 import('./sentence-columns.js').then((m) => m.sentenceColumns([...document.querySelectorAll('.bbp-text')])).catch(() => {});
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

@@ -28,7 +28,7 @@
 .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .wv-foot .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 0 0 6px; }
 /* The footer lily opens a playlist: drawn larger, with room round it, so it reads as something to press. */
-.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 16px 0 28px; }
+.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 0 0 28px; }
 /* The name stands as tall as the lily: at 37 px its letters rise about 27 px, the height of the drawn lily. The lily has no
    baseline, so it sits on the name's baseline by its bottom edge, and the tops meet. */
 .wv-foot .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
