@@ -99,12 +99,16 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
    page. A name or the building itself lights a room; a click opens what this guide said about it and where to go
    deeper. */
 .ev-house { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
-.ev-house.live { cursor: default; }
+.ev-house.live { cursor: grab; touch-action: pan-y; }
 .ev-house.live.near { cursor: pointer; }
+.ev-house.live.turning { cursor: grabbing; }
+.ev-house-in { cursor: auto; }
+/* The edge between the last river and the house: black fading to the cloud while it gathers, gone once it stands. */
+.hz-veil { position: absolute; left: 0; right: 0; top: -12vh; height: 60vh; height: 60svh; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, #000, transparent); }
 .ev-house-in { position: relative; z-index: 1; padding: calc(var(--bl) * 4) var(--gutter) calc(var(--bl) * 6); background: linear-gradient(to bottom, transparent, #000 calc(var(--bl) * 4)); }
 .doc .ev-house h2 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--silver); max-width: none; }
 .doc .ev-house .hz-hint { font-size: 17px; line-height: 24px; }
-.hz-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hz-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 0.4s; }
 .hz-tags svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hz-tags line { stroke: rgba(232, 230, 225, 0.55); stroke-width: 1; }
 .hz-tags circle { fill: #e8e6e1; }

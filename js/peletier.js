@@ -385,7 +385,7 @@ function sample(keys, u) {
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aS;   // seed, rise group, section, kind (0 surface, 1 edge, 2 light)
 uniform mat4 uVP; uniform vec3 uEye; uniform vec3 uTint[9];
-uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom;
+uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom, uGather;
 out vec3 vC;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
@@ -407,12 +407,24 @@ void main() {
     vec3 f = vec3(sin(q.y * 3.1 + q.z * 1.7 + uTime), sin(q.z * 2.3 + q.x * 2.9 - uTime * 0.8), cos(q.x * 2.7 + q.y * 1.9 + uTime * 0.6));
     p += f * uStream * (0.6 + 3.0 * h1(seed + 5.3));
   }
+  // The gathering (the end of the evening): every grain starts out in a wide cloud round the house and flies home,
+  // each at its own moment, so the building condenses out of the dust as the page scrolls on.
+  float gT = 1.0;
+  if (uGather < 0.999) {
+    float s0 = h1(seed + 2.9) * 0.45;
+    gT = smoothstep(s0, s0 + 0.55, uGather);
+    vec3 dir = normalize(vec3(h1(seed + 7.1) - 0.5, (h1(seed + 8.3) - 0.35) * 0.7, h1(seed + 9.7) - 0.5) + 1e-3);
+    vec3 far = vec3(0.0, 9.0, 4.0) + dir * (28.0 + 48.0 * h1(seed + 11.3));
+    far += vec3(sin(uTime * 0.31 + seed * 20.0), cos(uTime * 0.27 + seed * 13.0), sin(uTime * 0.23 + seed * 17.0)) * 2.5;
+    p = mix(far, p, gT);
+  }
   gl_Position = uVP * vec4(p, 1.0);
   // Light: edges bright, surfaces a fine dust, the lamps brightest; more near the stage gas and the chandelier.
   float L = kind > 1.5 ? 2.4 : (kind > 0.5 ? 1.1 : 0.24);
   vec3 S = p - vec3(0.0, 9.0, 26.0), C = p - vec3(0.0, 12.45, -4.0);
   L *= 0.5 + 1.8 / (1.0 + dot(S, S) / 90.0) + 1.3 / (1.0 + dot(C, C) / 22.0);
   L *= 1.0 + 3.0 * shed * shed;                                       // a spark while it flies
+  L *= mix(0.8, 1.0, gT) * (1.0 + 3.0 * gT * (1.0 - gT));            // dim far out, a spark as it lands
   L *= 1.0 + 0.18 * sin(uTime * 1.3 + seed * 90.0) * uMotion;
   L *= exp(-length(p - uEye) * uFog * 0.8) * smoothstep(0.0, 0.08, uRise);
   // Audio focus: pit grains near the group in front brighten and pulse gently; the rest of the pit dims a little.
@@ -765,7 +777,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       const u = {}; names.forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
       return [p, u];
     };
-    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom']);
+    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom', 'uGather']);
     [PZ] = prog(GV, ZF, []);
     [PL, UL] = prog(LV, LF, ['uVP', 'uRise', 'uInk']);
     [PFg, UF] = prog(GV, FG, ['uRes', 'uK', 'uS', 'uEye', 'uFw', 'uR', 'uU', 'uGlowP', 'uGlowC', 'uRoomP', 'uRoomC', 'uTime', 'uSteps', 'uRise', 'uGlowR', 'uRoomR']);
@@ -834,7 +846,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   };
 
   const TURN = 0;   // a page turn leaves the camera still (the swing read as motion for its own sake)
-  let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null;
+  let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null, gather = 1;
   function orbit(c, a) {
     if (!a) return c;
     const d = sub(c.e, c.t), cs = Math.cos(a), sn = Math.sin(a);
@@ -903,7 +915,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(PP);
       gl.uniformMatrix4fv(UP.uVP, false, VP); gl.uniform3fv(UP.uEye, cam.e); gl.uniform3fv(UP.uTint, tintArr);
-      gl.uniform1f(UP.uTime, time); gl.uniform1f(UP.uRise, rise); gl.uniform1f(UP.uFly, fly); gl.uniform1f(UP.uStream, stream);
+      gl.uniform1f(UP.uTime, time); gl.uniform1f(UP.uGather, gather); gl.uniform1f(UP.uRise, rise); gl.uniform1f(UP.uFly, fly); gl.uniform1f(UP.uStream, stream);
       gl.uniform1f(UP.uMotion, isReduced() ? 0 : 1); gl.uniform1f(UP.uFog, cam.fog);
       // Size in pixels at one unit away, scaled to the screen; fewer points get a little more size each.
       gl.uniform1f(UP.uSize, (h / 900) * 26 * Math.sqrt(TIERS[2] / Math.max(nDraw, 1)) * 0.55);
@@ -1259,8 +1271,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
 
   // The page steers the evening: yaw turns the camera round the hall, rise builds it from the plan, sx/sy/k frame it.
-  function tourView({ yaw, rise: r, sx, sy, k }) {
+  function tourView({ yaw, rise: r, sx, sy, k, gather: g }) {
     if (yaw != null) turnT = yaw;
+    if (g != null) gather = isReduced() ? 1 : g;
     if (r != null) riseT = r;
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
     need = true;

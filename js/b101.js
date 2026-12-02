@@ -168,7 +168,7 @@ function frame() {
   // The camera walks round the hall through the evening, and the hall rises from its plan.
   if (pel && pel.tourView && stepsOl) {
     const r = stepsOl.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
-    pel.tourView(reduce.matches ? { yaw: 0, rise: 1 } : { yaw: -0.55 + 1.25 * q, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
+    pel.tourView(reduce.matches ? { yaw: userYaw, rise: 1 } : { yaw: -0.55 + 1.25 * q + userYaw, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
   }
   covered = codas.some((c) => { const r = c.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
   run();
@@ -184,11 +184,12 @@ function frame() {
 // The house at the end of the evening: past the rivers the hall stands whole across the page, the camera far off,
 // and the rooms are named below it. A name lights its room on hover or focus; a click keeps the light on and opens
 // what the guide said about the room and where the site goes deeper.
-let inHouse = false, picked = null;
+let inHouse = false, picked = null, userYaw = 0;
+const veil = house && house.querySelector('.hz-veil');
 function houseFrame() {
   if (!pel || !house || !pel.tourLight) return;
   const r = house.getBoundingClientRect();
-  const on = r.top < vh * 0.5 && r.bottom > vh * 0.5;
+  const on = r.top < vh && r.bottom > vh * 0.3;
   if (on !== inHouse) {
     inHouse = on;
     pelRoot.classList.toggle('house', on);
@@ -197,9 +198,14 @@ function houseFrame() {
     if (on) { cur = null; pel.tourTo('house', picked); if (!tagRaf) tagRaf = requestAnimationFrame(placeTags); }
     else { pel.tourHot(null); pelRoot.style.setProperty('--fx', `${fx}px`); onStage = -1; fyT = null; requestAnimationFrame(frame); }
   }
-  if (!inHouse) return;
+  if (!inHouse) { if (pel.tourView) pel.tourView({ gather: 1 }); return; }
+  // The cloud gathers as the house comes up the screen: scattered when its top enters, whole when it reaches the top.
+  const g = smooth(clamp((vh - r.top) / (vh * 0.85)));
+  pel.tourView({ gather: g });
+  if (veil) veil.style.opacity = clamp(r.top / (vh * 0.25)).toFixed(3);   // a soft edge under the last river, gone once the house is up
+  if (tagBox) { tagBox.style.opacity = clamp((g - 0.85) / 0.15).toFixed(3); tagBox.style.visibility = g > 0.85 ? '' : 'hidden'; }
   const y0 = headH + stripH + 8;
-  const top = Math.round(clamp(houseIn.getBoundingClientRect().top, y0 + 120, vh * 0.75));
+  const top = Math.round(clamp(houseIn.getBoundingClientRect().top, y0 + 120, vh - 8));
   fy = fyT = top;
   pelRoot.style.setProperty('--fx', '0px');
   pelRoot.style.setProperty('--fy', `${top}px`);
@@ -268,10 +274,22 @@ const nearest = (x, y) => {
   return best;
 };
 const onBuilding = (e) => inHouse && !e.target.closest('.ev-house-in, .hz-t') && e.clientY < fy;
+// Turn the house by hand: a sideways drag on the drawing turns it round; a tap that did not move is still a tap.
+let drag = null, dragged = false;
+if (house) {
+  house.addEventListener('pointerdown', (e) => { if (!onBuilding(e) || e.button > 0) return; drag = { x: e.clientX, id: e.pointerId, moved: 0 }; dragged = false; });
+  house.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
+    if (drag.moved > 6) { if (!dragged) { dragged = true; try { house.setPointerCapture(drag.id); } catch (err) { /* already released */ } house.classList.add('turning'); } userYaw += dx * 0.006; requestAnimationFrame(frame); }
+  });
+  const end = () => { if (drag) { try { house.releasePointerCapture(drag.id); } catch (err) { /* not captured */ } } drag = null; house.classList.remove('turning'); };
+  house.addEventListener('pointerup', end); house.addEventListener('pointercancel', end);
+}
 if (house) {
   house.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const s = onBuilding(e) ? nearest(e.clientX, e.clientY) : null; house.classList.toggle('near', !!s); if (!e.target.closest('.hz-t')) hotTag(s); });
   house.addEventListener('pointerleave', () => { house.classList.remove('near'); hotTag(null); });
-  house.addEventListener('click', (e) => { if (!onBuilding(e)) return; const s = nearest(e.clientX, e.clientY); if (s) pick(s); });
+  house.addEventListener('click', (e) => { if (dragged) { dragged = false; return; } if (!onBuilding(e)) return; const s = nearest(e.clientX, e.clientY); if (s) pick(s); });
 }
 
 // The contents (and the house's own links back into the guide) jump to the start of a step, where its row has not
