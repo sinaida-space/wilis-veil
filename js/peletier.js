@@ -912,7 +912,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       c = { ...c, sx: frameV.sx, sy: frameV.sy, f: (Math.atan(Math.tan((c.f * Math.PI) / 360) / frameV.k) * 360) / Math.PI };
     }
     const m = matrices(c, w / h); VP = m.M; basis = m;
-    const dark = sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
+    const dark = tour && !isLight() ? 1 : sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
     const decay = still || fresh ? 0 : (anim ? (phase === 'rising' ? 0.9 : 0.86) : 0.5);
