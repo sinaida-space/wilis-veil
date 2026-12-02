@@ -203,14 +203,14 @@ function houseFrame() {
   const g = smooth(clamp((vh - r.top) / (vh * 0.85)));
   pel.tourView({ gather: g });
   if (veil) veil.style.opacity = clamp(r.top / (vh * 0.25)).toFixed(3);   // a soft edge under the last river, gone once the house is up
-  if (tagBox) { tagBox.style.opacity = clamp((g - 0.85) / 0.15).toFixed(3); tagBox.style.visibility = g > 0.85 ? '' : 'hidden'; }
+  if (tagBox) { tagBox.style.opacity = clamp((g - 0.85) / 0.15).toFixed(3); tagBox.style.visibility = g > 0.85 ? '' : 'hidden'; tagBox.classList.toggle('in', g > 0.97); }
   const y0 = headH + stripH + 8;
   const top = Math.round(clamp(houseIn.getBoundingClientRect().top, y0 + 120, vh - 8));
   fy = fyT = top;
   pelRoot.style.setProperty('--fx', '0px');
   pelRoot.style.setProperty('--fy', `${top}px`);
   const gutter = frameBox ? vw - frameBox.x1 : 24;
-  pel.tourView({ sx: 0, sy: 1 - top / vh - 0.25 * (top - y0) / vh, k: Math.min(0.9 * vw / (2.5 * vh), (top - y0) / vh * 0.8) });   // the house is about 2.5 times as wide as k * the height: it fits the width, or the field's height
+  pel.tourView({ sx: 0, sy: 1 - top / vh - 0.25 * (top - y0) / vh, k: Math.min(0.9 * vw / ((narrow.matches ? 1.8 : 2.5) * vh), (top - y0) / vh * 0.8) });   // the house is about 2.5 times as wide as k * the height: it fits the width, or the field's height
 }
 // The rooms on callouts, as on the contents page: a dot on the room, a leader up to its name. Each name is a button;
 // the building itself answers too, the nearest room to the pointer lighting up.
@@ -228,69 +228,53 @@ const tags = !tagBox ? [] : ROOMS.map(([sec, name, p, lift]) => {
   el.setAttribute('aria-expanded', 'false'); el.setAttribute('aria-controls', `hz-${sec}`);
   const ln = document.createElementNS(SVGNS, 'line'), dot = document.createElementNS(SVGNS, 'circle');
   dot.setAttribute('r', '2.5'); leads.append(ln, dot); tagBox.append(el);
+  const i = ROOMS.findIndex((r) => r[0] === sec); [el, ln, dot].forEach((n) => n.style.setProperty('--i', i));
   return { sec, p, lift, el, ln, dot, at: null };
 });
 if (leads) tagBox.prepend(leads);
 let tagRaf = 0;
-// The corners of the building, to find where the drawing stands on the screen.
-const BOX = [];
-for (const x of [-16, 16]) for (const y of [0, 30]) for (const z of [-42, 50]) BOX.push([x, y, z]);
-// The names stand like the annotations of an architect's drawing: in two straight rows, one above the building and
-// one below it, each on a straight leader down or up to its room. A row keeps its order from left to right and its
-// names never touch; nothing else moves them, so each name stays with its room as the house turns.
+// Each name hangs over its own room on a short upright leader, like the annotations of an architect's drawing. The
+// leaders differ in length, so neighbouring names stand at different heights; the name turns with its room and eases
+// after it, and only flips below the room when the room comes too close to the top of the page.
 function placeTags() {
   tagRaf = 0;
   if (!inHouse || !pel || !pel.tourProject) return;
   const off = pelRoot.getBoundingClientRect().top;   // the hall leaves the screen with the end of the page
-  const hr = house.getBoundingClientRect(), y0 = headH + stripH + 12, gutter = 12, gap = 14, sp = 8;
-  const corners = BOX.map((p) => pel.tourProject(p)).filter(Boolean);
-  if (!corners.length) return void (tagRaf = requestAnimationFrame(placeTags));
-  const top = Math.min(...corners.map((c) => c[1])) + off, bot = Math.max(...corners.map((c) => c[1])) + off;
-  const mid = (top + bot) / 2, limit = (houseIn ? houseIn.getBoundingClientRect().top : vh) - 8;
-  const rows = { up: [], down: [] };
+  const hr = house.getBoundingClientRect(), y0 = headH + stripH + 12, gutter = 12, gap = 4;
+  const limit = (houseIn ? houseIn.getBoundingClientRect().top : vh) - 8, scale = narrow.matches ? 0.6 : 1;
+  const ease = reduce.matches ? 1 : 0.22;
   for (const t of tags) {
     const a = pel.tourProject(t.p);
     t.at = a ? [a[0], a[1] + off] : null;
-    const vis = !!t.at && t.at[1] < limit;
+    const vis = !!t.at && t.at[1] > y0 && t.at[1] < vh - 8 && t.at[0] > 0 && t.at[0] < vw;   // on screen, even low over the caption
     t.el.hidden = !vis; t.ln.style.display = t.dot.style.display = vis ? '' : 'none';
-    if (!vis) continue;
+    if (!vis) { t.cur = null; continue; }
     t.w = t.el.offsetWidth; t.h = t.el.offsetHeight;
-    (t.at[1] > mid && bot + gap + t.h < limit ? rows.down : rows.up).push(t);
+    const len = t.lift * scale;
+    // Up unless the name would meet the header; back up only once there is clear room again (no flicker at the edge).
+    const upRoom = t.at[1] - len - t.h - gap - y0;
+    if (t.down == null) t.down = upRoom < 0;
+    else if (t.down && upRoom > 12) t.down = false;
+    else if (!t.down && upRoom < 0) t.down = true;
+    t.tx = Math.min(Math.max(t.at[0] - t.w / 2, gutter), vw - gutter - t.w);
+    t.ty = t.down ? t.at[1] + len + gap : t.at[1] - len - gap - t.h;
   }
-  // A row that does not fit the width hands its nearest-to-middle names to the other row, then wraps outward.
-  const room = vw - 2 * gutter, width = (r) => r.reduce((a, t) => a + t.w + sp, -sp);
-  const downOk = (t) => bot + gap + t.h < limit;
-  for (let n = 0; n < tags.length && width(rows.up) > room; n++) {
-    const c = rows.up.filter(downOk).sort((a, b) => b.at[1] - a.at[1])[0];
-    if (!c || width(rows.down) + c.w + sp > room) break;
-    rows.up.splice(rows.up.indexOf(c), 1); rows.down.push(c);
+  // Two names that would touch: the later one steps further out along its own leader, so neither covers the other.
+  const shown = tags.filter((t) => t.at && !t.el.hidden), placed = [], m = 6;
+  const hit = (t) => placed.find((a) => t.tx < a.tx + a.w + m && a.tx < t.tx + t.w + m && t.ty < a.ty + a.h + m && a.ty < t.ty + t.h + m);
+  for (const t of shown) {
+    for (let n = 0, a; n < placed.length && (a = hit(t)); n++) t.ty = t.down ? a.ty + a.h + m : a.ty - t.h - m;
+    placed.push(t);
   }
-  for (let n = 0; n < tags.length && width(rows.down) > room; n++) {
-    const c = rows.down.slice().sort((a, b) => a.at[1] - b.at[1])[0];
-    if (width(rows.up) + c.w + sp > room) break;
-    rows.down.splice(rows.down.indexOf(c), 1); rows.up.push(c);
-  }
-  for (const [side, r] of Object.entries(rows)) {
-    r.sort((a, b) => a.at[0] - b.at[0]);
-    const lines = [[]];
-    for (const t of r) { const l = lines[lines.length - 1]; if (l.length && width(l) + sp + t.w > room) lines.push([t]); else l.push(t); }
-    lines.forEach((l, k) => {
-      for (const t of l) {
-        t.y = side === 'up' ? Math.max(y0 + (t.h + sp) * (lines.length - 1 - k), top - gap - (t.h + sp) * k - t.h) : bot + gap + (t.h + sp) * k;
-        t.x = t.at[0] - t.w / 2;
-      }
-      for (let i = 0; i < l.length; i++) l[i].x = Math.max(l[i].x, gutter, i ? l[i - 1].x + l[i - 1].w + sp : -Infinity);
-      for (let i = l.length - 1; i >= 0; i--) l[i].x = Math.min(l[i].x, vw - gutter - l[i].w, i < l.length - 1 ? l[i + 1].x - l[i].w - sp : Infinity);
-    });
-    for (const t of r) {
-      const gone = t.at[1] < y0 || t.y + t.h > limit;   // its room gone up with the page, or the name under the caption
-      t.el.hidden = gone; t.ln.style.display = t.dot.style.display = gone ? 'none' : '';
-      if (gone) continue;
-      t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${(t.y - hr.top).toFixed(1)}px)`;
-      const lx = Math.min(Math.max(t.at[0], t.x + 6), t.x + t.w - 6), ly = side === 'up' ? t.y + t.h : t.y;
-      t.ln.setAttribute('x1', t.at[0]); t.ln.setAttribute('y1', t.at[1] - hr.top); t.ln.setAttribute('x2', lx); t.ln.setAttribute('y2', ly - hr.top);
-      t.dot.setAttribute('cx', t.at[0]); t.dot.setAttribute('cy', t.at[1] - hr.top);
-    }
+  for (const t of shown) {
+    const tx = t.tx, ty = t.ty;
+    if (!t.cur) t.cur = [tx, ty];
+    t.cur[0] += (tx - t.cur[0]) * ease; t.cur[1] += (ty - t.cur[1]) * ease;
+    const [x, y] = t.cur;
+    t.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - hr.top).toFixed(1)}px)`;
+    const lx = Math.min(Math.max(t.at[0], x + 6), x + t.w - 6), ly = t.down ? y - gap : y + t.h + gap;
+    t.ln.setAttribute('x1', t.at[0]); t.ln.setAttribute('y1', t.at[1] - hr.top); t.ln.setAttribute('x2', lx); t.ln.setAttribute('y2', ly - hr.top);
+    t.dot.setAttribute('cx', t.at[0]); t.dot.setAttribute('cy', t.at[1] - hr.top);
   }
   tagRaf = requestAnimationFrame(placeTags);   // the camera eases and turns: the names follow it while the house is on screen
 }
