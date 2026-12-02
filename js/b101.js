@@ -10,6 +10,9 @@ const steps = [...document.querySelectorAll('.ev-step')];
 const codas = [...document.querySelectorAll('.ev-coda')];
 const blocks0 = [...steps, ...codas];
 const ev = document.querySelector('.ev');
+const stepsOl = document.querySelector('.ev-steps');
+const house = document.querySelector('.ev-house');
+const houseIn = house && house.querySelector('.ev-house-in');
 const pelRoot = document.querySelector('.ev-pel');
 const title = document.querySelector('.b101-title');
 const toc = document.querySelector('.b101-toc');
@@ -36,8 +39,16 @@ const show = (li) => {
 };
 if (pel && steps.length) {
   show(steps[0]);
-  new IntersectionObserver((es) => pel.tourOn(es[0].isIntersecting && !document.hidden)).observe(ev);
-  document.addEventListener('visibilitychange', () => { const r = ev.getBoundingClientRect(); pel.tourOn(!document.hidden && r.bottom > 0 && r.top < innerHeight); });
+  new IntersectionObserver((es) => { evSeen = es[0].isIntersecting; run(); }).observe(ev);
+  document.addEventListener('visibilitychange', run);
+}
+
+// The hall draws only while some of it shows: not off screen, and not while a river on black covers it whole.
+let evSeen = true, covered = false, running = null;
+function run() {
+  if (!pel) return;
+  const on = evSeen && !covered && !document.hidden;
+  if (on !== running) { running = on; pel.tourOn(on); }
 }
 
 // The slight checkerboard: every other step one step to the right.
@@ -137,7 +148,7 @@ function frame() {
   // The block on stage: the one whose band holds the line just under the hall.
   let k = -1;
   for (const b of blocks) if (b.el.getBoundingClientRect().top <= b.stick + 40) k = b.i;
-  if (k !== onStage) {
+  if (k !== onStage && !inHouse) {
     onStage = k;
     const id = k >= 0 ? `#${blocks[k].el.id}` : '';
     tocItems.forEach((li) => { const on = !!id && li.querySelector('a').getAttribute('href') === id; li.classList.toggle('on', on); const a = li.querySelector('a'); if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
@@ -155,20 +166,63 @@ function frame() {
     if (pelRoot) pelRoot.style.opacity = clamp((t - 0.5) * 2).toFixed(3);   // the hall comes up once the contents have stepped aside
   }
   // The camera walks round the hall through the evening, and the hall rises from its plan.
-  if (pel && pel.tourView && ev) {
-    const r = ev.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
+  if (pel && pel.tourView && stepsOl) {
+    const r = stepsOl.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
     pel.tourView(reduce.matches ? { yaw: 0, rise: 1 } : { yaw: -0.55 + 1.25 * q, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
   }
+  covered = codas.some((c) => { const r = c.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
+  run();
+  houseFrame();
   // The title and the contents leave before the footer arrives.
   const off = foot && foot.getBoundingClientRect().top < vh * 1.1;
   // On a phone the rail is one line over the page; a still block (a poster grid) scrolls under it, so it steps away.
   const under = narrow.matches && blocks.some((b) => b.flat && b.el.getBoundingClientRect().top < vh * 0.4 && b.el.getBoundingClientRect().bottom > 0);
-  if (title) title.classList.toggle('off', off);
-  if (toc) toc.classList.toggle('off', off || under);
+  if (title) title.classList.toggle('off', off || inHouse);
+  if (toc) toc.classList.toggle('off', off || under || inHouse);
 }
 
-// The contents jump to the start of a step, where its row has not turned yet.
-if (toc) toc.addEventListener('click', (e) => {
+// The house at the end of the evening: past the rivers the hall stands whole across the page, the camera far off,
+// and the rooms are named below it. A name lights its room on hover or focus; a click keeps the light on and opens
+// what the guide said about the room and where the site goes deeper.
+let inHouse = false, picked = null;
+function houseFrame() {
+  if (!pel || !house || !pel.tourLight) return;
+  const r = house.getBoundingClientRect();
+  const on = r.top < vh * 0.5 && r.bottom > vh * 0.5;
+  if (on !== inHouse) {
+    inHouse = on;
+    pelRoot.classList.toggle('house', on);
+    tocItems.forEach((li) => { const a = li.querySelector('a'), me = a.getAttribute('href') === '#b101-house'; if (on) { li.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); } });
+    if (on) { cur = null; pel.tourTo('house', picked); }
+    else { pel.tourHot(null); pelRoot.style.setProperty('--fx', `${fx}px`); onStage = -1; fyT = null; requestAnimationFrame(frame); }
+  }
+  if (!inHouse) return;
+  const y0 = headH + stripH + 8;
+  const top = Math.round(clamp(houseIn.getBoundingClientRect().top, y0 + 120, vh * 0.75));
+  fy = fyT = top;
+  pelRoot.style.setProperty('--fx', '0px');
+  pelRoot.style.setProperty('--fy', `${top}px`);
+  const gutter = frameBox ? vw - frameBox.x1 : 24;
+  pel.tourView({ sx: 0, sy: 1 - top / vh - 0.25 * (top - y0) / vh, k: Math.min((vw - gutter * 2) / vw, (top - y0) / vh * (narrow.matches ? 1.7 : 1)) * 0.8 });   // the house is wide: on a phone its width sets the size
+}
+const zones = house ? [...house.querySelectorAll('.hz-b')] : [];
+zones.forEach((z) => {
+  const hot = (on) => () => { if (pel && pel.tourHot) pel.tourHot(on ? z.dataset.sec : null); };
+  z.addEventListener('pointerenter', hot(true)); z.addEventListener('pointerleave', hot(false));
+  z.addEventListener('focus', hot(true)); z.addEventListener('blur', hot(false));
+  z.addEventListener('click', () => {
+    const open = z.getAttribute('aria-expanded') !== 'true';
+    for (const x of zones) { const on = x === z && open; x.setAttribute('aria-expanded', String(on)); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }
+    picked = open ? z.dataset.sec : null;
+    if (pel && pel.tourLight) pel.tourLight(picked);
+    requestAnimationFrame(frame);
+    if (open) { const pn = document.getElementById(z.getAttribute('aria-controls')); requestAnimationFrame(() => pn.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' })); }
+  });
+});
+
+// The contents (and the house's own links back into the guide) jump to the start of a step, where its row has not
+// turned yet.
+const jump = (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const b = blocks.find((x) => `#${x.el.id}` === a.getAttribute('href')); if (!b) return;
   e.preventDefault();
@@ -176,7 +230,9 @@ if (toc) toc.addEventListener('click', (e) => {
   scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
   history.replaceState(null, '', a.getAttribute('href'));
   const h = b.el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-});
+};
+if (toc) toc.addEventListener('click', jump);
+if (house) house.addEventListener('click', jump);
 
 
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });

@@ -575,6 +575,7 @@ const TOUR_RISE = 0.45;   // halfway up: the plan's lines still drawn, the point
 const TOUR = Object.fromEntries(Object.entries({
   rue: [[0, 4, -36], 27], auditorium: [[0, 5, -4], 28], pit: [[0, 2, 7], 29], act1: [[0, 4, 18], 28],
   backstage: [[0, 14, 25], 26], act2: [[0, 4, 32], 28], foyer: [[0, 4, 45], 28], bows: [[0, 6, 4], 23],
+  house: [[0, 6, 4], 38],   // the whole house at the end of the evening, every room in view
 }).map(([k, [t, f]]) => [k, { e: t.map((v, i) => v + TOUR_OFF[i]), t, f, fog: 0.004 }]));
 export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour = false }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
@@ -1264,7 +1265,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
     need = true;
   }
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  // The house at the end of the evening: the camera stays, only the light moves from room to room.
+  const tourLight = (sec) => { room = sec || null; need = true; tourOn(true); };
+  const tourHot = (sec) => { hot = sec || null; need = true; tourOn(true); };
+  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */
