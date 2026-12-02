@@ -328,6 +328,16 @@ const PATHS = {
   rue: [HUB, { e: [0, 14, -16], t: [0, 9, -32], f: 54, fog: 0.008 }, { e: [0, 15, -30], t: [0, 7, -42], f: 56, fog: 0.008 }, { e: [6, 5, -52], t: [0, 9, -32], f: 58, fog: 0.008, room: 1 }],
 };
 // Flights stay under 3 s; any tap, key or wheel skips to the end of one.
+// A phone reads a room as a page under a band of the theatre (css .pel-room, top: 40vh). The camera flies up over the
+// hall and looks down on the room's own part of the building, framed into that band (BAND, the share of the screen).
+const BAND = 0.4;
+const TOP = {
+  pit: { e: [0, 17, -5], t: [0, 1, 7], f: 46, fog: 0.008, room: 1 },
+  auditorium: { e: [0, 44, 22], t: [0, 4, -6], f: 50, fog: 0.005, room: 1 },
+  backstage: { e: [-24, 42, 0], t: [0, 12, 24], f: 50, fog: 0.005, room: 1 },
+  rue: { e: [0, 30, -70], t: [0, 6, -36], f: 50, fog: 0.004, room: 1 },
+};
+const STACK = matchMedia('(max-width: 720px), (orientation: portrait) and (max-width: 900px)');   // the same query as css/main.css
 const DUR = { rise: 2.8, act: 1.6, foyer: 2.6, archive: 2.6, auditorium: 2.5, pit: 2.4, backstage: 2.6, rue: 2.8 };
 const RISE = (u) => sm(0.02, 0.8, u);   // the building is up a little before the camera lands
 const PAPER = [0.949, 0.941, 0.925], VOID = [0.018, 0.019, 0.022];   // the page, and the hall's dark air at night
@@ -669,6 +679,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
       }
+      const tc = e.target.closest('[data-toc]');
+      if (tc) { const t = s.querySelector(`#pel-${k}-${tc.dataset.toc}`); if (t) t.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' }); return; }
       if (e.target.closest('[data-find]')) { findStart(s); return; }
       const pk = e.target.closest('[data-pick]');
       if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
@@ -709,8 +721,57 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     res.textContent = right ? PIT_UI.right : PIT_UI.wrong(MOTIF_NAME[findOrder[i]], PHRASE[at]);
     dispatchEvent(new CustomEvent('wv:theme', { detail: { pick: findOrder[i], right } }));
   }
+  // A phone: the whole room as one page, every spread in turn, a row of its headings to jump along (css .pel-room.stack).
+  function renderStack(k) {
+    const P = secPanels[k], d = P.data, box = P.el.querySelector('.pel-sp');
+    P.el.classList.add('stack');
+    P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
+    P.el.querySelector('.pel-sec-nav').hidden = true;
+    const one = P.el.querySelector('.pel-fig'); if (one) one.hidden = true;
+    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); box.before(P.plan.el); }
+    box.textContent = '';
+    const heads = d.spreads.map((sp, i) => [sp.h, i]).filter(([h]) => h);
+    if (heads.length > 1) {
+      const toc = document.createElement('ol'); toc.className = 'pel-toc'; toc.setAttribute('aria-label', 'In this room');
+      for (const [h, i] of heads) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.toc = i; b.textContent = h; li.appendChild(b); toc.appendChild(li); }
+      box.appendChild(toc);
+    }
+    d.spreads.forEach((sp, i) => {
+      const sec = document.createElement('section'); sec.className = 'pel-st'; sec.id = `pel-${k}-${i}`;
+      if (sp.h) { const h = document.createElement('h4'); h.textContent = sp.h; sec.appendChild(h); }
+      const m = mediaFor(k, sp, i);
+      if (m) {
+        const f = document.createElement('figure'), im = new Image(), cap = document.createElement('figcaption');
+        f.className = 'pel-stfig'; im.loading = 'lazy'; im.decoding = 'async'; im.alt = m.alt || ''; im.src = m.src;
+        cap.textContent = [m.caption, m.credit].filter(Boolean).join('. '); f.append(im, cap); sec.appendChild(f);
+      }
+      const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
+      for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); sec.appendChild(p); }
+      if (sp.sources && sp.sources.length) {
+        const ul = document.createElement('ul'); ul.className = 'pel-srcs';
+        for (const so of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = so.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${so.t} ↗`; li.appendChild(a); ul.appendChild(li); }
+        sec.appendChild(ul);
+      }
+      box.appendChild(sec);
+    });
+    if (!P.spy) {   // the heading of the spread in view is the one marked in the row
+      P.spy = () => {
+        const row = P.el.querySelector('.pel-toc'); if (!row) return;
+        const edge = row.getBoundingClientRect().bottom + 8; let cur = null;
+        for (const b of row.querySelectorAll('[data-toc]')) { const t = P.el.querySelector(`#pel-${k}-${b.dataset.toc}`); if (t && t.getBoundingClientRect().top <= edge) cur = b; }
+        if (!cur) cur = row.querySelector('[data-toc]');
+        for (const b of row.querySelectorAll('[data-toc]')) b.setAttribute('aria-current', String(b === cur));
+        if (cur && cur.dataset.on !== '1') { row.querySelectorAll('[data-on]').forEach((b) => delete b.dataset.on); cur.dataset.on = '1'; row.scrollTo({ left: cur.offsetLeft - 16, behavior: isReduced() ? 'auto' : 'smooth' }); }
+      };
+      P.el.addEventListener('scroll', P.spy, { passive: true });
+    }
+    P.spy();
+  }
+  STACK.addEventListener('change', () => Object.keys(secPanels).forEach((k) => renderSec(k)));
   function renderSec(k) {
     const P = secPanels[k], d = P.data; if (!d) return;
+    if (STACK.matches) { renderStack(k); return; }
+    P.el.classList.remove('stack');
     const sp = d.spreads[P.i] || {}, box = P.el.querySelector('.pel-sp'), n = d.spreads.length;
     P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
     box.textContent = '';
@@ -819,13 +880,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
   function roomShift() {
+    if (STACK.matches) return { sx: 0, sy: 1 - BAND };   // the room's part of the hall in the band over the page
     if (portrait()) return { sx: 0, sy: 0.4 };
     const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
     const col = (W - 2 * g - 11 * 24) / 12, P = W - g - (3 * col + 48);   // the panel takes grid columns 10 to 12 (css .pel-room)
     return { sx: (L + P) / W - 1, sy: 0 };
   }
   const keysFor = (name) => {
-    const k = PATHS[name].map((key) => (key === HUB ? hubKey() : key));
+    const k = STACK.matches && TOP[name] ? [hubKey(), TOP[name]] : PATHS[name].map((key) => (key === HUB ? hubKey() : key));
     if (name === 'rise') { k[0] = planKey(); if (portrait()) k.splice(4, 2); }
     const last = k[k.length - 1];
     if (last.room) k[k.length - 1] = { ...last, ...roomShift() };

@@ -436,7 +436,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
   .pel.risen .pel-rooms ul { border-top: 0; }
   .pel.risen .pel-rooms button { padding: 7px 0; font-size: 12px; }
-  .pel-room { top: 14vh; left: 0; right: 0; bottom: 0; width: auto; max-height: none;   /* a full page under a band of the scene, never a half sheet */ padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pel-room { top: 40vh; left: 0; right: 0; bottom: 0; width: auto; max-height: none;   /* the page under a band of the theatre, framed on the room (js/peletier.js BAND) */ padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pel-word { font-size: 44px; }
 }
 
@@ -1439,7 +1439,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .pel-room { top: calc(var(--g) + 28px); }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
   body:has(.pel:not([hidden])) .shell { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
-  .pel-room { top: 14vh; }   /* see the mobile room rule above: a full page under a band of the scene */
+  .pel-room { top: 40vh; }   /* see the mobile room rule above: the page under a band of the theatre */
 }
 
 /* Your Giselle: a ring of light runs round the button when a question card has just kept an answer in it. */
@@ -1724,3 +1724,18 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   .doc-rail a.on::before { content: ""; position: absolute; left: 4px; top: 0.75em; width: 6px; height: 6px; background: currentColor; }
 }
 @media (min-width: 1200px) and (prefers-reduced-motion: reduce) { .doc-rail, .doc-rail a { transition: none; } }
+
+/* A phone: the room as one page (js/peletier.js renderStack). The headings run in a row that scrolls sideways and
+   stays at the top of the page; the spreads follow one after another. */
+.pel-room.stack .pel-toc { position: sticky; top: -10px; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0 -16px 20px; padding: 10px 16px; background: var(--pp); border-bottom: 1px solid var(--pi); scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+.pel-room.stack .pel-toc::-webkit-scrollbar { display: none; }
+.pel-room.stack .pel-toc li { flex: 0 0 auto; scroll-snap-align: start; }
+.pel-room.stack .pel-toc button { min-height: 44px; padding: 0 14px; border: 1px solid var(--pi); background: none; color: var(--pi); font: 600 13px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.pel-room.stack .pel-toc button[aria-current="true"] { background: var(--pi); color: var(--pp); }
+.pel-room.stack .pel-st { scroll-margin-top: 72px; margin: 0 0 32px; }
+.pel-room.stack .pel-st h4 { margin: 0 0 12px; font-size: 19px; line-height: 24px; font-weight: 700; border-top: 1px solid var(--pi); padding-top: 10px; }
+.pel-room.stack .pel-st p { margin: 0 0 12px; font-size: 16px; line-height: 24px; hyphens: auto; text-wrap: pretty; }
+.pel-room.stack .pel-stfig { margin: 0 0 14px; }
+.pel-room.stack .pel-stfig img { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; background: #e2e0db; filter: grayscale(1) contrast(1.04); }
+.pel-room.stack .pel-stfig figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (prefers-reduced-motion: reduce) { html:not(.full) .pel-room.stack .pel-toc { scroll-behavior: auto; } }
