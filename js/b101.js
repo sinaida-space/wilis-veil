@@ -184,7 +184,7 @@ function frame() {
 // The house at the end of the evening: past the rivers the hall stands whole across the page, the camera far off,
 // and the rooms are named below it. A name lights its room on hover or focus; a click keeps the light on and opens
 // what the guide said about the room and where the site goes deeper.
-let inHouse = false, picked = null, userYaw = 0;
+let inHouse = false, picked = null, userYaw = 0, userTilt = 0;
 const veil = house && house.querySelector('.hz-veil');
 function houseFrame() {
   if (!pel || !house || !pel.tourLight) return;
@@ -195,8 +195,8 @@ function houseFrame() {
     pelRoot.classList.toggle('house', on);
     tocItems.forEach((li) => { const a = li.querySelector('a'), me = a.getAttribute('href') === '#b101-house'; if (on) { li.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); } });
     house.classList.toggle('live', on);
-    if (on) { cur = null; pel.tourTo('house', picked); if (!tagRaf) tagRaf = requestAnimationFrame(placeTags); }
-    else { pel.tourHot(null); pelRoot.style.setProperty('--fx', `${fx}px`); onStage = -1; fyT = null; requestAnimationFrame(frame); }
+    if (on) { cur = null; pel.tourTo('house', picked); if (!tagRaf) tagRaf = requestAnimationFrame(placeTags); if (!reduce.matches && !spinRaf) { idleAt = performance.now(); spinRaf = requestAnimationFrame(spin); } }
+    else { pel.tourHot(null); userTilt = 0; pel.tourView({ tilt: 0, hand: false }); pelRoot.style.setProperty('--fx', `${fx}px`); onStage = -1; fyT = null; requestAnimationFrame(frame); }
   }
   if (!inHouse) { if (pel.tourView) pel.tourView({ gather: 1 }); return; }
   // The cloud gathers as the house comes up the screen: scattered when its top enters, whole when it reaches the top.
@@ -232,24 +232,65 @@ const tags = !tagBox ? [] : ROOMS.map(([sec, name, p, lift]) => {
 });
 if (leads) tagBox.prepend(leads);
 let tagRaf = 0;
+// The corners of the building, to find where the drawing stands on the screen.
+const BOX = [];
+for (const x of [-16, 16]) for (const y of [0, 30]) for (const z of [-42, 50]) BOX.push([x, y, z]);
+// The names stand like the annotations of an architect's drawing: in two straight rows, one above the building and
+// one below it, each on a straight leader down or up to its room. A row keeps its order from left to right and its
+// names never touch; nothing else moves them, so each name stays with its room as the house turns.
 function placeTags() {
   tagRaf = 0;
   if (!inHouse || !pel || !pel.tourProject) return;
-  const hr = house.getBoundingClientRect(), y0 = headH + stripH + 12, gutter = 12, placed = [];
-  for (const t of [...tags].sort((a, b) => b.lift - a.lift)) {
+  const off = pelRoot.getBoundingClientRect().top;   // the hall leaves the screen with the end of the page
+  const hr = house.getBoundingClientRect(), y0 = headH + stripH + 12, gutter = 12, gap = 14, sp = 8;
+  const corners = BOX.map((p) => pel.tourProject(p)).filter(Boolean);
+  if (!corners.length) return void (tagRaf = requestAnimationFrame(placeTags));
+  const top = Math.min(...corners.map((c) => c[1])) + off, bot = Math.max(...corners.map((c) => c[1])) + off;
+  const mid = (top + bot) / 2, limit = (houseIn ? houseIn.getBoundingClientRect().top : vh) - 8;
+  const rows = { up: [], down: [] };
+  for (const t of tags) {
     const a = pel.tourProject(t.p);
-    t.at = a;
-    const vis = !!a && a[1] < fy - 8 && a[1] > y0;
+    t.at = a ? [a[0], a[1] + off] : null;
+    const vis = !!t.at && t.at[1] < limit;
     t.el.hidden = !vis; t.ln.style.display = t.dot.style.display = vis ? '' : 'none';
     if (!vis) continue;
-    const w = t.el.offsetWidth, h = t.el.offsetHeight;
-    let x = Math.min(Math.max(a[0] - w / 2, gutter), vw - gutter - w), y = Math.max(a[1] - t.lift - h, y0);
-    for (let pass = 0; pass < 3; pass++) for (const r of placed) if (x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + r.h + 6 && y + h + 6 > r.y) y = Math.max(y0, r.y - h - 6);
-    placed.push({ x, y, w, h });
-    t.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - hr.top).toFixed(1)}px)`;
-    const lx = Math.min(Math.max(a[0], x + 4), x + w - 4);
-    t.ln.setAttribute('x1', a[0]); t.ln.setAttribute('y1', a[1] - hr.top); t.ln.setAttribute('x2', lx); t.ln.setAttribute('y2', y + h - hr.top);
-    t.dot.setAttribute('cx', a[0]); t.dot.setAttribute('cy', a[1] - hr.top);
+    t.w = t.el.offsetWidth; t.h = t.el.offsetHeight;
+    (t.at[1] > mid && bot + gap + t.h < limit ? rows.down : rows.up).push(t);
+  }
+  // A row that does not fit the width hands its nearest-to-middle names to the other row, then wraps outward.
+  const room = vw - 2 * gutter, width = (r) => r.reduce((a, t) => a + t.w + sp, -sp);
+  const downOk = (t) => bot + gap + t.h < limit;
+  for (let n = 0; n < tags.length && width(rows.up) > room; n++) {
+    const c = rows.up.filter(downOk).sort((a, b) => b.at[1] - a.at[1])[0];
+    if (!c || width(rows.down) + c.w + sp > room) break;
+    rows.up.splice(rows.up.indexOf(c), 1); rows.down.push(c);
+  }
+  for (let n = 0; n < tags.length && width(rows.down) > room; n++) {
+    const c = rows.down.slice().sort((a, b) => a.at[1] - b.at[1])[0];
+    if (width(rows.up) + c.w + sp > room) break;
+    rows.down.splice(rows.down.indexOf(c), 1); rows.up.push(c);
+  }
+  for (const [side, r] of Object.entries(rows)) {
+    r.sort((a, b) => a.at[0] - b.at[0]);
+    const lines = [[]];
+    for (const t of r) { const l = lines[lines.length - 1]; if (l.length && width(l) + sp + t.w > room) lines.push([t]); else l.push(t); }
+    lines.forEach((l, k) => {
+      for (const t of l) {
+        t.y = side === 'up' ? Math.max(y0 + (t.h + sp) * (lines.length - 1 - k), top - gap - (t.h + sp) * k - t.h) : bot + gap + (t.h + sp) * k;
+        t.x = t.at[0] - t.w / 2;
+      }
+      for (let i = 0; i < l.length; i++) l[i].x = Math.max(l[i].x, gutter, i ? l[i - 1].x + l[i - 1].w + sp : -Infinity);
+      for (let i = l.length - 1; i >= 0; i--) l[i].x = Math.min(l[i].x, vw - gutter - l[i].w, i < l.length - 1 ? l[i + 1].x - l[i].w - sp : Infinity);
+    });
+    for (const t of r) {
+      const gone = t.at[1] < y0 || t.y + t.h > limit;   // its room gone up with the page, or the name under the caption
+      t.el.hidden = gone; t.ln.style.display = t.dot.style.display = gone ? 'none' : '';
+      if (gone) continue;
+      t.el.style.transform = `translate(${t.x.toFixed(1)}px, ${(t.y - hr.top).toFixed(1)}px)`;
+      const lx = Math.min(Math.max(t.at[0], t.x + 6), t.x + t.w - 6), ly = side === 'up' ? t.y + t.h : t.y;
+      t.ln.setAttribute('x1', t.at[0]); t.ln.setAttribute('y1', t.at[1] - hr.top); t.ln.setAttribute('x2', lx); t.ln.setAttribute('y2', ly - hr.top);
+      t.dot.setAttribute('cx', t.at[0]); t.dot.setAttribute('cy', t.at[1] - hr.top);
+    }
   }
   tagRaf = requestAnimationFrame(placeTags);   // the camera eases and turns: the names follow it while the house is on screen
 }
@@ -273,17 +314,35 @@ const nearest = (x, y) => {
   for (const t of tags) { if (!t.at || t.el.hidden) continue; const d = Math.hypot(t.at[0] - x, t.at[1] - y); if (d < d0) { d0 = d; best = t.sec; } }
   return best;
 };
-const onBuilding = (e) => inHouse && !e.target.closest('.ev-house-in, .hz-t') && e.clientY < fy;
-// Turn the house by hand: a sideways drag on the drawing turns it round; a tap that did not move is still a tap.
-let drag = null, dragged = false;
+const onBuilding = (e) => inHouse && !e.target.closest('.ev-house-in, .hz-t') && e.clientY < (houseIn ? houseIn.getBoundingClientRect().top : vh);
+// Turn the house by hand: a drag turns it round and tilts it (a finger only turns it, so the page still scrolls),
+// a flick keeps it turning a while, and left alone it turns slowly by itself. A tap that did not move is still a tap.
+let drag = null, dragged = false, vYaw = 0, vTilt = 0, idleAt = 0, spinRaf = 0, spinT = 0;
+const steer = () => pel && pel.tourView && pel.tourView({ yaw: 0.7 + userYaw, tilt: userTilt, hand: true });
+function spin(t) {
+  spinRaf = 0;
+  if (!inHouse || document.hidden) { spinT = 0; return; }
+  const dt = spinT ? Math.min(0.05, (t - spinT) / 1000) : 0; spinT = t;
+  if (!drag) {
+    userYaw += vYaw; userTilt = Math.min(0.9, Math.max(-0.5, userTilt + vTilt));
+    vYaw *= 0.94; vTilt *= 0.9;
+    if (Math.abs(vYaw) < 1e-4 && t - idleAt > 2500) userYaw += 0.06 * dt;   // a turntable, slow enough to read the names
+    steer();
+  }
+  spinRaf = requestAnimationFrame(spin);
+}
 if (house) {
-  house.addEventListener('pointerdown', (e) => { if (!onBuilding(e) || e.button > 0) return; drag = { x: e.clientX, id: e.pointerId, moved: 0 }; dragged = false; });
+  house.addEventListener('pointerdown', (e) => { if (!onBuilding(e) || e.button > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0, touch: e.pointerType === 'touch' }; dragged = false; vYaw = vTilt = 0; idleAt = performance.now(); });
   house.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx);
-    if (drag.moved > 6) { if (!dragged) { dragged = true; try { house.setPointerCapture(drag.id); } catch (err) { /* already released */ } house.classList.add('turning'); } userYaw += dx * 0.006; requestAnimationFrame(frame); }
+    const dx = e.clientX - drag.x, dy = drag.touch ? 0 : e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved > 6) {
+      if (!dragged) { dragged = true; try { house.setPointerCapture(drag.id); } catch (err) { /* already released */ } house.classList.add('turning'); }
+      vYaw = dx * 0.006; vTilt = dy * 0.004; userYaw += vYaw; userTilt = Math.min(0.9, Math.max(-0.5, userTilt + vTilt));
+      idleAt = performance.now(); steer();
+    }
   });
-  const end = () => { if (drag) { try { house.releasePointerCapture(drag.id); } catch (err) { /* not captured */ } } drag = null; house.classList.remove('turning'); };
+  const end = () => { if (drag) { try { house.releasePointerCapture(drag.id); } catch (err) { /* not captured */ } } drag = null; idleAt = performance.now(); house.classList.remove('turning'); };
   house.addEventListener('pointerup', end); house.addEventListener('pointercancel', end);
 }
 if (house) {

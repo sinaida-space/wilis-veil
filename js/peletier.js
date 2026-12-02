@@ -846,7 +846,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   };
 
   const TURN = 0;   // a page turn leaves the camera still (the swing read as motion for its own sake)
-  let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null, gather = 1;
+  let turnT = 0, turnV = 0, tiltT = 0, tiltV = 0, hand = false, frameT = null, frameV = null, riseT = null, gather = 1;
+  // Tilt: the eye climbs or sinks round the target, from almost level to almost straight above.
+  function tilt(c, a) {
+    if (!a) return c;
+    const d = sub(c.e, c.t), hl = Math.hypot(d[0], d[2]) || 1e-6, R = Math.hypot(hl, d[1]);
+    const el = Math.min(1.45, Math.max(0.06, Math.atan2(d[1], hl) + a)), k = (R * Math.cos(el)) / hl;
+    return { ...c, e: [c.t[0] + d[0] * k, c.t[1] + R * Math.sin(el), c.t[2] + d[2] * k] };
+  }
   function orbit(c, a) {
     if (!a) return c;
     const d = sub(c.e, c.t), cs = Math.cos(a), sn = Math.sin(a);
@@ -894,8 +901,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     resize(); targets(cv.width, cv.height);
     const w = cv.width, h = cv.height, fd = level === 0 ? 3 : 2, fw = Math.max(1, Math.round(w / fd)), fh = Math.max(1, Math.round(h / fd));
     // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
-    turnV += (turnT - turnV) * (isReduced() ? 1 : 0.05); if (Math.abs(turnT - turnV) > 1e-4) need = true;
-    let c = orbit(cam, turnV);
+    const tq = isReduced() ? 1 : hand ? 0.25 : 0.05;   // in the hand the house follows the fingers closely
+    turnV += (turnT - turnV) * tq; if (Math.abs(turnT - turnV) > 1e-4) need = true;
+    tiltV += (tiltT - tiltV) * tq; if (Math.abs(tiltT - tiltV) > 1e-4) need = true;
+    let c = tilt(orbit(cam, turnV), tiltV);
     if (tour && frameT) {   // the evening: the hall framed in its own field of the page, clear of the text
       const q = isReduced() ? 1 : 0.06;
       for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) need = true; }
@@ -1271,8 +1280,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
 
   // The page steers the evening: yaw turns the camera round the hall, rise builds it from the plan, sx/sy/k frame it.
-  function tourView({ yaw, rise: r, sx, sy, k, gather: g }) {
+  function tourView({ yaw, tilt: tl, hand: hd, rise: r, sx, sy, k, gather: g }) {
     if (yaw != null) turnT = yaw;
+    if (tl != null) tiltT = tl;
+    if (hd != null) hand = hd;
     if (g != null) gather = isReduced() ? 1 : g;
     if (r != null) riseT = r;
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
