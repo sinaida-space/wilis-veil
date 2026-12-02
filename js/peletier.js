@@ -1268,7 +1268,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   // The house at the end of the evening: the camera stays, only the light moves from room to room.
   const tourLight = (sec) => { room = sec || null; need = true; tourOn(true); };
   const tourHot = (sec) => { hot = sec || null; need = true; tourOn(true); };
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  // Where a point of the hall stands on the screen right now (CSS px), for the page's own callouts; null behind the eye.
+  const tourProject = (p) => { const M = VP; if (!M) return null; const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return w > 0 ? [((x / w) * 0.5 + 0.5) * innerWidth, (0.5 - (y / w) * 0.5) * innerHeight] : null; };
+  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, tourProject, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

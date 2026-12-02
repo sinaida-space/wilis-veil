@@ -95,28 +95,36 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 }
 @media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
 
-/* The house at the end of the evening: the hall stands whole above, the rooms are named below. A room lights in the
-   drawing on hover or focus; a click opens what this guide said about it and where the site goes deeper. */
+/* The house at the end of the evening: the hall stands whole above, its rooms named on callouts as on the contents
+   page. A name or the building itself lights a room; a click opens what this guide said about it and where to go
+   deeper. */
 .ev-house { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
-.ev-house-in { padding: calc(var(--bl) * 4) var(--gutter) calc(var(--bl) * 6); background: linear-gradient(to bottom, transparent, #000 calc(var(--bl) * 4)); }
-.doc .ev-house h2 { margin: 0 0 8px; font-size: clamp(34px, 4.4vw, 64px); line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; color: var(--paper); }
-.doc .hz-list { list-style: none; margin: calc(var(--bl) * 3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 64rem; }
-.doc .hz-list li { margin: 0; max-width: none; }
-.hz-b { width: 100%; min-height: 48px; padding: 10px 14px; text-align: left; font: inherit; font-size: 16px; line-height: 22px; color: var(--paper); background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 0; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
-.hz-b:hover, .hz-b:focus-visible { border-color: var(--paper); }
-.hz-b[aria-expanded="true"] { background: var(--paper); color: #000; border-color: var(--paper); }
-.hz-p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--bl) * 4); max-width: 64rem; margin-top: calc(var(--bl) * 3); }
+.ev-house.live { cursor: default; }
+.ev-house.live.near { cursor: pointer; }
+.ev-house-in { position: relative; z-index: 1; padding: calc(var(--bl) * 4) var(--gutter) calc(var(--bl) * 6); background: linear-gradient(to bottom, transparent, #000 calc(var(--bl) * 4)); }
+.doc .ev-house h2 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--silver); max-width: none; }
+.doc .ev-house .hz-hint { font-size: 17px; line-height: 24px; }
+.hz-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hz-tags svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hz-tags line { stroke: rgba(232, 230, 225, 0.55); stroke-width: 1; }
+.hz-tags circle { fill: #e8e6e1; }
+.hz-t { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer; font: inherit; font-size: 13px; line-height: 1; font-weight: 600;
+  padding: 7px 10px 6px; color: #e8e6e1; background: rgba(10, 10, 11, 0.78); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(232, 230, 225, 0.6), 0 0 12px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s, color 0.2s; }
+.hz-t:hover, .hz-t.hot, .hz-t[aria-expanded="true"] { background: #e8e6e1; color: #0b0b0b; }
+.hz-t:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+.hz-p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px calc(var(--bl) * 4); max-width: 64rem; margin-top: calc(var(--bl) * 3); }
 .hz-p[hidden] { display: none; }
+.doc .hz-p .hz-h { grid-column: 1 / -1; margin: 0; font-size: clamp(28px, 3vw, 44px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
 .doc .hz-p .hz-k { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
 .doc .hz-p ul { list-style: none; margin: 0; padding: 0; }
 .doc .hz-p li { margin: 0 0 6px; font-size: 17px; line-height: 24px; }
 .doc .hz-p a { color: var(--paper); }
 @media (max-width: 700px), (orientation: portrait) {
-  .doc .hz-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hz-p { grid-template-columns: 1fr; gap: calc(var(--bl) * 2); }
+  .hz-p { grid-template-columns: 1fr; gap: 8px; }
+  .hz-t { font-size: 12px; padding: 6px 8px 5px; }
 }
-@media (prefers-reduced-motion: reduce) { .hz-b { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hz-t { transition: none; } }
 /* ev:end */
 
 /* A title of several words lies across the top at an accent size (only a single word stands up the edge). The page

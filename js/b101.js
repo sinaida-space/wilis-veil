@@ -193,7 +193,8 @@ function houseFrame() {
     inHouse = on;
     pelRoot.classList.toggle('house', on);
     tocItems.forEach((li) => { const a = li.querySelector('a'), me = a.getAttribute('href') === '#b101-house'; if (on) { li.classList.toggle('on', me); if (me) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); } });
-    if (on) { cur = null; pel.tourTo('house', picked); }
+    house.classList.toggle('live', on);
+    if (on) { cur = null; pel.tourTo('house', picked); if (!tagRaf) tagRaf = requestAnimationFrame(placeTags); }
     else { pel.tourHot(null); pelRoot.style.setProperty('--fx', `${fx}px`); onStage = -1; fyT = null; requestAnimationFrame(frame); }
   }
   if (!inHouse) return;
@@ -203,22 +204,75 @@ function houseFrame() {
   pelRoot.style.setProperty('--fx', '0px');
   pelRoot.style.setProperty('--fy', `${top}px`);
   const gutter = frameBox ? vw - frameBox.x1 : 24;
-  pel.tourView({ sx: 0, sy: 1 - top / vh - 0.25 * (top - y0) / vh, k: Math.min((vw - gutter * 2) / vw, (top - y0) / vh * (narrow.matches ? 1.7 : 1)) * 0.8 });   // the house is wide: on a phone its width sets the size
+  pel.tourView({ sx: 0, sy: 1 - top / vh - 0.25 * (top - y0) / vh, k: Math.min(0.9 * vw / (2.5 * vh), (top - y0) / vh * 0.8) });   // the house is about 2.5 times as wide as k * the height: it fits the width, or the field's height
 }
-const zones = house ? [...house.querySelectorAll('.hz-b')] : [];
-zones.forEach((z) => {
-  const hot = (on) => () => { if (pel && pel.tourHot) pel.tourHot(on ? z.dataset.sec : null); };
-  z.addEventListener('pointerenter', hot(true)); z.addEventListener('pointerleave', hot(false));
-  z.addEventListener('focus', hot(true)); z.addEventListener('blur', hot(false));
-  z.addEventListener('click', () => {
-    const open = z.getAttribute('aria-expanded') !== 'true';
-    for (const x of zones) { const on = x === z && open; x.setAttribute('aria-expanded', String(on)); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }
-    picked = open ? z.dataset.sec : null;
-    if (pel && pel.tourLight) pel.tourLight(picked);
-    requestAnimationFrame(frame);
-    if (open) { const pn = document.getElementById(z.getAttribute('aria-controls')); requestAnimationFrame(() => pn.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' })); }
-  });
+// The rooms on callouts, as on the contents page: a dot on the room, a leader up to its name. Each name is a button;
+// the building itself answers too, the nearest room to the pointer lighting up.
+const ROOMS = [
+  ['rue', 'Rue Le Peletier', [0, 4, -38], 34], ['archive', 'Archive', [-20, 12, -27], 52], ['auditorium', 'Auditorium', [0, 10, -4], 70],
+  ['pit', 'Orchestra pit', [0, 1.5, 7], 30], ['act1', 'Act I', [0, 5, 18], 54], ['backstage', 'Backstage', [0, 22, 25], 40],
+  ['act2', 'Act II', [0, 5, 32], 84], ['foyer', 'Foyer de la danse', [0, 5, 45.5], 46],
+];
+const tagBox = house && house.querySelector('.hz-tags');
+const SVGNS = 'http://www.w3.org/2000/svg';
+const leads = tagBox ? document.createElementNS(SVGNS, 'svg') : null;
+const tags = !tagBox ? [] : ROOMS.map(([sec, name, p, lift]) => {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'hz-t'; el.textContent = name; el.dataset.sec = sec;
+  el.setAttribute('aria-expanded', 'false'); el.setAttribute('aria-controls', `hz-${sec}`);
+  const ln = document.createElementNS(SVGNS, 'line'), dot = document.createElementNS(SVGNS, 'circle');
+  dot.setAttribute('r', '2.5'); leads.append(ln, dot); tagBox.append(el);
+  return { sec, p, lift, el, ln, dot, at: null };
 });
+if (leads) tagBox.prepend(leads);
+let tagRaf = 0;
+function placeTags() {
+  tagRaf = 0;
+  if (!inHouse || !pel || !pel.tourProject) return;
+  const hr = house.getBoundingClientRect(), y0 = headH + stripH + 12, gutter = 12, placed = [];
+  for (const t of [...tags].sort((a, b) => b.lift - a.lift)) {
+    const a = pel.tourProject(t.p);
+    t.at = a;
+    const vis = !!a && a[1] < fy - 8 && a[1] > y0;
+    t.el.hidden = !vis; t.ln.style.display = t.dot.style.display = vis ? '' : 'none';
+    if (!vis) continue;
+    const w = t.el.offsetWidth, h = t.el.offsetHeight;
+    let x = Math.min(Math.max(a[0] - w / 2, gutter), vw - gutter - w), y = Math.max(a[1] - t.lift - h, y0);
+    for (let pass = 0; pass < 3; pass++) for (const r of placed) if (x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + r.h + 6 && y + h + 6 > r.y) y = Math.max(y0, r.y - h - 6);
+    placed.push({ x, y, w, h });
+    t.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - hr.top).toFixed(1)}px)`;
+    const lx = Math.min(Math.max(a[0], x + 4), x + w - 4);
+    t.ln.setAttribute('x1', a[0]); t.ln.setAttribute('y1', a[1] - hr.top); t.ln.setAttribute('x2', lx); t.ln.setAttribute('y2', y + h - hr.top);
+    t.dot.setAttribute('cx', a[0]); t.dot.setAttribute('cy', a[1] - hr.top);
+  }
+  tagRaf = requestAnimationFrame(placeTags);   // the camera eases and turns: the names follow it while the house is on screen
+}
+const hotTag = (sec) => { tags.forEach((t) => t.el.classList.toggle('hot', t.sec === sec)); if (pel && pel.tourHot) pel.tourHot(sec); };
+function pick(sec) {
+  const open = !!sec && picked !== sec;
+  picked = open ? sec : null;
+  for (const t of tags) { const on = t.sec === picked; t.el.setAttribute('aria-expanded', String(on)); const pn = document.getElementById(`hz-${t.sec}`); if (pn) pn.hidden = !on; }
+  if (pel && pel.tourLight) pel.tourLight(picked);
+  requestAnimationFrame(frame);
+  if (picked) { const pn = document.getElementById(`hz-${picked}`); requestAnimationFrame(() => pn.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' })); }
+}
+tags.forEach((t) => {
+  t.el.addEventListener('pointerenter', () => hotTag(t.sec)); t.el.addEventListener('pointerleave', () => hotTag(null));
+  t.el.addEventListener('focus', () => hotTag(t.sec)); t.el.addEventListener('blur', () => hotTag(null));
+  t.el.addEventListener('click', () => pick(t.sec));
+});
+// The building itself: the room whose point lies nearest the pointer, within reach, above the text.
+const nearest = (x, y) => {
+  let best = null, d0 = narrow.matches ? 56 : 80;
+  for (const t of tags) { if (!t.at || t.el.hidden) continue; const d = Math.hypot(t.at[0] - x, t.at[1] - y); if (d < d0) { d0 = d; best = t.sec; } }
+  return best;
+};
+const onBuilding = (e) => inHouse && !e.target.closest('.ev-house-in, .hz-t') && e.clientY < fy;
+if (house) {
+  house.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const s = onBuilding(e) ? nearest(e.clientX, e.clientY) : null; house.classList.toggle('near', !!s); if (!e.target.closest('.hz-t')) hotTag(s); });
+  house.addEventListener('pointerleave', () => { house.classList.remove('near'); hotTag(null); });
+  house.addEventListener('click', (e) => { if (!onBuilding(e)) return; const s = nearest(e.clientX, e.clientY); if (s) pick(s); });
+}
 
 // The contents (and the house's own links back into the guide) jump to the start of a step, where its row has not
 // turned yet.
@@ -232,7 +286,7 @@ const jump = (e) => {
   const h = b.el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 };
 if (toc) toc.addEventListener('click', jump);
-if (house) house.addEventListener('click', jump);
+if (house) house.addEventListener('click', (e) => { if (e.target.closest('.hz-p')) jump(e); });
 
 
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
