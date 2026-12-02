@@ -132,7 +132,7 @@ const G = window.WVGate;
   refreshGate();
 }
 goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
-if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+|backstage\/[\w-]+)$/.test(location.hash)) {
+if (G && G.entered() && choice.sound && choice.graphics) {   // same test as js/gate.js (html.wv-auto)
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
   // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.

@@ -24,6 +24,8 @@
   // Pages that stay open without the step: the privacy page the screen links to, the plain-text guide, 404.
   // The walk asks with its own gate (js/main.js).
   const page = location.pathname.split('/').pop();
+  // The walk in a visit that has already chosen skips its own entry step: mark it now, before the first paint.
+  if (page === 'walk.html' && WVGate.entered()) { const r = WVGate.remembered(); if (r.sound && r.graphics) document.documentElement.classList.add('wv-auto'); }
   if (WVGate.entered() || window.top !== window.self || /^(privacy|text|404|walk)\.html$/.test(page)) return;   // inside the site frame the index asks
 
   // Until the screen is up, the page underneath stays hidden.

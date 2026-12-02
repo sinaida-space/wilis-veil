@@ -436,7 +436,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
   .pel.risen .pel-rooms ul { border-top: 0; }
   .pel.risen .pel-rooms button { padding: 7px 0; font-size: 12px; }
-  .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 46vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pel-room { top: 14vh; left: 0; right: 0; bottom: 0; width: auto; max-height: none;   /* a full page under a band of the scene, never a half sheet */ padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pel-word { font-size: 44px; }
 }
 
@@ -1042,7 +1042,11 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 @media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
 
 /* A visit that has already chosen: the walk's gate only shows the scene loading. */
-.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
+/* Decided in <head> by js/gate.js (html.wv-auto), so the choices never flash: a black screen with the loading line. */
+.wv-auto .gate, .gate.auto { background: #000; }
+.wv-auto .gate-in > :not(.gate-progress), .gate.auto .gate-in > :not(.gate-progress) { visibility: hidden; }
+.wv-auto .gate-progress, .gate.auto .gate-progress { visibility: visible; background: rgba(207, 204, 197, 0.16); }
+.wv-auto .gate-progress span, .gate.auto .gate-progress span { background: var(--paper); }
 
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -1435,7 +1439,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .pel-room { top: calc(var(--g) + 28px); }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
   body:has(.pel:not([hidden])) .shell { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
-  .pel-room { top: auto; }
+  .pel-room { top: 14vh; }   /* see the mobile room rule above: a full page under a band of the scene */
 }
 
 /* Your Giselle: a ring of light runs round the button when a question card has just kept an answer in it. */
