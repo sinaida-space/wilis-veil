@@ -17,6 +17,14 @@ import { menuHistory } from './menu-history.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
+const root = document.documentElement;
+root.style.setProperty('--nv-player-h', '0px');
+const nvBar = document.querySelector('.nv-bar');
+if (nvBar) {
+  const setBarH = () => root.style.setProperty('--nv-bar-h', `${Math.ceil(nvBar.getBoundingClientRect().height)}px`);
+  setBarH();
+  new ResizeObserver(setBarH).observe(nvBar);
+}
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, a&nbsp;new drawing after François Debret’s&nbsp;plan</span>', ''];
 // How a print on the stage is made, said beside its credit wherever it shows in points.

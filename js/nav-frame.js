@@ -3,7 +3,7 @@
 // ?p=another.html keeps the page in the address, so a prototype link can be shared.
 import { whereIs } from './nav-map.js';
 
-const HIDE = '.wv-top, header.shell .shell-brand, .pt-walk, #menu-open, header.shell #snd, header.shell .wv-snd { display: none !important; }';
+const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }';
 
 export function initFrame({ frame, fallback = 'another.html', onPage, onHome, onAway }) {
   const start = new URLSearchParams(location.search).get('p');
@@ -42,6 +42,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     try {
       const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
       path = l.pathname.replace(/^.*\//, '') + l.hash;
+      d.documentElement.classList.add('in-shell');
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
       frame.title = d.title || 'Page';
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });

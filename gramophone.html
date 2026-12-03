@@ -40,7 +40,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-sub { font-size: 14px; line-height: 22px; color: var(--grey); }
 #tracks button[aria-pressed="true"] .gr-no, #tracks button[aria-pressed="true"] .gr-t { color: var(--tint-auditorium); }
 .gr-credit { margin: calc(var(--bl) * 3) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
-@media (max-width: 860px) { .gr-rec, .gr-side { grid-column: 1 / -1; } .gr-rec { order: -1; top: 0; z-index: 2; background: var(--ink); padding: var(--bl) 0; margin-bottom: calc(var(--bl) * 2); } #disc { max-width: min(420px, 34vh); margin: 0 auto; } }
+@media (max-width: 860px) { .gr-rec, .gr-side { grid-column: 1 / -1; } .gr-rec { order: -1; top: var(--wv-top-h, 0px); z-index: 2; background: var(--ink); padding: var(--bl) 0; margin-bottom: calc(var(--bl) * 2); } #disc { max-width: min(420px, 34vh); margin: 0 auto; } }
 @media (min-width: 861px) {
   .gr-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--bl) * 3); align-items: start; }
   .gr-side > * { grid-column: 2; }

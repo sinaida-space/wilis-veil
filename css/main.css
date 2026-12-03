@@ -365,14 +365,14 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-veil.on { opacity: 1; }
 
 /* The magazine page: twelve columns, a giant grotesque, small details in the grid. */
-.pel-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding: var(--g) var(--g) calc(var(--g) * 0.6); pointer-events: none; }
+.pel-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 24px; padding: var(--g) var(--g) calc(var(--g) * 0.6); pointer-events: none; }
 .pel-page > * { pointer-events: auto; }
-.pel-plan { grid-column: 5 / 13; grid-row: 1; margin-bottom: 24px; pointer-events: none; }
+.pel-plan { grid-column: 5 / 13; grid-row: 1 / 3; margin-bottom: 24px; pointer-events: none; }
 .pel-text { grid-column: 1 / 4; grid-row: 1; align-self: start; font-size: 13px; line-height: 1.45; }
 .pel-text p { margin: 0 0 10px; max-width: 30ch; }
 .pel-kicker { font-weight: 600; }
 .pel-src { color: var(--pg); font-size: 11.5px; }
-.pel-act { grid-column: 1 / 4; grid-row: 1; align-self: end; margin-bottom: 24px; }
+.pel-act { grid-column: 1 / 4; grid-row: 2; align-self: end; margin: 16px 0 24px; min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
 .pel-rooms { background: var(--pp); }
 .pel-rooms ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pi); }
 .pel-rooms li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
@@ -382,7 +382,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-enter { margin-top: 18px; font-size: 15px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; padding-bottom: 3px !important; }
 .pel-enter span { display: inline-block; transition: transform 0.4s ease; }
 .pel-enter:hover span { transform: translateX(0.3em); }
-.pel-title { grid-column: 1 / 13; grid-row: 2; margin: 0 0 0 -0.05em; font-size: clamp(64px, 20vw, 380px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; }
+.pel-title { grid-column: 1 / 13; grid-row: 3; margin: 0 0 0 -0.05em; font-size: clamp(64px, min(20vw, 22vh), 380px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; }
 .pel-title span { display: inline; }
 .pel-text, .pel-title, .pel-enter { transition: opacity 0.8s ease, visibility 0s; }
 .pel.risen .pel-text, .pel.risen .pel-title, .pel.risen .pel-enter { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
@@ -427,7 +427,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
   .pel-text { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 12px; }
   .pel-text p { max-width: none; margin-bottom: 6px; }
   .pel-plan { grid-column: 1; grid-row: 3; margin: 6px 0; }
-  .pel-act { grid-column: 1; grid-row: 4; margin: 0; }
+  .pel-act { grid-column: 1; grid-row: 4; margin: 0; max-height: none; overflow-y: visible; }
   .pel-rooms ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
   /* On a phone the plan needs the middle of the screen: a smaller title and tighter room rows give it room. */
   .pel-rooms button, .pel-rooms a { font-size: 12px; line-height: 16px; padding: 8px 0; min-height: 40px; }
@@ -959,9 +959,11 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 /* The acts as plot scenes. The scene bar sits at the bottom, always in the same place; the buttons keep
    their size and position whatever the text. The station ribbon and the credit bar give way to it in the acts. */
+:root { --scenes-bar-h: 88px; }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { :root { --scenes-bar-h: 184px; } }
 .ribbon { display: none; }
 .in-forest .bar-bottom { visibility: hidden; }
-.in-forest .hint { bottom: calc(132px + env(safe-area-inset-bottom)); }
+.in-forest .hint { bottom: calc(var(--scenes-bar-h) + 44px + env(safe-area-inset-bottom)); }
 .scenes {
   position: fixed; z-index: 4; left: 0; right: 0; bottom: 0;
   display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; grid-template-areas: "prev mid next"; gap: 16px; align-items: center;
@@ -992,7 +994,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .sc-btn span { font-size: 20px; }
 }
 /* The question slip sits above the scene bar. */
-.in-forest .dq { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.in-forest .dq { bottom: calc(var(--scenes-bar-h) + 32px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--scenes-bar-h) - 96px); }
 
 
 /* ---------- Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
@@ -1039,7 +1041,10 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   #pel-auditorium .pel-sp { max-width: 62ch; }
 }
 .sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
-@media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; bottom: calc(var(--scenes-bar-h) + 16px + env(safe-area-inset-bottom)); }
+  .in-forest .dq { bottom: calc(var(--scenes-bar-h) + 24px + env(safe-area-inset-bottom)); }
+}
 
 /* A visit that has already chosen: the walk's gate only shows the scene loading. */
 /* Decided in <head> by js/gate.js (html.wv-auto), so the choices never flash: a black screen with the loading line. */
@@ -1158,8 +1163,8 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 .dz-btn svg circle { fill: #e9c548; }
 .dz-btn:hover svg { opacity: 1; }
 .lp-count { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin: 0 0 8px; white-space: nowrap; font-size: 11px; line-height: 15px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.78); pointer-events: none; }
-.lp-card { position: fixed; z-index: 5; right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--bl) * 12 + env(safe-area-inset-bottom));
-  width: min(360px, calc(100% - 2 * var(--gutter))); max-height: calc(100% - 140px); overflow-y: auto;
+.lp-card { position: fixed; z-index: 5; right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--scenes-bar-h) + 24px + env(safe-area-inset-bottom));
+  width: min(360px, calc(100% - 2 * var(--gutter))); max-height: calc(100dvh - var(--scenes-bar-h) - 88px); overflow-y: auto;
   padding: 14px 18px 14px; background: #f2f0ec; color: #0b0b0b; font-family: var(--font); }
 .lp-card[hidden] { display: none; }
 .lp-card header { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #0b0b0b; padding-top: 6px; }
@@ -1188,7 +1193,7 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 .yg-chip:hover { border-color: #cfccc5; }
 .yg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pg-near { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0 0 12px; }
-@media (max-width: 560px) { .lp-card { bottom: calc(var(--bl) * 9 + env(safe-area-inset-bottom)); } .yg-chip { top: calc(var(--bl) * 7 + env(safe-area-inset-top)); } }
+@media (max-width: 560px) { .yg-chip { top: calc(var(--bl) * 7 + env(safe-area-inset-top)); } }
 /* On a phone the found count and the painting credit share the row above "More about this scene". */
 @media (max-width: 560px) {
   .lp-count { left: var(--gutter); transform: none; margin-bottom: 60px; }
@@ -1203,11 +1208,11 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 /* The frame over the dark hall and the paintings: a soft ink scrim behind the wordmark, Sound and Menu. */
 .shell::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -28px; pointer-events: none; opacity: 0; transition: opacity 0.6s;
   background: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.32) 60%, rgba(0, 0, 0, 0)); }
-.in-forest .shell::before, body:has(.pel.risen:not([hidden])) .shell::before { opacity: 1; }
+.in-forest .shell::before, body:has(.pel.risen:not([hidden])) .shell::before { display: block; opacity: 1; }
 body:has(.pel.risen:not([hidden])) .shell { color: #cfccc5; text-shadow: 0 0 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
 /* Small text on the paintings: 13 px, full strength, on an ink plate. */
 .act-credit, .lp-count { padding: 3px 8px; background: rgba(11, 11, 11, 0.68); color: #cfccc5; font-size: 13px; line-height: 18px; opacity: 1; pointer-events: none; }
-.act-credit { position: absolute; right: var(--gutter); bottom: 100%; margin: 0 0 60px; max-width: 22rem; text-align: right; }
+.act-credit { position: absolute; right: var(--gutter); bottom: 100%; margin: 0 0 60px; max-width: min(22rem, 52%); text-align: right; }
 .hint { color: #cfccc5; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9); }
 /* The notes panel above the credit and the count; they step aside while it is open. */
 .sm { z-index: 2; padding-bottom: 28px; }
@@ -1223,11 +1228,11 @@ body:has(.lp-card:not([hidden])) .act-credit { visibility: hidden; }
 /* The programme: the line above the rule wraps clear of it. */
 .pg-slot { min-height: 140px; height: auto; padding-bottom: 14px; }
 /* Phone: the painting credit stays compact, and the walk hint keeps clear of "More about this scene". */
+@media (max-width: 720px), (max-height: 520px) {
+  body:has(.dq.on:not(.dock):not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
+}
 @media (max-width: 560px) {
-  .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; }
-  /* N4: the credit sits one row above the found count, so the two never meet whatever their length. */
-  .act-credit { margin-bottom: 88px; }
-  .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; }
+  .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; margin-bottom: 88px; }
   body:has(.dq.on:not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
 }
 
@@ -1299,7 +1304,7 @@ html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: non
 
 /* N7: the credit (inside the scene bar, so only in the acts; body keeps in-forest there) sits at the top right on a wide screen, clear of every stage object; on a phone it returns while the question slip is folded. */
 @media (min-width: 561px) and (min-height: 521px) {
-  .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 14 + env(safe-area-inset-top)); margin: 0; }
+  .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 14 + env(safe-area-inset-top)); margin: 0; max-width: 22rem; }
 }
 @media (max-width: 560px) {
   body:has(.dq.on.dock:not([hidden])) .act-credit { visibility: visible; }
@@ -1552,9 +1557,6 @@ html.reduce .ltp .set { animation: none; }
 /* Backstage light: the rig of each period falls over the timeline (js/beams.js) */
 .ltp-beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 20; image-rendering: pixelated; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { .ltp-beams { position: fixed; } }
-  left: calc(var(--pel-colw, 25vw) + 24px); right: calc(var(--g) + 3 * (var(--lc)) + 48px + 24px);
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(207, 204, 197, 0.35) transparent;
-  color: var(--pp); background: linear-gradient(rgba(11, 11, 11, 0.5), rgba(11, 11, 11, 0.3)); text-shadow: 0 0 10px #0b0b0b, 0 0 2px #0b0b0b; border-top: 3px solid var(--tint-backstage); padding: 10px 20px 28px; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 /* The pit's orchestra: five sections to bring forward, two columns on a phone. */
 .pel-orch { margin-top: 8px; }
 
@@ -1660,6 +1662,9 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-content: start;
   padding: calc(64px + env(safe-area-inset-top)) var(--g) calc(var(--g) + env(safe-area-inset-bottom)); background: var(--pp); color: var(--pi); }
 #pel-archive.pel-arch[hidden] { display: none; }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; border-bottom: 1px solid rgba(11, 11, 11, 0.2); }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell::before { display: none; }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell-lily .lily { filter: none; }
 .pel-arch .arch-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
 .pel-arch .arch-head .pel-back { margin: 0; padding: 0; min-height: 0; background: none; border: 0 !important; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; color: inherit; }
 .pel-arch .arch-title { grid-column: 1 / 13; margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px) !important; line-height: 0.8 !important; font-weight: 800; letter-spacing: -0.055em; }
