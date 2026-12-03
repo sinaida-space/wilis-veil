@@ -334,8 +334,8 @@ function spin(t) {
   if (!drag) {
     userYaw += vYaw; userTilt = Math.min(0.9, Math.max(-0.5, userTilt + vTilt));
     vYaw *= 0.94; vTilt *= 0.9;
-    if (Math.abs(vYaw) < 1e-4 && t - idleAt > 2500) userYaw += 0.06 * dt;   // a turntable, slow enough to read the names
     steer();
+    if (Math.abs(vYaw) < 1e-4 && Math.abs(vTilt) < 1e-4) { spinT = 0; return; }
   }
   spinRaf = requestAnimationFrame(spin);
 }

@@ -319,7 +319,7 @@ const PATHS = {
   archive: [HUB, { e: [0, 24, -12], t: [-6, 12, -27], f: 52, fog: 0.015 }, { e: [-5, 22, -26.9], t: [-12, 11, -26.9], f: 54, fog: 0.016 }, { e: [-8, 11.4, -26.9], t: [-20, 10.8, -27.5], f: 56, fog: 0.018 },
     { e: [-13.6, 11.8, -26.6], t: [-26, 10.2, -30.5], f: 60, fog: 0.02, room: 1 }],
   // The hall itself turned round: centered on the horseshoe auditorium so it orbits cleanly in the top stage band.
-  auditorium: [HUB, { e: [0, 12, 8], t: [0, 7, -6], f: 56, fog: 0.01 }, { e: [0, 16, 18], t: [0, 6, -6], f: 52, fog: 0.008, room: 1 }],
+  auditorium: [HUB, { e: [0, 14, 14], t: [0, 7, -4], f: 54, fog: 0.008 }, { e: [0, 18, 25], t: [0, 7, -4], f: 50, fog: 0.007, room: 1 }],
   // Down to the rail of the orchestra, the conductor's place facing the players.
   pit: [HUB, { e: [0, 5, -3], t: [0, 2, 8], f: 54, fog: 0.012 }, { e: [-2.5, 3.2, 2.2], t: [2, 0.8, 7.6], f: 58, fog: 0.014, room: 1 }],
   // Up through the arch into the fly tower, the grid and the borders hanging over the planes.

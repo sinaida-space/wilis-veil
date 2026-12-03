@@ -260,11 +260,16 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
     </div>`;
 
   const stage = el.querySelector('.atl-stage');
+  const intro = el.querySelector('.atl-intro');
   const tocBtns = [...el.querySelectorAll('[data-atl-to]')];
   const spreadRow = el.querySelector('[data-atl-spreads]');
   let blocks = [];
   let active = false, ticking = false;
-  let userYaw = 0, userTilt = 0, spinRaf = 0, idleAt = 0, drag = null;
+  let userYaw = 0, userTilt = 0, scrollYaw = -0.55, scrollTilt = -0.04, drag = null;
+
+  function emitOrbit() {
+    if (onOrbit) onOrbit({ yaw: userYaw + scrollYaw, tilt: userTilt + scrollTilt, hand: !!drag });
+  }
 
   function collectBlocks() {
     blocks = [...el.querySelectorAll('.atl-step')].map((step) => ({
@@ -303,7 +308,7 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
       const last = b.row && b.row.lastElementChild;
       b.dist = last ? Math.max(0, last.offsetLeft) : 0;
       b.dwell = dwell;
-      b.stick = Math.max(24, Math.min(stickTop, Math.max(24, vh - h - 12)));
+      b.stick = Math.max(24, Math.round(stageH));
       b.pin.style.position = '';
       b.pin.style.top = `${b.stick}px`;
       b.el.style.height = `${Math.ceil(h + dwell * 2 + b.dist)}px`;
@@ -316,6 +321,22 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
     if (!scroller || !active) return;
     const sRect = scroller.getBoundingClientRect();
     const vw = sRect.width || innerWidth, vh = sRect.height || innerHeight;
+    const stageH = stage ? stage.offsetHeight : 0;
+    // Scroll drives the 3D hall's orbit (no idle spinning when the visitor is still).
+    const maxS = Math.max(1, scroller.scrollHeight - vh);
+    const q = clamp(scroller.scrollTop / maxS);
+    const nextYaw = isReduced() ? 0 : -0.55 + 1.65 * q;
+    const nextTilt = isReduced() ? 0 : -0.04 + 0.16 * Math.sin(q * Math.PI);
+    if (Math.abs(nextYaw - scrollYaw) > 1e-4 || Math.abs(nextTilt - scrollTilt) > 1e-4) {
+      scrollYaw = nextYaw;
+      scrollTilt = nextTilt;
+      emitOrbit();
+    }
+    if (intro) {
+      const ir = intro.getBoundingClientRect();
+      const ia = clamp((ir.bottom - stageH) / 90);
+      intro.style.opacity = ia.toFixed(3);
+    }
     let curId = blocks[0] ? blocks[0].el.id : '';
     for (const b of blocks) {
       const r = b.el.getBoundingClientRect();
@@ -325,6 +346,10 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
       if (bot < -vh * 0.5 || top > vh * 1.5) continue;
       const p = b.dist > 0 ? clamp((b.stick - top - b.dwell) / b.dist) : 0;
       if (b.row) b.row.style.transform = `translate3d(${(-p * b.dist).toFixed(1)}px, 0, 0)`;
+      const pr = b.pin.getBoundingClientRect();
+      const pinTop = pr.top - sRect.top;
+      const pinA = clamp((pinTop - (b.stick - 64)) / 64);
+      b.pin.style.setProperty('--pin-a', pinA.toFixed(3));
       const edge = b.track ? b.track.getBoundingClientRect().left : sRect.left;
       for (const node of b.items) {
         const e = node.getBoundingClientRect();
@@ -355,42 +380,28 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
     scroller.scrollTo({ top: Math.max(0, y), behavior: isReduced() ? 'auto' : 'smooth' });
   });
 
-  // Drag to turn the 3D point-cloud auditorium at the top
-  function spin(now) {
-    spinRaf = 0;
-    if (!active || document.hidden || isReduced()) return;
-    if (!drag && now > idleAt) {
-      userYaw += 0.0014;
-      if (onOrbit) onOrbit({ yaw: userYaw, tilt: userTilt, hand: false });
-    }
-    spinRaf = requestAnimationFrame(spin);
-  }
-
+  // Drag to turn the 3D point-cloud auditorium at the top (no idle spin when the visitor is still).
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button, a')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: userYaw, tilt: userTilt };
     stage.classList.add('turning');
     try { stage.setPointerCapture(e.pointerId); } catch {}
-    if (onOrbit) onOrbit({ yaw: userYaw, tilt: userTilt, hand: true });
+    emitOrbit();
   });
   stage.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     userYaw = drag.yaw + (e.clientX - drag.x) * 0.008;
     userTilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.004, -0.35, 0.45);
-    if (onOrbit) onOrbit({ yaw: userYaw, tilt: userTilt, hand: true });
+    emitOrbit();
   });
   const endDrag = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
     stage.classList.remove('turning');
-    idleAt = performance.now() + 1800;
-    if (onOrbit) onOrbit({ yaw: userYaw, tilt: userTilt, hand: false });
+    emitOrbit();
   };
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && active && !isReduced() && !spinRaf) { idleAt = performance.now(); spinRaf = requestAnimationFrame(spin); }
-  });
 
   function setSpreads(spreads) {
     if (!spreadRow) return;
@@ -401,14 +412,13 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
 
   function setActive(on) {
     active = !!on;
-    cancelAnimationFrame(spinRaf); spinRaf = 0;
     if (active) {
-      userYaw = 0; userTilt = 0; idleAt = performance.now() + 600;
+      userYaw = 0; userTilt = 0;
+      scrollYaw = isReduced() ? 0 : -0.55;
+      scrollTilt = isReduced() ? 0 : -0.04;
       if (scroller) scroller.scrollTop = 0;
-      requestAnimationFrame(() => {
-        measure();
-        if (!isReduced()) spinRaf = requestAnimationFrame(spin);
-      });
+      emitOrbit();
+      requestAnimationFrame(measure);
     } else {
       drag = null; stage.classList.remove('turning');
     }
