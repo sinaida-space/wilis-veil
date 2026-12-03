@@ -9,12 +9,12 @@ const BOX = 'boxes', AMPH = 'boxes and amphitheatre', BALC = 'two balconies';
 
 export const THEATRES = [
   {
-    id: 'peletier', g: 'premieres', w: 1600, h: 1352, name: 'Salle Le Peletier, Paris', year: '1841', plan: AMPH,
+    id: 'peletier', g: 'lost', w: 1600, h: 1352, name: 'Salle Le Peletier, Paris', year: '1841', plan: AMPH,
     img: '1820-le-peletier-facade-maquette.webp', pos: '50% 50%',
     alt: 'A pale model of the Salle Le Peletier façade standing on an oval gilded base, with arched windows in two storeys and a pitched roof.',
     credit: 'Model of the façade, maker Duclaux, between 1820 and 1873, Musée Carnavalet, Paris Musées, CC0.',
     link: 'https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/facade-de-l-ancien-opera-de-paris',
-    why: 'Giselle was born in this house: Carlotta Grisi danced the first Giselle at the Salle Le Peletier on 28 June 1841.',
+    why: 'Giselle was born in this house: Carlotta Grisi danced the first Giselle at the Salle Le Peletier on 28 June 1841. The hall burned in October 1873 and was demolished in 1875.',
     spots: [
       { x: 38, y: 36, t: 'The façade', d: 'Alexis Donnet, who recorded the Paris theatres, measured the façade at 180 feet across, with two storeys of nine arches each. The Opéra’s own history says the hall was designed and built as a temporary theatre, and the company stayed fifty-two years, until it moved to the Palais Garnier in 1875.' },
       { off: 1, t: '41 boxes a tier', d: 'Donnet counted 41 boxes on each tier of the hall.' },
@@ -23,12 +23,12 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'majesty', g: 'premieres', name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
+    id: 'majesty', g: 'lost', name: 'Her Majesty’s Theatre, London', year: '1842', plan: '',
     w: 1600, h: 1184, img: '1850s-her-majestys-theatre-plan-nypl.webp',
     alt: 'A coloured seating plan of Her Majesty’s Theatre: a horseshoe of numbered boxes in tiers around the pit, with the orchestra and the stage at the bottom and gallery stalls at the top.',
     credit: 'A Plan of Her Majesty’s Theatre, chromolithograph by M. & N. Hanhart, London, 1850s. NYPL believes it is in the public domain (record checked 1 December 2026).',
     link: 'https://digitalcollections.nypl.org/items/79a73ff0-2a5e-0133-4988-58d385a7b928',
-    why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht.',
+    why: 'London first saw Giselle here on 12 March 1842, with Carlotta Grisi in the title role and Jules Perrot, the ballet’s co-choreographer, as Albrecht. Fire destroyed this house in 1867.',
     spots: [
       { x: 27, y: 62, t: 'The arcade', d: 'The arcade at street level is the colonnade of the theatre front, which John Nash and George Repton added in 1816 to 1818; the covered Royal Opera Arcade on the west side belongs to the same scheme.' },
       { x: 62, y: 40, t: 'A new name', d: 'The house was called the King’s Theatre until Queen Victoria’s accession in 1837 and Her Majesty’s Theatre from 1837 to 1901. John Nash and George Repton gave it new façades in 1816 to 1818.' },
@@ -36,14 +36,14 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'kamenny', g: 'premieres', name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
-    why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus.',
+    id: 'kamenny', g: 'lost', name: 'Bolshoi Kamenny Theatre, St Petersburg', year: '1842', plan: '',
+    why: 'Russia first saw Giselle here on 30 December 1842 (18 December in the Russian calendar of the day), with Yelena Andreyanova in the title role, staged by Antoine Titus. The building was later rebuilt into the St Petersburg Conservatory.',
     spots: [
       { x: 55, y: 20, t: 'A benefit night', d: 'The Russian premiere of Giselle was a benefit night for Antoine Titus, the ballet master who staged it. Doug Fullington notes in Alastair Macaulay’s Q&A that in St Petersburg in 1842 the ballet appears to have been given on its own, while in Paris it shared the bill with an act of an opera.' },
     ],
   },
   {
-    id: 'garnier', today: [{ t: 'Paris Opera Ballet, season 2025/26', u: 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle' }, { t: 'season 2026/27', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle' }], g: 'revivals', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1910', plan: BOX,
+    id: 'garnier', today: [{ t: 'Paris Opera Ballet, season 2025/26', u: 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle' }, { t: 'season 2026/27', u: 'https://www.operadeparis.fr/en/season-26-27/ballet/giselle' }], g: 'standing', w: 1216, h: 1600, name: 'Palais Garnier, Paris', year: '1875', plan: BOX,
     img: '1890-palais-garnier-grand-escalier-neurdein.webp', pos: '50% 40%',
     alt: 'A sepia photograph of the Grand Staircase of the Palais Garnier: a wide white flight of marble steps divides under arches and columns, with bronze lamp-bearing figures at the balustrade.',
     credit: 'Neurdein Frères, “Le Grand Escalier de l’Opéra”, between 1880 and 1900, Musée Carnavalet, Paris Musées, CC0.',
@@ -55,7 +55,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'roh', today: [{ t: 'The Royal Ballet', u: 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details' }], w: 900, h: 1600, g: 'travels', name: 'Royal Opera House, London', year: '1946', plan: AMPH,
+    id: 'roh', today: [{ t: 'The Royal Ballet', u: 'https://www.rbo.org.uk/tickets-and-events/giselle-marius-petipa-details' }], w: 900, h: 1600, g: 'standing', name: 'Royal Opera House, London', year: '1858', plan: AMPH,
     img: 'photo-royal-opera-house.webp',
     alt: 'The auditorium of the Royal Opera House in low light: a pale ribbed dome with a round opening at its centre, and three curving tiers of balconies lined with small lamps, with red-curtained boxes on the lowest tier.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -68,7 +68,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'dno', today: [{ t: 'Dutch National Ballet', u: 'https://www.operaballet.nl/en/dutch-national-ballet/2023-2024/giselle' }], g: 'travels', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '2009', plan: BALC,
+    id: 'dno', today: [{ t: 'Dutch National Ballet', u: 'https://www.operaballet.nl/en/dutch-national-ballet/2023-2024/giselle' }], g: 'modern', w: 1600, h: 1057, name: 'Dutch National Opera & Ballet, Amsterdam', year: '1986', plan: BALC,
     img: '1986-muziektheater-opening-demonstrators-anefo.webp', pos: '50% 50%',
     alt: 'Opening night of the Muziektheater in Amsterdam on 23 September 1986: demonstrators outside the building.',
     credit: 'Opening night, 23 September 1986, photograph by Rob Croes / Anefo, Nationaal Archief, 933-7681. CC0.',
@@ -87,7 +87,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'bolshoi', w: 1200, h: 1600, g: 'travels', name: 'Bolshoi Theatre, Moscow', year: '2019', plan: BOX,
+    id: 'bolshoi', w: 1200, h: 1600, g: 'standing', name: 'Bolshoi Theatre, Moscow', year: '1856', plan: BOX,
     img: 'photo-bolshoi.webp',
     alt: 'Looking up in the Bolshoi Theatre: the painted ceiling with figures in its panels and a round gilded chandelier, curving tiers of gilded balconies, and the royal box under a red canopy with gold tassels.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -99,7 +99,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'mariinsky', today: [{ t: 'Mariinsky Theatre', u: 'https://www.mariinsky.ru/playbill/repertoire/ballet/giselle/' }], w: 1600, h: 582, g: 'revivals', name: 'Mariinsky Theatre, St Petersburg', year: '1884', plan: BOX,
+    id: 'mariinsky', today: [{ t: 'Mariinsky Theatre', u: 'https://www.mariinsky.ru/playbill/repertoire/ballet/giselle/' }], w: 1600, h: 582, g: 'standing', name: 'Mariinsky Theatre, St Petersburg', year: '1860', plan: BOX,
     img: 'photo-mariinsky.webp',
     alt: 'A panorama of the Mariinsky Theatre auditorium from the stalls: the painted curtain closed on the stage, tiers of gilded boxes lit by small lamps on both sides, and the audience in the stalls.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -110,7 +110,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'met', today: [{ t: 'American Ballet Theatre', u: 'https://www.abt.org/events/giselle/' }], w: 1200, h: 1600, g: 'travels', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
+    id: 'met', today: [{ t: 'American Ballet Theatre', u: 'https://www.abt.org/events/giselle/' }], w: 1200, h: 1600, g: 'modern', name: 'Metropolitan Opera House, New York', year: '1966', plan: '',
     img: 'photo-metropolitan-opera.webp',
     alt: 'Starburst chandeliers of glass rods and small lights hanging one below another in front of tall arched windows, under a gold ceiling, at the Metropolitan Opera House.',
     credit: 'Photo: Sinaida Krivchenko.',
@@ -121,7 +121,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khans-giselle/' }], g: 'travels', name: 'London Coliseum', year: '1984', plan: '',
+    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khans-giselle/' }], g: 'standing', name: 'London Coliseum', year: '1904', plan: '',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
       { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
@@ -131,7 +131,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'ncpa', g: 'halls', name: 'National Centre for the Performing Arts, Beijing', year: '2015', plan: '',
+    id: 'ncpa', g: 'modern', name: 'National Centre for the Performing Arts, Beijing', year: '2007', plan: '',
     why: 'The National Ballet of China danced Giselle in the Opera House of this centre on 4 December 2015, in a production credited to Coralli, Perrot and Petipa and directed by Ying Feng.',
     spots: [
       { x: 46, y: 46, t: 'Four halls', d: 'The centre lists four major auditoriums: the Opera House, the Concert Hall, the Theatre and a multi-functional theatre.' },
@@ -139,27 +139,62 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'guangzhou', g: 'halls', name: 'Guangzhou Opera House', year: '2010', plan: '',
+    id: 'guangzhou', g: 'modern', name: 'Guangzhou Opera House', year: '2010', plan: '',
     why: 'The National Ballet of China brought La Bayadère to this house on 8 and 9 March 2025, its first staging of that ballet in Guangzhou.',
     spots: [
       { x: 70, y: 60, t: 'Two boulders', d: 'Zaha Hadid Architects, who worked on the project from 2004 to 2010, describe a twin boulder design and a building overlooking the Pearl River.' },
     ],
   },
   {
-    id: 'harbin', g: 'halls', name: 'Harbin Opera House', year: '2015', plan: '',
+    id: 'harbin', g: 'modern', name: 'Harbin Opera House', year: '2015', plan: '',
     why: 'MAD, the studio of Ma Yansong, completed this house in December 2015 among the wetlands of the Songhua River.',
     spots: [
       { x: 46, y: 52, t: 'The shell', d: 'Dezeen describes an exterior of smooth white aluminium panels and glass.' },
       { off: 1, t: 'Two theatres', d: 'The grand theatre holds up to 1,600 people, and a smaller, more intimate hall 400.' },
     ],
   },
+  {
+    id: 'basel', g: 'openair', name: 'Rosenfeldpark, Basel', year: '1959', plan: '',
+    why: 'Basler Freilichtspiele staged Giselle under the open sky in Rosenfeldpark from 19 to 31 August 1959. Armin Hofmann’s celebrated 1959 poster for this exact open-air production (a blurred ballerina photographed by Paul Merkle beside vertical white type on black) is the graphic model behind Wili’s Veil.',
+    today: [
+      { t: 'See the 1959 poster at MoMA', u: 'https://www.moma.org/collection/works/6775' },
+      { t: 'Cooper Hewitt record (1997-19-142)', u: 'https://collection.cooperhewitt.org/objects/18666261/' },
+    ],
+    spots: [
+      { off: 1, t: 'The poster', d: 'Printed as an offset lithograph by Wassermann A.G., Basel (127.6 × 90.2 cm), held by MoMA, SFMOMA and Cooper Hewitt. Because Armin Hofmann died in 2020, the poster remains in copyright and is linked directly in museum collections rather than reproduced here.' },
+      { off: 1, t: 'Park as stage', d: 'Without a fly tower, traps or gaslight wings, open-air Giselle depends on a temporary sprung floor, side lighting towers and the real night sky for Act II.' },
+    ],
+  },
+  {
+    id: 'caracalla', g: 'openair', w: 1400, h: 1087, name: 'Terme di Caracalla, Rome', year: 'Open air', plan: '',
+    img: '1890s-terme-di-caracalla-anderson.webp',
+    alt: 'Monumental brick arches and vaulted ruins of the Baths of Caracalla in Rome under bright sunlight, photographed in the late nineteenth century.',
+    credit: 'Domenico Anderson (1854–1938), Roma: Terme di Caracalla, n. 116. Public domain.',
+    link: 'https://commons.wikimedia.org/wiki/File:Anderson,_Domenico_(1854-1938)_-_n._0116_-_Roma_-_Terme_di_Caracalla.jpg',
+    why: 'Teatro dell’Opera di Roma uses the ancient Roman Baths of Caracalla as its summer open-air stage; its historical archive records Giselle staged among the ruins in 1988, 2008 and 2012.',
+    today: [{ t: 'Teatro dell’Opera di Roma Historical Archive', u: 'https://archiviostorico.operaroma.it/' }],
+    spots: [
+      { off: 1, t: 'Three summer stagings', d: 'The Rome Opera archive documents stagings after Coralli and Perrot by Mario Pistoni (July–August 1988), Carla Fracci (August 2008) and Patrice Bart (June–July 2012).' },
+    ],
+  },
+  {
+    id: 'herodes', g: 'openair', w: 902, h: 642, name: 'Odeon of Herodes Atticus, Athens', year: 'Open air', plan: '',
+    img: '1869-odeon-herodes-atticus-des-granges.webp',
+    alt: 'The stone arches and tiered facade of the ancient Odeon of Herodes Atticus below the Acropolis in Athens, photographed in 1869.',
+    credit: 'Paul des Granges (1825–1911), L’Odéon d’Hérode Atticus, negative 1869, print 1881, Numistral (Gl.I.A.b.33). Public domain.',
+    link: 'https://commons.wikimedia.org/wiki/File:L%27Od%C3%A9on_d%27H%C3%A9rode_Atticus._-_(Gl.I.A.b.33).jpg',
+    why: 'Built on the southwest slope of the Acropolis in the second century AD, this stone amphitheatre hosts summer classical ballet and Giselle performances during the Athens Epidaurus Festival.',
+    spots: [
+      { off: 1, t: 'Return to the amphitheatre', d: 'Wagner looked to the ancient amphitheatre when he swept away side boxes at Bayreuth in 1876; open-air stagings in Athens place the Romantic ballet back inside an actual ancient stone semi-circle.' },
+    ],
+  },
 ];
 
 export const GROUPS = [
-  { id: 'premieres', name: 'Premieres', span: '1841–1842', blurb: 'Where Giselle was made and first staged.' },
-  { id: 'revivals', name: 'Revivals', span: '1884–1910', blurb: 'Where Giselle was rebuilt by Petipa and brought back to Paris.' },
-  { id: 'travels', name: 'Travels', span: '1946–2019', blurb: 'Where Giselle went next, in companies that made it their own.' },
-  { id: 'halls', name: 'New halls', span: '2010–2015', blurb: 'Halls of this century: two boulders above a river, a shell among wetlands, and the Beijing centre where Giselle was danced in 2015.' },
+  { id: 'lost', name: 'Lost houses', blurb: 'All three theatres of Giselle’s 1841–1842 premieres (Paris, London and St Petersburg) burned or were rebuilt beyond recognition.' },
+  { id: 'standing', name: 'Historic houses still standing', blurb: 'Nineteenth- and early twentieth-century horseshoe halls with gilded tiers where Giselle is still danced today.' },
+  { id: 'modern', name: 'Modern halls', blurb: 'Acoustic bowls, open sightlines and civic foyers built after the tiered box hierarchy gave way.' },
+  { id: 'openair', name: 'Under the open sky', blurb: 'Parks, Roman ruins and ancient stone amphitheatres where Giselle leaves the fly tower behind, including the 1959 Basel open-air staging that inspired this site’s poster.' },
 ];
 
 const GLYPH = {

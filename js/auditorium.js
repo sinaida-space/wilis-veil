@@ -29,7 +29,7 @@ function theatreItem(T) {
     ${T.plan && GLYPH[T.plan] ? `<p class="aud-plan"><svg viewBox="0 0 60 44" width="28" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">${GLYPH[T.plan]}</svg><span>Seating: ${esc(T.plan)}</span></p>` : ''}
     ${pics}
     <p>${esc(nb(T.why))}</p>
-    ${T.today ? `<p class="b101-src">Giselle here today: ${T.today.map((l) => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(nb(l.t))}\u00a0↗</a>`).join(' · ')}</p>` : ''}
+    ${T.today ? `<p class="b101-src">${T.g === 'openair' ? 'Archive &amp;&nbsp;poster' : 'Giselle here today'}: ${T.today.map((l) => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(nb(l.t))}\u00a0↗</a>`).join(' · ')}</p>` : ''}
     ${notes ? `<ul class="aud-notes">${notes}</ul>` : ''}
   </div>`;
 }
@@ -48,19 +48,18 @@ const list = document.getElementById('aud-steps');
 if (list) {
   const aud = SECTIONS.find((s) => s.id === 'auditorium');
   const spreads = aud ? aud.spreads : [];
-  const byYear = THEATRES.map((t, i) => [t, i]).sort((a, b) => (+a[0].year - +b[0].year) || (a[1] - b[1])).map((x) => x[0]);
-  const CAMS = { premieres: 'seat', revivals: 'watch', travels: 'applause', halls: 'bows' };
-  const SECS = { premieres: 'auditorium', revivals: 'auditorium', travels: 'foyer', halls: 'rue' };
+  const CAMS = { lost: 'seat', standing: 'watch', modern: 'applause', openair: 'rue' };
+  const SECS = { lost: 'auditorium', standing: 'auditorium', modern: 'foyer', openair: 'rue' };
 
   const hallStep = `<li class="ev-step" id="aud-hall" data-cam="seat" data-sec="auditorium"><div class="ev-pin">
-    <div class="ev-head dot-in"><h2>1841 · The Salle Le&nbsp;Peletier</h2><p class="ev-lead">Boxes built for&nbsp;looking, the&nbsp;foyer behind the&nbsp;stage, premiere night, and&nbsp;the&nbsp;hall that turned the&nbsp;audience around.</p></div>
+    <div class="ev-head dot-in"><h2>The 1841&nbsp;hall</h2><p class="ev-lead">Boxes built for&nbsp;looking, the&nbsp;foyer behind the&nbsp;stage, premiere night, and&nbsp;the&nbsp;hall that turned the&nbsp;audience around.</p></div>
     <div class="ev-track"><div class="ev-row">${spreads.map(spreadItem).join('')}</div></div>
   </div></li>`;
 
   const eraSteps = GROUPS.map((g) => {
-    const items = byYear.filter((t) => t.g === g.id);
+    const items = THEATRES.filter((t) => t.g === g.id);
     return `<li class="ev-step" id="aud-${g.id}" data-cam="${CAMS[g.id] || 'seat'}" data-sec="${SECS[g.id] || 'auditorium'}"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>${esc(g.span)} · ${esc(g.name)}</h2><p class="ev-lead">${esc(nb(g.blurb))}</p></div>
+      <div class="ev-head dot-in"><h2>${esc(g.name)}</h2><p class="ev-lead">${esc(nb(g.blurb))}</p></div>
       <div class="ev-track"><div class="ev-row">${items.map(theatreItem).join('')}</div></div>
     </div></li>`;
   }).join('');
