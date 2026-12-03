@@ -997,48 +997,144 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .in-forest .dq { bottom: calc(var(--scenes-bar-h) + 32px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--scenes-bar-h) - 96px); }
 
 
-/* ---------- Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
-.atlas { --a-t: var(--tint-auditorium, #bea464); --ys: 60px; container-type: inline-size; margin: 4px 0 18px; color: var(--pi); }
-.atl-k { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 600; }
-.atl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 0 0 22px; }
-.atl-key div { min-width: 0; }
-.atl-key dt { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.atl-key dd { margin: 2px 0 0; font-size: 12.5px; line-height: 18px; color: var(--pg); text-wrap: pretty; }
-.atl-list { list-style: none; margin: 0; padding: 0; }
-/* One row per theatre: the group label on a thin line, then the year, the text, and a picture only where one exists. */
-.atl-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "g" "y" "t" "p"; padding: 0 0 30px; scroll-margin-top: 72px; }
-.atl-g { grid-area: g; display: flex; align-items: center; gap: 10px; margin: 0 0 max(12px, calc(var(--ys) * 0.2)); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pg); }
-.atl-g::after { content: ""; flex: 1 1 auto; border-top: 1px solid var(--pi); }
-.atl-y { grid-area: y; margin: 0; font-size: var(--ys); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.atl-txt { grid-area: t; min-width: 0; margin-top: 12px; }
-.atl-n { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
-.atl-c { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--pg); }
-.atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--pg); }
-.atl-plan svg { flex: none; color: var(--pi); }
-.atl-why { margin: 12px 0 0; max-width: 62ch; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
-.atl-next { margin: 10px 0 0; max-width: 62ch; font-size: 14px; line-height: 21px; color: var(--pg); text-wrap: pretty; }
-.atl-next b { color: var(--pi); font-weight: 600; }
-.atl-next a { color: inherit; }
-.atl-notes { list-style: none; max-width: 62ch; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
-.atl-notes li { margin: 0 0 8px; font-size: 14px; line-height: 21px; text-wrap: pretty; }
-.atl-notes li:last-child { margin-bottom: 0; }
-.atl-pics { grid-area: p; min-width: 0; display: grid; gap: 16px; margin-top: 16px; }
-.atl-fig { margin: 0; min-width: 0; }
-.atl-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(60vh, 640px); background: rgba(11, 11, 11, 0.06); }
-.atl-fig figcaption { margin-top: 6px; font-size: 11.5px; line-height: 16px; color: var(--pg); text-wrap: pretty; }
-.atl-fig figcaption span { display: block; }
-.atl-fig figcaption a { color: inherit; }
-/* A wider room: the year gets its own column, sized from its own type size, and the picture sits beside the text. */
-@container (min-width: 620px) {
-  .atl-list { --ys: clamp(64px, 9cqi, 104px); }
-  .atl-row { column-gap: 28px; grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr); grid-template-areas: "g g" "y t" ". p"; }
-  .atl-row.pic { grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr) minmax(0, 0.85fr); grid-template-areas: "g g g" "y t p"; }
-  .atl-txt { margin-top: 4px; }
-  .atl-pics { margin-top: 4px; }
+/* ---------- Theatre Atlas (Auditorium room): night-ground poster scroll with 3D hall above. ---------- */
+.pel.in-auditorium .pel-rooms,
+.pel.in-auditorium .pel-tags { opacity: 0; pointer-events: none; }
+#pel-auditorium.atl-ev {
+  position: absolute; inset: 0; width: auto; max-width: none; top: 0; right: 0; bottom: 0; left: 0;
+  padding: 0; border-top: 0; background: transparent; color: var(--paper);
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
 }
-@media (min-width: 1100px) {
-  #pel-auditorium.pel-room { width: calc(100vw - 2 * var(--g) - 360px); max-width: 1180px; }
-  #pel-auditorium .pel-sp { max-width: 62ch; }
+#pel-auditorium.atl-ev > .pel-head,
+#pel-auditorium.atl-ev > .pel-word,
+#pel-auditorium.atl-ev > .pel-fig,
+#pel-auditorium.atl-ev > .pel-sp,
+#pel-auditorium.atl-ev > .pel-sec-nav,
+#pel-auditorium.atl-ev > .pel-next { display: none; }
+.atl-ev-wrap { --a-t: var(--tint-auditorium, #b5736a); --cw: min(26rem, 34vw); position: relative; min-height: 100%; }
+.atl-stage {
+  position: sticky; top: 0; z-index: 2; height: 42svh; min-height: 220px; max-height: 440px;
+  cursor: grab; touch-action: pan-y; display: flex; align-items: flex-end;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, transparent 24%, transparent 66%, #000 100%);
+}
+.atl-stage.turning { cursor: grabbing; }
+.atl-stage-bar {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(var(--bl) * 2) var(--gutter) calc(var(--bl) * 2);
+}
+.atl-drag-hint {
+  font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--silver); background: rgba(0, 0, 0, 0.65); padding: 6px 10px;
+  border: 1px solid rgba(207, 204, 197, 0.25); pointer-events: none;
+}
+.atl-back {
+  font: inherit; font-size: 13px; line-height: 18px; font-weight: 600;
+  color: var(--paper); background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(207, 204, 197, 0.45);
+  padding: 8px 14px; min-height: 40px; cursor: pointer;
+}
+.atl-back:hover, .atl-back:focus-visible { background: var(--paper); color: #000; }
+.atl-body {
+  position: relative; z-index: 3; background: #000;
+  padding: calc(var(--bl) * 2) var(--gutter) calc(var(--bl) * 10);
+}
+.atl-intro { max-width: 68rem; margin: 0 0 calc(var(--bl) * 5); }
+.atl-title {
+  margin: 0 0 12px; font-size: clamp(40px, 6vw, 88px); line-height: 0.92; font-weight: 900;
+  letter-spacing: -0.05em; color: var(--paper);
+}
+.atl-title:focus { outline: none; }
+.atl-sub { margin: 0 0 calc(var(--bl) * 3); max-width: 54ch; font-size: 17px; line-height: 25px; color: var(--silver); }
+.atl-toc ol {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px;
+  border-top: 1px solid rgba(207, 204, 197, 0.28); padding-top: 14px;
+}
+.atl-toc button {
+  font: inherit; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver);
+  background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 0; cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.atl-toc button:hover, .atl-toc button:focus-visible, .atl-toc button[aria-current="step"] {
+  color: var(--paper); border-bottom-color: var(--a-t);
+}
+.atl-steps { list-style: none; margin: 0; padding: 0; }
+.atl-step { position: relative; margin: 0 0 calc(var(--bl) * 8); }
+.atl-pin {
+  position: sticky; top: 42svh; display: flex; flex-direction: column; gap: calc(var(--bl) * 2.5);
+  padding-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 3);
+  border-top: 1px solid rgba(207, 204, 197, 0.25); background: #000;
+}
+.atl-head { max-width: 44rem; }
+.atl-span {
+  margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--a-t); font-variant-numeric: tabular-nums;
+}
+.atl-head h3 {
+  margin: 0 0 8px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1; font-weight: 800;
+  letter-spacing: -0.04em; color: var(--paper);
+}
+.atl-blurb { margin: 0; font-size: 16px; line-height: 24px; color: var(--silver); }
+.atl-track { overflow: hidden; }
+.atl-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
+.atl-card {
+  flex: 0 0 var(--cw); min-width: 0; padding: 0 0 0 16px;
+  border-left: 1px solid rgba(207, 204, 197, 0.28);
+}
+.atl-y {
+  margin: 0 0 6px; font-size: clamp(42px, 4.6vw, 68px); line-height: 0.9; font-weight: 800;
+  letter-spacing: -0.05em; color: var(--paper); font-variant-numeric: tabular-nums;
+}
+.atl-n { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; color: var(--paper); letter-spacing: -0.01em; }
+.atl-c { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
+.atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--silver); }
+.atl-plan svg { flex: none; color: var(--paper); }
+.atl-pics { display: grid; gap: 12px; margin: 12px 0; }
+.atl-fig { position: relative; margin: 0; min-width: 0; cursor: pointer; }
+.atl-fig img {
+  display: block; width: 100%; height: 210px; object-fit: cover;
+  filter: grayscale(1) contrast(1.04) brightness(0.92); transition: filter 0.5s ease;
+}
+.atl-fig:hover img, .atl-fig.dz-clear img { filter: none; }
+.atl-fig figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--silver); }
+.atl-fig figcaption span { display: block; }
+.atl-fig figcaption a { color: var(--paper); }
+.atl-why { margin: 10px 0 0; font-size: 15px; line-height: 23px; font-weight: 500; color: #e2dfd9; }
+.atl-p { margin: 10px 0 0; font-size: 15px; line-height: 23px; color: #dedbd5; }
+.atl-next { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--silver); }
+.atl-next b { color: var(--paper); font-weight: 600; }
+.atl-next a, .atl-srcs a { color: var(--paper); text-underline-offset: 3px; }
+.atl-notes { list-style: none; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
+.atl-notes li { margin: 0 0 8px; font-size: 13.5px; line-height: 20px; color: #cfccc5; }
+.atl-notes li:last-child { margin-bottom: 0; }
+.atl-notes b { color: var(--paper); font-weight: 600; }
+.atl-srcs { list-style: none; margin: 12px 0 0; padding: 0; font-size: 12.5px; line-height: 18px; color: var(--silver); }
+.atl-srcs li { margin: 0 0 4px; }
+.atl-foot { margin-top: calc(var(--bl) * 4); padding-top: calc(var(--bl) * 3); border-top: 1px solid rgba(207, 204, 197, 0.25); }
+.atl-next-btn {
+  font: inherit; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--paper);
+  background: none; border: 1px solid rgba(207, 204, 197, 0.5); padding: 12px 18px; cursor: pointer;
+}
+.atl-next-btn:hover, .atl-next-btn:focus-visible { background: var(--paper); color: #000; }
+
+/* Dot-screen reveal & Bayer dither hover reveal inside walk.html */
+.atl-ev-wrap .dot-in {
+  opacity: var(--a, 1);
+  -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px));
+  mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px));
+  -webkit-mask-size: 3px 3px; mask-size: 3px 3px;
+}
+.atl-ev-wrap .dot-in.whole { -webkit-mask-image: none; mask-image: none; }
+.dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity 0.9s ease; }
+@media (hover: hover) { .atl-fig:hover > .dz { opacity: 0; } }
+.atl-fig.dz-clear > .dz { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .atl-ev-wrap .dot-in { -webkit-mask-image: none; mask-image: none; }
+  .dz { transition: none; }
+}
+@media (max-width: 860px), (orientation: portrait) {
+  .atl-ev-wrap { --cw: min(21rem, calc(100vw - var(--gutter) * 2)); }
+  .atl-stage { height: 34svh; min-height: 180px; }
+  .atl-fig img { height: 170px; }
+  .atl-card { padding-left: 12px; }
 }
 .sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {

@@ -318,8 +318,8 @@ const PATHS = {
   foyer: [HUB, { e: [0, 5.2, 6], t: [0, 4.2, 30], f: 50, fog: 0.017 }, { e: [0, 3.7, 29], t: [0, 3.4, 45], f: 52, fog: 0.018 }, { e: [0, 3.3, 39.9], t: [0, 3.1, 48], f: 56, fog: 0.02 }, { e: [-6, 3.4, 43.2], t: [6, 2.6, 48.6], f: 60, fog: 0.02, room: 1 }],
   archive: [HUB, { e: [0, 24, -12], t: [-6, 12, -27], f: 52, fog: 0.015 }, { e: [-5, 22, -26.9], t: [-12, 11, -26.9], f: 54, fog: 0.016 }, { e: [-8, 11.4, -26.9], t: [-20, 10.8, -27.5], f: 56, fog: 0.018 },
     { e: [-13.6, 11.8, -26.6], t: [-26, 10.2, -30.5], f: 60, fog: 0.02, room: 1 }],
-  // The hall itself turned round: from the stage edge back to the tiers and the chandelier.
-  auditorium: [HUB, { e: [0, 8, 0], t: [0, 8.5, -10], f: 58, fog: 0.012 }, { e: [3, 9.5, 8], t: [-2, 10, -12], f: 64, fog: 0.012, room: 1 }],
+  // The hall itself turned round: centered on the horseshoe auditorium so it orbits cleanly in the top stage band.
+  auditorium: [HUB, { e: [0, 12, 8], t: [0, 7, -6], f: 56, fog: 0.01 }, { e: [0, 16, 18], t: [0, 6, -6], f: 52, fog: 0.008, room: 1 }],
   // Down to the rail of the orchestra, the conductor's place facing the players.
   pit: [HUB, { e: [0, 5, -3], t: [0, 2, 8], f: 54, fog: 0.012 }, { e: [-2.5, 3.2, 2.2], t: [2, 0.8, 7.6], f: 58, fog: 0.014, room: 1 }],
   // Up through the arch into the fly tower, the grid and the borders hanging over the planes.
@@ -333,7 +333,7 @@ const PATHS = {
 const BAND = 0.4;
 const TOP = {
   pit: { e: [0, 17, -5], t: [0, 1, 7], f: 46, fog: 0.008, room: 1 },
-  auditorium: { e: [0, 44, 22], t: [0, 4, -6], f: 50, fog: 0.005, room: 1 },
+  auditorium: { e: [0, 26, 20], t: [0, 6, -6], f: 52, fog: 0.006, room: 1 },
   backstage: { e: [-24, 42, 0], t: [0, 12, 24], f: 50, fog: 0.005, room: 1 },
   rue: { e: [0, 30, -70], t: [0, 6, -36], f: 50, fog: 0.004, room: 1 },
 };
@@ -763,14 +763,26 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     res.textContent = right ? PIT_UI.right : PIT_UI.wrong(MOTIF_NAME[findOrder[i]], PHRASE[at]);
     dispatchEvent(new CustomEvent('wv:theme', { detail: { pick: findOrder[i], right } }));
   }
+  function mountAuditorium(P, d) {
+    P.el.classList.add('atl-ev');
+    P.el.classList.remove('stack');
+    if (!P.plan) {
+      P.plan = theatreAtlas(isReduced, {
+        scroller: P.el,
+        onOrbit: ({ yaw, tilt: tl, hand: hd }) => { turnT = yaw; tiltT = tl; hand = !!hd; need = true; },
+      });
+      P.el.appendChild(P.plan.el);
+    }
+    P.plan.setSpreads(d.spreads || []);
+  }
   // A phone: the whole room as one page, every spread in turn, a row of its headings to jump along (css .pel-room.stack).
   function renderStack(k) {
     const P = secPanels[k], d = P.data, box = P.el.querySelector('.pel-sp');
+    if (k === 'auditorium') { mountAuditorium(P, d); return; }
     P.el.classList.add('stack');
     P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
     P.el.querySelector('.pel-sec-nav').hidden = true;
     const one = P.el.querySelector('.pel-fig'); if (one) one.hidden = true;
-    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); box.before(P.plan.el); }
     box.textContent = '';
     const heads = d.spreads.map((sp, i) => [sp.h, i]).filter(([h]) => h);
     if (heads.length > 1) {
@@ -812,6 +824,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   STACK.addEventListener('change', () => Object.keys(secPanels).forEach((k) => renderSec(k)));
   function renderSec(k) {
     const P = secPanels[k], d = P.data; if (!d) return;
+    if (k === 'auditorium') { mountAuditorium(P, d); return; }
     if (STACK.matches) { renderStack(k); return; }
     P.el.classList.remove('stack');
     const sp = d.spreads[P.i] || {}, box = P.el.querySelector('.pel-sp'), n = d.spreads.length;
@@ -821,7 +834,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
     paintFig(P, k, sp);
-    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // the theatre atlas takes the place of the floor plan
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';
       for (const s of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${s.t} ↗`; li.appendChild(a); ul.appendChild(li); }
@@ -921,7 +933,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     return { ...HUB, sx: r.width ? Math.min(0.5, r.right / innerWidth) : 0 };
   }
   // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
-  function roomShift() {
+  function roomShift(name) {
+    if (name === 'auditorium') return { sx: 0, sy: portrait() ? 0.56 : 0.44 };
     if (STACK.matches) return { sx: 0, sy: 1 - BAND };   // the room's part of the hall in the band over the page
     if (portrait()) return { sx: 0, sy: 0.4 };
     const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
@@ -932,7 +945,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const k = STACK.matches && TOP[name] ? [hubKey(), TOP[name]] : PATHS[name].map((key) => (key === HUB ? hubKey() : key));
     if (name === 'rise') { k[0] = planKey(); if (portrait()) k.splice(4, 2); }
     const last = k[k.length - 1];
-    if (last.room) k[k.length - 1] = { ...last, ...roomShift() };
+    if (last.room) k[k.length - 1] = { ...last, ...roomShift(name) };
     return k;
   };
 
@@ -1185,7 +1198,11 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function showPanel(k, on) {
     const panel = $(`pel-${k}`);
     if (!panel) return;
-    panel.hidden = !on; turnT = 0;
+    panel.hidden = !on; turnT = 0; tiltT = 0; hand = false;
+    if (k === 'auditorium') {
+      root.classList.toggle('in-auditorium', on);
+      if (secPanels.auditorium && secPanels.auditorium.plan) secPanels.auditorium.plan.setActive(on);
+    }
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
@@ -1194,7 +1211,8 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       Sound.volume(getSiteVol(getShellAudio()));
     }
     if (on) {
-      panel.querySelector('h3').focus({ preventScroll: true });
+      const h = panel.querySelector('.atl-title, h3');
+      if (h) h.focus({ preventScroll: true });
     }
   }
   let room = null;
