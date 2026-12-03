@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="js/in-shell.js"></script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -31,20 +31,6 @@
 .doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
-.site-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 1.5 + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 0 var(--gutter); font-size: var(--small); line-height: 18px; font-weight: 500; letter-spacing: 0.01em; color: var(--silver); }
-.site-top a, .site-top span.off { display: inline-block; padding: var(--bl) 0; text-decoration: none; white-space: nowrap; transition: color 0.25s; }
-.site-top a:hover { color: var(--paper); }
-.site-top .home { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); }
-.site-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 calc(var(--bl) * 2.5); margin: 0; padding: 0; max-width: none; }
-.site-top li { font-size: inherit; line-height: inherit; color: inherit; margin: 0; }
-.site-top span.off { color: var(--grey); }
-.site-top [aria-current="page"], .site-foot [aria-current="page"] { color: var(--paper); }
-.site-top [aria-current="page"]::before, .site-foot [aria-current="page"]::before { content: "■ "; font-size: 0.6em; vertical-align: 0.25em; }
-.site-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--bl) * 2) calc(var(--bl) * 3); padding: calc(var(--bl) * 3) calc(var(--gutter) + env(safe-area-inset-right)) calc(var(--bl) * 3 + env(safe-area-inset-bottom)) var(--gutter); border-top: 1px dashed rgba(207, 204, 197, 0.3); font-size: 14px; line-height: 22px; font-weight: 500; color: var(--silver); }
-.site-foot p { margin: 0; font-size: inherit; line-height: inherit; color: inherit; max-width: none; overflow-wrap: anywhere; }
-.site-foot a { text-underline-offset: 3px; }
-@media (max-width: 700px) { .site-foot { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .site-top .sub { display: none; } .site-top ul { gap: 0 calc(var(--bl) * 1.5); } }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
 </style>
@@ -76,22 +62,24 @@
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Chapters</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-1">Scenes <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
+        <li><a class="mn-a" href="walk.html#hall">The 1841&nbsp;Theatre <span class="mn-sub">· Salle Le&nbsp;Peletier, 28&nbsp;June&nbsp;1841</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">Music <span class="mn-sub">· Adolphe Adam’s&nbsp;score</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions &amp;&nbsp;Cast <span class="mn-sub">· From 1841 to&nbsp;today</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
       </ul>
-      <h3 class="mn-h">The walk</h3>
-      <ul>
-          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
-          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
-      </ul>
-      <h3 class="mn-h">Readings</h3>
-      <ul>
-          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+      <h3 class="mn-h">In the&nbsp;guide</h3>
+      <ul class="mn-rooms">
+        <li><a class="mn-a" href="theatre.html#scene-8">Act&nbsp;II <span class="mn-sub">· The&nbsp;forest</span></a></li>
+        <li><a class="mn-a" href="walk.html#auditorium">Auditorium <span class="mn-sub">· The&nbsp;first evening</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+        <li><a class="mn-a" href="walk.html#pit">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the&nbsp;Veil <span class="mn-sub">· Seven characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="giselles.html">The&nbsp;Giselles <span class="mn-sub">· First Giselles of&nbsp;nine&nbsp;cities</span></a></li>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="walk.html#yours">Your&nbsp;Giselle <span class="mn-sub">· Questions to&nbsp;keep</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -197,7 +185,7 @@
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html" aria-current="page">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The 1841&nbsp;Theatre</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="gramophone.html">The gramophone</a></li><li><a href="walk.html#pit">Orchestra pit</a></li></ul></li><li><span class="wv-map-h">Ballet&nbsp;101</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">Versions &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="sources.html">Sources</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="text.html">Text version</a></li><li><a href="privacy.html" aria-current="page">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

@@ -1,6 +1,6 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
 import * as A from './album.js';
-import { menuHistory } from './menu-history.js';
+import { menuHistory, markMenu } from './menu-history.js';
 import './dither.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
@@ -233,6 +233,7 @@ addEventListener('keydown', (e) => {
 const menuOpen = () => !menu.hidden;
 function openMenu() {
   menuFrom = document.activeElement;
+  markMenu(menu);
   menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true');
   menu.querySelector('.mn-title').focus({ preventScroll: true });
 }
@@ -276,7 +277,13 @@ menuHistory(menu, openMenu, () => closeMenu());
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');
-  if (b) { closeMenu(false); closeOverlays(); ROUTES[b.dataset.go](); }
+  if (b) { closeMenu(false); closeOverlays(); ROUTES[b.dataset.go](); return; }
+  const a = e.target.closest('a.mn-a[href^="walk.html#"]');
+  if (a) {
+    const h = a.getAttribute('href').slice('walk.html#'.length);
+    const k = /^essay-[\w-]+$/.test(h) ? 'essay' : Object.hasOwn(ROUTES, h) ? h : null;
+    if (k) { e.preventDefault(); closeMenu(false); closeOverlays(); history.replaceState(null, '', '#' + h); ROUTES[k](); }
+  }
 });
 menu.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }

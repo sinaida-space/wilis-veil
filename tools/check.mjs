@@ -54,7 +54,7 @@ check('text.html is prebuilt and current', render(textPage) === textPage ? [] : 
 
 // The menu's chapters say what the navigation data says (js/nav-map.js), on every page.
 const { CHAPTERS } = await import('../js/nav-map.js');
-const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const known = new Set(CHAPTERS.flatMap((c) => [`${c.title}|${c.line}`, ...c.items.map((i) => `${i.t}|${i.s}`)]).map(norm));
 check('menu chapters match the navigation data', pages.flatMap((p) => {
   const m = read(p).match(/<h3 class="mn-h">Chapters<\/h3>\s*<ul>([\s\S]*?)<\/ul>/);

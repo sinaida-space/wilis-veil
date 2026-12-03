@@ -62,6 +62,8 @@
 .doc .mn a { color: var(--pi); text-decoration: none; }
 .doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
 .doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
+.doc .mn-nav h3.mn-h { margin: 0; padding: 8px 0 6px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--pi); }
+.doc .mn-nav ul + h3.mn-h { margin-top: 28px; }
 .doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
 .doc .mn-links a:hover { text-decoration: underline; }
 
@@ -138,6 +140,6 @@ html.sr-open { overflow: hidden; }
 /* A long group of the site map may go on in the next column; its heading never stays behind alone. */
 .wv-map .wv-map-h { break-after: avoid; } .wv-map li li { break-inside: avoid; }
 
-/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
-@media (min-width: 673px) { .wv-foot-grid > nav > ul > li:nth-child(5), .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+/* The site map in three even columns, each group whole: Scenes and The 1841 Theatre, then Music, Ballet 101 and Versions & Cast, then Archive and Read. */
+@media (min-width: 673px) { .wv-foot-grid > nav > ul > li:nth-child(3), .wv-foot-grid > nav > ul > li:nth-child(6) { break-before: column; } }
 .wv-foot-grid > nav > ul > li { break-inside: avoid; }
