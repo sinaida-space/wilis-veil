@@ -1246,6 +1246,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   function go(k) {
     if (k === 'act1' || k === 'act2') { location.href = `theatre.html#scene-${k === 'act1' ? 1 : 8}`; return; }   // the acts live in the black theatre now
+    if (k === 'auditorium') { location.href = 'auditorium.html'; return; }
     if (exiting || curtain) return;
     if (anim) { queued = k; skip(); return; }   // never swallow a tap made mid-flight: finish the flight, then go
     if (phase === 'plan' && (k === 'act1' || k === 'act2')) { current(k); toWorld(k); return; }   // the stage opens straight from the plan

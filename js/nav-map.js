@@ -15,7 +15,7 @@ export const CHAPTERS = [
     pic: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
     items: [
       { t: 'Le Peletier', s: 'Home of&nbsp;the Paris&nbsp;Opéra', href: 'walk.html#hall' },
-      { t: 'Auditorium', s: 'The&nbsp;first evening', href: 'walk.html#auditorium' },
+      { t: 'Auditorium', s: 'The&nbsp;first evening', href: 'auditorium.html' },
       { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
       { t: 'Orchestra pit', s: 'How the&nbsp;music tells the&nbsp;story', href: 'walk.html#pit' },
       { t: 'Rue Le Peletier', s: 'The&nbsp;lost opera&nbsp;house', href: 'walk.html#rue' },
@@ -61,7 +61,7 @@ export const UTIL = [
 // Variant D: the same places in the order of one evening at the theatre.
 export const EVENING = [
   { id: 'before', t: 'Before', s: 'Arrive and take your seat', tint: 'rue',
-    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Auditorium', s: 'Premiere night', href: 'walk.html#auditorium' }] },
+    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Auditorium', s: 'Premiere night', href: 'auditorium.html' }] },
   { id: 'act1', t: 'Act I', s: 'The village', tint: 'act1',
     items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'theatre.html#scene-1' }] },
   { id: 'interval', t: 'Entr’acte', s: 'Behind the curtain', tint: 'backstage',
@@ -97,7 +97,7 @@ export const PAGES = [
   { ch: 'scenes', t: 'Act II', s: 'The forest', href: 'theatre.html#scene-8', pic: ART('assets/acts/act-wilis-glade-1845.webp', 1600, 990, 'The Wilis under the trees, vignette, Les Beautés de l’Opéra, 1845. Internet Archive', 'assets/acts/act-wilis-glade-1845-depth.webp') },
   { ch: 'scenes', t: 'Scenes', s: 'Every star holds a note', href: 'theatre.html', pic: ART('assets/acts/act-hunt-1845.webp', 1600, 1067, 'The hunting party arrives, vignette, Les Beautés de l’Opéra, 1845. University of Toronto copy, Internet Archive. Public domain (author died 70+ years ago; faithful scan)', 'assets/acts/act-hunt-1845-depth.webp') },
   { ch: 'premiere', t: 'Le Peletier', s: 'The theatre', href: 'walk.html#hall', pic: ART('archive/peletier/carnavalet-maquette-facade-PM43-01.webp', 1600, 1352, 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0') },
-  { ch: 'premiere', t: 'Auditorium', s: 'Premiere night', href: 'walk.html#auditorium', pic: ART('archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp', 1600, 1199, 'Foyer des acteurs à l’Opéra, Robert Staines after Eugène Lami, 1845. New York Public Library, b19561826. Public domain (published 1845; faithful scan)') },
+  { ch: 'premiere', t: 'Auditorium', s: 'Premiere night', href: 'auditorium.html', pic: ART('archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp', 1600, 1199, 'Foyer des acteurs à l’Opéra, Robert Staines after Eugène Lami, 1845. New York Public Library, b19561826. Public domain (published 1845; faithful scan)') },
   { ch: 'music', t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit', pic: ART('assets/media/pit-adam.webp', 720, 981, 'Adolphe Adam, lithograph by Van Lier frères, between 1834 and 1850. Rijksmuseum, RP-P-OB-76.156. Public domain') },
   { ch: 'premiere', t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage', pic: ART('assets/media/bs-section.webp', 720, 1147, 'A cross-section of a stage, from Moynet’s L’envers du théâtre, 1888. National Library of Poland (Polona). Public domain (author died 70+ years ago; faithful scan)') },
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('archive/peletier/1875-leymonnerye-ruines-opera.webp', 1483, 1600, 'Ruins of the Opéra in rue Le Peletier, March 1875, drawing by Léon Leymonnerye. Musée Carnavalet, D.8021(1350). CC0') },

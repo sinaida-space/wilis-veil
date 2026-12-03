@@ -192,7 +192,7 @@ function frame() {
   // The camera walks round the hall through the evening, and the hall rises from its plan.
   if (pel && pel.tourView && stepsOl) {
     const r = stepsOl.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
-    pel.tourView(reduce.matches ? { yaw: userYaw, rise: 1 } : { yaw: -0.55 + 1.25 * q + userYaw, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
+    pel.tourView(reduce.matches ? { yaw: userYaw, tilt: userTilt, rise: 1 } : { yaw: -0.55 + 1.25 * q + userYaw, tilt: userTilt, rise: 0.3 + 0.7 * smooth(clamp(q * 1.4)) });
   }
   covered = codas.some((c) => { const r = c.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
   run();
@@ -203,6 +203,36 @@ function frame() {
   const under = narrow.matches && blocks.some((b) => b.flat && b.el.getBoundingClientRect().top < vh * 0.4 && b.el.getBoundingClientRect().bottom > 0);
   if (title) title.classList.toggle('off', off || inHouse);
   if (toc) toc.classList.toggle('off', off || under || inHouse);
+  if (pelRoot && !house) pelRoot.classList.toggle('off', !!off);
+}
+
+// Drag directly in the upper 3D hall field to turn the building with mouse or touch (zero idle movement).
+if (pelRoot && ev) {
+  let hallDrag = null;
+  ev.addEventListener('pointerdown', (e) => {
+    if (inHouse || e.button > 0 || e.target.closest('a, button, summary, details, input')) return;
+    const lim = fy || vh * 0.45;
+    if (e.clientY > lim || e.clientX < fx) return;
+    hallDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: userYaw, tilt: userTilt };
+    ev.classList.add('turning');
+  });
+  addEventListener('pointermove', (e) => {
+    if (!hallDrag || e.pointerId !== hallDrag.id) return;
+    userYaw = hallDrag.yaw + (e.clientX - hallDrag.x) * 0.008;
+    userTilt = clamp(hallDrag.tilt + (e.clientY - hallDrag.y) * 0.004, -0.35, 0.5);
+    if (pel && pel.tourView && stepsOl) {
+      const r = stepsOl.getBoundingClientRect(), q = clamp(-r.top / Math.max(1, r.height - vh));
+      pel.tourView({ yaw: (reduce.matches ? 0 : -0.55 + 1.25 * q) + userYaw, tilt: userTilt, hand: true });
+    }
+  });
+  const endHallDrag = (e) => {
+    if (!hallDrag || e.pointerId !== hallDrag.id) return;
+    hallDrag = null;
+    ev.classList.remove('turning');
+    if (pel && pel.tourView) pel.tourView({ hand: false });
+  };
+  addEventListener('pointerup', endHallDrag);
+  addEventListener('pointercancel', endHallDrag);
 }
 
 // The house at the end of the evening: past the rivers the hall stands whole across the page, the camera far off,

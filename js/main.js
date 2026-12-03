@@ -286,7 +286,8 @@ function walkTo(p) {
 }
 const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { location.href = 'versions.html'; },
-  ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
+  auditorium: () => { location.href = 'auditorium.html'; },
+  ...Object.fromEntries(['pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },

@@ -188,3 +188,13 @@ body.doc:has(.ev-h1) { --cols: 0; }
 @media (hover: hover) { :is(summary, figure):hover > .dz { opacity: 0; } }
 .dz-clear > .dz { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .dz { transition: none; } }
+
+/* Auditorium theatre cards inside the shared poster-scroll engine */
+.ev.turning { cursor: grabbing; user-select: none; }
+.pel.ev-pel.off { opacity: 0 !important; transition: opacity 0.4s var(--ease-stage); }
+.doc .aud-plan { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; line-height: 18px; color: var(--silver); }
+.doc .aud-plan svg { flex: none; color: var(--paper); }
+.doc .aud-notes { list-style: none; margin: 10px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--tint-auditorium, #b5736a); max-width: none; }
+.doc .aud-notes li { margin: 0 0 6px; font-size: 14px; line-height: 21px; color: #cfccc5; }
+.doc .aud-notes li:last-child { margin-bottom: 0; }
+.doc .aud-notes b { color: var(--paper); font-weight: 600; }
