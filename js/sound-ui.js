@@ -4,8 +4,13 @@
 const SPK = '<path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/>';
 
 export function readVolume() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.WVShellAudio) {
+      return window.parent.WVShellAudio.getSiteVolume();
+    }
+  } catch (e) { /* frame access unavailable */ }
   try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) return v; } catch (e) { /* storage unavailable */ }
-  return 0.7;
+  return 0.35;
 }
 
 export function soundControl({ on = false, onToggle, onVolume }) {
@@ -29,6 +34,12 @@ export function soundControl({ on = false, onToggle, onVolume }) {
     show();
   });
   show();
+  addEventListener('wv-audio-master', (e) => {
+    const d = e.detail || {};
+    if (typeof d.vol === 'number') vol = d.vol;
+    if (typeof d.muted === 'boolean') isOn = !d.muted;
+    show(isOn);
+  });
   return { el, btn, show, volume: () => vol };
 }
 

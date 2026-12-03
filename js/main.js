@@ -131,7 +131,10 @@ const G = window.WVGate;
   for (const k of ['sound', 'graphics']) { const el = r[k] && gate.querySelector(`input[name="${k}"][value="${r[k]}"]`); if (el) { el.checked = true; choice[k] = r[k]; } }
   refreshGate();
 }
-goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
+goBtn.addEventListener('click', () => {
+  if (!missing() && G) G.remember(choice);
+  if (!missing() && shellAudio) shellAudio.setMuted(choice.sound !== 'on');
+});
 if (G && G.entered() && choice.sound && choice.graphics) {   // same test as js/gate.js (html.wv-auto)
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
@@ -206,24 +209,43 @@ function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p;
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
 const menu = $('menu'), menuBtn = $('menu-open');
+const shellAudio = (() => {
+  try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
+  catch (e) { return null; }
+})();
 let soundOn = false, menuFrom = null;
-try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+if (shellAudio) soundOn = !shellAudio.getMuted();
+else { try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ } }
 // The speaker and the volume line, as on every page (js/sound-ui.js), in place of the old Sound button.
 const sndCtl = soundControl({
   on: soundOn,
   onToggle: () => setSound(!soundOn),
-  onVolume: (v) => { if (typeof Sound !== 'undefined') Sound.volume(v); if (v > 0 && !soundOn) setSound(true); },
+  onVolume: (v) => {
+    if (shellAudio) shellAudio.setSiteVolume(v);
+    if (typeof Sound !== 'undefined') Sound.volume(v);
+    if (v > 0 && !soundOn) setSound(true);
+  },
 });
 $('snd').replaceWith(sndCtl.el);
-if (typeof Sound !== 'undefined') Sound.volume(readVolume());
+if (typeof Sound !== 'undefined') { Sound.volume(readVolume()); if (!soundOn) Sound.mute(true); }
 function showSound() { sndCtl.show(soundOn); }
 // Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
 function setSound(on) {
   soundOn = on;
-  try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+  if (shellAudio) shellAudio.setMuted(!on);
+  else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
   if (typeof Sound !== 'undefined') { Sound.mute(!on); if (on) Sound.init(); }
   showSound();
 }
+addEventListener('wv-audio-master', (e) => {
+  const d = e.detail || {};
+  if (typeof d.vol === 'number' && typeof Sound !== 'undefined') Sound.volume(d.vol);
+  if (typeof d.muted === 'boolean') {
+    soundOn = !d.muted;
+    if (typeof Sound !== 'undefined') { Sound.mute(d.muted); if (!d.muted && gateDone) Sound.init(); }
+    showSound();
+  }
+});
 showSound();
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;

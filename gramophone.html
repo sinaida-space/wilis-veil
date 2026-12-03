@@ -26,10 +26,30 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-side { grid-column: 8 / span 5; }
 .gr h1 { margin: 0 0 calc(var(--bl) * 3); font-size: clamp(40px, 6vw, 88px); line-height: 0.95; font-weight: 900; letter-spacing: -0.04em; }
 .gr-lead { margin: 0 0 calc(var(--bl) * 3); font-size: 18px; line-height: 29px; color: #dedbd5; }
-#needle { font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; padding: calc(var(--bl) * 1.5) calc(var(--bl) * 2.5); cursor: pointer; }
+#needle { font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; padding: calc(var(--bl) * 1.25) calc(var(--bl) * 2.25); min-height: 44px; cursor: pointer; }
 #needle:hover { background: #fff; }
-#needle:focus-visible, #tracks button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-#now { min-height: 22px; margin: var(--bl) 0 calc(var(--bl) * 3); font-size: 14px; line-height: 22px; color: var(--silver); }
+.gr-transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bl); margin-bottom: calc(var(--bl) * 1.5); }
+.gr-step { font: inherit; font-size: 14px; font-weight: 600; color: var(--paper); background: none; border: 1px solid rgba(207, 204, 197, 0.35); padding: calc(var(--bl) * 1) calc(var(--bl) * 1.5); min-height: 44px; cursor: pointer; }
+.gr-step:hover { border-color: var(--paper); }
+.gr-prog-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--bl) calc(var(--bl) * 2); margin-bottom: calc(var(--bl) * 2); }
+.gr-prog { position: relative; height: 3px; background: rgba(207, 204, 197, 0.22); overflow: hidden; }
+.gr-bar { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--tint-auditorium); transition: width 0.2s linear; }
+#gr-time { font-size: 13px; line-height: 18px; color: var(--silver); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gr-recvol { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--bl) calc(var(--bl) * 1.5); margin-bottom: calc(var(--bl) * 2); font-size: 13px; line-height: 18px; color: var(--silver); }
+.gr-range { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: none; margin: 0; cursor: pointer; }
+.gr-range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 50%), rgba(207, 204, 197, 0.22) var(--v, 50%)); }
+.gr-range::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--paper) var(--v, 50%), rgba(207, 204, 197, 0.22) var(--v, 50%)); }
+.gr-range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--paper); }
+.gr-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper); }
+.gr-val { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--paper); }
+.gr-lofi { border-top: 1px solid rgba(207, 204, 197, 0.28); border-bottom: 1px solid rgba(207, 204, 197, 0.28); padding: calc(var(--bl) * 2) 0; margin-bottom: calc(var(--bl) * 3); display: grid; gap: calc(var(--bl) * 1.5); }
+.gr-lofi-row { display: grid; grid-template-columns: 6.5rem 1fr auto; align-items: center; gap: var(--bl); font-size: 13px; line-height: 18px; color: var(--silver); }
+.gr-cond { grid-column: 2 / 4; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid rgba(207, 204, 197, 0.35); }
+.gr-cond button { font: inherit; font-size: 13px; font-weight: 500; color: var(--silver); background: none; border: 0; padding: 8px 10px; min-height: 38px; cursor: pointer; }
+.gr-cond button + button { border-left: 1px solid rgba(207, 204, 197, 0.35); }
+.gr-cond button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 700; }
+#needle:focus-visible, .gr-step:focus-visible, .gr-cond button:focus-visible, .gr-range:focus-visible, #tracks button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+#now { min-height: 22px; margin: var(--bl) 0 calc(var(--bl) * 2); font-size: 14px; line-height: 22px; color: var(--silver); }
 #tracks { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(207, 204, 197, 0.4); }
 #tracks li { margin: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
 #tracks button { display: grid; grid-template-columns: 1.4em 1fr; width: 100%; padding: calc(var(--bl) * 1.25) 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
@@ -106,8 +126,29 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
   <div class="gr-side">
     <h1 class="gr-h1">The gramophone</h1>
     <p class="gr-lead">A&nbsp;synthesised sketch of&nbsp;Adolphe Adam’s music for&nbsp;Giselle, to&nbsp;get to&nbsp;know its&nbsp;main motifs. The&nbsp;sound is&nbsp;made live in&nbsp;your browser with the&nbsp;Web Audio API, from the&nbsp;notes of&nbsp;the&nbsp;<a href="https://hdl.handle.net/1802/26101" target="_blank" rel="noopener">1841 piano score&nbsp;↗</a>.</p>
-    <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
+    <div class="gr-transport">
+      <button id="gr-prev" class="gr-step" type="button" aria-label="Previous track">Previous</button>
+      <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
+      <button id="gr-next" class="gr-step" type="button" aria-label="Next track">Next</button>
+    </div>
+    <div class="gr-prog-row">
+      <div class="gr-prog" aria-hidden="true"><span id="gr-bar" class="gr-bar"></span></div>
+      <span id="gr-time">0:00 / 0:00</span>
+    </div>
+    <label class="gr-recvol" for="rec-vol"><span>Record</span><input id="rec-vol" class="gr-range" type="range" min="0" max="100" step="1" value="85" aria-label="Record volume"><span id="rec-vol-val" class="gr-val">85%</span></label>
     <p id="now" aria-live="polite"></p>
+    <section class="gr-lofi" aria-label="Vinyl and lo-fi controls">
+      <div class="gr-lofi-row">
+        <span>Condition</span>
+        <div class="gr-cond" role="group" aria-label="Vinyl condition">
+          <button type="button" data-cond="clean" aria-pressed="false">Clean</button>
+          <button type="button" data-cond="worn" aria-pressed="true">Worn</button>
+          <button type="button" data-cond="ruined" aria-pressed="false">Ruined</button>
+        </div>
+      </div>
+      <label class="gr-lofi-row" for="gr-needle"><span>Needle</span><input id="gr-needle" class="gr-range" type="range" min="0" max="100" step="1" value="55" aria-label="Needle noise"><span id="gr-needle-val" class="gr-val">55</span></label>
+      <label class="gr-lofi-row" for="gr-clicks"><span>Dust clicks</span><input id="gr-clicks" class="gr-range" type="range" min="0" max="100" step="1" value="35" aria-label="Dust clicks"><span id="gr-clicks-val" class="gr-val">35</span></label>
+    </section>
     <ol id="tracks" aria-label="Tracks"></ol>
     <p class="gr-credit">Score: Adolphe Adam, Giselle, ou&nbsp;les Wilis, piano reduction by&nbsp;Cornette, Meissonnier, Paris, 1841, plate J.M.&nbsp;1311. Scan: Sibley Music Library, Eastman School of&nbsp;Music, University of&nbsp;Rochester. No&nbsp;known copyright.</p>
   </div>

@@ -662,6 +662,22 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     nxt.onload = () => { nxt.classList.add('on'); cur.classList.remove('on'); };
     nxt.src = m.src; fig.hidden = false;
   }
+  const getShellAudio = () => {
+    try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
+    catch (e) { return null; }
+  };
+  const getSiteVol = (sh) => {
+    if (sh && typeof sh.getSiteVolume === 'function') return sh.getSiteVolume();
+    try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) return v; } catch (e) { /* storage unavailable */ }
+    return 0.35;
+  };
+  const pitScale = () => (matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 0.7 : 1.0);
+  const pauseGramophone = (sh) => { if (sh && sh.player && sh.player.isPlaying()) sh.player.pause(); };
+  const isPitMuted = (sh) => {
+    if (sh) return sh.getMuted();
+    const sw = document.getElementById('snd') || document.querySelector('.wv-spk');
+    return !sw || sw.getAttribute('aria-pressed') !== 'true';
+  };
   for (const k of tour ? [] : Object.keys(SEC_NAME)) {
     const s = document.createElement('section');
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
@@ -679,14 +695,15 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
-        // Sound is off: say so under the themes, with the switch that turns it on and plays the theme
-        const sw = document.getElementById('snd');
-        if (sw && sw.getAttribute('aria-pressed') !== 'true') {
+        const sh = getShellAudio();
+        pauseGramophone(sh);
+        if (isPitMuted(sh)) {
           let out = s.querySelector('.pel-motif-res');
           if (!out) { out = document.createElement('p'); out.className = 'pel-motif-res pel-gnote'; out.setAttribute('aria-live', 'polite'); s.querySelector('.pel-themes').after(out); }
           silentMsg(out, () => mo.click());
           return;
         }
+        Sound.volume(getSiteVol(sh) * pitScale());
         const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
@@ -703,13 +720,25 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function silentMsg(res, retry) {
     res.textContent = `${PIT_UI.silent} `;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pel-snd-on'; b.textContent = PIT_UI.soundOn;
-    b.addEventListener('click', () => { const sw = document.getElementById('snd'); if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click(); res.textContent = ''; setTimeout(retry, 150); });
+    b.addEventListener('click', () => {
+      const sh = getShellAudio();
+      if (sh && sh.getMuted()) sh.setMuted(false);
+      else {
+        const sw = document.getElementById('snd') || document.querySelector('.wv-spk');
+        if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click();
+      }
+      res.textContent = ''; setTimeout(retry, 150);
+    });
     res.append(b);
   }
   // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
   let findOrder = null, finding = false;
   async function findStart(s) {
     if (finding || typeof Sound === 'undefined' || !Sound.playMotif) return;
+    const sh = getShellAudio();
+    pauseGramophone(sh);
+    if (isPitMuted(sh)) { silentMsg(s.querySelector('.pel-fres'), () => findStart(s)); return; }
+    Sound.volume(getSiteVol(sh) * pitScale());
     finding = true; findOrder = ['giselle', 'love', 'wilis'].sort(() => Math.random() - 0.5);
     const opts = [...s.querySelectorAll('[data-pick]')], res = s.querySelector('.pel-fres'), start = s.querySelector('[data-find]');
     opts.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); }); res.textContent = ''; start.disabled = true;
@@ -1162,6 +1191,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
     } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.stopMotif) {
       Sound.stopMotif();
+      Sound.volume(getSiteVol(getShellAudio()));
     }
     if (on) {
       panel.querySelector('h3').focus({ preventScroll: true });
