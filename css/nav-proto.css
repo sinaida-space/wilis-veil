@@ -753,8 +753,9 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 @media (max-width: 767px) { .gx .wv-map > ul { columns: 2; } }
 @media (max-width: 359px) { .gx .wv-map > ul { columns: 1; } }
 
-/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
-@media (min-width: 768px) { .gx .wv-foot-grid > nav > ul > li:nth-child(5), .gx .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+/* The site map in three balanced columns, each group whole: Scenes & The 1841 Theatre, then Music to Versions & Cast, then Archive and Read. */
+.gx .wv-foot-grid > nav { min-width: 0; overflow: hidden; }
+@media (min-width: 768px) { .gx .wv-foot-grid > nav > ul > li:nth-child(3), .gx .wv-foot-grid > nav > ul > li:nth-child(6) { break-before: column; } }
 .gx .wv-foot-grid > nav > ul > li { break-inside: avoid; }
 @media (max-width: 767px) { .gx .wv-foot-grid > nav > ul { columns: 2; } }
 @media (max-width: 359px) { .gx .wv-foot-grid > nav > ul { columns: 1; } }
@@ -789,4 +790,7 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 @media (max-width: 720px) {
   .nv-pl-in { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; }
   .nv-pl-vol { display: none; }
+}
+@media (max-width: 420px) {
+  .nv-pl-meta { grid-column: 1 / -1; order: -1; }
 }

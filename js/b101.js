@@ -40,7 +40,10 @@ const show = (li) => {
 if (pel && steps.length) {
   show(steps[0]);
   new IntersectionObserver((es) => { evSeen = es[0].isIntersecting; run(); }).observe(ev);
-  document.addEventListener('visibilitychange', run);
+  document.addEventListener('visibilitychange', () => {
+    run();
+    if (!document.hidden && inHouse && !reduce.matches && !spinRaf) { idleAt = performance.now(); spinRaf = requestAnimationFrame(spin); }
+  });
 }
 
 // The hall draws only while some of it shows: not off screen, and not while a river on black covers it whole.
@@ -87,7 +90,18 @@ function measure() {
   headH = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
   const L = probe.getBoundingClientRect().width, rail = probe.getBoundingClientRect().height;
   const h1 = document.querySelector('.ev-h1');   // a horizontal title: on phones the contents start under it
+  const evMain = document.querySelector('.ev-main');
+  if (evMain) evMain.style.minHeight = '';
   if (h1 && toc) toc.style.setProperty('--top0', `${Math.round(h1.getBoundingClientRect().bottom + scrollY + 24)}px`);
+  if (!pelRoot && toc && evMain) {
+    const prevRail = toc.classList.contains('rail');
+    const prevT = toc.style.getPropertyValue('--t');
+    toc.classList.remove('rail');
+    toc.style.setProperty('--t', '0');
+    evMain.style.minHeight = `${Math.ceil(toc.getBoundingClientRect().bottom + scrollY + 24)}px`;
+    toc.classList.toggle('rail', prevRail);
+    if (prevT) toc.style.setProperty('--t', prevT); else toc.style.removeProperty('--t');
+  }
   const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
   for (const b of blocks) {
     b.el.style.height = 'auto'; if (!b.flat) b.pin.style.position = 'static';

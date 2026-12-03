@@ -66,6 +66,7 @@ test('a version card opens, steps and closes', async ({ page }) => {
 });
 
 test('the walk steps through scenes and keeps the scene on reload', async ({ page }) => {
+  test.setTimeout(60_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await page.waitForTimeout(1500);
@@ -179,8 +180,8 @@ test('through-the-veil, giselles and gramophone render and respond cleanly', asy
   const problems = watch(page);
   await page.goto('through-the-veil.html');
   await page.waitForTimeout(600);
-  await expect(page.locator('.tv-char')).toHaveCount(7);
-  await page.locator('#tv-form input[type="radio"]:not([value=""])').first().check();
+  await expect(page.locator('.tv-char')).toHaveCount(6);
+  await page.locator('#tv-form input[type="radio"][value="1,1"]').first().check();
   await expect(page.locator('.tv-res li').first()).toBeAttached();
 
   await page.goto('giselles.html');

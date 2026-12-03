@@ -64,7 +64,7 @@ function createLocalPlayer() {
   function pause() {
     if (!playing) return;
     clearTimeout(nextTimer); clearInterval(tickTimer);
-    elapsed = Math.min(duration, (performance.now() - startedAt) / 1000);
+    elapsed = 0;
     if (handle) Lab.stopAll(); handle = null; playing = false;
     notify();
   }
@@ -91,6 +91,13 @@ const player = (shellAudio && shellAudio.player) ? shellAudio.player : createLoc
 const tracks = player.tracks;
 
 list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
+
+const RED = getComputedStyle(document.documentElement).getPropertyValue('--tint-auditorium').trim() || '#b5736a';
+let W = 0, R = 0, cx = 0, cy = 0, disc = null, ang = 0, armR = 0, last = 0, raf = 0;
+let arm = null;                                     // the arm as drawn: [x1, y1, x2, y2] in canvas pixels
+const GROOVE = [0.38, 0.96];                        // the grooved band, as fractions of the radius
+const band = (i) => { const w = (GROOVE[1] - GROOVE[0]) / tracks.length; return [GROOVE[1] - i * w, GROOVE[1] - (i + 1) * w + 0.012]; };
+function kick() { if (!raf && !document.hidden && disc) raf = requestAnimationFrame(frame); }
 
 let curState = player.getState();
 
@@ -157,11 +164,6 @@ addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
 // ---- the record ----
-const RED = getComputedStyle(document.documentElement).getPropertyValue('--tint-auditorium').trim() || '#b5736a';
-let W = 0, R = 0, cx = 0, cy = 0, disc = null, ang = 0, armR = 0, last = 0, raf = 0;
-let arm = null;                                     // the arm as drawn: [x1, y1, x2, y2] in canvas pixels
-const GROOVE = [0.38, 0.96];                        // the grooved band, as fractions of the radius
-const band = (i) => { const w = (GROOVE[1] - GROOVE[0]) / tracks.length; return [GROOVE[1] - i * w, GROOVE[1] - (i + 1) * w + 0.012]; };
 
 function render() {                                 // the grooves and the label, once per size
   const dpr = Math.min(2, devicePixelRatio || 1), css = cv.clientWidth;
@@ -219,7 +221,6 @@ function frame(t) {
   c.save(); c.translate(nx, ny); c.rotate(Math.atan2(ny - py, nx - px) + 0.4); c.fillRect(-3 * dpr, -6 * dpr, 16 * dpr, 12 * dpr); c.restore();   // the head shell
   if (playing && !still || Math.abs(armR - want) > 0.5) kick();
 }
-function kick() { if (!raf && !document.hidden && disc) raf = requestAnimationFrame(frame); }
 
 new ResizeObserver(() => render()).observe(cv);
 

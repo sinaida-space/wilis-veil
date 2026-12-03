@@ -4,11 +4,12 @@ export function markMenu(menu) {
   const p = new URLSearchParams(location.search).get('p');
   const raw = p || ((location.pathname.replace(/^.*\//, '') || 'index.html') + location.hash);
   const [f, h = ''] = raw.split('#');
-  let target = h ? `${f}#${h}` : f;
+  const baseH = h.split('/')[0];
+  let target = baseH ? `${f}#${baseH}` : f;
   if (f === 'theatre.html') {
-    const sc = +((h.match(/^scene-(\d+)$/) || [])[1] || 0);
+    const sc = +((baseH.match(/^scene-(\d+)$/) || [])[1] || 0);
     target = `theatre.html#scene-${sc >= 8 ? 8 : 1}`;
-  } else if (f === 'walk.html' && (/^essay-/.test(h) || h === 'lifar')) {
+  } else if (f === 'walk.html' && (/^essay-/.test(baseH) || baseH === 'lifar')) {
     target = 'walk.html#archive';
   }
   const links = [...menu.querySelectorAll('a[href]')];

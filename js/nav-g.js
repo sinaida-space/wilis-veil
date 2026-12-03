@@ -171,11 +171,17 @@ function pageIsQuiet() {
   return false;
 }
 
+function soundNeedsWake() {
+  if (typeof Sound === 'undefined') return false;
+  if (!soundStarted) return true;
+  const st = Sound.debug && Sound.debug().state;
+  return !!st && st !== 'running';
+}
+
 function ensureShellSound() {
   if (!shellAudio || shellAudio.getMuted() || typeof Sound === 'undefined') return;
-  if (!soundStarted) {
-    Sound.setScene('plan');
-    Sound.useMotifs(false);
+  if (soundNeedsWake()) {
+    if (!soundStarted) { Sound.setScene('plan'); Sound.useMotifs(false); }
     soundStarted = !!Sound.init();
     if (soundStarted) el.classList.add('seated');
   }
@@ -184,6 +190,8 @@ function ensureShellSound() {
 function placeSound() {
   if (!shellAudio) return;
   const muted = shellAudio.getMuted(), vol = shellAudio.getSiteVolume(), home = !ovRef || ovRef.isOpen;
+  if (shellAudio.setOverlayOpen) shellAudio.setOverlayOpen(home);
+  dispatchMaster(vol, muted, home);
   if (muted) {
     stopHall();
     if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
@@ -231,10 +239,10 @@ function showSoundUI() {
   }
 }
 
-function dispatchMaster(vol, muted) {
+function dispatchMaster(vol, muted, overlayOpen = !ovRef || ovRef.isOpen) {
   try {
     if (pageFrame && pageFrame.contentWindow) {
-      pageFrame.contentWindow.dispatchEvent(new CustomEvent('wv-audio-master', { detail: { vol, muted } }));
+      pageFrame.contentWindow.dispatchEvent(new CustomEvent('wv-audio-master', { detail: { vol, muted, overlayOpen } }));
     }
   } catch (e) { /* frame unavailable */ }
 }
@@ -266,7 +274,7 @@ for (const s of [volEl, pVol]) {
 showSoundUI();
 
 ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => {
-  if (!shellAudio.getMuted() && !soundStarted) placeSound();
+  if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
 }, { passive: true }));
 
 // The entry screen (js/gate.js): its Enter is the tap that lets the orchestra start tuning.
@@ -323,7 +331,7 @@ pageFrame.addEventListener('load', () => {
   if (!d) return;
   let raf = 0;
   ['pointerdown', 'keydown'].forEach((ev) => d.addEventListener(ev, () => {
-    if (!shellAudio.getMuted() && !soundStarted) placeSound();
+    if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
   }, { passive: true }));
   d.addEventListener('scroll', (e) => {
     if (raf) return;

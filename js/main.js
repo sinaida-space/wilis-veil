@@ -227,22 +227,35 @@ const sndCtl = soundControl({
   },
 });
 $('snd').replaceWith(sndCtl.el);
-if (typeof Sound !== 'undefined') { Sound.volume(readVolume()); if (!soundOn) Sound.mute(true); }
+if (typeof Sound !== 'undefined') {
+  Sound.volume(readVolume());
+  if (!soundOn || (shellAudio && shellAudio.player && shellAudio.player.isPlaying())) Sound.mute(true);
+}
 function showSound() { sndCtl.show(soundOn); }
 // Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
 function setSound(on) {
   soundOn = on;
+  if (on && shellAudio && shellAudio.player && shellAudio.player.isPlaying()) shellAudio.player.pause();
   if (shellAudio) shellAudio.setMuted(!on);
   else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
   if (typeof Sound !== 'undefined') { Sound.mute(!on); if (on) Sound.init(); }
   showSound();
+}
+if (shellAudio && shellAudio.player && shellAudio.player.subscribe) {
+  const unsubPlayer = shellAudio.player.subscribe((st) => {
+    if (typeof Sound === 'undefined') return;
+    if (st.playing) Sound.mute(true);
+    else if (soundOn && !shellAudio.getMuted()) { Sound.mute(false); if (gateDone) Sound.init(); }
+  });
+  addEventListener('pagehide', unsubPlayer, { once: true });
 }
 addEventListener('wv-audio-master', (e) => {
   const d = e.detail || {};
   if (typeof d.vol === 'number' && typeof Sound !== 'undefined') Sound.volume(d.vol);
   if (typeof d.muted === 'boolean') {
     soundOn = !d.muted;
-    if (typeof Sound !== 'undefined') { Sound.mute(d.muted); if (!d.muted && gateDone) Sound.init(); }
+    const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
+    if (typeof Sound !== 'undefined') { Sound.mute(d.muted || grPlaying); if (!d.muted && !grPlaying && gateDone) Sound.init(); }
     showSound();
   }
 });

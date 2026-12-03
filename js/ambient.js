@@ -94,7 +94,7 @@ if (room && L && Snd) {
 
   function start() {
     const sh = shell();
-    if (started || !want || (sh && sh.player && sh.player.isPlaying())) return;
+    if (started || !want || (sh && sh.isOverlayOpen && sh.isOverlayOpen()) || (sh && sh.player && sh.player.isPlaying())) return;
     started = true; hadStarted = true; if (room === 'silence') return;       // nothing to play: no audio context either
     L.init(); L.setUser(sh ? sh.getSiteVolume() : readVolume()); L.volume(LEVEL, 3); update();
   }
@@ -135,17 +135,19 @@ if (room && L && Snd) {
   addEventListener('wv-audio-master', (e) => {
     const d = e.detail || {}, sh = shell();
     if (typeof d.muted === 'boolean') want = !d.muted;
+    const ovOpen = typeof d.overlayOpen === 'boolean' ? d.overlayOpen : !!(sh && sh.isOverlayOpen && sh.isOverlayOpen());
     const v = typeof d.vol === 'number' ? d.vol : (sh ? sh.getSiteVolume() : ctl.volume());
     L.setUser(want ? v : 0);
     ctl.show(want);
-    if (!want) stop();
+    if (!want || ovOpen) stop();
     else if (entered() && !(sh && sh.player && sh.player.isPlaying()) && (hadStarted || room === 'quiet')) start();
   });
 
   if (sh0 && sh0.player && sh0.player.subscribe) {
     const unsub = sh0.player.subscribe((st) => {
+      const ovOpen = sh0.isOverlayOpen && sh0.isOverlayOpen();
       if (st.playing) { if (started) stop(); }
-      else if (want && entered() && !started && (hadStarted || room === 'quiet')) start();
+      else if (want && !ovOpen && entered() && !started && (hadStarted || room === 'quiet')) start();
     });
     addEventListener('pagehide', unsub, { once: true });
   }
@@ -154,7 +156,7 @@ if (room && L && Snd) {
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) { start(); if (started && room === 'quiet') L.init(); } }, { passive: true });   // init() resumes a context the browser held back
   // Sources ('quiet'): do not wait for a tap. With sound on the wind starts as the page shows; if the browser holds the
   // audio context back, the first tap or key above lets it through.
-  if (room === 'quiet' && want && entered()) start();
+  if (room === 'quiet' && want && entered() && !(sh0 && sh0.isOverlayOpen && sh0.isOverlayOpen())) start();
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);

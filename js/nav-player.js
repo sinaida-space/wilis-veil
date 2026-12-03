@@ -43,7 +43,7 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
       })
     : [];
 
-  let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0;
+  let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0, overlayOpen = false;
   let endTimer = 0, tickTimer = 0;
   const subs = new Set();
 
@@ -154,7 +154,7 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     if (!playing) return;
     clearTimeout(endTimer);
     clearInterval(tickTimer);
-    elapsed = Math.min(duration, (performance.now() - startedAt) / 1000);
+    elapsed = 0;
     if (handle && L) L.stopAll();
     handle = null;
     playing = false;
@@ -265,6 +265,8 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
   const api = {
     getSiteVolume: () => siteVol,
     getMuted: () => muted,
+    isOverlayOpen: () => overlayOpen,
+    setOverlayOpen: (open) => { overlayOpen = !!open; },
     setSiteVolume,
     setMuted,
     player,
