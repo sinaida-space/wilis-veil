@@ -36,6 +36,15 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .b101-toc li.on a { color: var(--paper); }
 .b101-toc li.on .toc-n::before { content: "■ "; font-size: 0.8em; }
 .b101-toc li.on .toc-n { margin-left: -1.2em; }
+@media (min-width: 861px) and (orientation: landscape) {
+  .b101-toc:has(li:nth-child(12)) {
+    left: calc(var(--L) + (1 - var(--t)) * (32vw - var(--L)));
+    width: calc(var(--rail) + (1 - var(--t)) * (min(56rem, 62vw) - var(--rail)));
+    font-size: calc(13px + (1 - var(--t)) * (clamp(16px, min(1.8vw, 2.5svh), 24px) - 13px));
+  }
+  .b101-toc:has(li:nth-child(12)):not(.rail) ol { columns: 2; column-gap: clamp(20px, 3vw, 44px); }
+  .b101-toc:has(li:nth-child(12)):not(.rail) li { break-inside: avoid; }
+}
 
 .ev { position: relative; }
 .pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
@@ -88,11 +97,14 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
    hall takes the top of the screen and the text the bottom. */
 @media (max-width: 860px), (orientation: portrait) {
   body.doc:has(.ev) { --cols: 0; --L: 0px; --cw: min(22rem, 100vw - var(--gutter) * 2); }
+  .ev-main { height: auto; min-height: 64svh; padding-bottom: calc(var(--bl) * 4); }
   .doc .b101-title { position: static; top: auto; bottom: auto; inset: auto; z-index: auto; pointer-events: auto; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); line-height: 0.92; }
-  .b101-toc { left: var(--gutter); width: calc(100vw - var(--gutter) * 2); font-size: calc(13px + (1 - var(--t)) * 7px); top: calc(var(--wv-top-h, 52px) + (1 - var(--t)) * (var(--bl) * 3 + clamp(40px, 11vw, 72px) * 1.05 + 16px) + var(--t) * 12px); }
-  .b101-toc.rail { top: calc(var(--wv-top-h, 0px) + 12px); }
+  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: calc(var(--bl) * 2) var(--gutter) 0; font-size: 20px; }
+  .b101-toc.rail { position: fixed; left: var(--gutter); width: calc(100vw - var(--gutter) * 2); padding: 0; font-size: 13px; top: calc(var(--wv-top-h, 0px) + 12px); }
+  .b101-toc.rail .toc-k { display: none; }
   .b101-toc.rail li:not(.on) { display: none; }
   .b101-toc.rail li.on .toc-n { margin-left: 0; }
+  .b101-toc.rail .toc-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ev-step .ev-pin, .ev-cpin { padding-left: var(--gutter); padding-right: var(--gutter); }
   .doc .ev-lead { font-size: 16px; line-height: 24px; }
   .doc .ev-head h2 { font-size: 28px; }
@@ -149,12 +161,11 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 body.doc:has(.ev-h1) { --cols: 0; }
 .doc .ev-h1 { position: absolute; z-index: 5; left: var(--gutter); top: calc(var(--bl) * 9 + env(safe-area-inset-top)); width: min(46vw, 40rem); margin: 0;
   font-size: clamp(44px, 6.2vw, 104px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-@media (max-width: 860px), (orientation: portrait) { .doc .ev-h1 { width: calc(100vw - var(--gutter) * 2); font-size: clamp(40px, 11vw, 72px); }
-  body.doc:has(.ev-h1) .b101-toc { top: calc(var(--wv-top-h, 0px) + 12px + (1 - var(--t)) * (var(--top0, 68px) - var(--wv-top-h, 0px) - 12px)); }
-  body.doc:has(.ev-h1) .b101-toc.rail { top: calc(var(--wv-top-h, 0px) + 12px); }
-  .b101-toc.rail .toc-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 860px), (orientation: portrait) {
+  .doc .ev-h1 { position: static; left: auto; top: auto; width: auto; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); }
+}
 @media (max-width: 600px) {
-  .b101-toc.rail, body.doc:has(.ev-h1) .b101-toc.rail { top: 12px; }
+  .b101-toc.rail { top: 12px; }
 }
 /* A page without the hall in points: the steps start under the page head, not under a drawing. */
 .ev:not(:has(.ev-pel)) .ev-steps { margin-top: 0; }

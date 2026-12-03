@@ -20,7 +20,7 @@ const tocItems = toc ? [...toc.querySelectorAll('li')] : [];
 const top = document.querySelector('.wv-top');
 const foot = document.querySelector('.wv-foot');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width: 700px), (orientation: portrait)');
+const narrow = matchMedia('(max-width: 860px), (orientation: portrait)');
 const light = () => { try { return localStorage.getItem('wv-graphics') === 'light'; } catch (e) { return false; } };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (v) => v * v * (3 - 2 * v);
@@ -89,18 +89,25 @@ function measure() {
   vw = innerWidth; vh = innerHeight;
   headH = top && getComputedStyle(top).position === 'sticky' ? top.getBoundingClientRect().height : 0;
   const L = probe.getBoundingClientRect().width, rail = probe.getBoundingClientRect().height;
-  const h1 = document.querySelector('.ev-h1');   // a horizontal title: on phones the contents start under it
+  const h1 = document.querySelector('.ev-h1');
   const evMain = document.querySelector('.ev-main');
   if (evMain) evMain.style.minHeight = '';
-  if (h1 && toc) toc.style.setProperty('--top0', `${Math.round(h1.getBoundingClientRect().bottom + scrollY + 24)}px`);
-  if (!pelRoot && toc && evMain) {
-    const prevRail = toc.classList.contains('rail');
-    const prevT = toc.style.getPropertyValue('--t');
-    toc.classList.remove('rail');
-    toc.style.setProperty('--t', '0');
-    evMain.style.minHeight = `${Math.ceil(toc.getBoundingClientRect().bottom + scrollY + 24)}px`;
-    toc.classList.toggle('rail', prevRail);
-    if (prevT) toc.style.setProperty('--t', prevT); else toc.style.removeProperty('--t');
+  if (h1 && toc && !narrow.matches) toc.style.setProperty('--top0', `${Math.round(h1.getBoundingClientRect().bottom + scrollY + 24)}px`);
+  if (toc && evMain) {
+    if (narrow.matches) {
+      const prevRail = toc.classList.contains('rail');
+      toc.classList.remove('rail');
+      evMain.style.minHeight = `${Math.ceil(evMain.offsetHeight)}px`;
+      toc.classList.toggle('rail', prevRail);
+    } else if (!pelRoot) {
+      const prevRail = toc.classList.contains('rail');
+      const prevT = toc.style.getPropertyValue('--t');
+      toc.classList.remove('rail');
+      toc.style.setProperty('--t', '0');
+      evMain.style.minHeight = `${Math.ceil(toc.getBoundingClientRect().bottom + scrollY + 24)}px`;
+      toc.classList.toggle('rail', prevRail);
+      if (prevT) toc.style.setProperty('--t', prevT); else toc.style.removeProperty('--t');
+    }
   }
   const gutter = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
   for (const b of blocks) {
@@ -173,8 +180,11 @@ function frame() {
   }
   // The contents slide from the poster column into the rail as the evening starts.
   if (toc && ev) {
-    const evTop = ev.getBoundingClientRect().top + scrollY;
-    const t = reduce.matches ? (scrollY > 8 ? 1 : 0) : smooth(clamp(scrollY / Math.max(1, evTop * 0.85)));
+    const evRect = ev.getBoundingClientRect();
+    const evTop = evRect.top + scrollY;
+    const t = narrow.matches
+      ? (reduce.matches ? (evRect.top <= vh * 0.25 ? 1 : 0) : smooth(clamp(1 - evRect.top / Math.max(1, vh * 0.35))))
+      : (reduce.matches ? (scrollY > 8 ? 1 : 0) : smooth(clamp(scrollY / Math.max(1, evTop * 0.85))));
     toc.style.setProperty('--t', t.toFixed(3));
     toc.classList.toggle('rail', t > 0.6);
     if (pelRoot) pelRoot.style.opacity = clamp((t - 0.5) * 2).toFixed(3);   // the hall comes up once the contents have stepped aside
