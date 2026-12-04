@@ -1,6 +1,6 @@
 # Wili’s Veil
 
-> An interactive guide to the ballet Giselle (Paris Opéra, 1841), made by Sinaida Krivchenko, a new media artist based in Prague. A walk through a village and a moonlit forest, with the choices every production of Giselle has to make.
+> An interactive guide to the ballet Giselle (Paris Opéra, 1841), made by Sinaida Krivchenko, a new media artist based in Prague.
 
 Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.
 
@@ -9,9 +9,13 @@ The site is a static web page with a WebGL2 scene and sound synthesised in the b
 ## Pages
 
 - [Guide](index.html): the contents, rooms of the 1841 theatre.
-- [The walk](walk.html): walk through a village and a moonlit forest, make the choices every production of Giselle has to make, and find the Giselle that is yours.
-- [Through the veil](theatre.html): every scene of Giselle as a print in depth, in two acts.
+- [Salle Le Peletier](walk.html): walk through the 1841 theatre, stage machinery, gaslight and primary sources.
+- [Scenes](theatre.html): every scene of Giselle as a print in depth, in two acts.
+- [Auditorium & Atlas](auditorium.html): the 1841 auditorium and historic and modern stages where Giselle played.
+- [Orchestra pit](pit.html): Adolphe Adam’s score, motifs and musical dramaturgy.
 - [Versions](versions.html): key moments of the 1841 plot, and the changes later versions make.
+- [Through the Veil](through-the-veil.html): six characters across versions on two axes, placed by sources.
+- [The Giselles](giselles.html): the first Giselles of nine cities.
 - [Ballet 101](ballet-101.html): how a classical ballet is put together, part by part, with Giselle as the example.
 - [From the other side](another.html): what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.
 - [The gramophone](gramophone.html): a synthesised sketch of Adolphe Adam's music for Giselle.

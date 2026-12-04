@@ -365,14 +365,14 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-veil.on { opacity: 1; }
 
 /* The magazine page: twelve columns, a giant grotesque, small details in the grid. */
-.pel-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 24px; padding: var(--g) var(--g) calc(var(--g) * 0.6); pointer-events: none; }
+.pel-page { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 24px; padding: var(--g) var(--g) calc(var(--g) * 0.6); pointer-events: none; }
 .pel-page > * { pointer-events: auto; }
-.pel-plan { grid-column: 5 / 13; grid-row: 1; margin-bottom: 24px; pointer-events: none; }
+.pel-plan { grid-column: 5 / 13; grid-row: 1 / 3; margin-bottom: 24px; pointer-events: none; }
 .pel-text { grid-column: 1 / 4; grid-row: 1; align-self: start; font-size: 13px; line-height: 1.45; }
 .pel-text p { margin: 0 0 10px; max-width: 30ch; }
 .pel-kicker { font-weight: 600; }
 .pel-src { color: var(--pg); font-size: 11.5px; }
-.pel-act { grid-column: 1 / 4; grid-row: 1; align-self: end; margin-bottom: 24px; }
+.pel-act { grid-column: 1 / 4; grid-row: 2; align-self: end; margin: 16px 0 24px; min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
 .pel-rooms { background: var(--pp); }
 .pel-rooms ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pi); }
 .pel-rooms li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
@@ -382,7 +382,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
 .pel-enter { margin-top: 18px; font-size: 15px !important; font-weight: 600 !important; border-bottom: 1px solid var(--pi) !important; padding-bottom: 3px !important; }
 .pel-enter span { display: inline-block; transition: transform 0.4s ease; }
 .pel-enter:hover span { transform: translateX(0.3em); }
-.pel-title { grid-column: 1 / 13; grid-row: 2; margin: 0 0 0 -0.05em; font-size: clamp(64px, 20vw, 380px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; }
+.pel-title { grid-column: 1 / 13; grid-row: 3; margin: 0 0 0 -0.05em; font-size: clamp(64px, min(20vw, 22vh), 380px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; }
 .pel-title span { display: inline; }
 .pel-text, .pel-title, .pel-enter { transition: opacity 0.8s ease, visibility 0s; }
 .pel.risen .pel-text, .pel.risen .pel-title, .pel.risen .pel-enter { opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s 0.8s; }
@@ -427,7 +427,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
   .pel-text { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 12px; }
   .pel-text p { max-width: none; margin-bottom: 6px; }
   .pel-plan { grid-column: 1; grid-row: 3; margin: 6px 0; }
-  .pel-act { grid-column: 1; grid-row: 4; margin: 0; }
+  .pel-act { grid-column: 1; grid-row: 4; margin: 0; max-height: none; overflow-y: visible; }
   .pel-rooms ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
   /* On a phone the plan needs the middle of the screen: a smaller title and tighter room rows give it room. */
   .pel-rooms button, .pel-rooms a { font-size: 12px; line-height: 16px; padding: 8px 0; min-height: 40px; }
@@ -436,7 +436,7 @@ body.doc { height: auto; overflow: visible; }   /* the page scrolls on html, so 
   .pel.risen .pel-act { grid-row: auto; grid-column: auto; display: block; margin: 0; position: absolute; left: 0; right: 0; bottom: 0; padding: 4px var(--g) calc(6px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--pi); }
   .pel.risen .pel-rooms ul { border-top: 0; }
   .pel.risen .pel-rooms button { padding: 7px 0; font-size: 12px; }
-  .pel-room { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 46vh; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pel-room { top: 40vh; left: 0; right: 0; bottom: 0; width: auto; max-height: none;   /* the page under a band of the theatre, framed on the room (js/peletier.js BAND) */ padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .pel-word { font-size: 44px; }
 }
 
@@ -959,9 +959,11 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 
 /* The acts as plot scenes. The scene bar sits at the bottom, always in the same place; the buttons keep
    their size and position whatever the text. The station ribbon and the credit bar give way to it in the acts. */
+:root { --scenes-bar-h: 88px; }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { :root { --scenes-bar-h: 184px; } }
 .ribbon { display: none; }
 .in-forest .bar-bottom { visibility: hidden; }
-.in-forest .hint { bottom: calc(132px + env(safe-area-inset-bottom)); }
+.in-forest .hint { bottom: calc(var(--scenes-bar-h) + 44px + env(safe-area-inset-bottom)); }
 .scenes {
   position: fixed; z-index: 4; left: 0; right: 0; bottom: 0;
   display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; grid-template-areas: "prev mid next"; gap: 16px; align-items: center;
@@ -992,57 +994,162 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
   .sc-btn span { font-size: 20px; }
 }
 /* The question slip sits above the scene bar. */
-.in-forest .dq { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.in-forest .dq { bottom: calc(var(--scenes-bar-h) + 32px + env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--scenes-bar-h) - 96px); }
 
 
-/* ---------- Theatre Atlas (Auditorium room). Tokens only; no red. ---------- */
-.atlas { --a-t: var(--tint-auditorium, #bea464); --ys: 60px; container-type: inline-size; margin: 4px 0 18px; color: var(--pi); }
-.atl-k { margin: 0 0 10px; font-size: 13px; line-height: 18px; font-weight: 600; }
-.atl-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 0 0 22px; }
-.atl-key div { min-width: 0; }
-.atl-key dt { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.atl-key dd { margin: 2px 0 0; font-size: 12.5px; line-height: 18px; color: var(--pg); text-wrap: pretty; }
-.atl-list { list-style: none; margin: 0; padding: 0; }
-/* One row per theatre: the group label on a thin line, then the year, the text, and a picture only where one exists. */
-.atl-row { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "g" "y" "t" "p"; padding: 0 0 30px; scroll-margin-top: 72px; }
-.atl-g { grid-area: g; display: flex; align-items: center; gap: 10px; margin: 0 0 max(12px, calc(var(--ys) * 0.2)); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pg); }
-.atl-g::after { content: ""; flex: 1 1 auto; border-top: 1px solid var(--pi); }
-.atl-y { grid-area: y; margin: 0; font-size: var(--ys); line-height: 0.9; font-weight: 800; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-.atl-txt { grid-area: t; min-width: 0; margin-top: 12px; }
-.atl-n { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
-.atl-c { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--pg); }
-.atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--pg); }
-.atl-plan svg { flex: none; color: var(--pi); }
-.atl-why { margin: 12px 0 0; max-width: 62ch; font-size: 15px; line-height: 22px; font-weight: 600; text-wrap: pretty; }
-.atl-next { margin: 10px 0 0; max-width: 62ch; font-size: 14px; line-height: 21px; color: var(--pg); text-wrap: pretty; }
-.atl-next b { color: var(--pi); font-weight: 600; }
-.atl-next a { color: inherit; }
-.atl-notes { list-style: none; max-width: 62ch; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
-.atl-notes li { margin: 0 0 8px; font-size: 14px; line-height: 21px; text-wrap: pretty; }
-.atl-notes li:last-child { margin-bottom: 0; }
-.atl-pics { grid-area: p; min-width: 0; display: grid; gap: 16px; margin-top: 16px; }
-.atl-fig { margin: 0; min-width: 0; }
-.atl-fig img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(60vh, 640px); background: rgba(11, 11, 11, 0.06); }
-.atl-fig figcaption { margin-top: 6px; font-size: 11.5px; line-height: 16px; color: var(--pg); text-wrap: pretty; }
-.atl-fig figcaption span { display: block; }
-.atl-fig figcaption a { color: inherit; }
-/* A wider room: the year gets its own column, sized from its own type size, and the picture sits beside the text. */
-@container (min-width: 620px) {
-  .atl-list { --ys: clamp(64px, 9cqi, 104px); }
-  .atl-row { column-gap: 28px; grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr); grid-template-areas: "g g" "y t" ". p"; }
-  .atl-row.pic { grid-template-columns: calc(var(--ys) * 2.6) minmax(0, 1fr) minmax(0, 0.85fr); grid-template-areas: "g g g" "y t p"; }
-  .atl-txt { margin-top: 4px; }
-  .atl-pics { margin-top: 4px; }
+/* ---------- Theatre Atlas (Auditorium room): night-ground poster scroll with 3D hall above. ---------- */
+.pel.in-auditorium { background: #000; }
+.pel.in-auditorium .pel-rooms,
+.pel.in-auditorium .pel-tags { opacity: 0; pointer-events: none; }
+#pel-auditorium.atl-ev {
+  position: absolute; inset: 0; width: auto; max-width: none; top: 0; right: 0; bottom: 0; left: 0;
+  padding: 0; border-top: 0; background: transparent; color: var(--paper);
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
 }
-@media (min-width: 1100px) {
-  #pel-auditorium.pel-room { width: calc(100vw - 2 * var(--g) - 360px); max-width: 1180px; }
-  #pel-auditorium .pel-sp { max-width: 62ch; }
+#pel-auditorium.atl-ev > :not(.atl-ev-wrap) { display: none; }
+.atl-ev-wrap { --a-t: var(--tint-auditorium, #b5736a); --cw: min(26rem, 34vw); position: relative; min-height: 100%; }
+.atl-stage {
+  position: sticky; top: 0; z-index: 4; height: 42svh; min-height: 220px; max-height: 440px;
+  cursor: grab; touch-action: pan-y; display: flex; align-items: flex-end;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0%, transparent 18%, transparent 76%, rgba(0, 0, 0, 0.88) 100%);
+}
+.atl-stage.turning { cursor: grabbing; }
+.atl-stage-bar {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(var(--bl) * 2) var(--gutter) calc(var(--bl) * 2);
+}
+.atl-drag-hint {
+  font-size: 12px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--silver); background: rgba(0, 0, 0, 0.65); padding: 6px 10px;
+  border: 1px solid rgba(207, 204, 197, 0.25); pointer-events: none;
+}
+.atl-back {
+  font: inherit; font-size: 13px; line-height: 18px; font-weight: 600;
+  color: var(--paper); background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(207, 204, 197, 0.45);
+  padding: 8px 14px; min-height: 40px; cursor: pointer;
+}
+.atl-back:hover, .atl-back:focus-visible { background: var(--paper); color: #000; }
+.atl-body {
+  position: relative; z-index: 3; background: transparent;
+  padding: 0 0 calc(var(--bl) * 10);
+}
+.atl-intro {
+  margin: 0 0 calc(var(--bl) * 5);
+  padding: calc(var(--bl) * 2) var(--gutter) calc(var(--bl) * 3);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, #000 32px);
+}
+.atl-intro > * { max-width: 68rem; }
+#pel-auditorium .atl-title {
+  margin: 0 0 12px; font-size: clamp(40px, 6vw, 88px); line-height: 0.92; font-weight: 900;
+  letter-spacing: -0.05em; color: var(--paper);
+}
+.atl-title:focus { outline: none; }
+.atl-sub { margin: 0 0 calc(var(--bl) * 3); max-width: 54ch; font-size: 17px; line-height: 25px; color: var(--silver); }
+.atl-toc ol {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px;
+  border-top: 1px solid rgba(207, 204, 197, 0.28); padding-top: 14px;
+}
+.atl-toc button {
+  font: inherit; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--silver);
+  background: none; border: 0; border-bottom: 1px solid transparent; padding: 6px 0; cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.atl-toc button:hover, .atl-toc button:focus-visible, .atl-toc button[aria-current="step"] {
+  color: var(--paper); border-bottom-color: var(--a-t);
+}
+.atl-steps { list-style: none; margin: 0; padding: 0; }
+.atl-step { position: relative; margin: 0 0 calc(var(--bl) * 8); }
+.atl-pin {
+  position: sticky; top: 42svh; display: flex; flex-direction: column; gap: calc(var(--bl) * 2.5);
+  padding: calc(var(--bl) * 2) var(--gutter) calc(var(--bl) * 3);
+  border-top: 1px solid rgba(207, 204, 197, 0.25); background: #000;
+  opacity: var(--pin-a, 1);
+}
+.atl-head { max-width: 44rem; }
+.atl-span {
+  margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--a-t); font-variant-numeric: tabular-nums;
+}
+.atl-head h3 {
+  margin: 0 0 8px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1; font-weight: 800;
+  letter-spacing: -0.04em; color: var(--paper);
+}
+.atl-blurb { margin: 0; font-size: 16px; line-height: 24px; color: var(--silver); }
+.atl-track { overflow: hidden; }
+.atl-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
+.atl-card {
+  flex: 0 0 var(--cw); min-width: 0; padding: 0 0 0 16px;
+  border-left: 1px solid rgba(207, 204, 197, 0.28);
+}
+.atl-y {
+  margin: 0 0 6px; font-size: clamp(42px, 4.6vw, 68px); line-height: 0.9; font-weight: 800;
+  letter-spacing: -0.05em; color: var(--paper); font-variant-numeric: tabular-nums;
+}
+.atl-n { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; color: var(--paper); letter-spacing: -0.01em; }
+.atl-c { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--silver); }
+.atl-plan { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--silver); }
+.atl-plan svg { flex: none; color: var(--paper); }
+.atl-pics { display: grid; gap: 12px; margin: 12px 0; }
+.atl-fig { position: relative; margin: 0; min-width: 0; cursor: pointer; }
+.atl-fig img {
+  display: block; width: 100%; height: 210px; object-fit: cover;
+  filter: grayscale(1) contrast(1.04) brightness(0.92); transition: filter 0.5s ease;
+}
+.atl-fig:hover img, .atl-fig.dz-clear img { filter: none; }
+.atl-fig figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--silver); }
+.atl-fig figcaption span { display: block; }
+.atl-fig figcaption a { color: var(--paper); }
+.atl-why { margin: 10px 0 0; font-size: 15px; line-height: 23px; font-weight: 500; color: #e2dfd9; }
+.atl-p { margin: 10px 0 0; font-size: 15px; line-height: 23px; color: #dedbd5; }
+.atl-next { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--silver); }
+.atl-next b { color: var(--paper); font-weight: 600; }
+.atl-next a, .atl-srcs a { color: var(--paper); text-underline-offset: 3px; }
+.atl-notes { list-style: none; margin: 12px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--a-t); }
+.atl-notes li { margin: 0 0 8px; font-size: 13.5px; line-height: 20px; color: #cfccc5; }
+.atl-notes li:last-child { margin-bottom: 0; }
+.atl-notes b { color: var(--paper); font-weight: 600; }
+.atl-srcs { list-style: none; margin: 12px 0 0; padding: 0; font-size: 12.5px; line-height: 18px; color: var(--silver); }
+.atl-srcs li { margin: 0 0 4px; }
+.atl-foot { margin-top: calc(var(--bl) * 4); padding: calc(var(--bl) * 3) var(--gutter) 0; border-top: 1px solid rgba(207, 204, 197, 0.25); background: #000; }
+.atl-next-btn {
+  font: inherit; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--paper);
+  background: none; border: 1px solid rgba(207, 204, 197, 0.5); padding: 12px 18px; cursor: pointer;
+}
+.atl-next-btn:hover, .atl-next-btn:focus-visible { background: var(--paper); color: #000; }
+
+/* Dot-screen reveal & Bayer dither hover reveal inside walk.html */
+.atl-ev-wrap .dot-in {
+  opacity: var(--a, 1);
+  -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px));
+  mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px));
+  -webkit-mask-size: 3px 3px; mask-size: 3px 3px;
+}
+.atl-ev-wrap .dot-in.whole { -webkit-mask-image: none; mask-image: none; }
+.dz { position: absolute; pointer-events: none; image-rendering: pixelated; transition: opacity 0.9s ease; }
+@media (hover: hover) { .atl-fig:hover > .dz { opacity: 0; } }
+.atl-fig.dz-clear > .dz { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .atl-ev-wrap .dot-in { -webkit-mask-image: none; mask-image: none; }
+  .dz { transition: none; }
+}
+@media (max-width: 860px), (orientation: portrait) {
+  .atl-ev-wrap { --cw: min(21rem, calc(100vw - var(--gutter) * 2)); }
+  .atl-stage { height: 34svh; min-height: 180px; }
+  .atl-fig img { height: 170px; }
+  .atl-card { padding-left: 12px; }
 }
 .sc-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
-@media (max-width: 720px) { .in-forest .hint { bottom: calc(176px + env(safe-area-inset-bottom)); } .in-forest .dq { bottom: calc(200px + env(safe-area-inset-bottom)); } }
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; bottom: calc(var(--scenes-bar-h) + 16px + env(safe-area-inset-bottom)); }
+  .in-forest .dq { bottom: calc(var(--scenes-bar-h) + 24px + env(safe-area-inset-bottom)); }
+}
 
 /* A visit that has already chosen: the walk's gate only shows the scene loading. */
-.gate.auto .gate-line, .gate.auto .choice, .gate.auto .gate-privacy, .gate.auto .gate-go { visibility: hidden; }
+/* Decided in <head> by js/gate.js (html.wv-auto), so the choices never flash: a black screen with the loading line. */
+.wv-auto .gate, .gate.auto { background: #000; }
+.wv-auto .gate-in > :not(.gate-progress), .gate.auto .gate-in > :not(.gate-progress) { visibility: hidden; }
+.wv-auto .gate-progress, .gate.auto .gate-progress { visibility: visible; background: rgba(207, 204, 197, 0.16); }
+.wv-auto .gate-progress span, .gate.auto .gate-progress span { background: var(--paper); }
 
 /* Gate: a quiet way to read instead of walk, and a contact line under everything. */
 .gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -1154,8 +1261,8 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 .dz-btn svg circle { fill: #e9c548; }
 .dz-btn:hover svg { opacity: 1; }
 .lp-count { position: absolute; left: 50%; transform: translateX(-50%); bottom: 100%; margin: 0 0 8px; white-space: nowrap; font-size: 11px; line-height: 15px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.78); pointer-events: none; }
-.lp-card { position: fixed; z-index: 5; right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--bl) * 12 + env(safe-area-inset-bottom));
-  width: min(360px, calc(100% - 2 * var(--gutter))); max-height: calc(100% - 140px); overflow-y: auto;
+.lp-card { position: fixed; z-index: 5; right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--scenes-bar-h) + 24px + env(safe-area-inset-bottom));
+  width: min(360px, calc(100% - 2 * var(--gutter))); max-height: calc(100dvh - var(--scenes-bar-h) - 88px); overflow-y: auto;
   padding: 14px 18px 14px; background: #f2f0ec; color: #0b0b0b; font-family: var(--font); }
 .lp-card[hidden] { display: none; }
 .lp-card header { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #0b0b0b; padding-top: 6px; }
@@ -1184,7 +1291,7 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 .yg-chip:hover { border-color: #cfccc5; }
 .yg-chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pg-near { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0 0 12px; }
-@media (max-width: 560px) { .lp-card { bottom: calc(var(--bl) * 9 + env(safe-area-inset-bottom)); } .yg-chip { top: calc(var(--bl) * 7 + env(safe-area-inset-top)); } }
+@media (max-width: 560px) { .yg-chip { top: calc(var(--bl) * 7 + env(safe-area-inset-top)); } }
 /* On a phone the found count and the painting credit share the row above "More about this scene". */
 @media (max-width: 560px) {
   .lp-count { left: var(--gutter); transform: none; margin-bottom: 60px; }
@@ -1199,11 +1306,11 @@ html.reduce .lp::before, html.reduce .lp::after { animation: none; }
 /* The frame over the dark hall and the paintings: a soft ink scrim behind the wordmark, Sound and Menu. */
 .shell::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -28px; pointer-events: none; opacity: 0; transition: opacity 0.6s;
   background: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.32) 60%, rgba(0, 0, 0, 0)); }
-.in-forest .shell::before, body:has(.pel.risen:not([hidden])) .shell::before { opacity: 1; }
+.in-forest .shell::before, body:has(.pel.risen:not([hidden])) .shell::before { display: block; opacity: 1; }
 body:has(.pel.risen:not([hidden])) .shell { color: #cfccc5; text-shadow: 0 0 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9); }
 /* Small text on the paintings: 13 px, full strength, on an ink plate. */
 .act-credit, .lp-count { padding: 3px 8px; background: rgba(11, 11, 11, 0.68); color: #cfccc5; font-size: 13px; line-height: 18px; opacity: 1; pointer-events: none; }
-.act-credit { position: absolute; right: var(--gutter); bottom: 100%; margin: 0 0 60px; max-width: 22rem; text-align: right; }
+.act-credit { position: absolute; right: var(--gutter); bottom: 100%; margin: 0 0 60px; max-width: min(22rem, 52%); text-align: right; }
 .hint { color: #cfccc5; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9); }
 /* The notes panel above the credit and the count; they step aside while it is open. */
 .sm { z-index: 2; padding-bottom: 28px; }
@@ -1219,11 +1326,11 @@ body:has(.lp-card:not([hidden])) .act-credit { visibility: hidden; }
 /* The programme: the line above the rule wraps clear of it. */
 .pg-slot { min-height: 140px; height: auto; padding-bottom: 14px; }
 /* Phone: the painting credit stays compact, and the walk hint keeps clear of "More about this scene". */
+@media (max-width: 720px), (max-height: 520px) {
+  body:has(.dq.on:not(.dock):not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
+}
 @media (max-width: 560px) {
-  .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; }
-  /* N4: the credit sits one row above the found count, so the two never meet whatever their length. */
-  .act-credit { margin-bottom: 88px; }
-  .in-forest .hint { left: var(--gutter); transform: none; max-width: calc(50% - var(--gutter) - 28px); text-align: left; }
+  .act-credit { font-size: 11px; line-height: 15px; max-width: 58%; margin-bottom: 88px; }
   body:has(.dq.on:not([hidden])) .act-credit, body:has(.dq.on:not([hidden])) .hint { visibility: hidden; }
 }
 
@@ -1295,7 +1402,7 @@ html.reduce .ac, html.reduce .or, html.reduce .scm-dot::before { transition: non
 
 /* N7: the credit (inside the scene bar, so only in the acts; body keeps in-forest there) sits at the top right on a wide screen, clear of every stage object; on a phone it returns while the question slip is folded. */
 @media (min-width: 561px) and (min-height: 521px) {
-  .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 14 + env(safe-area-inset-top)); margin: 0; }
+  .act-credit { position: fixed; bottom: auto; top: calc(var(--bl) * 14 + env(safe-area-inset-top)); margin: 0; max-width: 22rem; }
 }
 @media (max-width: 560px) {
   body:has(.dq.on.dock:not([hidden])) .act-credit { visibility: visible; }
@@ -1324,7 +1431,7 @@ body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden]), .rd:not([hidde
 /* Menu: groups and the footer strip. */
 .mn-h { margin: 0; padding: 8px 0 6px; font-size: inherit; line-height: inherit; font-weight: 600; }
 .mn-nav ul + .mn-h { margin-top: 28px; }
-.mn-rooms li button { font-size: clamp(18px, 2.1vw, 26px) !important; }
+.mn-rooms li button, .mn-rooms li a { font-size: clamp(18px, 2.1vw, 26px) !important; }
 .mn-links { list-style: none; margin: 0 0 8px; padding: 0; }
 .mn-links li { border-bottom: 1px solid rgba(11, 11, 11, 0.25); }
 .mn-links a, .mn-links button { display: block; width: 100%; min-height: 44px; padding: 12px 0; font-weight: 600; }
@@ -1435,7 +1542,7 @@ body:has(.pel:not([hidden])) .shell { padding-left: calc(40px + env(safe-area-in
 .pel-room { top: calc(var(--g) + 28px); }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
   body:has(.pel:not([hidden])) .shell { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
-  .pel-room { top: auto; }
+  .pel-room { top: 40vh; }   /* see the mobile room rule above: the page under a band of the theatre */
 }
 
 /* Your Giselle: a ring of light runs round the button when a question card has just kept an answer in it. */
@@ -1548,9 +1655,6 @@ html.reduce .ltp .set { animation: none; }
 /* Backstage light: the rig of each period falls over the timeline (js/beams.js) */
 .ltp-beams { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 20; image-rendering: pixelated; }
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) { .ltp-beams { position: fixed; } }
-  left: calc(var(--pel-colw, 25vw) + 24px); right: calc(var(--g) + 3 * (var(--lc)) + 48px + 24px);
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(207, 204, 197, 0.35) transparent;
-  color: var(--pp); background: linear-gradient(rgba(11, 11, 11, 0.5), rgba(11, 11, 11, 0.3)); text-shadow: 0 0 10px #0b0b0b, 0 0 2px #0b0b0b; border-top: 3px solid var(--tint-backstage); padding: 10px 20px 28px; font-size: 13px; line-height: 1.45; text-wrap: pretty; }
 /* The pit's orchestra: five sections to bring forward, two columns on a phone. */
 .pel-orch { margin-top: 8px; }
 
@@ -1656,6 +1760,9 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 32px; align-content: start;
   padding: calc(64px + env(safe-area-inset-top)) var(--g) calc(var(--g) + env(safe-area-inset-bottom)); background: var(--pp); color: var(--pi); }
 #pel-archive.pel-arch[hidden] { display: none; }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell { color: #0b0b0b; text-shadow: none; background: #f2f0ec; border-bottom: 1px solid rgba(11, 11, 11, 0.2); }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell::before { display: none; }
+body:has(#pel-archive.pel-arch:not([hidden])) .shell-lily .lily { filter: none; }
 .pel-arch .arch-head { grid-column: 1 / 13; display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--pi); font-size: 13px; line-height: 18px; font-weight: 600; }
 .pel-arch .arch-head .pel-back { margin: 0; padding: 0; min-height: 0; background: none; border: 0 !important; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; font: inherit; color: inherit; }
 .pel-arch .arch-title { grid-column: 1 / 13; margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px) !important; line-height: 0.8 !important; font-weight: 800; letter-spacing: -0.055em; }
@@ -1720,3 +1827,18 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
   .doc-rail a.on::before { content: ""; position: absolute; left: 4px; top: 0.75em; width: 6px; height: 6px; background: currentColor; }
 }
 @media (min-width: 1200px) and (prefers-reduced-motion: reduce) { .doc-rail, .doc-rail a { transition: none; } }
+
+/* A phone: the room as one page (js/peletier.js renderStack). The headings run in a row that scrolls sideways and
+   stays at the top of the page; the spreads follow one after another. */
+.pel-room.stack .pel-toc { position: sticky; top: -10px; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0 -16px 20px; padding: 10px 16px; background: var(--pp); border-bottom: 1px solid var(--pi); scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+.pel-room.stack .pel-toc::-webkit-scrollbar { display: none; }
+.pel-room.stack .pel-toc li { flex: 0 0 auto; scroll-snap-align: start; }
+.pel-room.stack .pel-toc button { min-height: 44px; padding: 0 14px; border: 1px solid var(--pi); background: none; color: var(--pi); font: 600 13px/1 var(--font); white-space: nowrap; cursor: pointer; }
+.pel-room.stack .pel-toc button[aria-current="true"] { background: var(--pi); color: var(--pp); }
+.pel-room.stack .pel-st { scroll-margin-top: 72px; margin: 0 0 32px; }
+.pel-room.stack .pel-st h4 { margin: 0 0 12px; font-size: 19px; line-height: 24px; font-weight: 700; border-top: 1px solid var(--pi); padding-top: 10px; }
+.pel-room.stack .pel-st p { margin: 0 0 12px; font-size: 16px; line-height: 24px; hyphens: auto; text-wrap: pretty; }
+.pel-room.stack .pel-stfig { margin: 0 0 14px; }
+.pel-room.stack .pel-stfig img { display: block; width: 100%; height: auto; max-height: 56vh; object-fit: contain; background: #e2e0db; filter: grayscale(1) contrast(1.04); }
+.pel-room.stack .pel-stfig figcaption { margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--pg); }
+@media (prefers-reduced-motion: reduce) { html:not(.full) .pel-room.stack .pel-toc { scroll-behavior: auto; } }

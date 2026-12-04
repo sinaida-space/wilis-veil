@@ -1,6 +1,6 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
 import * as A from './album.js';
-import { menuHistory } from './menu-history.js';
+import { menuHistory, markMenu } from './menu-history.js';
 import './dither.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
@@ -131,8 +131,11 @@ const G = window.WVGate;
   for (const k of ['sound', 'graphics']) { const el = r[k] && gate.querySelector(`input[name="${k}"][value="${r[k]}"]`); if (el) { el.checked = true; choice[k] = r[k]; } }
   refreshGate();
 }
-goBtn.addEventListener('click', () => { if (!missing() && G) G.remember(choice); });
-if (G && G.entered() && choice.sound && choice.graphics && /^#(act1|act2|hall|versions|archive|lifar|auditorium|pit|backstage|rue|yours|guide|programme|walk|essay-[\w-]+|backstage\/[\w-]+)$/.test(location.hash)) {
+goBtn.addEventListener('click', () => {
+  if (!missing() && G) G.remember(choice);
+  if (!missing() && shellAudio) shellAudio.setMuted(choice.sound !== 'on');
+});
+if (G && G.entered() && choice.sound && choice.graphics) {   // same test as js/gate.js (html.wv-auto)
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
   // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
@@ -206,24 +209,56 @@ function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p;
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
 const menu = $('menu'), menuBtn = $('menu-open');
+const shellAudio = (() => {
+  try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
+  catch (e) { return null; }
+})();
 let soundOn = false, menuFrom = null;
-try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+if (shellAudio) soundOn = !shellAudio.getMuted();
+else { try { soundOn = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ } }
 // The speaker and the volume line, as on every page (js/sound-ui.js), in place of the old Sound button.
 const sndCtl = soundControl({
   on: soundOn,
   onToggle: () => setSound(!soundOn),
-  onVolume: (v) => { if (typeof Sound !== 'undefined') Sound.volume(v); if (v > 0 && !soundOn) setSound(true); },
+  onVolume: (v) => {
+    if (shellAudio) shellAudio.setSiteVolume(v);
+    if (typeof Sound !== 'undefined') Sound.volume(v);
+    if (v > 0 && !soundOn) setSound(true);
+  },
 });
 $('snd').replaceWith(sndCtl.el);
-if (typeof Sound !== 'undefined') Sound.volume(readVolume());
+if (typeof Sound !== 'undefined') {
+  Sound.volume(readVolume());
+  if (!soundOn || (shellAudio && shellAudio.player && shellAudio.player.isPlaying())) Sound.mute(true);
+}
 function showSound() { sndCtl.show(soundOn); }
 // Turning sound on is a user gesture: a visitor who entered without sound gets the audio context on this click.
 function setSound(on) {
   soundOn = on;
-  try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+  if (on && shellAudio && shellAudio.player && shellAudio.player.isPlaying()) shellAudio.player.pause();
+  if (shellAudio) shellAudio.setMuted(!on);
+  else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
   if (typeof Sound !== 'undefined') { Sound.mute(!on); if (on) Sound.init(); }
   showSound();
 }
+if (shellAudio && shellAudio.player && shellAudio.player.subscribe) {
+  const unsubPlayer = shellAudio.player.subscribe((st) => {
+    if (typeof Sound === 'undefined') return;
+    if (st.playing) Sound.mute(true);
+    else if (soundOn && !shellAudio.getMuted()) { Sound.mute(false); if (gateDone) Sound.init(); }
+  });
+  addEventListener('pagehide', unsubPlayer, { once: true });
+}
+addEventListener('wv-audio-master', (e) => {
+  const d = e.detail || {};
+  if (typeof d.vol === 'number' && typeof Sound !== 'undefined') Sound.volume(d.vol);
+  if (typeof d.muted === 'boolean') {
+    soundOn = !d.muted;
+    const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
+    if (typeof Sound !== 'undefined') { Sound.mute(d.muted || grPlaying); if (!d.muted && !grPlaying && gateDone) Sound.init(); }
+    showSound();
+  }
+});
 showSound();
 addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
@@ -233,6 +268,7 @@ addEventListener('keydown', (e) => {
 const menuOpen = () => !menu.hidden;
 function openMenu() {
   menuFrom = document.activeElement;
+  markMenu(menu);
   menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true');
   menu.querySelector('.mn-title').focus({ preventScroll: true });
 }
@@ -250,7 +286,8 @@ function walkTo(p) {
 }
 const ROUTES = {
   hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { location.href = 'versions.html'; },
-  ...Object.fromEntries(['auditorium', 'pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
+  auditorium: () => { location.href = 'auditorium.html'; },
+  ...Object.fromEntries(['pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
   act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
   station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
   walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
@@ -276,7 +313,13 @@ menuHistory(menu, openMenu, () => closeMenu());
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
   const b = e.target.closest('[data-go]');
-  if (b) { closeMenu(false); closeOverlays(); ROUTES[b.dataset.go](); }
+  if (b) { closeMenu(false); closeOverlays(); ROUTES[b.dataset.go](); return; }
+  const a = e.target.closest('a.mn-a[href^="walk.html#"]');
+  if (a) {
+    const h = a.getAttribute('href').slice('walk.html#'.length);
+    const k = /^essay-[\w-]+$/.test(h) ? 'essay' : Object.hasOwn(ROUTES, h) ? h : null;
+    if (k) { e.preventDefault(); closeMenu(false); closeOverlays(); history.replaceState(null, '', '#' + h); ROUTES[k](); }
+  }
 });
 menu.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
@@ -380,10 +423,7 @@ async function init() {
   // Always there during the walk, so the answers a question card keeps have a place you can see (comment 53).
   let chipN = D.answerCount();
   const showChip = () => {
-    const n = D.answerCount(); chip.hidden = false;
-    chip.textContent = n ? `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}` : 'Your Giselle';
-    if (n > chipN) { chip.classList.remove('ping'); void chip.offsetWidth; chip.classList.add('ping'); }
-    chipN = n;
+    chip.hidden = true;
   };
   chip.addEventListener('click', () => PG.open(chip, 'yours'));
   addEventListener('wv:dialogue', showChip); showChip();

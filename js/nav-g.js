@@ -14,9 +14,18 @@ import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
 import { createSfx } from './nav-sfx.js';
 import { menuHistory } from './menu-history.js';
+import { createShellAudio } from './nav-player.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
-const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
+const sndBtn = $('.gx-sound');
+const root = document.documentElement;
+root.style.setProperty('--nv-player-h', '0px');
+const nvBar = document.querySelector('.nv-bar');
+if (nvBar) {
+  const setBarH = () => root.style.setProperty('--nv-bar-h', `${Math.ceil(nvBar.getBoundingClientRect().height)}px`);
+  setBarH();
+  new ResizeObserver(setBarH).observe(nvBar);
+}
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, a&nbsp;new drawing after François Debret’s&nbsp;plan</span>', ''];
 // How a print on the stage is made, said beside its credit wherever it shows in points.
@@ -31,7 +40,7 @@ function paint() {
     <div class="gx-sub" id="g-${c.id}"><div><ul><li class="gx-line">${c.line}</li>${c.items.map((it) => `<li><a href="${it.href}">${it.t}${youAreHere(here, it)}<span>${it.s}</span></a></li>`).join('')}</ul></div></div></li>`).join('');
 }
 paint();
-const pts = createPoints(cv, { mode: 'depth', depth: 0.85, gain: 0.12, size: 0.68, scale: SCALE, fit: 'contain', points: 148, pointsLight: 99, yaw: 0.22, sway: 0.07, genie: true, dur: 2000, trail: 0.1, active: () => ov.isOpen });
+const pts = createPoints(cv, { mode: 'depth', depth: 0.85, gain: 0.12, size: 0.68, scale: SCALE, fit: 'contain', points: 148, pointsLight: 99, yaw: 0.22, sway: 0, genie: true, dur: 2000, trail: 0.1, active: () => ov.isOpen });
 if (!pts) { cv.hidden = true; $('.ci-img').hidden = false; }
 
 // A print whose ground is as grey as the dancer gets a hand-drawn outline: everything outside it turns to paper,
@@ -121,8 +130,9 @@ el.dataset.v = ['a', 'b', 'c'].includes(new URLSearchParams(location.search).get
 // The name stands large on the page; scrolled past it, the top line becomes a bar with the small mark.
 el.addEventListener('scroll', () => el.classList.toggle('scrolled', el.scrollTop > 48), { passive: true });
 // ...and the large name folds into that mark through points, scrubbed by the scroll.
+let shellAudio = null;
 // Small sounds, only once the reader has turned the sound on.
-const sfx = createSfx({ level: () => (soundOn && soundStarted ? vol : 0) });
+const sfx = createSfx({ level: () => (shellAudio && !shellAudio.getMuted() ? shellAudio.getSiteVolume() : 0) });
 const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') });
 
 // ---------- Menu: the site's menu, top right everywhere ----------
@@ -135,91 +145,167 @@ $('.mn-close').addEventListener('click', closeMenu);
 menuHistory(menu, () => openMenu(), closeMenu);
 menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } });
 
-// ---------- Sound: the hall before the curtain, started from the speaker or the volume line in the top line: the orchestra tuning up (the site's own
-// synthesis, js/sound.js) and the hall around it (js/nav-hall.js). In the top line a speaker turns it off and on, its
-// a volume line beside it sets the level, as on a phone. ----------
-let soundOn = true, soundStarted = false;
-try { soundOn = localStorage.getItem('wv-nav-sound') !== 'off'; } catch (e) { /* storage unavailable */ }
+// ---------- Sound: unified shell master audio, 3D corridor behind the wall, and persistent Gramophone player ----------
 const volEl = $('.gx-vol');
-let vol = 0.5;
-try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) vol = v; } catch (e) { /* storage unavailable */ }
-function showSound() {
-  const on = soundOn && soundStarted && vol > 0;
-  sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); sndBtn.classList.toggle('off', !on);
-  volEl.value = String(Math.round(vol * 100)); volEl.style.setProperty('--v', `${vol * 100}%`);
+const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
+const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy)\.html$/i;
+let ovRef = null, frameRef = null, soundStarted = false;
+
+function currentPageName() {
+  try {
+    const p = pageFrame.contentWindow.location.pathname.split('/').pop();
+    if (p) return p;
+  } catch (e) { /* frame unloading or cross-origin */ }
+  const s = pageFrame.dataset.src || pageFrame.getAttribute('src') || '';
+  return s.split('#')[0].split('?')[0].split('/').pop();
 }
-function setVol(v) {
-  vol = Math.min(1, Math.max(0, v));
-  if (soundStarted && typeof Sound !== 'undefined' && Sound.volume) Sound.volume(vol); hallVolume(vol);
-  try { localStorage.setItem('wv-nav-vol', String(vol)); } catch (e) { /* storage unavailable */ }
-  showSound();
-}
-// The volume line, as on a phone: drag it, and the hall starts if it was not on yet.
-volEl.addEventListener('input', () => { setVol(volEl.value / 100); if (vol > 0 && !(soundOn && soundStarted)) { soundOn = true; try { localStorage.setItem('wv-nav-sound', 'on'); } catch (e) { /* storage unavailable */ } startSound(); } });
-function startSound() {
-  if (!soundOn || typeof Sound === 'undefined') return;
-  try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ }
-  // Only the hall before the curtain here: the scene is set before init so no theme starts, and Adam's motifs stay off.
-  if (!soundStarted) { soundStarted = true; Sound.setScene('plan'); Sound.useMotifs(false); Sound.init(); }
-  Sound.volume(vol); hallVolume(vol); Sound.mute((ovRef && !ovRef.isOpen) || pageIsQuiet()); el.classList.add('seated'); showSound(); placeSound();
-}
-// A page that sets its own near-silence (<meta name="wv-ambient" content="quiet"> for Sources, "silence" for the plain
-// text and privacy pages) is read without the orchestra behind the wall: the page's own sound is the only one.
+
 function pageIsQuiet() {
   if (ovRef && ovRef.isOpen) return false;
-  try { const m = document.querySelector('.nv-page').contentDocument.querySelector('meta[name="wv-ambient"]'); return !!m && /^(quiet|silence)$/.test(m.content); } catch (e) { return false; }   // a page from elsewhere
+  const p = currentPageName();
+  if (SILENT_PAGES.test(p)) return true;
+  try {
+    const m = pageFrame.contentDocument && pageFrame.contentDocument.querySelector('meta[name="wv-ambient"]');
+    if (m && m.content === 'silence' && p !== 'giselles.html' && p !== 'sources.html') return true;
+  } catch (e) { /* unavailable */ }
+  return false;
 }
-// Where the visitor is: in the hall while the index is open; in the corridor round the boxes while a page is read,
-// the orchestra behind the wall turning round them as the page scrolls (js/sound.js, wall), the hall's own steps and
-// seats left to the page's room.
-let ovRef = null;
+
+function soundNeedsWake() {
+  if (typeof Sound === 'undefined') return false;
+  if (!soundStarted) return true;
+  const st = Sound.debug && Sound.debug().state;
+  return !!st && st !== 'running';
+}
+
+function ensureShellSound() {
+  if (!shellAudio || shellAudio.getMuted() || typeof Sound === 'undefined') return;
+  if (soundNeedsWake()) {
+    if (!soundStarted) { Sound.setScene('plan'); Sound.useMotifs(false); }
+    soundStarted = !!Sound.init();
+    if (soundStarted) el.classList.add('seated');
+  }
+}
+
 function placeSound() {
-  if (!(soundOn && soundStarted)) return;
-  const home = !ovRef || ovRef.isOpen;
-  // The tuning orchestra belongs to the home page; every other page brings its own sound.
-  Sound.wall(!home); Sound.mute(!home || pageIsQuiet()); if (home) startHall(); else stopHall();
+  if (!shellAudio) return;
+  const muted = shellAudio.getMuted(), vol = shellAudio.getSiteVolume(), home = !ovRef || ovRef.isOpen;
+  if (shellAudio.setOverlayOpen) shellAudio.setOverlayOpen(home);
+  dispatchMaster(vol, muted, home);
+  if (muted) {
+    stopHall();
+    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
+    return;
+  }
+  if (home) {
+    ensureShellSound();
+    if (typeof Sound !== 'undefined' && soundStarted) {
+      Sound.setScene('plan');
+      Sound.wall(false);
+      Sound.volume(vol);
+      Sound.mute(false);
+    }
+    hallVolume(vol);
+    startHall();
+    return;
+  }
+  stopHall();
+  if (currentPageName() === 'privacy.html') {
+    if (shellAudio.player.isPlaying()) shellAudio.player.pause();
+    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
+    return;
+  }
+  if (shellAudio.player.isPlaying() || pageIsQuiet()) {
+    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
+    return;
+  }
+  ensureShellSound();
+  if (typeof Sound !== 'undefined' && soundStarted) {
+    Sound.setScene('plan');
+    Sound.mute(false);
+    Sound.wall(true);
+    Sound.volume(vol * 0.35);
+  }
 }
-sndBtn.addEventListener('click', () => {
-  soundOn = !(soundOn && soundStarted); showSound();
-  try { localStorage.setItem('wv-nav-sound', soundOn ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
-  if (soundOn) startSound(); else if (soundStarted) { Sound.mute(true); stopHall(); }
+
+function showSoundUI() {
+  if (!shellAudio) return;
+  const vol = shellAudio.getSiteVolume(), on = !shellAudio.getMuted() && vol > 0, pct = Math.round(vol * 100);
+  for (const b of [sndBtn, pSnd]) {
+    if (!b) continue;
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+    b.classList.toggle('off', !on);
+  }
+  for (const s of [volEl, pVol]) {
+    if (!s) continue;
+    if (document.activeElement !== s) s.value = String(pct);
+    s.style.setProperty('--v', `${vol * 100}%`);
+  }
+}
+
+function dispatchMaster(vol, muted, overlayOpen = !ovRef || ovRef.isOpen) {
+  try {
+    if (pageFrame && pageFrame.contentWindow) {
+      pageFrame.contentWindow.dispatchEvent(new CustomEvent('wv-audio-master', { detail: { vol, muted, overlayOpen } }));
+    }
+  } catch (e) { /* frame unavailable */ }
+}
+
+const deckBtn = document.querySelector('.nv-deck'), deckTxt = document.querySelector('.nv-deck-t');
+function syncDeckBtn(st) {
+  if (!deckBtn) return;
+  deckBtn.setAttribute('aria-pressed', String(!!(st && st.playing)));
+  if (deckTxt) deckTxt.textContent = st && st.playing && st.track ? st.track.title : 'Player';
+}
+
+shellAudio = createShellAudio({
+  el: $('#nv-player'),
+  onMaster: ({ vol, muted }) => {
+    showSoundUI();
+    placeSound();
+    dispatchMaster(vol, muted);
+  },
+  onPlayer: (st) => { placeSound(); syncDeckBtn(st); },
+  onOpenGramophone: () => {
+    if (frameRef) frameRef.go('gramophone.html');
+    if (ovRef && ovRef.isOpen) ovRef.close();
+  },
 });
-showSound();
+
+if (deckBtn) deckBtn.addEventListener('click', () => {
+  const st = shellAudio.player.getState();
+  if (!st.active) shellAudio.player.drop(0);
+  else shellAudio.player.toggle();
+});
+
+for (const b of [sndBtn, pSnd]) {
+  if (b) b.addEventListener('click', () => shellAudio.setMuted(!shellAudio.getMuted()));
+}
+for (const s of [volEl, pVol]) {
+  if (s) s.addEventListener('input', () => {
+    const v = s.value / 100;
+    shellAudio.setSiteVolume(v);
+    if (v > 0 && shellAudio.getMuted()) shellAudio.setMuted(false);
+  });
+}
+showSoundUI();
+
+['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => {
+  if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
+}, { passive: true }));
+
 // The entry screen (js/gate.js): its Enter is the tap that lets the orchestra start tuning.
 addEventListener('wv-enter', (e) => {
-  soundOn = e.detail.sound === 'on';
-  if (soundOn) startSound(); else { if (soundStarted) { Sound.mute(true); stopHall(); } showSound(); }
-
+  shellAudio.setMuted(e.detail.sound !== 'on');
   // The walk under the screen asked with its own gate: now that the visit has chosen, it opens straight on its room.
-  try { const f = document.querySelector('.nv-page'), g = f && f.contentDocument.querySelector('#gate'); if (g && !g.classList.contains('gone')) f.contentWindow.location.reload(); } catch (err) { /* another page: nothing to do */ }
+  try { const g = pageFrame && pageFrame.contentDocument.querySelector('#gate'); if (g && !g.classList.contains('gone')) pageFrame.contentWindow.location.reload(); } catch (err) { /* another page: nothing to do */ }
 });
 
-// ---------- Search: the field in the top line ----------
-let seq = 0, timer = 0;
-async function run() {
-  const v = fq.value.trim(), my = ++seq;
-  if (!v) { found.hidden = true; list.hidden = false; el.classList.remove('finding'); rest(); return; }
-  const r = await search(v, 7);
-  if (my !== seq) return;
-  el.classList.add('finding'); list.hidden = true; found.hidden = false;
-  count.textContent = r.length ? `${r.length} places in the guide` : 'Nothing close yet. Try different words.';
-  res.innerHTML = r.map((x) => `<li style="--t: var(--tint-${(CHAPTERS.find((c) => c.id === x.ch) || { tint: 'archive' }).tint})"><a href="${esc(x.href)}" data-ch="${x.ch}"><span class="fg-w">${esc(x.w)}</span><span class="fg-rt">${esc(x.t)}</span><span class="fg-sn">${x.snip}</span></a></li>`).join('');
-  if (r[0]) setActive(r[0].ch, false);
-}
-fq.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
-fq.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && fq.value) { e.stopPropagation(); fq.value = ''; run(); }
-  if (e.key === 'ArrowDown') { const a = res.querySelector('a'); if (a && !found.hidden) { e.preventDefault(); a.focus(); } }
+addEventListener('storage', (e) => {
+  if (e.key === 'wv-sound') shellAudio.setMuted(e.newValue !== 'on');
+  else if (e.key === 'wv-nav-vol') { const v = parseFloat(e.newValue); if (v >= 0 && v <= 1) shellAudio.setSiteVolume(v); }
 });
-$('.gx-search').addEventListener('submit', (e) => { e.preventDefault(); const a = res.querySelector('a'); if (a) a.focus(); });
-res.addEventListener('keydown', (e) => {
-  const as = [...res.querySelectorAll('a')], i = as.indexOf(document.activeElement);
-  if (e.key === 'ArrowDown' && i < as.length - 1) { e.preventDefault(); as[i + 1].focus(); }
-  if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? as[i - 1] : fq).focus(); }
-});
-const follow = (e) => { const a = e.target.closest('a[data-ch]'); if (a) setActive(a.dataset.ch, false); };
-res.addEventListener('pointerover', (e) => { if (fine.matches) follow(e); });
-res.addEventListener('focusin', follow);
 
 const { ov, frame } = setup({
   ownSearch: true,
@@ -228,43 +314,29 @@ const { ov, frame } = setup({
   // the chapter prints load once the plan and its names are up, not alongside them
   onOpen: () => { placeSound(); if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
 });
-// The page's sound in the top bar: the page's own switch (hidden in the frame) and the same volume as the index.
-const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
-const pageOn = () => { try { return localStorage.getItem('wv-sound') === 'on'; } catch (e) { return false; } };
-function showPageSound() {
-  const on = pageOn() && vol > 0;
-  pSnd.setAttribute('aria-pressed', String(on)); pSnd.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); pSnd.classList.toggle('off', !on);
-  pVol.value = String(Math.round(vol * 100)); pVol.style.setProperty('--v', `${vol * 100}%`);
-}
-function pageSound(on) {
-  let sw = null; try { sw = pageFrame.contentDocument && pageFrame.contentDocument.getElementById('snd'); } catch (e) { /* a page from elsewhere */ }
-  if (sw) { if ((sw.getAttribute('aria-pressed') === 'true') !== on) sw.click(); }   // the click is the gesture that starts the page's audio
-  else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
-  showPageSound();
-}
-pSnd.addEventListener('click', () => pageSound(!(pageOn() && vol > 0)));
-pVol.addEventListener('input', () => { setVol(pVol.value / 100); if (vol > 0 && !pageOn()) pageSound(true); showPageSound(); });
-addEventListener('storage', (e) => { if (e.key === 'wv-sound') showPageSound(); });
-pageFrame.addEventListener('load', showPageSound);
-ovRef = ov; placeSound();
+ovRef = ov; frameRef = frame; placeSound();
 pageFrame.addEventListener('load', placeSound);   // the page just opened may keep to its own quiet
 // The page's scroll walks the corridor: any scroller in the page that holds most of its length.
 pageFrame.addEventListener('load', () => {
   let d = null; try { d = pageFrame.contentDocument; } catch (e) { return; }
   if (!d) return;
   let raf = 0;
+  ['pointerdown', 'keydown'].forEach((ev) => d.addEventListener(ev, () => {
+    if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
+  }, { passive: true }));
   d.addEventListener('scroll', (e) => {
     if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
       const t = e.target === d ? d.scrollingElement : e.target;
-      if (!t || t.scrollHeight < t.clientHeight * 1.5) return;
-      if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(t.scrollTop / (t.scrollHeight - t.clientHeight));
+      const max = t ? t.scrollHeight - t.clientHeight : 0;
+      if (!t || max <= 0 || (t !== d.scrollingElement && t.scrollHeight < t.clientHeight * 1.5)) return;
+      if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(t.scrollTop / max);
     });
   }, { capture: true, passive: true });
   if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(0);
 });
-showPageSound();
+showSoundUI();
 // A room on the plan lights itself and its chapter's other rooms, and names the chapter in the list; the plan stays.
 // The rooms' names are the index: resting on one opens its chapter (the figure rises, the title stands large where the
 // introduction was), with the same hover intent as the list.
@@ -284,10 +356,6 @@ menu.addEventListener('click', (e) => {
   const h = a.getAttribute('href'); if (/^https?:/.test(h)) return;
   e.preventDefault(); closeMenu(); frame.go(h); if (ov.isOpen) ov.close();   // the page first, so closing the index adds no step of its own
 });
-// The bar's Search and the "/" key open the index with the field ready.
-const toSearch = (from) => { if (!ov.isOpen) ov.open(from); fq.focus(); };
-document.querySelectorAll('.nv-search').forEach((b) => b.addEventListener('click', () => toSearch(b)));
-addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); toSearch(); } });
 // Once the dots of the reveal have closed, the screen is lifted for good, so the text at rest is always solid, even
 // where a browser keeps the last frame's mask.
 addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.target.classList.add('inked'); }, true);

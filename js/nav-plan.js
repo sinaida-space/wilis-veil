@@ -6,10 +6,9 @@
 // The rooms that stand for the chapters, one room to a chapter: the names on the plan are the
 // index itself. [name, [x, z] of the room, row, link, chapter].
 const ROOMS = [
-  ['Auditorium', [0, -9.5], 'top', 'walk.html#auditorium', 'premiere'],
-  ['Orchestra', [0, 7], 'bottom', 'walk.html#pit', 'music'],
-  ['Story', [0, 25], 'top', 'theatre.html#scene-1', 'story'],   // the stage: both acts in the black theatre of points
-  ['Backstage', [-12, 24], 'bottom', 'walk.html#backstage', 'machinery'],
+  ['Auditorium', [0, -9.5], 'top', 'auditorium.html', 'premiere'],
+  ['Orchestra', [0, 7], 'bottom', 'pit.html', 'music'],
+  ['Scenes', [0, 25], 'top', 'theatre.html#scene-1', 'scenes'],   // the stage: both acts in the black theatre of points
   ['Ballet 101', [0, 46], 'top', 'ballet-101.html', 'basics'],
   ['Archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
   ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
@@ -21,7 +20,7 @@ const AREAS = {
   backstage: [[-15.9, -11.5, 11.5, 39.4], [11.5, 15.9, 11.5, 39.4]], rue: [[-33.25, 33.25, -46, -32.4]],
 };
 // Where each chapter lives in the theatre.
-const LIVES = { story: ['act1', 'act2'], premiere: ['auditorium'], music: ['pit'], machinery: ['backstage'], versions: ['rue'], basics: ['foyer'], readings: ['archive'] };
+const LIVES = { scenes: ['act1', 'act2'], premiere: ['auditorium', 'backstage', 'rue'], music: ['pit'], basics: ['foyer'], versions: ['rue'], readings: ['archive'] };
 const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
 
 export async function createPlan(root, { onRoom, subs = {} } = {}) {
@@ -88,7 +87,8 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // On a touch screen the first tap on a name opens its pages; the next one follows the link.
   names.addEventListener('click', (e) => {
     const a = e.target.closest('.pl-name'); if (!a || matchMedia('(hover: hover)').matches) return;
-    if (!a.parentElement.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); open(a.dataset.ch); }
+    const li = a.parentElement;
+    if (!li.classList.contains('open')) { e.preventDefault(); if (onRoom) onRoom(a.dataset.ch); open(li); }
   });
   // With a mouse the pages pop out on hover: a short wait, so a hand crossing other names on its way to the pages
   // does not switch them; leaving the names (and their pages) closes them.
@@ -96,10 +96,10 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   names.addEventListener('pointerover', (e) => {
     if (e.pointerType && e.pointerType !== 'mouse') return;
     const li = e.target.closest('li[data-ch]'); if (!li) return;
-    clearTimeout(hoverT); hoverT = setTimeout(() => open(li.dataset.ch), li.dataset.ch === openCh ? 0 : 140);
+    clearTimeout(hoverT); hoverT = setTimeout(() => open(li), li === openEl ? 0 : 140);
   });
   names.addEventListener('pointerleave', (e) => { if (e.pointerType && e.pointerType !== 'mouse') return; clearTimeout(hoverT); hoverT = setTimeout(() => open(null), 350); });
-  names.addEventListener('focusin', (e) => { const li = e.target.closest('li[data-ch]'); if (li) open(li.dataset.ch); });
+  names.addEventListener('focusin', (e) => { const li = e.target.closest('li[data-ch]'); if (li) open(li); });
 
   // Fit the model to the box, then the names on its right, in the order the rooms come from top to bottom, each
   // leader going straight down or up from its room, then level. The names never touch each other or anything outside
@@ -108,7 +108,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // model gives up the width.
   // a name's height (24 px line, 2 px padding each side), the air round it, and how much it grows under the hand (css)
   const LH = 28, AIR = 16, GROW = 1.42, LEAN = 6;   // LEAN: px a name leans towards the hand
-  let placed = [], openCh = null, cols = 1, rows = 1, gap = 0;
+  let placed = [], openEl = null, cols = 1, rows = 1, gap = 0;
   function layout(RW, RH, minY = 0) {   // minY: the names start no higher than this (air under the introduction)
     const items = links.map((a) => a.parentElement), n = items.length;
     const wid = items.map((li) => Math.ceil(li.firstElementChild.offsetWidth * GROW + LEAN));   // room for a name grown under the hand
@@ -147,7 +147,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   // The names stay where they are; the open one's pages pop out to the right of all the names, level with it and kept
   // inside the box, so nothing moves under the hand.
   function place() {
-    const at = placed.find((o) => o.el.dataset.ch === openCh);
+    const at = placed.find((o) => o.el === openEl);
     placed.forEach((o) => {
       o.el.classList.toggle('open', o === at);
       o.el.style.top = `${o.y}px`;
@@ -167,8 +167,12 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     step();
   }
   let sliding = 0;
-  // Opens one chapter's pages under its name (null closes them).
-  function open(ch) { if (ch === openCh) return; openCh = ch; place(); }
+  // Opens one room's pages under its name (null closes them).
+  function open(el) {
+    const next = typeof el === 'string' ? placed.find((o) => o.el.dataset.ch === el)?.el || null : el || null;
+    if (next === openEl) return;
+    openEl = next; place();
+  }
   // A chapter's rooms light up in its colour for a moment, and their names with them.
   function flash(ch, tint) {
     const rooms = LIVES[ch] || [];

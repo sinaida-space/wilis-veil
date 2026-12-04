@@ -3,12 +3,22 @@
 // Run: node tools/check.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
+const rootDir = fileURLToPath(root);
 const path = (p) => new URL(p, root);
 const read = (p) => readFileSync(path(p), 'utf8');
-const pages = readdirSync(root).filter((f) => f.endsWith('.html'));
+const pages = (() => {
+  try {
+    return execFileSync('/Library/Developer/CommandLineTools/usr/bin/git', ['ls-files', '*.html'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+      .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
+  } catch {
+    return readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');
+  }
+})();
 const scripts = readdirSync(path('js/')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`);
+const styles = readdirSync(path('css/')).filter((f) => f.endsWith('.css')).map((f) => `css/${f}`);
 let failed = 0;
 function check(name, problems) {
   if (problems.length) { failed++; console.log(`✗ ${name}`); problems.slice(0, 20).forEach((p) => console.log(`    ${p}`)); }
@@ -54,7 +64,7 @@ check('text.html is prebuilt and current', render(textPage) === textPage ? [] : 
 
 // The menu's chapters say what the navigation data says (js/nav-map.js), on every page.
 const { CHAPTERS } = await import('../js/nav-map.js');
-const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const known = new Set(CHAPTERS.flatMap((c) => [`${c.title}|${c.line}`, ...c.items.map((i) => `${i.t}|${i.s}`)]).map(norm));
 check('menu chapters match the navigation data', pages.flatMap((p) => {
   const m = read(p).match(/<h3 class="mn-h">Chapters<\/h3>\s*<ul>([\s\S]*?)<\/ul>/);
@@ -63,7 +73,7 @@ check('menu chapters match the navigation data', pages.flatMap((p) => {
 }));
 
 // A count written in words matches what it counts: Ballet 101's steps.
-const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 check('counts in words match', (() => {
   const b = read('ballet-101.html'), said = norm(b.match(/class="toc-k">([^<]+)</)?.[1] || '').match(/in (\w+) steps/);
   const n = (b.match(/<span class="toc-n"/g) || []).length;
@@ -87,6 +97,90 @@ check('checked cards name a source', [
 
 // The versions are not scored: a count of changes reads as a measurement the sources do not support.
 check('no change scores', [...pages, ...scripts].flatMap((f) => (/Changes \$?\{?\w*\}? of|Changes \d+ of/.test(read(f)) ? [f] : [])));
+
+// Every page with #menu shares the exact same link hrefs and labels, covering all six chapters.
+const EXPECTED_CHAPTERS = ['basics', 'scenes', 'music', 'premiere', 'versions', 'readings'];
+const stripHtml = (s) => norm(String(s).replace(/<[^>]+>/g, ' '));
+check('menu parity across pages', (() => {
+  const problems = [];
+  if (CHAPTERS.map((c) => c.id).join(',') !== EXPECTED_CHAPTERS.join(',')) {
+    problems.push(`CHAPTERS ids mismatch: ${CHAPTERS.map((c) => c.id).join(', ')}`);
+  }
+  const menus = [];
+  for (const p of pages) {
+    const html = read(p);
+    const m = html.match(/<div id="menu"[\s\S]*?<footer class="mn-foot">[\s\S]*?<\/footer>\s*<\/div>\s*<\/div>/);
+    if (!m) continue;
+    const links = [...m[0].matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      .map(([, href, label]) => `${href}|${stripHtml(label)}`);
+    menus.push({ p, block: m[0], links });
+  }
+  if (!menus.length) return ['no pages contain <div id="menu"'];
+  const base = menus[0];
+  for (const m of menus.slice(1)) {
+    if (m.links.length !== base.links.length || m.links.some((x, i) => x !== base.links[i])) {
+      problems.push(`${m.p}: menu links differ from ${base.p}`);
+    }
+  }
+  const navBlock = base.block.match(/<nav class="mn-nav"[\s\S]*?<\/nav>/);
+  const navText = navBlock ? stripHtml(navBlock[0]) : '';
+  for (const c of CHAPTERS) {
+    const title = norm(c.title);
+    if (!navText.includes(title)) problems.push(`menu missing chapter ${c.id} (${title})`);
+  }
+  return problems;
+})());
+
+// Every tracked HTML page carries a Content-Security-Policy and strict-origin-when-cross-origin referrer policy.
+check('CSP and referrer meta tags', pages.flatMap((p) => {
+  const html = read(p);
+  const missing = [];
+  if (!/<meta\s+http-equiv="Content-Security-Policy"/i.test(html)) missing.push(`${p}: missing Content-Security-Policy meta`);
+  if (!/<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"/i.test(html)) missing.push(`${p}: missing strict-origin-when-cross-origin referrer meta`);
+  return missing;
+}));
+
+// Every local .html link in llms.txt and sitemap.xml exists on disk, and all 12 content pages appear in sitemap.xml.
+const CONTENT_PAGES = ['index', 'walk', 'theatre', 'auditorium', 'pit', 'through-the-veil', 'versions', 'giselles', 'ballet-101', 'another', 'gramophone', 'sources', 'text', 'privacy'];
+check('llms.txt and sitemap.xml resolve', (() => {
+  const problems = [];
+  const llms = read('llms.txt');
+  const llmsLinks = new Set([...llms.matchAll(/\b([a-z0-9-]+\.html)\b/gi)].map((m) => m[1]));
+  for (const f of llmsLinks) if (!existsSync(path(f))) problems.push(`llms.txt: ${f} not found`);
+
+  const sm = read('sitemap.xml');
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+  const seen = new Set();
+  for (const loc of locs) {
+    const file = loc.endsWith('/') ? 'index.html' : loc.split('/').pop();
+    if (!/\.html$/i.test(file)) continue;
+    seen.add(file);
+    if (!existsSync(path(file))) problems.push(`sitemap.xml: ${file} not found`);
+  }
+  for (const name of CONTENT_PAGES) {
+    const file = `${name}.html`;
+    if (!seen.has(file)) problems.push(`sitemap.xml: missing ${file}`);
+  }
+  return problems;
+})());
+
+// Every CSS file has balanced braces outside comments and quoted strings.
+check('CSS brace balance', styles.flatMap((f) => {
+  const s = read(f);
+  let depth = 0, quote = '', inComment = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
+    if (inComment) { if (c === '*' && n === '/') { inComment = false; i++; } continue; }
+    if (quote) { if (c === '\\') { i++; continue; } if (c === quote) quote = ''; continue; }
+    if (c === '/' && n === '*') { inComment = true; i++; continue; }
+    if (c === '\'' || c === '"') { quote = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth < 0) return [`${f}: unexpected closing brace`]; }
+  }
+  if (inComment) return [`${f}: unclosed comment`];
+  if (quote) return [`${f}: unclosed string`];
+  return depth === 0 ? [] : [`${f}: unclosed brace(s) (depth ${depth})`];
+}));
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

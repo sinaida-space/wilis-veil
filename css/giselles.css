@@ -9,11 +9,12 @@ body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 14 + 2.6 * clamp(44px,
    On a wide screen it takes the intro column and the free field to its right, capped so it fits a short window. */
 .gz-fig { position: relative; flex: none; width: min(100% - var(--gutter), 72svh * 1456 / 816); aspect-ratio: 1456 / 816; pointer-events: none; }
 .gz-fig canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-@media (max-width: 700px), (orientation: portrait) {
+@media (max-width: 860px), (orientation: portrait) {
   /* The contents start under the title here: the intro clears the title and the four lines of the contents. */
+  body.doc:has(.gz-fig), body.doc:has(.gz-fig) .ev { overflow-x: clip; }
   body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 12); }
   #intro .ev-pin { padding-top: calc(clamp(40px, 11vw, 72px) * 0.92 + var(--bl) * 18); }
-  .gz-fig { width: calc(100% + var(--L)); margin-left: calc(-1 * var(--L)); }
+  .gz-fig { width: min(100%, calc(100% + var(--L, 0px))); margin-left: calc(-1 * var(--L, 0px)); }
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

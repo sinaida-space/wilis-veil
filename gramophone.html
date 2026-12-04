@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="js/in-shell.js"></script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -26,10 +26,44 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-side { grid-column: 8 / span 5; }
 .gr h1 { margin: 0 0 calc(var(--bl) * 3); font-size: clamp(40px, 6vw, 88px); line-height: 0.95; font-weight: 900; letter-spacing: -0.04em; }
 .gr-lead { margin: 0 0 calc(var(--bl) * 3); font-size: 18px; line-height: 29px; color: #dedbd5; }
-#needle { font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; padding: calc(var(--bl) * 1.5) calc(var(--bl) * 2.5); cursor: pointer; }
-#needle:hover { background: #fff; }
-#needle:focus-visible, #tracks button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-#now { min-height: 22px; margin: var(--bl) 0 calc(var(--bl) * 3); font-size: 14px; line-height: 22px; color: var(--silver); }
+#needle { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: var(--paper); background: #141416; border: 1px solid rgba(207, 204, 197, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #000; padding: calc(var(--bl) * 1.25) calc(var(--bl) * 2.25); min-height: 44px; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.25s ease, background 0.25s ease; }
+#needle:hover { border-color: #fff; background: #1c1c1f; }
+#needle:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #000; }
+#needle[aria-pressed="true"] { border-color: var(--tint-auditorium); color: #fff; }
+.gr-led { width: 7px; height: 7px; border-radius: 50%; background: rgba(207, 204, 197, 0.24); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8); flex-shrink: 0; transition: background 0.25s ease, box-shadow 0.25s ease; }
+[aria-pressed="true"] > .gr-led, .gr-deck-dock[aria-pressed="true"] .gr-led { background: var(--tint-auditorium); box-shadow: 0 0 8px var(--tint-auditorium); }
+.gr-deck { border: 1px solid rgba(207, 204, 197, 0.28); background: linear-gradient(180deg, #0b0b0c 0%, #050506 100%); padding: calc(var(--bl) * 2.25); margin-bottom: calc(var(--bl) * 3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.gr-deck-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: calc(var(--bl) * 1.5); margin-bottom: calc(var(--bl) * 2); border-bottom: 1px solid rgba(207, 204, 197, 0.18); font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver); }
+.gr-transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bl); margin-bottom: calc(var(--bl) * 2); }
+.gr-step { font-family: "Geist Pixel", ui-monospace, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); background: #0e0e10; border: 1px solid rgba(207, 204, 197, 0.34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 0 #000; padding: calc(var(--bl) * 1) calc(var(--bl) * 1.75); min-height: 44px; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.25s ease, background 0.25s ease; }
+.gr-step:hover { border-color: var(--paper); background: #161619; }
+.gr-step:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 #000; }
+.gr-prog-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--bl) calc(var(--bl) * 2); margin-bottom: calc(var(--bl) * 2); padding: 8px 10px; background: #020203; border: 1px solid rgba(207, 204, 197, 0.2); }
+.gr-prog { position: relative; height: 6px; background: repeating-linear-gradient(to right, rgba(207, 204, 197, 0.18) 0 2px, transparent 2px 6px); overflow: hidden; }
+.gr-bar { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--tint-auditorium); transition: width 0.2s linear; }
+#gr-time { font-family: "Geist Pixel", ui-monospace, monospace; font-size: 12px; line-height: 18px; letter-spacing: 0.06em; color: var(--paper); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gr-recvol { display: grid; grid-template-columns: 6.5rem 1fr auto; align-items: center; gap: var(--bl) calc(var(--bl) * 1.5); margin-bottom: calc(var(--bl) * 1.5); font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver); }
+.gr-range { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; cursor: pointer; }
+.gr-range::-webkit-slider-runnable-track { height: 6px; border: 1px solid rgba(207, 204, 197, 0.25); background: linear-gradient(to right, var(--tint-auditorium) var(--v, 50%), #050506 var(--v, 50%)), repeating-linear-gradient(to right, rgba(207, 204, 197, 0.22) 0 1px, transparent 1px 10%); }
+.gr-range::-moz-range-track { height: 6px; border: 1px solid rgba(207, 204, 197, 0.25); background: linear-gradient(to right, var(--tint-auditorium) var(--v, 50%), #050506 var(--v, 50%)); }
+.gr-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 22px; margin-top: -9px; border-radius: 0; background: linear-gradient(90deg, #cfccc5 0 6px, #000 6px 8px, #cfccc5 8px 14px); border: 1px solid #000; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+.gr-range::-moz-range-thumb { width: 14px; height: 22px; border-radius: 0; background: linear-gradient(90deg, #cfccc5 0 6px, #000 6px 8px, #cfccc5 8px 14px); border: 1px solid #000; }
+.gr-val { min-width: 3.5ch; text-align: right; font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--paper); }
+.gr-lofi { border-top: 1px solid rgba(207, 204, 197, 0.18); padding-top: calc(var(--bl) * 2); margin-top: calc(var(--bl) * 1.5); display: grid; gap: calc(var(--bl) * 1.5); }
+.gr-lofi-row { display: grid; grid-template-columns: 6.5rem 1fr auto; align-items: center; gap: var(--bl); font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; line-height: 18px; color: var(--silver); }
+.gr-cond { grid-column: 2 / 4; display: inline-grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #020203; padding: 3px; border: 1px solid rgba(207, 204, 197, 0.25); }
+.gr-cond-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gr-cond button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--silver); background: #0e0e10; border: 1px solid rgba(207, 204, 197, 0.22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #000; padding: 8px 8px; min-height: 38px; cursor: pointer; transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+.gr-cond button:hover { color: var(--paper); border-color: rgba(207, 204, 197, 0.5); }
+.gr-cond button:active { transform: translateY(1px); }
+.gr-cond button[aria-pressed="true"] { background: #19181a; color: #fff; border-color: var(--tint-auditorium); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); }
+.gr-cond button[aria-pressed="true"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tint-auditorium); box-shadow: 0 0 6px var(--tint-auditorium); flex-shrink: 0; }
+.gr-dock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.18); }
+.gr-dock-note { margin: 0; font-size: 13px; line-height: 19px; color: var(--silver); max-width: 34ch; }
+.gr-deck-dock { display: inline-flex; align-items: center; gap: 8px; font-family: "Geist Pixel", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper); background: #0e0e10; border: 1px solid rgba(207, 204, 197, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #000; padding: 9px 12px; min-height: 40px; cursor: pointer; }
+.gr-deck-dock:hover { border-color: var(--paper); }
+#needle:focus-visible, .gr-step:focus-visible, .gr-cond button:focus-visible, .gr-range:focus-visible, .gr-deck-dock:focus-visible, #tracks button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+#now { min-height: 22px; margin: var(--bl) 0 calc(var(--bl) * 2); font-size: 14px; line-height: 22px; color: var(--silver); }
 #tracks { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(207, 204, 197, 0.4); }
 #tracks li { margin: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.4); }
 #tracks button { display: grid; grid-template-columns: 1.4em 1fr; width: 100%; padding: calc(var(--bl) * 1.25) 0; font: inherit; color: var(--paper); background: none; border: 0; text-align: left; cursor: pointer; }
@@ -40,7 +74,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-sub { font-size: 14px; line-height: 22px; color: var(--grey); }
 #tracks button[aria-pressed="true"] .gr-no, #tracks button[aria-pressed="true"] .gr-t { color: var(--tint-auditorium); }
 .gr-credit { margin: calc(var(--bl) * 3) 0 0; font-size: 13px; line-height: 18px; color: var(--grey); max-width: none; }
-@media (max-width: 860px) { .gr-rec, .gr-side { grid-column: 1 / -1; } .gr-rec { order: -1; top: 0; z-index: 2; background: var(--ink); padding: var(--bl) 0; margin-bottom: calc(var(--bl) * 2); } #disc { max-width: min(420px, 34vh); margin: 0 auto; } }
+@media (max-width: 860px) { .gr-rec, .gr-side { grid-column: 1 / -1; } .gr-rec { order: -1; top: var(--wv-top-h, 0px); z-index: 2; background: var(--ink); padding: var(--bl) 0; margin-bottom: calc(var(--bl) * 2); } #disc { max-width: min(420px, 34vh); margin: 0 auto; } }
 @media (min-width: 861px) {
   .gr-side { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--bl) * 3); align-items: start; }
   .gr-side > * { grid-column: 2; }
@@ -55,31 +89,46 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
 <header class="wv-top">
   <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
-  <div class="wv-r"><button type="button" class="wv-btn wv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
+  <div class="wv-r"><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
 </header>
 <div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
   <div class="mn-sheet">
     <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
     <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
     <nav class="mn-nav" aria-label="Main">
-      <h3 class="mn-h">Chapters</h3>
+      <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
       </ul>
-      <h3 class="mn-h">The walk</h3>
+      <h3 class="mn-h">Scenes</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
-          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-1">Act&nbsp;I <span class="mn-sub">· The&nbsp;village</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-8">Act&nbsp;II <span class="mn-sub">· The&nbsp;forest</span></a></li>
       </ul>
-      <h3 class="mn-h">Readings</h3>
+      <h3 class="mn-h">The&nbsp;Score</h3>
       <ul>
-          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+      </ul>
+      <h3 class="mn-h">1841&nbsp;Premiere</h3>
+      <ul>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le&nbsp;Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">Auditorium &amp;&nbsp;Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+      </ul>
+      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
+      <ul>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today in&nbsp;one&nbsp;turn</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the&nbsp;Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="giselles.html">The&nbsp;Giselles <span class="mn-sub">· First Giselles of&nbsp;nine&nbsp;cities</span></a></li>
+      </ul>
+      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
+      <ul>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Essays &amp;&nbsp;Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942&nbsp;book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -104,8 +153,59 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
   <div class="gr-side">
     <h1 class="gr-h1">The gramophone</h1>
     <p class="gr-lead">A&nbsp;synthesised sketch of&nbsp;Adolphe Adam’s music for&nbsp;Giselle, to&nbsp;get to&nbsp;know its&nbsp;main motifs. The&nbsp;sound is&nbsp;made live in&nbsp;your browser with the&nbsp;Web Audio API, from the&nbsp;notes of&nbsp;the&nbsp;<a href="https://hdl.handle.net/1802/26101" target="_blank" rel="noopener">1841 piano score&nbsp;↗</a>.</p>
-    <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M">Drop the needle</button>
-    <p id="now" aria-live="polite"></p>
+    <section class="gr-deck" aria-label="Gramophone deck">
+      <div class="gr-deck-head"><span>WV-41 · Direct-Drive Synthesised Deck</span><span id="gr-deck-mode">33 RPM · ORCH</span></div>
+      <div class="gr-transport">
+        <button id="gr-prev" class="gr-step" type="button" aria-label="Previous track">Prev</button>
+        <button id="needle" type="button" aria-pressed="false" aria-keyshortcuts="M"><span class="gr-led" aria-hidden="true"></span><span id="needle-t">Drop the needle</span></button>
+        <button id="gr-next" class="gr-step" type="button" aria-label="Next track">Next</button>
+      </div>
+      <div class="gr-prog-row">
+        <div class="gr-prog" aria-hidden="true"><span id="gr-bar" class="gr-bar"></span></div>
+        <span id="gr-time">0:00 / 0:00</span>
+      </div>
+      <label class="gr-recvol" for="rec-vol"><span>Record</span><input id="rec-vol" class="gr-range" type="range" min="0" max="100" step="1" value="85" aria-label="Record volume"><span id="rec-vol-val" class="gr-val">85%</span></label>
+      <p id="now" aria-live="polite"></p>
+      <div class="gr-lofi" aria-label="Vinyl and lo-fi controls">
+        <div class="gr-lofi-row">
+          <span>Condition</span>
+          <div class="gr-cond" role="group" aria-label="Vinyl condition">
+            <button type="button" data-cond="clean" aria-pressed="false">Clean</button>
+            <button type="button" data-cond="worn" aria-pressed="true">Worn</button>
+            <button type="button" data-cond="ruined" aria-pressed="false">Ruined</button>
+          </div>
+        </div>
+        <label class="gr-lofi-row" for="gr-needle"><span>Needle</span><input id="gr-needle" class="gr-range" type="range" min="0" max="100" step="1" value="55" aria-label="Needle noise"><span id="gr-needle-val" class="gr-val">55</span></label>
+        <label class="gr-lofi-row" for="gr-clicks"><span>Dust clicks</span><input id="gr-clicks" class="gr-range" type="range" min="0" max="100" step="1" value="35" aria-label="Dust clicks"><span id="gr-clicks-val" class="gr-val">35</span></label>
+        <div class="gr-lofi-row">
+          <span>Speed</span>
+          <div class="gr-cond" role="group" aria-label="Turntable speed">
+            <button type="button" data-rpm="33" aria-pressed="true">33 rpm</button>
+            <button type="button" data-rpm="45" aria-pressed="false">45 rpm</button>
+            <button type="button" data-rpm="78" aria-pressed="false">78 rpm</button>
+          </div>
+        </div>
+        <div class="gr-lofi-row">
+          <span>Scoring</span>
+          <div class="gr-cond gr-cond-2" role="group" aria-label="Arrangement">
+            <button type="button" data-arr="orch" aria-pressed="true">Orchestra</button>
+            <button type="button" data-arr="piano" aria-pressed="false">Piano</button>
+          </div>
+        </div>
+        <div class="gr-lofi-row">
+          <span>Playback</span>
+          <div class="gr-cond" role="group" aria-label="Playback mode">
+            <button type="button" id="gr-loop" aria-pressed="false">Loop motif</button>
+            <button type="button" data-act="act1" aria-pressed="false">Act&nbsp;I</button>
+            <button type="button" data-act="act2" aria-pressed="false">Act&nbsp;II</button>
+          </div>
+        </div>
+      </div>
+      <div class="gr-dock-row">
+        <p class="gr-dock-note">Keep this deck pinned at&nbsp;the&nbsp;bottom bar while you read other pages of&nbsp;Wili’s&nbsp;Veil.</p>
+        <button type="button" id="gr-dock" class="gr-deck-dock" aria-pressed="false"><span class="gr-led" aria-hidden="true"></span><span>Keep playing across site</span></button>
+      </div>
+    </section>
     <ol id="tracks" aria-label="Tracks"></ol>
     <p class="gr-credit">Score: Adolphe Adam, Giselle, ou&nbsp;les Wilis, piano reduction by&nbsp;Cornette, Meissonnier, Paris, 1841, plate J.M.&nbsp;1311. Scan: Sibley Music Library, Eastman School of&nbsp;Music, University of&nbsp;Rochester. No&nbsp;known copyright.</p>
   </div>
@@ -114,11 +214,11 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html" aria-current="page">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet&nbsp;101</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The&nbsp;Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html" aria-current="page">The gramophone</a></li></ul></li><li><span class="wv-map-h">1841&nbsp;Premiere</span><ul><li><a href="walk.html#hall">Salle Le&nbsp;Peletier</a></li><li><a href="auditorium.html">Auditorium &amp;&nbsp;Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Versions &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Research &amp;&nbsp;Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays &amp;&nbsp;Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942&nbsp;book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -132,9 +232,9 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 <script src="js/sound.js"></script>
 <script src="js/sound-lab.js"></script>
 <script type="module" src="js/wings.js"></script>
-<script type="module" src="js/site-search.js"></script>
 <script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/gramophone.js"></script>
+<script type="module" src="js/house-end.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

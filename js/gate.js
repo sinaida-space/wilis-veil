@@ -9,14 +9,14 @@
   const set = (s, k, v) => { try { s.setItem(k, v); } catch (e) { /* storage unavailable */ } };
 
   const WVGate = {
-    entered: () => get(sessionStorage, ENTERED) === '1',
+    entered: () => get(localStorage, ENTERED) === '1' || get(sessionStorage, ENTERED) === '1' || !!(get(localStorage, 'wv-sound') && get(localStorage, 'wv-graphics')),
     remembered() {
       const s = get(localStorage, 'wv-sound'), g = get(localStorage, 'wv-graphics');
       return { sound: s === 'on' || s === 'off' ? s : null, graphics: g === 'full' || g === 'light' ? g : null };
     },
     remember(c) {
       set(localStorage, 'wv-sound', c.sound); set(localStorage, 'wv-nav-sound', c.sound);
-      set(localStorage, 'wv-graphics', c.graphics); set(sessionStorage, ENTERED, '1');
+      set(localStorage, 'wv-graphics', c.graphics); set(localStorage, ENTERED, '1'); set(sessionStorage, ENTERED, '1');
     },
   };
   window.WVGate = WVGate;
@@ -24,6 +24,10 @@
   // Pages that stay open without the step: the privacy page the screen links to, the plain-text guide, 404.
   // The walk asks with its own gate (js/main.js).
   const page = location.pathname.split('/').pop();
+  const rem = WVGate.remembered();
+  if (rem.graphics === 'light') document.documentElement.classList.add('gfx-light');
+  // The walk in a visit that has already chosen skips its own entry step: mark it now, before the first paint.
+  if (page === 'walk.html' && WVGate.entered()) { if (rem.sound && rem.graphics) document.documentElement.classList.add('wv-auto'); }
   if (WVGate.entered() || window.top !== window.self || /^(privacy|text|404|walk)\.html$/.test(page)) return;   // inside the site frame the index asks
 
   // Until the screen is up, the page underneath stays hidden.

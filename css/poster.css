@@ -9,10 +9,14 @@
    at the top beside it, the hall in points fills the field to their right, and the text of each step lives in the band
    below. The drawing never enters the text: the canvas is masked to its own field (js/b101.js sets --fx and --fy). */
 /* body.doc scrolls itself (main.css), which would hold the sticky hall in place: the page scrolls the viewport. */
-body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 1;
-  --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.6); --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
+body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 0;
+  --L: 0px; --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
 .ev-main { position: relative; height: 64svh; margin: 0; padding: 0; }
-.doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; transition: opacity 0.6s var(--ease-stage); }
+.doc .b101-title { transition: opacity 0.6s var(--ease-stage); }
+@media (min-width: 861px) {
+  body.doc:has(.ev) { --cols: 1; --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.6); }
+  .doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; }
+}
 .b101-title.off { opacity: 0; }
 
 /* The contents: a poster column at first, then, as the evening starts, it slides left into a rail and marks the step
@@ -24,14 +28,25 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .doc .toc-k { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
-.b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transition: color 0.35s ease; }
+.b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transform-origin: left center; transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
 .b101-toc .toc-n { font-size: max(11px, 0.5em); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .b101-toc:not(.rail) a { color: var(--paper); }
-.b101-toc a:hover, .b101-toc a:focus-visible { color: var(--paper); }
+.b101-toc ol:hover a { opacity: 0.36; }
+.b101-toc ol:hover a:hover, .b101-toc a:focus-visible { opacity: 1; color: #fff; transform: translateX(4px) scale(1.03); transition-delay: 0.02s; }
 .b101-toc a:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .b101-toc a, .b101-toc ol:hover a:hover { transition: none; transform: none; } }
 .b101-toc li.on a { color: var(--paper); }
 .b101-toc li.on .toc-n::before { content: "■ "; font-size: 0.8em; }
 .b101-toc li.on .toc-n { margin-left: -1.2em; }
+@media (min-width: 861px) and (orientation: landscape) {
+  .b101-toc:has(li:nth-child(12)) {
+    left: calc(var(--L) + (1 - var(--t)) * (32vw - var(--L)));
+    width: calc(var(--rail) + (1 - var(--t)) * (min(56rem, 62vw) - var(--rail)));
+    font-size: calc(13px + (1 - var(--t)) * (clamp(16px, min(1.8vw, 2.5svh), 24px) - 13px));
+  }
+  .b101-toc:has(li:nth-child(12)):not(.rail) ol { columns: 2; column-gap: clamp(20px, 3vw, 44px); }
+  .b101-toc:has(li:nth-child(12)):not(.rail) li { break-inside: avoid; }
+}
 
 .ev { position: relative; }
 .pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
@@ -80,20 +95,66 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .dot-in { opacity: var(--a, 1); -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); -webkit-mask-size: 3px 3px; mask-size: 3px 3px; }
 .dot-in.whole { -webkit-mask-image: none; mask-image: none; }
 
-/* Phones and portrait screens: the title stays a slim column, the contents fold into one line under the header, the
+/* Phones and portrait screens: the title sits across the top, the contents fold into one line under the header, the
    hall takes the top of the screen and the text the bottom. */
-@media (max-width: 700px), (orientation: portrait) {
-  body.doc:has(.ev) { --T: min(11svh, 15vw); --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.2); --cw: min(22rem, 100vw - var(--L) - var(--gutter) * 2); }
-  .b101-toc { left: var(--L); width: calc(100vw - var(--L) - var(--gutter)); font-size: calc(13px + (1 - var(--t)) * 7px); top: calc(16px + (1 - var(--t)) * 52px + env(safe-area-inset-top)); }
+@media (max-width: 860px), (orientation: portrait) {
+  body.doc:has(.ev) { --cols: 0; --L: 0px; --cw: min(22rem, 100vw - var(--gutter) * 2); }
+  .ev-main { height: auto; min-height: 64svh; padding-bottom: calc(var(--bl) * 4); }
+  .doc .b101-title { position: static; top: auto; bottom: auto; inset: auto; z-index: auto; pointer-events: auto; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); line-height: 0.92; }
+  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: calc(var(--bl) * 2) var(--gutter) 0; font-size: 20px; }
+  .b101-toc.rail { position: fixed; left: var(--gutter); width: calc(100vw - var(--gutter) * 2); padding: 0; font-size: 13px; top: calc(var(--wv-top-h, 0px) + 12px); }
+  .b101-toc.rail .toc-k { display: none; }
   .b101-toc.rail li:not(.on) { display: none; }
   .b101-toc.rail li.on .toc-n { margin-left: 0; }
-  .ev-step .ev-pin, .ev-cpin { padding-left: var(--L); }
+  .b101-toc.rail .toc-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-step .ev-pin, .ev-cpin { padding-left: var(--gutter); padding-right: var(--gutter); }
   .doc .ev-lead { font-size: 16px; line-height: 24px; }
   .doc .ev-head h2 { font-size: 28px; }
   .ev-row .b101-i { padding-left: 10px; }
   .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 15px; line-height: 23px; }
 }
 @media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
+
+/* The house at the end of the evening: the hall stands whole above, its rooms named on callouts as on the contents
+   page. A name or the building itself lights a room; a click opens what this guide said about it and where to go
+   deeper. */
+.ev-house { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
+.ev-house.live { cursor: grab; touch-action: pan-y; }
+.ev-house.live.near { cursor: pointer; }
+.ev-house.live.turning { cursor: grabbing; }
+.ev-house-in { cursor: auto; }
+/* The edge between the last river and the house: black fading to the cloud while it gathers, gone once it stands. */
+.hz-veil { position: absolute; left: 0; right: 0; top: -12vh; height: 60vh; height: 60svh; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, #000, transparent); }
+.ev-house-in { position: relative; z-index: 1; padding: calc(var(--bl) * 4) var(--gutter) calc(var(--bl) * 6); background: linear-gradient(to bottom, transparent, #000 calc(var(--bl) * 4)); }
+.doc .ev-house h2 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--silver); max-width: none; }
+.doc .ev-house .hz-hint { font-size: 17px; line-height: 24px; }
+.hz-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 0.4s; }
+.hz-tags svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hz-tags line { stroke: rgba(232, 230, 225, 0.55); stroke-width: 1; }
+.hz-tags circle { fill: #e8e6e1; }
+.hz-t { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer; font: inherit; font-size: 13px; line-height: 1; font-weight: 600;
+  padding: 7px 10px 6px; color: #e8e6e1; background: rgba(10, 10, 11, 0.78); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(232, 230, 225, 0.6), 0 0 12px rgba(0, 0, 0, 0.5);
+  transition: background 0.2s, color 0.2s; }
+.hz-t:hover, .hz-t.hot, .hz-t[aria-expanded="true"] { background: #e8e6e1; color: #0b0b0b; }
+.hz-t:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
+.hz-p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px calc(var(--bl) * 4); max-width: 64rem; margin-top: calc(var(--bl) * 3); }
+.hz-p[hidden] { display: none; }
+.doc .hz-p .hz-h { grid-column: 1 / -1; margin: 0; font-size: clamp(28px, 3vw, 44px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
+.doc .hz-p .hz-k { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .hz-p ul { list-style: none; margin: 0; padding: 0; }
+.doc .hz-p li { margin: 0 0 6px; font-size: 17px; line-height: 24px; }
+.doc .hz-p a { color: var(--paper); }
+@media (max-width: 860px), (orientation: portrait) {
+  .hz-p { grid-template-columns: 1fr; gap: 8px; }
+  .hz-t { font-size: 12px; padding: 6px 8px 5px; }
+}
+/* The names come in one after another once the house has gathered: the dot, then its leader, then the name. */
+.hz-tags .hz-t, .hz-tags line, .hz-tags circle { opacity: 0; }
+.hz-tags.in .hz-t, .hz-tags.in line, .hz-tags.in circle { opacity: 1; }
+.hz-tags circle { transition: opacity 0.3s calc(var(--i, 0) * 70ms); }
+.hz-tags line { transition: opacity 0.4s calc(var(--i, 0) * 70ms + 120ms); }
+.hz-tags .hz-t { transition: opacity 0.5s calc(var(--i, 0) * 70ms + 240ms), background 0.2s, color 0.2s; }
+@media (prefers-reduced-motion: reduce) { .hz-tags .hz-t, .hz-tags line, .hz-tags circle { transition: none; } }
 /* ev:end */
 
 /* A title of several words lies across the top at an accent size (only a single word stands up the edge). The page
@@ -102,8 +163,12 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 body.doc:has(.ev-h1) { --cols: 0; }
 .doc .ev-h1 { position: absolute; z-index: 5; left: var(--gutter); top: calc(var(--bl) * 9 + env(safe-area-inset-top)); width: min(46vw, 40rem); margin: 0;
   font-size: clamp(44px, 6.2vw, 104px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-@media (max-width: 700px), (orientation: portrait) { .doc .ev-h1 { width: calc(100vw - var(--gutter) * 2); font-size: clamp(40px, 11vw, 72px); }
-  body.doc:has(.ev-h1) .b101-toc { top: calc(16px + (1 - var(--t)) * (var(--top0, 68px) - 16px) + env(safe-area-inset-top)); } }
+@media (max-width: 860px), (orientation: portrait) {
+  .doc .ev-h1 { position: static; left: auto; top: auto; width: auto; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); }
+}
+@media (max-width: 600px) {
+  .b101-toc.rail { top: 12px; }
+}
 /* A page without the hall in points: the steps start under the page head, not under a drawing. */
 .ev:not(:has(.ev-pel)) .ev-steps { margin-top: 0; }
 /* A still block among the steps (a poster grid that opens in place): no pin, no sideways row. */
@@ -125,3 +190,13 @@ body.doc:has(.ev-h1) { --cols: 0; }
 @media (hover: hover) { :is(summary, figure):hover > .dz { opacity: 0; } }
 .dz-clear > .dz { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .dz { transition: none; } }
+
+/* Auditorium theatre cards inside the shared poster-scroll engine */
+.ev.turning { cursor: grabbing; user-select: none; }
+.pel.ev-pel.off { opacity: 0 !important; transition: opacity 0.4s var(--ease-stage); }
+.doc .aud-plan { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; line-height: 18px; color: var(--silver); }
+.doc .aud-plan svg { flex: none; color: var(--paper); }
+.doc .aud-notes { list-style: none; margin: 10px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--tint-auditorium, #b5736a); max-width: none; }
+.doc .aud-notes li { margin: 0 0 6px; font-size: 14px; line-height: 21px; color: #cfccc5; }
+.doc .aud-notes li:last-child { margin-bottom: 0; }
+.doc .aud-notes b { color: var(--paper); font-weight: 600; }
