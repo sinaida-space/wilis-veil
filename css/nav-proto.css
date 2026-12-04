@@ -794,3 +794,13 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 @media (max-width: 420px) {
   .nv-pl-meta { grid-column: 1 / -1; order: -1; }
 }
+.nv-deck { display: inline-flex; align-items: center; gap: 7px; max-width: 150px; }
+.nv-deck-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-deck-led { width: 6px; height: 6px; border-radius: 50%; background: rgba(207, 204, 197, 0.28); flex-shrink: 0; transition: background 0.3s ease, box-shadow 0.3s ease; }
+.nv-deck[aria-pressed="true"] .nv-deck-led { background: var(--tint-auditorium, #b5736a); box-shadow: 0 0 7px var(--tint-auditorium, #b5736a); }
+.nv-deck[aria-pressed="true"] { color: #fff; }
+.gx-list > li { transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; transform-origin: left center; }
+.gx-list:hover > li { opacity: 0.38; }
+.gx-list:hover > li:hover, .gx-list > li:focus-within { opacity: 1; transform: translateX(4px); transition-delay: 0.02s; }
+@media (max-width: 600px) { .nv-deck { max-width: 84px; } }
+@media (prefers-reduced-motion: reduce) { .gx-list > li, .gx-list:hover > li:hover { transition: none; transform: none; } }

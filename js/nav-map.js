@@ -3,32 +3,30 @@
 // Room links (walk.html#pit …) are routed by js/main.js.
 
 export const CHAPTERS = [
-  // Six top-level chapters of the guide, one heading each; each chapter takes its room's colour. Lines under
-  // the titles say what is inside, never the room's name again (the plan names the room).
+  // Six top-level chapters of the guide, ordered from introductory to scholarly; each chapter takes its room's colour.
+  { id: 'basics', title: 'Ballet 101', line: 'How a&nbsp;ballet is&nbsp;built', tint: 'foyer',
+    pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
+    items: [
+      { t: 'Ballet 101', s: 'One evening, in&nbsp;twenty&nbsp;steps', href: 'ballet-101.html' },
+    ] },
   { id: 'scenes', title: 'Scenes', line: 'The&nbsp;village, then the&nbsp;forest', tint: 'act1',
     pic: { src: 'assets/acts/act-village-1845.webp', depth: 'assets/acts/act-village-1845-depth.webp', w: 1845, h: 939, credit: 'Giselle’s village, vignette by Jules Collignon, Les Beautés de l’Opéra, 1845. Internet Archive' },
     items: [
       { t: 'Act I', s: 'The&nbsp;village', href: 'theatre.html#scene-1' },
       { t: 'Act II', s: 'The&nbsp;forest', href: 'theatre.html#scene-8' },
     ] },
-  { id: 'premiere', title: 'The 1841 Theatre', line: 'Salle Le&nbsp;Peletier, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
+  { id: 'music', title: 'The Score', line: 'Adolphe Adam’s&nbsp;music', tint: 'pit',
+    items: [
+      { t: 'Orchestra pit', s: 'How the&nbsp;music tells the&nbsp;story', href: 'pit.html' },
+      { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
+    ] },
+  { id: 'premiere', title: '1841 Premiere', line: 'Salle Le&nbsp;Peletier, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
     pic: { src: 'archive/peletier/carnavalet-maquette-facade-PM43-01.webp', w: 1600, h: 1352, credit: 'Model of the facade on rue Le Peletier. Musée Carnavalet, CC0' },
     items: [
-      { t: 'Le Peletier', s: 'Home of&nbsp;the Paris&nbsp;Opéra', href: 'walk.html#hall' },
-      { t: 'Auditorium', s: 'The&nbsp;first evening', href: 'auditorium.html' },
+      { t: 'Salle Le Peletier', s: 'Home of&nbsp;the Paris&nbsp;Opéra', href: 'walk.html#hall' },
+      { t: 'Auditorium & Atlas', s: 'The&nbsp;first evening and&nbsp;world stages', href: 'auditorium.html' },
       { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
-      { t: 'Orchestra pit', s: 'How the&nbsp;music tells the&nbsp;story', href: 'walk.html#pit' },
       { t: 'Rue Le Peletier', s: 'The&nbsp;lost opera&nbsp;house', href: 'walk.html#rue' },
-    ] },
-  { id: 'music', title: 'Music', line: 'Adolphe Adam’s&nbsp;score', tint: 'pit',
-    items: [
-      { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
-      { t: 'Orchestra pit', s: 'Themes in&nbsp;the&nbsp;score', href: 'walk.html#pit' },
-    ] },
-  { id: 'basics', title: 'Ballet 101', line: 'How a&nbsp;ballet is&nbsp;built', tint: 'foyer',
-    pic: { src: 'archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', w: 1111, h: 1200, credit: 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art' },
-    items: [
-      { t: 'Ballet 101', s: 'One evening, in&nbsp;twenty&nbsp;steps', href: 'ballet-101.html' },
     ] },
   { id: 'versions', title: 'Versions & Cast', line: 'From 1841 to&nbsp;today', tint: 'act2',
     items: [
@@ -36,24 +34,18 @@ export const CHAPTERS = [
       { t: 'Through the Veil', s: 'Six characters across&nbsp;versions', href: 'through-the-veil.html' },
       { t: 'The Giselles', s: 'First Giselles of&nbsp;nine&nbsp;cities', href: 'giselles.html' },
     ] },
-  // The archive: Lifar's book, the scholar Marian Smith, the essay from the other side, the Archive's essays and every
-  // reference. The essays open by their own links (walk.html#essay-…).
-  { id: 'readings', title: 'Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
+  { id: 'readings', title: 'Research & Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
     items: [
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
-      { t: 'Primary sources', s: 'Letters, memoirs and&nbsp;reviews of&nbsp;1841', href: 'walk.html#essay-gautier-letter' },
+      { t: 'Essays & Primary sources', s: 'Letters, reviews and&nbsp;hypotheses', href: 'walk.html#archive' },
       { t: 'Lifar’s 1942 book', s: 'Serge Lifar’s claims and&nbsp;the&nbsp;sources', href: 'walk.html#lifar' },
       { t: 'Marian Smith', s: 'A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris', href: 'walk.html#essay-smith' },
-      { t: 'Essays', s: 'Stories and&nbsp;hypotheses', href: 'walk.html#archive' },
-      { t: 'Your Giselle', s: 'Questions to&nbsp;keep', href: 'walk.html#yours' },
-      { t: 'Sources', s: 'Every&nbsp;reference', href: 'sources.html' },
     ] },
 ];
 
 export const UTIL = [
-  { t: 'Your Giselle', href: 'walk.html#yours' },
-  { t: 'Text version', href: 'text.html' },
   { t: 'Sources', href: 'sources.html' },
+  { t: 'Text version', href: 'text.html' },
   { t: 'Privacy', href: 'privacy.html' },
   { t: 'Contact ↗', href: 'https://sinaida.eu/#contact', ext: true },
 ];
@@ -61,15 +53,15 @@ export const UTIL = [
 // Variant D: the same places in the order of one evening at the theatre.
 export const EVENING = [
   { id: 'before', t: 'Before', s: 'Arrive and take your seat', tint: 'rue',
-    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Auditorium', s: 'Premiere night', href: 'auditorium.html' }] },
+    items: [{ t: 'Ballet 101', s: 'How a ballet is built', href: 'ballet-101.html' }, { t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue' }, { t: 'Auditorium & Atlas', s: 'Premiere night', href: 'auditorium.html' }] },
   { id: 'act1', t: 'Act I', s: 'The village', tint: 'act1',
     items: [{ t: 'Walk into Act I', s: 'The village in points of light', href: 'theatre.html#scene-1' }] },
   { id: 'interval', t: 'Entr’acte', s: 'Behind the curtain', tint: 'backstage',
-    items: [{ t: 'Orchestra pit', s: 'Adam’s score', href: 'walk.html#pit' }, { t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
+    items: [{ t: 'Orchestra pit', s: 'Adam’s score', href: 'pit.html' }, { t: 'Stage machinery', s: 'Backstage', href: 'walk.html#backstage' }, { t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html' }] },
   { id: 'act2', t: 'Act II', s: 'The forest', tint: 'act2',
     items: [{ t: 'Walk into Act II', s: 'The forest in points of light', href: 'theatre.html#scene-8' }] },
   { id: 'after', t: 'After', s: 'Talk it over', tint: 'archive',
-    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Essays', s: 'Archive', href: 'walk.html#archive' }, { t: 'Your Giselle', s: 'Your answers', href: 'walk.html#yours' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
+    items: [{ t: 'From the other side', s: 'Who tells the story', href: 'another.html' }, { t: 'Essays & Primary sources', s: 'Archive', href: 'walk.html#archive' }, { t: 'Sources', s: 'Every reference', href: 'sources.html' }] },
 ];
 
 // Gaslight tints of css/tokens.css as colours for points, lifted halfway toward the paper so they read on black.

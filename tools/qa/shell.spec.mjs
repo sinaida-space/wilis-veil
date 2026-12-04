@@ -69,8 +69,9 @@ test('the breadcrumb names the chapter and item across key routes', async ({ pag
   const cases = [
     ['theatre.html#scene-1', 'Scenes', 'Act I'],
     ['through-the-veil.html', 'Versions & Cast', 'Through the Veil'],
-    ['walk.html#yours', 'Archive', 'Your Giselle'],
-    ['walk.html#rue', 'The 1841 Theatre', 'Rue Le Peletier'],
+    ['pit.html', 'The Score', 'Orchestra pit'],
+    ['another.html', 'Research & Archive', 'From the other side'],
+    ['walk.html#rue', '1841 Premiere', 'Rue Le Peletier'],
   ];
   for (const [route, chapter, item] of cases) {
     await page.goto(route);

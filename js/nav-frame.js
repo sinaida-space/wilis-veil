@@ -23,6 +23,10 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
     if (!ok(href)) return;
+    if (href === cur && !(history.state && history.state.home)) {
+      if (onAway) onAway();
+      return;
+    }
     history.pushState({ p: href }, '', url(href));
     show(href);
     if (onAway) onAway();
@@ -51,11 +55,23 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       d.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
-        const h = a.getAttribute('href'); if (!ok(h) || h.split('#')[0] === l.pathname.replace(/^.*\//, '')) return;
+        const h = a.getAttribute('href'); if (!ok(h)) return;
+        if (h.split('#')[0] === l.pathname.replace(/^.*\//, '')) {
+          if (!h.includes('#')) { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }
+          return;
+        }
         e.preventDefault(); go(h);
       });
     } catch (e) { /* a page from elsewhere: leave it as it is */ }
-    if (path && !(history.state && history.state.p === path)) report(path); else { cur = path; if (onPage) onPage(whereIs(path), path); }
+    if (history.state && history.state.home) {
+      cur = path;
+      if (onPage) onPage(whereIs(path), path);
+    } else if (path && !(history.state && history.state.p === path)) {
+      report(path);
+    } else {
+      cur = path;
+      if (onPage) onPage(whereIs(path), path);
+    }
   });
   if (ok(start)) { history.replaceState({ p: start }, '', url(start)); frame.dataset.src = start; frame.setAttribute('src', start); }
   else { history.replaceState({ home: 1 }, '', url(null)); if (fallback) { frame.dataset.src = fallback; frame.setAttribute('src', fallback); } }

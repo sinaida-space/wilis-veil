@@ -12,6 +12,13 @@ const prevBtn = document.getElementById('gr-prev'), nextBtn = document.getElemen
 const timeEl = document.getElementById('gr-time'), barEl = document.getElementById('gr-bar');
 const recVolEl = document.getElementById('rec-vol'), recVolVal = document.getElementById('rec-vol-val');
 const condBtns = [...document.querySelectorAll('[data-cond]')];
+const rpmBtns = [...document.querySelectorAll('[data-rpm]')];
+const arrBtns = [...document.querySelectorAll('[data-arr]')];
+const actBtns = [...document.querySelectorAll('[data-act]')];
+const loopBtn = document.getElementById('gr-loop');
+const dockBtn = document.getElementById('gr-dock');
+const deckModeEl = document.getElementById('gr-deck-mode');
+const needleTxt = document.getElementById('needle-t');
 const needleEl = document.getElementById('gr-needle'), needleVal = document.getElementById('gr-needle-val');
 const clicksEl = document.getElementById('gr-clicks'), clicksVal = document.getElementById('gr-clicks-val');
 
@@ -29,36 +36,62 @@ function createLocalPlayer() {
   const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : (Snd.MOTIFS[k].act === 'act2' ? 50 : 20));
   const tracks = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k])
     .sort((a, b) => rank(a) - rank(b))
-    .map((k) => { const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”'), m = n.match(/^(.*?)\s*\((.*)\)$/); return { k, title: m ? m[1] : n, sub: m ? m[2] : '' }; });
+    .map((k) => { const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”'), m = n.match(/^(.*?)\s*\((.*)\)$/); return { k, title: m ? m[1] : n, sub: m ? m[2] : '', act: Snd.MOTIFS[k].act || 'act1' }; });
 
   const mobileMq = matchMedia('(pointer: coarse), (max-width: 720px)');
   const mobileCap = () => (mobileMq.matches ? 0.7 : 1.0);
   let siteVol = readVolume(), recVol = 0.85, muted = false;
   try { const rv = parseFloat(localStorage.getItem('wv-rec-vol')); if (rv >= 0 && rv <= 1) recVol = rv; } catch (e) { /* storage unavailable */ }
   let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0, nextTimer = 0, tickTimer = 0;
+  let rpm = 33, arr = ARR, loop = false, actMode = null;
   const subs = new Set();
 
   const getState = () => {
     const v = Lab.getVinylState ? Lab.getVinylState() : { condition: 'worn', needle: 0.55, clicks: 0.35 };
     const elap = playing ? Math.min(duration, (performance.now() - startedAt) / 1000) : elapsed;
-    return { playing, index, track: index >= 0 ? tracks[index] || null : null, elapsed: elap, duration, progress: duration > 0 ? Math.min(1, elap / duration) : 0, recVol, ...v, active: index >= 0 };
+    return { playing, index, track: index >= 0 ? tracks[index] || null : null, elapsed: elap, duration, progress: duration > 0 ? Math.min(1, elap / duration) : 0, recVol, rpm, arr, loop, actMode, ...v, active: index >= 0 };
   };
   const syncLab = () => {
     Lab.setUser(muted ? 0 : 1);
     if (playing) Lab.volume(0.65 * siteVol * recVol * mobileCap(), 0.08);
   };
-  const notify = () => { const st = getState(); subs.forEach((fn) => fn(st)); };
+  const notify = () => {
+    const st = getState();
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.playbackState = st.playing ? 'playing' : (st.active ? 'paused' : 'none');
+        if (st.track && typeof MediaMetadata === 'function') {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: st.track.title, artist: 'Adolphe Adam · Wili’s Veil', album: `Giselle (1841) · ${st.arr === 'piano' ? 'Piano' : 'Orchestra'} · ${st.rpm} rpm` });
+        }
+        navigator.mediaSession.setActionHandler('play', () => { if (!playing) toggle(); });
+        navigator.mediaSession.setActionHandler('pause', () => { if (playing) pause(); });
+        navigator.mediaSession.setActionHandler('previoustrack', prev);
+        navigator.mediaSession.setActionHandler('nexttrack', next);
+        navigator.mediaSession.setActionHandler('stop', stop);
+      } catch (e) { /* mediaSession unsupported */ }
+    }
+    subs.forEach((fn) => fn(st));
+  };
 
-  function drop(i = 0) {
+  function drop(i = 0, keepAct = false) {
     const idx = ((Number(i) || 0) % tracks.length + tracks.length) % tracks.length;
+    if (!keepAct && actMode && tracks[idx].act !== actMode) actMode = null;
     clearTimeout(nextTimer); clearInterval(tickTimer);
     if (handle) Lab.stopAll();
     playing = true; index = idx; muted = false;
     Lab.init(); syncLab();
-    handle = Lab.arrange(tracks[idx].k, ARR);
+    handle = Lab.arrange(tracks[idx].k, arr, { rpm });
     duration = handle.end || 60; startedAt = performance.now(); elapsed = 0;
     tickTimer = setInterval(notify, 250);
-    nextTimer = setTimeout(() => (index + 1 < tracks.length ? drop(index + 1) : stop()), duration * 1000 + 600);
+    nextTimer = setTimeout(() => {
+      if (loop) drop(index, true);
+      else if (actMode) {
+        const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
+        if (nextInAct >= 0) drop(nextInAct, true);
+        else { actMode = null; stop(); }
+      } else if (index + 1 < tracks.length) drop(index + 1);
+      else stop();
+    }, duration * 1000 + 600);
     notify();
   }
   function pause() {
@@ -80,11 +113,22 @@ function createLocalPlayer() {
   function setCondition(m) { Lab.setCondition(m); notify(); }
   function setNeedle(v) { Lab.setNeedle(v); notify(); }
   function setClicks(v) { Lab.setClicks(v); notify(); }
+  function setRpm(r) { const v = Number(r); if (v !== 33 && v !== 45 && v !== 78) return; rpm = v; if (playing && index >= 0) drop(index, true); else notify(); }
+  function setArr(a) { if (a !== 'orch' && a !== 'piano') return; arr = a; if (playing && index >= 0) drop(index, true); else notify(); }
+  function setLoop(on) { loop = !!on; notify(); }
+  function playAct(act) {
+    if (act !== 'act1' && act !== 'act2') { actMode = null; notify(); return; }
+    if (actMode === act && playing) { actMode = null; notify(); return; }
+    actMode = act;
+    const first = tracks.findIndex((t) => t.act === act);
+    if (first >= 0) drop(first, true);
+    else { actMode = null; notify(); }
+  }
   function setSite(v, m) { if (typeof v === 'number') siteVol = v; if (typeof m === 'boolean') muted = m; syncLab(); }
   function subscribe(fn) { subs.add(fn); fn(getState()); return () => subs.delete(fn); }
   mobileMq.addEventListener('change', syncLab);
 
-  return { tracks, isPlaying: () => playing, getState, drop, toggle, pause, next, prev, stop, setRecVol, setCondition, setNeedle, setClicks, subscribe, _setSite: setSite };
+  return { tracks, isPlaying: () => playing, getState, drop, toggle, pause, next, prev, stop, setRecVol, setCondition, setNeedle, setClicks, setRpm, setArr, setLoop, playAct, subscribe, _setSite: setSite };
 }
 
 const player = (shellAudio && shellAudio.player) ? shellAudio.player : createLocalPlayer();
@@ -93,7 +137,7 @@ const tracks = player.tracks;
 list.innerHTML = tracks.map((t, i) => `<li><button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span></button></li>`).join('');
 
 const RED = getComputedStyle(document.documentElement).getPropertyValue('--tint-auditorium').trim() || '#b5736a';
-let W = 0, R = 0, cx = 0, cy = 0, disc = null, ang = 0, armR = 0, last = 0, raf = 0;
+let W = 0, R = 0, cx = 0, cy = 0, disc = null, ang = 0, spinVel = 0, armR = 0, last = 0, raf = 0;
 let arm = null;                                     // the arm as drawn: [x1, y1, x2, y2] in canvas pixels
 const GROOVE = [0.38, 0.96];                        // the grooved band, as fractions of the radius
 const band = (i) => { const w = (GROOVE[1] - GROOVE[0]) / tracks.length; return [GROOVE[1] - i * w, GROOVE[1] - (i + 1) * w + 0.012]; };
@@ -111,8 +155,11 @@ function renderState(st) {
   curState = st;
   const activeIdx = st.playing ? st.index : -1;
   list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === st.index && st.playing)));
-  btn.textContent = st.playing ? 'Pause' : 'Drop the needle';
+  if (needleTxt) needleTxt.textContent = st.playing ? 'Pause' : 'Drop the needle';
+  else btn.textContent = st.playing ? 'Pause' : 'Drop the needle';
   btn.setAttribute('aria-pressed', String(st.playing));
+  if (dockBtn) dockBtn.setAttribute('aria-pressed', String(!!st.active));
+  if (deckModeEl) deckModeEl.textContent = `${st.rpm || 33} RPM · ${(st.arr === 'piano' ? 'PIANO' : 'ORCH')}`;
   now.textContent = st.index < 0 ? '' : `${st.playing ? 'Now playing' : 'Paused'}: ${tracks[st.index].title}`;
   if (timeEl) timeEl.textContent = `${fmtTime(st.elapsed)} / ${fmtTime(st.duration)}`;
   if (barEl) barEl.style.setProperty('--p', `${(st.progress * 100).toFixed(2)}%`);
@@ -120,6 +167,10 @@ function renderState(st) {
   syncRange(recVolEl, rvPct);
   if (recVolVal) recVolVal.textContent = `${Math.round(rvPct)}%`;
   condBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cond === st.condition)));
+  rpmBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rpm) === (st.rpm || 33))));
+  arrBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.arr === (st.arr || 'orch'))));
+  actBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.act === st.actMode)));
+  if (loopBtn) loopBtn.setAttribute('aria-pressed', String(!!st.loop));
   const nPct = st.needle * 100, cPct = st.clicks * 100;
   syncRange(needleEl, nPct);
   if (needleVal) needleVal.textContent = String(Math.round(nPct));
@@ -144,6 +195,13 @@ if (prevBtn) prevBtn.addEventListener('click', () => player.prev());
 if (nextBtn) nextBtn.addEventListener('click', () => player.next());
 if (recVolEl) recVolEl.addEventListener('input', () => player.setRecVol(recVolEl.value / 100));
 condBtns.forEach((b) => b.addEventListener('click', () => player.setCondition(b.dataset.cond)));
+rpmBtns.forEach((b) => b.addEventListener('click', () => player.setRpm && player.setRpm(Number(b.dataset.rpm))));
+arrBtns.forEach((b) => b.addEventListener('click', () => player.setArr && player.setArr(b.dataset.arr)));
+actBtns.forEach((b) => b.addEventListener('click', () => player.playAct && player.playAct(b.dataset.act)));
+if (loopBtn) loopBtn.addEventListener('click', () => player.setLoop && player.setLoop(!curState.loop));
+if (dockBtn) dockBtn.addEventListener('click', () => {
+  if (!curState.playing) player.toggle();
+});
 if (needleEl) needleEl.addEventListener('input', () => player.setNeedle(needleEl.value / 100));
 if (clicksEl) clicksEl.addEventListener('input', () => player.setClicks(clicksEl.value / 100));
 
@@ -195,7 +253,14 @@ function frame(t) {
   raf = 0; const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
   const st = player.getState();
   const playing = st.playing, hasTrack = st.index >= 0, still = calm();
-  if (playing && !still) ang += dt * Math.PI * 2 * (100 / 3 / 60);   // 33 1/3 turns a minute
+  const targetRpm = st.rpm === 45 ? 45 : st.rpm === 78 ? 78 : 100 / 3;
+  const targetVel = playing && !still ? Math.PI * 2 * (targetRpm / 60) : 0;
+  if (still) spinVel = 0;
+  else {
+    spinVel += (targetVel - spinVel) * Math.min(1, dt * (playing ? 5 : 2.2));
+    if (!playing && Math.abs(spinVel) < 0.02) spinVel = 0;
+    ang += dt * spinVel;
+  }
   const [ro, ri] = hasTrack ? band(st.index) : [1.14, 1.14];
   const want = hasTrack ? (ro + (ri - ro) * st.progress) * R : R * 1.14;
   armR = still ? want : armR + (want - armR) * Math.min(1, dt * 3);
@@ -219,7 +284,7 @@ function frame(t) {
   c.fillStyle = '#cfccc5'; c.beginPath(); c.arc(bx, by, 7 * dpr, 0, Math.PI * 2); c.fill();   // the counterweight
   c.beginPath(); c.arc(px, py, 4 * dpr, 0, Math.PI * 2); c.fill();
   c.save(); c.translate(nx, ny); c.rotate(Math.atan2(ny - py, nx - px) + 0.4); c.fillRect(-3 * dpr, -6 * dpr, 16 * dpr, 12 * dpr); c.restore();   // the head shell
-  if (playing && !still || Math.abs(armR - want) > 0.5) kick();
+  if ((playing && !still) || spinVel > 0.02 || Math.abs(armR - want) > 0.5) kick();
 }
 
 new ResizeObserver(() => render()).observe(cv);

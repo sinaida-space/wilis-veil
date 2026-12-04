@@ -368,7 +368,7 @@ const PIT_UI = {
   silent: 'Sound is off.',
   soundOn: 'Turn sound on and play',
   gramQ: 'All of&nbsp;Adam’s themes, on&nbsp;the&nbsp;gramophone.',
-  gramGo: 'Listen ↗',
+  gramGo: 'Listen',
   gramNo: 'Not now',
   right: 'Yes, that slow, sinking phrase is the Wilis’ theme. The dance historian Poesio, as Dawn Urista cites him, points out that it returns in the mad scene, where Giselle hears it as if her name were being called (Urista, 2011).',
   wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
@@ -1299,7 +1299,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function askGramophone() {
     if (!gramAsk) {
       gramAsk = document.createElement('dialog'); gramAsk.className = 'pel-ask'; gramAsk.setAttribute('aria-labelledby', 'pel-ask-t');
-      gramAsk.innerHTML = `<p id="pel-ask-t">${PIT_UI.gramQ}</p><div class="pel-ask-b"><a class="pel-ask-go" href="gramophone.html" target="_blank" rel="noopener">${PIT_UI.gramGo}</a><button type="button" class="pel-ask-no">${PIT_UI.gramNo}</button></div>`;
+      gramAsk.innerHTML = `<p id="pel-ask-t">${PIT_UI.gramQ}</p><div class="pel-ask-b"><a class="pel-ask-go" href="gramophone.html">${PIT_UI.gramGo}</a><button type="button" class="pel-ask-no">${PIT_UI.gramNo}</button></div>`;
       gramAsk.querySelector('.pel-ask-go').addEventListener('click', () => gramAsk.close());
       gramAsk.querySelector('.pel-ask-no').addEventListener('click', () => gramAsk.close());
       gramAsk.addEventListener('click', (ev) => { if (ev.target === gramAsk) gramAsk.close(); });   // a click outside the box cancels

@@ -378,22 +378,25 @@ const Lab = (() => {
   // score: repeated chords under the love theme, the 6/8 bass and chord under the entrance, harp arpeggios under the Wilis.
   VARI.orch = Object.assign({}, VARI.both, { name: 'Vinyl and stardust, orchestra', note: 'A little faster, and the whole orchestra on Adam’s harmony: strings, horns, bassoon, clarinet, pizzicato, harp and timpani, each theme with its own figure from the score; the tune passes from the oboe to the violins and flute.',
     slow: 1.6, acc: 'orch', orchMel: true, reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.7, lp: 6500, vinylCtl: true }) });
+  VARI.piano = Object.assign({}, VARI.both, { name: 'Vinyl and stardust, piano', note: 'Felt-hammer piano on a worn record, playing Adam’s 1841 piano reduction.',
+    slow: 1.6, lead: 'felt', v: 0.14, acc: 'piano', reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.78, lp: 6500, vinylCtl: true }) });
   const BASE = { love: 79, giselle: 79, wilis: 75 };   // the Wilis an octave below the written 8va, in the same range as the others
 
   function arrange(key, id, o = {}) {
     init(); if (!o.keep) stopAll();                 // o.keep: play over what is already sounding
     const A = ARR[id] || VARI[id], T0 = Sound.THEMES[key], one = Sound.MOTIFS[key].phrase || Sound.MOTIFS[key].notes;
+    const rate = o.rpm === 45 ? 1.35 : o.rpm === 78 ? 2.34 : 1;
     // A.reps (seconds): play the passage again, as a ballet number repeats its tune, until it lasts about that long.
-    const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow)))) : 1;
+    const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow / rate)))) : 1;
     const notes = Array.from({ length: reps }, () => one).flat();
     const T = Object.assign({}, T0, { chords: Array.from({ length: reps }, (_, r) => T0.chords.map(([c, t, b]) => [c + r * L1, t, b])).flat() });
     const C = chain(A.fx), bus = C.input, base = BASE[key] ?? T.tonic;   // themes added later fall back to their tonic
     C.t0 = ctx.currentTime + 0.2;
-    const q = T.q * A.slow, L = notes.reduce((a, n) => a + n[1], 0);
+    const q = (T.q * A.slow) / rate, L = notes.reduce((a, n) => a + n[1], 0);
     const wind = A.wind || 0, W0 = L - wind;
     const tm = (b) => { const x = Math.max(0, b - W0); return q * (b + (wind ? 0.9 * x * x / wind : 0)); };   // winding down
     const sag = (b) => (wind && b > W0 ? -45 * Math.pow((b - W0) / wind, 2) : 0);
-    const P = (s) => f435(base + s + A.up), H = (s) => f435(base - 24 + s);
+    const P = (s) => f435(base + s + A.up) * rate, H = (s) => f435(base - 24 + s) * rate;
     const ev = [];
     const th = A.lead === 'theremin' ? theremin(bus, C.t0, A.v) : null;
     if (th) C.srcs.push(...th.srcs);
@@ -443,6 +446,14 @@ const Lab = (() => {
       } else if (A.acc === 'thereminBed') {
         ev.push([tm(c0), (t) => { tones.forEach((x) => VOICE.pad(bus, H(x), t, span, 0.04)); VOICE.sub(bus, H(bass) / 2, t, span, 0.06); }]);
         for (let e = c0, k = 0; e < c1; e += 1, k++) ev.push([tm(e), (t) => VOICE.celesta(pan(bus, k % 2 ? 0.5 : -0.5), H(arp[(k * 2) % 6] + 12), t, 1, 0.03)]);
+      } else if (A.acc === 'piano') {
+        ev.push([tm(c0), (t) => {
+          VOICE.felt(pan(bus, -0.25), H(bass), t, Math.min(span, q * 2), 0.08);
+          tones.forEach((x, j) => VOICE.felt(pan(bus, 0.15 + j * 0.08), H(x + 12), t + 0.012 * j, Math.min(span, q * 1.4), 0.045));
+        }]);
+        for (let e = c0 + 1, k = 1; e < c1; e += 1, k++) {
+          ev.push([tm(e), (t) => VOICE.felt(pan(bus, (k % 2 ? 0.2 : -0.15)), H(arp[k % arp.length] + 12), t, q * 0.85, 0.036)]);
+        }
       } else if (A.acc === 'orch') {
         const lo = ctx.createStereoPanner(), hi = ctx.createStereoPanner(); lo.pan.value = 0.35; hi.pan.value = -0.35; lo.connect(bus); hi.connect(bus);
         ev.push([tm(c0), (t) => {

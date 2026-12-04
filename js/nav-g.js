@@ -17,7 +17,7 @@ import { menuHistory } from './menu-history.js';
 import { createShellAudio } from './nav-player.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
-const fq = $('#fg-q'), found = $('.fg-found'), res = $('.fg-res'), count = $('.fg-count'), sndBtn = $('.gx-sound');
+const sndBtn = $('.gx-sound');
 const root = document.documentElement;
 root.style.setProperty('--nv-player-h', '0px');
 const nvBar = document.querySelector('.nv-bar');
@@ -210,6 +210,11 @@ function placeSound() {
     return;
   }
   stopHall();
+  if (currentPageName() === 'privacy.html') {
+    if (shellAudio.player.isPlaying()) shellAudio.player.pause();
+    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
+    return;
+  }
   if (shellAudio.player.isPlaying() || pageIsQuiet()) {
     if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
     return;
@@ -247,6 +252,13 @@ function dispatchMaster(vol, muted, overlayOpen = !ovRef || ovRef.isOpen) {
   } catch (e) { /* frame unavailable */ }
 }
 
+const deckBtn = document.querySelector('.nv-deck'), deckTxt = document.querySelector('.nv-deck-t');
+function syncDeckBtn(st) {
+  if (!deckBtn) return;
+  deckBtn.setAttribute('aria-pressed', String(!!(st && st.playing)));
+  if (deckTxt) deckTxt.textContent = st && st.playing && st.track ? st.track.title : 'Player';
+}
+
 shellAudio = createShellAudio({
   el: $('#nv-player'),
   onMaster: ({ vol, muted }) => {
@@ -254,11 +266,17 @@ shellAudio = createShellAudio({
     placeSound();
     dispatchMaster(vol, muted);
   },
-  onPlayer: () => placeSound(),
+  onPlayer: (st) => { placeSound(); syncDeckBtn(st); },
   onOpenGramophone: () => {
     if (frameRef) frameRef.go('gramophone.html');
     if (ovRef && ovRef.isOpen) ovRef.close();
   },
+});
+
+if (deckBtn) deckBtn.addEventListener('click', () => {
+  const st = shellAudio.player.getState();
+  if (!st.active) shellAudio.player.drop(0);
+  else shellAudio.player.toggle();
 });
 
 for (const b of [sndBtn, pSnd]) {
@@ -288,33 +306,6 @@ addEventListener('storage', (e) => {
   if (e.key === 'wv-sound') shellAudio.setMuted(e.newValue !== 'on');
   else if (e.key === 'wv-nav-vol') { const v = parseFloat(e.newValue); if (v >= 0 && v <= 1) shellAudio.setSiteVolume(v); }
 });
-
-// ---------- Search: the field in the top line ----------
-let seq = 0, timer = 0;
-async function run() {
-  const v = fq.value.trim(), my = ++seq;
-  if (!v) { found.hidden = true; list.hidden = false; el.classList.remove('finding'); rest(); return; }
-  const r = await search(v, 7);
-  if (my !== seq) return;
-  el.classList.add('finding'); list.hidden = true; found.hidden = false;
-  count.textContent = r.length ? `${r.length} places in the guide` : 'Nothing close yet. Try different words.';
-  res.innerHTML = r.map((x) => `<li style="--t: var(--tint-${(CHAPTERS.find((c) => c.id === x.ch) || { tint: 'archive' }).tint})"><a href="${esc(x.href)}" data-ch="${x.ch}"><span class="fg-w">${esc(x.w)}</span><span class="fg-rt">${esc(x.t)}</span><span class="fg-sn">${x.snip}</span></a></li>`).join('');
-  if (r[0]) setActive(r[0].ch, false);
-}
-fq.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
-fq.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && fq.value) { e.stopPropagation(); fq.value = ''; run(); }
-  if (e.key === 'ArrowDown') { const a = res.querySelector('a'); if (a && !found.hidden) { e.preventDefault(); a.focus(); } }
-});
-$('.gx-search').addEventListener('submit', (e) => { e.preventDefault(); const a = res.querySelector('a'); if (a) a.focus(); });
-res.addEventListener('keydown', (e) => {
-  const as = [...res.querySelectorAll('a')], i = as.indexOf(document.activeElement);
-  if (e.key === 'ArrowDown' && i < as.length - 1) { e.preventDefault(); as[i + 1].focus(); }
-  if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? as[i - 1] : fq).focus(); }
-});
-const follow = (e) => { const a = e.target.closest('a[data-ch]'); if (a) setActive(a.dataset.ch, false); };
-res.addEventListener('pointerover', (e) => { if (fine.matches) follow(e); });
-res.addEventListener('focusin', follow);
 
 const { ov, frame } = setup({
   ownSearch: true,
@@ -365,10 +356,6 @@ menu.addEventListener('click', (e) => {
   const h = a.getAttribute('href'); if (/^https?:/.test(h)) return;
   e.preventDefault(); closeMenu(); frame.go(h); if (ov.isOpen) ov.close();   // the page first, so closing the index adds no step of its own
 });
-// The bar's Search and the "/" key open the index with the field ready.
-const toSearch = (from) => { if (!ov.isOpen) ov.open(from); fq.focus(); };
-document.querySelectorAll('.nv-search').forEach((b) => b.addEventListener('click', () => toSearch(b)));
-addEventListener('keydown', (e) => { if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); toSearch(); } });
 // Once the dots of the reveal have closed, the screen is lifted for good, so the text at rest is always solid, even
 // where a browser keeps the last frame's mask.
 addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.target.classList.add('inked'); }, true);

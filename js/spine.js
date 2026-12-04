@@ -9,7 +9,7 @@ const S = {
   mac: { t: 'Macaulay, Giselle: Ninety-Seven Questions, with Hundreds of Answers', u: 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers' },
   ps: { t: 'Petipa Society, Giselle', u: 'https://petipasociety.com/giselle' },
   goldner: { t: 'Goldner, N. (1982, November 18), Messing up a classic, The Christian Science Monitor', u: 'https://www.csmonitor.com/1982/1118/111803.html' },
-  kisselgoff: { t: 'Kisselgoff, A. (1982, November 10), The New York Times, reproduced on Giselle history', u: 'https://naomi-gisellehistory.blogspot.com/2012/03/ny-times-review-cullberg-giselle.html' },
+  kisselgoff: { t: 'Kisselgoff, A. (1982, November 10), Ballet: Cullberg ‘Giselle’, The New York Times', u: '' },
   parry: { t: 'Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs', u: 'https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/' },
   eifman: { t: 'Eifman Ballet, Red Giselle (official)', u: 'https://eifmanballet.com/performances/5' },
   enb: { t: 'English National Ballet, five things to know about Akram Khan’s Giselle (official)', u: 'https://www.ballet.org.uk/blog/five-things-you-should-know-about-akram-khans-giselle/' },

@@ -99,7 +99,7 @@ check('checked cards name a source', [
 check('no change scores', [...pages, ...scripts].flatMap((f) => (/Changes \$?\{?\w*\}? of|Changes \d+ of/.test(read(f)) ? [f] : [])));
 
 // Every page with #menu shares the exact same link hrefs and labels, covering all six chapters.
-const EXPECTED_CHAPTERS = ['scenes', 'premiere', 'music', 'basics', 'versions', 'readings'];
+const EXPECTED_CHAPTERS = ['basics', 'scenes', 'music', 'premiere', 'versions', 'readings'];
 const stripHtml = (s) => norm(String(s).replace(/<[^>]+>/g, ' '));
 check('menu parity across pages', (() => {
   const problems = [];
@@ -122,11 +122,11 @@ check('menu parity across pages', (() => {
       problems.push(`${m.p}: menu links differ from ${base.p}`);
     }
   }
-  const chBlock = base.block.match(/<h3 class="mn-h">Chapters<\/h3>\s*<ul>([\s\S]*?)<\/ul>/);
-  const chText = chBlock ? stripHtml(chBlock[1]) : '';
+  const navBlock = base.block.match(/<nav class="mn-nav"[\s\S]*?<\/nav>/);
+  const navText = navBlock ? stripHtml(navBlock[0]) : '';
   for (const c of CHAPTERS) {
     const title = norm(c.title);
-    if (!chText.includes(title)) problems.push(`menu Chapters missing ${c.id} (${title})`);
+    if (!navText.includes(title)) problems.push(`menu missing chapter ${c.id} (${title})`);
   }
   return problems;
 })());
@@ -141,7 +141,7 @@ check('CSP and referrer meta tags', pages.flatMap((p) => {
 }));
 
 // Every local .html link in llms.txt and sitemap.xml exists on disk, and all 12 content pages appear in sitemap.xml.
-const CONTENT_PAGES = ['index', 'walk', 'theatre', 'through-the-veil', 'versions', 'giselles', 'ballet-101', 'another', 'gramophone', 'sources', 'text', 'privacy'];
+const CONTENT_PAGES = ['index', 'walk', 'theatre', 'auditorium', 'pit', 'through-the-veil', 'versions', 'giselles', 'ballet-101', 'another', 'gramophone', 'sources', 'text', 'privacy'];
 check('llms.txt and sitemap.xml resolve', (() => {
   const problems = [];
   const llms = read('llms.txt');

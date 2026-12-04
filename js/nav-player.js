@@ -39,11 +39,12 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
       .map((k) => {
         const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”');
         const m = n.match(/^(.*?)\s*\((.*)\)$/);
-        return { k, title: m ? m[1] : n, sub: m ? m[2] : '' };
+        return { k, title: m ? m[1] : n, sub: m ? m[2] : '', act: Snd.MOTIFS[k].act || 'act1' };
       })
     : [];
 
   let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0, overlayOpen = false;
+  let rpm = 33, arr = 'orch', loop = false, actMode = null;
   let endTimer = 0, tickTimer = 0;
   const subs = new Set();
 
@@ -57,6 +58,10 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
       duration,
       progress: duration > 0 ? Math.min(1, (playing ? (performance.now() - startedAt) / 1000 : elapsed) / duration) : 0,
       recVol,
+      rpm,
+      arr,
+      loop,
+      actMode,
       condition: v.condition,
       needle: v.needle,
       clicks: v.clicks,
@@ -100,9 +105,29 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     });
   }
 
+  function syncMediaSession(st) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = st.playing ? 'playing' : (st.active ? 'paused' : 'none');
+      if (st.track && typeof MediaMetadata === 'function') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: st.track.title,
+          artist: 'Adolphe Adam · Wili’s Veil',
+          album: `Giselle (1841) · ${st.arr === 'piano' ? 'Piano' : 'Orchestra'} · ${st.rpm} rpm`,
+        });
+      }
+      navigator.mediaSession.setActionHandler('play', () => { if (!playing) toggle(); });
+      navigator.mediaSession.setActionHandler('pause', () => { if (playing) pause(); });
+      navigator.mediaSession.setActionHandler('previoustrack', prev);
+      navigator.mediaSession.setActionHandler('nexttrack', next);
+      navigator.mediaSession.setActionHandler('stop', stop);
+    } catch (e) { /* mediaSession unsupported */ }
+  }
+
   function notify() {
     const st = getState();
     updateBar(st);
+    syncMediaSession(st);
     if (onPlayer) onPlayer(st);
     for (const fn of [...subs]) {
       try { fn(st); } catch (e) { subs.delete(fn); }
@@ -126,9 +151,10 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     if (onMaster) onMaster({ vol: siteVol, muted });
   }
 
-  function drop(i = 0) {
+  function drop(i = 0, keepAct = false) {
     if (!L || !tracks.length) return;
     const idx = ((Number(i) || 0) % tracks.length + tracks.length) % tracks.length;
+    if (!keepAct && actMode && tracks[idx].act !== actMode) actMode = null;
     clearTimeout(endTimer);
     clearInterval(tickTimer);
     if (handle) L.stopAll();
@@ -138,14 +164,23 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     if (muted) setMuted(false);
     L.init();
     syncLab(true);
-    handle = L.arrange(tracks[idx].k, 'orch');
+    handle = L.arrange(tracks[idx].k, arr, { rpm });
     duration = handle.end || 60;
     startedAt = performance.now();
     elapsed = 0;
     tickTimer = setInterval(notify, 250);
     endTimer = setTimeout(() => {
-      if (index + 1 < tracks.length) drop(index + 1);
-      else stop();
+      if (loop) {
+        drop(index, true);
+      } else if (actMode) {
+        const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
+        if (nextInAct >= 0) drop(nextInAct, true);
+        else { actMode = null; stop(); }
+      } else if (index + 1 < tracks.length) {
+        drop(index + 1);
+      } else {
+        stop();
+      }
     }, duration * 1000 + 600);
     notify();
   }
@@ -204,6 +239,35 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     notify();
   }
 
+  function setRpm(r) {
+    const v = Number(r);
+    if (v !== 33 && v !== 45 && v !== 78) return;
+    rpm = v;
+    if (playing && index >= 0) drop(index, true);
+    else notify();
+  }
+
+  function setArr(a) {
+    if (a !== 'orch' && a !== 'piano') return;
+    arr = a;
+    if (playing && index >= 0) drop(index, true);
+    else notify();
+  }
+
+  function setLoop(on) {
+    loop = !!on;
+    notify();
+  }
+
+  function playAct(act) {
+    if (act !== 'act1' && act !== 'act2') { actMode = null; notify(); return; }
+    if (actMode === act && playing) { actMode = null; notify(); return; }
+    actMode = act;
+    const first = tracks.findIndex((t) => t.act === act);
+    if (first >= 0) drop(first, true);
+    else { actMode = null; notify(); }
+  }
+
   function subscribe(fn) {
     if (typeof fn !== 'function') return () => {};
     subs.add(fn);
@@ -259,6 +323,10 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     setCondition,
     setNeedle,
     setClicks,
+    setRpm,
+    setArr,
+    setLoop,
+    playAct,
     subscribe,
   };
 

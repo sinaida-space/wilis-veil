@@ -67,6 +67,7 @@ if (list) {
   list.innerHTML = hallStep + eraSteps;
 }
 
+await import('./house-end.js');
 await import('./b101.js');
 await import('./dither.js');
 

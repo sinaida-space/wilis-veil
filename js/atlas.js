@@ -121,7 +121,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khans-giselle/' }], g: 'standing', name: 'London Coliseum', year: '1904', plan: '',
+    id: 'coliseum', today: [{ t: 'English National Ballet', u: 'https://www.ballet.org.uk/production/akram-khan-giselle/' }], g: 'standing', name: 'London Coliseum', year: '1904', plan: '',
     why: 'Dance Theatre of Harlem first danced Creole Giselle at the London Coliseum in July 1984, in a staging by Frederic Franklin of an idea by the company’s founder, Arthur Mitchell.',
     spots: [
       { x: 50, y: 68, t: 'The premiere', d: 'Jann Parry dates the premiere of Creole Giselle to 18 July 1984 at the London Coliseum.' },
@@ -166,11 +166,7 @@ export const THEATRES = [
     ],
   },
   {
-    id: 'caracalla', g: 'openair', w: 1400, h: 1087, name: 'Terme di Caracalla, Rome', year: 'Open air', plan: '',
-    img: '1890s-terme-di-caracalla-anderson.webp',
-    alt: 'Monumental brick arches and vaulted ruins of the Baths of Caracalla in Rome under bright sunlight, photographed in the late nineteenth century.',
-    credit: 'Domenico Anderson (1854–1938), Roma: Terme di Caracalla, n. 116. Public domain.',
-    link: 'https://commons.wikimedia.org/wiki/File:Anderson,_Domenico_(1854-1938)_-_n._0116_-_Roma_-_Terme_di_Caracalla.jpg',
+    id: 'caracalla', g: 'openair', name: 'Terme di Caracalla, Rome', year: 'Open air', plan: '',
     why: 'Teatro dell’Opera di Roma uses the ancient Roman Baths of Caracalla as its summer open-air stage; its historical archive records Giselle staged among the ruins in 1988, 2008 and 2012.',
     today: [{ t: 'Teatro dell’Opera di Roma Historical Archive', u: 'https://archiviostorico.operaroma.it/' }],
     spots: [
@@ -181,9 +177,9 @@ export const THEATRES = [
     id: 'herodes', g: 'openair', w: 902, h: 642, name: 'Odeon of Herodes Atticus, Athens', year: 'Open air', plan: '',
     img: '1869-odeon-herodes-atticus-des-granges.webp',
     alt: 'The stone arches and tiered facade of the ancient Odeon of Herodes Atticus below the Acropolis in Athens, photographed in 1869.',
-    credit: 'Paul des Granges (1825–1911), L’Odéon d’Hérode Atticus, negative 1869, print 1881, Numistral (Gl.I.A.b.33). Public domain.',
+    credit: 'Paul des Granges (1825–1911), L’Odéon d’Hérode Atticus, negative 1869, print 1881. Numistral, Bibliothèque nationale et universitaire de Strasbourg (Fonds Adolf Michaelis, Gl.I.A.b.33). Public domain.',
     link: 'https://commons.wikimedia.org/wiki/File:L%27Od%C3%A9on_d%27H%C3%A9rode_Atticus._-_(Gl.I.A.b.33).jpg',
-    why: 'Built on the southwest slope of the Acropolis in the second century AD, this stone amphitheatre hosts summer classical ballet and Giselle performances during the Athens Epidaurus Festival.',
+    why: 'Built on the southwest slope of the Acropolis in the second century AD, this stone amphitheatre hosts summer classical ballet galas and excerpts from Giselle.',
     spots: [
       { off: 1, t: 'Return to the amphitheatre', d: 'Wagner looked to the ancient amphitheatre when he swept away side boxes at Bayreuth in 1876; open-air stagings in Athens place the Romantic ballet back inside an actual ancient stone semi-circle.' },
     ],
@@ -250,7 +246,7 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
     return `<li class="atl-step" id="atl-g-${g.id}">
       <div class="atl-pin">
         <div class="atl-head dot-in">
-          <p class="atl-span">${esc(g.span)}</p>
+          ${g.span ? `<p class="atl-span">${esc(g.span)}</p>` : ''}
           <h3>${esc(g.name)}</h3>
           <p class="atl-blurb">${esc(nb(g.blurb))}</p>
         </div>
@@ -272,7 +268,7 @@ export function theatreAtlas(isReduced, { scroller, onOrbit } = {}) {
         <nav class="atl-toc" aria-label="Eras in the auditorium">
           <ol>
             <li><button type="button" data-atl-to="atl-g-hall">1841 · The hall</button></li>
-            ${GROUPS.map((g) => `<li><button type="button" data-atl-to="atl-g-${g.id}">${esc(g.span)} · ${esc(g.name)}</button></li>`).join('')}
+            ${GROUPS.map((g) => `<li><button type="button" data-atl-to="atl-g-${g.id}">${g.span ? `${esc(g.span)} · ` : ''}${esc(g.name)}</button></li>`).join('')}
           </ol>
         </nav>
       </header>

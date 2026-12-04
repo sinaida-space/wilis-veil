@@ -77,7 +77,7 @@ export const CLAIMS = [
     claim: 'Lose the court at dawn. Leave Act II to the moon, as Gautier would have.',
     for: 'The Opéra reports Lifar’s view that the Russian changes brought the ballet closer to Gautier, the critic who conceived it. Gautier’s first sketch had the heroine dancing all night in a prince’s ballroom until a ghostly queen laid an icy hand on her heart, so a more spectral tone has support.',
     against: 'The 1841 libretto ends with Bathilde and the court coming back at dawn. Fullington, the Stepanov-notation historian, finds no lilies in the early sources. Lifar argued this in occupied Paris, the period the historian Mark Franko studies as collaboration.',
-    sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/saison-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Franko, M. (2020), The Fascist Turn in the Dance of Serge Lifar: Interwar French Ballet and the German Occupation, Oxford University Press (contents)', 'https://libcat.library.tamu.edu/Record/in00005718331/TOC'), W('The Brooklyn Rail on Franko', 'https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/')],
+    sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Franko, M. (2020), The Fascist Turn in the Dance of Serge Lifar: Interwar French Ballet and the German Occupation, Oxford University Press (contents)', 'https://libcat.library.tamu.edu/Record/in00005718331/TOC'), W('The Brooklyn Rail on Franko', 'https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/')],
   },
 ];
 

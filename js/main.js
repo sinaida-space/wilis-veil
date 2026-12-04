@@ -423,10 +423,7 @@ async function init() {
   // Always there during the walk, so the answers a question card keeps have a place you can see (comment 53).
   let chipN = D.answerCount();
   const showChip = () => {
-    const n = D.answerCount(); chip.hidden = false;
-    chip.textContent = n ? `Your Giselle · ${n} ${n === 1 ? 'answer' : 'answers'}` : 'Your Giselle';
-    if (n > chipN) { chip.classList.remove('ping'); void chip.offsetWidth; chip.classList.add('ping'); }
-    chipN = n;
+    chip.hidden = true;
   };
   chip.addEventListener('click', () => PG.open(chip, 'yours'));
   addEventListener('wv:dialogue', showChip); showChip();

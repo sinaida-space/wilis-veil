@@ -22,7 +22,7 @@ function paint(img, cv) {
   // no dots until there is a picture to draw them from; a picture hidden by its layout hides its dots too
   if (!w || !h || !img.naturalWidth) { cv.style.display = 'none'; return; }
   cv.style.display = '';
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = Math.round(w * dpr), H = Math.round(h * dpr);
   Object.assign(cv.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: w + 'px', height: h + 'px' });
   align(img, cv);
@@ -49,6 +49,23 @@ function paint(img, cv) {
 
 const pairs = new Map();
 const ro = new ResizeObserver(() => later());
+const pending = new Set();
+let flushId = 0;
+function flush() {
+  flushId = 0;
+  const it = pending.values().next();
+  if (it.done) return;
+  const img = it.value;
+  pending.delete(img);
+  const cv = pairs.get(img);
+  if (cv && img.isConnected) paint(img, cv);
+  if (pending.size) flushId = requestAnimationFrame(flush);
+}
+function enqueue(img) {
+  pending.add(img);
+  if (!flushId) flushId = requestAnimationFrame(flush);
+}
+
 function attach(img) {
   if (pairs.has(img)) return;
   const host = img.parentElement;
@@ -56,7 +73,7 @@ function attach(img) {
   const cv = document.createElement('canvas');
   cv.className = 'dz'; cv.setAttribute('aria-hidden', 'true'); cv.style.display = 'none';
   img.after(cv); pairs.set(img, cv);
-  const go = () => paint(img, cv);
+  const go = () => enqueue(img);
   ro.observe(img); ro.observe(host);   // the dots follow the picture when anything around it moves
   if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
   // a tap on an opened picture shows the original; a tile in a closed field keeps its own job of opening the field
@@ -65,7 +82,7 @@ function attach(img) {
 
 function scan(root = document) {
   root.querySelectorAll(SEL).forEach(attach);
-  for (const [img, cv] of pairs) if (!img.isConnected) pairs.delete(img); else paint(img, cv);
+  for (const [img] of pairs) if (!img.isConnected) { pairs.delete(img); pending.delete(img); } else enqueue(img);
 }
 
 let t = 0;
