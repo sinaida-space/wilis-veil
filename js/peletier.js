@@ -318,8 +318,8 @@ const PATHS = {
   foyer: [HUB, { e: [0, 5.2, 6], t: [0, 4.2, 30], f: 50, fog: 0.017 }, { e: [0, 3.7, 29], t: [0, 3.4, 45], f: 52, fog: 0.018 }, { e: [0, 3.3, 39.9], t: [0, 3.1, 48], f: 56, fog: 0.02 }, { e: [-6, 3.4, 43.2], t: [6, 2.6, 48.6], f: 60, fog: 0.02, room: 1 }],
   archive: [HUB, { e: [0, 24, -12], t: [-6, 12, -27], f: 52, fog: 0.015 }, { e: [-5, 22, -26.9], t: [-12, 11, -26.9], f: 54, fog: 0.016 }, { e: [-8, 11.4, -26.9], t: [-20, 10.8, -27.5], f: 56, fog: 0.018 },
     { e: [-13.6, 11.8, -26.6], t: [-26, 10.2, -30.5], f: 60, fog: 0.02, room: 1 }],
-  // The hall itself turned round: from the stage edge back to the tiers and the chandelier.
-  auditorium: [HUB, { e: [0, 8, 0], t: [0, 8.5, -10], f: 58, fog: 0.012 }, { e: [3, 9.5, 8], t: [-2, 10, -12], f: 64, fog: 0.012, room: 1 }],
+  // The hall itself turned round: centered on the horseshoe auditorium so it orbits cleanly in the top stage band.
+  auditorium: [HUB, { e: [0, 14, 14], t: [0, 7, -4], f: 54, fog: 0.008 }, { e: [0, 18, 25], t: [0, 7, -4], f: 50, fog: 0.007, room: 1 }],
   // Down to the rail of the orchestra, the conductor's place facing the players.
   pit: [HUB, { e: [0, 5, -3], t: [0, 2, 8], f: 54, fog: 0.012 }, { e: [-2.5, 3.2, 2.2], t: [2, 0.8, 7.6], f: 58, fog: 0.014, room: 1 }],
   // Up through the arch into the fly tower, the grid and the borders hanging over the planes.
@@ -328,6 +328,16 @@ const PATHS = {
   rue: [HUB, { e: [0, 14, -16], t: [0, 9, -32], f: 54, fog: 0.008 }, { e: [0, 15, -30], t: [0, 7, -42], f: 56, fog: 0.008 }, { e: [6, 5, -52], t: [0, 9, -32], f: 58, fog: 0.008, room: 1 }],
 };
 // Flights stay under 3 s; any tap, key or wheel skips to the end of one.
+// A phone reads a room as a page under a band of the theatre (css .pel-room, top: 40vh). The camera flies up over the
+// hall and looks down on the room's own part of the building, framed into that band (BAND, the share of the screen).
+const BAND = 0.4;
+const TOP = {
+  pit: { e: [0, 17, -5], t: [0, 1, 7], f: 46, fog: 0.008, room: 1 },
+  auditorium: { e: [0, 26, 20], t: [0, 6, -6], f: 52, fog: 0.006, room: 1 },
+  backstage: { e: [-24, 42, 0], t: [0, 12, 24], f: 50, fog: 0.005, room: 1 },
+  rue: { e: [0, 30, -70], t: [0, 6, -36], f: 50, fog: 0.004, room: 1 },
+};
+const STACK = matchMedia('(max-width: 720px), (orientation: portrait) and (max-width: 900px)');   // the same query as css/main.css
 const DUR = { rise: 2.8, act: 1.6, foyer: 2.6, archive: 2.6, auditorium: 2.5, pit: 2.4, backstage: 2.6, rue: 2.8 };
 const RISE = (u) => sm(0.02, 0.8, u);   // the building is up a little before the camera lands
 const PAPER = [0.949, 0.941, 0.925], VOID = [0.018, 0.019, 0.022];   // the page, and the hall's dark air at night
@@ -358,7 +368,7 @@ const PIT_UI = {
   silent: 'Sound is off.',
   soundOn: 'Turn sound on and play',
   gramQ: 'All of&nbsp;Adam’s themes, on&nbsp;the&nbsp;gramophone.',
-  gramGo: 'Listen ↗',
+  gramGo: 'Listen',
   gramNo: 'Not now',
   right: 'Yes, that slow, sinking phrase is the Wilis’ theme. The dance historian Poesio, as Dawn Urista cites him, points out that it returns in the mad scene, where Giselle hears it as if her name were being called (Urista, 2011).',
   wrong: (n, p) => `That one was ${n}. The Wilis’ theme was the ${p.toLowerCase()}. Queensland Ballet’s guide to the score hears it in the overture, in the warning from Giselle’s mother Berthe, in the mad scene and at the Wilis’ entrance in Act II.`,
@@ -385,7 +395,7 @@ function sample(keys, u) {
 const PV = `#version 300 es
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aS;   // seed, rise group, section, kind (0 surface, 1 edge, 2 light)
 uniform mat4 uVP; uniform vec3 uEye; uniform vec3 uTint[9];
-uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom;
+uniform float uTime, uRise, uFly, uStream, uMotion, uSize, uFog, uHot, uRoom, uGather;
 out vec3 vC;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.21); }
 void main() {
@@ -407,12 +417,24 @@ void main() {
     vec3 f = vec3(sin(q.y * 3.1 + q.z * 1.7 + uTime), sin(q.z * 2.3 + q.x * 2.9 - uTime * 0.8), cos(q.x * 2.7 + q.y * 1.9 + uTime * 0.6));
     p += f * uStream * (0.6 + 3.0 * h1(seed + 5.3));
   }
+  // The gathering (the end of the evening): every grain starts out in a wide cloud round the house and flies home,
+  // each at its own moment, so the building condenses out of the dust as the page scrolls on.
+  float gT = 1.0;
+  if (uGather < 0.999) {
+    float s0 = h1(seed + 2.9) * 0.45;
+    gT = smoothstep(s0, s0 + 0.55, uGather);
+    vec3 dir = normalize(vec3(h1(seed + 7.1) - 0.5, (h1(seed + 8.3) - 0.35) * 0.7, h1(seed + 9.7) - 0.5) + 1e-3);
+    vec3 far = vec3(0.0, 9.0, 4.0) + dir * (28.0 + 48.0 * h1(seed + 11.3));
+    far += vec3(sin(uTime * 0.31 + seed * 20.0), cos(uTime * 0.27 + seed * 13.0), sin(uTime * 0.23 + seed * 17.0)) * 2.5;
+    p = mix(far, p, gT);
+  }
   gl_Position = uVP * vec4(p, 1.0);
   // Light: edges bright, surfaces a fine dust, the lamps brightest; more near the stage gas and the chandelier.
   float L = kind > 1.5 ? 2.4 : (kind > 0.5 ? 1.1 : 0.24);
   vec3 S = p - vec3(0.0, 9.0, 26.0), C = p - vec3(0.0, 12.45, -4.0);
   L *= 0.5 + 1.8 / (1.0 + dot(S, S) / 90.0) + 1.3 / (1.0 + dot(C, C) / 22.0);
   L *= 1.0 + 3.0 * shed * shed;                                       // a spark while it flies
+  L *= mix(0.8, 1.0, gT) * (1.0 + 3.0 * gT * (1.0 - gT));            // dim far out, a spark as it lands
   L *= 1.0 + 0.18 * sin(uTime * 1.3 + seed * 90.0) * uMotion;
   L *= exp(-length(p - uEye) * uFog * 0.8) * smoothstep(0.0, 0.08, uRise);
   // Audio focus: pit grains near the group in front brighten and pulse gently; the rest of the pit dims a little.
@@ -575,6 +597,7 @@ const TOUR_RISE = 0.45;   // halfway up: the plan's lines still drawn, the point
 const TOUR = Object.fromEntries(Object.entries({
   rue: [[0, 4, -36], 27], auditorium: [[0, 5, -4], 28], pit: [[0, 2, 7], 29], act1: [[0, 4, 18], 28],
   backstage: [[0, 14, 25], 26], act2: [[0, 4, 32], 28], foyer: [[0, 4, 45], 28], bows: [[0, 6, 4], 23],
+  house: [[0, 6, 4], 38],   // the whole house at the end of the evening, every room in view
 }).map(([k, [t, f]]) => [k, { e: t.map((v, i) => v + TOUR_OFF[i]), t, f, fog: 0.004 }]));
 export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour = false }) {
   const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
@@ -639,6 +662,22 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     nxt.onload = () => { nxt.classList.add('on'); cur.classList.remove('on'); };
     nxt.src = m.src; fig.hidden = false;
   }
+  const getShellAudio = () => {
+    try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
+    catch (e) { return null; }
+  };
+  const getSiteVol = (sh) => {
+    if (sh && typeof sh.getSiteVolume === 'function') return sh.getSiteVolume();
+    try { const v = parseFloat(localStorage.getItem('wv-nav-vol')); if (v >= 0 && v <= 1) return v; } catch (e) { /* storage unavailable */ }
+    return 0.35;
+  };
+  const pitScale = () => (matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 0.7 : 1.0);
+  const pauseGramophone = (sh) => { if (sh && sh.player && sh.player.isPlaying()) sh.player.pause(); };
+  const isPitMuted = (sh) => {
+    if (sh) return sh.getMuted();
+    const sw = document.getElementById('snd') || document.querySelector('.wv-spk');
+    return !sw || sw.getAttribute('aria-pressed') !== 'true';
+  };
   for (const k of tour ? [] : Object.keys(SEC_NAME)) {
     const s = document.createElement('section');
     s.id = `pel-${k}`; s.className = 'pel-room pel-sec'; s.hidden = true; s.setAttribute('aria-labelledby', `pel-${k}-h`);
@@ -656,19 +695,22 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
-        // Sound is off: say so under the themes, with the switch that turns it on and plays the theme
-        const sw = document.getElementById('snd');
-        if (sw && sw.getAttribute('aria-pressed') !== 'true') {
+        const sh = getShellAudio();
+        pauseGramophone(sh);
+        if (isPitMuted(sh)) {
           let out = s.querySelector('.pel-motif-res');
           if (!out) { out = document.createElement('p'); out.className = 'pel-motif-res pel-gnote'; out.setAttribute('aria-live', 'polite'); s.querySelector('.pel-themes').after(out); }
           silentMsg(out, () => mo.click());
           return;
         }
+        Sound.volume(getSiteVol(sh) * pitScale());
         const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
         s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
         Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
         return;
       }
+      const tc = e.target.closest('[data-toc]');
+      if (tc) { const t = s.querySelector(`#pel-${k}-${tc.dataset.toc}`); if (t) t.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' }); return; }
       if (e.target.closest('[data-find]')) { findStart(s); return; }
       const pk = e.target.closest('[data-pick]');
       if (pk && !pk.disabled) findPick(s, +pk.dataset.pick);
@@ -678,13 +720,25 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function silentMsg(res, retry) {
     res.textContent = `${PIT_UI.silent} `;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pel-snd-on'; b.textContent = PIT_UI.soundOn;
-    b.addEventListener('click', () => { const sw = document.getElementById('snd'); if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click(); res.textContent = ''; setTimeout(retry, 150); });
+    b.addEventListener('click', () => {
+      const sh = getShellAudio();
+      if (sh && sh.getMuted()) sh.setMuted(false);
+      else {
+        const sw = document.getElementById('snd') || document.querySelector('.wv-spk');
+        if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click();
+      }
+      res.textContent = ''; setTimeout(retry, 150);
+    });
     res.append(b);
   }
   // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
   let findOrder = null, finding = false;
   async function findStart(s) {
     if (finding || typeof Sound === 'undefined' || !Sound.playMotif) return;
+    const sh = getShellAudio();
+    pauseGramophone(sh);
+    if (isPitMuted(sh)) { silentMsg(s.querySelector('.pel-fres'), () => findStart(s)); return; }
+    Sound.volume(getSiteVol(sh) * pitScale());
     finding = true; findOrder = ['giselle', 'love', 'wilis'].sort(() => Math.random() - 0.5);
     const opts = [...s.querySelectorAll('[data-pick]')], res = s.querySelector('.pel-fres'), start = s.querySelector('[data-find]');
     opts.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); }); res.textContent = ''; start.disabled = true;
@@ -709,8 +763,70 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     res.textContent = right ? PIT_UI.right : PIT_UI.wrong(MOTIF_NAME[findOrder[i]], PHRASE[at]);
     dispatchEvent(new CustomEvent('wv:theme', { detail: { pick: findOrder[i], right } }));
   }
+  function mountAuditorium(P, d) {
+    P.el.classList.add('atl-ev');
+    P.el.classList.remove('stack');
+    if (!P.plan) {
+      P.plan = theatreAtlas(isReduced, {
+        scroller: P.el,
+        onOrbit: ({ yaw, tilt: tl, hand: hd }) => { turnT = yaw; tiltT = tl; hand = !!hd; need = true; },
+      });
+      P.el.appendChild(P.plan.el);
+    }
+    P.plan.setSpreads(d.spreads || []);
+  }
+  // A phone: the whole room as one page, every spread in turn, a row of its headings to jump along (css .pel-room.stack).
+  function renderStack(k) {
+    const P = secPanels[k], d = P.data, box = P.el.querySelector('.pel-sp');
+    if (k === 'auditorium') { mountAuditorium(P, d); return; }
+    P.el.classList.add('stack');
+    P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
+    P.el.querySelector('.pel-sec-nav').hidden = true;
+    const one = P.el.querySelector('.pel-fig'); if (one) one.hidden = true;
+    box.textContent = '';
+    const heads = d.spreads.map((sp, i) => [sp.h, i]).filter(([h]) => h);
+    if (heads.length > 1) {
+      const toc = document.createElement('ol'); toc.className = 'pel-toc'; toc.setAttribute('aria-label', 'In this room');
+      for (const [h, i] of heads) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.toc = i; b.textContent = h; li.appendChild(b); toc.appendChild(li); }
+      box.appendChild(toc);
+    }
+    d.spreads.forEach((sp, i) => {
+      const sec = document.createElement('section'); sec.className = 'pel-st'; sec.id = `pel-${k}-${i}`;
+      if (sp.h) { const h = document.createElement('h4'); h.textContent = sp.h; sec.appendChild(h); }
+      const m = mediaFor(k, sp, i);
+      if (m) {
+        const f = document.createElement('figure'), im = new Image(), cap = document.createElement('figcaption');
+        f.className = 'pel-stfig'; im.loading = 'lazy'; im.decoding = 'async'; im.alt = m.alt || ''; im.src = m.src;
+        cap.textContent = [m.caption, m.credit].filter(Boolean).join('. '); f.append(im, cap); sec.appendChild(f);
+      }
+      const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
+      for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); sec.appendChild(p); }
+      if (sp.sources && sp.sources.length) {
+        const ul = document.createElement('ul'); ul.className = 'pel-srcs';
+        for (const so of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = so.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${so.t} ↗`; li.appendChild(a); ul.appendChild(li); }
+        sec.appendChild(ul);
+      }
+      box.appendChild(sec);
+    });
+    if (!P.spy) {   // the heading of the spread in view is the one marked in the row
+      P.spy = () => {
+        const row = P.el.querySelector('.pel-toc'); if (!row) return;
+        const edge = row.getBoundingClientRect().bottom + 8; let cur = null;
+        for (const b of row.querySelectorAll('[data-toc]')) { const t = P.el.querySelector(`#pel-${k}-${b.dataset.toc}`); if (t && t.getBoundingClientRect().top <= edge) cur = b; }
+        if (!cur) cur = row.querySelector('[data-toc]');
+        for (const b of row.querySelectorAll('[data-toc]')) b.setAttribute('aria-current', String(b === cur));
+        if (cur && cur.dataset.on !== '1') { row.querySelectorAll('[data-on]').forEach((b) => delete b.dataset.on); cur.dataset.on = '1'; row.scrollTo({ left: cur.offsetLeft - 16, behavior: isReduced() ? 'auto' : 'smooth' }); }
+      };
+      P.el.addEventListener('scroll', P.spy, { passive: true });
+    }
+    P.spy();
+  }
+  STACK.addEventListener('change', () => Object.keys(secPanels).forEach((k) => renderSec(k)));
   function renderSec(k) {
     const P = secPanels[k], d = P.data; if (!d) return;
+    if (k === 'auditorium') { mountAuditorium(P, d); return; }
+    if (STACK.matches) { renderStack(k); return; }
+    P.el.classList.remove('stack');
     const sp = d.spreads[P.i] || {}, box = P.el.querySelector('.pel-sp'), n = d.spreads.length;
     P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
     box.textContent = '';
@@ -718,7 +834,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
     for (const t of paras) if (t.trim()) { const p = document.createElement('p'); p.textContent = t.trim(); box.appendChild(p); }
     paintFig(P, k, sp);
-    if (k === 'auditorium' && !P.plan) { P.plan = theatreAtlas(isReduced); P.el.querySelector('.pel-sp').before(P.plan.el); }   // the theatre atlas takes the place of the floor plan
     if (sp.sources && sp.sources.length) {
       const ul = document.createElement('ul'); ul.className = 'pel-srcs';
       for (const s of sp.sources) { const li = document.createElement('li'), a = document.createElement('a'); a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${s.t} ↗`; li.appendChild(a); ul.appendChild(li); }
@@ -764,7 +879,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       const u = {}; names.forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
       return [p, u];
     };
-    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom']);
+    [PP, UP] = prog(PV, PF, ['uVP', 'uEye', 'uTint', 'uTime', 'uRise', 'uFly', 'uStream', 'uMotion', 'uSize', 'uFog', 'uHot', 'uRoom', 'uGather']);
     [PZ] = prog(GV, ZF, []);
     [PL, UL] = prog(LV, LF, ['uVP', 'uRise', 'uInk']);
     [PFg, UF] = prog(GV, FG, ['uRes', 'uK', 'uS', 'uEye', 'uFw', 'uR', 'uU', 'uGlowP', 'uGlowC', 'uRoomP', 'uRoomC', 'uTime', 'uSteps', 'uRise', 'uGlowR', 'uRoomR']);
@@ -818,22 +933,31 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     return { ...HUB, sx: r.width ? Math.min(0.5, r.right / innerWidth) : 0 };
   }
   // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
-  function roomShift() {
+  function roomShift(name) {
+    if (name === 'auditorium') return { sx: 0, sy: portrait() ? 0.56 : 0.44 };
+    if (STACK.matches) return { sx: 0, sy: 1 - BAND };   // the room's part of the hall in the band over the page
     if (portrait()) return { sx: 0, sy: 0.4 };
     const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
     const col = (W - 2 * g - 11 * 24) / 12, P = W - g - (3 * col + 48);   // the panel takes grid columns 10 to 12 (css .pel-room)
     return { sx: (L + P) / W - 1, sy: 0 };
   }
   const keysFor = (name) => {
-    const k = PATHS[name].map((key) => (key === HUB ? hubKey() : key));
+    const k = STACK.matches && TOP[name] ? [hubKey(), TOP[name]] : PATHS[name].map((key) => (key === HUB ? hubKey() : key));
     if (name === 'rise') { k[0] = planKey(); if (portrait()) k.splice(4, 2); }
     const last = k[k.length - 1];
-    if (last.room) k[k.length - 1] = { ...last, ...roomShift() };
+    if (last.room) k[k.length - 1] = { ...last, ...roomShift(name) };
     return k;
   };
 
   const TURN = 0;   // a page turn leaves the camera still (the swing read as motion for its own sake)
-  let turnT = 0, turnV = 0, frameT = null, frameV = null, riseT = null;
+  let turnT = 0, turnV = 0, tiltT = 0, tiltV = 0, hand = false, frameT = null, frameV = null, riseT = null, gather = 1;
+  // Tilt: the eye climbs or sinks round the target, from almost level to almost straight above.
+  function tilt(c, a) {
+    if (!a) return c;
+    const d = sub(c.e, c.t), hl = Math.hypot(d[0], d[2]) || 1e-6, R = Math.hypot(hl, d[1]);
+    const el = Math.min(1.45, Math.max(0.06, Math.atan2(d[1], hl) + a)), k = (R * Math.cos(el)) / hl;
+    return { ...c, e: [c.t[0] + d[0] * k, c.t[1] + R * Math.sin(el), c.t[2] + d[2] * k] };
+  }
   function orbit(c, a) {
     if (!a) return c;
     const d = sub(c.e, c.t), cs = Math.cos(a), sn = Math.sin(a);
@@ -881,8 +1005,10 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     resize(); targets(cv.width, cv.height);
     const w = cv.width, h = cv.height, fd = level === 0 ? 3 : 2, fw = Math.max(1, Math.round(w / fd)), fh = Math.max(1, Math.round(h / fd));
     // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
-    turnV += (turnT - turnV) * (isReduced() ? 1 : 0.05); if (Math.abs(turnT - turnV) > 1e-4) need = true;
-    let c = orbit(cam, turnV);
+    const tq = isReduced() ? 1 : hand ? 0.25 : 0.05;   // in the hand the house follows the fingers closely
+    turnV += (turnT - turnV) * tq; if (Math.abs(turnT - turnV) > 1e-4) need = true;
+    tiltV += (tiltT - tiltV) * tq; if (Math.abs(tiltT - tiltV) > 1e-4) need = true;
+    let c = tilt(orbit(cam, turnV), tiltV);
     if (tour && frameT) {   // the evening: the hall framed in its own field of the page, clear of the text
       const q = isReduced() ? 1 : 0.06;
       for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) need = true; }
@@ -890,7 +1016,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       c = { ...c, sx: frameV.sx, sy: frameV.sy, f: (Math.atan(Math.tan((c.f * Math.PI) / 360) / frameV.k) * 360) / Math.PI };
     }
     const m = matrices(c, w / h); VP = m.M; basis = m;
-    const dark = sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
+    const dark = tour && !isLight() ? 1 : sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
     const decay = still || fresh ? 0 : (anim ? (phase === 'rising' ? 0.9 : 0.86) : 0.5);
@@ -902,7 +1028,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(PP);
       gl.uniformMatrix4fv(UP.uVP, false, VP); gl.uniform3fv(UP.uEye, cam.e); gl.uniform3fv(UP.uTint, tintArr);
-      gl.uniform1f(UP.uTime, time); gl.uniform1f(UP.uRise, rise); gl.uniform1f(UP.uFly, fly); gl.uniform1f(UP.uStream, stream);
+      gl.uniform1f(UP.uTime, time); gl.uniform1f(UP.uGather, gather); gl.uniform1f(UP.uRise, rise); gl.uniform1f(UP.uFly, fly); gl.uniform1f(UP.uStream, stream);
       gl.uniform1f(UP.uMotion, isReduced() ? 0 : 1); gl.uniform1f(UP.uFog, cam.fog);
       // Size in pixels at one unit away, scaled to the screen; fewer points get a little more size each.
       gl.uniform1f(UP.uSize, (h / 900) * 26 * Math.sqrt(TIERS[2] / Math.max(nDraw, 1)) * 0.55);
@@ -1072,15 +1198,21 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function showPanel(k, on) {
     const panel = $(`pel-${k}`);
     if (!panel) return;
-    panel.hidden = !on; turnT = 0;
+    panel.hidden = !on; turnT = 0; tiltT = 0; hand = false;
+    if (k === 'auditorium') {
+      root.classList.toggle('in-auditorium', on);
+      if (secPanels.auditorium && secPanels.auditorium.plan) secPanels.auditorium.plan.setActive(on);
+    }
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
     } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.stopMotif) {
       Sound.stopMotif();
+      Sound.volume(getSiteVol(getShellAudio()));
     }
     if (on) {
-      panel.querySelector('h3').focus({ preventScroll: true });
+      const h = panel.querySelector('.atl-title, h3');
+      if (h) h.focus({ preventScroll: true });
     }
   }
   let room = null;
@@ -1114,6 +1246,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   function go(k) {
     if (k === 'act1' || k === 'act2') { location.href = `theatre.html#scene-${k === 'act1' ? 1 : 8}`; return; }   // the acts live in the black theatre now
+    if (k === 'auditorium') { location.href = 'auditorium.html'; return; }
     if (exiting || curtain) return;
     if (anim) { queued = k; skip(); return; }   // never swallow a tap made mid-flight: finish the flight, then go
     if (phase === 'plan' && (k === 'act1' || k === 'act2')) { current(k); toWorld(k); return; }   // the stage opens straight from the plan
@@ -1166,7 +1299,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function askGramophone() {
     if (!gramAsk) {
       gramAsk = document.createElement('dialog'); gramAsk.className = 'pel-ask'; gramAsk.setAttribute('aria-labelledby', 'pel-ask-t');
-      gramAsk.innerHTML = `<p id="pel-ask-t">${PIT_UI.gramQ}</p><div class="pel-ask-b"><a class="pel-ask-go" href="gramophone.html" target="_blank" rel="noopener">${PIT_UI.gramGo}</a><button type="button" class="pel-ask-no">${PIT_UI.gramNo}</button></div>`;
+      gramAsk.innerHTML = `<p id="pel-ask-t">${PIT_UI.gramQ}</p><div class="pel-ask-b"><a class="pel-ask-go" href="gramophone.html">${PIT_UI.gramGo}</a><button type="button" class="pel-ask-no">${PIT_UI.gramNo}</button></div>`;
       gramAsk.querySelector('.pel-ask-go').addEventListener('click', () => gramAsk.close());
       gramAsk.querySelector('.pel-ask-no').addEventListener('click', () => gramAsk.close());
       gramAsk.addEventListener('click', (ev) => { if (ev.target === gramAsk) gramAsk.close(); });   // a click outside the box cancels
@@ -1258,13 +1391,21 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
 
   // The page steers the evening: yaw turns the camera round the hall, rise builds it from the plan, sx/sy/k frame it.
-  function tourView({ yaw, rise: r, sx, sy, k }) {
+  function tourView({ yaw, tilt: tl, hand: hd, rise: r, sx, sy, k, gather: g }) {
     if (yaw != null) turnT = yaw;
+    if (tl != null) tiltT = tl;
+    if (hd != null) hand = hd;
+    if (g != null) gather = isReduced() ? 1 : g;
     if (r != null) riseT = r;
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
     need = true;
   }
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  // The house at the end of the evening: the camera stays, only the light moves from room to room.
+  const tourLight = (sec) => { room = sec || null; need = true; tourOn(true); };
+  const tourHot = (sec) => { hot = sec || null; need = true; tourOn(true); };
+  // Where a point of the hall stands on the screen right now (CSS px), for the page's own callouts; null behind the eye.
+  const tourProject = (p) => { const M = VP; if (!M) return null; const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return w > 0 ? [((x / w) * 0.5 + 0.5) * innerWidth, (0.5 - (y / w) * 0.5) * innerHeight] : null; };
+  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, tourProject, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

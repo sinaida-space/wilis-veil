@@ -1391,7 +1391,12 @@ const Sound = (() => {
     if (ctx) { resumeIfAllowed(); return true; }
     let want = null;
     try { want = localStorage.getItem('wv-sound'); } catch (e) { /* storage unavailable */ }
-    if (want !== 'on') return false;
+    let shellAllows = false;
+    try {
+      const sh = window.WVShellAudio || (window.parent && window.parent !== window && window.parent.WVShellAudio);
+      shellAllows = !!(sh && typeof sh.getMuted === 'function' && !sh.getMuted());
+    } catch (e) { /* frame access unavailable */ }
+    if (want !== 'on' && !shellAllows) return false;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {

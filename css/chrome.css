@@ -1,5 +1,7 @@
 /* Header and footer of the reading pages (text, sources, privacy). One look on all three. */
-.wv-top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: calc(10px + env(safe-area-inset-top)) calc(var(--gutter) + env(safe-area-inset-right)) 10px calc(var(--gutter) + env(safe-area-inset-left)); background: rgba(0, 0, 0, 0.92); border-bottom: 1px solid rgba(207, 204, 197, 0.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+:root { --wv-top-h: calc(52px + env(safe-area-inset-top, 0px)); }
+html.in-shell { --wv-top-h: 0px; }
+.wv-top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; min-height: 52px; padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left)); background: rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .wv-top .wv-home { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 8px 0; }
 .wv-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; max-width: none; }
 .wv-top li { margin: 0; font-size: 14px; line-height: 20px; }
@@ -13,7 +15,7 @@
 /* Three parts on the twelve columns: the name (1 to 3), the site map in three even columns (4 to 9), contact (10 to 12).
    Between tablet and laptop the map takes its own row; on a phone everything stacks and the map keeps two columns. */
 .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
-.wv-foot-grid > nav { grid-column: 4 / 10; }
+.wv-foot-grid > nav { grid-column: 4 / 10; min-width: 0; overflow: hidden; }
 .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
 .wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; }
 
@@ -62,12 +64,19 @@
 .doc .mn a { color: var(--pi); text-decoration: none; }
 .doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
 .doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
+.doc .mn-nav h3.mn-h { margin: 0; padding: 8px 0 6px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--pi); }
+.doc .mn-nav ul + h3.mn-h { margin-top: 28px; }
+.mn-a, .mn-links a { transform-origin: left center; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
+.mn-nav:hover .mn-a { opacity: 0.36; }
+.mn-nav:hover .mn-a:hover, .mn-a:focus-visible { opacity: 1; transform: translateX(4px) scale(1.02); transition-delay: 0.02s; }
+.mn-links:hover a { opacity: 0.36; }
+.mn-links:hover a:hover, .mn-links a:focus-visible { opacity: 1; transform: translateX(3px); transition-delay: 0.02s; }
 .doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
-.doc .mn-links a:hover { text-decoration: underline; }
+.doc .mn-links a:hover { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .mn-a, .mn-links a, .mn-nav:hover .mn-a:hover, .mn-links:hover a:hover { transition: none; transform: none; } }
 
 /* One top bar on every page: the lily (it opens a small game) and the wordmark home on the left, Search and Menu on
    the right as two plain words. The contents page (.nv-bar) and the stage pages (.shell) use the same sizes. */
-.wv-top { justify-content: space-between; align-items: center; min-height: 52px; padding-top: env(safe-area-inset-top); padding-bottom: 0; background: rgba(0, 0, 0, 0.9); border-bottom: 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .wv-brand-row { display: flex; align-items: center; gap: 6px; }
 .wv-lily { display: inline-flex; padding: 0; color: var(--paper); background: none; border: 0; cursor: pointer; }
 .wv-lily .lily { transition: transform 0.4s ease; }
@@ -138,6 +147,6 @@ html.sr-open { overflow: hidden; }
 /* A long group of the site map may go on in the next column; its heading never stays behind alone. */
 .wv-map .wv-map-h { break-after: avoid; } .wv-map li li { break-inside: avoid; }
 
-/* The site map in three even columns, each group whole: Story to Machinery, then Versions, Ballet 101 and More, then the Archive. */
-@media (min-width: 673px) { .wv-foot-grid > nav > ul > li:nth-child(5), .wv-foot-grid > nav > ul > li:nth-child(8) { break-before: column; } }
+/* The site map in three even columns, each group whole: Scenes and The 1841 Theatre, then Music, Ballet 101 and Versions & Cast, then Archive and Read. */
+@media (min-width: 673px) { .wv-foot-grid > nav > ul > li:nth-child(3), .wv-foot-grid > nav > ul > li:nth-child(6) { break-before: column; } }
 .wv-foot-grid > nav > ul > li { break-inside: avoid; }

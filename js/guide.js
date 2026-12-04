@@ -21,7 +21,7 @@ const ACT_CARDS = [
 const ORIENT = (coarse) => [
   { target: 'map', text: `The ballet in two acts and 11 scenes. ${coarse ? 'Drag up' : 'Scroll down'} to walk into the picture and back. Next and the dots change the scene; the dots show where you are, and ${coarse ? 'a tap' : 'a click'} on one goes there.` },
   { target: 'point', text: 'Glowing points on the stage open stories. Questions in the walk ask what you think.' },
-  { target: 'chip', text: 'Your Giselle collects your answers. Menu › How this works shows these notes again.' },
+  { target: 'chip', text: 'Menu › How this works shows these notes again.' },
 ];
 const UI = {
   begin: 'Begin', cont: 'Continue', any: (coarse) => (coarse ? 'Tap or swipe up to continue' : 'Scroll, click or press Enter to continue'),

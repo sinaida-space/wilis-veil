@@ -15,11 +15,17 @@ import { soundControl, readVolume } from './sound-ui.js';
 const room = document.querySelector('meta[name="wv-ambient"]')?.content;
 // Lab and Sound are declared (const) by the classic scripts js/sound-lab.js and js/sound.js: global, not window properties.
 const L = typeof Lab !== 'undefined' ? Lab : null, Snd = typeof Sound !== 'undefined' ? Sound : null;
-const LEVEL = 0.5;                                    // quiet: a room heard while reading
+const LEVEL = 0.22;                                    // quiet: a room heard while reading
 
 if (room && L && Snd) {
-  let want = false, started = false, music = null, air = null, timer = 0, mode = '';
-  try { want = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ }
+  const shell = () => {
+    try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
+    catch (e) { return null; }
+  };
+  let want = false, started = false, hadStarted = false, music = null, air = null, timer = 0, mode = '';
+  const sh0 = shell();
+  if (sh0) want = !sh0.getMuted();
+  else { try { want = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ } }
   // Silent until the entry screen is passed: its own clicks choose the mode and must never start the sound.
   const entered = () => { try { return sessionStorage.getItem('wv-entered') === '1'; } catch (e) { return true; } };
 
@@ -87,9 +93,10 @@ if (room && L && Snd) {
   }
 
   function start() {
-    if (started || !want) return;
-    started = true; if (room === 'silence') return;       // nothing to play: no audio context either
-    L.init(); L.volume(LEVEL, 3); update();
+    const sh = shell();
+    if (started || !want || (sh && sh.isOverlayOpen && sh.isOverlayOpen()) || (sh && sh.player && sh.player.isPlaying())) return;
+    started = true; hadStarted = true; if (room === 'silence') return;       // nothing to play: no audio context either
+    L.init(); L.setUser(sh ? sh.getSiteVolume() : readVolume()); L.volume(LEVEL, 3); update();
   }
   function stop() {
     clearTimeout(timer); if (music) music.stop(1); if (air) air.stop(1);
@@ -98,28 +105,58 @@ if (room && L && Snd) {
 
   // The sound control, before Search in the top bar: a speaker and a volume line, as on every page (js/sound-ui.js).
   const bar = document.querySelector('.wv-r, .shell-r');
-  L.setUser(readVolume());
+  L.setUser(want ? (sh0 ? sh0.getSiteVolume() : readVolume()) : 0);
   const ctl = soundControl({
     on: want,
     onToggle: () => {
       want = !want; ctl.show(want);
-      try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ }
+      const sh = shell();
+      if (sh) sh.setMuted(!want);
+      else { try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
+      L.setUser(want ? (sh ? sh.getSiteVolume() : ctl.volume()) : 0);
       want ? start() : stop();
     },
     onVolume: (v) => {
+      const sh = shell();
+      if (sh) sh.setSiteVolume(v);
       L.setUser(v);
-      if (v > 0 && !want) { want = true; try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ } start(); }
+      if (v > 0 && !want) {
+        want = true;
+        if (sh) sh.setMuted(false);
+        else { try { localStorage.setItem('wv-sound', 'on'); } catch (e) { /* storage unavailable */ } }
+        start();
+      }
       ctl.show(want);
     },
   });
   const btn = ctl.el;
   if (bar) bar.prepend(ctl.el);
 
+  addEventListener('wv-audio-master', (e) => {
+    const d = e.detail || {}, sh = shell();
+    if (typeof d.muted === 'boolean') want = !d.muted;
+    const ovOpen = typeof d.overlayOpen === 'boolean' ? d.overlayOpen : !!(sh && sh.isOverlayOpen && sh.isOverlayOpen());
+    const v = typeof d.vol === 'number' ? d.vol : (sh ? sh.getSiteVolume() : ctl.volume());
+    L.setUser(want ? v : 0);
+    ctl.show(want);
+    if (!want || ovOpen) stop();
+    else if (entered() && !(sh && sh.player && sh.player.isPlaying()) && (hadStarted || room === 'quiet')) start();
+  });
+
+  if (sh0 && sh0.player && sh0.player.subscribe) {
+    const unsub = sh0.player.subscribe((st) => {
+      const ovOpen = sh0.isOverlayOpen && sh0.isOverlayOpen();
+      if (st.playing) { if (started) stop(); }
+      else if (want && !ovOpen && entered() && !started && (hadStarted || room === 'quiet')) start();
+    });
+    addEventListener('pagehide', unsub, { once: true });
+  }
+
   addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; ctl.show(want); want ? start() : stop(); });   // the entry screen (js/gate.js)
   for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) { start(); if (started && room === 'quiet') L.init(); } }, { passive: true });   // init() resumes a context the browser held back
   // Sources ('quiet'): do not wait for a tap. With sound on the wind starts as the page shows; if the browser holds the
   // audio context back, the first tap or key above lets it through.
-  if (room === 'quiet' && want && entered()) start();
+  if (room === 'quiet' && want && entered() && !(sh0 && sh0.isOverlayOpen && sh0.isOverlayOpen())) start();
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);

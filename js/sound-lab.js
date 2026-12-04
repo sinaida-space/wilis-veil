@@ -5,6 +5,34 @@
 const Lab = (() => {
   let ctx = null, master = null, noise = null, an = null, user = null, userLevel = 1;   // user: the visitor's volume line
   const live = new Set();                      // running plays: { stop() }
+  const liveChains = new Set();
+  const COND = {
+    clean:  { lp: 11000, drive: 1.0, crush: 0,    wowMul: 0.15, needleMul: 0.3,  clickMul: 0.35 },
+    worn:   { lp: 6500,  drive: 1.2, crush: 0.06, wowMul: 1.0,  needleMul: 1.0,  clickMul: 1.0 },
+    ruined: { lp: 2600,  drive: 2.2, crush: 0.55, wowMul: 2.6,  needleMul: 1.75, clickMul: 1.85 },
+  };
+  let cond = 'worn', needleAmt = 0.55, clicksAmt = 0.35;
+  const driveCurves = {};
+  function getDriveCurve(k) {
+    const key = String(k);
+    if (driveCurves[key]) return driveCurves[key];
+    const c = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) {
+      const x = i / 511.5 - 1;
+      c[i] = k <= 1.001 ? x : Math.tanh(k * x) / Math.tanh(k);
+    }
+    return (driveCurves[key] = c);
+  }
+  let crushCurveBuf = null;
+  function getCrushCurve(steps = 64) {
+    if (crushCurveBuf) return crushCurveBuf;
+    const c = new Float32Array(1024), half = steps / 2;
+    for (let i = 0; i < 1024; i++) {
+      const x = i / 511.5 - 1;
+      c[i] = Math.round(x * half) / half;
+    }
+    return (crushCurveBuf = c);
+  }
 
   function init() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
@@ -193,19 +221,34 @@ const Lab = (() => {
 
   // ---- effect chains: the room and the medium the music reaches us through ----
   function chain(fx) {
-    const input = ctx.createGain(), out = ctx.createGain(), nodes = [input, out], srcs = [], timers = [];
+    const input = ctx.createGain(), out = ctx.createGain(), nodes = [input, out], srcs = [], timers = [], state = { dead: false };
+    const hasVinylCtl = !!(fx.vinyl || fx.vinylCtl), cfg = COND[cond];
+    const vCtl = hasVinylCtl ? { lp: null, driveWs: null, crushDry: null, crushWet: null, wowNodes: [], needleGain: null } : null;
     out.gain.value = fx.level || 1; out.connect(master);
     let node = input;
     const add = (n) => { node.connect(n); node = n; nodes.push(n); return n; };
-    const lfo = (hz, depth, param) => { const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = hz; g.gain.value = depth; l.connect(g).connect(param); l.start(); srcs.push(l); nodes.push(g); };
+    const lfo = (hz, depth, param) => { const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = hz; g.gain.value = depth; l.connect(g).connect(param); l.start(); srcs.push(l); nodes.push(g); return g; };
     if (fx.body) fx.body.forEach(([f, gain, Q]) => { const p = ctx.createBiquadFilter(); p.type = 'peaking'; p.frequency.value = f; p.gain.value = gain; p.Q.value = Q; add(p); });   // a wooden case
-    if (fx.drive) { const ws = ctx.createWaveShaper(), k = fx.drive, c = new Float32Array(1024);
-      for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } ws.curve = c; add(ws); }
+    if (hasVinylCtl) {
+      const ws = ctx.createWaveShaper(); ws.curve = getDriveCurve(cfg.drive); add(ws); vCtl.driveWs = ws;
+    } else if (fx.drive) {
+      const ws = ctx.createWaveShaper(); ws.curve = getDriveCurve(fx.drive); add(ws);
+    }
     { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = fx.hp || 60; add(f); }
-    { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fx.lp || 8000; f.Q.value = 0.5; add(f); }   // nothing harsh up top
+    { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hasVinylCtl ? cfg.lp : (fx.lp || 8000); f.Q.value = 0.5; add(f); if (hasVinylCtl) vCtl.lp = f; }   // nothing harsh up top
+    if (hasVinylCtl) {
+      const cDry = ctx.createGain(), cWet = ctx.createGain(), cWs = ctx.createWaveShaper(), cSum = ctx.createGain();
+      cWs.curve = getCrushCurve(64); cDry.gain.value = 1 - cfg.crush; cWet.gain.value = cfg.crush;
+      node.connect(cDry).connect(cSum); node.connect(cWs).connect(cWet).connect(cSum);
+      nodes.push(cDry, cWet, cWs, cSum); node = cSum;
+      vCtl.crushDry = cDry; vCtl.crushWet = cWet;
+    }
     if (fx.wow || fx.flutter) {               // tape and turntable: the pitch drifts and wobbles
       const dl = add(ctx.createDelay(0.1)); dl.delayTime.value = 0.02;
-      [fx.wow, fx.flutter].filter(Boolean).forEach(([hz, depth]) => lfo(hz, depth, dl.delayTime));
+      [fx.wow, fx.flutter].filter(Boolean).forEach(([hz, depth]) => {
+        const g = lfo(hz, hasVinylCtl ? depth * cfg.wowMul : depth, dl.delayTime);
+        if (hasVinylCtl) vCtl.wowNodes.push({ g, base: depth });
+      });
     }
     if (fx.chorus) {                           // two slowly moving copies, left and right: width and shimmer
       const sum = ctx.createGain(); node.connect(sum); nodes.push(sum);
@@ -227,9 +270,15 @@ const Lab = (() => {
       f.type = 'bandpass'; f.frequency.value = 5000; f.Q.value = 0.4; g.gain.value = 0.006 * fx.hiss; s.connect(f).connect(g).connect(out); s.start(); srcs.push(s); nodes.push(f, g);
     }
     if (fx.rain) rain({ srcs, nodes, timers }, out, fx.rain);
-    if (fx.vinyl) vinyl({ srcs, nodes, timers }, out, fx.vinyl);
+    if (fx.vinyl) vinyl({ srcs, nodes, timers, state }, out, fx.vinyl, vCtl);
     if (fx.air) air({ srcs, nodes }, out, fx.air);
-    const C = { input, out, srcs, timers, kill() { timers.forEach(clearTimeout); srcs.forEach((s) => { try { s.stop(); } catch (e) { /* stopped */ } }); nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } }); } };
+    const C = { input, out, srcs, timers, vCtl, kill() {
+      state.dead = true; liveChains.delete(C);
+      timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
+      srcs.forEach((s) => { try { s.stop(); } catch (e) { /* stopped */ } });
+      nodes.forEach((n) => { try { n.disconnect(); } catch (e) { /* gone */ } });
+    } };
+    if (vCtl) liveChains.add(C);
     return C;
   }
   // Rain at a window: a soft wash, drops on the glass and the sill, gusts now and then.
@@ -248,22 +297,38 @@ const Lab = (() => {
     }, 100));
   }
 
-  // A record's surface: hiss, a dense fine crackle, the odd pop, low rumble, and a swish once per turn (33 1/3 rpm).
-  function vinyl(S, d, v) {
+  // A record's surface: hiss, a dense fine crackle, low rumble, a swish once per turn (33 1/3 rpm), and discrete dust pops.
+  function vinyl(S, d, v, vCtl) {
     const sr = ctx.sampleRate, len = sr * 9, b = ctx.createBuffer(2, len, sr);
     for (let c = 0; c < 2; c++) {
       const x = b.getChannelData(c);
       for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * 0.01;
       for (let k = 0; k < 9 * 140; k++) { const p = Math.floor(Math.random() * len), a = Math.pow(Math.random(), 3) * 0.4, n = Math.floor(rnd(6, 24)); for (let j = 0; j < n && p + j < len; j++) x[p + j] += a * Math.exp(-j / (n / 3)) * (j % 2 ? -1 : 1); }
-      for (let k = 0; k < 7; k++) { const p = Math.floor(Math.random() * len), a = rnd(0.4, 0.9); for (let j = 0; j < 90 && p + j < len; j++) x[p + j] += a * Math.exp(-j / 18) * Math.sin(j / 3); }
     }
+    const needleGain = ctx.createGain();
+    needleGain.gain.value = needleAmt * COND[cond].needleMul;
+    needleGain.connect(d);
+    if (vCtl) vCtl.needleGain = needleGain;
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 6500; hp.type = 'highpass'; hp.frequency.value = 400; g.gain.value = v * 0.35;
-    s.connect(hp).connect(f).connect(g).connect(d);
+    s.connect(hp).connect(f).connect(g).connect(needleGain);
     const r = ctx.createBufferSource(), rf = ctx.createBiquadFilter(), rg = ctx.createGain(); r.buffer = noise; r.loop = true;
-    rf.type = 'lowpass'; rf.frequency.value = 70; rg.gain.value = v * 0.25; r.connect(rf).connect(rg).connect(d);
+    rf.type = 'lowpass'; rf.frequency.value = 70; rg.gain.value = v * 0.25; r.connect(rf).connect(rg).connect(needleGain);
     const turn = ctx.createOscillator(), tg = ctx.createGain(); turn.frequency.value = 0.555; tg.gain.value = v * 0.12; turn.connect(tg).connect(g.gain);
-    [s, r, turn].forEach((x) => { x.start(); S.srcs.push(x); }); S.nodes.push(f, hp, g, rf, rg, tg);
+    [s, r, turn].forEach((x) => { x.start(); S.srcs.push(x); }); S.nodes.push(needleGain, f, hp, g, rf, rg, tg);
+    S.timers.push(setInterval(() => {
+      if ((S.state && S.state.dead) || !ctx || ctx.state !== 'running') return;
+      const eff = clicksAmt * COND[cond].clickMul;
+      if (eff <= 0.001) return;
+      const prob = Math.min(0.92, eff * 0.48);
+      const count = Math.random() < prob ? (eff > 0.85 && Math.random() < 0.35 ? 2 : 1) : 0;
+      for (let i = 0; i < count; i++) {
+        const t = ctx.currentTime + 0.02 + Math.random() * 0.09;
+        const amp = v * (0.14 + 0.55 * Math.min(1.6, eff)) * rnd(0.45, 1.0);
+        burst(d, t, { type: 'bandpass', f: rnd(1500, 4800), Q: rnd(0.8, 2.0), v: amp, a: 0.001, dec: rnd(0.006, 0.018), pan: rnd(-0.6, 0.6) });
+        if (eff > 0.5 && Math.random() < 0.35) burst(d, t, { type: 'lowpass', f: 300, v: amp * 0.35, a: 0.001, dec: 0.025 });
+      }
+    }, 120));
   }
   // Air moving through the room: soft noise whose colour drifts slowly, like a breath of wind in the trees.
   function air(S, d, v) {
@@ -312,23 +377,26 @@ const Lab = (() => {
   // (strings on the inner voices, muted horns, cellos and basses, pizzicato) and each theme keeps its own figure from the
   // score: repeated chords under the love theme, the 6/8 bass and chord under the entrance, harp arpeggios under the Wilis.
   VARI.orch = Object.assign({}, VARI.both, { name: 'Vinyl and stardust, orchestra', note: 'A little faster, and the whole orchestra on Adam’s harmony: strings, horns, bassoon, clarinet, pizzicato, harp and timpani, each theme with its own figure from the score; the tune passes from the oboe to the violins and flute.',
-    slow: 1.6, acc: 'orch', orchMel: true, reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.7, lp: 6500 }) });
+    slow: 1.6, acc: 'orch', orchMel: true, reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.7, lp: 6500, vinylCtl: true }) });
+  VARI.piano = Object.assign({}, VARI.both, { name: 'Vinyl and stardust, piano', note: 'Felt-hammer piano on a worn record, playing Adam’s 1841 piano reduction.',
+    slow: 1.6, lead: 'felt', v: 0.14, acc: 'piano', reps: 45, fx: Object.assign({}, VARI.both.fx, { level: 0.78, lp: 6500, vinylCtl: true }) });
   const BASE = { love: 79, giselle: 79, wilis: 75 };   // the Wilis an octave below the written 8va, in the same range as the others
 
   function arrange(key, id, o = {}) {
     init(); if (!o.keep) stopAll();                 // o.keep: play over what is already sounding
     const A = ARR[id] || VARI[id], T0 = Sound.THEMES[key], one = Sound.MOTIFS[key].phrase || Sound.MOTIFS[key].notes;
+    const rate = o.rpm === 45 ? 1.35 : o.rpm === 78 ? 2.34 : 1;
     // A.reps (seconds): play the passage again, as a ballet number repeats its tune, until it lasts about that long.
-    const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow)))) : 1;
+    const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow / rate)))) : 1;
     const notes = Array.from({ length: reps }, () => one).flat();
     const T = Object.assign({}, T0, { chords: Array.from({ length: reps }, (_, r) => T0.chords.map(([c, t, b]) => [c + r * L1, t, b])).flat() });
     const C = chain(A.fx), bus = C.input, base = BASE[key] ?? T.tonic;   // themes added later fall back to their tonic
     C.t0 = ctx.currentTime + 0.2;
-    const q = T.q * A.slow, L = notes.reduce((a, n) => a + n[1], 0);
+    const q = (T.q * A.slow) / rate, L = notes.reduce((a, n) => a + n[1], 0);
     const wind = A.wind || 0, W0 = L - wind;
     const tm = (b) => { const x = Math.max(0, b - W0); return q * (b + (wind ? 0.9 * x * x / wind : 0)); };   // winding down
     const sag = (b) => (wind && b > W0 ? -45 * Math.pow((b - W0) / wind, 2) : 0);
-    const P = (s) => f435(base + s + A.up), H = (s) => f435(base - 24 + s);
+    const P = (s) => f435(base + s + A.up) * rate, H = (s) => f435(base - 24 + s) * rate;
     const ev = [];
     const th = A.lead === 'theremin' ? theremin(bus, C.t0, A.v) : null;
     if (th) C.srcs.push(...th.srcs);
@@ -378,6 +446,14 @@ const Lab = (() => {
       } else if (A.acc === 'thereminBed') {
         ev.push([tm(c0), (t) => { tones.forEach((x) => VOICE.pad(bus, H(x), t, span, 0.04)); VOICE.sub(bus, H(bass) / 2, t, span, 0.06); }]);
         for (let e = c0, k = 0; e < c1; e += 1, k++) ev.push([tm(e), (t) => VOICE.celesta(pan(bus, k % 2 ? 0.5 : -0.5), H(arp[(k * 2) % 6] + 12), t, 1, 0.03)]);
+      } else if (A.acc === 'piano') {
+        ev.push([tm(c0), (t) => {
+          VOICE.felt(pan(bus, -0.25), H(bass), t, Math.min(span, q * 2), 0.08);
+          tones.forEach((x, j) => VOICE.felt(pan(bus, 0.15 + j * 0.08), H(x + 12), t + 0.012 * j, Math.min(span, q * 1.4), 0.045));
+        }]);
+        for (let e = c0 + 1, k = 1; e < c1; e += 1, k++) {
+          ev.push([tm(e), (t) => VOICE.felt(pan(bus, (k % 2 ? 0.2 : -0.15)), H(arp[k % arp.length] + 12), t, q * 0.85, 0.036)]);
+        }
       } else if (A.acc === 'orch') {
         const lo = ctx.createStereoPanner(), hi = ctx.createStereoPanner(); lo.pan.value = 0.35; hi.pan.value = -0.35; lo.connect(bus); hi.connect(bus);
         ev.push([tm(c0), (t) => {
@@ -411,8 +487,18 @@ const Lab = (() => {
     });
     const tail = A.vinyl ? 12 : 6;
     if (A.vinyl) {
-      ev.push([0, (t) => { tone(bus, 55, t - 0.1, { a: 0.002, dec: 0.12, v: 0.08, glide: [90, 0.03] }); grains(bus, t - 0.1, 0.25, { f: 3000, Q: 0.8, v: 0.05, rate: 120, shape: false }); }]);   // the needle drops
-      for (let k = 0; k < 5; k++) ev.push([tm(L) + 3 + k * 1.8, (t) => { burst(bus, t, { f: 2000, Q: 0.8, v: 0.06, dec: 0.012 }); burst(bus, t, { type: 'lowpass', f: 300, v: 0.04, a: 0.05, dec: 0.4 }); }]);   // the run-out groove
+      ev.push([0, (t) => {
+        const nMul = needleAmt * COND[cond].needleMul, cMul = clicksAmt * COND[cond].clickMul;
+        const thumpV = 0.08 * (nMul / 0.55);
+        const scratchV = 0.05 * ((0.6 * nMul + 0.4 * cMul) / 0.47);
+        if (thumpV > 0.001) tone(bus, 55, t - 0.1, { a: 0.002, dec: 0.12, v: thumpV, glide: [90, 0.03] });
+        if (scratchV > 0.001) grains(bus, t - 0.1, 0.25, { f: 3000, Q: 0.8, v: scratchV, rate: 120, shape: false });
+      }]);   // the needle drops
+      for (let k = 0; k < 5; k++) ev.push([tm(L) + 3 + k * 1.8, (t) => {
+        const cMul = clicksAmt * COND[cond].clickMul, nMul = needleAmt * COND[cond].needleMul;
+        if (cMul > 0.001) burst(bus, t, { f: 2000, Q: 0.8, v: 0.06 * (cMul / 0.35), dec: 0.012 });
+        if (nMul > 0.001) burst(bus, t, { type: 'lowpass', f: 300, v: 0.04 * (nMul / 0.55), a: 0.05, dec: 0.4 });
+      }]);   // the run-out groove
     }
     ev.push([tm(L) + tail, () => {}]);             // the tail rings out before the play ends
     const p = play(ev.map(([t, fn]) => [Math.max(0, t), fn]), C);
@@ -802,8 +888,38 @@ const Lab = (() => {
   function volume(v, t = 0.8) { init(); master.gain.setTargetAtTime(v, ctx.currentTime, t / 3); }
   // The visitor's volume (the line in the top bar, 0..1): kept until the sound starts, so it never opens audio by itself.
   function setUser(v) { userLevel = Math.min(1, Math.max(0, +v || 0)); if (user) user.gain.setTargetAtTime(userLevel, ctx.currentTime, 0.05); }
+  function applyVinylLive() {
+    if (!ctx) return;
+    const t = ctx.currentTime, tc = 0.06, cfg = COND[cond];
+    liveChains.forEach((C) => {
+      const v = C.vCtl;
+      if (!v) return;
+      if (v.lp) v.lp.frequency.setTargetAtTime(cfg.lp, t, tc);
+      if (v.driveWs) v.driveWs.curve = getDriveCurve(cfg.drive);
+      if (v.crushDry) v.crushDry.gain.setTargetAtTime(1 - cfg.crush, t, tc);
+      if (v.crushWet) v.crushWet.gain.setTargetAtTime(cfg.crush, t, tc);
+      v.wowNodes.forEach(({ g, base }) => g.gain.setTargetAtTime(base * cfg.wowMul, t, tc));
+      if (v.needleGain) v.needleGain.gain.setTargetAtTime(needleAmt * cfg.needleMul, t, tc);
+    });
+  }
+  function setCondition(mode) {
+    if (!COND[mode]) return cond;
+    cond = mode;
+    applyVinylLive();
+    return cond;
+  }
+  function setNeedle(v) {
+    needleAmt = Math.min(1, Math.max(0, +v || 0));
+    applyVinylLive();
+    return needleAmt;
+  }
+  function setClicks(v) {
+    clicksAmt = Math.min(1, Math.max(0, +v || 0));
+    return clicksAmt;
+  }
+  function getVinylState() { return { condition: cond, needle: needleAmt, clicks: clicksAmt }; }
   function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
-  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, suspend };
+  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, suspend, setCondition, setNeedle, setClicks, getVinylState };
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

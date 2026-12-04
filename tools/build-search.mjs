@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { CONCEPTS } from '../js/search-concepts.js';
 import { SECTIONS } from '../js/sections.js';
 import { LAYERS } from '../js/layers.js';
+import { CHARACTERS } from '../js/through-veil-data.js';
 import { words } from '../js/search-text.js';
 
 const root = new URL('../', import.meta.url);
@@ -19,31 +20,44 @@ const vsrc = read('js/versions.js');
 const vArr = vsrc.slice(vsrc.indexOf('export const VERSIONS = [') + 'export const VERSIONS = '.length, vsrc.indexOf('\n];', vsrc.indexOf('export const VERSIONS')) + 2);
 const VERSIONS = new Function('W', 'NB', 'nb', `return ${vArr};`)((t, u) => ({ t, u }), ' ', (s) => s);
 
-const ROOM = { auditorium: 'Auditorium', street: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
+const ROOM = { auditorium: 'Auditorium', street: 'Rue Le Peletier', backstage: 'Stage machinery', pit: 'Orchestra pit' };
 const ROOMKEY = { street: 'rue' };
 const docs = [];
 const add = (d) => { if (d.x && d.x.length > 40) docs.push(d); };
 
 for (const s of SECTIONS) for (const sp of s.spreads) {
-  const ch = { pit: 'music', backstage: 'machinery' }[s.id] || 'premiere', head = { music: 'The music', machinery: 'Machinery', premiere: 'The premiere' }[ch];
+  const ch = s.id === 'pit' ? 'music' : 'premiere', head = ch === 'music' ? 'Music' : 'The 1841 Theatre';
   add({ t: sp.h, w: `${head} · ${ROOM[s.id] || s.title}`, ch, href: `walk.html#${ROOMKEY[s.id] || s.id}`, x: strip(sp.body) });
 }
 const actName = ['Act I', 'Act II'];
 for (const l of LAYERS) {
   const sc = (l.scenes && l.scenes.length ? l.scenes[0] : 0) + 1;
-  add({ t: l.title, w: `The story · ${actName[(l.act || 1) - 1]}, scene ${sc}`, ch: 'story', href: `theatre.html#scene-${sc}`, x: strip(l.body || '') });
+  add({ t: l.title, w: `Scenes · ${actName[(l.act || 1) - 1]}, scene ${sc}`, ch: 'scenes', href: `theatre.html#scene-${sc}`, x: strip(l.body || '') });
 }
 for (const v of VERSIONS) {
-  add({ t: `${v.name}, ${v.year}`, w: `Versions · ${v.place || 'All versions'}`, ch: 'versions', href: `versions.html#${v.id}`, x: strip([v.maker, v.why, v.symbols, v.design].filter(Boolean).join(' ')) });
+  add({ t: `${v.name}, ${v.year}`, w: `Versions & Cast · ${v.place || 'All versions'}`, ch: 'versions', href: `versions.html#${v.id}`, x: strip([v.maker, v.why, v.symbols, v.design].filter(Boolean).join(' ')) });
 }
-// Long pages: one entry per h2 section (another.html) or per evening step (ballet-101.html).
+for (const c of CHARACTERS) {
+  add({ t: c.name, w: 'Versions & Cast · Through the Veil', ch: 'versions', href: `through-the-veil.html#${c.id}`, x: strip([c.note, c.x.lo, c.x.hi, c.y.lo, c.y.hi, ...c.places.map((p) => `${p.v} ${p.why}`)].join(' ')) });
+}
+const gram = read('gramophone.html');
+const gramMain = (gram.match(/<main[^>]*>([\s\S]*?)<\/main>/) || ['', ''])[1];
+const motifNames = [...read('js/sound.js').matchAll(/name:\s*'([^']+)'/g)].map((m) => m[1]);
+add({ t: 'The gramophone', w: 'Music · The gramophone', ch: 'music', href: 'gramophone.html', x: `${strip(gramMain)} ${motifNames.join('. ')}` });
+
+// Long pages: one entry per h2 section (another.html, sources.html) or per evening step (ballet-101.html, giselles.html).
 const another = read('another.html');
 for (const m of another.matchAll(/<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2|<\/main>)/g)) {
-  add({ t: strip(m[2]), w: 'Readings · From the other side', ch: 'readings', href: `another.html#${m[1]}`, x: strip(m[3]) });
+  add({ t: strip(m[2]), w: 'Archive · From the other side', ch: 'readings', href: `another.html#${m[1]}`, x: strip(m[3]) });
+}
+const sources = read('sources.html');
+for (const m of sources.matchAll(/<h2([^>]*)>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2|<\/main>)/g)) {
+  const id = (m[1].match(/id="([^"]+)"/) || [])[1];
+  add({ t: strip(m[2]), w: 'Archive · Sources', ch: 'readings', href: id ? `sources.html#${id}` : 'sources.html', x: strip(m[3]) });
 }
 const giselles = read('giselles.html');
 for (const m of giselles.matchAll(/<li class="ev-step" id="([^"]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<li class="ev-step"|<\/ol>)/g)) {
-  add({ t: strip(m[2]), w: 'Readings · The Giselles', ch: 'readings', href: `giselles.html#${m[1]}`, x: strip(m[3]) });
+  add({ t: strip(m[2]), w: 'Versions & Cast · The Giselles', ch: 'versions', href: `giselles.html#${m[1]}`, x: strip(m[3]) });
 }
 const b101 = read('ballet-101.html');
 for (const m of b101.matchAll(/<li class="ev-step" id="([^"]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<li class="ev-step"|<\/ol>)/g)) {
