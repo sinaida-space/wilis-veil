@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wili’s Veil</title>
-<meta name="description" content="An interactive site about Giselle, from the 1841 Paris premiere to the versions that came after.">
+<meta name="description" content="Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
 <!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sinaida.eu">
 <meta property="og:title" content="Wili’s Veil · Sinaida Krivchenko">
-<meta property="og:description" content="An interactive site about Giselle, from the 1841 Paris premiere to the versions that came after.">
+<meta property="og:description" content="Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.">
 <meta property="og:url" content="https://sinaida-space.github.io/wilis-veil/">
 <meta property="og:image" content="https://sinaida-space.github.io/wilis-veil/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,16 +33,16 @@
 <body>
 <header class="nv-bar">
   <div class="nv-brand"><button type="button" class="nv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="nv-mark" href="index.html">Wili’s&#8202;Veil</a></div>
-  <p class="nv-here" aria-live="polite"></p>
-  <div class="nv-r"><div class="gx-snd nv-snd"><button type="button" class="nv-sound off" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="nv-vol" type="range" min="0" max="100" step="1" value="50" aria-label="Volume"></div><button type="button" class="nv-btn nv-search" aria-keyshortcuts="/">Search<kbd aria-hidden="true">/</kbd></button><button type="button" class="nv-btn nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button></div>
+  <button type="button" class="nv-here" aria-live="polite" title="Open chapter index"></button>
+  <div class="nv-r"><button type="button" class="nv-btn nv-deck" aria-pressed="false" title="Gramophone player"><span class="nv-deck-led" aria-hidden="true"></span><span class="nv-deck-t">Player</span></button><div class="gx-snd nv-snd"><button type="button" class="nv-sound off" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="nv-vol" type="range" min="0" max="100" step="1" value="35" aria-label="Volume"></div><button type="button" class="nv-btn nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button></div>
 </header>
 <iframe class="nv-page" title="Page"></iframe>
+<aside class="nv-player" id="nv-player" hidden aria-label="Gramophone player"></aside>
 <div class="gx nv-ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
   <div class="gx-in">
     <div class="gx-top">
       <div class="gx-brand"><button type="button" class="nv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><p class="gx-mark" id="ov-title" tabindex="-1" data-first>Wili’s&#8202;Veil</p></div>
-      <form class="gx-search" role="search" action="#"><label for="fg-q" class="vh">Search the guide by topic</label><input id="fg-q" type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-controls="fg-res"></form>
-      <div class="gx-snd"><button type="button" class="gx-sound" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="gx-vol" type="range" min="0" max="100" step="1" value="50" aria-label="Volume"><svg class="gx-loud" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path d="M15 10a3 3 0 0 1 0 4M17.5 7.5a6.5 6.5 0 0 1 0 9M20 5a10 10 0 0 1 0 14"/></svg></div>
+      <div class="gx-snd"><button type="button" class="gx-sound" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="gx-vol" type="range" min="0" max="100" step="1" value="35" aria-label="Volume"><svg class="gx-loud" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path d="M15 10a3 3 0 0 1 0 4M17.5 7.5a6.5 6.5 0 0 1 0 9M20 5a10 10 0 0 1 0 14"/></svg></div>
       <button type="button" class="gx-menu nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button>
     </div>
     <div class="gx-fig"><canvas class="fg-cv" aria-hidden="true"></canvas><img class="ci-img" alt="" hidden></div>
@@ -51,18 +51,17 @@
     <div class="gx-main">
       <p class="gx-intro">Giselle was first danced here, in&nbsp;the Salle Le&nbsp;Peletier, on&nbsp;28&nbsp;June&nbsp;1841. Each room opens a&nbsp;part of&nbsp;the&nbsp;story.</p>
       <ol class="gx-list"></ol>
-      <div class="fg-found" hidden><p class="fg-count" aria-live="polite"></p><ol class="fg-res" id="fg-res"></ol></div>
     </div>
   </div>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
-      <p>An interactive guide to&nbsp;the ballet Giselle: its&nbsp;story, its&nbsp;1841 premiere and&nbsp;its&nbsp;versions.</p>
+      <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
       <p class="wv-ver">Version 26.11.27</p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Story</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">Premiere</span><ul><li><a href="walk.html#hall">Le Peletier</a></li><li><a href="walk.html#auditorium">Auditorium</a></li></ul></li><li><span class="wv-map-h">Music</span><ul><li><a href="walk.html#pit">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">Machinery</span><ul><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">Guide</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">More</span><ul><li><a href="walk.html#yours">Your Giselle</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li><li><span class="wv-map-h">Archive</span><ul><li><a href="walk.html#essay-gautier-letter">Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays</a></li><li><a href="walk.html#archive">Hypotheses</a></li><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li><li><a href="sources.html">Sources</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet&nbsp;101</span><ul><li><a href="ballet-101.html">Ballet&nbsp;101</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The&nbsp;Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">1841&nbsp;Premiere</span><ul><li><a href="walk.html#hall">Salle Le&nbsp;Peletier</a></li><li><a href="auditorium.html">Auditorium &amp;&nbsp;Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Versions &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Research &amp;&nbsp;Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays &amp;&nbsp;Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942&nbsp;book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -79,24 +78,39 @@
     <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
     <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
     <nav class="mn-nav" aria-label="Main">
-      <h3 class="mn-h">Chapters</h3>
+      <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html#scene-1">Story <span class="mn-sub">· The&nbsp;village, then the&nbsp;forest</span></a></li>
-          <li><a class="mn-a" href="walk.html#hall">Premiere <span class="mn-sub">· Paris, 28&nbsp;June&nbsp;1841</span></a></li>
-          <li><a class="mn-a" href="walk.html#pit">Music <span class="mn-sub">· Adolphe Adam’s score</span></a></li>
-          <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-          <li><a class="mn-a" href="walk.html#backstage">Machinery <span class="mn-sub">· How the stage worked</span></a></li>
-          <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· How a&nbsp;ballet is&nbsp;built</span></a></li><li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
       </ul>
-      <h3 class="mn-h">The walk</h3>
+      <h3 class="mn-h">Scenes</h3>
       <ul>
-          <li><a class="mn-a" href="theatre.html">The walk <span class="mn-sub">· Every star holds a&nbsp;note</span></a></li>
-          <li><a class="mn-a" href="walk.html#yours">Your Giselle <span class="mn-sub">· Your answers, kept on&nbsp;this device</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-1">Act&nbsp;I <span class="mn-sub">· The&nbsp;village</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-8">Act&nbsp;II <span class="mn-sub">· The&nbsp;forest</span></a></li>
       </ul>
-      <h3 class="mn-h">Readings</h3>
+      <h3 class="mn-h">The&nbsp;Score</h3>
       <ul>
-          <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-          <li><a class="mn-a" href="walk.html#archive">Essays <span class="mn-sub">· Books, essays and&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+      </ul>
+      <h3 class="mn-h">1841&nbsp;Premiere</h3>
+      <ul>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le&nbsp;Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">Auditorium &amp;&nbsp;Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+      </ul>
+      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
+      <ul>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today in&nbsp;one&nbsp;turn</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the&nbsp;Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="giselles.html">The&nbsp;Giselles <span class="mn-sub">· First Giselles of&nbsp;nine&nbsp;cities</span></a></li>
+      </ul>
+      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
+      <ul>
+        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Essays &amp;&nbsp;Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942&nbsp;book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -117,6 +131,7 @@
   </div>
 </div>
 <script src="js/sound.js"></script>
+<script src="js/sound-lab.js"></script>
 <script type="module" src="js/nav-g.js"></script>
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">

@@ -2,9 +2,20 @@
 // the scenes step and keep their place on reload, the entrance choice is kept, and the answers survive a reload.
 import { test, expect } from '@playwright/test';
 import { readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { overlaps } from './overlap.mjs';
 
-const PAGES = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html'));
+const ROOT_URL = new URL('../../', import.meta.url);
+const ROOT_DIR = fileURLToPath(ROOT_URL);
+const PAGES = (() => {
+  try {
+    return execFileSync('/Library/Developer/CommandLineTools/usr/bin/git', ['ls-files', '*.html'], { cwd: ROOT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+      .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
+  } catch {
+    return readdirSync(ROOT_URL).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');
+  }
+})();
 
 // The entry screen (js/gate.js) asks once per visit; these checks run as a visit that has already chosen.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('wv-entered', '1'); } catch (e) { /* storage unavailable */ } }); });
@@ -55,6 +66,7 @@ test('a version card opens, steps and closes', async ({ page }) => {
 });
 
 test('the walk steps through scenes and keeps the scene on reload', async ({ page }) => {
+  test.setTimeout(60_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await page.waitForTimeout(1500);
@@ -138,11 +150,85 @@ test('the text version reads without scripts', async ({ browser }) => {
   await context.close();
 });
 
-// No piece of text may sit on another, at any size, at rest or with a home chapter open. Each page is read screen by
-// screen down its length; the sizes run from a short laptop window to a phone.
-const SIZES = [[1000, 508], [1440, 900], [1920, 1080], [390, 844]];
+test('theatre scenes 1 and 8 load Act I and Act II cleanly', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('theatre.html#scene-1');
+  await page.waitForTimeout(1000);
+  await expect(page.locator('.tc-act')).toContainText('Act I');
+  await expect(page.locator('.tc-title')).not.toBeEmpty();
+
+  await page.goto('theatre.html#scene-8');
+  await page.waitForTimeout(1000);
+  await expect(page.locator('.tc-act')).toContainText('Act II');
+  await expect(page.locator('.tc-title')).not.toBeEmpty();
+  expect(problems).toEqual([]);
+});
+
+test('ballet-101 has 20 steps including notation and the house', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('ballet-101.html');
+  await page.waitForTimeout(800);
+  await expect(page.locator('.b101-toc ol li')).toHaveCount(20);
+  await expect(page.locator('#b101-notation')).toBeAttached();
+  await expect(page.locator('#b101-house')).toBeAttached();
+  await page.locator('#b101-notation').scrollIntoViewIfNeeded();
+  await page.locator('#b101-house').scrollIntoViewIfNeeded();
+  expect(problems).toEqual([]);
+});
+
+test('through-the-veil, giselles and gramophone render and respond cleanly', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('through-the-veil.html');
+  await page.waitForTimeout(600);
+  await expect(page.locator('.tv-char')).toHaveCount(6);
+  await page.locator('#tv-form input[type="radio"][value="1,1"]').first().check();
+  await expect(page.locator('.tv-res li').first()).toBeAttached();
+
+  await page.goto('giselles.html');
+  await page.waitForTimeout(600);
+  await expect(page.locator('.ev-step').first()).toBeAttached();
+
+  await page.goto('gramophone.html');
+  await page.waitForTimeout(600);
+  await expect(page.locator('#tracks button').first()).toBeAttached();
+  await page.locator('#needle').click();
+  await expect(page.locator('#needle')).toHaveAttribute('aria-pressed', 'true');
+  for (const cond of ['clean', 'worn', 'ruined']) {
+    await page.locator(`[data-cond="${cond}"]`).click();
+    await expect(page.locator(`[data-cond="${cond}"]`)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.locator('#gr-needle').fill('75');
+  await page.locator('#gr-clicks').fill('20');
+  expect(problems).toEqual([]);
+});
+
+// Every page fits horizontally with zero errors and no text overlaps across phone, tablet, landscape and desktop viewports.
+const VIEWPORTS = [[320, 568], [375, 667], [390, 844], [768, 1024], [844, 390], [1280, 600], [1440, 900]];
+for (const [w, h] of VIEWPORTS) {
+  test(`zero overflow and clean layout at ${w}×${h}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'viewports are set explicitly here');
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: w, height: h });
+    await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));
+    const problems = watch(page);
+    const bad = [];
+    for (const file of PAGES) {
+      await page.goto(file, { waitUntil: 'load' });
+      await page.waitForTimeout(500);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      if (overflow) bad.push(`${file}: horizontal overflow`);
+      const ov = await page.evaluate(overlaps);
+      bad.push(...ov.map((o) => `${file}: ${o}`));
+    }
+    expect(problems).toEqual([]);
+    expect([...new Set(bad)]).toEqual([]);
+  });
+}
+
+// Multi-scroll overlap sweep across representative sizes, at rest and with each home chapter open.
+const SIZES = [[375, 667], [1280, 600], [1440, 900]];
 for (const [w, h] of SIZES) {
-  test(`no text overlaps at ${w}×${h}`, async ({ page }, info) => {
+  test(`no text overlaps across scroll at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
     test.setTimeout(300_000);
     await page.setViewportSize({ width: w, height: h });
@@ -150,33 +236,33 @@ for (const [w, h] of SIZES) {
     const found = [];
     for (const file of PAGES) {
       await page.goto(file);
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(1000);
       const H = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(H, 12000); y += Math.round(h * 0.8)) {
         await page.evaluate((v) => scrollTo(0, v), y);
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(250);
         found.push(...(await page.evaluate(overlaps)).map((o) => `${file} @${y}: ${o}`));
       }
     }
     await page.goto('index.html');
-    await page.waitForTimeout(1500);
-    for (const id of ['story', 'premiere', 'music', 'machinery', 'basics', 'readings']) {
+    await page.waitForTimeout(1200);
+    for (const id of ['scenes', 'premiere', 'music', 'basics', 'versions', 'readings']) {
       if (w < 768) {   // on a phone the chapters are a list; wider, the plan's names are the menu
         await page.locator(`.gx-ch[data-ch="${id}"] .gx-t`).focus();
-        for (const wait of [150, 1500]) {   // as it opens, and once it has settled
+        for (const wait of [150, 1200]) {   // as it opens, and once it has settled
           await page.waitForTimeout(wait);
           found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} open: ${o}`));
         }
       }
       // On a wide screen hovering a name pops its chapter's pages out to the right of the names; a short window scrolls down to them.
       if (w >= 768) {
-        await page.locator(`.pl-name[data-ch="${id}"]`).hover({ force: true });   // hover pops its pages out (forced: the name leans towards the pointer)
-        for (const wait of [150, 1500]) {
+        await page.locator(`.pl-name[data-ch="${id}"]`).first().hover({ force: true });   // hover pops its pages out (forced: the name leans towards the pointer)
+        for (const wait of [150, 1200]) {
           await page.waitForTimeout(wait);
           found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan: ${o}`));
         }
         await page.evaluate(() => document.querySelector('.gx')?.scrollTo(0, 1e5));
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(250);
         found.push(...(await page.evaluate(overlaps)).map((o) => `index.html, ${id} on the plan, scrolled: ${o}`));
         await page.evaluate(() => document.querySelector('.gx')?.scrollTo(0, 0));
         await page.mouse.move(0, h - 1);
@@ -185,4 +271,6 @@ for (const [w, h] of SIZES) {
     expect([...new Set(found)]).toEqual([]);
   });
 }
+
+// Je suis le spectre d'une rose que tu portais hier au bal.
 

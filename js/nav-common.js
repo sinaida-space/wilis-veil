@@ -18,6 +18,7 @@ export function setup(opts) {
   });
   wireLinks(el, frame.go, () => ov.close());
   if (openBtn) openBtn.addEventListener('click', () => ov.open(openBtn));
+  if (hereEl) hereEl.addEventListener('click', () => ov.open(hereEl));
   $('.nv-mark').addEventListener('click', (e) => { e.preventDefault(); ov.open(); });
   const search = opts.ownSearch ? null : initSearch({ go: (h) => { frame.go(h); if (ov.isOpen) ov.close(); }, openers: [...document.querySelectorAll('.nv-search')] });
   // Opened without a page: the index is the start. The first draw waits a frame so the variant can set up.

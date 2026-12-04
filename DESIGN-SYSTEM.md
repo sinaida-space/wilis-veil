@@ -2,7 +2,7 @@
 
 Wili’s Veil follows Armin Hofmann’s poster for Giselle (Basel, 1959): a black ground, a light grotesque set large, the title as the main event, small details beside it and one soft image glowing to the right. The pages that hold text follow the Swiss magazine page of the same school: paper and ink on a 12-column grid with thin rules.
 
-The poster is an icon of graphic design then and now: its title is set in Akzidenz-Grotesk, and Poster House calls it perhaps Hofmann’s most enduring poster. MoMA holds a copy ([moma.org/collection/works/6775](https://www.moma.org/collection/works/6775)); sources are listed under Design on `sources.html`.
+The poster is an icon of graphic design then and now: its title is set in Akzidenz-Grotesk, and Poster House calls it perhaps Hofmann’s most enduring poster. MoMA holds a copy ([moma.org/collection/works/6775](https://www.moma.org/collection/works/6775)); sources are listed under Design on the sources page (`sources.html`).
 
 Every value below lives in `css/tokens.css`. `css/main.css` imports that file and uses only its variables. A new colour, size or font starts as a token there, with a line in this document.
 
@@ -17,10 +17,10 @@ Light stays light on the night ground: prints are set in negative, their line
 
 ## Type
 
-- One family: Inter (variable, self-hosted in `fonts/`, SIL Open Font License). The switch is `--font`.
+- One family: Inter (variable, self-hosted in `fonts/`, SIL Open Font License), switched via the `--font` token.
 - The title runs up the left edge, rotated, weight 900, letter-spacing −0.05em, line-height 0.8. Its size `--T` fills the height that is free; pages with a long title fit `--T` to the text.
 - Details beside the title: 20/28 px, weight 500 (`.lede`).
-- Furniture (header, footer, credits): `--small` 13/18 px, weight 500, in `--silver`.
+- Furniture (header, footer, credits): `--small` 13/18 px, weight 500, set in the `--silver` tone.
 - Large figures in tables and scores (years, acts): weight 800, letter-spacing −0.055em, line-height 0.85.
 - Sentence case everywhere. Curly quotes, non-breaking spaces after short words, no widows (the project’s typography rules).
 
@@ -47,7 +47,7 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 
 ## Images
 
-- Only public-domain or CC0 images, credited with the holding institution on `sources.html`.
+- Only public-domain or CC0 images, credited with the holding institution on the sources page (`sources.html`).
 - On the night ground images are made of points of light from the image itself, with its depth map; never a flat photo on black.
 - No generated images.
 
@@ -62,7 +62,7 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 ## Pages and chrome
 
 - `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
-- Every page carries the same top bar: the lily (it opens the Pairs game) and the wordmark home on the left; Search and Menu on the right as two quiet pills. The stage pages (the walk, Through the veil) keep their scene controls in the same bar. The Menu sheet is the same everywhere: chapters, the walk, readings, then the reading links. Behaviour in `js/wings.js` and `js/site-search.js`, styles in `css/chrome.css`.
+- Every page carries the same top bar: the lily (it opens the Pairs game) and the wordmark home on the left; Search and Menu on the right as two quiet pills. The stage pages (the walk, Scenes) keep their scene controls in the same bar. The Menu sheet is the same everywhere: chapters, the walk, readings, then the reading links. Behaviour lives inside `js/wings.js` and `js/site-search.js`, styles inside `css/chrome.css` rules.
 - Search by meaning is on every page: the Search pill or the `/` key.
 - Poster pages (contents, Ballet 101, Versions, the gramophone, the struck set) set the title up the left edge, one column per line (`.v-title`). Long reading pages (From the other side, Sources, Read as text, Privacy) set it across the top in the printed dot texture (`.print`). Phones set every title across the top.
 - Lists carry no numbers such as 01, 02, 03. The current item carries a small square.
