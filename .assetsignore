@@ -1,0 +1,27 @@
+# Kept out of Cloudflare Workers Static Assets
+tools
+.claude
+.git
+.github
+.worktrees
+.wrangler
+wrangler.jsonc
+worker.js
+.assetsignore
+.gitignore
+.DS_Store
+CNAME
+dither-demo.html
+DESIGN-SYSTEM.md
+README.md
+*.pdf
+giselle-cover.png
+github_*.png
+sinaida-giselle-*.jpg
+*.mp4
+giselle_mj
+lab
+review
+theaters_sinaida
+archive/raw
+assets/stage-src

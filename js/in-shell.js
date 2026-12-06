@@ -5,7 +5,7 @@
     if (window.top !== window.self || navigator.webdriver) return;
     var page = location.pathname.split('/').pop() || 'index.html';
     if (/^(index|privacy|text|404)\.html$/.test(page)) return;   // the entry screen links to privacy and the plain text: they open as they are
-    location.replace('index.html?p=' + encodeURIComponent(page + location.search + location.hash));
+    location.replace('index.html?p=' + encodeURIComponent(page + location.hash));
   } catch (e) { /* a page that cannot see its frame simply shows itself */ }
 })();
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)
