@@ -6,7 +6,7 @@ A site about the ballet Giselle by Sinaida Krivchenko ([sinaida.eu](https://s
 
 Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.
 
-Open it here: [sinaida-space.github.io/wilis-veil](https://sinaida-space.github.io/wilis-veil/)
+Open it here: [wilis-veil.sinaida.eu](https://wilis-veil.sinaida.eu/)
 
 ## How it is made
 

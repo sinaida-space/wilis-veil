@@ -39,4 +39,4 @@ User-agent: Applebot-Extended
 Disallow: /
 
 # Base URL: see index.html.
-Sitemap: https://sinaida-space.github.io/wilis-veil/sitemap.xml
+Sitemap: https://wilis-veil.sinaida.eu/sitemap.xml
