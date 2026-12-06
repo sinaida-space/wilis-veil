@@ -32,7 +32,7 @@ export const CHAPTERS = [
     items: [
       { t: 'Versions', s: 'From 1841 to&nbsp;today in&nbsp;one&nbsp;turn', href: 'versions.html' },
       { t: 'Through the Veil', s: 'Six characters across&nbsp;versions', href: 'through-the-veil.html' },
-      { t: 'The Giselles', s: 'First Giselles of&nbsp;nine&nbsp;cities', href: 'giselles.html' },
+      { t: 'The Giselles', s: 'Dancers who shaped&nbsp;Giselle', href: 'giselles.html' },
     ] },
   { id: 'readings', title: 'Research & Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
     items: [
@@ -95,7 +95,7 @@ export const PAGES = [
   { ch: 'premiere', t: 'The lost theatre', s: 'Rue Le Peletier', href: 'walk.html#rue', pic: ART('archive/peletier/1875-leymonnerye-ruines-opera.webp', 1483, 1600, 'Ruins of the Opéra in rue Le Peletier, March 1875, drawing by Léon Leymonnerye. Musée Carnavalet, D.8021(1350). CC0') },
   { ch: 'versions', t: 'Versions', s: 'From 1841 to today in one turn', href: 'versions.html', pic: ART('assets/media/ver-grisi.webp', 720, 1013, 'Carlotta Grisi as Giselle, print by A. E. Chalon and J. H. Robinson, 1844–45. New York Public Library, b12149132. Public domain (published 1840s; faithful scan)') },
   { ch: 'versions', t: 'Through the Veil', s: 'Six characters across versions', href: 'through-the-veil.html', pic: ART('archive/1842-fitzjames-mabille-giselle-lithograph-nypl.webp', 899, 1200, 'Nathalie Fitzjames and Auguste Mabille in Giselle, lithograph, 1842. New York Public Library') },
-  { ch: 'versions', t: 'The Giselles', s: 'First Giselles of nine cities', href: 'giselles.html', pic: ART('archive/clean/1841-grisi-petipa-pas-des-vendanges-nypl-5243494.webp', 941, 1200, 'Carlotta Grisi and Petipa in the pas des vendanges from Giselle, a lithograph by Victor Coindre, 1840 to 1849. New York Public Library, b12149133. Public domain (published 1840s; faithful scan)') },
+  { ch: 'versions', t: 'The Giselles', s: 'Dancers who shaped Giselle', href: 'giselles.html', pic: ART('archive/clean/1841-grisi-petipa-pas-des-vendanges-nypl-5243494.webp', 941, 1200, 'Carlotta Grisi and Petipa in the pas des vendanges from Giselle, a lithograph by Victor Coindre, 1840 to 1849. New York Public Library, b12149133. Public domain (published 1840s; faithful scan)') },
   { ch: 'readings', t: 'From the other side', s: 'Who tells the story', href: 'another.html', pic: ART('archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp', 879, 1200, 'Carlotta Grisi in Giselle, 1845. New York Public Library, b12158838. Public domain (published 1845; faithful scan)') },
   { ch: 'readings', t: 'Essays', s: 'Archive', href: 'walk.html#archive', pic: ART('archive/1836-die-willy-lyser-nypl.webp', 759, 504, 'Die Willy, Johann Peter Lyser, 1836. New York Public Library. Public domain (published 1836; faithful scan)') },
   { ch: 'basics', t: 'Ballet 101', s: 'An evening at the ballet', href: 'ballet-101.html', pic: ART('archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp', 1111, 1200, 'Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art') },
