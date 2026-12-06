@@ -1,6 +1,6 @@
 /* TEAM */
 Maker: Sinaida Krivchenko
-Role: concept, design, text, code, sound
+Role: concept, art direction, research, editing (assembled with agentic coding tools)
 Site: https://sinaida.eu
 Contact: https://sinaida.eu/#contact
 Location: Prague, Czechia

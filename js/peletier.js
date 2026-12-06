@@ -5,6 +5,7 @@
 
 import { theatreAtlas } from './atlas.js';
 import { wingsClose, wingsOpen } from './wings.js';
+import { getSound, loadSound } from './sound-load.js';
 
 const $ = (id) => document.getElementById(id);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -694,7 +695,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       const st = e.target.closest('[data-step]');
       if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
-      if (mo && typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function') {
+      if (mo) {
         const sh = getShellAudio();
         pauseGramophone(sh);
         if (isPitMuted(sh)) {
@@ -703,10 +704,16 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
           silentMsg(out, () => mo.click());
           return;
         }
-        Sound.volume(getSiteVol(sh) * pitScale());
-        const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
-        s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
-        Promise.resolve(Sound.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
+        const runMotif = (Snd) => {
+          if (!Snd || typeof Snd.playMotif !== 'function') return;
+          Snd.volume(getSiteVol(sh) * pitScale());
+          const out = s.querySelector('.pel-motif-res'); if (out) out.textContent = '';
+          s.querySelectorAll('[data-motif]').forEach((b) => b.setAttribute('aria-pressed', String(b === mo)));
+          Promise.resolve(Snd.playMotif(mo.dataset.motif)).then((sec) => setTimeout(() => mo.setAttribute('aria-pressed', 'false'), (+sec || 0) * 1000));
+        };
+        const S0 = getSound();
+        if (S0) runMotif(S0);
+        else loadSound().then(({ Sound: S }) => runMotif(S), () => {});
         return;
       }
       const tc = e.target.closest('[data-toc]');
@@ -734,11 +741,16 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   // The Wilis theme finder: three phrases in a shuffled order, then one tap. No score; the answer goes on the card.
   let findOrder = null, finding = false;
   async function findStart(s) {
-    if (finding || typeof Sound === 'undefined' || !Sound.playMotif) return;
+    if (finding) return;
     const sh = getShellAudio();
     pauseGramophone(sh);
     if (isPitMuted(sh)) { silentMsg(s.querySelector('.pel-fres'), () => findStart(s)); return; }
-    Sound.volume(getSiteVol(sh) * pitScale());
+    let Snd = getSound();
+    if (!Snd) {
+      try { ({ Sound: Snd } = await loadSound()); } catch (e) { return; }
+    }
+    if (!Snd || !Snd.playMotif) return;
+    Snd.volume(getSiteVol(sh) * pitScale());
     finding = true; findOrder = ['giselle', 'love', 'wilis'].sort(() => Math.random() - 0.5);
     const opts = [...s.querySelectorAll('[data-pick]')], res = s.querySelector('.pel-fres'), start = s.querySelector('[data-find]');
     opts.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', 'false'); }); res.textContent = ''; start.disabled = true;
@@ -746,7 +758,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     for (let i = 0; i < 3; i++) {
       if (s.hidden) break;
       opts[i].setAttribute('aria-pressed', 'true');
-      const sec = await Promise.resolve(Sound.playMotif(findOrder[i], { short: true }));
+      const sec = await Promise.resolve(Snd.playMotif(findOrder[i], { short: true }));
       opts[i].setAttribute('aria-pressed', 'false');
       if (!sec) { silent = true; break; }
       await new Promise((r) => setTimeout(r, 400));
@@ -1205,7 +1217,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     }
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
-      const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = !(typeof Sound !== 'undefined' && typeof Sound.playMotif === 'function');
+      const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = false;
     } else if (k === 'pit' && typeof Sound !== 'undefined' && Sound.stopMotif) {
       Sound.stopMotif();
       Sound.volume(getSiteVol(getShellAudio()));

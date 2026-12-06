@@ -1,6 +1,7 @@
 // Orchestra pit page: renders Adolphe Adam's score essays from js/sections.js into scannable horizontal-scroll
 // clusters over the 3D Salle Le Peletier orchestra pit point-cloud (js/b101.js), with live inline motif playback.
 import { SECTIONS } from './sections.js';
+import { getLab, loadSound } from './sound-load.js';
 
 const nb = (s) => String(s).replace(/(^|\s)([A-Za-z]{1,2}|[0-9]{1,2})\s(?=\S)/g, '$1$2\u00a0').replace(/\s(\S+)$/, '\u00a0$1');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -115,14 +116,18 @@ if (list) {
       else p.drop(idx);
       return;
     }
-    if (typeof Lab !== 'undefined') {
+    const playLocal = (L) => {
+      if (!L) return;
       if (localKey === key && localHandle) {
-        Lab.stopAll(); localHandle = null; localKey = null; syncButtons(null);
+        L.stopAll(); localHandle = null; localKey = null; syncButtons(null);
       } else {
-        Lab.init(); Lab.setUser(1); Lab.volume(0.55, 0.08);
-        localHandle = Lab.arrange(key, 'orch'); localKey = key; syncButtons(key);
+        L.init(); L.setUser(1); L.volume(0.55, 0.08);
+        localHandle = L.arrange(key, 'orch'); localKey = key; syncButtons(key);
       }
-    }
+    };
+    const L0 = getLab();
+    if (L0) playLocal(L0);
+    else loadSound({ lab: true }).then(({ Lab: L }) => playLocal(L), () => {});
   });
 }
 

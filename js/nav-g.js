@@ -15,6 +15,7 @@ import { createVeil } from './nav-veil.js';
 import { createSfx } from './nav-sfx.js';
 import { menuHistory } from './menu-history.js';
 import { createShellAudio } from './nav-player.js';
+import { loadSound, getSound } from './sound-load.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const sndBtn = $('.gx-sound');
@@ -149,7 +150,7 @@ menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropag
 const volEl = $('.gx-vol');
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
 const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy)\.html$/i;
-let ovRef = null, frameRef = null, soundStarted = false;
+let ovRef = null, frameRef = null, soundStarted = false, soundLoading = false;
 
 function currentPageName() {
   try {
@@ -172,17 +173,26 @@ function pageIsQuiet() {
 }
 
 function soundNeedsWake() {
-  if (typeof Sound === 'undefined') return false;
+  const Snd = getSound();
+  if (!Snd) return !soundLoading;
   if (!soundStarted) return true;
-  const st = Sound.debug && Sound.debug().state;
+  const st = Snd.debug && Snd.debug().state;
   return !!st && st !== 'running';
 }
 
 function ensureShellSound() {
-  if (!shellAudio || shellAudio.getMuted() || typeof Sound === 'undefined') return;
+  if (!shellAudio || shellAudio.getMuted()) return;
+  const Snd = getSound();
+  if (!Snd) {
+    if (!soundLoading) {
+      soundLoading = true;
+      loadSound().then(() => { soundLoading = false; placeSound(); }, () => { soundLoading = false; });
+    }
+    return;
+  }
   if (soundNeedsWake()) {
-    if (!soundStarted) { Sound.setScene('plan'); Sound.useMotifs(false); }
-    soundStarted = !!Sound.init();
+    if (!soundStarted) { Snd.setScene('plan'); Snd.useMotifs(false); }
+    soundStarted = !!Snd.init();
     if (soundStarted) el.classList.add('seated');
   }
 }
