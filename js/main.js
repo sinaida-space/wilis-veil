@@ -13,6 +13,7 @@ import { createActs, TIERS, SCENES } from './acts.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
 import { soundControl, readVolume } from './sound-ui.js';
+import { getSound, loadSound } from './sound-load.js';
 import { initSpots } from './spots.js';
 import { LAYERS } from './layers.js';
 import { initGuide, initLabels, initMap } from './guide.js';
@@ -114,7 +115,7 @@ goBtn.addEventListener('click', () => {
   const m = missing();
   if (m) { gate.querySelector(`input[name="${m === 'graphics' ? 'graphics' : 'sound'}"]`).focus(); return; }
   try { localStorage.setItem('wv-sound', choice.sound); localStorage.setItem('wv-graphics', choice.graphics); } catch (e) { /* storage unavailable */ }
-  if (choice.sound === 'on' && typeof Sound !== 'undefined') Sound.init();   // user gesture: the audio context may start here
+  if (choice.sound === 'on') wakeWalkSound();   // user gesture: the audio context may start here
   soundOn = choice.sound === 'on'; showSound();
   light = choice.graphics === 'light';
   document.documentElement.classList.toggle('gfx-light', light);   // light.js reads it
@@ -139,7 +140,7 @@ if (G && G.entered() && choice.sound && choice.graphics) {   // same test as js/
   gate.classList.add('auto');   // css: the choices give way to the loading line
   setTimeout(() => goBtn.click());   // after this module has set up the routes
   // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn && typeof Sound !== 'undefined') Sound.init(); }, { once: true, passive: true });
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn) wakeWalkSound(); }, { once: true, passive: true });
 }
 function becomeReady() {
   ready = true;
@@ -227,6 +228,27 @@ const sndCtl = soundControl({
   },
 });
 $('snd').replaceWith(sndCtl.el);
+let soundLoading = false;
+function wakeWalkSound() {
+  const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
+  const Snd = getSound();
+  if (Snd) {
+    Snd.volume(shellAudio ? shellAudio.getSiteVolume() : readVolume());
+    Snd.mute(!soundOn || grPlaying);
+    if (soundOn && !grPlaying) Snd.init();
+    return;
+  }
+  if (!soundOn || grPlaying || soundLoading) return;
+  soundLoading = true;
+  loadSound().then(({ Sound: S }) => {
+    soundLoading = false;
+    if (!S) return;
+    const grNow = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
+    S.volume(shellAudio ? shellAudio.getSiteVolume() : readVolume());
+    S.mute(!soundOn || grNow);
+    if (soundOn && !grNow && gateDone) S.init();
+  }, () => { soundLoading = false; });
+}
 if (typeof Sound !== 'undefined') {
   Sound.volume(readVolume());
   if (!soundOn || (shellAudio && shellAudio.player && shellAudio.player.isPlaying())) Sound.mute(true);
@@ -238,24 +260,27 @@ function setSound(on) {
   if (on && shellAudio && shellAudio.player && shellAudio.player.isPlaying()) shellAudio.player.pause();
   if (shellAudio) shellAudio.setMuted(!on);
   else { try { localStorage.setItem('wv-sound', on ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
-  if (typeof Sound !== 'undefined') { Sound.mute(!on); if (on) Sound.init(); }
+  if (on) wakeWalkSound();
+  else { const Snd = getSound(); if (Snd) Snd.mute(true); }
   showSound();
 }
 if (shellAudio && shellAudio.player && shellAudio.player.subscribe) {
   const unsubPlayer = shellAudio.player.subscribe((st) => {
-    if (typeof Sound === 'undefined') return;
-    if (st.playing) Sound.mute(true);
-    else if (soundOn && !shellAudio.getMuted()) { Sound.mute(false); if (gateDone) Sound.init(); }
+    const Snd = getSound();
+    if (st.playing) { if (Snd) Snd.mute(true); }
+    else if (soundOn && !shellAudio.getMuted()) { if (gateDone) wakeWalkSound(); }
   });
   addEventListener('pagehide', unsubPlayer, { once: true });
 }
 addEventListener('wv-audio-master', (e) => {
   const d = e.detail || {};
-  if (typeof d.vol === 'number' && typeof Sound !== 'undefined') Sound.volume(d.vol);
+  const Snd = getSound();
+  if (typeof d.vol === 'number' && Snd) Snd.volume(d.vol);
   if (typeof d.muted === 'boolean') {
     soundOn = !d.muted;
     const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
-    if (typeof Sound !== 'undefined') { Sound.mute(d.muted || grPlaying); if (!d.muted && !grPlaying && gateDone) Sound.init(); }
+    if (!d.muted && !grPlaying && gateDone) wakeWalkSound();
+    else if (Snd) Snd.mute(true);
     showSound();
   }
 });

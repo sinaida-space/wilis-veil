@@ -5,8 +5,8 @@
 // Reduced motion: the record stays still and the arm jumps.
 
 import { soundControl, readVolume } from './sound-ui.js';
+import { GRAMOPHONE_TRACKS, getLab, loadSound } from './sound-load.js';
 
-const Snd = Sound;                                  // classic-script globals (const), not window properties
 const cv = document.getElementById('disc'), list = document.getElementById('tracks'), btn = document.getElementById('needle'), now = document.getElementById('now');
 const prevBtn = document.getElementById('gr-prev'), nextBtn = document.getElementById('gr-next');
 const timeEl = document.getElementById('gr-time'), barEl = document.getElementById('gr-bar');
@@ -32,11 +32,7 @@ const shellAudio = (() => {
 })();
 
 function createLocalPlayer() {
-  const ORDER = ['vendanges', 'giselle', 'love', 'marche', 'valse', 'chasse', 'berthe', 'wiliTale', 'reveal', 'halte', 'wilis', 'wdance', 'albert', 'adagio', 'pdd', 'finale'];
-  const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : (Snd.MOTIFS[k].act === 'act2' ? 50 : 20));
-  const tracks = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k])
-    .sort((a, b) => rank(a) - rank(b))
-    .map((k) => { const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”'), m = n.match(/^(.*?)\s*\((.*)\)$/); return { k, title: m ? m[1] : n, sub: m ? m[2] : '', act: Snd.MOTIFS[k].act || 'act1' }; });
+  const tracks = GRAMOPHONE_TRACKS;
 
   const mobileMq = matchMedia('(pointer: coarse), (max-width: 720px)');
   const mobileCap = () => (mobileMq.matches ? 0.7 : 1.0);
@@ -44,16 +40,26 @@ function createLocalPlayer() {
   try { const rv = parseFloat(localStorage.getItem('wv-rec-vol')); if (rv >= 0 && rv <= 1) recVol = rv; } catch (e) { /* storage unavailable */ }
   let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0, nextTimer = 0, tickTimer = 0;
   let rpm = 33, arr = ARR, loop = false, actMode = null;
+  let condition = 'worn', needle = 0.55, clicks = 0.35, dropSeq = 0;
   const subs = new Set();
 
   const getState = () => {
-    const v = Lab.getVinylState ? Lab.getVinylState() : { condition: 'worn', needle: 0.55, clicks: 0.35 };
+    const L = getLab();
+    const v = L && L.getVinylState ? L.getVinylState() : { condition, needle, clicks };
     const elap = playing ? Math.min(duration, (performance.now() - startedAt) / 1000) : elapsed;
     return { playing, index, track: index >= 0 ? tracks[index] || null : null, elapsed: elap, duration, progress: duration > 0 ? Math.min(1, elap / duration) : 0, recVol, rpm, arr, loop, actMode, ...v, active: index >= 0 };
   };
+  const applyVinyl = (L) => {
+    if (!L) return;
+    if (L.setCondition) L.setCondition(condition);
+    if (L.setNeedle) L.setNeedle(needle);
+    if (L.setClicks) L.setClicks(clicks);
+  };
   const syncLab = () => {
-    Lab.setUser(muted ? 0 : 1);
-    if (playing) Lab.volume(0.65 * siteVol * recVol * mobileCap(), 0.08);
+    const L = getLab();
+    if (!L) return;
+    L.setUser(muted ? 0 : 1);
+    if (playing) L.volume(0.65 * siteVol * recVol * mobileCap(), 0.08);
   };
   const notify = () => {
     const st = getState();
@@ -76,43 +82,56 @@ function createLocalPlayer() {
   function drop(i = 0, keepAct = false) {
     const idx = ((Number(i) || 0) % tracks.length + tracks.length) % tracks.length;
     if (!keepAct && actMode && tracks[idx].act !== actMode) actMode = null;
+    const seq = ++dropSeq;
     clearTimeout(nextTimer); clearInterval(tickTimer);
-    if (handle) Lab.stopAll();
+    const L0 = getLab();
+    if (handle && L0) L0.stopAll();
+    handle = null;
     playing = true; index = idx; muted = false;
-    Lab.init(); syncLab();
-    handle = Lab.arrange(tracks[idx].k, arr, { rpm });
-    duration = handle.end || 60; startedAt = performance.now(); elapsed = 0;
-    tickTimer = setInterval(notify, 250);
-    nextTimer = setTimeout(() => {
-      if (loop) drop(index, true);
-      else if (actMode) {
-        const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
-        if (nextInAct >= 0) drop(nextInAct, true);
-        else { actMode = null; stop(); }
-      } else if (index + 1 < tracks.length) drop(index + 1);
-      else stop();
-    }, duration * 1000 + 600);
-    notify();
+    const startWith = (L) => {
+      if (!L || seq !== dropSeq || !playing) return;
+      applyVinyl(L);
+      L.init(); syncLab();
+      handle = L.arrange(tracks[idx].k, arr, { rpm });
+      duration = handle.end || 60; startedAt = performance.now(); elapsed = 0;
+      tickTimer = setInterval(notify, 250);
+      nextTimer = setTimeout(() => {
+        if (loop) drop(index, true);
+        else if (actMode) {
+          const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
+          if (nextInAct >= 0) drop(nextInAct, true);
+          else { actMode = null; stop(); }
+        } else if (index + 1 < tracks.length) drop(index + 1);
+        else stop();
+      }, duration * 1000 + 600);
+      notify();
+    };
+    if (L0) startWith(L0);
+    else { notify(); loadSound({ lab: true }).then(({ Lab: L }) => startWith(L), () => { if (seq === dropSeq) stop(); }); }
   }
   function pause() {
     if (!playing) return;
+    dropSeq++;
     clearTimeout(nextTimer); clearInterval(tickTimer);
     elapsed = 0;
-    if (handle) Lab.stopAll(); handle = null; playing = false;
+    const L = getLab();
+    if (handle && L) L.stopAll(); handle = null; playing = false;
     notify();
   }
   function stop() {
+    dropSeq++;
     clearTimeout(nextTimer); clearInterval(tickTimer);
-    if (handle) Lab.stopAll(); handle = null; playing = false; index = -1; elapsed = 0; duration = 0;
+    const L = getLab();
+    if (handle && L) L.stopAll(); handle = null; playing = false; index = -1; elapsed = 0; duration = 0;
     notify();
   }
   function toggle() { if (playing) pause(); else if (index >= 0) drop(index); else drop(0); }
   function next() { drop(index >= 0 ? (index + 1) % tracks.length : 0); }
   function prev() { drop(index > 0 ? index - 1 : tracks.length - 1); }
   function setRecVol(v) { recVol = Math.min(1, Math.max(0, +v || 0)); try { localStorage.setItem('wv-rec-vol', String(recVol)); } catch (e) { /* storage unavailable */ } syncLab(); notify(); }
-  function setCondition(m) { Lab.setCondition(m); notify(); }
-  function setNeedle(v) { Lab.setNeedle(v); notify(); }
-  function setClicks(v) { Lab.setClicks(v); notify(); }
+  function setCondition(m) { condition = m; const L = getLab(); if (L && L.setCondition) L.setCondition(m); notify(); }
+  function setNeedle(v) { needle = Math.min(1, Math.max(0, +v || 0)); const L = getLab(); if (L && L.setNeedle) L.setNeedle(needle); notify(); }
+  function setClicks(v) { clicks = Math.min(1, Math.max(0, +v || 0)); const L = getLab(); if (L && L.setClicks) L.setClicks(clicks); notify(); }
   function setRpm(r) { const v = Number(r); if (v !== 33 && v !== 45 && v !== 78) return; rpm = v; if (playing && index >= 0) drop(index, true); else notify(); }
   function setArr(a) { if (a !== 'orch' && a !== 'piano') return; arr = a; if (playing && index >= 0) drop(index, true); else notify(); }
   function setLoop(on) { loop = !!on; notify(); }
