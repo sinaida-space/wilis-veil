@@ -11,18 +11,17 @@
 // The speaker in the top bar turns it off and on; the volume line beside it sets the level.
 
 import { soundControl, readVolume } from './sound-ui.js';
+import { getSound, getLab, loadSound } from './sound-load.js';
 
 const room = document.querySelector('meta[name="wv-ambient"]')?.content;
-// Lab and Sound are declared (const) by the classic scripts js/sound-lab.js and js/sound.js: global, not window properties.
-const L = typeof Lab !== 'undefined' ? Lab : null, Snd = typeof Sound !== 'undefined' ? Sound : null;
 const LEVEL = 0.22;                                    // quiet: a room heard while reading
 
-if (room && L && Snd) {
+if (room) {
   const shell = () => {
     try { return window.parent && window.parent !== window && window.parent.WVShellAudio ? window.parent.WVShellAudio : null; }
     catch (e) { return null; }
   };
-  let want = false, started = false, hadStarted = false, music = null, air = null, timer = 0, mode = '';
+  let want = false, started = false, hadStarted = false, loading = false, music = null, air = null, timer = 0, mode = '';
   const sh0 = shell();
   if (sh0) want = !sh0.getMuted();
   else { try { want = localStorage.getItem('wv-sound') === 'on'; } catch (e) { /* storage unavailable */ } }
@@ -30,13 +29,22 @@ if (room && L && Snd) {
   const entered = () => { try { return sessionStorage.getItem('wv-entered') === '1'; } catch (e) { return true; } };
 
   // The themes as the gramophone lists them, split by the act they belong to.
-  const themes = Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k]);
-  const ofAct = (a) => { const t = themes.filter((k) => (Snd.MOTIFS[k].act === 'act2') === (a === 'act2')); return t.length ? t : themes; };
+  const getThemes = () => {
+    const Snd = getSound();
+    return Snd ? Object.keys(Snd.MOTIFS).filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k]) : [];
+  };
+  const ofAct = (a) => {
+    const Snd = getSound(), themes = getThemes();
+    const t = Snd ? themes.filter((k) => (Snd.MOTIFS[k].act === 'act2') === (a === 'act2')) : [];
+    return t.length ? t : themes;
+  };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   // One state = an atmosphere and, if any, an arrangement playing themes with a breath between them: picked at random
   // from the pool, or in the pool's order when it is an arc (a scene's numbers), or once when once is set.
   function play(atmos, arr, pool, o = {}) {
+    const L = getLab();
+    if (!L) return;
     const key = `${atmos}|${arr}|${o.tag || ''}`;
     if (key === mode) return;
     mode = key; clearTimeout(timer);
@@ -78,15 +86,16 @@ if (room && L && Snd) {
 
   function update() {
     if (!started || !want) return;
+    const Snd = getSound();
     if (room === 'eras') {
       year = yearNow();
       const [, arr, atmos] = ERAS.filter(([y]) => year >= y).pop();
-      play(atmos, arr, themes);
+      play(atmos, arr, getThemes());
     } else if (room === 'acts') {
       const n = sceneNow(), now = performance.now();
       if (n !== shown) { shown = n; since = now; setTimeout(update, 650); return; }
       if (now - since < 600) return;
-      const a = n >= 8 ? 'act2' : 'act1', pool = SCENE_MUSIC[n - 1].filter((k) => Snd.THEMES[k] && Snd.MOTIFS[k]);
+      const a = n >= 8 ? 'act2' : 'act1', pool = Snd ? SCENE_MUSIC[n - 1].filter((k) => Snd.THEMES[k] && Snd.MOTIFS[k]) : [];
       if (n === MAD) play('hush', 'stretch', ['love'], { tag: n, arc: true, once: true });
       else play(a, 'celesta', pool.length ? pool : ofAct(a), { tag: n, arc: pool.length > 0 });
     } else if (room !== 'silence') play(room, null, null);
@@ -95,7 +104,16 @@ if (room && L && Snd) {
   function start() {
     const sh = shell();
     if (started || !want || (sh && sh.isOverlayOpen && sh.isOverlayOpen()) || (sh && sh.player && sh.player.isPlaying())) return;
-    started = true; hadStarted = true; if (room === 'silence') return;       // nothing to play: no audio context either
+    if (room === 'silence') { started = true; hadStarted = true; return; }       // nothing to play: no audio context or scripts
+    const L = getLab(), Snd = getSound();
+    if (!L || !Snd) {
+      if (!loading) {
+        loading = true;
+        loadSound({ lab: true }).then(() => { loading = false; if (want) start(); }, () => { loading = false; });
+      }
+      return;
+    }
+    started = true; hadStarted = true;
     L.init(); L.setUser(sh ? sh.getSiteVolume() : readVolume()); L.volume(LEVEL, 3); update();
   }
   function stop() {
@@ -105,7 +123,8 @@ if (room && L && Snd) {
 
   // The sound control, before Search in the top bar: a speaker and a volume line, as on every page (js/sound-ui.js).
   const bar = document.querySelector('.wv-r, .shell-r');
-  L.setUser(want ? (sh0 ? sh0.getSiteVolume() : readVolume()) : 0);
+  const setUserVol = (v) => { const L = getLab(); if (L) L.setUser(v); };
+  setUserVol(want ? (sh0 ? sh0.getSiteVolume() : readVolume()) : 0);
   const ctl = soundControl({
     on: want,
     onToggle: () => {
@@ -113,13 +132,13 @@ if (room && L && Snd) {
       const sh = shell();
       if (sh) sh.setMuted(!want);
       else { try { localStorage.setItem('wv-sound', want ? 'on' : 'off'); } catch (e) { /* storage unavailable */ } }
-      L.setUser(want ? (sh ? sh.getSiteVolume() : ctl.volume()) : 0);
+      setUserVol(want ? (sh ? sh.getSiteVolume() : ctl.volume()) : 0);
       want ? start() : stop();
     },
     onVolume: (v) => {
       const sh = shell();
       if (sh) sh.setSiteVolume(v);
-      L.setUser(v);
+      setUserVol(v);
       if (v > 0 && !want) {
         want = true;
         if (sh) sh.setMuted(false);
@@ -137,7 +156,7 @@ if (room && L && Snd) {
     if (typeof d.muted === 'boolean') want = !d.muted;
     const ovOpen = typeof d.overlayOpen === 'boolean' ? d.overlayOpen : !!(sh && sh.isOverlayOpen && sh.isOverlayOpen());
     const v = typeof d.vol === 'number' ? d.vol : (sh ? sh.getSiteVolume() : ctl.volume());
-    L.setUser(want ? v : 0);
+    setUserVol(want ? v : 0);
     ctl.show(want);
     if (!want || ovOpen) stop();
     else if (entered() && !(sh && sh.player && sh.player.isPlaying()) && (hadStarted || room === 'quiet')) start();
@@ -153,13 +172,13 @@ if (room && L && Snd) {
   }
 
   addEventListener('wv-enter', (e) => { want = e.detail.sound === 'on'; ctl.show(want); want ? start() : stop(); });   // the entry screen (js/gate.js)
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) { start(); if (started && room === 'quiet') L.init(); } }, { passive: true });   // init() resumes a context the browser held back
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, (e) => { if (!btn.contains(e.target) && entered()) { start(); const L = getLab(); if (started && room === 'quiet' && L) L.init(); } }, { passive: true });   // init() resumes a context the browser held back
   // Sources ('quiet'): do not wait for a tap. With sound on the wind starts as the page shows; if the browser holds the
   // audio context back, the first tap or key above lets it through.
   if (room === 'quiet' && want && entered() && !(sh0 && sh0.isOverlayOpen && sh0.isOverlayOpen())) start();
   addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
   addEventListener('hashchange', update);
   setInterval(update, 1500);
-  document.addEventListener('visibilitychange', () => L.suspend(document.hidden));
+  document.addEventListener('visibilitychange', () => { const L = getLab(); if (L) L.suspend(document.hidden); });
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.

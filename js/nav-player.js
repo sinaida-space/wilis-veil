@@ -1,7 +1,7 @@
 // Persistent shell audio controller and Gramophone mini-player for index.html.
 // Holds master site volume, mute state, and the Web Audio Lab player so navigating subpages never interrupts playback.
 
-const ORDER = ['vendanges', 'giselle', 'love', 'marche', 'valse', 'chasse', 'berthe', 'wiliTale', 'reveal', 'halte', 'wilis', 'wdance', 'albert', 'adagio', 'pdd', 'finale'];
+import { GRAMOPHONE_TRACKS, getLab, loadSound } from './sound-load.js';
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
@@ -11,8 +11,6 @@ function fmtTime(sec) {
 }
 
 export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = {}) {
-  const Snd = typeof Sound !== 'undefined' ? Sound : null;
-  const L = typeof Lab !== 'undefined' ? Lab : null;
   const mobileMq = matchMedia('(pointer: coarse), (max-width: 720px)');
   const mobileCap = () => (mobileMq.matches ? 0.7 : 1.0);
 
@@ -31,25 +29,17 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     if (rv >= 0 && rv <= 1) recVol = rv;
   } catch (e) { /* storage unavailable */ }
 
-  const rank = (k) => (ORDER.includes(k) ? ORDER.indexOf(k) : (Snd.MOTIFS[k].act === 'act2' ? 50 : 20));
-  const tracks = Snd
-    ? Object.keys(Snd.MOTIFS)
-      .filter((k) => (Snd.MOTIFS[k].phrase || Snd.MOTIFS[k].notes) && Snd.THEMES[k])
-      .sort((a, b) => rank(a) - rank(b))
-      .map((k) => {
-        const n = Snd.MOTIFS[k].name.replace(/'/g, '’').replace(/"([^"]*)"/g, '“$1”');
-        const m = n.match(/^(.*?)\s*\((.*)\)$/);
-        return { k, title: m ? m[1] : n, sub: m ? m[2] : '', act: Snd.MOTIFS[k].act || 'act1' };
-      })
-    : [];
+  const tracks = GRAMOPHONE_TRACKS;
 
   let index = -1, playing = false, handle = null, startedAt = 0, elapsed = 0, duration = 0, overlayOpen = false;
   let rpm = 33, arr = 'orch', loop = false, actMode = null;
+  let condition = 'worn', needle = 0.55, clicks = 0.35, dropSeq = 0;
   let endTimer = 0, tickTimer = 0;
   const subs = new Set();
 
   const getState = () => {
-    const v = L && L.getVinylState ? L.getVinylState() : { condition: 'worn', needle: 0.55, clicks: 0.35 };
+    const L = getLab();
+    const v = L && L.getVinylState ? L.getVinylState() : { condition, needle, clicks };
     return {
       playing,
       index,
@@ -69,7 +59,15 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
     };
   };
 
+  function applyVinyl(L) {
+    if (!L) return;
+    if (L.setCondition) L.setCondition(condition);
+    if (L.setNeedle) L.setNeedle(needle);
+    if (L.setClicks) L.setClicks(clicks);
+  }
+
   function syncLab(immediate = false) {
+    const L = getLab();
     if (!L) return;
     L.setUser(muted ? 0 : 1);
     if (playing) L.volume(0.65 * siteVol * recVol * mobileCap(), immediate ? 0.02 : 0.08);
@@ -152,44 +150,58 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
   }
 
   function drop(i = 0, keepAct = false) {
-    if (!L || !tracks.length) return;
+    if (!tracks.length) return;
     const idx = ((Number(i) || 0) % tracks.length + tracks.length) % tracks.length;
     if (!keepAct && actMode && tracks[idx].act !== actMode) actMode = null;
+    const seq = ++dropSeq;
     clearTimeout(endTimer);
     clearInterval(tickTimer);
-    if (handle) L.stopAll();
+    const L0 = getLab();
+    if (handle && L0) L0.stopAll();
     handle = null;
     playing = true;
     index = idx;
     if (muted) setMuted(false);
-    L.init();
-    syncLab(true);
-    handle = L.arrange(tracks[idx].k, arr, { rpm });
-    duration = handle.end || 60;
-    startedAt = performance.now();
-    elapsed = 0;
-    tickTimer = setInterval(notify, 250);
-    endTimer = setTimeout(() => {
-      if (loop) {
-        drop(index, true);
-      } else if (actMode) {
-        const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
-        if (nextInAct >= 0) drop(nextInAct, true);
-        else { actMode = null; stop(); }
-      } else if (index + 1 < tracks.length) {
-        drop(index + 1);
-      } else {
-        stop();
-      }
-    }, duration * 1000 + 600);
-    notify();
+    const startWith = (L) => {
+      if (!L || seq !== dropSeq || !playing) return;
+      applyVinyl(L);
+      L.init();
+      syncLab(true);
+      handle = L.arrange(tracks[idx].k, arr, { rpm });
+      duration = handle.end || 60;
+      startedAt = performance.now();
+      elapsed = 0;
+      tickTimer = setInterval(notify, 250);
+      endTimer = setTimeout(() => {
+        if (loop) {
+          drop(index, true);
+        } else if (actMode) {
+          const nextInAct = tracks.findIndex((t, n) => n > index && t.act === actMode);
+          if (nextInAct >= 0) drop(nextInAct, true);
+          else { actMode = null; stop(); }
+        } else if (index + 1 < tracks.length) {
+          drop(index + 1);
+        } else {
+          stop();
+        }
+      }, duration * 1000 + 600);
+      notify();
+    };
+    if (L0) {
+      startWith(L0);
+    } else {
+      notify();
+      loadSound({ lab: true }).then(({ Lab: L }) => startWith(L), () => { if (seq === dropSeq) stop(); });
+    }
   }
 
   function pause() {
     if (!playing) return;
+    dropSeq++;
     clearTimeout(endTimer);
     clearInterval(tickTimer);
     elapsed = 0;
+    const L = getLab();
     if (handle && L) L.stopAll();
     handle = null;
     playing = false;
@@ -206,8 +218,10 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
   function prev() { drop(index > 0 ? index - 1 : tracks.length - 1); }
 
   function stop() {
+    dropSeq++;
     clearTimeout(endTimer);
     clearInterval(tickTimer);
+    const L = getLab();
     if (handle && L) L.stopAll();
     handle = null;
     playing = false;
@@ -225,17 +239,23 @@ export function createShellAudio({ el, onMaster, onPlayer, onOpenGramophone } = 
   }
 
   function setCondition(mode) {
+    condition = mode;
+    const L = getLab();
     if (L && L.setCondition) L.setCondition(mode);
     notify();
   }
 
   function setNeedle(v) {
-    if (L && L.setNeedle) L.setNeedle(v);
+    needle = Math.min(1, Math.max(0, +v || 0));
+    const L = getLab();
+    if (L && L.setNeedle) L.setNeedle(needle);
     notify();
   }
 
   function setClicks(v) {
-    if (L && L.setClicks) L.setClicks(v);
+    clicks = Math.min(1, Math.max(0, +v || 0));
+    const L = getLab();
+    if (L && L.setClicks) L.setClicks(clicks);
     notify();
   }
 

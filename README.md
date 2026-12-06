@@ -15,7 +15,8 @@ Open it here: [wilis-veil.sinaida.eu](https://wilis-veil.sinaida.eu/)
 - `node tools/check.mjs` checks the data and the links on every push.
 - Browser smoke tests in `tools/qa` (Playwright, for development only) go through every page and its main interactions at desktop and phone sizes.
 - WebGL2 turns public-domain prints of Giselle into fields of points of light.
-- All sound is synthesised live with the Web Audio API. The site has no audio files.
+- All sound is synthesised live with the Web Audio API, and its scripts load only when sound is turned on. The site has no audio files.
+- Concept, art direction, research, source selection and editing by Sinaida Krivchenko; the site and its code were assembled with agentic coding tools.
 - The cover picture was made with Midjourney.
 - The music I listened to while making the site, apart from the score of Giselle, obviously: [a playlist on Spotify](https://open.spotify.com/playlist/2B1NO6cTx0St5PVdyPOTEy).
 - Typefaces: Inter and Geist Pixel, both under the SIL Open Font License.

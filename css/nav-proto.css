@@ -663,19 +663,16 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
 }
 
 /* Hover with weight (her note, 2026-11-27): the title gathers itself before it moves, stretches on the way, overshoots
-   and settles, after the squash-and-stretch of classic animation; leaving, it leans in and comes back with the same lag.
-   The chapters at rest are a step quieter and a breath soft; the one in focus comes sharp. */
+   and settles, after the squash-and-stretch of classic animation; leaving, it leans in and comes back with the same lag. */
 @keyframes gx-go {
   0%   { translate: 0 0;      scale: 1 1;         animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
   18%  { translate: -3px 0;   scale: 0.99 1.01;   animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1); }
   60%  { translate: 20px 0;   scale: 1.015 0.99;  animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1); }
   100% { translate: 24px 0;   scale: 1 1; }
 }
-.gx-t > span { transform-origin: 0 100%; transition: transform 1.1s var(--ease-out) calc(var(--i, 0) * 70ms + 150ms), translate 0.8s cubic-bezier(0.55, -0.12, 0.25, 1), filter 0.5s var(--ease); }
+.gx-t > span { transform-origin: 0 100%; transition: transform 1.1s var(--ease-out) calc(var(--i, 0) * 70ms + 150ms), translate 0.8s cubic-bezier(0.55, -0.12, 0.25, 1); }
 .gx-ch.on .gx-t > span { translate: 24px 0; animation: gx-go 0.95s both; }
 .gx-t { color: #cfccc5; }
-.gx-t > span { filter: blur(0.4px); }
-.gx-ch.on .gx-t > span, .gx-t:hover > span, .gx-t:focus-visible > span { filter: none; }
 .gx[data-v="a"] .gx-t { transition: color 0.35s var(--ease), font-size 0.7s cubic-bezier(0.65, 0, 0.35, 1); }
 @media (prefers-reduced-motion: reduce) { .gx-ch.on .gx-t > span { animation: none; } }
 
