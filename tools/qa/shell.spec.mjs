@@ -33,6 +33,15 @@ test('a page opened on its own moves into the frame', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('a direct link with query parameters (UTM / fbclid) opens the right page, not the fallback', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('versions.html?utm_source=telegram&fbclid=abc123');
+  await expect(page).toHaveURL(/\/index\.html\?p=versions\.html/);
+  await expect.poll(() => framePath(page)).toBe('versions.html');
+  await expect(inFrame(page).locator('h1').first()).toContainText('Versions');
+  expect(problems).toEqual([]);
+});
+
 test('a scene stepped in the frame is kept in the address, through Back and reload', async ({ page }) => {
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');

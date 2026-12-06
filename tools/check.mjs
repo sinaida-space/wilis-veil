@@ -11,7 +11,7 @@ const path = (p) => new URL(p, root);
 const read = (p) => readFileSync(path(p), 'utf8');
 const pages = (() => {
   try {
-    return execFileSync('/Library/Developer/CommandLineTools/usr/bin/git', ['ls-files', '*.html'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+    return execFileSync('git', ['ls-files', '*.html'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
       .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
   } catch {
     return readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');
