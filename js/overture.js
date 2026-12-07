@@ -1,0 +1,1426 @@
+// Festival Overture (#overture): 3-beat WebGL2 prologue on index.html.
+// Beat 1: Monumental Inter typography suspended above moonlit Act II water with planar reflection & cursor ripples.
+// Beat 2: Debret 1821 floor plan illuminates & rises in cream/gaslit points into Cycles-baked peletier-shell.glb.
+// Beat 3: Smooth dissolve into the archive, disposing all WebGL2 resources and releasing GPU memory.
+
+import { loadGLB } from './glb-loader.js';
+
+const DURATION_SEC = 36.0;
+const BEAT_STOPS = [0.0, 0.38, 0.86];
+const BEAT_NAMES = [
+  'Moonlit stage · 1841',
+  'Debret’s plan · Salle Le\u00a0Peletier',
+  'Enter the\u00a0archive',
+];
+const MAX_RIPPLES = 8;
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / Math.max(1e-6, e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+function mat4Perspective(fovDeg, aspect, near, far) {
+  const f = 1 / Math.tan((fovDeg * Math.PI) / 360);
+  const nf = 1 / (near - far);
+  return new Float32Array([
+    f / Math.max(0.01, aspect), 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0,
+  ]);
+}
+
+function mat4LookAt(eye, target, up = [0, 1, 0]) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let zl = Math.hypot(zx, zy, zz) || 1;
+  zx /= zl; zy /= zl; zz /= zl;
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  const xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl; xy /= xl; xz /= xl;
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+  return new Float32Array([
+    xx, yx, zx, 0,
+    xy, yy, zy, 0,
+    xz, yz, zz, 0,
+    -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+    -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+    -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+    1,
+  ]);
+}
+
+function mat4Multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    const b0 = b[c * 4], b1 = b[c * 4 + 1], b2 = b[c * 4 + 2], b3 = b[c * 4 + 3];
+    out[c * 4] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
+    out[c * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
+    out[c * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+    out[c * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+  }
+  return out;
+}
+
+function mat4ReflectY() {
+  return new Float32Array([
+    1, 0, 0, 0,
+    0, -1, 0, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1,
+  ]);
+}
+
+function mat4Invert(m) {
+  const out = new Float32Array(16);
+  const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+  const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+  const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+  const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10;
+  const b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30;
+  const b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return null;
+  det = 1 / det;
+  out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+  out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+  out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+  out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+  out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+  out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+  out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+  out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+  out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+  out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+  out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+  out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+  out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+  out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+  out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+  out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+  return out;
+}
+
+function unprojectFloorHit(invVP, ndcX, ndcY) {
+  if (!invVP) return null;
+  const unproj = (z) => {
+    const x = invVP[0] * ndcX + invVP[4] * ndcY + invVP[8] * z + invVP[12];
+    const y = invVP[1] * ndcX + invVP[5] * ndcY + invVP[9] * z + invVP[13];
+    const zz = invVP[2] * ndcX + invVP[6] * ndcY + invVP[10] * z + invVP[14];
+    const w = invVP[3] * ndcX + invVP[7] * ndcY + invVP[11] * z + invVP[15];
+    return [x / w, y / w, zz / w];
+  };
+  const a = unproj(-1);
+  const b = unproj(1);
+  const dy = b[1] - a[1];
+  if (Math.abs(dy) < 1e-5) return null;
+  const s = -a[1] / dy;
+  if (s < 0 || s > 1) return null;
+  return [a[0] + (b[0] - a[0]) * s, a[2] + (b[2] - a[2]) * s];
+}
+
+// ---------- Shaders ----------
+const TITLE_VS = `#version 300 es
+layout(location = 0) in vec2 aPos;
+layout(location = 1) in vec2 aUv;
+uniform mat4 uVP;
+uniform mat4 uModel;
+uniform float uTime;
+uniform float uLift;
+out vec2 vUv;
+out vec3 vWorld;
+void main() {
+  vec3 local = vec3(aPos.x, aPos.y + uLift + sin(uTime * 0.9) * 0.035, 0.0);
+  vec4 w = uModel * vec4(local, 1.0);
+  vUv = aUv;
+  vWorld = w.xyz;
+  gl_Position = uVP * w;
+}`;
+
+const TITLE_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform float uAlpha;
+uniform float uDissolve;
+uniform float uTime;
+in vec2 vUv;
+in vec3 vWorld;
+out vec4 outCol;
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+void main() {
+  vec4 tex = texture(uTex, vUv);
+  float n = hash(floor(vUv * vec2(420.0, 210.0)));
+  float gate = smoothstep(uDissolve - 0.18, uDissolve + 0.04, n + (1.0 - vUv.y) * 0.25);
+  float mist = 1.0 - smoothstep(0.0, 0.85, uDissolve);
+  float a = tex.a * uAlpha * mix(1.0, gate, smoothstep(0.05, 0.95, uDissolve)) * (0.25 + 0.75 * mist);
+  if (a < 0.01) discard;
+  vec3 tint = mix(tex.rgb, vec3(0.561, 0.647, 0.761), uDissolve * 0.45);
+  outCol = vec4(tint, a);
+}`;
+
+const WATER_VS = `#version 300 es
+layout(location = 0) in vec2 aXZ;
+uniform mat4 uVP;
+out vec3 vWorld;
+out vec4 vClip;
+void main() {
+  vec4 w = vec4(aXZ.x, 0.0, aXZ.y, 1.0);
+  vWorld = w.xyz;
+  vClip = uVP * w;
+  gl_Position = vClip;
+}`;
+
+const WATER_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uReflectTex;
+uniform vec3 uEye;
+uniform float uTime;
+uniform float uWaterVis;
+uniform float uFog;
+uniform float uRippleScale;
+uniform vec4 uRipples[${MAX_RIPPLES}];
+in vec3 vWorld;
+in vec4 vClip;
+out vec4 outCol;
+
+void main() {
+  vec2 p = vWorld.xz;
+  float waveA = sin(p.x * 0.85 + uTime * 1.15) * cos(p.y * 0.62 - uTime * 0.85);
+  float waveB = sin(p.x * 1.9 - p.y * 1.35 + uTime * 1.7);
+  float waveC = cos(p.x * 3.4 + p.y * 2.8 - uTime * 2.1);
+
+  float dHx = 0.014 * cos(p.x * 0.85 + uTime * 1.15) * cos(p.y * 0.62 - uTime * 0.85)
+            + 0.008 * cos(p.x * 1.9 - p.y * 1.35 + uTime * 1.7)
+            - 0.004 * sin(p.x * 3.4 + p.y * 2.8 - uTime * 2.1);
+  float dHz = -0.011 * sin(p.x * 0.85 + uTime * 1.15) * sin(p.y * 0.62 - uTime * 0.85)
+            - 0.006 * cos(p.x * 1.9 - p.y * 1.35 + uTime * 1.7)
+            - 0.004 * sin(p.x * 3.4 + p.y * 2.8 - uTime * 2.1);
+
+  float rippleGlint = 0.0;
+  for (int i = 0; i < ${MAX_RIPPLES}; i++) {
+    vec4 rp = uRipples[i];
+    if (rp.w <= 0.001) continue;
+    float age = uTime - rp.z;
+    if (age <= 0.0 || age > 4.6) continue;
+    vec2 d = p - rp.xy;
+    float dist = length(d) + 1e-4;
+    float env = exp(-dist * 0.24) * exp(-age * 0.85) * smoothstep(0.0, 0.08, age);
+    float phase = dist * 4.8 - age * 7.2;
+    float slope = cos(phase) * env * rp.w * 0.09;
+    dHx += (d.x / dist) * slope;
+    dHz += (d.y / dist) * slope;
+    rippleGlint += max(0.0, sin(phase)) * env * rp.w;
+  }
+
+  float scale = uRippleScale;
+  vec3 N = normalize(vec3(-dHx * scale, 1.0, -dHz * scale));
+  vec3 V = normalize(uEye - vWorld);
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = 0.06 + 0.92 * pow(1.0 - ndv, 3.6);
+
+  vec2 refUv = (vClip.xy / max(0.0001, vClip.w)) * 0.5 + 0.5;
+  vec2 distort = N.xz * (0.14 + 0.12 * (1.0 - ndv));
+  vec2 uvR = clamp(refUv + distort * 1.03, vec2(0.002), vec2(0.998));
+  vec2 uvG = clamp(refUv + distort, vec2(0.002), vec2(0.998));
+  vec2 uvB = clamp(refUv + distort * 0.96, vec2(0.002), vec2(0.998));
+
+  vec3 refl = vec3(
+    texture(uReflectTex, uvR).r,
+    texture(uReflectTex, uvG).g,
+    texture(uReflectTex, uvB).b
+  );
+
+  float distCam = length(uEye - vWorld);
+  float fog = exp(-uFog * distCam);
+  float moonPool = exp(-dot(p - vec2(0.0, 3.0), p - vec2(0.0, 3.0)) * 0.006);
+  vec3 deepWater = vec3(0.006, 0.009, 0.016) + vec3(0.025, 0.038, 0.058) * moonPool * (0.65 + 0.35 * waveA);
+  vec3 glintCol = mix(vec3(0.561, 0.647, 0.761), vec3(0.788, 0.643, 0.424), 0.25) * rippleGlint * 0.26;
+  vec3 col = mix(deepWater, refl * (0.9 + 0.1 * waveB), fresnel) + glintCol;
+  col *= fog * uWaterVis;
+  outCol = vec4(col, 1.0);
+}`;
+
+const PLAN_LINES_VS = `#version 300 es
+layout(location = 0) in vec3 aPosInk;
+uniform mat4 uVP;
+uniform float uLift;
+out float vInk;
+out vec3 vWorld;
+void main() {
+  vec4 w = vec4(aPosInk.x, 0.045 + uLift, aPosInk.y, 1.0);
+  vInk = aPosInk.z;
+  vWorld = w.xyz;
+  gl_Position = uVP * w;
+}`;
+
+const PLAN_LINES_FS = `#version 300 es
+precision highp float;
+uniform float uAlpha;
+uniform vec3 uEye;
+uniform float uFog;
+in float vInk;
+in vec3 vWorld;
+out vec4 outCol;
+void main() {
+  float d = length(uEye - vWorld);
+  float fog = exp(-uFog * d);
+  float a = vInk * uAlpha * fog;
+  if (a < 0.01) discard;
+  outCol = vec4(vec3(0.812, 0.800, 0.773), a);
+}`;
+
+const CLOUD_VS = `#version 300 es
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUv;
+layout(location = 2) in float aSeed;
+uniform mat4 uVP;
+uniform float uRise;
+uniform float uTime;
+uniform float uPointSize;
+uniform float uDpr;
+uniform vec3 uEye;
+out vec2 vUv;
+out float vRise;
+out vec3 vWorld;
+void main() {
+  float delay = clamp((aPos.z + 34.0) / 86.0 * 0.42 + aSeed * 0.28, 0.0, 0.72);
+  float localRise = smoothstep(delay, delay + 0.34, uRise);
+  float air = sin(3.14159265 * localRise);
+  vec3 drift = vec3(
+    sin(aSeed * 43.0 + uTime * 1.1) * 0.35,
+    air * 0.45,
+    cos(aSeed * 37.0 + uTime * 0.9) * 0.35
+  ) * air;
+  vec3 p = mix(vec3(aPos.x, 0.05, aPos.z), aPos, localRise) + drift;
+  vec4 w = vec4(p, 1.0);
+  vUv = aUv;
+  vRise = localRise;
+  vWorld = w.xyz;
+  gl_Position = uVP * w;
+  float dist = max(1.0, length(uEye - w.xyz));
+  gl_PointSize = clamp(uPointSize * (16.0 / dist), 1.35, 5.2) * uDpr;
+}`;
+
+const CLOUD_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uLightmap;
+uniform float uAlpha;
+uniform float uFog;
+uniform vec3 uEye;
+in vec2 vUv;
+in float vRise;
+in vec3 vWorld;
+out vec4 outCol;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = dot(c, c);
+  if (r > 0.25) discard;
+  float soft = smoothstep(0.25, 0.02, r);
+  vec3 lm = texture(uLightmap, vUv).rgb;
+  vec3 cream = vec3(0.812, 0.800, 0.773);
+  vec3 moon = vec3(0.561, 0.647, 0.761);
+  vec3 base = mix(cream, mix(cream, lm * 1.45, 0.65), vRise);
+  if (vWorld.z > 20.0) base = mix(base, moon, 0.22);
+  float d = length(uEye - vWorld);
+  float fog = exp(-uFog * d);
+  float a = soft * uAlpha * fog * (0.55 + 0.45 * vRise);
+  outCol = vec4(base * a, a);
+}`;
+
+const SHELL_VS = `#version 300 es
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNorm;
+layout(location = 2) in vec2 aUv;
+uniform mat4 uVP;
+uniform mat4 uModel;
+out vec3 vWorld;
+out vec3 vNorm;
+out vec2 vUv;
+void main() {
+  vec4 w = uModel * vec4(aPos, 1.0);
+  vWorld = w.xyz;
+  vNorm = normalize(mat3(uModel) * aNorm);
+  vUv = aUv;
+  gl_Position = uVP * w;
+}`;
+
+const SHELL_FS = `#version 300 es
+precision highp float;
+uniform sampler2D uLightmap;
+uniform vec3 uEye;
+uniform float uAlpha;
+uniform float uFog;
+uniform float uTime;
+uniform float uClipY;
+in vec3 vWorld;
+in vec3 vNorm;
+in vec2 vUv;
+out vec4 outCol;
+void main() {
+  if (uClipY > 0.5 && vWorld.y < -0.02) discard;
+  vec3 lm = pow(texture(uLightmap, vUv).rgb, vec3(2.2));
+  vec3 V = normalize(uEye - vWorld);
+  float rim = pow(1.0 - abs(dot(normalize(vNorm), V)), 2.5);
+  float dChandelier = length(vWorld - vec3(0.0, 12.45, -4.0));
+  float gasPulse = 1.0 + 0.045 * sin(uTime * 1.9 + vWorld.x * 0.15) * exp(-dChandelier * 0.045);
+  vec3 lit = lm * gasPulse + vec3(0.018, 0.016, 0.022) * rim;
+  float dist = length(uEye - vWorld);
+  float fog = 1.0 - exp(-uFog * dist);
+  vec3 fogCol = vec3(0.004, 0.005, 0.009);
+  vec3 col = mix(lit, fogCol, fog);
+  col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+  outCol = vec4(col, uAlpha);
+}`;
+
+const SHELL_DEPTH_FS = `#version 300 es
+precision highp float;
+out vec4 outCol;
+void main() { outCol = vec4(0.0); }`;
+
+const MOTES_VS = `#version 300 es
+layout(location = 0) in vec4 aBase;
+uniform mat4 uVP;
+uniform float uTime;
+uniform float uDpr;
+uniform vec3 uEye;
+out float vPhase;
+out float vWarm;
+out vec3 vWorld;
+void main() {
+  float s = aBase.w;
+  vec3 p = aBase.xyz;
+  p.y += mod(uTime * (0.16 + 0.12 * fract(s * 7.1)), 5.0) - 2.5;
+  p.x += sin(uTime * 0.45 + s * 31.0) * 0.65;
+  p.z += cos(uTime * 0.38 + s * 23.0) * 0.65;
+  vec4 w = vec4(p, 1.0);
+  vWorld = w.xyz;
+  vPhase = sin(uTime * 1.4 + s * 40.0) * 0.5 + 0.5;
+  vWarm = smoothstep(26.0, 10.0, p.z);
+  gl_Position = uVP * w;
+  float dist = max(1.5, length(uEye - w.xyz));
+  gl_PointSize = clamp(24.0 / dist, 1.5, 4.5) * uDpr;
+}`;
+
+const MOTES_FS = `#version 300 es
+precision highp float;
+uniform float uAlpha;
+in float vPhase;
+in float vWarm;
+out vec4 outCol;
+void main() {
+  vec2 c = gl_PointCoord - 0.5;
+  float r = dot(c, c);
+  if (r > 0.25) discard;
+  float glow = smoothstep(0.25, 0.01, r);
+  vec3 amber = vec3(0.788, 0.643, 0.424);
+  vec3 moon = vec3(0.561, 0.647, 0.761);
+  vec3 col = mix(moon, amber, vWarm);
+  float a = glow * (0.28 + 0.52 * vPhase) * uAlpha;
+  outCol = vec4(col * a, a);
+}`;
+
+function compileShader(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error(`Shader error: ${log}`);
+  }
+  return s;
+}
+
+function buildProgram(gl, vsSrc, fsSrc, uniformNames) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  const p = gl.createProgram();
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(p);
+    gl.deleteProgram(p);
+    throw new Error(`Program link error: ${log}`);
+  }
+  const u = {};
+  for (const name of uniformNames) u[name] = gl.getUniformLocation(p, name);
+  return { program: p, u };
+}
+
+function makeTitleCanvas() {
+  const cv = document.createElement('canvas');
+  cv.width = 2048;
+  cv.height = 1024;
+  drawTitleCanvas(cv);
+  return cv;
+}
+
+function drawTitleCanvas(cv) {
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  // Subtle top hairline
+  ctx.strokeStyle = 'rgba(207, 204, 197, 0.28)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.26, H * 0.24);
+  ctx.lineTo(W * 0.74, H * 0.24);
+  ctx.stroke();
+
+  // Monumental display title
+  ctx.fillStyle = '#cfccc5';
+  ctx.font = '900 248px "Inter", system-ui, sans-serif';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-12px';
+  ctx.fillText('Wili’s\u200aVeil', W * 0.5, H * 0.57);
+
+  // Subtitle / premiere date
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.fillStyle = 'rgba(162, 159, 153, 0.92)';
+  ctx.font = '500 44px "Inter", system-ui, sans-serif';
+  ctx.fillText('28\u00a0June\u00a01841 · Salle Le\u00a0Peletier', W * 0.5, H * 0.73);
+
+  // Subtle gaslight accent square
+  ctx.fillStyle = '#8fa5c2';
+  ctx.fillRect(W * 0.5 - 5, H * 0.81, 10, 10);
+}
+
+function computeCameraState(t, aspect, ptrX, ptrY) {
+  const portrait = aspect < 1.0;
+  // Waypoints: Beat 1 water stage -> Beat 2 elevated Debret overview -> Hero auditorium -> Stage apron
+  const p0 = portrait
+    ? { eye: [0, 2.35, -12.8], target: [0, 1.45, 2.0], fov: 66, fog: 0.011 }
+    : { eye: [0, 2.25, -10.5], target: [0, 1.35, 3.0], fov: 52, fog: 0.011 };
+  const p1 = portrait
+    ? { eye: [0, 28.5, -26.5], target: [0, 3.0, 7.0], fov: 80, fog: 0.009 }
+    : { eye: [0, 15.5, -14.2], target: [0, 3.2, 11.0], fov: 60, fog: 0.010 };
+  const p2 = portrait
+    ? { eye: [0, 7.2, -13.5], target: [0, 4.8, 22.0], fov: 72, fog: 0.011 }
+    : { eye: [0, 6.4, -11.6], target: [0, 5.0, 22.0], fov: 56, fog: 0.011 };
+  const p3 = { eye: [0, 4.6, -2.2], target: [0, 4.5, 25.0], fov: portrait ? 68 : 54, fog: 0.012 };
+
+  let a = p0, b = p1, u = 0;
+  if (t < 0.30) {
+    a = p0; b = p0; u = 0;
+  } else if (t < 0.56) {
+    a = p0; b = p1; u = smoothstep(0.30, 0.56, t);
+  } else if (t < 0.80) {
+    a = p1; b = p2; u = smoothstep(0.56, 0.80, t);
+  } else {
+    a = p2; b = p3; u = smoothstep(0.80, 1.0, t);
+  }
+
+  const eye = [
+    lerp(a.eye[0], b.eye[0], u) + ptrX * 1.15,
+    lerp(a.eye[1], b.eye[1], u) + ptrY * 0.55,
+    lerp(a.eye[2], b.eye[2], u),
+  ];
+  const target = [
+    lerp(a.target[0], b.target[0], u) + ptrX * 0.45,
+    lerp(a.target[1], b.target[1], u) - ptrY * 0.3,
+    lerp(a.target[2], b.target[2], u),
+  ];
+  return {
+    eye,
+    target,
+    fov: lerp(a.fov, b.fov, u),
+    fog: lerp(a.fog, b.fog, u),
+  };
+}
+
+function createOvertureController() {
+  const root = document.documentElement;
+  const el = document.getElementById('overture');
+  if (!el) return null;
+
+  let cv = el.querySelector('.ovt-cv');
+  const beatLabel = el.querySelector('.ovt-beat-label');
+  const fillEl = el.querySelector('.ovt-fill');
+  const dots = [...el.querySelectorAll('.ovt-dot')];
+  const soundBtn = el.querySelector('.ovt-sound');
+  const skipBtn = el.querySelector('.ovt-skip');
+
+  let active = false;
+  let closing = false;
+  let gl = null;
+  let rafId = 0;
+  let cleanupFns = [];
+  let glResources = null;
+  let t = 0;
+  let targetT = 0;
+  let autoPlay = true;
+  let autoResumeAt = 0;
+  let clockTime = 0;
+  let lastFrame = 0;
+  let ptrX = 0, ptrY = 0, smPtrX = 0, smPtrY = 0;
+  let lastVP = null;
+  let lastRippleAt = 0;
+  let rippleIdx = 0;
+  const ripples = new Float32Array(MAX_RIPPLES * 4);
+  let fallbackTimer = 0;
+  let runSeq = 0;
+
+  const isReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const currentTier = () => (window.WV_SYS && window.WV_SYS.getTier ? window.WV_SYS.getTier() : (root.classList.contains('gfx-light') ? 'light' : 'balanced'));
+
+  function isSoundOn() {
+    if (window.WVShellAudio && typeof window.WVShellAudio.getMuted === 'function') {
+      return !window.WVShellAudio.getMuted();
+    }
+    try { return localStorage.getItem('wv-sound') === 'on'; } catch (e) { return false; }
+  }
+
+  function syncSoundButton() {
+    if (!soundBtn) return;
+    const on = isSoundOn();
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound\u00a0on' : 'Enter with\u00a0sound';
+  }
+
+  function beatForProgress(p) {
+    if (p < 0.34) return 0;
+    if (p < 0.80) return 1;
+    return 2;
+  }
+
+  function syncTimelineUI() {
+    const b = beatForProgress(t);
+    el.dataset.beat = String(b);
+    if (beatLabel) beatLabel.textContent = BEAT_NAMES[b];
+    if (fillEl) fillEl.style.transform = `scaleX(${clamp(t, 0, 1).toFixed(4)})`;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('done', i < b);
+      if (i === b) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
+  function spawnRipple(worldX, worldZ, strength = 1.0) {
+    const slot = (rippleIdx++ % MAX_RIPPLES) * 4;
+    ripples[slot] = worldX;
+    ripples[slot + 1] = worldZ;
+    ripples[slot + 2] = clockTime;
+    ripples[slot + 3] = strength;
+  }
+
+  function addPointerRipple(clientX, clientY, strength, force = false) {
+    if (!glResources || !lastVP) return;
+    const now = performance.now();
+    if (!force && now - lastRippleAt < 45) return;
+    const rect = cv.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const hit = unprojectFloorHit(mat4Invert(lastVP), ndcX, ndcY);
+    if (!hit) return;
+    lastRippleAt = now;
+    spawnRipple(hit[0], hit[1], strength);
+  }
+
+  function disposeGLResources() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    if (!gl && !glResources) return;
+    try {
+      const r = glResources;
+      if (r && gl) {
+        if (r.glb) r.glb.dispose();
+        for (const v of r.vaos) gl.deleteVertexArray(v);
+        for (const b of r.buffers) gl.deleteBuffer(b);
+        for (const tx of r.textures) gl.deleteTexture(tx);
+        for (const fb of r.fbos) gl.deleteFramebuffer(fb);
+        for (const rb of r.rbos) gl.deleteRenderbuffer(rb);
+        for (const p of r.programs) gl.deleteProgram(p);
+      }
+      if (gl) {
+        const lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      }
+    } catch (e) { /* already lost */ }
+    glResources = null;
+    gl = null;
+    lastVP = null;
+    if (cv) {
+      cv.width = 0;
+      cv.height = 0;
+      const fresh = cv.cloneNode(false);
+      cv.replaceWith(fresh);
+      cv = fresh;
+    }
+  }
+
+  function finishOverture() {
+    if (!active || closing) return;
+    closing = true;
+    active = false;
+    runSeq++;
+    clearInterval(fallbackTimer);
+    fallbackTimer = 0;
+
+    if (window.WVGate && typeof window.WVGate.markOvertureSeen === 'function') {
+      window.WVGate.markOvertureSeen();
+    } else {
+      try { sessionStorage.setItem('wv_overture_seen', '1'); } catch (e) { /* unavailable */ }
+    }
+
+    el.classList.add('ovt-leaving');
+    disposeGLResources();
+    for (const fn of cleanupFns) fn();
+    cleanupFns = [];
+
+    const waitMs = isReduced() ? 20 : 860;
+    setTimeout(() => {
+      el.hidden = true;
+      el.classList.remove('ovt-leaving');
+      root.classList.remove('wv-overture-open');
+      const ov = document.getElementById('ov');
+      if (ov) ov.removeAttribute('aria-hidden');
+      closing = false;
+      window.dispatchEvent(new CustomEvent('wv:overture-done'));
+    }, waitMs);
+  }
+
+  function start2DFallback() {
+    disposeGLResources();
+    if (cv) {
+      cv.width = 0;
+      cv.height = 0;
+      const fresh = cv.cloneNode(false);
+      cv.replaceWith(fresh);
+      cv = fresh;
+    }
+    el.dataset.mode = '2d';
+    clearInterval(fallbackTimer);
+    if (!isReduced()) {
+      fallbackTimer = setInterval(() => {
+        if (!active || closing) return;
+        if (performance.now() < autoResumeAt) return;
+        targetT = clamp(targetT + 0.055, 0, 1);
+        t = targetT;
+        syncTimelineUI();
+        if (t >= 0.995) finishOverture();
+      }, 950);
+    }
+  }
+
+  function loadImage(url, signal) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      const abort = () => reject(new Error('Aborted'));
+      if (signal) {
+        if (signal.aborted) { abort(); return; }
+        signal.addEventListener('abort', abort, { once: true });
+      }
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error(`Failed to load ${url}`));
+      img.src = url;
+    });
+  }
+
+  async function startWebGL(seq, tier) {
+    el.dataset.mode = 'gl';
+    let context = null;
+    try {
+      context = cv.getContext('webgl2', {
+        alpha: false,
+        antialias: tier === 'full',
+        depth: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (e) { context = null; }
+    if (!context || seq !== runSeq) {
+      if (seq === runSeq) start2DFallback();
+      return;
+    }
+    gl = context;
+
+    const onLost = (e) => {
+      e.preventDefault();
+      if (seq === runSeq && active) start2DFallback();
+    };
+    cv.addEventListener('webglcontextlost', onLost);
+    cleanupFns.push(() => cv.removeEventListener('webglcontextlost', onLost));
+
+    const ac = new AbortController();
+    cleanupFns.push(() => ac.abort());
+
+    const vaos = [], buffers = [], textures = [], fbos = [], rbos = [], programs = [];
+
+    try {
+      const titleProg = buildProgram(gl, TITLE_VS, TITLE_FS, ['uVP', 'uModel', 'uTime', 'uLift', 'uTex', 'uAlpha', 'uDissolve']);
+      const waterProg = buildProgram(gl, WATER_VS, WATER_FS, ['uVP', 'uReflectTex', 'uEye', 'uTime', 'uWaterVis', 'uFog', 'uRippleScale', 'uRipples']);
+      const linesProg = buildProgram(gl, PLAN_LINES_VS, PLAN_LINES_FS, ['uVP', 'uLift', 'uAlpha', 'uEye', 'uFog']);
+      const cloudProg = buildProgram(gl, CLOUD_VS, CLOUD_FS, ['uVP', 'uRise', 'uTime', 'uPointSize', 'uDpr', 'uEye', 'uLightmap', 'uAlpha', 'uFog']);
+      const shellProg = buildProgram(gl, SHELL_VS, SHELL_FS, ['uVP', 'uModel', 'uLightmap', 'uEye', 'uAlpha', 'uFog', 'uTime', 'uClipY']);
+      const depthProg = buildProgram(gl, SHELL_VS, SHELL_DEPTH_FS, ['uVP', 'uModel']);
+      const motesProg = buildProgram(gl, MOTES_VS, MOTES_FS, ['uVP', 'uTime', 'uDpr', 'uEye', 'uAlpha']);
+      programs.push(titleProg.program, waterProg.program, linesProg.program, cloudProg.program, shellProg.program, depthProg.program, motesProg.program);
+
+      // Quad for floating title (camera looks toward +Z, so +X is screen-left and -X is screen-right)
+      const titleData = new Float32Array([
+        4.6, -2.3, 0, 1,
+        -4.6, -2.3, 1, 1,
+        4.6, 2.3, 0, 0,
+        -4.6, 2.3, 1, 0,
+      ]);
+      const titleVao = gl.createVertexArray();
+      const titleVbo = gl.createBuffer();
+      gl.bindVertexArray(titleVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, titleVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, titleData, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+      vaos.push(titleVao);
+      buffers.push(titleVbo);
+
+      // Water plane
+      const waterData = new Float32Array([
+        -60, -60, 60, -60, -60, 75,
+        60, -60, 60, 75, -60, 75,
+      ]);
+      const waterVao = gl.createVertexArray();
+      const waterVbo = gl.createBuffer();
+      gl.bindVertexArray(waterVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, waterVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, waterData, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      vaos.push(waterVao);
+      buffers.push(waterVbo);
+
+      // Title texture
+      const titleCanvas = makeTitleCanvas();
+      const titleTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, titleTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, titleCanvas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      textures.push(titleTex);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (seq !== runSeq || !gl) return;
+          drawTitleCanvas(titleCanvas);
+          gl.bindTexture(gl.TEXTURE_2D, titleTex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, titleCanvas);
+          gl.generateMipmap(gl.TEXTURE_2D);
+        }).catch(() => {});
+      }
+
+      // Floating gaslight motes
+      const moteCount = tier === 'full' ? 68 : 38;
+      const moteData = new Float32Array(moteCount * 4);
+      for (let i = 0; i < moteCount; i++) {
+        const s = (i + 0.5) / moteCount;
+        const zone = i % 3;
+        if (zone === 0) {
+          const ang = i * 2.39996;
+          const r = 1.2 + (i % 7) * 1.1;
+          moteData[i * 4] = Math.cos(ang) * r;
+          moteData[i * 4 + 1] = 4.0 + (i % 10) * 1.1;
+          moteData[i * 4 + 2] = -4.0 + Math.sin(ang) * r;
+        } else if (zone === 1) {
+          moteData[i * 4] = ((i * 73) % 100 / 100 - 0.5) * 16.0;
+          moteData[i * 4 + 1] = 1.2 + (i % 8) * 0.8;
+          moteData[i * 4 + 2] = 9.0 + ((i * 37) % 100 / 100) * 6.0;
+        } else {
+          moteData[i * 4] = ((i * 53) % 100 / 100 - 0.5) * 20.0;
+          moteData[i * 4 + 1] = 1.6 + (i % 9) * 0.9;
+          moteData[i * 4 + 2] = 18.0 + ((i * 29) % 100 / 100) * 18.0;
+        }
+        moteData[i * 4 + 3] = s;
+      }
+      const motesVao = gl.createVertexArray();
+      const motesVbo = gl.createBuffer();
+      gl.bindVertexArray(motesVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, motesVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, moteData, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      vaos.push(motesVao);
+      buffers.push(motesVbo);
+
+      // Reflection FBO
+      const reflectFbo = gl.createFramebuffer();
+      const reflectTex = gl.createTexture();
+      const reflectDepth = gl.createRenderbuffer();
+      fbos.push(reflectFbo);
+      textures.push(reflectTex);
+      rbos.push(reflectDepth);
+      let refW = 0, refH = 0;
+
+      // Placeholder 1x1 lightmap until WebP finishes
+      const lmTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, lmTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([38, 32, 24, 255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      textures.push(lmTex);
+
+      glResources = { glb: null, vaos, buffers, textures, fbos, rbos, programs };
+
+      let linesVao = null, linesCount = 0;
+      let cloudVao = null, cloudCount = 0;
+      let shellReady = false;
+
+      // Async asset fetch (GLB, lightmap, Debret floor lines)
+      Promise.allSettled([
+        loadGLB(gl, 'assets/peletier-shell.glb', { signal: ac.signal, extractAttributes: true }),
+        loadImage('assets/peletier-shell-lm.webp', ac.signal),
+        fetch('js/plan-lines.json', { signal: ac.signal }).then((r) => (r.ok ? r.json() : null)),
+      ]).then(([glbRes, lmRes, planRes]) => {
+        if (seq !== runSeq || !gl) return;
+
+        if (lmRes.status === 'fulfilled') {
+          gl.bindTexture(gl.TEXTURE_2D, lmTex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, lmRes.value);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+          if (aniso) {
+            const maxA = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+            gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, maxA));
+          }
+        }
+
+        if (planRes.status === 'fulfilled' && planRes.value && Array.isArray(planRes.value.segs)) {
+          const segs = planRes.value.segs;
+          const arr = new Float32Array(segs.length * 6);
+          for (let i = 0; i < segs.length; i++) {
+            const [ax, az, bx, bz, ink] = segs[i];
+            const o = i * 6;
+            arr[o] = ax; arr[o + 1] = az; arr[o + 2] = ink;
+            arr[o + 3] = bx; arr[o + 4] = bz; arr[o + 5] = ink;
+          }
+          linesVao = gl.createVertexArray();
+          const linesVbo = gl.createBuffer();
+          gl.bindVertexArray(linesVao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, linesVbo);
+          gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          vaos.push(linesVao);
+          buffers.push(linesVbo);
+          linesCount = segs.length * 2;
+        }
+
+        if (glbRes.status === 'fulfilled') {
+          const glb = glbRes.value;
+          glResources.glb = glb;
+          shellReady = true;
+
+          // Build stratified rising point cloud from GLB vertices
+          const maxPts = tier === 'full' ? 18000 : 10000;
+          const total = glb.extracted.reduce((s, p) => s + p.count, 0);
+          const step = Math.max(1, Math.floor(total / maxPts));
+          const pts = [];
+          let globalIdx = 0;
+          for (const part of glb.extracted) {
+            for (let i = 0; i < part.count; i++, globalIdx++) {
+              if (globalIdx % step !== 0) continue;
+              const px = part.positions[i * 3];
+              const py = part.positions[i * 3 + 1];
+              const pz = part.positions[i * 3 + 2];
+              const u = part.uvs ? part.uvs[i * 2] : 0.5;
+              const v = part.uvs ? part.uvs[i * 2 + 1] : 0.5;
+              const seed = ((globalIdx * 2654435761) >>> 0) / 4294967296;
+              pts.push(px, py, pz, u, v, seed);
+            }
+          }
+          glb.extracted.length = 0;
+
+          if (pts.length) {
+            const cloudArr = new Float32Array(pts);
+            cloudVao = gl.createVertexArray();
+            const cloudVbo = gl.createBuffer();
+            gl.bindVertexArray(cloudVao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, cloudVbo);
+            gl.bufferData(gl.ARRAY_BUFFER, cloudArr, gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+            gl.enableVertexAttribArray(1);
+            gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 12);
+            gl.enableVertexAttribArray(2);
+            gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 24, 20);
+            vaos.push(cloudVao);
+            buffers.push(cloudVbo);
+            cloudCount = pts.length / 6;
+          }
+        }
+      });
+
+      function ensureSize() {
+        const dprCap = tier === 'full' ? 2.0 : 1.5;
+        const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+        const w = Math.max(1, Math.round(cv.clientWidth * dpr));
+        const h = Math.max(1, Math.round(cv.clientHeight * dpr));
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+        }
+        const scale = tier === 'full' ? 0.5 : 0.4;
+        const rw = Math.max(2, Math.round(w * scale));
+        const rh = Math.max(2, Math.round(h * scale));
+        if (rw !== refW || rh !== refH) {
+          refW = rw;
+          refH = rh;
+          gl.bindTexture(gl.TEXTURE_2D, reflectTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, rw, rh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+          gl.bindRenderbuffer(gl.RENDERBUFFER, reflectDepth);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, rw, rh);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, reflectFbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, reflectTex, 0);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, reflectDepth);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        return dpr;
+      }
+
+      const reflectM = mat4ReflectY();
+      const titleModel = new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 2.25, 1.5, 1,
+      ]);
+
+      function drawScenePass(vp, eye, fog, isReflect, titleAlpha, titleDissolve, linesAlpha, cloudAlpha, cloudRise, shellAlpha, motesAlpha, dpr) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+
+        // 1. Cycles-baked Salle Le Peletier
+        if (shellReady && shellAlpha > 0.01 && glResources.glb) {
+          const isOpaque = shellAlpha >= 0.99;
+          if (!isOpaque) {
+            gl.disable(gl.BLEND);
+            gl.colorMask(false, false, false, false);
+            gl.useProgram(depthProg.program);
+            gl.uniformMatrix4fv(depthProg.u.uVP, false, vp);
+            glResources.glb.draw((p) => {
+              const m = isReflect ? mat4Multiply(reflectM, p.matrix) : p.matrix;
+              gl.uniformMatrix4fv(depthProg.u.uModel, false, m);
+            });
+            gl.colorMask(true, true, true, true);
+            gl.depthFunc(gl.LEQUAL);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          } else {
+            gl.disable(gl.BLEND);
+          }
+
+          gl.disable(gl.CULL_FACE);
+          gl.useProgram(shellProg.program);
+          gl.uniformMatrix4fv(shellProg.u.uVP, false, vp);
+          gl.uniform3fv(shellProg.u.uEye, eye);
+          gl.uniform1f(shellProg.u.uAlpha, shellAlpha);
+          gl.uniform1f(shellProg.u.uFog, fog);
+          gl.uniform1f(shellProg.u.uTime, clockTime);
+          gl.uniform1f(shellProg.u.uClipY, isReflect ? 1.0 : 0.0);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, lmTex);
+          gl.uniform1i(shellProg.u.uLightmap, 0);
+          glResources.glb.draw((p) => {
+            const m = isReflect ? mat4Multiply(reflectM, p.matrix) : p.matrix;
+            gl.uniformMatrix4fv(shellProg.u.uModel, false, m);
+          });
+          gl.depthFunc(gl.LESS);
+        }
+
+        // 2. Debret floor lines
+        if (linesVao && linesAlpha > 0.01) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.useProgram(linesProg.program);
+          const lvp = isReflect ? mat4Multiply(vp, reflectM) : vp;
+          gl.uniformMatrix4fv(linesProg.u.uVP, false, lvp);
+          gl.uniform1f(linesProg.u.uLift, isReflect ? 0.02 : 0.0);
+          gl.uniform1f(linesProg.u.uAlpha, linesAlpha * (isReflect ? 0.45 : 1.0));
+          gl.uniform3fv(linesProg.u.uEye, eye);
+          gl.uniform1f(linesProg.u.uFog, fog);
+          gl.bindVertexArray(linesVao);
+          gl.drawArrays(gl.LINES, 0, linesCount);
+          gl.bindVertexArray(null);
+        }
+
+        // 3. Rising architectural light points
+        if (cloudVao && cloudAlpha > 0.01) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          gl.depthMask(false);
+          gl.useProgram(cloudProg.program);
+          const cvp = isReflect ? mat4Multiply(vp, reflectM) : vp;
+          gl.uniformMatrix4fv(cloudProg.u.uVP, false, cvp);
+          gl.uniform1f(cloudProg.u.uRise, cloudRise);
+          gl.uniform1f(cloudProg.u.uTime, clockTime);
+          gl.uniform1f(cloudProg.u.uPointSize, tier === 'full' ? 2.5 : 2.9);
+          gl.uniform1f(cloudProg.u.uDpr, isReflect ? dpr * 0.5 : dpr);
+          gl.uniform3fv(cloudProg.u.uEye, eye);
+          gl.uniform1f(cloudProg.u.uAlpha, cloudAlpha * (isReflect ? 0.5 : 1.0));
+          gl.uniform1f(cloudProg.u.uFog, fog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, lmTex);
+          gl.uniform1i(cloudProg.u.uLightmap, 0);
+          gl.bindVertexArray(cloudVao);
+          gl.drawArrays(gl.POINTS, 0, cloudCount);
+          gl.bindVertexArray(null);
+        }
+
+        // 4. Floating gaslight motes
+        if (motesAlpha > 0.01) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          gl.depthMask(false);
+          gl.useProgram(motesProg.program);
+          const mvp = isReflect ? mat4Multiply(vp, reflectM) : vp;
+          gl.uniformMatrix4fv(motesProg.u.uVP, false, mvp);
+          gl.uniform1f(motesProg.u.uTime, clockTime);
+          gl.uniform1f(motesProg.u.uDpr, isReflect ? dpr * 0.5 : dpr);
+          gl.uniform3fv(motesProg.u.uEye, eye);
+          gl.uniform1f(motesProg.u.uAlpha, motesAlpha * (isReflect ? 0.5 : 1.0));
+          gl.bindVertexArray(motesVao);
+          gl.drawArrays(gl.POINTS, 0, moteCount);
+          gl.bindVertexArray(null);
+        }
+
+        // 5. Floating Beat 1 typography
+        if (titleAlpha > 0.01) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.useProgram(titleProg.program);
+          const tm = isReflect ? mat4Multiply(reflectM, titleModel) : titleModel;
+          gl.uniformMatrix4fv(titleProg.u.uVP, false, vp);
+          gl.uniformMatrix4fv(titleProg.u.uModel, false, tm);
+          gl.uniform1f(titleProg.u.uTime, clockTime);
+          gl.uniform1f(titleProg.u.uLift, smoothstep(0.24, 0.42, t) * 1.4);
+          gl.uniform1f(titleProg.u.uAlpha, titleAlpha);
+          gl.uniform1f(titleProg.u.uDissolve, titleDissolve);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, titleTex);
+          gl.uniform1i(titleProg.u.uTex, 0);
+          gl.bindVertexArray(titleVao);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.bindVertexArray(null);
+        }
+
+        gl.depthMask(true);
+      }
+
+      lastFrame = performance.now();
+      spawnRipple(0.0, 2.5, 0.75);
+
+      function tick(now) {
+        if (seq !== runSeq || !gl || !active) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) * 0.001));
+        lastFrame = now;
+        clockTime += dt;
+
+        if (autoPlay && now >= autoResumeAt) {
+          targetT = clamp(targetT + dt / DURATION_SEC, 0, 1);
+        }
+        const damp = 1 - Math.exp(-8 * dt);
+        t = lerp(t, targetT, damp);
+        smPtrX = lerp(smPtrX, ptrX, 1 - Math.exp(-6 * dt));
+        smPtrY = lerp(smPtrY, ptrY, 1 - Math.exp(-6 * dt));
+        syncTimelineUI();
+
+        if (t >= 0.992 && autoPlay) {
+          finishOverture();
+          return;
+        }
+
+        const dpr = ensureSize();
+        const aspect = cv.width / Math.max(1, cv.height);
+        const cam = computeCameraState(t, aspect, smPtrX, smPtrY);
+        const vp = mat4Multiply(
+          mat4Perspective(cam.fov, aspect, 0.25, 240.0),
+          mat4LookAt(cam.eye, cam.target),
+        );
+        lastVP = vp;
+
+        const fadeOut = 1.0 - smoothstep(0.86, 0.985, t);
+        const titleAlpha = (0.35 + 0.65 * smoothstep(0.0, 0.035, t)) * (1.0 - smoothstep(0.32, 0.44, t));
+        const titleDissolve = smoothstep(0.24, 0.42, t);
+        const linesAlpha = smoothstep(0.26, 0.38, t) * (1.0 - smoothstep(0.56, 0.72, t)) * fadeOut;
+        const cloudAlpha = smoothstep(0.30, 0.40, t) * (1.0 - smoothstep(0.58, 0.74, t)) * fadeOut;
+        const cloudRise = smoothstep(0.34, 0.60, t);
+        const shellAlpha = smoothstep(0.46, 0.68, t) * fadeOut;
+        const motesAlpha = smoothstep(0.32, 0.48, t) * fadeOut;
+        const waterVis = (1.0 - smoothstep(0.58, 0.78, t)) * fadeOut;
+        const rippleScale = lerp(1.0, 0.28, smoothstep(0.34, 0.65, t));
+
+        // Pass 1: Planar reflection FBO
+        if (waterVis > 0.01) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, reflectFbo);
+          gl.viewport(0, 0, refW, refH);
+          gl.clearColor(0, 0, 0, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          drawScenePass(vp, cam.eye, cam.fog, true, titleAlpha, titleDissolve, linesAlpha, cloudAlpha, cloudRise, shellAlpha, motesAlpha, dpr);
+        }
+
+        // Pass 2: Main viewport
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        if (waterVis > 0.01) {
+          gl.disable(gl.BLEND);
+          gl.enable(gl.DEPTH_TEST);
+          gl.useProgram(waterProg.program);
+          gl.uniformMatrix4fv(waterProg.u.uVP, false, vp);
+          gl.uniform3fv(waterProg.u.uEye, cam.eye);
+          gl.uniform1f(waterProg.u.uTime, clockTime);
+          gl.uniform1f(waterProg.u.uWaterVis, waterVis);
+          gl.uniform1f(waterProg.u.uFog, cam.fog);
+          gl.uniform1f(waterProg.u.uRippleScale, rippleScale);
+          gl.uniform4fv(waterProg.u.uRipples, ripples);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, reflectTex);
+          gl.uniform1i(waterProg.u.uReflectTex, 0);
+          gl.bindVertexArray(waterVao);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.bindVertexArray(null);
+        }
+
+        drawScenePass(vp, cam.eye, cam.fog, false, titleAlpha, titleDissolve, linesAlpha, cloudAlpha, cloudRise, shellAlpha, motesAlpha, dpr);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    } catch (e) {
+      console.warn('[overture] WebGL2 fallback:', e);
+      if (seq === runSeq && active) start2DFallback();
+    }
+  }
+
+  function wireInteractions() {
+    let touchY = null;
+
+    const onPointerMove = (e) => {
+      ptrX = clamp((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
+      ptrY = clamp((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1, -1, 1);
+      addPointerRipple(e.clientX, e.clientY, 0.55, false);
+    };
+    const onPointerDown = (e) => {
+      if (e.target.closest('.ovt-actions, .ovt-progress')) return;
+      addPointerRipple(e.clientX, e.clientY, 1.15, true);
+      if (e.pointerType === 'touch') touchY = e.clientY;
+    };
+    const onTouchMove = (e) => {
+      if (!e.touches.length || touchY === null) return;
+      const y = e.touches[0].clientY;
+      const dy = touchY - y;
+      touchY = y;
+      if (Math.abs(dy) > 1.5) {
+        autoResumeAt = performance.now() + 2600;
+        targetT = clamp(targetT + dy * 0.0014, 0, 1);
+        if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
+        if (targetT >= 0.992) finishOverture();
+      }
+    };
+    const onTouchEnd = () => { touchY = null; };
+    const onWheel = (e) => {
+      if (!active || closing) return;
+      e.preventDefault();
+      autoResumeAt = performance.now() + 2400;
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      targetT = clamp(targetT + delta * 0.00045, 0, 1);
+      if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
+      if (targetT >= 0.992) finishOverture();
+    };
+    const onKeyDown = (e) => {
+      if (!active || closing) return;
+      const menu = document.getElementById('menu');
+      if (menu && !menu.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        finishOverture();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        autoResumeAt = performance.now() + 2600;
+        targetT = clamp(targetT + 0.08, 0, 1);
+        if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        autoResumeAt = performance.now() + 2600;
+        targetT = clamp(targetT - 0.08, 0, 1);
+        if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
+      } else if (e.key === 'Tab') {
+        const focusables = [dots[0], dots[1], dots[2], soundBtn, skipBtn].filter((n) => n && !n.disabled);
+        if (!focusables.length) return;
+        const idx = focusables.indexOf(document.activeElement);
+        e.preventDefault();
+        if (e.shiftKey) focusables[idx <= 0 ? focusables.length - 1 : idx - 1].focus();
+        else focusables[idx < 0 || idx === focusables.length - 1 ? 0 : idx + 1].focus();
+      }
+    };
+
+    const onDotClick = (e) => {
+      const btn = e.target.closest('.ovt-dot');
+      if (!btn) return;
+      const idx = Number(btn.dataset.beat);
+      if (!Number.isFinite(idx) || idx < 0 || idx >= BEAT_STOPS.length) return;
+      autoResumeAt = performance.now() + 2600;
+      targetT = BEAT_STOPS[idx];
+      if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
+      if (idx === 2) finishOverture();
+    };
+
+    const onSoundClick = () => {
+      if (isSoundOn()) {
+        if (window.WVShellAudio && typeof window.WVShellAudio.setMuted === 'function') {
+          window.WVShellAudio.setMuted(true);
+        }
+      } else if (window.WVGate && typeof window.WVGate.unlockSound === 'function') {
+        window.WVGate.unlockSound();
+      }
+      syncSoundButton();
+    };
+
+    const onSkipClick = () => finishOverture();
+    const onSoundSync = () => syncSoundButton();
+    const onFocusIn = (e) => {
+      if (!active || closing) return;
+      const menu = document.getElementById('menu');
+      if (menu && !menu.hidden) return;
+      if (!el.contains(e.target)) el.focus({ preventScroll: true });
+    };
+
+    el.addEventListener('pointermove', onPointerMove);
+    el.addEventListener('pointerdown', onPointerDown);
+    el.addEventListener('touchmove', onTouchMove, { passive: true });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('focusin', onFocusIn);
+    dots.forEach((d) => d.addEventListener('click', onDotClick));
+    if (soundBtn) soundBtn.addEventListener('click', onSoundClick);
+    if (skipBtn) skipBtn.addEventListener('click', onSkipClick);
+    window.addEventListener('wv-sound', onSoundSync);
+    window.addEventListener('wv-enter', onSoundSync);
+
+    cleanupFns.push(() => {
+      el.removeEventListener('pointermove', onPointerMove);
+      el.removeEventListener('pointerdown', onPointerDown);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('focusin', onFocusIn);
+      dots.forEach((d) => d.removeEventListener('click', onDotClick));
+      if (soundBtn) soundBtn.removeEventListener('click', onSoundClick);
+      if (skipBtn) skipBtn.removeEventListener('click', onSkipClick);
+      window.removeEventListener('wv-sound', onSoundSync);
+      window.removeEventListener('wv-enter', onSoundSync);
+    });
+  }
+
+  async function start({ force = false } = {}) {
+    if (!force && window.WVGate && window.WVGate.overtureSeen && window.WVGate.overtureSeen()) return;
+    const seq = ++runSeq;
+    active = true;
+    closing = false;
+    t = 0;
+    targetT = 0;
+    autoPlay = !isReduced();
+    autoResumeAt = 0;
+    clockTime = 0;
+    ripples.fill(0);
+    for (const fn of cleanupFns) fn();
+    cleanupFns = [];
+    disposeGLResources();
+
+    root.classList.add('wv-overture-open');
+    const ov = document.getElementById('ov');
+    if (ov) ov.setAttribute('aria-hidden', 'true');
+    el.classList.remove('ovt-leaving');
+    el.hidden = false;
+    syncSoundButton();
+    syncTimelineUI();
+    wireInteractions();
+    el.focus({ preventScroll: true });
+
+    if (isReduced() || currentTier() === 'light') {
+      start2DFallback();
+      return;
+    }
+
+    let tier = currentTier();
+    if (window.WV_SYS && typeof window.WV_SYS.detect === 'function') {
+      try {
+        const res = await window.WV_SYS.detect();
+        if (seq !== runSeq || !active) return;
+        if (res && res.tier) tier = res.tier;
+        if (res && res.reducedMotion) tier = 'light';
+      } catch (e) { /* keep heuristic tier */ }
+    }
+
+    if (seq !== runSeq || !active) return;
+    if (tier === 'light' || isReduced()) {
+      start2DFallback();
+      return;
+    }
+    startWebGL(seq, tier);
+  }
+
+  window.addEventListener('wv:replay-overture', () => start({ force: true }));
+  window.addEventListener('wv:tier-change', (e) => {
+    if (!active || closing) return;
+    const nextTier = e.detail && e.detail.tier;
+    if (nextTier === 'light') {
+      start2DFallback();
+    } else if ((nextTier === 'full' || nextTier === 'balanced') && el.dataset.mode === '2d' && !isReduced()) {
+      startWebGL(runSeq, nextTier);
+    }
+  });
+
+  const params = new URLSearchParams(location.search);
+  const deepLinked = params.has('p');
+  const seen = window.WVGate && window.WVGate.overtureSeen && window.WVGate.overtureSeen();
+  if (!deepLinked && !seen) {
+    start({ force: false });
+  }
+
+  return { start, skip: finishOverture };
+}
+
+createOvertureController();
+
+// Je suis le spectre d'une rose que tu portais hier au bal.

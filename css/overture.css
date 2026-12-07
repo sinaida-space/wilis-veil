@@ -1,0 +1,338 @@
+/* Festival Overture (#overture): Armin Hofmann 1959 Basel poster aesthetic meets Monet 100 water stage. */
+.ovt {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: var(--ink, #000);
+  color: var(--paper, #cfccc5);
+  font-family: var(--font);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.85s var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)), visibility 0s;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ovt:focus { outline: none; }
+.ovt[hidden] { display: none !important; }
+.ovt.ovt-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ovt-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 2D Hofmann poster CSS fallback for light tier, reduced motion, or no-WebGL2 */
+.ovt-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: calc(72px + env(safe-area-inset-top, 0px)) var(--gutter, 24px) calc(120px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 42%, rgba(143, 165, 194, 0.14), transparent 72%),
+    radial-gradient(ellipse 52% 28% at 50% 66%, rgba(201, 164, 108, 0.1), transparent 76%),
+    var(--ink, #000);
+}
+.ovt[data-mode="2d"] .ovt-cv { display: none; }
+.ovt[data-mode="2d"] .ovt-fallback { display: flex; }
+
+.ovt-poster {
+  position: relative;
+  width: min(100%, 72rem);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.ovt-kicker {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--silver, #a29f99);
+}
+
+.ovt-title {
+  margin: 0;
+  font-size: clamp(54px, 12.5vw, 184px);
+  line-height: 0.86;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  color: var(--paper, #cfccc5);
+  transition: opacity 0.55s var(--ease-stage), transform 0.55s var(--ease-stage);
+}
+
+.ovt-reflect {
+  width: 100%;
+  font-size: clamp(54px, 12.5vw, 184px);
+  line-height: 0.86;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  color: rgba(143, 165, 194, 0.34);
+  transform: scaleY(-0.72) translateY(-6%);
+  transform-origin: center top;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0) 78%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0) 78%);
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease-stage);
+}
+
+.ovt-plan-preview {
+  position: relative;
+  width: min(86vw, 440px);
+  height: 120px;
+  margin-top: -48px;
+  border-top: 1px solid rgba(201, 164, 108, 0.42);
+  border-bottom: 1px solid rgba(143, 165, 194, 0.32);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(201, 164, 108, 0.24), transparent 58%),
+    repeating-linear-gradient(90deg, rgba(207, 204, 197, 0.16) 0 1px, transparent 1px 28px);
+  opacity: 0.22;
+  transition: opacity 0.65s var(--ease-stage), transform 0.65s var(--ease-stage);
+}
+
+.ovt[data-beat="1"] .ovt-reflect { opacity: 0.18; }
+.ovt[data-beat="1"] .ovt-plan-preview { opacity: 0.88; transform: translateY(-4px); }
+.ovt[data-beat="2"] .ovt-title,
+.ovt[data-beat="2"] .ovt-reflect { opacity: 0.4; }
+.ovt[data-beat="2"] .ovt-plan-preview { opacity: 0.35; }
+
+.ovt-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--silver, #a29f99);
+  max-width: 36ch;
+}
+
+/* Chrome / UI overlay: restrained Swiss grid furniture */
+.ovt-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) calc(var(--gutter, 24px) + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(var(--gutter, 24px) + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.ovt-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--silver, #a29f99);
+}
+
+.ovt-mark {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper, #cfccc5);
+}
+
+.ovt-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.ovt-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.ovt-progress {
+  display: grid;
+  gap: 8px;
+  min-width: 180px;
+  pointer-events: auto;
+}
+
+.ovt-beat-label {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--silver, #a29f99);
+}
+
+.ovt-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 196px;
+  height: 32px;
+}
+
+.ovt-rail {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: rgba(207, 204, 197, 0.24);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ovt-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper, #cfccc5);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.ovt-dot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ovt-dot span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(207, 204, 197, 0.55);
+  background: var(--ink, #000);
+  transition: transform 0.25s var(--ease-stage), background-color 0.25s, border-color 0.25s;
+}
+
+.ovt-dot.done span {
+  background: rgba(207, 204, 197, 0.6);
+  border-color: var(--paper, #cfccc5);
+}
+
+.ovt-dot[aria-current="step"] span {
+  background: var(--paper, #cfccc5);
+  border-color: var(--paper, #cfccc5);
+  transform: scale(1.35);
+}
+
+.ovt-dot:focus-visible,
+.ovt-btn:focus-visible {
+  outline: 2px solid var(--paper, #cfccc5);
+  outline-offset: 2px;
+}
+
+.ovt-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.ovt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--paper, #cfccc5);
+  background: rgba(0, 0, 0, 0.68);
+  border: 1px solid rgba(207, 204, 197, 0.28);
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, color 0.25s;
+}
+
+.ovt-btn:hover {
+  border-color: var(--paper, #cfccc5);
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.ovt-sound::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(207, 204, 197, 0.36);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+.ovt-sound[aria-pressed="true"] {
+  border-color: var(--tint-act1, #c9a46c);
+}
+
+.ovt-sound[aria-pressed="true"]::before {
+  background: var(--tint-act1, #c9a46c);
+  box-shadow: 0 0 8px var(--tint-act1, #c9a46c);
+}
+
+.ovt-skip {
+  color: var(--silver, #a29f99);
+}
+
+.ovt-skip:hover {
+  color: var(--paper, #cfccc5);
+}
+
+@media (max-width: 640px) {
+  .ovt-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .ovt-progress {
+    width: 100%;
+  }
+  .ovt-track {
+    width: 100%;
+  }
+  .ovt-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .ovt-btn {
+    flex: 1 1 0;
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovt,
+  .ovt-title,
+  .ovt-reflect,
+  .ovt-plan-preview,
+  .ovt-dot span,
+  .ovt-btn {
+    transition-duration: 0.01s !important;
+  }
+}
+
+/* Je suis le spectre d'une rose que tu portais hier au bal. */

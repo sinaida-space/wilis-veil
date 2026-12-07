@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/chrome.css">
 <link rel="stylesheet" href="css/nav-proto.css">
 <link rel="stylesheet" href="css/gate.css">
+<link rel="stylesheet" href="css/overture.css">
 <script src="js/syscheck.js"></script>
 <script src="js/gate.js"></script>
 </head>
@@ -73,6 +74,39 @@
     <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
   </div>
 </footer>
+</div>
+<div id="overture" class="ovt" role="dialog" aria-modal="true" aria-labelledby="ovt-heading" tabindex="-1" hidden>
+  <canvas class="ovt-cv" aria-hidden="true"></canvas>
+  <div class="ovt-fallback" aria-hidden="true">
+    <div class="ovt-poster">
+      <p class="ovt-kicker">28&nbsp;June&nbsp;1841 · Salle Le&nbsp;Peletier</p>
+      <h1 id="ovt-heading" class="ovt-title">Wili’s&#8202;Veil</h1>
+      <div class="ovt-reflect" aria-hidden="true">Wili’s&#8202;Veil</div>
+      <div class="ovt-plan-preview" aria-hidden="true"></div>
+      <p class="ovt-sub">From François Debret’s&nbsp;plan to&nbsp;the&nbsp;Paris Opéra&nbsp;stage.</p>
+    </div>
+  </div>
+  <div class="ovt-ui">
+    <div class="ovt-top">
+      <span class="ovt-mark">Wili’s&#8202;Veil</span>
+      <span class="ovt-date">28&nbsp;June&nbsp;1841</span>
+    </div>
+    <div class="ovt-bottom">
+      <div class="ovt-progress" role="group" aria-label="Overture movements">
+        <p class="ovt-beat-label" aria-live="polite">Moonlit stage · 1841</p>
+        <div class="ovt-track">
+          <div class="ovt-rail" aria-hidden="true"><span class="ovt-fill"></span></div>
+          <button type="button" class="ovt-dot" data-beat="0" aria-label="Beat 1: Moonlit stage" aria-current="step"><span></span></button>
+          <button type="button" class="ovt-dot" data-beat="1" aria-label="Beat 2: Salle Le Peletier"><span></span></button>
+          <button type="button" class="ovt-dot" data-beat="2" aria-label="Beat 3: Enter the archive"><span></span></button>
+        </div>
+      </div>
+      <div class="ovt-actions">
+        <button type="button" class="ovt-btn ovt-sound" aria-pressed="false">Enter with&nbsp;sound</button>
+        <button type="button" class="ovt-btn ovt-skip">Skip to&nbsp;archive</button>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
   <div class="mn-sheet">
@@ -137,6 +171,7 @@
   </div>
 </div>
 <script type="module" src="js/nav-g.js"></script>
+<script type="module" src="js/overture.js"></script>
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
