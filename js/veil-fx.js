@@ -198,12 +198,16 @@ function attachDocument(doc, win = window) {
 
   const st = doc.createElement('style');
   st.textContent = `
-.wv-smoking { filter: url(#wv-smoke-fx); text-shadow: 0 0 14px rgba(143, 165, 194, 0.22); }
-@media (prefers-reduced-motion: reduce) { .wv-smoking { filter: none; } }
-.wv-cur-card { position: fixed; z-index: 950; max-width: 280px; padding: 11px 14px; background: rgba(7, 8, 11, 0.94); color: #cfccc5; border: 1px solid rgba(207, 204, 197, 0.28); border-top: 3px solid #a68e70; font: 500 12px/17px var(--font, Inter, system-ui, sans-serif); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.22s ease, transform 0.22s ease; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); }
+html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cfilter id='b' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='2.4' flood-color='%237cc8ff' flood-opacity='0.9'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23b)' d='M6 4 L6 21.5 L10.6 17.2 L13.6 23.4 L16 22.2 L13 16 L18.8 16 Z' fill='%230b0d12' stroke='%23e8f4ff' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto; }
+a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cfilter id='b' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='3.2' flood-color='%238fd4ff' flood-opacity='1'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23b)' d='M6 4 L6 21.5 L10.6 17.2 L13.6 23.4 L16 22.2 L13 16 L18.8 16 Z' fill='%23e8f4ff' stroke='%237cc8ff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, pointer; }
+.title, .v-title, h1.print { pointer-events: auto !important; }
+.wv-smoking { filter: url(#wv-smoke-fx) !important; text-shadow: 0 0 14px rgba(143, 165, 194, 0.22); }
+@media (prefers-reduced-motion: reduce) { .wv-smoking { filter: none !important; } }
+.wv-cur-card { position: fixed; z-index: 950; max-width: 300px; padding: 12px 14px; background: rgba(7, 8, 11, 0.96); color: #cfccc5; border: 1px solid rgba(207, 204, 197, 0.32); border-top: 3px solid #a68e70; font: 500 12px/17px var(--font, Inter, system-ui, sans-serif); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72); }
 .wv-cur-card.on { opacity: 1; transform: translateY(0); }
-.wv-cur-card b { display: block; font-weight: 700; font-size: 13px; color: #f2f0ec; margin-bottom: 3px; }
-.wv-cur-card span { display: block; color: #a29f99; font-size: 11px; margin-top: 4px; }
+.wv-cur-card .wv-cur-k { display: block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #a68e70; margin-bottom: 4px; }
+.wv-cur-card b { display: block; font-weight: 700; font-size: 13px; line-height: 18px; color: #f2f0ec; margin-bottom: 4px; }
+.wv-cur-card span { display: block; color: #a29f99; font-size: 11px; line-height: 15px; word-break: break-word; }
 .wv-echo { will-change: text-shadow; }
 `;
   doc.head.appendChild(st);
@@ -287,19 +291,34 @@ function attachDocument(doc, win = window) {
 
   doc.addEventListener('pointerover', (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || a === curLink || a.closest('#overture, header.nv-bar, #menu')) return;
+    if (!a || a === curLink || a.closest('#overture, header.nv-bar, #menu, footer.wv-foot')) return;
     const href = a.getAttribute('href') || '';
-    const isSource = /sources\.html/i.test(href) || /^https?:\/\/(gallica|archive\.org|www\.operadeparis|www\.moma|digitalcollections\.nypl|doi\.org|fr\.wikisource|www\.rbo\.org)/i.test(href);
+    const parentText = (a.parentElement && a.parentElement.textContent) || '';
+    const inSourceEl = !!a.closest('.b101-src, .src, .ev-src, .cite, cite, figcaption') || /^\s*Source:/i.test(parentText);
+    const isExtCitation = /^https?:\/\//i.test(href) && !/sinaida\.eu/i.test(href);
+    const isSource = inSourceEl || /sources\.html/i.test(href) || isExtCitation;
     if (!isSource) return;
     curLink = a;
-    const label = (a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 90);
-    const meta = a.getAttribute('title') || (/sources\.html/i.test(href) ? 'Published source record in Wili’s Veil archive' : new URL(href, win.location.href).hostname.replace(/^www\./, ''));
+    const label = (a.textContent || '').trim().replace(/\s+/g, ' ').replace(/\s*↗\s*$/, '').slice(0, 110);
+    let host = 'Wili’s Veil bibliography';
+    let kind = 'Published source';
+    if (/^https?:\/\//i.test(href)) {
+      try {
+        const u = new URL(href);
+        host = u.hostname.replace(/^www\./, '');
+        kind = /doi\.org|cambridge\.org|routledge\.com|pressbooks|jstor/i.test(host) ? 'Academic publication' : 'Archival / institutional record';
+      } catch (err) { /* keep default */ }
+    }
+    const meta = a.getAttribute('title') || `${host} · Opens external source`;
     curCard.innerHTML = '';
+    const k = doc.createElement('span');
+    k.className = 'wv-cur-k';
+    k.textContent = kind;
     const b = doc.createElement('b');
     b.textContent = label || 'Archival source';
     const sp = doc.createElement('span');
     sp.textContent = meta;
-    curCard.append(b, sp);
+    curCard.append(k, b, sp);
     placeCurCard(e.clientX, e.clientY);
     curCard.classList.add('on');
   }, { passive: true });
@@ -317,7 +336,7 @@ function attachDocument(doc, win = window) {
 
   // 4. #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large figures
   if (!isReduced() && !isLight()) {
-    const echoEls = [...doc.querySelectorAll('.v-title, .print, h1, .vs-yr, .b1-num, .lt-yr')].filter((el) => !el.closest('#overture'));
+    const echoEls = [...doc.querySelectorAll('.title, .v-title, .print, h1, .vs-yr, .b1-num, .lt-yr, .ev-y')].filter((el) => !el.closest('#overture'));
     if (echoEls.length) {
       echoEls.forEach((el) => el.classList.add('wv-echo'));
       let lastY = win.scrollY || 0;
@@ -349,11 +368,27 @@ function attachDocument(doc, win = window) {
   }
 }
 
+function bootAll() {
+  attachDocument(document, window);
+  const frame = document.querySelector('iframe.nv-page');
+  if (frame) {
+    const tryFrame = () => {
+      try {
+        if (frame.contentDocument && frame.contentDocument.readyState !== 'loading') {
+          attachDocument(frame.contentDocument, frame.contentWindow);
+        }
+      } catch (e) { /* cross-origin */ }
+    };
+    tryFrame();
+    frame.addEventListener('load', tryFrame);
+  }
+}
+
 window.WVVeilFX = { attachDocument, playSpatialBallet };
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => attachDocument(document, window));
+  document.addEventListener('DOMContentLoaded', bootAll);
 } else {
-  attachDocument(document, window);
+  bootAll();
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal.
