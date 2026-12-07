@@ -66,14 +66,14 @@ html.in-shell { --wv-top-h: 0px; }
 .doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
 .doc .mn-nav h3.mn-h { margin: 0; padding: 8px 0 6px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--pi); }
 .doc .mn-nav ul + h3.mn-h { margin-top: 28px; }
-.mn-a, .mn-links a { transform-origin: left center; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
+.mn-a, .mn-links a, .mn-links .mn-btn { transform-origin: left center; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
 .mn-nav:hover .mn-a { opacity: 0.36; }
 .mn-nav:hover .mn-a:hover, .mn-a:focus-visible { opacity: 1; transform: translateX(4px) scale(1.02); transition-delay: 0.02s; }
-.mn-links:hover a { opacity: 0.36; }
-.mn-links:hover a:hover, .mn-links a:focus-visible { opacity: 1; transform: translateX(3px); transition-delay: 0.02s; }
-.doc .mn-links a { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
-.doc .mn-links a:hover { text-decoration: none; }
-@media (prefers-reduced-motion: reduce) { .mn-a, .mn-links a, .mn-nav:hover .mn-a:hover, .mn-links:hover a:hover { transition: none; transform: none; } }
+.mn-links:hover a, .mn-links:hover .mn-btn { opacity: 0.36; }
+.mn-links:hover a:hover, .mn-links a:focus-visible, .mn-links:hover .mn-btn:hover, .mn-links .mn-btn:focus-visible { opacity: 1; transform: translateX(3px); transition-delay: 0.02s; }
+.doc .mn-links a, .doc .mn-links .mn-btn { display: inline-block; padding: 6px 0; font-size: 15px; font-weight: 600; }
+.doc .mn-links a:hover, .doc .mn-links .mn-btn:hover { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .mn-a, .mn-links a, .mn-links .mn-btn, .mn-nav:hover .mn-a:hover, .mn-links:hover a:hover, .mn-links:hover .mn-btn:hover { transition: none; transform: none; } }
 
 /* One top bar on every page: the lily (it opens a small game) and the wordmark home on the left, Search and Menu on
    the right as two plain words. The contents page (.nv-bar) and the stage pages (.shell) use the same sizes. */

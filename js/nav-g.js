@@ -138,8 +138,62 @@ const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') }
 
 // ---------- Menu: the site's menu, top right everywhere ----------
 const menu = $('#menu');
+const tierBtn = menu.querySelector('[data-tier-toggle]');
+const replayBtn = menu.querySelector('[data-replay-overture]');
 let menuFrom = null;
-function openMenu(from) { menuFrom = from || document.activeElement; menu.hidden = false; document.documentElement.classList.add('nv-lock'); $('#mn-title').focus({ preventScroll: true }); }
+
+function syncTierUI() {
+  if (!tierBtn) return;
+  const tier = window.WV_SYS ? window.WV_SYS.getTier() : (root.classList.contains('gfx-light') ? 'light' : 'full');
+  const isLight = tier === 'light';
+  tierBtn.textContent = isLight ? 'Graphics: Light' : 'Graphics: Full';
+  tierBtn.setAttribute('aria-pressed', String(isLight));
+}
+
+function forwardTierToFrame(tier) {
+  try {
+    const f = document.querySelector('.nv-page');
+    if (f && f.contentDocument && f.contentDocument.documentElement) {
+      f.contentDocument.documentElement.dataset.tier = tier;
+      f.contentDocument.documentElement.classList.toggle('gfx-light', tier === 'light');
+    }
+    if (f && f.contentWindow) {
+      f.contentWindow.dispatchEvent(new CustomEvent('wv:tier-change', { detail: { tier } }));
+    }
+  } catch (e) { /* frame unavailable */ }
+}
+
+if (tierBtn) {
+  tierBtn.addEventListener('click', () => {
+    const curTier = window.WV_SYS ? window.WV_SYS.getTier() : (root.classList.contains('gfx-light') ? 'light' : 'full');
+    const nextTier = curTier === 'light' ? 'full' : 'light';
+    if (window.WV_SYS) window.WV_SYS.setTier(nextTier);
+    else {
+      root.dataset.tier = nextTier;
+      root.classList.toggle('gfx-light', nextTier === 'light');
+      dispatchEvent(new CustomEvent('wv:tier-change', { detail: { tier: nextTier } }));
+    }
+  });
+}
+if (replayBtn) {
+  replayBtn.addEventListener('click', () => {
+    if (window.WVGate && typeof window.WVGate.clearOvertureSeen === 'function') window.WVGate.clearOvertureSeen();
+    else { try { sessionStorage.removeItem('wv_overture_seen'); } catch (e) { /* storage unavailable */ } }
+    closeMenu();
+    dispatchEvent(new CustomEvent('wv:replay-overture'));
+  });
+}
+addEventListener('wv:tier-change', (e) => {
+  syncTierUI();
+  const tier = e.detail && e.detail.tier;
+  if (tier) forwardTierToFrame(tier);
+});
+syncTierUI();
+if (window.WV_SYS && typeof window.WV_SYS.detect === 'function') {
+  window.WV_SYS.detect().then(syncTierUI);
+}
+
+function openMenu(from) { menuFrom = from || document.activeElement; syncTierUI(); menu.hidden = false; document.documentElement.classList.add('nv-lock'); $('#mn-title').focus({ preventScroll: true }); }
 function closeMenu() { menu.hidden = true; if (!ov.isOpen) document.documentElement.classList.remove('nv-lock'); if (menuFrom && menuFrom.focus) menuFrom.focus(); }
 document.querySelectorAll('.nv-menu').forEach((b) => b.addEventListener('click', () => openMenu(b)));
 $('.mn-close').addEventListener('click', closeMenu);
