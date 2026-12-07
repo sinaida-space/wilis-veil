@@ -28,11 +28,11 @@ const FV = `#version 300 es
 layout(location=0) in vec4 aA;   // u, v, depth, flat
 layout(location=1) in float aS;  // seed
 uniform mat4 uVP; uniform sampler2D uTex;
-uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch, uBuild, uSetAct, uActMix;
+uniform float uH, uMove, uWind, uShadow, uPx, uSp, uDust, uSc, uWalk, uTouch, uBuild, uSetAct, uActMix, uFocusZ, uDofStrength, uGaslight;
 uniform vec3 uEye, uRay;
 uniform vec3 uTint;
 uniform vec2 uLv;   // the print's own black and white points (2nd and 98th percentile of its luminance)
-out vec4 vC; out float vR, vOut;
+out vec4 vC; out float vR, vOut, vDof;
 float ease(float x) { x = clamp(x, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
 void main() {
   float u = aA.x, v = aA.y, k = aA.w;
@@ -84,7 +84,10 @@ void main() {
   vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
   if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
   gl_Position = uVP * vec4(p, 1.0);
-  gl_PointSize = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 6.0) * (1.0 + loose);   // close up the points stay fine grains, so the engraving reads as lines, never as blots
+  // Restrained camera-plane DoF: focal flat stays razor-crisp; non-focal depth slices soften gently.
+  float coc = uDofStrength * smoothstep(0.95, 5.6, abs(gl_Position.w - uFocusZ));
+  float baseSz = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 6.0);
+  gl_PointSize = clamp(baseSz * (1.0 + coc * 0.85), 1.0, 9.0) * (1.0 + loose);   // close up the points stay fine grains, so the engraving reads as lines, never as blots
   float shade = 1.0 - k * 0.07;
   float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
@@ -93,14 +96,21 @@ void main() {
   // moonlight, the brightest lines white, the rest sinking into blue.
   vec3 day = mix(vec3(0.95, 0.6, 0.3), vec3(1.0, 0.94, 0.8), smoothstep(0.25, 0.85, ink)) * 1.12;
   vec3 night = mix(vec3(0.4, 0.55, 1.0), vec3(0.96, 0.98, 1.0), smoothstep(0.3, 0.85, ink)) * 1.25;   // moonlight bright enough to read the photograph
-  vec3 cream = mix(day, night, uActMix) * ink * shade + loose * vec3(0.35);
+  // Act I rampe a gaz: subtle warm gaslight breathing up from the footlight plane near stage floor y.
+  float footY = 1.0 - smoothstep(-0.4, 3.6, p.y);
+  float footZ = 1.0 - smoothstep(0.0, 4.0, k) * 0.45;
+  float rail = 0.85 + 0.15 * sin(uWind * 1.9 + p.x * 0.65);
+  float gas = uGaslight * (1.0 - uActMix) * footY * footZ * rail;
+  vec3 gasGlow = vec3(1.0, 0.62, 0.24) * gas * 0.26 * ink * shade;
+  vec3 cream = mix(day, night, uActMix) * ink * shade + gasGlow + loose * vec3(0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
+  vDof = coc;
 }`;
 const FF = `#version 300 es
 precision mediump float;
 uniform vec4 uTxt;   // the text field in device pixels (x0, y0, x1, y1): points that drift over it sink to a trace
-in vec4 vC; in float vR, vOut; out vec4 o;
+in vec4 vC; in float vR, vOut, vDof; out vec4 o;
 void main() {
   float edge = 1.0 - smoothstep(0.0, 1.4, vOut);   // the proscenium fades out, so no hard border shows on the open screen
   if (edge <= 0.0) discard;
@@ -108,7 +118,11 @@ void main() {
   if (r > 1.0) discard;
   vec2 fc = gl_FragCoord.xy;
   float txt = smoothstep(0.0, 56.0, min(min(fc.x - uTxt.x, uTxt.z - fc.x), min(fc.y - uTxt.y, uTxt.w - fc.y)));   // a soft edge, no seam
-  o = vec4(vC.rgb, vC.a * edge * mix(1.0, 0.12, txt) * mix(1.0 - r * r * 0.5, 1.0 - r, vR));
+  float sharp = 1.0 - r * r * 0.5;
+  float soft = pow(max(0.0, 1.0 - r), 1.65);
+  float disc = mix(mix(sharp, soft, vDof), 1.0 - r, vR);
+  float dofAtten = 1.0 - vDof * 0.28;
+  o = vec4(vC.rgb, vC.a * edge * mix(1.0, 0.12, txt) * disc * dofAtten);
 }`;
 // The theatre around the set: curtains, valance, footlights and motes in the gaslight.
 const DV = `#version 300 es
@@ -426,27 +440,32 @@ function size() {
 
 // A full-screen overlay (the hidden game) pauses the set: no frames are drawn under it.
 let paused = false;
+const damp = (k, dt) => 1 - Math.exp(-k * dt);
+const isLightOptics = () => calm || window.WV_SYS?.getTier?.() === 'light' || document.documentElement.classList.contains('gfx-light');
 addEventListener('wv:overlay', (e) => { const was = paused; paused = !!e.detail; if (was && !paused) { frame.last = 0; requestAnimationFrame(frame); } });
 function frame(now) {
   if (paused) return;
-  const t = (now - t0) / 1000, dt = Math.min(0.05, frame.last ? t - frame.last : 0); frame.last = t;
+  const t = (now - t0) / 1000;
+  const dt = frame.last ? Math.min(Math.max(0, (now - frame.last) / 1000), 0.05) : 0;
+  frame.last = now;
   size(); gl.viewport(0, 0, cv.width, cv.height);
   const moving = out && !calm && changeT < CHANGE * 1.4;
-  if (moving) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(PQ.p); gl.uniform1f(PQ.U.uA, 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  if (moving) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(PQ.p); gl.uniform1f(PQ.U.uA, dt > 0 ? damp(15, dt) : 0.22); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   else { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   if (cur) {
     changeT += dt;
-    actMix += ((SCENES[si].act ? 1 : 0) - actMix) * Math.min(1, dt * 0.8);
-    orbit.y += (orbit.ty - orbit.y) * Math.min(1, dt * 3); orbit.p += (orbit.tp - orbit.p) * Math.min(1, dt * 3);
+    actMix += ((SCENES[si].act ? 1 : 0) - actMix) * damp(0.8, dt);
+    const od = damp(3, dt);
+    orbit.y += (orbit.ty - orbit.y) * od; orbit.p += (orbit.tp - orbit.p) * od;
     const H = TOP, asp = box.w / box.h;
     // The seat: far enough back that the whole proscenium fits; a phone sits further back.
     const fov = 0.62, fw = (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, fh = (TOP + 0.8) / (2 * Math.tan(fov / 2) * D);
     // A tall box (a phone held upright) lets the print fill its height, the sides going into the wings: drag to see them.
     const fit = Math.max(1, fh, asp < 1 ? fw * 0.62 : fw), dist = D * fit;
     const br = calm ? 0 : Math.sin(t * 0.25) * 0.04;   // a slow breath, so the print never stands quite still
-    if (!drag && walk.t > KEEP && performance.now() - pushed > 350) walk.t += (KEEP - walk.t) * Math.min(1, dt * 4);   // the bounce back
-    walk.v += (walk.t - walk.v) * Math.min(1, dt * 2.2);
-    touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * Math.min(1, dt * 4);
+    if (!drag && walk.t > KEEP && performance.now() - pushed > 350) walk.t += (KEEP - walk.t) * damp(4, dt);   // the bounce back
+    walk.v += (walk.t - walk.v) * damp(2.2, dt);
+    touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * damp(4, dt);
     const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
     // Orbit round the middle of the set; walking in brings the eye towards it and past the front flats.
     const piv = [0, H * 0.5, -(K - 1) * GAP * 0.5], R = (dist - piv[2]) * (1 - wv) + 1.2 * wv, yw = orbit.y + br, pt = orbit.p;
@@ -459,11 +478,18 @@ function frame(now) {
     const fz = norm([at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]]), rx = norm(cross(fz, [0, 1, 0])), ry = cross(rx, fz), th = Math.tan(fov / 2);
     const ray = norm([0, 1, 2].map((i) => fz[i] + rx[i] * touch.nx * th * asp + ry[i] * touch.ny * th));
     const tint = TIN[0].map((a, i) => a + (TIN[1][i] - a) * actMix);
+    const lightOptics = isLightOptics();
+    const focusWorldZ = -GAP - wv * (GAP * 2.0);
+    const focusZ = Math.max(1, dot([0 - eye[0], piv[1] - eye[1], focusWorldZ - eye[2]], fz));
+    const dofStrength = lightOptics ? 0 : 0.65;
+    const gasRaw = 0.55 + 0.22 * Math.sin(t * 1.15) + 0.14 * Math.sin(t * 2.37 + 1.1) + 0.09 * Math.sin(t * 3.83 + 2.6);
+    const gaslight = lightOptics ? 0 : Math.max(0, gasRaw);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     // The sets: the incoming one behind, the outgoing one in front while it leaves.
     gl.useProgram(PF.p);
     gl.uniformMatrix4fv(PF.U.uVP, false, VP); gl.uniform1f(PF.U.uPx, px); gl.uniform1f(PF.U.uSp, W / GX);
     gl.uniform1f(PF.U.uWind, calm ? 0 : t); gl.uniform3fv(PF.U.uTint, tint); gl.uniform1f(PF.U.uActMix, actMix); gl.uniform1f(PF.U.uDust, calm ? 0 : 1); gl.uniform1f(PF.U.uWalk, wv); gl.uniform1f(PF.U.uTouch, touch.a); gl.uniform3fv(PF.U.uEye, eye); gl.uniform3fv(PF.U.uRay, ray); gl.uniform4fv(PF.U.uTxt, txt);
+    gl.uniform1f(PF.U.uFocusZ, focusZ); gl.uniform1f(PF.U.uDofStrength, dofStrength); gl.uniform1f(PF.U.uGaslight, gaslight);
     const draw = (s, move) => {
       if (move >= 1) return;
       gl.uniform1f(PF.U.uBuild, s.build ?? 1); gl.uniform1f(PF.U.uSetAct, s.act ?? 0);
