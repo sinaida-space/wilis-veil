@@ -5,8 +5,9 @@
 
 import { loadGLB } from './glb-loader.js';
 
-const DURATION_SEC = 36.0;
-const BEAT_STOPS = [0.0, 0.38, 0.86];
+const DURATION_SEC = 15.0;
+const AUTO_ENTER_MS = 1500;
+const BEAT_STOPS = [0.0, 0.34, 0.86];
 const BEAT_NAMES = [
   'Moonlit stage · 1841',
   'Debret’s plan · Salle Le\u00a0Peletier',
@@ -829,6 +830,7 @@ function createOvertureController() {
   const ripples = new Float32Array(MAX_RIPPLES * 4);
   let fallbackTimer = 0;
   let closeTimer = 0;
+  let autoEnterTimer = 0;
   let runSeq = 0;
 
   const isReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -921,6 +923,8 @@ function createOvertureController() {
     closing = true;
     active = false;
     runSeq++;
+    clearTimeout(autoEnterTimer);
+    autoEnterTimer = 0;
     clearInterval(fallbackTimer);
     fallbackTimer = 0;
 
@@ -1441,6 +1445,9 @@ function createOvertureController() {
     const onPointerDown = (e) => {
       if (e.target.closest('.ovt-actions, .ovt-progress, .ovt-center')) return;
       addPointerRipple(e.clientX, e.clientY, 1.15, true);
+      if (el.dataset.entered !== 'true') {
+        enterOverture(null);
+      }
       if (e.pointerType === 'touch') touchY = e.clientY;
     };
     const onTouchMove = (e) => {
@@ -1459,6 +1466,12 @@ function createOvertureController() {
     const onWheel = (e) => {
       if (!active || closing) return;
       e.preventDefault();
+      if (el.dataset.entered !== 'true') {
+        clearTimeout(autoEnterTimer);
+        autoEnterTimer = 0;
+        el.dataset.entered = 'true';
+        autoPlay = !isReduced();
+      }
       autoResumeAt = performance.now() + 2400;
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       targetT = clamp(targetT + delta * 0.00045, 0, 1);
@@ -1505,10 +1518,12 @@ function createOvertureController() {
     };
 
     const enterOverture = (withSound) => {
+      clearTimeout(autoEnterTimer);
+      autoEnterTimer = 0;
       el.dataset.entered = 'true';
-      if (withSound) {
+      if (withSound === true) {
         if (window.WVGate && typeof window.WVGate.unlockSound === 'function') window.WVGate.unlockSound();
-      } else {
+      } else if (withSound === false) {
         try { localStorage.setItem('wv-sound', 'off'); localStorage.setItem('wv-nav-sound', 'off'); } catch (e) { /* unavailable */ }
         if (window.WVShellAudio && typeof window.WVShellAudio.setMuted === 'function') window.WVShellAudio.setMuted(true);
         window.dispatchEvent(new CustomEvent('wv-sound', { detail: { sound: 'off' } }));
@@ -1524,6 +1539,15 @@ function createOvertureController() {
     };
     const onEnterSound = () => enterOverture(true);
     const onEnterSilent = () => enterOverture(false);
+
+    // Auto-enter after 1.5s if no action is taken so every visitor naturally reaches the menu
+    clearTimeout(autoEnterTimer);
+    autoEnterTimer = setTimeout(() => {
+      autoEnterTimer = 0;
+      if (active && !closing && el.dataset.entered !== 'true' && targetT < 0.24) {
+        enterOverture(null);
+      }
+    }, AUTO_ENTER_MS);
 
     const onSkipClick = () => finishOverture();
     const onSoundSync = () => syncSoundButton();
@@ -1550,6 +1574,8 @@ function createOvertureController() {
     window.addEventListener('wv-enter', onSoundSync);
 
     cleanupFns.push(() => {
+      clearTimeout(autoEnterTimer);
+      autoEnterTimer = 0;
       el.removeEventListener('pointermove', onPointerMove);
       el.removeEventListener('pointerleave', onPointerLeave);
       el.removeEventListener('pointerdown', onPointerDown);
