@@ -41,7 +41,7 @@ function paint() {
     <div class="gx-sub" id="g-${c.id}"><div><ul><li class="gx-line">${c.line}</li>${c.items.map((it) => `<li><a href="${it.href}">${it.t}${youAreHere(here, it)}<span>${it.s}</span></a></li>`).join('')}</ul></div></div></li>`).join('');
 }
 paint();
-const pts = createPoints(cv, { mode: 'depth', depth: 0.85, gain: 0.12, size: 0.68, scale: SCALE, fit: 'contain', points: 148, pointsLight: 99, yaw: 0.22, sway: 0, genie: true, dur: 2000, trail: 0.1, active: () => ov.isOpen && !root.classList.contains('wv-overture-open') });
+const pts = createPoints(cv, { mode: 'depth', depth: 0.85, gain: 0.12, size: 0.68, scale: SCALE, fit: 'contain', points: 148, pointsLight: 99, yaw: 0.22, sway: 0, genie: true, dur: 2000, trail: 0.1, active: () => ov.isOpen });
 if (!pts) { cv.hidden = true; $('.ci-img').hidden = false; }
 
 // A print whose ground is as grey as the dancer gets a hand-drawn outline: everything outside it turns to paper,
@@ -139,7 +139,6 @@ const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') }
 // ---------- Menu: the site's menu, top right everywhere ----------
 const menu = $('#menu');
 const tierBtn = menu.querySelector('[data-tier-toggle]');
-const replayBtn = menu.querySelector('[data-replay-overture]');
 let menuFrom = null;
 
 function syncTierUI() {
@@ -173,14 +172,6 @@ if (tierBtn) {
       root.classList.toggle('gfx-light', nextTier === 'light');
       dispatchEvent(new CustomEvent('wv:tier-change', { detail: { tier: nextTier } }));
     }
-  });
-}
-if (replayBtn) {
-  replayBtn.addEventListener('click', () => {
-    if (window.WVGate && typeof window.WVGate.clearOvertureSeen === 'function') window.WVGate.clearOvertureSeen();
-    else { try { sessionStorage.removeItem('wv_overture_seen'); } catch (e) { /* storage unavailable */ } }
-    closeMenu();
-    dispatchEvent(new CustomEvent('wv:replay-overture'));
   });
 }
 addEventListener('wv:tier-change', (e) => {
@@ -379,16 +370,6 @@ const { ov, frame } = setup({
   onOpen: () => { placeSound(); if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
 });
 ovRef = ov; frameRef = frame; placeSound();
-addEventListener('wv:overture-done', () => {
-  if (!ov.isOpen) return;
-  if (pts) pts.resize();
-  placePlan();
-  requestAnimationFrame(() => fold.rebuild());
-  if (menu.hidden) {
-    const title = document.getElementById('ov-title');
-    if (title) title.focus({ preventScroll: true });
-  }
-});
 pageFrame.addEventListener('load', placeSound);   // the page just opened may keep to its own quiet
 // The page's scroll walks the corridor: any scroller in the page that holds most of its length.
 pageFrame.addEventListener('load', () => {

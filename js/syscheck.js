@@ -2,7 +2,7 @@
 // Ported from aether-currents/js/syscheck.js and refactored to a 6-frame rAF
 // micro-probe with a hard 120 ms timeout, GPU/cores/memory/reduced-motion
 // heuristics, and sessionStorage caching. Loaded as a classic script in <head>
-// so window.WV_SYS is available synchronously to gate.js, nav-g.js, and overture.js.
+// so window.WV_SYS is available synchronously to gate.js and nav-g.js.
 (function () {
   const STORAGE_KEY = 'wv_tier';
   const LEGACY_GFX_KEY = 'wv-graphics';

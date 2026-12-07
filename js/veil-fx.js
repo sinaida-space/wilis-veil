@@ -7,7 +7,7 @@ const NOTES = [587.33, 659.25, 698.46, 880.0, 1046.5, 1174.66]; // D5, E5, F5, A
 const BIG_SEL = 'h1, .title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .nv-mark, .gx-mark, .gx-word, .gx-t, .mn-title';
 const SMALL_SEL = 'h2, h3, .pl-name, .nv-btn, .nv-here, .mn-h, .mn-a, .gx-sub a, .b101-toc a, .ev-y, .lw-year';
 const ALL_INTERACTIVE_SEL = `${BIG_SEL}, ${SMALL_SEL}`;
-const SKIP_ANCESTOR_SEL = '.rd, .src-list, .wv-legal, table, [data-archive], #overture';
+const SKIP_ANCESTOR_SEL = '.rd, .src-list, .wv-legal, table, [data-archive]';
 
 let ctx = null;
 let masterGain = null;
@@ -276,7 +276,7 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
       const now = performance.now();
       if (now - lastScan < 600 && echoEls.length) return echoEls;
       lastScan = now;
-      echoEls = [...doc.querySelectorAll(ECHO_SEL)].filter((el) => !el.closest('#overture, .rd'));
+      echoEls = [...doc.querySelectorAll(ECHO_SEL)].filter((el) => !el.closest('.rd'));
       echoEls.forEach((el) => el.classList.add('wv-echo'));
       return echoEls;
     };
