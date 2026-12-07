@@ -330,6 +330,9 @@ export async function loadGLB(gl, url, options = {}) {
   const res = await fetch(url, { signal: options.signal });
   if (!res.ok) throw new Error(`Failed to fetch GLB (${res.status}): ${url}`);
   const buffer = await res.arrayBuffer();
+  if (options.signal && options.signal.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
   return uploadGLB(gl, buffer, options);
 }
 

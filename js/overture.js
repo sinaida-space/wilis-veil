@@ -366,7 +366,7 @@ in vec3 vNorm;
 in vec2 vUv;
 out vec4 outCol;
 void main() {
-  if (uClipY > 0.5 && vWorld.y < -0.02) discard;
+  if (uClipY > 0.5 && vWorld.y > 0.02) discard;
   vec3 lm = pow(texture(uLightmap, vUv).rgb, vec3(2.2));
   vec3 V = normalize(uEye - vWorld);
   float rim = pow(1.0 - abs(dot(normalize(vNorm), V)), 2.5);
@@ -572,6 +572,7 @@ function createOvertureController() {
   let rippleIdx = 0;
   const ripples = new Float32Array(MAX_RIPPLES * 4);
   let fallbackTimer = 0;
+  let closeTimer = 0;
   let runSeq = 0;
 
   const isReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -681,8 +682,12 @@ function createOvertureController() {
     for (const fn of cleanupFns) fn();
     cleanupFns = [];
 
+    const closeSeq = runSeq;
     const waitMs = isReduced() ? 20 : 860;
-    setTimeout(() => {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      closeTimer = 0;
+      if (closeSeq !== runSeq) return;
       el.hidden = true;
       el.classList.remove('ovt-leaving');
       root.classList.remove('wv-overture-open');
@@ -748,12 +753,13 @@ function createOvertureController() {
     }
     gl = context;
 
+    const targetCv = cv;
     const onLost = (e) => {
       e.preventDefault();
       if (seq === runSeq && active) start2DFallback();
     };
-    cv.addEventListener('webglcontextlost', onLost);
-    cleanupFns.push(() => cv.removeEventListener('webglcontextlost', onLost));
+    targetCv.addEventListener('webglcontextlost', onLost);
+    cleanupFns.push(() => targetCv.removeEventListener('webglcontextlost', onLost));
 
     const ac = new AbortController();
     cleanupFns.push(() => ac.abort());
@@ -1355,6 +1361,8 @@ function createOvertureController() {
   async function start({ force = false } = {}) {
     if (!force && window.WVGate && window.WVGate.overtureSeen && window.WVGate.overtureSeen()) return;
     const seq = ++runSeq;
+    clearTimeout(closeTimer);
+    closeTimer = 0;
     active = true;
     closing = false;
     t = 0;
