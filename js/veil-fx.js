@@ -5,8 +5,8 @@
 // - #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large year figures
 
 const NOTES = [587.33, 659.25, 698.46, 880.0, 1046.5, 1174.66]; // D5, E5, F5, A5, C6, D6
-const BIG_SEL = 'h1, .v-title, .nv-mark, .gx-mark, .gx-word, .gx-t, .mn-title';
-const SMALL_SEL = 'h2, h3, .pl-name, .nv-btn, .nv-here, .mn-h, .mn-a, .gx-sub a';
+const BIG_SEL = 'h1, .title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .nv-mark, .gx-mark, .gx-word, .gx-t, .mn-title';
+const SMALL_SEL = 'h2, h3, .pl-name, .nv-btn, .nv-here, .mn-h, .mn-a, .gx-sub a, .b101-toc a, .ev-y, .lw-year';
 const ALL_INTERACTIVE_SEL = `${BIG_SEL}, ${SMALL_SEL}`;
 const SKIP_ANCESTOR_SEL = '.rd, .src-list, .wv-legal, table, [data-archive], #overture';
 
@@ -200,7 +200,7 @@ function attachDocument(doc, win = window) {
   st.textContent = `
 html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cfilter id='b' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='2.4' flood-color='%237cc8ff' flood-opacity='0.9'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23b)' d='M6 4 L6 21.5 L10.6 17.2 L13.6 23.4 L16 22.2 L13 16 L18.8 16 Z' fill='%230b0d12' stroke='%23e8f4ff' stroke-width='1.35' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto; }
 a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cfilter id='b' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='3.2' flood-color='%238fd4ff' flood-opacity='1'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23b)' d='M6 4 L6 21.5 L10.6 17.2 L13.6 23.4 L16 22.2 L13 16 L18.8 16 Z' fill='%23e8f4ff' stroke='%237cc8ff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, pointer; }
-.title, .v-title, h1.print { pointer-events: auto !important; }
+.title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .lw-year, h1.print { pointer-events: auto !important; }
 .wv-smoking { filter: url(#wv-smoke-fx) !important; text-shadow: 0 0 14px rgba(143, 165, 194, 0.22); }
 @media (prefers-reduced-motion: reduce) { .wv-smoking { filter: none !important; } }
 .wv-cur-card { position: fixed; z-index: 950; max-width: 300px; padding: 12px 14px; background: rgba(7, 8, 11, 0.96); color: #cfccc5; border: 1px solid rgba(207, 204, 197, 0.32); border-top: 3px solid #a68e70; font: 500 12px/17px var(--font, Inter, system-ui, sans-serif); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72); }
@@ -294,7 +294,7 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
     if (!a || a === curLink || a.closest('#overture, header.nv-bar, #menu, footer.wv-foot')) return;
     const href = a.getAttribute('href') || '';
     const parentText = (a.parentElement && a.parentElement.textContent) || '';
-    const inSourceEl = !!a.closest('.b101-src, .src, .ev-src, .cite, cite, figcaption') || /^\s*Source:/i.test(parentText);
+    const inSourceEl = !!a.closest('.b101-src, .src, .ev-src, .lt-src, .vs-src, .cite, cite, figcaption') || /^\s*Source:/i.test(parentText);
     const isExtCitation = /^https?:\/\//i.test(href) && !/sinaida\.eu/i.test(href);
     const isSource = inSourceEl || /sources\.html/i.test(href) || isExtCitation;
     if (!isSource) return;
@@ -334,37 +334,46 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
     curCard.classList.remove('on');
   }, { passive: true });
 
-  // 4. #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large figures
+  // 4. #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large figures (refreshes for dynamic DOM)
   if (!isReduced() && !isLight()) {
-    const echoEls = [...doc.querySelectorAll('.title, .v-title, .print, h1, .vs-yr, .b1-num, .lt-yr, .ev-y')].filter((el) => !el.closest('#overture'));
-    if (echoEls.length) {
+    const ECHO_SEL = '.title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .print, h1, .lw-year, .vs-yr, .b1-num, .lt-yr, .ev-y';
+    let echoEls = [];
+    let lastScan = 0;
+    const scanEcho = () => {
+      const now = performance.now();
+      if (now - lastScan < 600 && echoEls.length) return echoEls;
+      lastScan = now;
+      echoEls = [...doc.querySelectorAll(ECHO_SEL)].filter((el) => !el.closest('#overture, .rd'));
       echoEls.forEach((el) => el.classList.add('wv-echo'));
-      let lastY = win.scrollY || 0;
-      let vel = 0;
-      let echoRaf = 0;
-      const tickEcho = () => {
-        echoRaf = 0;
-        vel *= 0.84;
-        if (Math.abs(vel) < 0.25) {
-          vel = 0;
-          echoEls.forEach((el) => { el.style.textShadow = ''; });
-          return;
-        }
-        const dy = Math.max(-14, Math.min(14, vel * 0.42));
-        const alpha = Math.min(0.36, Math.abs(vel) * 0.014);
-        const blurPx = Math.min(12, Math.abs(vel) * 0.35);
-        const shadow = `0 ${dy.toFixed(1)}px ${blurPx.toFixed(1)}px rgba(207, 204, 197, ${alpha.toFixed(3)}), 0 ${(dy * 1.8).toFixed(1)}px ${(blurPx * 1.6).toFixed(1)}px rgba(143, 165, 194, ${(alpha * 0.65).toFixed(3)})`;
-        echoEls.forEach((el) => { el.style.textShadow = shadow; });
-        echoRaf = win.requestAnimationFrame(tickEcho);
-      };
-      win.addEventListener('scroll', () => {
-        const y = win.scrollY || 0;
-        const dy = y - lastY;
-        lastY = y;
-        vel = Math.max(-36, Math.min(36, vel * 0.45 + dy * 0.85));
-        if (!echoRaf && Math.abs(vel) > 0.6) echoRaf = win.requestAnimationFrame(tickEcho);
-      }, { passive: true });
-    }
+      return echoEls;
+    };
+    scanEcho();
+    let lastY = win.scrollY || 0;
+    let vel = 0;
+    let echoRaf = 0;
+    const tickEcho = () => {
+      echoRaf = 0;
+      vel *= 0.84;
+      const list = scanEcho();
+      if (Math.abs(vel) < 0.25) {
+        vel = 0;
+        list.forEach((el) => { el.style.textShadow = ''; });
+        return;
+      }
+      const dy = Math.max(-14, Math.min(14, vel * 0.42));
+      const alpha = Math.min(0.36, Math.abs(vel) * 0.014);
+      const blurPx = Math.min(12, Math.abs(vel) * 0.35);
+      const shadow = `0 ${dy.toFixed(1)}px ${blurPx.toFixed(1)}px rgba(207, 204, 197, ${alpha.toFixed(3)}), 0 ${(dy * 1.8).toFixed(1)}px ${(blurPx * 1.6).toFixed(1)}px rgba(143, 165, 194, ${(alpha * 0.65).toFixed(3)})`;
+      list.forEach((el) => { el.style.textShadow = shadow; });
+      echoRaf = win.requestAnimationFrame(tickEcho);
+    };
+    win.addEventListener('scroll', () => {
+      const y = win.scrollY || 0;
+      const dy = y - lastY;
+      lastY = y;
+      vel = Math.max(-36, Math.min(36, vel * 0.45 + dy * 0.85));
+      if (!echoRaf && Math.abs(vel) > 0.6) echoRaf = win.requestAnimationFrame(tickEcho);
+    }, { passive: true });
   }
 }
 
