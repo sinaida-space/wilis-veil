@@ -102,7 +102,7 @@
           <span>Enter silent</span>
         </button>
       </div>
-      <p class="ovt-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choices stay on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a href="text.html">Plain&nbsp;text</a></p>
+      <p class="ovt-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choices stay on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a href="text.html">Read the&nbsp;full guide as&nbsp;text</a></p>
     </div>
     <div class="ovt-bottom">
       <div class="ovt-progress" role="group" aria-label="Overture movements">
@@ -194,6 +194,11 @@
     <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
     <feComposite in2="spread" operator="in" result="halo"/>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+  <filter id="veil-smoke" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence id="veil-smoke-turb" type="fractalNoise" baseFrequency="0.016 0.042" numOctaves="3" seed="7" result="smoke"/>
+    <feDisplacementMap id="veil-smoke-disp" in="SourceGraphic" in2="smoke" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feGaussianBlur id="veil-smoke-blur" in="warped" stdDeviation="0"/>
   </filter>
 </svg>
 <script type="module" src="js/eggs.js"></script>

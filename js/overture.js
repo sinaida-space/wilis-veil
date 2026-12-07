@@ -126,6 +126,30 @@ function unprojectFloorHit(invVP, ndcX, ndcY) {
   return [a[0] + (b[0] - a[0]) * s, a[2] + (b[2] - a[2]) * s];
 }
 
+function unprojectTitleHit(invVP, ndcX, ndcY) {
+  if (!invVP) return null;
+  const unproj = (z) => {
+    const x = invVP[0] * ndcX + invVP[4] * ndcY + invVP[8] * z + invVP[12];
+    const y = invVP[1] * ndcX + invVP[5] * ndcY + invVP[9] * z + invVP[13];
+    const zz = invVP[2] * ndcX + invVP[6] * ndcY + invVP[10] * z + invVP[14];
+    const w = invVP[3] * ndcX + invVP[7] * ndcY + invVP[11] * z + invVP[15];
+    return [x / w, y / w, zz / w];
+  };
+  const a = unproj(-1);
+  const b = unproj(1);
+  const dz = b[2] - a[2];
+  if (Math.abs(dz) < 1e-5) return null;
+  const s = (1.5 - a[2]) / dz;
+  if (s < 0 || s > 1) return null;
+  const wx = a[0] + (b[0] - a[0]) * s;
+  const wy = a[1] + (b[1] - a[1]) * s;
+  // Quad spans x in [-4.6, 4.6] (u: 0 at +4.6, 1 at -4.6) and y in [2.25 - 2.3, 2.25 + 2.3] (v: 0 at top, 1 at bottom)
+  const u = (4.6 - wx) / 9.2;
+  const v = (2.25 + 2.3 - wy) / 4.6;
+  if (u < -0.06 || u > 1.06 || v < -0.06 || v > 1.06) return null;
+  return [clamp(u, 0, 1), clamp(v, 0, 1)];
+}
+
 // ---------- Shaders ----------
 const TITLE_VS = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -150,20 +174,57 @@ uniform sampler2D uTex;
 uniform float uAlpha;
 uniform float uDissolve;
 uniform float uTime;
+uniform vec2 uHoverUV;
+uniform float uHoverAmt;
 in vec2 vUv;
 in vec3 vWorld;
 out vec4 outCol;
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+float fbm(vec2 p) {
+  return vnoise(p) * 0.55 + vnoise(p * 2.15 + vec2(1.7, -0.9)) * 0.30 + vnoise(p * 4.4 - vec2(0.6, 2.3)) * 0.15;
+}
 void main() {
-  vec4 tex = texture(uTex, vUv);
+  // Ghostly Act II Wilis smoke dissolve when cursor hovers over Wili's Veil
+  vec2 dH = (vUv - uHoverUV) * vec2(1.85, 1.0);
+  float smokeMask = uHoverAmt * exp(-dot(dH, dH) * 5.2);
+  vec2 drift = vec2(uTime * 0.28, uTime * 0.85);
+  float n1 = fbm(vUv * vec2(10.0, 5.5) + drift) - 0.5;
+  float n2 = fbm(vUv * vec2(14.0, 8.0) - drift * 1.15 + vec2(4.2, 1.9)) - 0.5;
+  vec2 smokeOffset = vec2(n1 * 0.055, n2 * 0.085 + 0.045) * smokeMask;
+  vec2 suv = clamp(vUv + smokeOffset, vec2(0.001), vec2(0.999));
+
+  // Soft multi-tap vapor blur where smoke is active
+  vec4 tex = texture(uTex, suv);
+  if (smokeMask > 0.02) {
+    float r = 0.012 * smokeMask;
+    vec4 b1 = texture(uTex, clamp(suv + vec2(r, r * 0.7), vec2(0.001), vec2(0.999)));
+    vec4 b2 = texture(uTex, clamp(suv + vec2(-r, r * 1.1), vec2(0.001), vec2(0.999)));
+    vec4 b3 = texture(uTex, clamp(suv + vec2(0.0, r * 1.6), vec2(0.001), vec2(0.999)));
+    vec4 b4 = texture(uTex, clamp(suv + vec2(r * 0.6, -r * 0.5), vec2(0.001), vec2(0.999)));
+    vec4 blurred = (tex + b1 + b2 + b3 + b4) * 0.2;
+    tex = mix(tex, blurred, clamp(smokeMask * 1.15, 0.0, 1.0));
+  }
+
+  float wisp = smoothstep(0.18, 0.78, fbm(vUv * vec2(12.0, 7.0) + vec2(0.0, uTime * 0.95)));
+  float smokeAlpha = mix(1.0, 0.28 + 0.72 * wisp, smokeMask * 0.85);
+
   float n = hash(floor(vUv * vec2(420.0, 210.0)));
   float gate = smoothstep(uDissolve - 0.18, uDissolve + 0.04, n + (1.0 - vUv.y) * 0.25);
   float mist = 1.0 - smoothstep(0.0, 0.85, uDissolve);
-  float a = tex.a * uAlpha * mix(1.0, gate, smoothstep(0.05, 0.95, uDissolve)) * (0.25 + 0.75 * mist);
+  float a = tex.a * uAlpha * smokeAlpha * mix(1.0, gate, smoothstep(0.05, 0.95, uDissolve)) * (0.25 + 0.75 * mist);
   if (a < 0.01) discard;
-  vec3 tint = mix(tex.rgb, vec3(0.561, 0.647, 0.761), uDissolve * 0.45);
+  vec3 tint = mix(tex.rgb, vec3(0.561, 0.647, 0.761), clamp(uDissolve * 0.45 + smokeMask * 0.72, 0.0, 1.0));
   outCol = vec4(tint, a);
 }`;
 
@@ -761,6 +822,7 @@ function createOvertureController() {
   let clockTime = 0;
   let lastFrame = 0;
   let ptrX = 0, ptrY = 0, smPtrX = 0, smPtrY = 0;
+  let titleHoverUV = [0.5, 0.5], titleHoverTarget = 0, titleHoverAmt = 0;
   let lastVP = null;
   let lastRippleAt = 0;
   let rippleIdx = 0;
@@ -959,7 +1021,7 @@ function createOvertureController() {
 
     try {
       const atmoProg = buildProgram(gl, ATMO_VS, ATMO_FS, ['uRes', 'uChanUV', 'uStageUV', 'uHallVis', 'uTime']);
-      const titleProg = buildProgram(gl, TITLE_VS, TITLE_FS, ['uVP', 'uModel', 'uTime', 'uLift', 'uTex', 'uAlpha', 'uDissolve']);
+      const titleProg = buildProgram(gl, TITLE_VS, TITLE_FS, ['uVP', 'uModel', 'uTime', 'uLift', 'uTex', 'uAlpha', 'uDissolve', 'uHoverUV', 'uHoverAmt']);
       const waterProg = buildProgram(gl, WATER_VS, WATER_FS, ['uVP', 'uReflectTex', 'uEye', 'uTime', 'uWaterVis', 'uFog', 'uRippleScale', 'uRipples']);
       const linesProg = buildProgram(gl, PLAN_LINES_VS, PLAN_LINES_FS, ['uVP', 'uLift', 'uAlpha', 'uEye', 'uFog']);
       const cloudProg = buildProgram(gl, CLOUD_VS, CLOUD_FS, ['uVP', 'uRise', 'uTime', 'uPointSize', 'uDpr', 'uEye', 'uAlpha', 'uFog']);
@@ -1234,6 +1296,8 @@ function createOvertureController() {
           gl.uniform1f(titleProg.u.uLift, smoothstep(0.24, 0.42, t) * 1.4);
           gl.uniform1f(titleProg.u.uAlpha, titleAlpha);
           gl.uniform1f(titleProg.u.uDissolve, titleDissolve);
+          gl.uniform2f(titleProg.u.uHoverUV, titleHoverUV[0], titleHoverUV[1]);
+          gl.uniform1f(titleProg.u.uHoverAmt, titleHoverAmt);
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, titleTex);
           gl.uniform1i(titleProg.u.uTex, 0);
@@ -1261,6 +1325,7 @@ function createOvertureController() {
         t = lerp(t, targetT, damp);
         smPtrX = lerp(smPtrX, ptrX, 1 - Math.exp(-6 * dt));
         smPtrY = lerp(smPtrY, ptrY, 1 - Math.exp(-6 * dt));
+        titleHoverAmt = lerp(titleHoverAmt, titleHoverTarget, 1 - Math.exp(-5.5 * dt));
         syncTimelineUI();
 
         if (t >= 0.992 && autoPlay) {
@@ -1354,7 +1419,25 @@ function createOvertureController() {
       ptrX = clamp((e.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
       ptrY = clamp((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1, -1, 1);
       addPointerRipple(e.clientX, e.clientY, 0.55, false);
+      if (glResources && lastVP && t < 0.34) {
+        const rect = cv.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ndcY = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+          const hit = unprojectTitleHit(mat4Invert(lastVP), ndcX, ndcY);
+          if (hit) {
+            titleHoverUV[0] = lerp(titleHoverUV[0], hit[0], 0.45);
+            titleHoverUV[1] = lerp(titleHoverUV[1], hit[1], 0.45);
+            titleHoverTarget = 1.0;
+          } else {
+            titleHoverTarget = 0.0;
+          }
+        }
+      } else {
+        titleHoverTarget = 0.0;
+      }
     };
+    const onPointerLeave = () => { titleHoverTarget = 0.0; };
     const onPointerDown = (e) => {
       if (e.target.closest('.ovt-actions, .ovt-progress, .ovt-center')) return;
       addPointerRipple(e.clientX, e.clientY, 1.15, true);
@@ -1452,6 +1535,7 @@ function createOvertureController() {
     };
 
     el.addEventListener('pointermove', onPointerMove);
+    el.addEventListener('pointerleave', onPointerLeave);
     el.addEventListener('pointerdown', onPointerDown);
     el.addEventListener('touchmove', onTouchMove, { passive: true });
     el.addEventListener('touchend', onTouchEnd, { passive: true });
@@ -1467,6 +1551,7 @@ function createOvertureController() {
 
     cleanupFns.push(() => {
       el.removeEventListener('pointermove', onPointerMove);
+      el.removeEventListener('pointerleave', onPointerLeave);
       el.removeEventListener('pointerdown', onPointerDown);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);

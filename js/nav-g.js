@@ -434,4 +434,39 @@ menu.addEventListener('click', (e) => {
 // where a browser keeps the last frame's mask.
 addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.target.classList.add('inked'); }, true);
 
+// Ghostly Act II smoke dissolve when hovering the Wili's Veil display wordmark on the menu page.
+{
+  const word = $('.gx-word');
+  const turb = document.getElementById('veil-smoke-turb');
+  const disp = document.getElementById('veil-smoke-disp');
+  const blur = document.getElementById('veil-smoke-blur');
+  if (word && turb && disp && blur && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let target = 0, amt = 0, raf = 0, last = 0, phase = 0;
+    const step = (now) => {
+      raf = 0;
+      const dt = last ? Math.min(0.05, (now - last) * 0.001) : 0.016;
+      last = now;
+      amt += (target - amt) * (1 - Math.exp(-5.0 * dt));
+      phase += dt;
+      if (amt < 0.004 && target === 0) {
+        amt = 0;
+        word.classList.remove('smoking');
+        disp.setAttribute('scale', '0');
+        blur.setAttribute('stdDeviation', '0');
+        return;
+      }
+      word.classList.add('smoking');
+      const fx = (0.014 + 0.005 * Math.sin(phase * 0.9)).toFixed(4);
+      const fy = (0.036 + 0.014 * Math.cos(phase * 1.25)).toFixed(4);
+      turb.setAttribute('baseFrequency', `${fx} ${fy}`);
+      disp.setAttribute('scale', (amt * 30).toFixed(1));
+      blur.setAttribute('stdDeviation', (amt * 2.4).toFixed(2));
+      raf = requestAnimationFrame(step);
+    };
+    const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+    word.addEventListener('pointerenter', () => { target = 1; wake(); });
+    word.addEventListener('pointerleave', () => { target = 0; wake(); });
+  }
+}
+
 // Je suis le spectre d'une rose que tu portais hier au bal.
