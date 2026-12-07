@@ -144,6 +144,7 @@ html.sr-open { overflow: hidden; }
 /* The site map in the footer: every chapter with its pages, one grouped column. */
 .wv-map > ul > li + li { margin-top: 10px; }
 .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+.wv-map-solo { display: block; font-weight: 700; }
 /* A long group of the site map may go on in the next column; its heading never stays behind alone. */
 .wv-map .wv-map-h { break-after: avoid; } .wv-map li li { break-inside: avoid; }
 

@@ -1,95 +1,134 @@
-// Non-blocking entry state: no radio-button blocker or disabled Enter button.
-// Preserves window.WVGate compatibility (entered, remembered, remember), exposes
-// unlockSound() for Safari-compliant audio unlock on user gesture, and tracks
-// sessionStorage key 'wv_overture_seen' for the opening overture.
+// The entry screen: before any page of the guide, the visitor reads the privacy line and chooses sound.
+// Graphics quality (Full / Balanced / Light) is detected automatically by js/syscheck.js from device capability.
+// Asked once per visit (sessionStorage 'wv-entered'); the sound choice stays on this device (localStorage 'wv-sound')
+// and comes preselected next time. Loaded as a classic script in <head> so the page never flashes before the screen.
+// The walk (walk.html) has its own gate in its markup, which also shows the loading scene;
+// it reads window.WVGate to know whether this visit has already chosen.
 (function () {
   const ENTERED = 'wv-entered';
-  const OVERTURE_SEEN = 'wv_overture_seen';
-  const TIER_KEY = 'wv_tier';
-
   const get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } };
   const set = (s, k, v) => { try { s.setItem(k, v); } catch (e) { /* storage unavailable */ } };
-  const del = (s, k) => { try { s.removeItem(k); } catch (e) { /* storage unavailable */ } };
 
-  function getSys() {
-    if (window.WV_SYS) return window.WV_SYS;
-    try {
-      if (window.parent && window.parent !== window && window.parent.WV_SYS) return window.parent.WV_SYS;
-    } catch (e) { /* cross-origin */ }
-    return null;
-  }
-
-  function currentGraphics() {
-    const sys = getSys();
+  function autoGraphics() {
+    const sys = window.WV_SYS;
     if (sys && typeof sys.getTier === 'function') {
       return sys.getTier() === 'light' ? 'light' : 'full';
     }
-    const t = get(sessionStorage, TIER_KEY);
-    if (t === 'light') return 'light';
-    if (t === 'full' || t === 'balanced') return 'full';
-    return get(localStorage, 'wv-graphics') === 'light' ? 'light' : 'full';
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduced) return 'light';
+    const cores = navigator.hardwareConcurrency || 4;
+    const mem = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null;
+    if (cores < 4 || (mem !== null && mem < 4)) return 'light';
+    return 'full';
   }
 
   const WVGate = {
-    entered: () => true,
+    entered: () => get(localStorage, ENTERED) === '1' || get(sessionStorage, ENTERED) === '1' || !!get(localStorage, 'wv-sound'),
     remembered() {
       const s = get(localStorage, 'wv-sound');
-      const g = get(localStorage, 'wv-graphics');
-      return {
-        sound: s === 'on' || s === 'off' ? s : null,
-        graphics: g === 'full' || g === 'light' ? g : currentGraphics(),
-      };
+      return { sound: s === 'on' || s === 'off' ? s : null, graphics: autoGraphics() };
     },
     remember(c) {
-      if (!c) return;
-      if (c.sound === 'on' || c.sound === 'off') {
-        set(localStorage, 'wv-sound', c.sound);
-        set(localStorage, 'wv-nav-sound', c.sound);
-      }
-      if (c.graphics === 'full' || c.graphics === 'light') {
-        set(localStorage, 'wv-graphics', c.graphics);
-        const sys = getSys();
-        if (sys && typeof sys.setTier === 'function' && ((c.graphics === 'light') !== (sys.getTier() === 'light'))) {
-          sys.setTier(c.graphics);
-        } else {
-          document.documentElement.classList.toggle('gfx-light', c.graphics === 'light');
-          document.documentElement.dataset.tier = c.graphics;
-        }
-      }
-      set(localStorage, ENTERED, '1');
-      set(sessionStorage, ENTERED, '1');
+      const gfx = autoGraphics();
+      set(localStorage, 'wv-sound', c.sound); set(localStorage, 'wv-nav-sound', c.sound);
+      set(localStorage, 'wv-graphics', gfx); set(localStorage, ENTERED, '1'); set(sessionStorage, ENTERED, '1');
     },
-    unlockSound() {
-      const graphics = currentGraphics();
-      set(localStorage, 'wv-sound', 'on');
-      set(localStorage, 'wv-nav-sound', 'on');
-      set(localStorage, ENTERED, '1');
-      set(sessionStorage, ENTERED, '1');
-      const detail = { sound: 'on', graphics };
-      window.dispatchEvent(new CustomEvent('wv-enter', { detail }));
-      window.dispatchEvent(new CustomEvent('wv-sound', { detail: { sound: 'on' } }));
-      return detail;
-    },
-    overtureSeen: () => get(sessionStorage, OVERTURE_SEEN) === '1',
-    markOvertureSeen: () => set(sessionStorage, OVERTURE_SEEN, '1'),
-    clearOvertureSeen: () => del(sessionStorage, OVERTURE_SEEN),
   };
-
   window.WVGate = WVGate;
 
-  // Entry is immediate: mark session entered and sync graphics classes before first paint.
-  set(sessionStorage, ENTERED, '1');
-  const root = document.documentElement;
-  const gfx = currentGraphics();
-  root.classList.toggle('gfx-light', gfx === 'light');
-  if (!root.dataset.tier) {
-    const sys = getSys();
-    root.dataset.tier = sys && typeof sys.getTier === 'function' ? sys.getTier() : gfx;
+  // Trigger async hardware probe (<= 120 ms) so graphics tier adapts automatically to the device.
+  if (window.WV_SYS && typeof window.WV_SYS.detect === 'function') {
+    window.WV_SYS.detect().catch(() => {});
   }
 
-  // walk.html still has static #gate markup; mark wv-auto before first paint so radio buttons never flash.
+  // Pages that stay open without the step: the privacy page the screen links to, the plain-text guide, 404.
+  // The walk asks with its own gate (js/main.js).
   const page = location.pathname.split('/').pop();
-  if (page === 'walk.html') root.classList.add('wv-auto');
+  const rem = WVGate.remembered();
+  document.documentElement.classList.toggle('gfx-light', rem.graphics === 'light');
+  // The walk in a visit that has already chosen skips its own entry step: mark it now, before the first paint.
+  if (page === 'walk.html' && WVGate.entered()) { if (rem.sound) document.documentElement.classList.add('wv-auto'); }
+  if (WVGate.entered() || window.top !== window.self || /^(privacy|text|404|walk)\.html$/.test(page)) return;   // inside the site frame the index asks
+
+  // Until the screen is up, the page underneath stays hidden.
+  const root = document.documentElement;
+  root.classList.add('wv-gating');
+  const hide = document.createElement('style');
+  hide.textContent = '.wv-gating body > :not(.gate) { visibility: hidden !important; }';
+  document.head.appendChild(hide);
+
+  const MARKUP = `
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
+  <div class="gate-in">
+    <p id="gate-title" class="gate-title">Wili’s Veil</p>
+    <div class="gate-welcome">
+      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
+      <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
+    </div>
+    <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
+    <fieldset class="choice">
+      <legend>Sound</legend>
+      <div class="seg">
+        <input type="radio" name="sound" id="sound-on" value="on" aria-describedby="sd-on"><label for="sound-on">With sound</label>
+        <input type="radio" name="sound" id="sound-off" value="off" aria-describedby="sd-off"><label for="sound-off">Without sound</label>
+      </div>
+      <div class="seg-notes">
+        <p id="sd-on">Procedural sound, made live in&nbsp;your browser for each place you&nbsp;visit.</p>
+        <p id="sd-off">Silence. The&nbsp;Sound button at&nbsp;the&nbsp;top turns it&nbsp;on&nbsp;later.</p>
+      </div>
+    </fieldset>
+    <p class="gate-privacy">No cookies, no tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a></p>
+    <div class="gate-go">
+      <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
+      <p id="go-hint" class="go-hint" aria-live="polite"></p>
+      <a class="gate-text" href="text.html">Older device, screen reader or&nbsp;just want to&nbsp;read? The same guide as&nbsp;plain&nbsp;text</a>
+      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen.<br>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
+    </div>
+  </div>
+</div>`;
+
+  const HINT = 'Choose sound to enter.';
+
+  function mount() {
+    document.body.insertAdjacentHTML('afterbegin', MARKUP);
+    const gate = document.getElementById('gate');
+    gate.style.zIndex = '1000';   // above every page's own layers (the theatre's veil, the menu)
+    const go = document.getElementById('go'), hint = document.getElementById('go-hint');
+    // The site frame is never made inert (nor pointer-events: none): a browser that has done so goes on refusing the
+    // frame the wheel after it is lifted. The screen covers it anyway; the frame only leaves the tab order.
+    const rest = [...document.body.children].filter((el) => el !== gate && !el.inert && el.tagName !== 'IFRAME');
+    const frames = [...document.body.children].filter((el) => el.tagName === 'IFRAME');
+    rest.forEach((el) => { el.inert = true; });
+    frames.forEach((f) => { f.dataset.tab = f.getAttribute('tabindex') ?? ''; f.tabIndex = -1; });
+    root.classList.remove('wv-gating');
+
+    const choice = WVGate.remembered();
+    const r = choice.sound && gate.querySelector(`input[name="sound"][value="${choice.sound}"]`);
+    if (r) r.checked = true;
+    const refresh = () => {
+      const missing = !choice.sound;
+      go.setAttribute('aria-disabled', String(missing));
+      hint.textContent = missing ? HINT : '';
+    };
+    gate.addEventListener('change', (e) => { if (e.target.name === 'sound') { choice.sound = e.target.value; refresh(); } });
+    refresh();
+
+    go.addEventListener('click', () => {
+      if (!choice.sound) { gate.querySelector('input[name="sound"]').focus(); return; }
+      choice.graphics = autoGraphics();
+      WVGate.remember(choice);
+      root.classList.toggle('gfx-light', choice.graphics === 'light');
+      // Dispatched inside the click, so a page may start its sound now: browsers allow audio only after a gesture.
+      dispatchEvent(new CustomEvent('wv-enter', { detail: { ...choice } }));
+      rest.forEach((el) => { el.inert = false; });
+      frames.forEach((f) => { if (f.dataset.tab) f.setAttribute('tabindex', f.dataset.tab); else f.removeAttribute('tabindex'); delete f.dataset.tab; });
+      gate.classList.add('gone');
+      setTimeout(() => gate.remove(), 1400);
+    });
+    // Focus the screen itself, not a button: no focus ring until the visitor uses the keyboard.
+    gate.tabIndex = -1; gate.style.outline = 'none'; gate.focus({ preventScroll: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal.
