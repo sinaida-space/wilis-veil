@@ -102,7 +102,12 @@
         </div>
       </div>
       <div class="ovt-actions">
-        <button type="button" class="ovt-btn ovt-sound" aria-pressed="false">Enter with&nbsp;sound</button>
+        <div class="ovt-sound-seg" role="group" aria-label="Sound">
+          <span class="ovt-sound-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="wv" d="M15 9.5a3.5 3.5 0 0 1 0 5M17.8 7a7 7 0 0 1 0 10"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></span>
+          <span class="ovt-sound-lbl">Sound</span>
+          <button type="button" class="ovt-seg-btn ovt-sound-off" data-sound="off" aria-pressed="true">Off</button>
+          <button type="button" class="ovt-seg-btn ovt-sound-on ovt-sound" data-sound="on" aria-pressed="false">On</button>
+        </div>
         <button type="button" class="ovt-btn ovt-skip">Skip to&nbsp;archive</button>
       </div>
     </div>

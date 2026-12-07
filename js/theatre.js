@@ -84,10 +84,14 @@ void main() {
   vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
   if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
   gl_Position = uVP * vec4(p, 1.0);
-  // Restrained camera-plane DoF: focal flat stays razor-crisp; non-focal depth slices soften gently.
-  float coc = uDofStrength * smoothstep(0.95, 5.6, abs(gl_Position.w - uFocusZ));
+  // Camera-plane DoF: focal flat stays razor-crisp; foreground/background flats bloom into soft optical bokeh.
+  float coc = uDofStrength * smoothstep(0.55, 3.0, abs(gl_Position.w - uFocusZ));
   float baseSz = clamp(uPx * uSp * uSc * s * 1.75 / gl_Position.w, 1.0, 6.0);
-  gl_PointSize = clamp(baseSz * (1.0 + coc * 0.85), 1.0, 9.0) * (1.0 + loose);   // close up the points stay fine grains, so the engraving reads as lines, never as blots
+  // Act II moonlit ground mist slightly expands the lowest vapor grains.
+  float mistY = 1.0 - smoothstep(-0.3, 3.0, p.y);
+  float mistWave = 0.55 + 0.45 * sin(uWind * 0.55 + p.x * 0.42 - p.z * 0.3);
+  float mist = uActMix * mistY * mistWave * uDofStrength;
+  gl_PointSize = clamp(baseSz * (1.0 + coc * 1.9 + mist * 0.55), 1.0, 12.0) * (1.0 + loose);   // focal plane stays fine grains, depth planes breathe softly
   float shade = 1.0 - k * 0.07;
   float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
@@ -96,16 +100,18 @@ void main() {
   // moonlight, the brightest lines white, the rest sinking into blue.
   vec3 day = mix(vec3(0.95, 0.6, 0.3), vec3(1.0, 0.94, 0.8), smoothstep(0.25, 0.85, ink)) * 1.12;
   vec3 night = mix(vec3(0.4, 0.55, 1.0), vec3(0.96, 0.98, 1.0), smoothstep(0.3, 0.85, ink)) * 1.25;   // moonlight bright enough to read the photograph
-  // Act I rampe a gaz: subtle warm gaslight breathing up from the footlight plane near stage floor y.
-  float footY = 1.0 - smoothstep(-0.4, 3.6, p.y);
-  float footZ = 1.0 - smoothstep(0.0, 4.0, k) * 0.45;
-  float rail = 0.85 + 0.15 * sin(uWind * 1.9 + p.x * 0.65);
+  // Act I rampe a gaz: warm amber gaslight breathing up from the footlights near stage floor y.
+  float footY = 1.0 - smoothstep(-0.4, 3.8, p.y);
+  float footZ = 1.0 - smoothstep(0.0, 4.0, k) * 0.38;
+  float rail = 0.68 + 0.32 * sin(uWind * 2.1 + p.x * 0.72) * cos(uWind * 1.3 - p.x * 0.28);
   float gas = uGaslight * (1.0 - uActMix) * footY * footZ * rail;
-  vec3 gasGlow = vec3(1.0, 0.62, 0.24) * gas * 0.26 * ink * shade;
-  vec3 cream = mix(day, night, uActMix) * ink * shade + gasGlow + loose * vec3(0.35);
+  vec3 gasGlow = vec3(1.0, 0.56, 0.18) * gas * (0.65 * ink + 0.08 * footY) * shade;
+  // Act II: drifting lunar ground mist rising across the lower forest flats.
+  vec3 moonMist = vec3(0.46, 0.64, 0.96) * mist * (0.28 * ink + 0.12 * mistY);
+  vec3 cream = mix(day, night, uActMix) * ink * shade + gasGlow + moonMist + loose * vec3(0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
-  vDof = coc;
+  vDof = clamp(coc + mist * 0.35, 0.0, 1.0);
 }`;
 const FF = `#version 300 es
 precision mediump float;
@@ -119,9 +125,9 @@ void main() {
   vec2 fc = gl_FragCoord.xy;
   float txt = smoothstep(0.0, 56.0, min(min(fc.x - uTxt.x, uTxt.z - fc.x), min(fc.y - uTxt.y, uTxt.w - fc.y)));   // a soft edge, no seam
   float sharp = 1.0 - r * r * 0.5;
-  float soft = pow(max(0.0, 1.0 - r), 1.65);
+  float soft = pow(max(0.0, 1.0 - r), 2.1);
   float disc = mix(mix(sharp, soft, vDof), 1.0 - r, vR);
-  float dofAtten = 1.0 - vDof * 0.28;
+  float dofAtten = 1.0 - vDof * 0.42;
   o = vec4(vC.rgb, vC.a * edge * mix(1.0, 0.12, txt) * disc * dofAtten);
 }`;
 // The theatre around the set: curtains, valance, footlights and motes in the gaslight.
@@ -479,10 +485,10 @@ function frame(now) {
     const ray = norm([0, 1, 2].map((i) => fz[i] + rx[i] * touch.nx * th * asp + ry[i] * touch.ny * th));
     const tint = TIN[0].map((a, i) => a + (TIN[1][i] - a) * actMix);
     const lightOptics = isLightOptics();
-    const focusWorldZ = -GAP - wv * (GAP * 2.0);
+    const focusWorldZ = -GAP - wv * (GAP * 2.2) + orbit.p * 2.5;
     const focusZ = Math.max(1, dot([0 - eye[0], piv[1] - eye[1], focusWorldZ - eye[2]], fz));
-    const dofStrength = lightOptics ? 0 : 0.65;
-    const gasRaw = 0.55 + 0.22 * Math.sin(t * 1.15) + 0.14 * Math.sin(t * 2.37 + 1.1) + 0.09 * Math.sin(t * 3.83 + 2.6);
+    const dofStrength = lightOptics ? 0 : 1.0;
+    const gasRaw = 0.62 + 0.22 * Math.sin(t * 1.35) + 0.14 * Math.sin(t * 2.91 + 1.1) + 0.10 * Math.sin(t * 4.7 + 2.6);
     const gaslight = lightOptics ? 0 : Math.max(0, gasRaw);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     // The sets: the incoming one behind, the outgoing one in front while it leaves.

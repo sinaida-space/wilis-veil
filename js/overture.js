@@ -300,14 +300,21 @@ void main() {
     air * 0.45,
     cos(aSeed * 37.0 + uTime * 0.9) * 0.35
   ) * air;
-  vec3 p = mix(vec3(aPos.x, 0.05, aPos.z), aPos, localRise) + drift;
+  // Gentle continuous breathing drift once risen, matching peletier.js ethereal grains.
+  vec3 breathe = vec3(
+    sin(uTime * 0.53 + aSeed * 41.0),
+    sin(uTime * 0.41 + aSeed * 73.0),
+    cos(uTime * 0.47 + aSeed * 29.0)
+  ) * 0.065 * localRise;
+  vec3 p = mix(vec3(aPos.x, 0.05, aPos.z), aPos, localRise) + drift + breathe;
   vec4 w = vec4(p, 1.0);
   vUv = aUv;
   vRise = localRise;
   vWorld = w.xyz;
   gl_Position = uVP * w;
   float dist = max(1.0, length(uEye - w.xyz));
-  gl_PointSize = clamp(uPointSize * (16.0 / dist), 1.35, 5.2) * uDpr;
+  float spark = 1.0 + 0.55 * air;
+  gl_PointSize = clamp(uPointSize * (19.0 / dist) * spark, 1.25, 5.5) * uDpr;
 }`;
 
 const CLOUD_FS = `#version 300 es
@@ -315,6 +322,7 @@ precision highp float;
 uniform sampler2D uLightmap;
 uniform float uAlpha;
 uniform float uFog;
+uniform float uTime;
 uniform vec3 uEye;
 in vec2 vUv;
 in float vRise;
@@ -324,15 +332,23 @@ void main() {
   vec2 c = gl_PointCoord - 0.5;
   float r = dot(c, c);
   if (r > 0.25) discard;
-  float soft = smoothstep(0.25, 0.02, r);
-  vec3 lm = texture(uLightmap, vUv).rgb;
-  vec3 cream = vec3(0.812, 0.800, 0.773);
+  // Soft Gaussian light-grain falloff matching peletier.js
+  float soft = exp(-r * 11.0);
+  vec3 lm = pow(texture(uLightmap, vUv).rgb, vec3(2.2));
+  float lmLum = dot(lm, vec3(0.299, 0.587, 0.114));
+  vec3 dChan = vWorld - vec3(0.0, 12.45, -4.0);
+  vec3 dStage = vWorld - vec3(0.0, 4.5, 16.0);
+  float glow = 0.42 + 1.55 / (1.0 + dot(dChan, dChan) / 28.0) + 1.25 / (1.0 + dot(dStage, dStage) / 95.0);
+  float shimmer = 0.86 + 0.14 * sin(uTime * 1.45 + vWorld.x * 0.7 + vWorld.z * 0.5);
+  vec3 cream = vec3(0.84, 0.82, 0.78);
+  vec3 gas = vec3(0.95, 0.74, 0.46);
   vec3 moon = vec3(0.561, 0.647, 0.761);
-  vec3 base = mix(cream, mix(cream, lm * 1.45, 0.65), vRise);
-  if (vWorld.z > 20.0) base = mix(base, moon, 0.22);
+  vec3 lit = mix(cream, gas, clamp(lmLum * 1.6, 0.0, 0.72));
+  vec3 base = mix(cream * 0.85, lit * (0.48 + lmLum * 1.65) * glow * shimmer, vRise);
+  base = mix(base, moon * (0.75 + lmLum), smoothstep(14.0, 34.0, vWorld.z) * 0.45);
   float d = length(uEye - vWorld);
-  float fog = exp(-uFog * d);
-  float a = soft * uAlpha * fog * (0.55 + 0.45 * vRise);
+  float fog = exp(-uFog * d * 0.85);
+  float a = soft * uAlpha * fog * (0.48 + 0.52 * vRise);
   outCol = vec4(base * a, a);
 }`;
 
@@ -551,7 +567,9 @@ function createOvertureController() {
   const beatLabel = el.querySelector('.ovt-beat-label');
   const fillEl = el.querySelector('.ovt-fill');
   const dots = [...el.querySelectorAll('.ovt-dot')];
-  const soundBtn = el.querySelector('.ovt-sound');
+  const soundSeg = el.querySelector('.ovt-sound-seg');
+  const soundOffBtn = el.querySelector('.ovt-sound-off');
+  const soundBtn = el.querySelector('.ovt-sound-on') || el.querySelector('.ovt-sound');
   const skipBtn = el.querySelector('.ovt-skip');
 
   let active = false;
@@ -586,10 +604,10 @@ function createOvertureController() {
   }
 
   function syncSoundButton() {
-    if (!soundBtn) return;
     const on = isSoundOn();
-    soundBtn.setAttribute('aria-pressed', String(on));
-    soundBtn.textContent = on ? 'Sound\u00a0on' : 'Enter with\u00a0sound';
+    if (soundSeg) soundSeg.dataset.on = String(on);
+    if (soundBtn) soundBtn.setAttribute('aria-pressed', String(on));
+    if (soundOffBtn) soundOffBtn.setAttribute('aria-pressed', String(!on));
   }
 
   function beatForProgress(p) {
@@ -943,12 +961,12 @@ function createOvertureController() {
           glResources.glb = glb;
           shellReady = true;
 
-          // Build stratified rising point cloud from GLB vertices
-          const maxPts = tier === 'full' ? 18000 : 10000;
+          // Build dense ethereal architectural point cloud from GLB vertices + edge midpoints
+          const maxPts = tier === 'full' ? 38000 : 18000;
           const total = glb.extracted.reduce((s, p) => s + p.count, 0);
-          const step = Math.max(1, Math.floor(total / maxPts));
           const pts = [];
           let globalIdx = 0;
+          const step = total > maxPts ? Math.max(1, Math.floor(total / maxPts)) : 1;
           for (const part of glb.extracted) {
             for (let i = 0; i < part.count; i++, globalIdx++) {
               if (globalIdx % step !== 0) continue;
@@ -959,6 +977,20 @@ function createOvertureController() {
               const v = part.uvs ? part.uvs[i * 2 + 1] : 0.5;
               const seed = ((globalIdx * 2654435761) >>> 0) / 4294967296;
               pts.push(px, py, pz, u, v, seed);
+              // Add delicate interpolated edge-dust grains in full tier for denser ethereal tracery
+              if (tier === 'full' && i + 1 < part.count && pts.length / 6 < maxPts) {
+                const nx = part.positions[(i + 1) * 3];
+                const ny = part.positions[(i + 1) * 3 + 1];
+                const nz = part.positions[(i + 1) * 3 + 2];
+                const d2 = (nx - px) * (nx - px) + (ny - py) * (ny - py) + (nz - pz) * (nz - pz);
+                if (d2 > 0.04 && d2 < 24.0) {
+                  const nu = part.uvs ? part.uvs[(i + 1) * 2] : 0.5;
+                  const nv = part.uvs ? part.uvs[(i + 1) * 2 + 1] : 0.5;
+                  const seed2 = (((globalIdx + 17) * 2246822519) >>> 0) / 4294967296;
+                  const f = 0.25 + 0.5 * seed2;
+                  pts.push(lerp(px, nx, f), lerp(py, ny, f), lerp(pz, nz, f), lerp(u, nu, f), lerp(v, nv, f), seed2);
+                }
+              }
             }
           }
           glb.extracted.length = 0;
@@ -1182,12 +1214,13 @@ function createOvertureController() {
         const fadeOut = 1.0 - smoothstep(0.86, 0.985, t);
         const titleAlpha = (0.35 + 0.65 * smoothstep(0.0, 0.035, t)) * (1.0 - smoothstep(0.32, 0.44, t));
         const titleDissolve = smoothstep(0.24, 0.42, t);
-        const linesAlpha = smoothstep(0.26, 0.38, t) * (1.0 - smoothstep(0.56, 0.72, t)) * fadeOut;
-        const cloudAlpha = smoothstep(0.30, 0.40, t) * (1.0 - smoothstep(0.58, 0.74, t)) * fadeOut;
-        const cloudRise = smoothstep(0.34, 0.60, t);
-        const shellAlpha = smoothstep(0.46, 0.68, t) * fadeOut;
-        const motesAlpha = smoothstep(0.32, 0.48, t) * fadeOut;
-        const waterVis = (1.0 - smoothstep(0.58, 0.78, t)) * fadeOut;
+        const linesAlpha = smoothstep(0.24, 0.36, t) * (1.0 - smoothstep(0.62, 0.80, t)) * fadeOut;
+        const cloudAlpha = smoothstep(0.26, 0.38, t) * fadeOut;
+        const cloudRise = smoothstep(0.32, 0.62, t);
+        // Pure ethereal light-points architecture (no solid shaded 3D triangles)
+        const shellAlpha = 0.0;
+        const motesAlpha = smoothstep(0.30, 0.46, t) * fadeOut;
+        const waterVis = (1.0 - smoothstep(0.76, 0.94, t)) * fadeOut;
         const rippleScale = lerp(1.0, 0.28, smoothstep(0.34, 0.65, t));
 
         // Pass 1: Planar reflection FBO
@@ -1289,7 +1322,7 @@ function createOvertureController() {
         targetT = clamp(targetT - 0.08, 0, 1);
         if (el.dataset.mode === '2d') { t = targetT; syncTimelineUI(); }
       } else if (e.key === 'Tab') {
-        const focusables = [dots[0], dots[1], dots[2], soundBtn, skipBtn].filter((n) => n && !n.disabled);
+        const focusables = [dots[0], dots[1], dots[2], soundOffBtn, soundBtn, skipBtn].filter((n) => n && !n.disabled);
         if (!focusables.length) return;
         const idx = focusables.indexOf(document.activeElement);
         e.preventDefault();
@@ -1309,14 +1342,18 @@ function createOvertureController() {
       if (idx === 2) finishOverture();
     };
 
-    const onSoundClick = () => {
-      if (isSoundOn()) {
-        if (window.WVShellAudio && typeof window.WVShellAudio.setMuted === 'function') {
-          window.WVShellAudio.setMuted(true);
-        }
-      } else if (window.WVGate && typeof window.WVGate.unlockSound === 'function') {
+    const onSoundOnClick = () => {
+      if (window.WVGate && typeof window.WVGate.unlockSound === 'function') {
         window.WVGate.unlockSound();
       }
+      syncSoundButton();
+    };
+    const onSoundOffClick = () => {
+      try { localStorage.setItem('wv-sound', 'off'); localStorage.setItem('wv-nav-sound', 'off'); } catch (e) { /* unavailable */ }
+      if (window.WVShellAudio && typeof window.WVShellAudio.setMuted === 'function') {
+        window.WVShellAudio.setMuted(true);
+      }
+      window.dispatchEvent(new CustomEvent('wv-sound', { detail: { sound: 'off' } }));
       syncSoundButton();
     };
 
@@ -1337,7 +1374,8 @@ function createOvertureController() {
     window.addEventListener('keydown', onKeyDown, true);
     document.addEventListener('focusin', onFocusIn);
     dots.forEach((d) => d.addEventListener('click', onDotClick));
-    if (soundBtn) soundBtn.addEventListener('click', onSoundClick);
+    if (soundBtn) soundBtn.addEventListener('click', onSoundOnClick);
+    if (soundOffBtn) soundOffBtn.addEventListener('click', onSoundOffClick);
     if (skipBtn) skipBtn.addEventListener('click', onSkipClick);
     window.addEventListener('wv-sound', onSoundSync);
     window.addEventListener('wv-enter', onSoundSync);
@@ -1351,7 +1389,8 @@ function createOvertureController() {
       window.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('focusin', onFocusIn);
       dots.forEach((d) => d.removeEventListener('click', onDotClick));
-      if (soundBtn) soundBtn.removeEventListener('click', onSoundClick);
+      if (soundBtn) soundBtn.removeEventListener('click', onSoundOnClick);
+      if (soundOffBtn) soundOffBtn.removeEventListener('click', onSoundOffClick);
       if (skipBtn) skipBtn.removeEventListener('click', onSkipClick);
       window.removeEventListener('wv-sound', onSoundSync);
       window.removeEventListener('wv-enter', onSoundSync);
