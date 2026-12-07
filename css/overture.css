@@ -237,9 +237,119 @@
 
 .ovt-dot:focus-visible,
 .ovt-btn:focus-visible,
-.ovt-seg-btn:focus-visible {
+.ovt-entry-btn:focus-visible,
+.ovt-privacy a:focus-visible {
   outline: 2px solid var(--paper, #cfccc5);
   outline-offset: 2px;
+}
+
+/* Centered Swiss entry bar + GDPR/privacy notice on Beat 1 */
+.ovt-center {
+  position: relative;
+  margin: auto auto 6vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: auto;
+  transition: opacity 0.65s var(--ease-stage), transform 0.65s var(--ease-stage);
+}
+
+.ovt[data-entered="true"] .ovt-center,
+.ovt[data-beat="1"] .ovt-center,
+.ovt[data-beat="2"] .ovt-center {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.ovt-entry-btns {
+  display: inline-flex;
+  align-items: stretch;
+  background: rgba(0, 0, 0, 0.84);
+  border: 1px solid rgba(207, 204, 197, 0.45);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+
+.ovt-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.22s, color 0.22s;
+}
+
+.ovt-entry-sound {
+  background: var(--paper, #cfccc5);
+  color: var(--ink, #000);
+}
+
+.ovt-entry-sound:hover {
+  background: var(--tint-act1, #c9a46c);
+  color: var(--ink, #000);
+}
+
+.ovt-entry-silent {
+  background: transparent;
+  color: var(--paper, #cfccc5);
+  border-left: 1px solid rgba(207, 204, 197, 0.32);
+}
+
+.ovt-entry-silent:hover {
+  background: rgba(207, 204, 197, 0.14);
+  color: #fff;
+}
+
+.ovt-entry-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ovt-entry-ico svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ovt-entry-ico .spk {
+  fill: currentColor;
+  stroke: none;
+}
+
+.ovt-privacy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--silver, #a29f99);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+
+.ovt-privacy a {
+  color: var(--paper, #cfccc5);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ovt-privacy a:hover {
+  color: var(--tint-act1, #c9a46c);
 }
 
 .ovt-actions {
@@ -248,106 +358,6 @@
   gap: 12px;
   margin-left: auto;
   pointer-events: auto;
-}
-
-/* Swiss editorial segmented Sound On / Off control matching Wili's Veil chrome */
-.ovt-sound-seg {
-  display: inline-flex;
-  align-items: stretch;
-  min-height: 44px;
-  background: rgba(0, 0, 0, 0.86);
-  border: 1px solid rgba(207, 204, 197, 0.45);
-  transition: border-color 0.25s;
-}
-
-.ovt-sound-seg[data-on="true"] {
-  border-color: var(--tint-act1, #c9a46c);
-}
-
-.ovt-sound-ico {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 0 0 12px;
-  color: var(--paper, #cfccc5);
-}
-
-.ovt-sound-seg[data-on="true"] .ovt-sound-ico {
-  color: var(--tint-act1, #c9a46c);
-}
-
-.ovt-sound-ico svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ovt-sound-ico .spk {
-  fill: currentColor;
-  stroke: none;
-}
-
-.ovt-sound-ico .wv {
-  display: none;
-}
-
-.ovt-sound-seg[data-on="true"] .ovt-sound-ico .wv {
-  display: inline;
-}
-
-.ovt-sound-seg[data-on="true"] .ovt-sound-ico .x {
-  display: none;
-}
-
-.ovt-sound-lbl {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px 0 8px;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: var(--paper, #cfccc5);
-  border-right: 1px solid rgba(207, 204, 197, 0.28);
-}
-
-.ovt-seg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  padding: 0 14px;
-  font-family: var(--font);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--silver, #a29f99);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.ovt-seg-btn + .ovt-seg-btn {
-  border-left: 1px solid rgba(207, 204, 197, 0.22);
-}
-
-.ovt-seg-btn:hover {
-  color: var(--paper, #cfccc5);
-}
-
-.ovt-seg-btn[aria-pressed="true"] {
-  background: var(--paper, #cfccc5);
-  color: var(--ink, #000);
-}
-
-.ovt-sound-seg[data-on="true"] .ovt-sound-on[aria-pressed="true"] {
-  background: var(--tint-act1, #c9a46c);
-  color: var(--ink, #000);
 }
 
 .ovt-btn {
@@ -378,6 +388,19 @@
 }
 
 @media (max-width: 640px) {
+  .ovt-center {
+    width: 100%;
+    margin-bottom: 4vh;
+  }
+  .ovt-entry-btns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ovt-entry-btn {
+    padding: 0 12px;
+    font-size: 13px;
+  }
   .ovt-bottom {
     flex-direction: column;
     align-items: stretch;
@@ -392,14 +415,7 @@
   .ovt-actions {
     width: 100%;
     margin-left: 0;
-    justify-content: space-between;
-  }
-  .ovt-sound-seg {
-    flex: 1 1 auto;
-  }
-  .ovt-seg-btn {
-    flex: 1 1 0;
-    padding: 0 10px;
+    justify-content: flex-end;
   }
   .ovt-btn {
     padding: 0 14px;

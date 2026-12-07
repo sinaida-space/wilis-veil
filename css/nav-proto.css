@@ -329,21 +329,31 @@ h1, h2, h3, p { margin: 0; }
 .gx-fig canvas, .gx-fig img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gx-fig img { object-fit: contain; filter: invert(1) grayscale(1); opacity: 0.4; }
 /* The plan at rest: the drawing and its names over the points; they go as the points leave and return after them. */
-.pl-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.7s 1.5s; }
-.pl-svg path { fill: none; stroke: var(--paper); stroke-width: 0.6; }
+.pl-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.7s 1.5s, transform 0.65s var(--ease-stage), filter 0.45s var(--ease-stage); transform-origin: 42% 62%; }
+.pl-svg path { fill: none; stroke: var(--paper); stroke-width: 0.6; transition: stroke 0.35s, opacity 0.45s; }
 .pl-floor { opacity: 0.3; } .pl-up { opacity: 0.28; } .pl-top-w { opacity: 0.75; }
+.pl-svg.pl-alive .pl-top-w { opacity: 0.94; filter: drop-shadow(0 0 4px rgba(207, 204, 197, 0.34)); }
 .pl-svg line { stroke: rgba(207, 204, 197, 0.75); stroke-width: 1; }
 .pl-svg > circle { fill: var(--paper); }
-.pl-svg g > circle { fill: var(--paper); }
-/* A chapter's rooms light up in its colour before the points leave. */
-.pl-areas rect, .pl-areas circle { fill: var(--pl-tint, var(--paper)) !important; opacity: 0; }
-.pl-areas .lit { animation: pl-lit 0.9s var(--ease-stage) both; }
-@keyframes pl-lit { 0% { opacity: 0; } 30% { opacity: 0.6; } 100% { opacity: 0.3; } }
-.pl-names a.lit { color: var(--pl-tint); }
-@media (prefers-reduced-motion: reduce) { .pl-areas .lit { animation: none; opacity: 0.3; } }
+.pl-svg g > circle { fill: var(--paper); transition: fill 0.3s, r 0.3s, filter 0.35s; }
+/* A chapter's rooms light up in its colour and breathe gently on hover. */
+.pl-areas rect, .pl-areas circle { fill: var(--pl-tint, var(--paper)) !important; opacity: 0; pointer-events: auto; cursor: pointer; transition: opacity 0.4s var(--ease-stage), filter 0.45s var(--ease-stage); }
+.pl-areas rect:hover, .pl-areas circle:hover { opacity: 0.28; filter: drop-shadow(0 0 18px var(--pl-tint, var(--paper))); }
+@keyframes pl-lit { 0% { opacity: 0; } 30% { opacity: 0.6; } 100% { opacity: 0.32; } }
+@keyframes pl-breathe {
+  0%, 100% { opacity: 0.26; filter: drop-shadow(0 0 10px var(--pl-tint, var(--paper))); }
+  50% { opacity: 0.5; filter: drop-shadow(0 0 26px var(--pl-tint, var(--paper))); }
+}
+.pl-areas .lit { animation: pl-lit 0.85s var(--ease-stage) forwards, pl-breathe 3.2s ease-in-out 0.85s infinite; }
+.pl-names a { display: block; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; padding: 4px 2px; transition: color 0.3s, text-shadow 0.35s, transform 0.35s var(--ease-stage), translate 0.25s var(--ease-stage); }
+.pl-names a.lit, .pl-names a:hover { color: var(--pl-tint, var(--paper)); text-shadow: 0 0 18px color-mix(in srgb, var(--pl-tint, var(--paper)) 55%, transparent); }
+.pl-leads path { fill: none; stroke: rgba(207, 204, 197, 0.72); stroke-width: 1; opacity: 0.9; transition: stroke 0.35s, stroke-width 0.35s, filter 0.35s; }
+.pl-leads g.lit path { stroke: var(--pl-tint, var(--paper)); stroke-width: 1.75; filter: drop-shadow(0 0 7px var(--pl-tint, var(--paper))); }
+.pl-leads g.lit circle { fill: var(--pl-tint, var(--paper)); filter: drop-shadow(0 0 8px var(--pl-tint, var(--paper))); }
+@media (prefers-reduced-motion: reduce) { .pl-areas .lit { animation: none; opacity: 0.3; filter: none; } .pl-svg { transform: none !important; } }
 .pl-names li { position: absolute; transition: opacity 0.7s 1.5s; }
-.pl-names a { display: block; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; padding: 4px 2px; }
 .pl-names a:hover, .pl-names a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.gx-ch:hover .gx-t { color: var(--paper); text-shadow: 0 0 22px color-mix(in srgb, var(--t, var(--paper)) 45%, transparent); }
 .pl-top { transform: translate(-50%, -100%); }
 .pl-bottom { transform: translate(-50%, 0); }
 .pl-side { transform: translate(-50%, -50%); }

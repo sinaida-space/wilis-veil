@@ -81,6 +81,36 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     });
     names.addEventListener('pointerout', (e) => { const a = e.target.closest('.pl-name'); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) a.style.translate = ''; });
   }
+  // Direct hover & click on the isometric SVG rooms themselves, plus subtle living pointer lean on the plan.
+  const ROOM_TO_CH = {};
+  for (const [ch, rlist] of Object.entries(LIVES)) for (const r of rlist) if (!ROOM_TO_CH[r]) ROOM_TO_CH[r] = ch;
+  areas.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('[data-room]');
+    if (!t) return;
+    const ch = ROOM_TO_CH[t.dataset.room];
+    if (ch) {
+      svg.classList.add('pl-alive');
+      if (onRoom) onRoom(ch);
+      if (!e.pointerType || e.pointerType === 'mouse') open(ch);
+    }
+  });
+  areas.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-room]');
+    if (!t) return;
+    const ch = ROOM_TO_CH[t.dataset.room];
+    const r = ROOMS.find((x) => x[4] === ch);
+    if (r) { const a = links.find((l) => l.dataset.ch === ch); if (a) a.click(); }
+  });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.addEventListener('pointermove', (e) => {
+      const r = root.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      svg.style.transform = `perspective(1100px) rotateY(${(nx * 2.4).toFixed(2)}deg) rotateX(${(-ny * 1.8).toFixed(2)}deg) translate3d(${(nx * 4).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0)`;
+    });
+    root.addEventListener('pointerleave', () => { svg.style.transform = ''; svg.classList.remove('pl-alive'); });
+  }
   const room = (e) => e.target.closest('li[data-ch]');
   names.addEventListener('pointerover', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
   names.addEventListener('focusin', (e) => { const li = room(e); if (li && onRoom) onRoom(li.dataset.ch); });
@@ -158,27 +188,35 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     // A leader that would pass through the open pages steps back while they are open.
     const draw = () => { leads.innerHTML = placed.map((o) => {
       const y = o.el.offsetTop + LH / 2;
-      const hid = '';
-      return `<g${hid}><path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(o.cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="2.5"/></g>`;
+      const ch = o.el.dataset.ch || '';
+      const lit = activeCh && activeCh === ch ? ' class="lit"' : '';
+      return `<g data-ch="${ch}"${lit}><path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(o.cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="${lit ? '3.4' : '2.5'}"/></g>`;
     }).join(''); };
     const end = performance.now() + 450;
     cancelAnimationFrame(sliding);
     const step = () => { draw(); if (performance.now() < end) sliding = requestAnimationFrame(step); };
     step();
   }
-  let sliding = 0;
+  let sliding = 0, activeCh = null;
   // Opens one room's pages under its name (null closes them).
   function open(el) {
     const next = typeof el === 'string' ? placed.find((o) => o.el.dataset.ch === el)?.el || null : el || null;
     if (next === openEl) return;
     openEl = next; place();
   }
-  // A chapter's rooms light up in its colour for a moment, and their names with them.
+  // A chapter's rooms light up in its colour, breathing gently, and their names & leaders glow with them.
   function flash(ch, tint) {
+    activeCh = ch;
     const rooms = LIVES[ch] || [];
     root.style.setProperty('--pl-tint', `var(--tint-${tint})`);
+    svg.classList.add('pl-alive');
     areas.querySelectorAll('[data-room]').forEach((n) => { n.classList.remove('lit'); if (rooms.includes(n.dataset.room)) { void n.getBBox(); n.classList.add('lit'); } });
     links.forEach((a, i) => a.classList.toggle('lit', ROOMS[i][4] === ch));
+    leads.querySelectorAll('g[data-ch]').forEach((g) => {
+      const on = g.dataset.ch === ch;
+      g.classList.toggle('lit', on);
+      const c = g.querySelector('circle'); if (c) c.setAttribute('r', on ? '3.4' : '2.5');
+    });
   }
   // Where a chapter's figure rises from: the middle of its rooms on screen, as a fraction of the drawing's box.
   function anchor(ch) {
@@ -189,7 +227,13 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     const [sx, sy] = screen(...P(x, z));
     return [sx / root.clientWidth, sy / root.clientHeight];
   }
-  const unflash = () => { areas.querySelectorAll('.lit').forEach((n) => n.classList.remove('lit')); links.forEach((a) => a.classList.remove('lit')); };
+  const unflash = () => {
+    activeCh = null;
+    svg.classList.remove('pl-alive');
+    areas.querySelectorAll('.lit').forEach((n) => n.classList.remove('lit'));
+    links.forEach((a) => a.classList.remove('lit'));
+    leads.querySelectorAll('g.lit').forEach((g) => { g.classList.remove('lit'); const c = g.querySelector('circle'); if (c) c.setAttribute('r', '2.5'); });
+  };
   return { pic, layout, links, flash, unflash, anchor, open };
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.
