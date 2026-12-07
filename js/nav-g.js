@@ -446,9 +446,11 @@ addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.ta
       raf = 0;
       const dt = last ? Math.min(0.05, (now - last) * 0.001) : 0.016;
       last = now;
-      amt += (target - amt) * (1 - Math.exp(-5.0 * dt));
+      // Fast onset on hover-in, slower velvety lingering settle when leaving
+      const rate = target > amt ? 10.5 : 1.65;
+      amt += (target - amt) * (1 - Math.exp(-rate * dt));
       phase += dt;
-      if (amt < 0.004 && target === 0) {
+      if (amt < 0.003 && target === 0) {
         amt = 0;
         word.classList.remove('smoking');
         disp.setAttribute('scale', '0');
@@ -456,11 +458,11 @@ addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.ta
         return;
       }
       word.classList.add('smoking');
-      const fx = (0.014 + 0.005 * Math.sin(phase * 0.9)).toFixed(4);
-      const fy = (0.036 + 0.014 * Math.cos(phase * 1.25)).toFixed(4);
+      const fx = (0.018 + 0.004 * Math.sin(phase * 0.85)).toFixed(4);
+      const fy = (0.044 + 0.010 * Math.cos(phase * 1.1)).toFixed(4);
       turb.setAttribute('baseFrequency', `${fx} ${fy}`);
-      disp.setAttribute('scale', (amt * 30).toFixed(1));
-      blur.setAttribute('stdDeviation', (amt * 2.4).toFixed(2));
+      disp.setAttribute('scale', (amt * 12.5).toFixed(1));
+      blur.setAttribute('stdDeviation', (amt * 1.05).toFixed(2));
       raf = requestAnimationFrame(step);
     };
     const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
