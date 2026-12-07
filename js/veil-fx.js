@@ -1,7 +1,6 @@
 // Site-wide Veil FX:
 // - Hover 01 (tuned Veil Smoke: same ink colour, delicate mist, fast onset, slow lingering settle)
 // - 3D HRTF binaural ballet hover sounds (04 1841 Music Box Tine for big titles/logos, 05 Tulle & Silver Bell for smaller headings)
-// - #4 Curatorial floating preview cards on scholarly source/citation links
 // - #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large year figures
 
 const NOTES = [587.33, 659.25, 698.46, 880.0, 1046.5, 1174.66]; // D5, E5, F5, A5, C6, D6
@@ -203,11 +202,6 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
 .title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .lw-year, h1.print { pointer-events: auto !important; }
 .wv-smoking { filter: url(#wv-smoke-fx) !important; text-shadow: 0 0 14px rgba(143, 165, 194, 0.22); }
 @media (prefers-reduced-motion: reduce) { .wv-smoking { filter: none !important; } }
-.wv-cur-card { position: fixed; z-index: 950; max-width: 300px; padding: 12px 14px; background: rgba(7, 8, 11, 0.96); color: #cfccc5; border: 1px solid rgba(207, 204, 197, 0.32); border-top: 3px solid #a68e70; font: 500 12px/17px var(--font, Inter, system-ui, sans-serif); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72); }
-.wv-cur-card.on { opacity: 1; transform: translateY(0); }
-.wv-cur-card .wv-cur-k { display: block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #a68e70; margin-bottom: 4px; }
-.wv-cur-card b { display: block; font-weight: 700; font-size: 13px; line-height: 18px; color: #f2f0ec; margin-bottom: 4px; }
-.wv-cur-card span { display: block; color: #a29f99; font-size: 11px; line-height: 15px; word-break: break-word; }
 .wv-echo { will-change: text-shadow; }
 `;
   doc.head.appendChild(st);
@@ -273,68 +267,7 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
     }
   }, { passive: true });
 
-  // 3. #4 Curatorial hover previews on scholarly source & citation links
-  const curCard = doc.createElement('div');
-  curCard.className = 'wv-cur-card';
-  curCard.setAttribute('aria-hidden', 'true');
-  doc.body.appendChild(curCard);
-  let curLink = null;
-
-  function placeCurCard(x, y) {
-    const vw = win.innerWidth, vh = win.innerHeight;
-    const cw = 280, ch = curCard.offsetHeight || 84;
-    const lx = Math.min(vw - cw - 16, Math.max(16, x + 16));
-    const ty = y + 18 + ch > vh ? Math.max(16, y - ch - 14) : y + 18;
-    curCard.style.left = `${lx}px`;
-    curCard.style.top = `${ty}px`;
-  }
-
-  doc.addEventListener('pointerover', (e) => {
-    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || a === curLink || a.closest('#overture, header.nv-bar, #menu, footer.wv-foot')) return;
-    const href = a.getAttribute('href') || '';
-    const parentText = (a.parentElement && a.parentElement.textContent) || '';
-    const inSourceEl = !!a.closest('.b101-src, .src, .ev-src, .lt-src, .vs-src, .cite, cite, figcaption') || /^\s*Source:/i.test(parentText);
-    const isExtCitation = /^https?:\/\//i.test(href) && !/sinaida\.eu/i.test(href);
-    const isSource = inSourceEl || /sources\.html/i.test(href) || isExtCitation;
-    if (!isSource) return;
-    curLink = a;
-    const label = (a.textContent || '').trim().replace(/\s+/g, ' ').replace(/\s*↗\s*$/, '').slice(0, 110);
-    let host = 'Wili’s Veil bibliography';
-    let kind = 'Published source';
-    if (/^https?:\/\//i.test(href)) {
-      try {
-        const u = new URL(href);
-        host = u.hostname.replace(/^www\./, '');
-        kind = /doi\.org|cambridge\.org|routledge\.com|pressbooks|jstor/i.test(host) ? 'Academic publication' : 'Archival / institutional record';
-      } catch (err) { /* keep default */ }
-    }
-    const meta = a.getAttribute('title') || `${host} · Opens external source`;
-    curCard.innerHTML = '';
-    const k = doc.createElement('span');
-    k.className = 'wv-cur-k';
-    k.textContent = kind;
-    const b = doc.createElement('b');
-    b.textContent = label || 'Archival source';
-    const sp = doc.createElement('span');
-    sp.textContent = meta;
-    curCard.append(k, b, sp);
-    placeCurCard(e.clientX, e.clientY);
-    curCard.classList.add('on');
-  }, { passive: true });
-
-  doc.addEventListener('pointermove', (e) => {
-    if (curLink) placeCurCard(e.clientX, e.clientY);
-  }, { passive: true });
-
-  doc.addEventListener('pointerout', (e) => {
-    if (!curLink) return;
-    if (e.relatedTarget && curLink.contains(e.relatedTarget)) return;
-    curLink = null;
-    curCard.classList.remove('on');
-  }, { passive: true });
-
-  // 4. #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large figures (refreshes for dynamic DOM)
+  // 3. #5 Armin Hofmann 1959 scroll-inertia ghost echo on poster headings and large figures (refreshes for dynamic DOM)
   if (!isReduced() && !isLight()) {
     const ECHO_SEL = '.title, .v-title, .b101-title, .lw-title, .ev-h1, .gr-h1, .tc-title, .print, h1, .lw-year, .vs-yr, .b1-num, .lt-yr, .ev-y';
     let echoEls = [];
