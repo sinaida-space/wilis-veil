@@ -61,8 +61,8 @@
 .gate.gate-veil .veil-fallback {
   position: absolute;
   inset: 0;
-  background: url("../assets/acts/act-wilis-glade-1845.webp") 44% 50% / cover no-repeat;
-  filter: invert(1) contrast(1.1) brightness(0.32);
+  background: url("../assets/media/aud-grisi.webp") 40% 42% / contain no-repeat;
+  filter: contrast(1.15) brightness(0.45) grayscale(0.75);
   opacity: 0.45;
   transition: opacity 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
@@ -271,20 +271,26 @@
   clip-path: inset(50%);
 }
 
-/* Quiet editorial footer on columns 7–13 */
+/* Quiet 2-column Swiss footer aligned cleanly with Sound / Silence columns above */
 .gate.gate-veil .gate-foot {
   grid-column: 7 / 13;
   grid-row: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 58ch;
-  font-size: 12px;
-  line-height: 17px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  align-items: start;
+  font-size: 11.5px;
+  line-height: 16px;
   color: var(--grey, #7d7a75);
   pointer-events: auto;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
   transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil .gate-foot-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .gate.gate-veil .gate-foot .gate-privacy,
@@ -300,7 +306,7 @@
 }
 
 .gate.gate-veil .gate-foot .gate-credit {
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   font-size: 11px;
   line-height: 15px;
@@ -384,7 +390,8 @@
   .gate.gate-veil .gate-foot {
     grid-column: 1;
     grid-row: 5;
-    gap: 6px 14px;
+    grid-template-columns: 1fr;
+    row-gap: 8px;
   }
 }
 

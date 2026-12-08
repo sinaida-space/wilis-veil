@@ -102,9 +102,9 @@ void main() {
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
-  // Position the 3D engraving sculpture cleanly in the open left-center stage (clear of right typography)
-  vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.46, 0.50);
-  float scale = portrait ? 0.54 : 0.46;
+  // Position the iconic 3D Carlotta Grisi ballerina cleanly in the open left-center stage
+  vec2 center = portrait ? vec2(0.50, 0.48) : vec2(0.42, 0.50);
+  float scale = portrait ? 0.62 : 0.74;
   vec2 proj = vec2(r.x / max(viewAspect, 0.65), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 
@@ -309,67 +309,120 @@ async function loadBitmap(url) {
   return createImageBitmap(blob);
 }
 
-// Fast, ultra-lightweight builder: always uses the 3 KB depth map + compact 380x235 sample grid (< 6 ms CPU)
+// Fast, ultra-lightweight 3D sculpture builder for Carlotta Grisi flying in Giselle (1845 NYPL public domain, 97 KB).
+// Isolates the iconic flying ballerina in her white Romantic tutu + her grave cross in crisp sculpted 3D relief
+// (zero noisy background heap) so the silhouette is unmistakably recognizable at first glance.
 async function build3DCloud(tier, cssW, cssH) {
-  const [imgBmp, depBmp, planData] = await Promise.all([
-    loadBitmap('assets/acts/act-wilis-glade-1845.webp'),
-    loadBitmap('assets/acts/act-wilis-glade-1845-depth.webp'),
+  const [imgBmp, planData] = await Promise.all([
+    loadBitmap('assets/media/aud-grisi.webp'),
     fetch('js/plan-lines.json').then((r) => r.json()),
   ]);
 
-  const imgAspect = imgBmp.width / imgBmp.height;
-  const sw = tier === 'light' ? 280 : 380;
-  const sh = Math.round(sw / imgAspect);
+  // Crop cleanly inside the lithograph plate frame (excluding outer paper margin & printed title)
+  const cropX = Math.round(imgBmp.width * 0.13);
+  const cropY = Math.round(imgBmp.height * 0.15);
+  const cropW = Math.round(imgBmp.width * 0.71);
+  const cropH = Math.round(imgBmp.height * 0.66);
+  const aspect = cropW / cropH;
+
+  const sw = tier === 'light' ? 240 : 340;
+  const sh = Math.round(sw / aspect);
 
   const imgC = document.createElement('canvas');
   imgC.width = sw; imgC.height = sh;
   const imgCtx = imgC.getContext('2d', { willReadFrequently: true });
-  imgCtx.drawImage(imgBmp, 0, 0, sw, sh);
+  imgCtx.drawImage(imgBmp, cropX, cropY, cropW, cropH, 0, 0, sw, sh);
   const imgData = imgCtx.getImageData(0, 0, sw, sh).data;
-
-  const depC = document.createElement('canvas');
-  depC.width = sw; depC.height = sh;
-  const depCtx = depC.getContext('2d', { willReadFrequently: true });
-  depCtx.drawImage(depBmp, 0, 0, sw, sh);
-  const depData = depCtx.getImageData(0, 0, sw, sh).data;
-
   imgBmp.close();
-  depBmp.close();
 
-  const maxPts = tier === 'full' ? 28000 : tier === 'balanced' ? 18000 : 10000;
-  const rand = mulberry32(18410628);
-
-  let totalWeight = 0;
+  // Precompute luminance for crisp edge detection + figure/cross isolation
+  const lumBuf = new Float32Array(sw * sh);
   for (let i = 0; i < sw * sh; i++) {
     const o = i * 4;
-    const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
-    const ink = 1.0 - lum;
-    if (ink > 0.12) totalWeight += Math.pow(ink, 0.82);
+    lumBuf[i] = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
   }
-  const acceptScale = totalWeight > 0 ? (maxPts * 0.96) / totalWeight : 0;
 
+  const maxPts = tier === 'full' ? 28000 : tier === 'balanced' ? 18000 : 10000;
+  const rand = mulberry32(18450628);
+
+  // Evaluate figure weight (Carlotta Grisi's luminous white Romantic tutu, wings, arms, head + Giselle's cross)
+  const weights = new Float32Array(sw * sh);
+  const depths = new Float32Array(sw * sh);
+  const brights = new Float32Array(sw * sh);
+  let totalWeight = 0;
+
+  for (let y = 1; y < sh - 1; y++) {
+    const v = y / sh;
+    const row = y * sw;
+    for (let x = 1; x < sw - 1; x++) {
+      const u = x / sw;
+      const idx = row + x;
+      const lum = lumBuf[idx];
+      const gx = Math.abs(lumBuf[idx + 1] - lumBuf[idx - 1]);
+      const gy = Math.abs(lumBuf[idx + sw] - lumBuf[idx - sw]);
+      const edge = Math.min(1.0, (gx + gy) * 2.4);
+
+      // Region 1: Flying Carlotta Grisi (diagonal ellipse from upper-left head/arms to right slippers)
+      const dxF = (u - 0.48) * 1.15;
+      const dyF = (v - 0.43) * 1.45;
+      // Rotate ellipse slightly along her diagonal flight line
+      const rxF = dxF * 0.86 + dyF * 0.50;
+      const ryF = -dxF * 0.50 + dyF * 0.86;
+      const figMask = Math.exp(-(rxF * rxF * 5.8 + ryF * ryF * 12.5));
+
+      // Region 2: Giselle's grave cross in lower-left
+      const dxC = (u - 0.19) * 3.8;
+      const dyC = (v - 0.78) * 3.2;
+      const crossMask = Math.exp(-(dxC * dxC + dyC * dyC) * 1.8);
+
+      // Inside Grisi's flying figure: her bright white tutu, face, arms & wings + crisp contour lines shine vividly!
+      const tutuGlow = clamp((lum - 0.46) / 0.44, 0, 1);
+      const figW = figMask * (tutuGlow * 1.25 + edge * 1.35);
+
+      // On the cross: warm stone highlights + crisp cross outline
+      const crossW = crossMask * (clamp((lum - 0.34) / 0.46, 0, 1) * 0.75 + edge * 0.95);
+
+      // Whisper-quiet romantic mist/foliage edges far behind (never a noisy heap)
+      const bgW = (1.0 - Math.max(figMask, crossMask)) * edge * 0.14 * Math.exp(-((u - 0.5) * (u - 0.5) * 3.0 + (v - 0.5) * (v - 0.5) * 3.0));
+
+      const w = figW + crossW + bgW;
+      if (w < 0.06) continue;
+
+      weights[idx] = w;
+      // Sculpted 3D depth: flying Grisi floats clearly forward (+Z), tutu billows forward, cross mid-front, mist far back
+      const figDepth = 0.56 + tutuGlow * 0.36;
+      const crossDepth = 0.52 + edge * 0.12;
+      depths[idx] = clamp(
+        figMask > 0.28 ? figDepth : (crossMask > 0.25 ? crossDepth : 0.18 + lum * 0.16),
+        0.05, 0.98
+      );
+      brights[idx] = clamp(figMask * (0.45 + tutuGlow * 0.55 + edge * 0.35) + crossMask * (0.35 + edge * 0.4) + bgW * 1.4, 0.12, 1.0);
+      totalWeight += w;
+    }
+  }
+
+  const acceptScale = totalWeight > 0 ? (maxPts * 0.96) / totalWeight : 0;
   const pos3 = new Float32Array(maxPts * 3);
   const metas = new Float32Array(maxPts * 4);
   let count = 0;
 
-  for (let y = 0; y < sh && count < maxPts; y++) {
-    for (let x = 0; x < sw && count < maxPts; x++) {
-      const o = (y * sw + x) * 4;
-      const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
-      const ink = 1.0 - lum;
-      if (ink <= 0.12) continue;
-      if (rand() > Math.pow(ink, 0.82) * acceptScale) continue;
+  for (let y = 1; y < sh - 1 && count < maxPts; y++) {
+    const row = y * sw;
+    for (let x = 1; x < sw - 1 && count < maxPts; x++) {
+      const idx = row + x;
+      const w = weights[idx];
+      if (w <= 0) continue;
+      if (rand() > w * acceptScale) continue;
 
-      const u = clamp((x + 0.5 + (rand() - 0.5)) / sw, 0, 1);
-      const v = clamp((y + 0.5 + (rand() - 0.5)) / sh, 0, 1);
-      const depth = depData[o] / 255;
+      const u = clamp((x + 0.5 + (rand() - 0.5) * 0.85) / sw, 0, 1);
+      const v = clamp((y + 0.5 + (rand() - 0.5) * 0.85) / sh, 0, 1);
+      const depth = depths[idx];
 
-      // True 3D relief volume (foreground Wilis forward +Z, deep moonlit arch -Z)
-      pos3[count * 3] = (u - 0.5) * imgAspect;
+      pos3[count * 3] = (u - 0.5) * aspect;
       pos3[count * 3 + 1] = -(v - 0.5);
-      pos3[count * 3 + 2] = (depth - 0.45) * 0.72;
+      pos3[count * 3 + 2] = (depth - 0.45) * 0.74;
 
-      metas[count * 4] = clamp((ink - 0.08) / 0.82, 0.08, 1.0);
+      metas[count * 4] = brights[idx];
       metas[count * 4 + 1] = depth;
       metas[count * 4 + 2] = rand();
       metas[count * 4 + 3] = rand();
@@ -379,7 +432,6 @@ async function build3DCloud(tier, cssW, cssH) {
 
   const ends = sampleIsometricPlanTargets(planData, count, cssW, cssH, rand);
 
-  // Interleave: aPos3(3), aEnd(2), aMeta(4) = 9 floats per point
   const interleaved = new Float32Array(count * 9);
   for (let i = 0; i < count; i++) {
     const b = i * 9;
