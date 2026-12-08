@@ -41,9 +41,8 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       if (onAway) onAway();
       return;
     }
-    const fromHome = !!(history.state && history.state.home);
     history.pushState({ p: href }, '', url(href));
-    show(href, { animate: !fromHome });
+    show(href, { animate: true });
     if (onAway) onAway();
   }
   let cur = null;   // the page the frame shows now

@@ -213,36 +213,65 @@
   border: 1px dashed rgba(207, 204, 197, 0.45);
 }
 
-/* Quiet focal-layer pill for the optical lens (non-intrusive, bottom-right on desktop) */
-.veil-dial {
+/* Optical lens focal-layer control: anchored visibly below the 1841 Debret plan on the right stage */
+.veil-dial-wrap {
   position: fixed;
-  right: var(--g, 40px);
+  left: 50%;
+  width: 46%;
   bottom: calc(28px + env(safe-area-inset-bottom));
   z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 380ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 480ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.veil-dial-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--silver, #a29f99);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+.veil-dial {
   display: inline-flex;
-  border: 1px solid rgba(207, 204, 197, 0.28);
-  background: rgba(0, 0, 0, 0.68);
-  backdrop-filter: blur(8px);
-  transition: opacity 380ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  border: 1px solid rgba(207, 204, 197, 0.42);
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(10px);
 }
 
 .veil-dial button {
   background: none;
   border: 0;
-  color: var(--silver, #a29f99);
-  padding: 7px 11px;
-  font: 600 12px/1 var(--font, "Inter", system-ui, sans-serif);
+  color: var(--paper, #cfccc5);
+  padding: 10px 15px;
+  font: 600 13px/1 var(--font, "Inter", system-ui, sans-serif);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  transition: background 0.22s, color 0.22s;
 }
 
 .veil-dial button + button {
-  border-left: 1px solid rgba(207, 204, 197, 0.22);
+  border-left: 1px solid rgba(207, 204, 197, 0.28);
+}
+
+.veil-dial button:hover {
+  background: rgba(207, 204, 197, 0.14);
 }
 
 .veil-dial button[aria-pressed="true"] {
   background: var(--paper, #cfccc5);
   color: #000000;
+}
+
+.veil-dial button[aria-pressed="true"]::before {
+  content: "■ ";
+  font-size: 0.65em;
+  vertical-align: 0.18em;
 }
 
 /* Skip button shown only during the Enter handoff */
@@ -273,16 +302,16 @@
 .gate.gate-veil.entering .gate-privacy,
 .gate.gate-veil.entering .gate-go,
 .gate.gate-veil.entering .gate-title,
-.gate.gate-veil.entering .veil-dial {
+.gate.gate-veil.entering .veil-dial-wrap {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -14px, 0);
 }
 
-/* Fast crossfade out at end of handoff */
+/* Smooth theatrical crossfade out at end of handoff */
 .gate.gate-veil.veil-fade {
   opacity: 0;
-  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  transition: opacity 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
   pointer-events: none;
 }
 
@@ -293,7 +322,7 @@
 }
 
 @media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
-  .veil-dial { display: none; }
+  .veil-dial-wrap { display: none; }
 }
 
 /* ---------- Performance-Aware Page-to-Page Stage Transitions (Shell) ---------- */
@@ -317,7 +346,7 @@
   border-bottom: 2px solid var(--tr-tint);
   transform: translate3d(0, -104%, 0);
   will-change: transform;
-  transition: transform 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  transition: transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .wv-stage-tr.tier-full.in .wv-flat {

@@ -296,15 +296,17 @@ export function mountVeil({ gate }) {
   skipBtn.textContent = 'Skip';
   gate.appendChild(skipBtn);
 
-  const dial = document.createElement('div');
-  dial.className = 'veil-dial';
-  dial.setAttribute('role', 'group');
-  dial.setAttribute('aria-label', 'Optical focal layer');
-  dial.innerHTML =
-    '<button type="button" data-layer="0" aria-pressed="true">I · Act\u00a0II</button>' +
-    '<button type="button" data-layer="1" aria-pressed="false">II · Machinery</button>' +
-    '<button type="button" data-layer="2" aria-pressed="false">III · Act\u00a0I</button>';
-  gate.appendChild(dial);
+  const dialWrap = document.createElement('div');
+  dialWrap.className = 'veil-dial-wrap';
+  dialWrap.innerHTML =
+    '<span class="veil-dial-label">Optical lens · scroll or pick a layer of\u00a0the\u00a01841\u00a0premiere</span>' +
+    '<div class="veil-dial" role="group" aria-label="Optical focal layer">' +
+    '<button type="button" data-layer="0" aria-pressed="true">Act\u00a0II · Glade</button>' +
+    '<button type="button" data-layer="1" aria-pressed="false">1888 · Machinery</button>' +
+    '<button type="button" data-layer="2" aria-pressed="false">Act\u00a0I · Village</button>' +
+    '</div>';
+  gate.appendChild(dialWrap);
+  const dial = dialWrap.querySelector('.veil-dial');
 
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
@@ -347,7 +349,7 @@ export function mountVeil({ gate }) {
     setTimeout(() => {
       dispose();
       if (onDoneCb) onDoneCb();
-    }, fast ? 260 : 420);
+    }, fast ? 260 : 520);
   }
 
   function onPointerMove(e) {
@@ -524,7 +526,7 @@ export function mountVeil({ gate }) {
         state.layer += (state.targetLayer - state.layer) * (1 - Math.exp(-8.5 * dt));
 
         if (state.entering) {
-          state.expand = Math.min(1, state.expand + dt * 1.15);
+          state.expand = Math.min(1, state.expand + dt * 0.78);
           if (state.expand >= 0.96 && !finishing) {
             finishNow(false);
           }
@@ -595,7 +597,7 @@ export function mountVeil({ gate }) {
       // Click anywhere during handoff skips cleanly within 260 ms
       gate.addEventListener('click', () => finishNow(true), { once: true });
       // Safety ceiling so entry never stalls even if rAF is throttled
-      setTimeout(() => finishNow(false), 1400);
+      setTimeout(() => finishNow(false), 2100);
     },
     dispose,
   };
