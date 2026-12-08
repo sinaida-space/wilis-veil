@@ -1,7 +1,7 @@
-// Wili's Veil — Structured 3D Depth-Map Engraving Cloud (Structure 1: 45° Swiss Halftone, Structure 2: Copperplate Stipple).
-// Samples act-wilis-glade-1845.webp + act-wilis-glade-1845-depth.webp (3 KB depth map) into crisp structured 3D points.
-// Drag or move pointer to rotate the 1845 Wilis glade in true 3D perspective;
-// on Sound/Silence the points dissolve into Hofmann motion-blur dust and fuse seamlessly (zero blink) into #ov's isometric plan.
+// Wili's Veil — Living 3D Copperplate Stipple Relief of Giselle's Village (1845, Jules Collignon).
+// Samples act-village-1845.webp + act-village-1845-depth.webp (7.9 KB depth map) into depth-lit tactile stipple points.
+// Foreground cottages, oak bark & dancers catch warm archival light; distant cliffside castle recedes into cool moonlit mist.
+// Drag or move pointer to turn in 3D; on Sound/Silence the points dissolve into Hofmann motion-blur dust and fuse into #ov's plan.
 
 import { loadSound } from './sound-load.js';
 
@@ -20,59 +20,6 @@ function getTier() {
   if (sys && typeof sys.getTier === 'function') return sys.getTier();
   if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return 'light';
   return 'balanced';
-}
-
-function getStyle() {
-  try {
-    const s = new URLSearchParams(window.location.search).get('style');
-    if (s === 'halftone' || s === '1') return 'halftone';
-  } catch { /* ignore */ }
-  return 'stipple';
-}
-
-const SCENES = {
-  '1': {
-    id: 'clearing',
-    img: 'assets/acts/act-clearing-1845.webp',
-    depth: 'assets/acts/act-clearing-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s flight in&nbsp;the&nbsp;clearing</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
-  },
-  '2': {
-    id: 'wilis',
-    img: 'assets/acts/act-wilis-glade-1845.webp',
-    depth: 'assets/acts/act-wilis-glade-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
-  },
-  '3': {
-    id: 'cross',
-    img: 'assets/acts/act-cross-1845.webp',
-    depth: 'assets/acts/act-cross-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s cross at&nbsp;night</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
-  },
-  '4': {
-    id: 'village',
-    img: 'assets/acts/act-village-1845.webp',
-    depth: 'assets/acts/act-village-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s village</i>, vignette by&nbsp;Jules Collignon, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
-  },
-  '5': {
-    id: 'mad',
-    img: 'assets/acts/act-mad-1845.webp',
-    depth: 'assets/acts/act-mad-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s fall among the&nbsp;villagers</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
-  },
-};
-
-function getScene() {
-  try {
-    const q = new URLSearchParams(window.location.search).get('scene');
-    if (q && SCENES[q]) return SCENES[q];
-    if (q) {
-      const byId = Object.values(SCENES).find((s) => s.id === q);
-      if (byId) return byId;
-    }
-  } catch { /* ignore */ }
-  return SCENES['2'];
 }
 
 function mulberry32(seed) {
@@ -112,7 +59,7 @@ function createProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ---------- Structured 3D Point Cloud Vertex Shader (Halftone / Stipple -> Dust -> Isometric Plan) ----------
+// ---------- Depth-Lit 3D Copperplate Stipple Vertex Shader ----------
 const PTS_VS = `#version 300 es
 precision highp float;
 
@@ -126,10 +73,11 @@ uniform float uDpr;
 uniform float uTime;
 uniform vec2 uAngles;     // x: yaw, y: pitch
 uniform float uBreath;    // organic breathing swell & gentle camera approach
-uniform float uMorph;     // 0 = 3D structured engraving, 0..1 = swirling dust -> isometric plan
+uniform float uMorph;     // 0 = 3D stipple village, 0..1 = swirling dust -> isometric plan
 
 out vec3 vCol;
 out float vAlpha;
+out float vDepth;
 out float vMorph;
 
 void main() {
@@ -146,10 +94,10 @@ void main() {
   float pitch = uAngles.y * rotFade;
   float swell = 1.0 + uBreath * 0.045 * rotFade;
 
-  // True 3D relief coordinates with living depth-layered breath & micro-drift
-  vec3 p = vec3((u - 0.5) * uImgAspect * swell, -(v - 0.5) * swell, (depth - 0.42) * 0.44);
-  p.x += sin(uTime * 0.38 + ph * 6.2831 + p.y * 2.4) * 0.005 * (0.3 + 0.7 * depth) * rotFade;
-  p.y += sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.007 * (0.3 + 0.7 * depth) * rotFade;
+  // Sculpted 3D depth relief (strong foreground-to-castle separation + living layered drift)
+  vec3 p = vec3((u - 0.5) * uImgAspect * swell, -(v - 0.5) * swell, (depth - 0.44) * 0.52);
+  p.x += sin(uTime * 0.38 + ph * 6.2831 + p.y * 2.4) * 0.005 * (0.25 + 0.75 * depth) * rotFade;
+  p.y += sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.007 * (0.25 + 0.75 * depth) * rotFade;
   p.z += cos(uTime * 0.44 + ph * 4.5 + p.x * 2.0 + p.y * 1.8) * 0.012 * rotFade;
 
   // Perspective 3D rotation (Y then X)
@@ -159,13 +107,13 @@ void main() {
   r = vec3(r.x, r.y * cp - r.z * sp, r.y * sp + r.z * cp);
 
   // Gentle living dolly-in / dolly-out so foreground & background parallax breathes continuously
-  float camZ = 2.08 - (sin(uTime * 0.42) * 0.16 + uBreath * 0.14) * rotFade;
+  float camZ = 2.06 - (sin(uTime * 0.42) * 0.16 + uBreath * 0.14) * rotFade;
   float persp = camZ / max(0.5, camZ - r.z);
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
   vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.43, 0.49);
-  float scale = portrait ? 0.40 : 0.75;
+  float scale = portrait ? 0.40 : 0.76;
   vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 
@@ -183,27 +131,32 @@ void main() {
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Scale dot size with viewport height & perspective so stipple stays razor-clean on every screen
+  // Depth-responsive dot scale: closer points are fuller & more tactile, distant points are finer
   float vpScale = clamp(uRes.y / (900.0 * uDpr), 0.72, 1.25);
   float size3D = baseSize * persp * vpScale;
   float sizePlan = 1.65;
   float sz = mix(size3D, sizePlan, ease) + midArc * 0.85;
-  gl_PointSize = clamp(sz * uDpr, 1.2, 11.0);
+  gl_PointSize = clamp(sz * uDpr, 1.15, 7.5);
 
-  // Subtle living moonlight shimmer across the stipple points
-  float twinkle = 0.86 + 0.14 * sin(uTime * 1.15 + ph * 6.2831 + depth * 4.0);
-  vCol = aCol.rgb;
-  vAlpha = mix(aCol.a * twinkle, 0.82, ease);
+  // Dynamic raking theatre light: rotated z-depth modulates luminance gently without crushing midground
+  float zLight = smoothstep(-0.32, 0.32, r.z);
+  float raking = 0.84 + 0.26 * zLight + 0.08 * sin(uTime * 0.75 + r.x * 2.4 + depth * 3.0);
+  float twinkle = 0.90 + 0.10 * sin(uTime * 1.15 + ph * 6.2831 + depth * 4.0);
+
+  vCol = min(vec3(0.96), aCol.rgb * raking);
+  vAlpha = mix(clamp(aCol.a * twinkle * (0.85 + 0.20 * zLight), 0.22, 0.98), 0.82, ease);
+  vDepth = clamp(0.5 + r.z * 1.65, 0.0, 1.0);
   vMorph = ease;
 }
 `;
 
-// Crisp circular dots (clean premultiplied alpha: zero harsh white additive blowout!)
+// Depth-of-field tactile circular dots: foreground is crisp copperplate grain, distance softens into mist
 const PTS_FS = `#version 300 es
 precision highp float;
 
 in vec3 vCol;
 in float vAlpha;
+in float vDepth;
 in float vMorph;
 
 out vec4 fragColor;
@@ -211,8 +164,9 @@ out vec4 fragColor;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
-  // Crisp Basel print circle at rest, softer glowing dust mote in flight
-  float edge = mix(0.32, 0.10, vMorph);
+  // Optical depth-of-field edge: razor-crisp in foreground, velvety soft halo in far distance & during flight
+  float dofEdge = mix(0.06, 0.34, vDepth);
+  float edge = mix(dofEdge, 0.10, vMorph);
   float circle = smoothstep(0.5, edge, d);
 
   vec3 paper = vec3(0.812, 0.800, 0.773);
@@ -377,23 +331,32 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
   dBmp.close();
 
   const n = sw * sh;
+  const lumArr = new Float32Array(n);
   const tone = new Float32Array(n);
+  const edge = new Float32Array(n);
   const depthRaw = new Float32Array(n);
   const depth = new Float32Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const o = i * 4;
+    lumArr[i] = (0.299 * cData[o] + 0.587 * cData[o + 1] + 0.114 * cData[o + 2]) / 255;
+    depthRaw[i] = dData[o] / 255;
+  }
 
   for (let y = 0; y < sh; y++) {
     const vy = Math.abs(y / sh - 0.5) * 2;
     const vigY = smoothstep(1.0, 0.78, vy);
     for (let x = 0; x < sw; x++) {
       const i = y * sw + x;
-      const o = i * 4;
-      const lum = (0.299 * cData[o] + 0.587 * cData[o + 1] + 0.114 * cData[o + 2]) / 255;
-      // Dark engraving ink on light paper -> luminous silver-paper points on #000 (matches js/nav-points.js)
       const vx = Math.abs(x / sw - 0.5) * 2;
       const vig = smoothstep(1.0, 0.78, vx) * vigY;
-      const ink = smoothstep(0.84, 0.22, lum);
-      tone[i] = ink * vig;
-      depthRaw[i] = dData[o] / 255;
+      const ink = smoothstep(0.86, 0.20, lumArr[i]);
+      // Engraving line-contrast (Sobel-like gradient) to give woodcut bark, cottages & castle tactile relief
+      const gx = x > 0 && x < sw - 1 ? Math.abs(lumArr[i + 1] - lumArr[i - 1]) : 0;
+      const gy = y > 0 && y < sh - 1 ? Math.abs(lumArr[i + sw] - lumArr[i - sw]) : 0;
+      const e = clamp((gx + gy) * 2.2, 0, 1);
+      edge[i] = e;
+      tone[i] = clamp((ink * 0.88 + e * 0.24) * vig, 0, 1);
     }
   }
 
@@ -415,72 +378,54 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
     }
   }
 
-  return { sw, sh, aspect, tone, depth };
+  return { sw, sh, aspect, tone, edge, depth };
 }
 
-// Archival silver-paper foreground blending to cool moonlight slate in distant trees
-function shadeEngraving(t, d) {
-  const mixD = clamp(d, 0, 1);
-  const r = (0.60 + 0.22 * mixD) * (0.72 + 0.28 * t);
-  const g = (0.64 + 0.17 * mixD) * (0.72 + 0.28 * t);
-  const b = (0.70 + 0.08 * mixD) * (0.72 + 0.28 * t);
-  return [r, g, b];
-}
-
-// Structure 1: 45-degree Swiss Halftone Screen (ordered Basel print lattice, dot radius = ink)
-function buildHalftone(grid, tier) {
-  const { sw, sh, tone, depth } = grid;
-  const step = tier === 'full' ? 2.45 : tier === 'balanced' ? 2.75 : 3.15;
-  const cos45 = Math.SQRT1_2;
-  const sin45 = Math.SQRT1_2;
-  const diag = Math.hypot(sw, sh);
+// Floyd-Steinberg Copperplate Stipple with atmospheric depth-of-light & tactile engraving relief
+function buildStipple(grid, tier) {
+  const { sw, sh, tone, edge, depth } = grid;
+  const err = new Float32Array(tone);
+  const baseSz = tier === 'full' ? 1.85 : tier === 'balanced' ? 2.05 : 2.35;
   const pts = [];
 
-  for (let gy = -diag; gy <= diag; gy += step) {
-    for (let gx = -diag; gx <= diag; gx += step) {
-      const fx = sw * 0.5 + gx * cos45 - gy * sin45;
-      const fy = sh * 0.5 + gx * sin45 + gy * cos45;
-      const x = Math.round(fx);
-      const y = Math.round(fy);
-      if (x < 1 || x >= sw - 1 || y < 1 || y >= sh - 1) continue;
-      const idx = y * sw + x;
-      const t = tone[idx];
-      if (t < 0.07) continue;
-
-      const d = depth[idx];
-      const [r, g, b] = shadeEngraving(t, d);
-      const sz = (1.15 + Math.pow(t, 0.85) * 3.15) * (step / 2.6);
-      const a = 0.32 + t * 0.58;
-      pts.push(fx / sw, fy / sh, d, sz, r, g, b, a);
+  // Normalize depth range gently so foreground vs distant castle spans the full 0..1 lighting scale
+  let dMin = 1, dMax = 0;
+  for (let i = 0; i < depth.length; i++) {
+    if (tone[i] >= 0.06) {
+      if (depth[i] < dMin) dMin = depth[i];
+      if (depth[i] > dMax) dMax = depth[i];
     }
   }
-  return pts;
-}
-
-// Structure 2: Floyd-Steinberg Copperplate Stipple (crisp uniform grain, organic error-diffused spacing)
-function buildStipple(grid, tier) {
-  const { sw, sh, tone, depth } = grid;
-  const err = new Float32Array(tone);
-  const dotSz = tier === 'full' ? 1.85 : tier === 'balanced' ? 2.05 : 2.35;
-  const pts = [];
+  const dSpan = Math.max(0.15, dMax - dMin);
 
   for (let y = 1; y < sh - 1; y++) {
     const row = y * sw;
     for (let x = 1; x < sw - 1; x++) {
       const idx = row + x;
       const oldV = err[idx];
-      const newV = oldV > 0.44 ? 1.0 : 0.0;
-      const diff = (oldV - newV) * 0.88;
+      const newV = oldV > 0.40 ? 1.0 : 0.0;
+      const diff = (oldV - newV) * 0.90;
       err[idx + 1] += diff * (7 / 16);
       err[idx + sw - 1] += diff * (3 / 16);
       err[idx + sw] += diff * (5 / 16);
       err[idx + sw + 1] += diff * (1 / 16);
-      if (newV > 0.5 && tone[idx] >= 0.06) {
+
+      if (newV > 0.5 && tone[idx] >= 0.05) {
         const t = tone[idx];
-        const d = depth[idx];
-        const [r, g, b] = shadeEngraving(t, d);
-        const a = 0.42 + t * 0.48;
-        pts.push((x + 0.5) / sw, (y + 0.5) / sh, d, dotSz, r, g, b, a);
+        const e = edge[idx];
+        const dNorm = clamp((depth[idx] - dMin) / dSpan, 0, 1);
+        // Direct single-stage atmospheric light gradient:
+        // Far castle & hills -> cool misty slate; midground trees/lane -> silver; foreground cottages/dancers -> warm archival light
+        const dLight = Math.pow(dNorm, 0.88);
+        const ridge = 0.86 + 0.18 * t + 0.14 * e;
+        const r = (0.36 + 0.56 * dLight) * ridge;
+        const g = (0.42 + 0.48 * dLight) * ridge;
+        const b = (0.52 + 0.33 * dLight) * ridge;
+
+        // Tactile size modulation: foreground & engraved ridges fuller, far background fine & airy
+        const sz = baseSz * (0.82 + 0.56 * dLight + 0.22 * e);
+        const a = clamp(0.42 + 0.46 * dLight + 0.14 * t + 0.08 * e, 0.36, 0.96);
+        pts.push((x + 0.5) / sw, (y + 0.5) / sh, dNorm, sz, Math.min(0.95, r), Math.min(0.93, g), Math.min(0.90, b), a);
       }
     }
   }
@@ -498,10 +443,6 @@ export function mountVeil({ gate }) {
 
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
-  const style = getStyle();
-  const scene = getScene();
-  const creditEl = gate.querySelector('.gate-credit');
-  if (creditEl && scene.credit) creditEl.innerHTML = scene.credit;
   let disposed = false;
   let rafId = 0;
   let smokeRaf = 0;
@@ -679,14 +620,14 @@ export function mountVeil({ gate }) {
     const dprCap = tier === 'full' ? 1.5 : 1.0;
 
     try {
-      const sampleW = tier === 'full' ? 340 : tier === 'balanced' ? 300 : 240;
+      const sampleW = tier === 'full' ? 360 : tier === 'balanced' ? 310 : 240;
       const [grid, planData] = await Promise.all([
-        loadImageGrid(scene.img, scene.depth, sampleW),
+        loadImageGrid('assets/acts/act-village-1845.webp', 'assets/acts/act-village-1845-depth.webp', sampleW),
         fetch('js/plan-lines.json').then((r) => r.json()),
       ]);
       if (disposed) return;
 
-      const rawPts = style === 'stipple' ? buildStipple(grid, tier) : buildHalftone(grid, tier);
+      const rawPts = buildStipple(grid, tier);
       const count = rawPts.length / 8;
       if (count < 10) return;
 
@@ -835,7 +776,6 @@ export function mountVeil({ gate }) {
           gl.clearColor(0, 0, 0, 1);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.enable(gl.BLEND);
-          // Clean premultiplied alpha so structured halftone/stipple dots never blow out to harsh white
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.useProgram(ptsProg);
           gl.uniform2f(uP.res, w, h);
@@ -858,7 +798,7 @@ export function mountVeil({ gate }) {
           const writeBuf = pingIdx === 0 ? pingB : pingA;
           pingIdx = 1 - pingIdx;
 
-          // Hofmann motion-blur trails ONLY during Enter dust flight (keeps halftone/stipple razor-clean at rest)
+          // Hofmann motion-blur trails ONLY during Enter dust flight
           const flightPeak = Math.sin(state.morph * Math.PI);
           const persist = state.entering
             ? clamp(0.76 + flightPeak * 0.16 - state.morph * 0.24, 0.52, 0.92)
