@@ -112,8 +112,8 @@ void main() {
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
-  vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.43, 0.49);
-  float scale = portrait ? 0.40 : 0.76;
+  vec2 center = portrait ? vec2(0.50, 0.44) : vec2(0.36, 0.49);
+  float scale = portrait ? 0.33 : 0.55;
   vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 

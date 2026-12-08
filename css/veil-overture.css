@@ -184,9 +184,9 @@
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
-  color: var(--silver, #a29f99);
+  color: var(--paper, #cfccc5);
   letter-spacing: 0.01em;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 1), 0 0 24px rgba(0, 0, 0, 0.95);
 }
 
 .gate.gate-veil .seg {
@@ -215,7 +215,7 @@
   min-height: 88px;
   padding: 14px 16px;
   border: 1px solid rgba(207, 204, 197, 0.36);
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(0, 0, 0, 0.80);
   backdrop-filter: blur(8px);
   color: var(--paper, #cfccc5);
   font-family: var(--font, "Inter", system-ui, sans-serif);
@@ -240,7 +240,7 @@
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
-  color: var(--silver, #a29f99);
+  color: #b8b5ae;
   transition: color 280ms ease;
 }
 
