@@ -54,7 +54,72 @@ function createProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ---------- Vertex-shader GPU texture sampling (matches js/nav-points.js) ----------
+// ---------- 3D Depth-Displaced Relief Mesh (silky og.jpg fidelity in 3D; dissolves into dust on Enter) ----------
+const MESH_VS = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 aUv;
+
+uniform sampler2D uDepthTex;
+uniform vec2 uRes;
+uniform float uImgAspect;
+uniform float uTime;
+uniform vec2 uAngles;
+uniform float uMorph;
+
+out vec2 vUv;
+
+void main() {
+  vUv = aUv;
+  float depth = texture(uDepthTex, aUv).r;
+
+  float rotFade = 1.0 - smoothstep(0.0, 0.35, uMorph);
+  float yaw = uAngles.x * rotFade;
+  float pitch = uAngles.y * rotFade;
+
+  vec3 p = vec3((aUv.x - 0.5) * uImgAspect, -(aUv.y - 0.5), (depth - 0.42) * 0.56);
+  p.y += sin(uTime * 0.45 + p.x * 2.0) * 0.005 * (0.4 + 0.6 * depth);
+
+  float cy = cos(yaw), sy = sin(yaw);
+  float cp = cos(pitch), sp = sin(pitch);
+  vec3 r = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
+  r = vec3(r.x, r.y * cp - r.z * sp, r.y * sp + r.z * cp);
+
+  float camZ = 2.15;
+  float persp = camZ / max(0.5, camZ - r.z);
+  float viewAspect = uRes.x / max(uRes.y, 1.0);
+  bool portrait = viewAspect < 0.85;
+
+  vec2 center = portrait ? vec2(0.50, 0.48) : vec2(0.45, 0.50);
+  float scale = portrait ? 0.50 : 0.72;
+  vec2 proj = vec2(r.x / max(viewAspect, 0.65), r.y) * persp * scale;
+  vec2 screenPos = center + vec2(proj.x, -proj.y);
+
+  vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
+  gl_Position = vec4(clip, 0.0, 1.0);
+}
+`;
+
+const MESH_FS = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+uniform sampler2D uImgTex;
+uniform float uMorph;
+out vec4 fragColor;
+
+void main() {
+  vec3 col = texture(uImgTex, vUv).rgb;
+  // Softly vignette outer edges into #000 so there is never a hard rectangle
+  vec2 e = abs(vUv - 0.5) * 2.0;
+  float vig = smoothstep(1.0, 0.84, e.x) * smoothstep(1.0, 0.84, e.y);
+  // Smoothly dissolve the solid 3D relief into the swirling dust points right as Enter begins
+  float vis = 1.0 - smoothstep(0.02, 0.34, uMorph);
+  fragColor = vec4(col * vig * vis * 0.92, 1.0);
+}
+`;
+
+// ---------- Vertex-shader GPU texture sampling (dust particles + subtle shimmer) ----------
 const PTS_VS = `#version 300 es
 precision highp float;
 
@@ -100,8 +165,8 @@ void main() {
   float yaw = uAngles.x * rotFade;
   float pitch = uAngles.y * rotFade;
 
-  // True 3D relief coordinates
-  vec3 p = vec3((uv.x - 0.5) * uImgAspect, -(uv.y - 0.5), (depth - 0.42) * 0.72);
+  // True 3D relief coordinates (matches MESH_VS depth scale exactly so dust lifts right off the relief!)
+  vec3 p = vec3((uv.x - 0.5) * uImgAspect, -(uv.y - 0.5), (depth - 0.42) * 0.56);
   p.y += sin(uTime * 0.45 + ph * 6.2831 + p.x * 2.0) * 0.006 * (0.4 + 0.6 * depth);
   p.z += cos(uTime * 0.36 + ph * 4.5 + p.y * 2.2) * 0.008;
 
@@ -548,8 +613,40 @@ export function mountVeil({ gate }) {
         }
       }
 
+      const meshProg = createProgram(gl, MESH_VS, MESH_FS);
       const ptsProg = createProgram(gl, PTS_VS, PTS_FS);
-      progs = [ptsProg];
+      progs = [meshProg, ptsProg];
+
+      // Build lightweight 96x54 3D relief mesh
+      const mCols = 96, mRows = 54;
+      const mVerts = new Float32Array((mCols + 1) * (mRows + 1) * 2);
+      let mvi = 0;
+      for (let y = 0; y <= mRows; y++) {
+        for (let x = 0; x <= mCols; x++) {
+          mVerts[mvi++] = x / mCols;
+          mVerts[mvi++] = y / mRows;
+        }
+      }
+      const mIdx = new Uint16Array(mCols * mRows * 6);
+      let mii = 0;
+      for (let y = 0; y < mRows; y++) {
+        for (let x = 0; x < mCols; x++) {
+          const a = y * (mCols + 1) + x, b = a + 1, c = a + (mCols + 1), d = c + 1;
+          mIdx[mii++] = a; mIdx[mii++] = c; mIdx[mii++] = b;
+          mIdx[mii++] = b; mIdx[mii++] = c; mIdx[mii++] = d;
+        }
+      }
+      const meshVao = gl.createVertexArray();
+      gl.bindVertexArray(meshVao);
+      const meshVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, meshVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, mVerts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const meshIbo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshIbo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mIdx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
 
       let trailProg = null, displayProg = null;
       if (useTrails) {
@@ -571,8 +668,8 @@ export function mountVeil({ gate }) {
       gl.bindVertexArray(null);
 
       const quadVao = gl.createVertexArray();
-      vaos = [ptsVao, quadVao];
-      bufs = [ptsVbo];
+      vaos = [meshVao, ptsVao, quadVao];
+      bufs = [meshVbo, meshIbo, ptsVbo];
 
       let sceneFbo, pingA, pingB;
       let pingIdx = 0;
@@ -597,6 +694,15 @@ export function mountVeil({ gate }) {
       resize();
       window.addEventListener('resize', resize);
 
+      const uM = {
+        depthTex: gl.getUniformLocation(meshProg, 'uDepthTex'),
+        imgTex: gl.getUniformLocation(meshProg, 'uImgTex'),
+        res: gl.getUniformLocation(meshProg, 'uRes'),
+        imgAspect: gl.getUniformLocation(meshProg, 'uImgAspect'),
+        time: gl.getUniformLocation(meshProg, 'uTime'),
+        angles: gl.getUniformLocation(meshProg, 'uAngles'),
+        morph: gl.getUniformLocation(meshProg, 'uMorph'),
+      };
       const uP = {
         imgTex: gl.getUniformLocation(ptsProg, 'uImgTex'),
         depthTex: gl.getUniformLocation(ptsProg, 'uDepthTex'),
@@ -668,7 +774,27 @@ export function mountVeil({ gate }) {
           gl.clearColor(0, 0, 0, 1);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.enable(gl.BLEND);
-          // True additive luminous light (exact style of js/nav-points.js!)
+
+          // 1. Silky 3D depth-displaced relief mesh at rest (dissolves cleanly into dust on Enter)
+          if (state.morph < 0.36) {
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.useProgram(meshProg);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, img.tex);
+            gl.uniform1i(uM.imgTex, 0);
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, dep.tex);
+            gl.uniform1i(uM.depthTex, 1);
+            gl.uniform2f(uM.res, w, h);
+            gl.uniform1f(uM.imgAspect, img.aspect);
+            gl.uniform1f(uM.time, t);
+            gl.uniform2f(uM.angles, state.yaw, state.pitch);
+            gl.uniform1f(uM.morph, state.morph);
+            gl.bindVertexArray(meshVao);
+            gl.drawElements(gl.TRIANGLES, mIdx.length, gl.UNSIGNED_SHORT, 0);
+          }
+
+          // 2. Additive luminous dust points (whisper-subtle shimmer at rest, full trailing dust storm on Enter -> plan)
           gl.blendFunc(gl.ONE, gl.ONE);
           gl.useProgram(ptsProg);
           gl.activeTexture(gl.TEXTURE0);
@@ -683,7 +809,8 @@ export function mountVeil({ gate }) {
           gl.uniform1f(uP.time, t);
           gl.uniform2f(uP.angles, state.yaw, state.pitch);
           gl.uniform1f(uP.morph, state.morph);
-          gl.uniform1f(uP.gain, baseGain);
+          const dustGain = baseGain * (0.16 + 0.84 * Math.min(1, state.morph * 3.2));
+          gl.uniform1f(uP.gain, dustGain);
           gl.bindVertexArray(ptsVao);
           gl.drawArrays(gl.POINTS, 0, count);
           gl.disable(gl.BLEND);
