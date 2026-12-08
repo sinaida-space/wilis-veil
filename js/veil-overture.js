@@ -25,9 +25,54 @@ function getTier() {
 function getStyle() {
   try {
     const s = new URLSearchParams(window.location.search).get('style');
-    if (s === 'stipple' || s === '2') return 'stipple';
+    if (s === 'halftone' || s === '1') return 'halftone';
   } catch { /* ignore */ }
-  return 'halftone';
+  return 'stipple';
+}
+
+const SCENES = {
+  '1': {
+    id: 'clearing',
+    img: 'assets/acts/act-clearing-1845.webp',
+    depth: 'assets/acts/act-clearing-1845-depth.webp',
+    credit: '3D&nbsp;depth points from <i>Giselle’s flight in&nbsp;the&nbsp;clearing</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+  },
+  '2': {
+    id: 'wilis',
+    img: 'assets/acts/act-wilis-glade-1845.webp',
+    depth: 'assets/acts/act-wilis-glade-1845-depth.webp',
+    credit: '3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+  },
+  '3': {
+    id: 'cross',
+    img: 'assets/acts/act-cross-1845.webp',
+    depth: 'assets/acts/act-cross-1845-depth.webp',
+    credit: '3D&nbsp;depth points from <i>Giselle’s cross at&nbsp;night</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+  },
+  '4': {
+    id: 'village',
+    img: 'assets/acts/act-village-1845.webp',
+    depth: 'assets/acts/act-village-1845-depth.webp',
+    credit: '3D&nbsp;depth points from <i>Giselle’s village</i>, vignette by&nbsp;Jules Collignon, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+  },
+  '5': {
+    id: 'mad',
+    img: 'assets/acts/act-mad-1845.webp',
+    depth: 'assets/acts/act-mad-1845-depth.webp',
+    credit: '3D&nbsp;depth points from <i>Giselle’s fall among the&nbsp;villagers</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+  },
+};
+
+function getScene() {
+  try {
+    const q = new URLSearchParams(window.location.search).get('scene');
+    if (q && SCENES[q]) return SCENES[q];
+    if (q) {
+      const byId = Object.values(SCENES).find((s) => s.id === q);
+      if (byId) return byId;
+    }
+  } catch { /* ignore */ }
+  return SCENES['2'];
 }
 
 function mulberry32(seed) {
@@ -80,7 +125,8 @@ uniform float uImgAspect;
 uniform float uDpr;
 uniform float uTime;
 uniform vec2 uAngles;     // x: yaw, y: pitch
-uniform float uMorph;     // 0 = 3D structured veiled Wili, 0..1 = swirling dust -> isometric plan
+uniform float uBreath;    // organic breathing swell & gentle camera approach
+uniform float uMorph;     // 0 = 3D structured engraving, 0..1 = swirling dust -> isometric plan
 
 out vec3 vCol;
 out float vAlpha;
@@ -94,15 +140,17 @@ void main() {
   float rand = aEnd.z;
   float ph = aEnd.w;
 
-  // Unwind 3D rotation smoothly as the dust flight begins
+  // Unwind 3D rotation & breathing smoothly as the dust flight begins
   float rotFade = 1.0 - smoothstep(0.0, 0.35, uMorph);
   float yaw = uAngles.x * rotFade;
   float pitch = uAngles.y * rotFade;
+  float swell = 1.0 + uBreath * 0.045 * rotFade;
 
-  // True 3D relief coordinates
-  vec3 p = vec3((u - 0.5) * uImgAspect, -(v - 0.5), (depth - 0.42) * 0.32);
-  p.y += sin(uTime * 0.45 + ph * 6.2831 + p.x * 2.0) * 0.004 * (0.4 + 0.6 * depth);
-  p.z += cos(uTime * 0.36 + ph * 4.5 + p.y * 2.2) * 0.005;
+  // True 3D relief coordinates with living depth-layered breath & micro-drift
+  vec3 p = vec3((u - 0.5) * uImgAspect * swell, -(v - 0.5) * swell, (depth - 0.42) * 0.44);
+  p.x += sin(uTime * 0.38 + ph * 6.2831 + p.y * 2.4) * 0.005 * (0.3 + 0.7 * depth) * rotFade;
+  p.y += sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.007 * (0.3 + 0.7 * depth) * rotFade;
+  p.z += cos(uTime * 0.44 + ph * 4.5 + p.x * 2.0 + p.y * 1.8) * 0.012 * rotFade;
 
   // Perspective 3D rotation (Y then X)
   float cy = cos(yaw), sy = sin(yaw);
@@ -110,13 +158,14 @@ void main() {
   vec3 r = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
   r = vec3(r.x, r.y * cp - r.z * sp, r.y * sp + r.z * cp);
 
-  float camZ = 2.15;
+  // Gentle living dolly-in / dolly-out so foreground & background parallax breathes continuously
+  float camZ = 2.08 - (sin(uTime * 0.42) * 0.16 + uBreath * 0.14) * rotFade;
   float persp = camZ / max(0.5, camZ - r.z);
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
   vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.43, 0.49);
-  float scale = portrait ? 0.38 : 0.72;
+  float scale = portrait ? 0.40 : 0.75;
   vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 
@@ -134,15 +183,17 @@ void main() {
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Scale dot size with viewport height & perspective so halftone/stipple stays razor-clean on every screen
+  // Scale dot size with viewport height & perspective so stipple stays razor-clean on every screen
   float vpScale = clamp(uRes.y / (900.0 * uDpr), 0.72, 1.25);
   float size3D = baseSize * persp * vpScale;
   float sizePlan = 1.65;
   float sz = mix(size3D, sizePlan, ease) + midArc * 0.85;
   gl_PointSize = clamp(sz * uDpr, 1.2, 11.0);
 
+  // Subtle living moonlight shimmer across the stipple points
+  float twinkle = 0.86 + 0.14 * sin(uTime * 1.15 + ph * 6.2831 + depth * 4.0);
   vCol = aCol.rgb;
-  vAlpha = mix(aCol.a, 0.82, ease);
+  vAlpha = mix(aCol.a * twinkle, 0.82, ease);
   vMorph = ease;
 }
 `;
@@ -448,6 +499,9 @@ export function mountVeil({ gate }) {
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
   const style = getStyle();
+  const scene = getScene();
+  const creditEl = gate.querySelector('.gate-credit');
+  if (creditEl && scene.credit) creditEl.innerHTML = scene.credit;
   let disposed = false;
   let rafId = 0;
   let smokeRaf = 0;
@@ -627,7 +681,7 @@ export function mountVeil({ gate }) {
     try {
       const sampleW = tier === 'full' ? 340 : tier === 'balanced' ? 300 : 240;
       const [grid, planData] = await Promise.all([
-        loadImageGrid('assets/acts/act-wilis-glade-1845.webp', 'assets/acts/act-wilis-glade-1845-depth.webp', sampleW),
+        loadImageGrid(scene.img, scene.depth, sampleW),
         fetch('js/plan-lines.json').then((r) => r.json()),
       ]);
       if (disposed) return;
@@ -715,6 +769,7 @@ export function mountVeil({ gate }) {
         dpr: gl.getUniformLocation(ptsProg, 'uDpr'),
         time: gl.getUniformLocation(ptsProg, 'uTime'),
         angles: gl.getUniformLocation(ptsProg, 'uAngles'),
+        breath: gl.getUniformLocation(ptsProg, 'uBreath'),
         morph: gl.getUniformLocation(ptsProg, 'uMorph'),
       };
       const uT = useTrails ? {
@@ -739,21 +794,27 @@ export function mountVeil({ gate }) {
         lastNow = now;
         t += dt;
 
-        if (!state.hasPointer && !state.dragging) {
-          state.targetYaw = Math.sin(t * 0.36) * 0.14;
-          state.targetPitch = Math.cos(t * 0.25) * 0.08;
-        }
+        // Continuous gentle 3D orbital sway even at rest, plus pointer/drag turn
+        const idleYaw = Math.sin(t * 0.34) * 0.19;
+        const idlePitch = Math.cos(t * 0.24) * 0.09;
         if (!state.dragging) {
-          const spring = Math.exp(-1.8 * dt);
+          const spring = Math.exp(-1.6 * dt);
           state.dragYaw *= spring;
           state.dragPitch *= spring;
         }
 
-        const follow = 1 - Math.exp(-6.5 * dt);
-        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.34, 0.34);
-        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.20, 0.20);
+        const follow = 1 - Math.exp(-6.0 * dt);
+        const ptrYaw = state.hasPointer ? state.targetYaw : 0;
+        const ptrPitch = state.hasPointer ? state.targetPitch : 0;
+        const goalYaw = clamp(idleYaw + ptrYaw * 0.75 + state.dragYaw, -0.42, 0.42);
+        const goalPitch = clamp(idlePitch + ptrPitch * 0.75 + state.dragPitch, -0.24, 0.24);
         state.yaw += (goalYaw - state.yaw) * follow;
         state.pitch += (goalPitch - state.pitch) * follow;
+
+        // Organic Gaussian lung breath (~5.2 s cycle, matches js/nav-points.js)
+        const bPer = 5.2;
+        const bPh = (t % bPer) / bPer;
+        const breath = Math.exp(-((bPh - 0.5) ** 2) / (2 * 0.18 * 0.18));
 
         if (state.entering) {
           state.morph = Math.min(1, state.morph + dt * 0.58);
@@ -782,6 +843,7 @@ export function mountVeil({ gate }) {
           gl.uniform1f(uP.dpr, dpr);
           gl.uniform1f(uP.time, t);
           gl.uniform2f(uP.angles, state.yaw, state.pitch);
+          gl.uniform1f(uP.breath, breath);
           gl.uniform1f(uP.morph, state.morph);
           gl.bindVertexArray(ptsVao);
           gl.drawArrays(gl.POINTS, 0, count);
