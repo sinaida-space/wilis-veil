@@ -1,8 +1,8 @@
-/* Wili's Veil — Meditative Moonlight Entrance & Slow Breath Page Transitions.
-   Follows DESIGN-SYSTEM.md and css/tokens.css: #000 night ground, --paper #cfccc5, --silver #a29f99,
-   --grey #7d7a75, --tint-act2 #8fa5c2, --ease-stage. */
+/* Wili's Veil — Motion-Blur Dust Entrance & Seamless Handoff to the Isometric Theatre Plan.
+   Matches #ov's exact Swiss playbill grid (css/nav-proto.css): vertical spine title on the left
+   (with text-orientation: sideways), asymmetric right-column Swiss editorial statement & Sound/Silence choice. */
 
-/* ---------- Entry Gate: Meditative Full-Bleed Moonlight Screen ---------- */
+/* ---------- Entry Gate: Asymmetric Swiss Playbill over Live Motion-Blur Points ---------- */
 .gate.gate-veil {
   --pp: #000000;
   --pi: #cfccc5;
@@ -13,7 +13,7 @@
   color: var(--paper, #cfccc5);
   overflow: hidden;
   isolation: isolate;
-  transition: opacity 950ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)), visibility 0s;
+  transition: opacity 620ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)), visibility 0s;
 }
 
 .gate.gate-veil.veil-fade {
@@ -27,7 +27,7 @@
   pointer-events: none;
 }
 
-/* Full-bleed living moonlight glade behind the quiet typography */
+/* Full-bleed WebGL2 motion-blur point cloud canvas */
 .gate.gate-veil .veil-bg {
   position: fixed;
   inset: 0;
@@ -40,10 +40,10 @@
 .gate.gate-veil .veil-fallback {
   position: absolute;
   inset: 0;
-  background: url("../assets/acts/act-wilis-glade-1845.webp") 62% 50% / cover no-repeat;
-  filter: invert(1) contrast(1.1) brightness(0.42);
-  opacity: 0.55;
-  transition: opacity 700ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  background: url("../assets/acts/act-wilis-glade-1845.webp") 44% 50% / cover no-repeat;
+  filter: invert(1) contrast(1.1) brightness(0.32);
+  opacity: 0.45;
+  transition: opacity 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .gate.gate-veil.gl-ready .veil-fallback {
@@ -57,89 +57,113 @@
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 900ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  transition: opacity 750ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .gate.gate-veil.gl-ready canvas.veil-cv {
   opacity: 1;
 }
 
-/* Monumental vertical spine title (exact same left anchor as #ov underneath) */
-.gate.gate-veil .gate-title {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: -0.04em;
-  margin: 0;
-  padding-top: 20px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: clamp(92px, 11.5vw, 172px);
-  line-height: 0.82;
-  font-weight: 900;
-  letter-spacing: -0.055em;
-  color: var(--paper, #cfccc5);
-  pointer-events: none;
-  z-index: 2;
-  transition: opacity 700ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-/* Centered-quiet minimalist prompt: 90% breathing space around it */
+/* 12-column Swiss editorial grid matching #ov (.gx[data-v="a"]) */
 .gate.gate-veil .gate-in {
   position: fixed;
   inset: 0;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: 24px;
-  padding: calc(48px + env(safe-area-inset-top)) clamp(28px, 4vw, 64px) calc(72px + env(safe-area-inset-bottom)) calc(clamp(124px, 14vw, 224px) + 48px);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 24px;
+  padding: calc(44px + env(safe-area-inset-top)) clamp(24px, 3vw, 48px) calc(24px + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
 
-.gate.gate-veil .gate-welcome,
-.gate.gate-veil .choice,
-.gate.gate-veil .gate-foot {
-  transition: opacity 550ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
-              transform 700ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-.gate.gate-veil .gate-welcome {
-  margin: 0;
+/* Vertical spine title: exact match to .gx[data-v="a"] .gx-word (text-orientation: sideways fixes apostrophe!) */
+.gate.gate-veil .gate-title {
+  grid-column: 1 / 3;
+  grid-row: 1 / 5;
+  align-self: end;
+  margin: 0 0 -0.02em -0.1em;
   padding: 0;
-  max-width: 34ch;
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-size: min(calc((100dvh - 110px) / 3.9), 20vw);
+  line-height: 0.78;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  color: var(--paper, #cfccc5);
+  pointer-events: none;
+  transition: opacity 550ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+/* Asymmetric top-right Swiss editorial statement (exact column alignment with #ov .gx-main) */
+.gate.gate-veil .gate-welcome {
+  grid-column: 7 / 13;
+  grid-row: 1;
+  align-self: start;
+  margin: 0;
+  padding: 12px 0 0;
+  max-width: 28ch;
+  pointer-events: auto;
+  transition: opacity 500ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil .gate-kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--silver, #a29f99);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.92);
 }
 
 .gate.gate-veil .gate-line {
   margin: 0;
   padding: 0;
-  max-width: 34ch;
-  font-size: clamp(20px, 1.8vw, 27px);
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  max-width: 24ch;
+  font-size: clamp(24px, 2.35vw, 38px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.028em;
   color: var(--paper, #cfccc5);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92);
 }
 
-/* Minimal one-click Sound / Silence choice */
+/* Sound / Silence choice: aligned cleanly on columns 7–13 with explicit heading & subtitles */
 .gate.gate-veil .choice {
-  margin: 0;
-  padding: 0;
+  grid-column: 7 / 13;
+  grid-row: 3;
+  align-self: end;
+  margin: 0 0 24px;
+  padding: 16px 0 0;
   border: 0;
+  border-top: 1px solid rgba(207, 204, 197, 0.24);
+  pointer-events: auto;
+  transition: opacity 480ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 620ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .gate.gate-veil .choice legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  float: left;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--silver, #a29f99);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
 }
 
 .gate.gate-veil .seg {
-  display: inline-flex;
-  gap: 14px;
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
   border: 0;
   background: none;
 }
@@ -154,29 +178,40 @@
 .gate.gate-veil .seg label {
   all: unset;
   box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 144px;
-  min-height: 48px;
-  padding: 0 28px;
-  border: 1px solid rgba(207, 204, 197, 0.45);
-  background: rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 88px;
+  padding: 14px 16px;
+  border: 1px solid rgba(207, 204, 197, 0.36);
+  background: rgba(0, 0, 0, 0.62);
   backdrop-filter: blur(8px);
   color: var(--paper, #cfccc5);
   font-family: var(--font, "Inter", system-ui, sans-serif);
-  font-size: 16px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 320ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
-              color 320ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
-              border-color 320ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  transition: background-color 280ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              color 280ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              border-color 280ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .gate.gate-veil .seg label::before {
   display: none;
+}
+
+.gate.gate-veil .seg label b {
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.gate.gate-veil .seg label span {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--silver, #a29f99);
+  transition: color 280ms ease;
 }
 
 .gate.gate-veil .seg label:hover,
@@ -186,20 +221,17 @@
   border-color: var(--paper, #cfccc5);
 }
 
+.gate.gate-veil .seg label:hover span,
+.gate.gate-veil .seg input:focus-visible + label span {
+  color: rgba(0, 0, 0, 0.72);
+}
+
 .gate.gate-veil .seg input:focus-visible + label {
   outline: 2px solid var(--paper, #cfccc5);
   outline-offset: 4px;
 }
 
-.gate.gate-veil .seg-hint {
-  margin-top: 12px;
-  font-size: 12px;
-  line-height: 17px;
-  color: var(--silver, #a29f99);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
-}
-
-/* Keep #go in DOM for keyboard & automated tests, visually hidden since Sound/Silence enter in one click */
+/* Keep #go in DOM for keyboard & smoke tests */
 .gate.gate-veil .gate-go {
   position: absolute;
   width: 1px;
@@ -208,12 +240,10 @@
   clip-path: inset(50%);
 }
 
-/* Single whisper-quiet footer line along the bottom edge */
+/* Quiet single-line footer on columns 7–13 */
 .gate.gate-veil .gate-foot {
-  position: fixed;
-  left: calc(clamp(124px, 14vw, 224px) + 48px);
-  right: clamp(28px, 4vw, 64px);
-  bottom: calc(22px + env(safe-area-inset-bottom));
+  grid-column: 7 / 13;
+  grid-row: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -221,7 +251,9 @@
   font-size: 12px;
   line-height: 16px;
   color: var(--grey, #7d7a75);
+  pointer-events: auto;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
 .gate.gate-veil .gate-foot .gate-privacy,
@@ -248,49 +280,61 @@
   color: var(--paper, #cfccc5);
 }
 
-/* Entering state: copy exhales gently away while the moonlit glade inhales into #ov */
+/* Entering state: copy fades quietly while the motion-blur dust gathers into the isometric plan */
 .gate.gate-veil.entering .gate-welcome,
 .gate.gate-veil.entering .choice,
 .gate.gate-veil.entering .gate-foot {
   opacity: 0;
-  transform: translate3d(0, -10px, 0);
+  transform: translate3d(0, -12px, 0);
   pointer-events: none;
 }
 
 /* Mobile / Portrait */
 @media (max-width: 780px), (orientation: portrait) and (max-width: 900px) {
-  .gate.gate-veil .gate-title {
-    writing-mode: horizontal-tb;
-    transform: none;
-    bottom: auto;
-    left: 20px;
-    top: calc(28px + env(safe-area-inset-top));
-    padding-top: 0;
-    font-size: clamp(64px, 21vw, 118px);
-    line-height: 0.82;
-  }
-
   .gate.gate-veil .gate-in {
-    padding: 0 20px calc(76px + env(safe-area-inset-bottom));
-    gap: 20px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
   }
 
-  .gate.gate-veil .seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    gap: 10px;
+  .gate.gate-veil .gate-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    transform: none;
+    margin: 0 0 12px -0.04em;
+    font-size: clamp(48px, 16vw, 84px);
+    line-height: 0.9;
+  }
+
+  .gate.gate-veil .gate-welcome {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 4px;
+    max-width: none;
+  }
+
+  .gate.gate-veil .gate-line {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .gate.gate-veil .choice {
+    grid-column: 1;
+    grid-row: 4;
+    margin-bottom: 16px;
   }
 
   .gate.gate-veil .seg label {
-    min-width: 0;
-    padding: 0 16px;
+    min-height: 78px;
+    padding: 12px;
   }
 
   .gate.gate-veil .gate-foot {
-    left: 20px;
-    right: 20px;
-    bottom: calc(20px + env(safe-area-inset-bottom));
+    grid-column: 1;
+    grid-row: 5;
     gap: 6px 14px;
   }
 }
@@ -325,30 +369,13 @@
   transition: transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-.wv-breath.in {
-  opacity: 0.96;
-}
+.wv-breath.in { opacity: 0.96; }
+.wv-breath.in::after { transform: scaleX(0.75); }
+.wv-breath.out { opacity: 0; transition: opacity 640ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)); }
+.wv-breath.out::after { transform: scaleX(1); }
 
-.wv-breath.in::after {
-  transform: scaleX(0.75);
-}
-
-.wv-breath.out {
-  opacity: 0;
-  transition: opacity 640ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-.wv-breath.out::after {
-  transform: scaleX(1);
-}
-
-iframe.nv-page.wv-tr-light {
-  transition: opacity 260ms ease;
-}
-
-iframe.nv-page.wv-tr-light.wv-out {
-  opacity: 0;
-}
+iframe.nv-page.wv-tr-light { transition: opacity 260ms ease; }
+iframe.nv-page.wv-tr-light.wv-out { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .wv-breath { display: none !important; }

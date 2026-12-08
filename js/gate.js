@@ -60,17 +60,17 @@
   const MARKUP = `
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
   <div class="gate-in">
-    <p id="gate-title" class="gate-title">Wili’s Veil</p>
+    <p id="gate-title" class="gate-title">Wili’s&nbsp;Veil</p>
     <div class="gate-welcome">
-      <p id="gate-line" class="gate-line">An&nbsp;interactive guide to&nbsp;Giselle, drawn from 1841&nbsp;sources.</p>
+      <p class="gate-kicker">Paris Opéra · 28&nbsp;June&nbsp;1841</p>
+      <p id="gate-line" class="gate-line">An&nbsp;interactive guide to&nbsp;Giselle, drawn from published&nbsp;sources.</p>
     </div>
     <fieldset class="choice">
-      <legend>Sound</legend>
+      <legend>Choose how to&nbsp;enter</legend>
       <div class="seg">
-        <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on">Sound</label>
-        <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off">Silence</label>
+        <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on"><b>Sound</b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></label>
+        <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off"><b>Silence</b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></label>
       </div>
-      <p class="seg-hint">Sound can be&nbsp;toggled anytime in&nbsp;the&nbsp;header.</p>
     </fieldset>
     <div class="gate-go">
       <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
