@@ -1,7 +1,8 @@
-/* Wili's Veil — Entry Overture (Optical Premiere Lens) & Tier-Aware Stage Transitions.
-   Night ground tokens from css/tokens.css: --ink #000, --paper #cfccc5, --silver #a29f99, --grey #7d7a75. */
+/* Wili's Veil — Museum Frontispiece Entry Gate & Editorial Page Transitions.
+   Follows DESIGN-SYSTEM.md and css/tokens.css: #000 night ground, --paper #cfccc5, --silver #a29f99,
+   --grey #7d7a75, --ease-stage, 1 px Swiss rules, gaslight tints only as 2 px accents. */
 
-/* ---------- Entry Gate: Night-ground Hofmann layout over the live Optical Lens ---------- */
+/* ---------- Entry Gate: Academic Monograph Frontispiece on Night Ground ---------- */
 .gate.gate-veil {
   --pp: #000000;
   --pi: #cfccc5;
@@ -10,25 +11,43 @@
   color: var(--paper, #cfccc5);
   overflow-y: auto;
   isolation: isolate;
+  transition: opacity 700ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)), visibility 0s;
 }
 
-@media (min-width: 721px) and (min-aspect-ratio: 1/1) {
+.gate.gate-veil.veil-fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gate.gate-veil.veil-skip-out {
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+/* Desktop 12-column Swiss editorial monograph layout (mirrors #ov spine on the left) */
+@media (min-width: 820px) and (min-aspect-ratio: 1/1) {
   .gate.gate-veil {
-    display: block;
-    padding: calc(44px + env(safe-area-inset-top)) var(--g, 40px) calc(40px + env(safe-area-inset-bottom)) calc(clamp(120px, 14vw, 220px) + var(--g, 40px));
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-rows: auto;
+    column-gap: clamp(32px, 4.5vw, 72px);
+    align-items: center;
+    padding: calc(40px + env(safe-area-inset-top)) clamp(32px, 4vw, 64px) calc(40px + env(safe-area-inset-bottom)) calc(clamp(124px, 14vw, 224px) + 36px);
   }
 
   .gate.gate-veil .gate-in {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    max-width: min(460px, 42vw);
+    max-width: 48ch;
+    grid-column: 1;
+    grid-row: 1;
     position: relative;
-    z-index: 3;
-    padding: 20px 24px 20px 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.72) 82%, rgba(0, 0, 0, 0) 100%);
+    z-index: 2;
   }
 
+  /* Spine title locked to exact same left edge as #ov underneath */
   .gate.gate-veil .gate-title {
     position: fixed;
     top: 0;
@@ -44,27 +63,32 @@
     letter-spacing: -0.055em;
     color: var(--paper, #cfccc5);
     pointer-events: none;
-    z-index: 3;
+    z-index: 2;
   }
 
   .gate.gate-veil .gate-welcome {
-    font-size: clamp(18px, 1.45vw, 22px);
-    line-height: 1.28;
-    max-width: 36ch;
+    font-size: clamp(19px, 1.5vw, 24px);
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    max-width: 38ch;
     padding-top: 0;
+    color: var(--paper, #cfccc5);
   }
 
   .gate.gate-veil .gate-line {
     max-width: none;
-    padding-top: 4px;
-    color: var(--paper, #cfccc5);
+    padding-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--silver, #a29f99);
   }
 
   .gate.gate-veil .seg label {
-    min-height: 78px;
-    font-size: 18px;
-    line-height: 21px;
-    gap: 16px;
+    min-height: 84px;
+    font-size: 19px;
+    line-height: 22px;
+    gap: 18px;
   }
 
   .gate.gate-veil .gate-privacy {
@@ -77,95 +101,31 @@
   }
 }
 
-.gate.gate-veil .veil-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: #000000;
-  overflow: hidden;
-}
-
-.gate.gate-veil .veil-fallback {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 56% 64% at 58% 48%, rgba(143, 165, 194, 0.10), transparent 72%),
-    #000000;
-  transition: opacity 600ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-.gate.gate-veil.gl-ready .veil-fallback {
-  opacity: 0;
-}
-
-.gate.gate-veil canvas.veil-cv {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0;
-  transition: opacity 600ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-.gate.gate-veil.gl-ready canvas.veil-cv {
-  opacity: 1;
-}
-
-/* Soft dark scrim behind the gate text block so contrast stays >= 4.5:1 over the bright optical lens */
-.gate.gate-veil .gate-in {
-  position: relative;
-  z-index: 2;
-}
-
-.gate.gate-veil .gate-welcome,
-.gate.gate-veil .gate-line,
-.gate.gate-veil .choice,
-.gate.gate-veil .gate-privacy,
-.gate.gate-veil .gate-go {
-  position: relative;
-  z-index: 2;
-  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
-              transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-}
-
-.gate.gate-veil .gate-welcome,
-.gate.gate-veil .gate-line,
-.gate.gate-veil .gate-privacy,
-.gate.gate-veil .gate-contact {
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.96);
-}
-
+/* Night-ground editorial form styling */
 .gate.gate-veil .gate-title {
-  z-index: 3;
   color: var(--paper, #cfccc5);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
-  transition: opacity 480ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-/* Sound choice segmented controls on night ground */
 .gate.gate-veil .choice legend {
   color: var(--paper, #cfccc5);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
 }
 
 .gate.gate-veil .seg {
-  border-top: 1px solid rgba(207, 204, 197, 0.42);
-  border-left: 1px solid rgba(207, 204, 197, 0.42);
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(207, 204, 197, 0.34);
+  border-left: 1px solid rgba(207, 204, 197, 0.34);
+  background: #000000;
 }
 
 .gate.gate-veil .seg label {
-  background: rgba(0, 0, 0, 0.45);
+  background: #000000;
   color: var(--paper, #cfccc5);
-  border-right: 1px solid rgba(207, 204, 197, 0.42);
-  border-bottom: 1px solid rgba(207, 204, 197, 0.42);
+  border-right: 1px solid rgba(207, 204, 197, 0.34);
+  border-bottom: 1px solid rgba(207, 204, 197, 0.34);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .gate.gate-veil .seg label:hover {
-  background: rgba(207, 204, 197, 0.14);
+  background: rgba(207, 204, 197, 0.10);
 }
 
 .gate.gate-veil .seg input:checked + label {
@@ -208,186 +168,201 @@
 }
 
 .gate.gate-veil #go[aria-disabled="true"] {
-  background: rgba(0, 0, 0, 0.55);
+  background: transparent;
   color: var(--silver, #a29f99);
-  border: 1px dashed rgba(207, 204, 197, 0.45);
+  border: 1px dashed rgba(207, 204, 197, 0.38);
 }
 
-/* Optical lens focal-layer control: anchored visibly below the 1841 Debret plan on the right stage */
-.veil-dial-wrap {
-  position: fixed;
-  left: 50%;
-  width: 46%;
-  bottom: calc(28px + env(safe-area-inset-bottom));
-  z-index: 4;
+/* ---------- Archival Frontispiece Plate (Right Column on Desktop) ---------- */
+.veil-plate {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transition: opacity 380ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
-              transform 480ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  gap: 16px;
+  border-top: 1px solid rgba(207, 204, 197, 0.22);
+  padding-top: 16px;
+  transition: opacity 550ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-.veil-dial-label {
+.veil-plate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   color: var(--silver, #a29f99);
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  letter-spacing: 0.02em;
 }
 
-.veil-dial {
-  display: inline-flex;
-  border: 1px solid rgba(207, 204, 197, 0.42);
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(10px);
-}
-
-.veil-dial button {
-  background: none;
-  border: 0;
-  color: var(--paper, #cfccc5);
-  padding: 10px 15px;
-  font: 600 13px/1 var(--font, "Inter", system-ui, sans-serif);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.22s, color 0.22s;
-}
-
-.veil-dial button + button {
-  border-left: 1px solid rgba(207, 204, 197, 0.28);
-}
-
-.veil-dial button:hover {
-  background: rgba(207, 204, 197, 0.14);
-}
-
-.veil-dial button[aria-pressed="true"] {
-  background: var(--paper, #cfccc5);
-  color: #000000;
-}
-
-.veil-dial button[aria-pressed="true"]::before {
-  content: "■ ";
-  font-size: 0.65em;
-  vertical-align: 0.18em;
-}
-
-/* Skip button shown only during the Enter handoff */
-.veil-skip {
-  position: fixed;
-  right: var(--g, 40px);
-  top: calc(24px + env(safe-area-inset-top));
-  z-index: 6;
-  padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.72);
-  color: var(--paper, #cfccc5);
-  border: 1px solid rgba(207, 204, 197, 0.35);
-  font: 600 13px/1 var(--font, "Inter", system-ui, sans-serif);
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 220ms ease;
-}
-
-.gate.gate-veil.entering .veil-skip {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.gate.gate-veil.entering .gate-welcome,
-.gate.gate-veil.entering .gate-line,
-.gate.gate-veil.entering .choice,
-.gate.gate-veil.entering .gate-privacy,
-.gate.gate-veil.entering .gate-go,
-.gate.gate-veil.entering .gate-title,
-.gate.gate-veil.entering .veil-dial-wrap {
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(0, -14px, 0);
-}
-
-/* Smooth theatrical crossfade out at end of handoff */
-.gate.gate-veil.veil-fade {
-  opacity: 0;
-  transition: opacity 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
-  pointer-events: none;
-}
-
-.gate.gate-veil.veil-skip-out {
-  opacity: 0;
-  transition: opacity 260ms ease;
-  pointer-events: none;
-}
-
-@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
-  .veil-dial-wrap { display: none; }
-}
-
-/* ---------- Performance-Aware Page-to-Page Stage Transitions (Shell) ---------- */
-.wv-stage-tr {
-  position: fixed;
-  inset: 0;
-  z-index: 900;
-  pointer-events: none;
-  overflow: hidden;
-  --tr-tint: var(--paper, #cfccc5);
-}
-
-/* Full tier: 12 Swiss grid columns flying in/out from the flies on --ease-stage */
-.wv-stage-tr.tier-full {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-}
-
-.wv-stage-tr.tier-full .wv-flat {
+.veil-plate-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1600 / 990;
   background: #000000;
-  border-bottom: 2px solid var(--tr-tint);
-  transform: translate3d(0, -104%, 0);
-  will-change: transform;
-  transition: transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  border: 1px solid rgba(207, 204, 197, 0.16);
+  overflow: hidden;
 }
 
-.wv-stage-tr.tier-full.in .wv-flat {
-  transform: translate3d(0, 0%, 0);
-}
-
-.wv-stage-tr.tier-full.out .wv-flat {
-  transform: translate3d(0, -104%, 0);
-}
-
-/* Balanced tier: single smooth theatrical veil wipe + chapter accent edge */
-.wv-stage-tr.tier-balanced .wv-veil-sheet {
+.veil-plate-fallback {
   position: absolute;
   inset: 0;
-  background: #000000;
-  border-bottom: 2px solid var(--tr-tint);
-  transform: translate3d(0, -102%, 0);
-  will-change: transform;
-  transition: transform 360ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: invert(1) contrast(1.12) brightness(0.92);
+  opacity: 0.88;
+  transition: opacity 500ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-.wv-stage-tr.tier-balanced.in .wv-veil-sheet {
-  transform: translate3d(0, 0%, 0);
+.veil-plate.gl-ready .veil-plate-fallback {
+  opacity: 0;
 }
 
-.wv-stage-tr.tier-balanced.out .wv-veil-sheet {
-  transform: translate3d(0, -102%, 0);
+.veil-plate-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-/* Light tier: crisp GPU-cheap opacity fade on the iframe itself (zero extra animated DOM) */
-iframe.nv-page.wv-fade-swap {
-  transition: opacity 220ms ease;
+.veil-plate.gl-ready .veil-plate-cv {
+  opacity: 1;
 }
 
-iframe.nv-page.wv-fade-swap.wv-fading {
+.veil-plate-cap {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--silver, #a29f99);
+  text-wrap: pretty;
+}
+
+.veil-plate-cap strong {
+  font-weight: 600;
+  color: var(--paper, #cfccc5);
+}
+
+.veil-plate-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid rgba(207, 204, 197, 0.18);
+  padding-top: 14px;
+  list-style: none;
+  margin: 0;
+}
+
+.veil-plate-index li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.veil-plate-index b {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--paper, #cfccc5);
+}
+
+.veil-plate-index span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--grey, #7d7a75);
+}
+
+.gate.gate-veil.entering .veil-plate {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0);
+}
+
+.gate.gate-veil.entering .gate-in {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+/* Mobile / narrow portrait: show compact plate cleanly under the welcome or hide excess chrome */
+@media (max-width: 819px), (orientation: portrait) and (max-width: 900px) {
+  .veil-plate {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 8px;
+  }
+  .veil-plate-index {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* ---------- Refined Editorial Page-to-Page Transitions (Tier-Aware) ---------- */
+.wv-stage-rule {
+  position: fixed;
+  top: var(--nv-bar-h, 48px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 900;
+  pointer-events: none;
+  background: var(--tr-tint, var(--paper, #cfccc5));
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              opacity 240ms ease;
+}
+
+.wv-stage-rule.run {
+  opacity: 0.92;
+  transform: scaleX(0.72);
+}
+
+.wv-stage-rule.done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 280ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              opacity 320ms ease 120ms;
+}
+
+/* Full & balanced tiers: serene editorial plate settle (opacity + subtle 10 px vertical lift) */
+iframe.nv-page.wv-tr-editorial {
+  transition: opacity 340ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  will-change: opacity, transform;
+}
+
+iframe.nv-page.wv-tr-editorial.wv-out {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+/* Light tier: pure GPU-cheap 200 ms opacity crossfade */
+iframe.nv-page.wv-tr-light {
+  transition: opacity 200ms ease;
+}
+
+iframe.nv-page.wv-tr-light.wv-out {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wv-stage-tr { display: none !important; }
-  iframe.nv-page.wv-fade-swap { transition: none !important; opacity: 1 !important; }
+  .wv-stage-rule { display: none !important; }
+  iframe.nv-page.wv-tr-editorial,
+  iframe.nv-page.wv-tr-light {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .gate.gate-veil,
   .gate.gate-veil.veil-fade,
-  .gate.gate-veil.veil-skip-out { transition-duration: 0.01s; }
+  .gate.gate-veil.veil-skip-out {
+    transition-duration: 0.01s;
+  }
 }

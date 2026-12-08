@@ -1,6 +1,7 @@
-// Wili's Veil — Optical Premiere Lens Entry Overture.
-// Dynamically imported by js/gate.js only when #gate mounts (zero cost for returning visitors).
-// Adapts automatically to WV_SYS.getTier() ('full' | 'balanced' | 'light') and prefers-reduced-motion.
+// Wili's Veil — Museum Frontispiece Entry Plate.
+// Dynamically imported by js/gate.js only when #gate mounts (returning visitors pay zero).
+// Renders the 1845 Wilis glade engraving in crisp negative silver relief with subtle depth-map parallax,
+// accompanied by its verified archive citation and index overview.
 
 import { loadSound } from './sound-load.js';
 
@@ -53,219 +54,56 @@ void main() {
 }
 `;
 
-const LENS_FS = `#version 300 es
+// Restrained museum negative-lithograph shader with subtle depth-map parallax and gentle directional grazing light
+const PLATE_FS = `#version 300 es
 precision highp float;
 
 in vec2 vUv;
-
-uniform vec2 uRes;
-uniform float uMinDim;
-uniform vec2 uLens;
-uniform float uRadius;
-uniform float uLayer;
-uniform float uExpand;
-uniform float uLightMode;  // 1.0 on light tier (single-tap fast path)
-uniform vec3 uAspects;
-
-uniform sampler2D uPlanTex;
-uniform sampler2D uGladeTex;
-uniform sampler2D uGladeDepth;
-uniform sampler2D uMachTex;
-uniform sampler2D uVillTex;
-uniform sampler2D uVillDepth;
+uniform sampler2D uImgTex;
+uniform sampler2D uDepthTex;
+uniform vec2 uTilt;       // -1..1 subtle eye parallax
+uniform float uLightMode; // 1.0 on light tier
 
 out vec4 fragColor;
 
-vec2 coverUv(vec2 uv, float viewAspect, float imgAspect) {
-  vec2 outUv = uv;
-  if (viewAspect > imgAspect) {
-    float s = imgAspect / viewAspect;
-    outUv.y = (uv.y - 0.5) * s + 0.5;
-  } else {
-    float s = viewAspect / imgAspect;
-    outUv.x = (uv.x - 0.5) * s + 0.5;
-  }
-  return clamp(outUv, 0.002, 0.998);
-}
+void main() {
+  float d = texture(uDepthTex, vUv).r;
+  // Subtle museum-glass parallax: foreground trees & Wilis glide gently across the moonlit arch
+  vec2 pUv = clamp(vUv + uTilt * (d - 0.44) * vec2(0.026, 0.018), 0.002, 0.998);
 
-vec2 containUv(vec2 uv, float viewAspect, float imgAspect) {
-  vec2 outUv = uv;
-  if (viewAspect > imgAspect) {
-    float s = viewAspect / imgAspect;
-    outUv.x = (uv.x - 0.5) * s + 0.5;
-  } else {
-    float s = imgAspect / viewAspect;
-    outUv.y = (uv.y - 0.5) * s + 0.5;
-  }
-  return outUv;
-}
-
-vec3 sampleDepthEngraving(sampler2D imgTex, sampler2D depTex, vec2 uv, vec2 offset, vec3 tint, float warm) {
-  float d = texture(depTex, uv).r;
-  vec2 pUv = clamp(uv + offset * (d - 0.44) * 0.06, 0.002, 0.998);
-  vec3 raw = texture(imgTex, pUv).rgb;
+  vec3 raw = texture(uImgTex, pUv).rgb;
   float lum = dot(raw, vec3(0.299, 0.587, 0.114));
-  float ink = clamp((1.0 - lum - 0.05) / 0.84, 0.0, 1.0);
-  ink = pow(ink, 0.85);
+  float ink = clamp((1.0 - lum - 0.05) / 0.85, 0.0, 1.0);
+  ink = pow(ink, 0.88);
 
   float lit = 1.0;
   if (uLightMode < 0.5) {
     vec2 tx = vec2(1.0 / 640.0, 1.0 / 400.0);
-    float dL = texture(depTex, pUv - vec2(tx.x, 0.0)).r;
-    float dR = texture(depTex, pUv + vec2(tx.x, 0.0)).r;
-    float dD = texture(depTex, pUv - vec2(0.0, tx.y)).r;
-    float dU = texture(depTex, pUv + vec2(0.0, tx.y)).r;
-    vec3 n = normalize(vec3((dL - dR) * 4.4, (dD - dU) * 4.4, 1.0));
-    lit = 0.66 + 0.52 * clamp(dot(n, normalize(vec3(-offset.x, -offset.y, 0.85))), 0.0, 1.0);
+    float dL = texture(uDepthTex, pUv - vec2(tx.x, 0.0)).r;
+    float dR = texture(uDepthTex, pUv + vec2(tx.x, 0.0)).r;
+    float dD = texture(uDepthTex, pUv - vec2(0.0, tx.y)).r;
+    float dU = texture(uDepthTex, pUv + vec2(0.0, tx.y)).r;
+    vec3 n = normalize(vec3((dL - dR) * 3.8, (dD - dU) * 3.8, 1.0));
+    vec3 lDir = normalize(vec3(uTilt.x * 0.55, uTilt.y * 0.45 + 0.25, 0.92));
+    lit = 0.72 + 0.36 * clamp(dot(n, lDir), 0.0, 1.0);
   }
 
-  vec3 paper = vec3(0.87, 0.86, 0.83);
-  vec3 col = mix(tint, paper, smoothstep(0.18, 0.86, ink * 0.72 + d * 0.34));
-  return col * ink * lit * mix(1.04, 1.12, warm);
-}
-
-vec3 sampleMachinery(vec2 uv) {
-  vec2 crop = uv * vec2(0.76, 0.78) + vec2(0.06, 0.14);
-  if (crop.x < 0.05 || crop.x > 0.84 || crop.y < 0.13 || crop.y > 0.93) return vec3(0.0);
-  vec3 raw = texture(uMachTex, crop).rgb;
-  float lum = dot(raw, vec3(0.299, 0.587, 0.114));
-  float ink = clamp((0.68 - lum) / 0.44, 0.0, 1.0);
-  ink = pow(ink, 0.88);
-  vec3 brass = vec3(0.76, 0.71, 0.58);
-  vec3 paper = vec3(0.86, 0.85, 0.82);
-  return mix(brass, paper, ink) * ink * 1.16;
-}
-
-void main() {
-  float viewAspect = uRes.x / max(uRes.y, 1.0);
-  float planLine = texture(uPlanTex, vUv).a;
-
-  vec3 paperCol = vec3(0.812, 0.800, 0.773);
+  // Night-ground archival negative: --paper (#cfccc5) with a quiet whisper of Act II moon blue (--tint-act2)
   vec3 moonTint = vec3(0.561, 0.647, 0.761);
-  vec3 amberTint = vec3(0.788, 0.643, 0.424);
+  vec3 paper = vec3(0.84, 0.83, 0.80);
+  vec3 col = mix(moonTint * 0.92, paper, smoothstep(0.12, 0.82, ink * 0.72 + d * 0.36));
 
-  // Subtle architectural Debret 1841 plan lines on deep night ground (#000)
-  vec3 bg = paperCol * planLine * 0.42;
+  // Soft edge framing so the engraving settles quietly inside its 1 px border
+  vec2 e = abs(vUv - 0.5) * 2.0;
+  float vig = smoothstep(1.06, 0.80, e.x) * smoothstep(1.06, 0.80, e.y);
 
-  vec2 deltaPx = (vUv - uLens) * uRes;
-  float distVmin = length(deltaPx) / max(uMinDim, 1.0);
-  float rad = mix(uRadius, 1.75, uExpand * uExpand);
-  float rn = distVmin / max(rad, 0.001);
-
-  float aa = 1.6 / max(uMinDim * rad, 1.0);
-  float inGlass = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, rn);
-
-  vec3 col = bg;
-
-  if (inGlass > 0.001) {
-    vec2 dir = deltaPx / max(uMinDim * rad, 1.0);
-    float r2 = dot(dir, dir);
-    float refractAmt = mix(0.86, 1.0, uExpand);
-    vec2 lensDelta = (dir * (refractAmt + 0.14 * r2 * (1.0 - uExpand))) * (uMinDim * rad) / uRes;
-    vec2 refrUv = uLens + lensDelta;
-    vec2 paraOff = (uLens - 0.5) * 2.0;
-
-    float w0 = clamp(1.0 - abs(uLayer - 0.0), 0.0, 1.0);
-    float w1 = clamp(1.0 - abs(uLayer - 1.0), 0.0, 1.0);
-    float w2 = clamp(1.0 - abs(uLayer - 2.0), 0.0, 1.0);
-
-    vec3 inside = vec3(0.0);
-    if (uLightMode > 0.5) {
-      if (w0 > 0.001) inside += sampleDepthEngraving(uGladeTex, uGladeDepth, coverUv(refrUv, viewAspect, uAspects.x), paraOff, moonTint, 0.0) * w0;
-      if (w1 > 0.001) inside += sampleMachinery(containUv(refrUv, viewAspect, uAspects.y)) * w1;
-      if (w2 > 0.001) inside += sampleDepthEngraving(uVillTex, uVillDepth, coverUv(refrUv, viewAspect, uAspects.z), paraOff, amberTint, 1.0) * w2;
-    } else {
-      float disp = 0.0022 * r2 * (1.0 - uExpand);
-      vec2 dispVec = normalize(dir + vec2(1e-5)) * disp;
-      if (w0 > 0.001) {
-        float cR = sampleDepthEngraving(uGladeTex, uGladeDepth, coverUv(refrUv + dispVec, viewAspect, uAspects.x), paraOff, moonTint, 0.0).r;
-        float cG = sampleDepthEngraving(uGladeTex, uGladeDepth, coverUv(refrUv, viewAspect, uAspects.x), paraOff, moonTint, 0.0).g;
-        float cB = sampleDepthEngraving(uGladeTex, uGladeDepth, coverUv(refrUv - dispVec, viewAspect, uAspects.x), paraOff, moonTint, 0.0).b;
-        inside += vec3(cR, cG, cB) * w0;
-      }
-      if (w1 > 0.001) {
-        inside += sampleMachinery(containUv(refrUv, viewAspect, uAspects.y)) * w1;
-      }
-      if (w2 > 0.001) {
-        float cR = sampleDepthEngraving(uVillTex, uVillDepth, coverUv(refrUv + dispVec, viewAspect, uAspects.z), paraOff, amberTint, 1.0).r;
-        float cG = sampleDepthEngraving(uVillTex, uVillDepth, coverUv(refrUv, viewAspect, uAspects.z), paraOff, amberTint, 1.0).g;
-        float cB = sampleDepthEngraving(uVillTex, uVillDepth, coverUv(refrUv - dispVec, viewAspect, uAspects.z), paraOff, amberTint, 1.0).b;
-        inside += vec3(cR, cG, cB) * w2;
-      }
-    }
-
-    // Echo of architectural plan lines across the glass
-    float magPlan = texture(uPlanTex, refrUv).a;
-    inside += mix(paperCol, moonTint, 0.35) * magPlan * 0.16 * (1.0 - uExpand);
-
-    // Subtle glass rim highlight
-    float rimSpec = smoothstep(0.84, 1.0, rn) * (0.45 + 0.55 * clamp(dot(normalize(dir + vec2(1e-5)), normalize(vec2(-0.6, 0.8))), 0.0, 1.0));
-    inside += mix(paperCol, moonTint, 0.35) * rimSpec * 0.22 * (1.0 - uExpand);
-
-    // On Enter expansion: resolve cleanly into the night-ground architectural plan of #ov underneath
-    vec3 handoffTarget = paperCol * planLine * 0.55;
-    inside = mix(inside, handoffTarget, smoothstep(0.28, 0.96, uExpand));
-
-    col = mix(col, inside, inGlass);
-  }
-
-  // Precision Swiss reticle around the glass rim
-  if (uExpand < 0.92) {
-    float reticleVis = 1.0 - smoothstep(0.0, 0.45, uExpand);
-    float ringPx = abs(distVmin - rad) * uMinDim;
-    float ring = (1.0 - smoothstep(0.4, 1.35, ringPx)) * 0.56;
-    vec2 a = abs(deltaPx);
-    float inTick = step(rad * uMinDim + 3.0, distVmin * uMinDim) * step(distVmin * uMinDim, rad * uMinDim + 12.0);
-    float tickH = (1.0 - smoothstep(0.4, 1.1, a.y)) * inTick;
-    float tickV = (1.0 - smoothstep(0.4, 1.1, a.x)) * inTick;
-    float reticle = clamp(ring + (tickH + tickV) * 0.45, 0.0, 1.0) * reticleVis;
-    col = mix(col, paperCol, reticle);
-  }
-
-  // Dim the background gently behind the text column (left on desktop, whole screen on portrait mobile)
-  float portrait = step(uRes.x, uRes.y * 1.05);
-  float desktopDim = mix(1.0, 0.35, smoothstep(0.56, 0.20, vUv.x));
-  float mobileDim = 0.42;
-  float uiDim = mix(mix(desktopDim, mobileDim, portrait), 1.0, uExpand);
-  fragColor = vec4(col * uiDim, 1.0);
+  fragColor = vec4(col * ink * lit * mix(0.68, 1.0, vig), 1.0);
 }
 `;
 
-function renderPlanBox(offscreen, planData, cssW, cssH, dpr) {
-  offscreen.width = Math.max(1, Math.round(cssW * dpr));
-  offscreen.height = Math.max(1, Math.round(cssH * dpr));
-  const ctx = offscreen.getContext('2d');
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, cssW, cssH);
-
-  // Place the Debret plan cleanly in the unobstructed right stage area on desktop (or aligned to #ov .fg-cv)
-  let boxX = cssW >= 721 ? cssW * 0.50 : cssW * 0.06;
-  let boxY = cssH * 0.08;
-  let boxW = cssW >= 721 ? cssW * 0.46 : cssW * 0.88;
-  let boxH = cssH * 0.84;
-
-  const [minX, minY, maxX, maxY] = planData.box;
-  const bw = maxX - minX;
-  const bh = maxY - minY;
-  const pad = Math.min(boxW, boxH) * 0.06;
-  const sc = Math.min((boxW - pad * 2) / bw, (boxH - pad * 2) / bh);
-  const ox = boxX + (boxW - bw * sc) * 0.5 - minX * sc;
-  const oy = boxY + (boxH - bh * sc) * 0.5 - minY * sc;
-
-  ctx.strokeStyle = '#cfccc5';
-  ctx.lineCap = 'round';
-  for (const [x1, y1, x2, y2, w] of planData.segs) {
-    ctx.lineWidth = Math.max(0.55, w * 1.15);
-    ctx.beginPath();
-    ctx.moveTo(ox + x1 * sc, oy + y1 * sc);
-    ctx.lineTo(ox + x2 * sc, oy + y2 * sc);
-    ctx.stroke();
-  }
-}
-
 async function loadTex(gl, url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Asset fetch failed: ${url}`);
+  if (!res.ok) throw new Error(`Fetch failed: ${url}`);
   const blob = await res.blob();
   const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY' });
   const tex = gl.createTexture();
@@ -276,39 +114,36 @@ async function loadTex(gl, url) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
   gl.generateMipmap(gl.TEXTURE_2D);
-  const aspect = bmp.width / bmp.height;
   bmp.close();
-  return { tex, aspect };
+  return tex;
 }
 
 export function mountVeil({ gate }) {
   gate.classList.add('gate-veil');
 
-  const bg = document.createElement('div');
-  bg.className = 'veil-bg';
-  bg.setAttribute('aria-hidden', 'true');
-  bg.innerHTML = '<div class="veil-fallback"></div><canvas class="veil-cv"></canvas>';
-  gate.prepend(bg);
+  // Build the scholarly archival frontispiece plate in the right column
+  const plate = document.createElement('aside');
+  plate.className = 'veil-plate';
+  plate.setAttribute('aria-label', 'Archival frontispiece');
+  plate.innerHTML = `
+    <div class="veil-plate-head">
+      <span>Frontispiece · Paris Opéra, 1841</span>
+      <span>Public&nbsp;domain</span>
+    </div>
+    <div class="veil-plate-frame">
+      <img class="veil-plate-fallback" src="assets/acts/act-wilis-glade-1845.webp" alt="The Wilis under the trees, engraving from Les Beautés de l’Opéra, 1845." decoding="async">
+      <canvas class="veil-plate-cv" aria-hidden="true"></canvas>
+    </div>
+    <p class="veil-plate-cap"><strong>The&nbsp;Wilis under the&nbsp;trees.</strong> Vignette in&nbsp;<i>Les Beautés de&nbsp;l’Opéra</i>, 1845. University of&nbsp;Toronto copy, Internet Archive.</p>
+    <ul class="veil-plate-index">
+      <li><b>Salle Le&nbsp;Peletier</b><span>1841 theatre plan &amp;&nbsp;6&nbsp;rooms</span></li>
+      <li><b>Primary sources</b><span>Libretto, press &amp;&nbsp;1841&nbsp;score</span></li>
+      <li><b>Versions &amp;&nbsp;stage</b><span>From 1841 to&nbsp;modern stagings</span></li>
+    </ul>
+  `;
+  gate.appendChild(plate);
 
-  const skipBtn = document.createElement('button');
-  skipBtn.type = 'button';
-  skipBtn.className = 'veil-skip';
-  skipBtn.textContent = 'Skip';
-  gate.appendChild(skipBtn);
-
-  const dialWrap = document.createElement('div');
-  dialWrap.className = 'veil-dial-wrap';
-  dialWrap.innerHTML =
-    '<span class="veil-dial-label">Optical lens · scroll or pick a layer of\u00a0the\u00a01841\u00a0premiere</span>' +
-    '<div class="veil-dial" role="group" aria-label="Optical focal layer">' +
-    '<button type="button" data-layer="0" aria-pressed="true">Act\u00a0II · Glade</button>' +
-    '<button type="button" data-layer="1" aria-pressed="false">1888 · Machinery</button>' +
-    '<button type="button" data-layer="2" aria-pressed="false">Act\u00a0I · Village</button>' +
-    '</div>';
-  gate.appendChild(dialWrap);
-  const dial = dialWrap.querySelector('.veil-dial');
-
-  const canvas = bg.querySelector('canvas.veil-cv');
+  const canvas = plate.querySelector('canvas.veil-plate-cv');
   const tier = getTier();
   let disposed = false;
   let rafId = 0;
@@ -316,68 +151,21 @@ export function mountVeil({ gate }) {
   let textures = [];
   let prog = null;
   let quadVao = null;
-  let onDoneCb = null;
   let finishing = false;
 
   const state = {
     hasPointer: false,
-    targetX: 0.62,
-    targetY: 0.50,
-    x: 0.62,
-    y: 0.50,
-    targetLayer: 0,
-    layer: 0,
-    entering: false,
-    expand: 0,
+    tx: 0,
+    ty: 0,
+    x: 0,
+    y: 0,
   };
 
-  function setLayer(n) {
-    state.targetLayer = clamp(n, 0, 2);
-    dial.querySelectorAll('button').forEach((b) =>
-      b.setAttribute('aria-pressed', String(Number(b.dataset.layer) === state.targetLayer)));
-  }
-
-  dial.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-layer]');
-    if (btn) setLayer(Number(btn.dataset.layer));
-  });
-
-  function finishNow(fast = false) {
-    if (finishing) return;
-    finishing = true;
-    gate.classList.add(fast ? 'veil-skip-out' : 'veil-fade');
-    setTimeout(() => {
-      dispose();
-      if (onDoneCb) onDoneCb();
-    }, fast ? 260 : 520);
-  }
-
   function onPointerMove(e) {
-    if (state.entering) return;
     if (e.pointerType === 'touch') return;
     state.hasPointer = true;
-    state.targetX = clamp(e.clientX / Math.max(window.innerWidth, 1), 0, 1);
-    state.targetY = clamp(1.0 - e.clientY / Math.max(window.innerHeight, 1), 0, 1);
-  }
-
-  function onKeyDown(e) {
-    if (state.entering && e.key === 'Escape') {
-      e.preventDefault();
-      finishNow(true);
-    }
-  }
-
-  function onSkipClick() {
-    if (state.entering) finishNow(true);
-  }
-
-  let wheelLock = 0;
-  function onWheel(e) {
-    if (state.entering) return;
-    const now = performance.now();
-    if (now - wheelLock < 280 || Math.abs(e.deltaY) < 16) return;
-    wheelLock = now;
-    setLayer((state.targetLayer + (e.deltaY > 0 ? 1 : 2)) % 3);
+    state.tx = clamp((e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1, -1, 1);
+    state.ty = clamp(-((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1), -1, 1);
   }
 
   let paused = document.hidden;
@@ -388,23 +176,17 @@ export function mountVeil({ gate }) {
   }
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('wheel', onWheel, { passive: true });
   document.addEventListener('visibilitychange', onVis);
-  skipBtn.addEventListener('click', onSkipClick);
 
-  let resizeHandler = null;
+  let resizeObs = null;
 
   function dispose() {
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(rafId);
     window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('keydown', onKeyDown);
-    window.removeEventListener('wheel', onWheel);
     document.removeEventListener('visibilitychange', onVis);
-    skipBtn.removeEventListener('click', onSkipClick);
-    if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+    if (resizeObs) resizeObs.disconnect();
     if (gl) {
       textures.forEach((t) => gl.deleteTexture(t));
       if (quadVao) gl.deleteVertexArray(quadVao);
@@ -415,78 +197,45 @@ export function mountVeil({ gate }) {
     }
   }
 
-  // Boot WebGL2 asynchronously (never blocks gate controls)
+  // Boot quiet depth-parallax plate asynchronously (static <img> fallback is already visible on first paint)
   (async () => {
     if (tier === 'reduced') return;
-    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) return;
 
     const isLight = tier === 'light';
-    let dprCap = tier === 'full' ? 1.5 : tier === 'balanced' ? 1.25 : 1.0;
+    const dprCap = tier === 'full' ? 1.5 : 1.0;
 
     try {
-      const [planData, gladeImg, gladeDep, machImg, villImg, villDep] = await Promise.all([
-        fetch('js/plan-lines.json').then((r) => r.json()),
+      const [imgTex, depTex] = await Promise.all([
         loadTex(gl, 'assets/acts/act-wilis-glade-1845.webp'),
         loadTex(gl, isLight ? 'assets/acts/act-wilis-glade-1845-depth.webp' : 'assets/acts/act-wilis-glade-1845-depth-hq.webp'),
-        loadTex(gl, 'assets/media/bs-section.webp'),
-        loadTex(gl, 'assets/acts/act-village-1845.webp'),
-        loadTex(gl, isLight ? 'assets/acts/act-village-1845-depth.webp' : 'assets/acts/act-village-1845-depth-hq.webp'),
       ]);
       if (disposed) return;
 
-      prog = createProgram(gl, QUAD_VS, LENS_FS);
+      prog = createProgram(gl, QUAD_VS, PLATE_FS);
       quadVao = gl.createVertexArray();
+      textures = [imgTex, depTex];
 
-      const planTex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, planTex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-      textures = [planTex, gladeImg.tex, gladeDep.tex, machImg.tex, villImg.tex, villDep.tex];
-      const planOff = document.createElement('canvas');
-
-      const resize = () => {
+      const syncSize = () => {
         if (disposed || !gl) return;
+        const rect = canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
-        const cssW = Math.max(1, window.innerWidth);
-        const cssH = Math.max(1, window.innerHeight);
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
         gl.viewport(0, 0, canvas.width, canvas.height);
-        renderPlanBox(planOff, planData, cssW, cssH, dpr);
-        gl.bindTexture(gl.TEXTURE_2D, planTex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, planOff);
       };
-      resizeHandler = resize;
-      resize();
-      window.addEventListener('resize', resize);
+      syncSize();
+      resizeObs = new ResizeObserver(syncSize);
+      resizeObs.observe(canvas);
 
-      const u = {
-        res: gl.getUniformLocation(prog, 'uRes'),
-        minDim: gl.getUniformLocation(prog, 'uMinDim'),
-        lens: gl.getUniformLocation(prog, 'uLens'),
-        radius: gl.getUniformLocation(prog, 'uRadius'),
-        layer: gl.getUniformLocation(prog, 'uLayer'),
-        expand: gl.getUniformLocation(prog, 'uExpand'),
-        lightMode: gl.getUniformLocation(prog, 'uLightMode'),
-        aspects: gl.getUniformLocation(prog, 'uAspects'),
-        planTex: gl.getUniformLocation(prog, 'uPlanTex'),
-        gladeTex: gl.getUniformLocation(prog, 'uGladeTex'),
-        gladeDepth: gl.getUniformLocation(prog, 'uGladeDepth'),
-        machTex: gl.getUniformLocation(prog, 'uMachTex'),
-        villTex: gl.getUniformLocation(prog, 'uVillTex'),
-        villDepth: gl.getUniformLocation(prog, 'uVillDepth'),
-      };
+      const uImg = gl.getUniformLocation(prog, 'uImgTex');
+      const uDep = gl.getUniformLocation(prog, 'uDepthTex');
+      const uTilt = gl.getUniformLocation(prog, 'uTilt');
+      const uLight = gl.getUniformLocation(prog, 'uLightMode');
 
       let t = 0;
       let first = false;
-      let wdFrames = 0;
-      let wdSum = 0;
-      let lightModeVal = isLight ? 1.0 : 0.0;
       lastNow = performance.now();
 
       const frame = (now) => {
@@ -494,89 +243,48 @@ export function mountVeil({ gate }) {
         rafId = requestAnimationFrame(frame);
         if (paused) return;
 
-        const rawMs = now - lastNow;
+        const dt = clamp((now - lastNow) / 1000, 0.001, 0.033);
         lastNow = now;
-        const dt = clamp(rawMs / 1000, 0.001, 0.033);
         t += dt;
 
-        // 60-frame watchdog: step down DPR first, then enable lightMode single-tap shader
-        if (first && wdFrames < 60) {
-          wdFrames++;
-          wdSum += rawMs;
-          if (wdFrames === 60 && wdSum / 60 > 24) {
-            if (dprCap > 1.0) {
-              dprCap = 1.0;
-              resize();
-              wdFrames = 0;
-              wdSum = 0;
-            } else {
-              lightModeVal = 1.0;
-            }
-          }
-        }
-
         if (!state.hasPointer) {
-          state.targetX = 0.73 + Math.sin(t * 0.42) * 0.10;
-          state.targetY = 0.50 + Math.cos(t * 0.56) * 0.12;
+          state.tx = Math.sin(t * 0.34) * 0.42;
+          state.ty = Math.cos(t * 0.26) * 0.28;
         }
 
-        const follow = 1 - Math.exp(-10.0 * dt);
-        state.x += (state.targetX - state.x) * follow;
-        state.y += (state.targetY - state.y) * follow;
-        state.layer += (state.targetLayer - state.layer) * (1 - Math.exp(-8.5 * dt));
-
-        if (state.entering) {
-          state.expand = Math.min(1, state.expand + dt * 0.78);
-          if (state.expand >= 0.96 && !finishing) {
-            finishNow(false);
-          }
-        }
-
-        const w = canvas.width;
-        const h = canvas.height;
-        const minDim = Math.min(w, h);
-        const radiusVmin = w < h ? 0.28 : 0.22;
+        const follow = 1 - Math.exp(-5.5 * dt);
+        state.x += (state.tx - state.x) * follow;
+        state.y += (state.ty - state.y) * follow;
 
         gl.useProgram(prog);
-        gl.uniform2f(u.res, w, h);
-        gl.uniform1f(u.minDim, minDim);
-        gl.uniform2f(u.lens, state.x, state.y);
-        gl.uniform1f(u.radius, radiusVmin);
-        gl.uniform1f(u.layer, state.layer);
-        gl.uniform1f(u.expand, state.expand);
-        gl.uniform1f(u.lightMode, lightModeVal);
-        gl.uniform3f(u.aspects, gladeImg.aspect, machImg.aspect, villImg.aspect);
-
-        const bind = (unit, tex, loc) => {
-          gl.activeTexture(gl.TEXTURE0 + unit);
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.uniform1i(loc, unit);
-        };
-        bind(0, planTex, u.planTex);
-        bind(1, gladeImg.tex, u.gladeTex);
-        bind(2, gladeDep.tex, u.gladeDepth);
-        bind(3, machImg.tex, u.machTex);
-        bind(4, villImg.tex, u.villTex);
-        bind(5, villDep.tex, u.villDepth);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, imgTex);
+        gl.uniform1i(uImg, 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, depTex);
+        gl.uniform1i(uDep, 1);
+        gl.uniform2f(uTilt, state.x, state.y);
+        gl.uniform1f(uLight, isLight ? 1.0 : 0.0);
 
         gl.bindVertexArray(quadVao);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
         if (!first) {
           first = true;
-          gate.classList.add('gl-ready');
+          plate.classList.add('gl-ready');
         }
       };
 
       rafId = requestAnimationFrame(frame);
     } catch {
-      // Static fallback stays visible; gate always works
+      // Static archival <img> fallback stays visible
     }
   })();
 
   return {
     enter({ sound, onDone }) {
-      onDoneCb = onDone;
+      if (finishing) return;
+      finishing = true;
       if (sound === 'on') {
         loadSound()
           .then((S) => {
@@ -587,17 +295,18 @@ export function mountVeil({ gate }) {
           .catch(() => {});
       }
 
-      if (tier === 'reduced' || !gl) {
-        finishNow(true);
+      if (tier === 'reduced') {
+        gate.classList.add('veil-skip-out');
+        setTimeout(() => { dispose(); if (onDone) onDone(); }, 60);
         return;
       }
 
-      state.entering = true;
       gate.classList.add('entering');
-      // Click anywhere during handoff skips cleanly within 260 ms
-      gate.addEventListener('click', () => finishNow(true), { once: true });
-      // Safety ceiling so entry never stalls even if rAF is throttled
-      setTimeout(() => finishNow(false), 2100);
+      setTimeout(() => gate.classList.add('veil-fade'), 140);
+      setTimeout(() => {
+        dispose();
+        if (onDone) onDone();
+      }, 760);
     },
     dispose,
   };

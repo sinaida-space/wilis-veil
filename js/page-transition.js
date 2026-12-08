@@ -1,7 +1,6 @@
-// Wili's Veil — Performance-tier-aware theatrical page-to-page transitions for the shell iframe.
-// full: 12 Swiss flying stage flats with destination chapter gaslight accent.
-// balanced: single smooth theatrical veil wipe.
-// light: fast GPU-cheap opacity crossfade on the iframe.
+// Wili's Veil — Refined Editorial Page-to-Page Transitions (Tier-Aware).
+// full / balanced: whisper-thin 2 px chapter gaslight rule under the header + serene 10 px plate settle on the iframe.
+// light: fast 200 ms opacity crossfade on the iframe.
 // prefers-reduced-motion: instant cut.
 
 function getTier() {
@@ -13,59 +12,42 @@ function getTier() {
 }
 
 export function createPageTransition(frame) {
-  let overlay = null;
-  let builtTier = null;
+  let rule = null;
   let swapTimer = 0;
   let revealTimer = 0;
   let safetyTimer = 0;
   let waitingLoad = false;
   let readyToReveal = false;
-  let loadedDuringCover = false;
+  let loadedEarly = false;
 
-  function ensureOverlay(tier) {
-    if (overlay && builtTier === tier) return overlay;
-    if (overlay) overlay.remove();
-    builtTier = tier;
-    overlay = document.createElement('div');
-    overlay.className = `wv-stage-tr tier-${tier}`;
-    overlay.setAttribute('aria-hidden', 'true');
-
-    if (tier === 'full') {
-      for (let i = 0; i < 12; i++) {
-        const flat = document.createElement('div');
-        flat.className = 'wv-flat';
-        flat.style.transitionDelay = `${i * 18}ms`;
-        overlay.appendChild(flat);
-      }
-    } else if (tier === 'balanced') {
-      const sheet = document.createElement('div');
-      sheet.className = 'wv-veil-sheet';
-      overlay.appendChild(sheet);
-    }
-
-    document.body.appendChild(overlay);
-    return overlay;
+  function ensureRule() {
+    if (rule) return rule;
+    rule = document.createElement('div');
+    rule.className = 'wv-stage-rule';
+    rule.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(rule);
+    return rule;
   }
 
-  function liftNow() {
+  function revealNow() {
     waitingLoad = false;
     readyToReveal = false;
-    loadedDuringCover = false;
+    loadedEarly = false;
     clearTimeout(revealTimer);
     clearTimeout(safetyTimer);
-    if (frame) frame.classList.remove('wv-fading');
-    if (overlay) {
-      overlay.classList.remove('in');
-      overlay.classList.add('out');
+    if (frame) frame.classList.remove('wv-out');
+    if (rule) {
+      rule.classList.remove('run');
+      rule.classList.add('done');
     }
   }
 
   function onFrameLoaded() {
     if (!waitingLoad) return;
     if (readyToReveal) {
-      liftNow();
+      revealNow();
     } else {
-      loadedDuringCover = true;
+      loadedEarly = true;
     }
   }
 
@@ -80,44 +62,36 @@ export function createPageTransition(frame) {
       return;
     }
 
-    if (tier === 'light') {
-      frame.classList.add('wv-fade-swap', 'wv-fading');
-      waitingLoad = true;
-      readyToReveal = false;
-      loadedDuringCover = false;
-      swapTimer = setTimeout(() => {
-        doSwap();
-        revealTimer = setTimeout(() => {
-          readyToReveal = true;
-          if (loadedDuringCover) liftNow();
-        }, 160);
-        safetyTimer = setTimeout(liftNow, 950);
-      }, 200);
-      return;
+    const isLight = tier === 'light';
+    frame.classList.remove('wv-tr-editorial', 'wv-tr-light');
+    frame.classList.add(isLight ? 'wv-tr-light' : 'wv-tr-editorial');
+
+    if (!isLight) {
+      const r = ensureRule();
+      r.style.setProperty('--tr-tint', tintVar || 'var(--paper, #cfccc5)');
+      r.classList.remove('done', 'run');
+      void r.offsetWidth;
+      r.classList.add('run');
     }
 
-    const el = ensureOverlay(tier);
-    el.style.setProperty('--tr-tint', tintVar || 'var(--paper, #cfccc5)');
-    el.classList.remove('out');
-    void el.offsetWidth;
-    el.classList.add('in');
+    void frame.offsetWidth;
+    frame.classList.add('wv-out');
 
     waitingLoad = true;
     readyToReveal = false;
-    loadedDuringCover = false;
+    loadedEarly = false;
 
-    // Wait for flats/sheet to fully cover the stage before swapping iframe, then hold a brief theatrical beat
-    const coverMs = tier === 'full' ? 460 : 340;
-    const minBeatMs = tier === 'full' ? 140 : 100;
+    const fadeOutMs = isLight ? 160 : 240;
+    const minHoldMs = isLight ? 60 : 90;
 
     swapTimer = setTimeout(() => {
       doSwap();
       revealTimer = setTimeout(() => {
         readyToReveal = true;
-        if (loadedDuringCover) liftNow();
-      }, minBeatMs);
-      safetyTimer = setTimeout(liftNow, 1300);
-    }, coverMs);
+        if (loadedEarly) revealNow();
+      }, minHoldMs);
+      safetyTimer = setTimeout(revealNow, 1000);
+    }, fadeOutMs);
   }
 
   return { run, onFrameLoaded };
