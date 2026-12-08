@@ -64,6 +64,7 @@
     <div class="gate-welcome">
       <p class="gate-kicker">Paris Opéra · 28&nbsp;June&nbsp;1841</p>
       <p id="gate-line" class="gate-line">An&nbsp;interactive guide to&nbsp;Giselle, drawn from published&nbsp;sources.</p>
+      <p class="gate-about"><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
     <fieldset class="choice">
       <legend>Choose how to&nbsp;enter</legend>
@@ -77,9 +78,8 @@
       <p id="go-hint" class="go-hint" aria-live="polite"></p>
     </div>
     <footer class="gate-foot">
-      <span class="gate-privacy">No&nbsp;cookies. <a href="privacy.html">Privacy</a></span>
-      <a class="gate-text" href="text.html">Plain&nbsp;text</a>
-      <span class="gate-contact"><a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></span>
+      <p class="gate-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a class="gate-text" href="text.html">Read as&nbsp;plain&nbsp;text</a></p>
+      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen. Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
     </footer>
   </div>
 </div>`;

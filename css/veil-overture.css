@@ -77,7 +77,7 @@
   pointer-events: none;
 }
 
-/* Vertical spine title: exact match to .gx[data-v="a"] .gx-word (text-orientation: sideways fixes apostrophe!) */
+/* Vertical spine title: exact match to .gx[data-v="a"] .gx-word with interactive smoke + magnetic hover */
 .gate.gate-veil .gate-title {
   grid-column: 1 / 3;
   grid-row: 1 / 5;
@@ -93,8 +93,17 @@
   font-weight: 800;
   letter-spacing: -0.055em;
   color: var(--paper, #cfccc5);
-  pointer-events: none;
-  transition: opacity 550ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  pointer-events: auto;
+  cursor: default;
+  transition: opacity 0.85s var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              text-shadow 0.85s var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              translate 0.55s var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil .gate-title.smoking {
+  filter: url(#veil-smoke);
+  opacity: 0.92;
+  text-shadow: 0 0 18px rgba(143, 165, 194, 0.26);
 }
 
 /* Asymmetric top-right Swiss editorial statement (exact column alignment with #ov .gx-main) */
@@ -130,6 +139,17 @@
   letter-spacing: -0.028em;
   color: var(--paper, #cfccc5);
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92);
+}
+
+.gate.gate-veil .gate-about {
+  margin: 14px 0 0;
+  max-width: 48ch;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--silver, #a29f99);
+  text-wrap: pretty;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
 }
 
 /* Sound / Silence choice: aligned cleanly on columns 7–13 with explicit heading & subtitles */
@@ -240,16 +260,16 @@
   clip-path: inset(50%);
 }
 
-/* Quiet single-line footer on columns 7–13 */
+/* Quiet editorial footer on columns 7–13 */
 .gate.gate-veil .gate-foot {
   grid-column: 7 / 13;
   grid-row: 4;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 58ch;
   font-size: 12px;
-  line-height: 16px;
+  line-height: 17px;
   color: var(--grey, #7d7a75);
   pointer-events: auto;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
@@ -257,22 +277,31 @@
 }
 
 .gate.gate-veil .gate-foot .gate-privacy,
-.gate.gate-veil .gate-foot .gate-text,
 .gate.gate-veil .gate-foot .gate-contact {
   margin: 0;
   padding: 0;
-  min-height: 0;
+  max-width: none;
   flex: none;
   font-size: inherit;
   line-height: inherit;
   color: inherit;
-  text-decoration: none;
+  text-wrap: pretty;
+}
+
+.gate.gate-veil .gate-foot .gate-text {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  display: inline;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .gate.gate-veil .gate-foot a {
   color: var(--silver, #a29f99);
-  text-decoration: none;
-  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 2px 0;
   transition: color 0.25s;
 }
 

@@ -422,6 +422,55 @@ export function mountVeil({ gate }) {
 
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
+
+  // Attach site-wide logo hover motion + #veil-smoke turbulence onto #gate-title (matches .gx-word in nav-g.js)
+  const titleEl = gate.querySelector('#gate-title');
+  let smokeRaf = 0;
+  if (titleEl && tier !== 'reduced') {
+    const turb = document.getElementById('veil-smoke-turb');
+    const disp = document.getElementById('veil-smoke-disp');
+    const blur = document.getElementById('veil-smoke-blur');
+    let smokeTarget = 0, smokeAmt = 0, smokeLast = 0, smokePhase = 0;
+    const stepSmoke = (now) => {
+      smokeRaf = 0;
+      if (disposed) return;
+      const dt = smokeLast ? Math.min(0.05, (now - smokeLast) * 0.001) : 0.016;
+      smokeLast = now;
+      const rate = smokeTarget > smokeAmt ? 10.5 : 1.65;
+      smokeAmt += (smokeTarget - smokeAmt) * (1 - Math.exp(-rate * dt));
+      smokePhase += dt;
+      if (smokeAmt < 0.003 && smokeTarget === 0) {
+        smokeAmt = 0;
+        titleEl.classList.remove('smoking');
+        if (disp) disp.setAttribute('scale', '0');
+        if (blur) blur.setAttribute('stdDeviation', '0');
+        return;
+      }
+      if (turb && disp && blur) {
+        titleEl.classList.add('smoking');
+        const fx = (0.018 + 0.004 * Math.sin(smokePhase * 0.85)).toFixed(4);
+        const fy = (0.044 + 0.010 * Math.cos(smokePhase * 1.1)).toFixed(4);
+        turb.setAttribute('baseFrequency', `${fx} ${fy}`);
+        disp.setAttribute('scale', (smokeAmt * 12.5).toFixed(1));
+        blur.setAttribute('stdDeviation', (smokeAmt * 1.05).toFixed(2));
+      }
+      smokeRaf = requestAnimationFrame(stepSmoke);
+    };
+    const wakeSmoke = () => { if (!smokeRaf) { smokeLast = 0; smokeRaf = requestAnimationFrame(stepSmoke); } };
+    titleEl.addEventListener('pointerenter', () => { smokeTarget = 1; wakeSmoke(); });
+    titleEl.addEventListener('pointermove', (e) => {
+      const r = titleEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      titleEl.style.translate = `${(dx * 10).toFixed(1)}px ${(dy * 14).toFixed(1)}px`;
+    }, { passive: true });
+    titleEl.addEventListener('pointerleave', () => {
+      smokeTarget = 0;
+      titleEl.style.translate = '';
+      wakeSmoke();
+    });
+  }
   let disposed = false;
   let rafId = 0;
   let gl = null;
@@ -486,6 +535,7 @@ export function mountVeil({ gate }) {
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(rafId);
+    cancelAnimationFrame(smokeRaf);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('visibilitychange', onVis);
