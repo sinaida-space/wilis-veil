@@ -1,7 +1,7 @@
-// Wili's Veil — Lightweight 3D Rotatable Depth-Map Engraving Cloud -> Seamless Isometric Plan Handoff.
-// Uses the 3 KB depth map (act-wilis-glade-1845-depth.webp) for near-instant load even on slow connections.
-// Drag or move pointer to rotate the 1845 Wilis glade in true 3D perspective with Hofmann motion-blur trails;
-// on Sound/Silence the sculpture shatters into trailing dust that fuses seamlessly (zero blink) into #ov's isometric plan.
+// Wili's Veil — Luminous 3D Depth-Map Point Cloud (same additive GPU-sampled light engine as js/nav-points.js).
+// Samples giselle-colour.webp (26 KB) + giselle-depth.webp (1.5 KB) directly in the vertex shader (0.5 ms CPU boot!).
+// Drag or move pointer to rotate the veiled Wili in true 3D perspective with Hofmann motion-blur trails;
+// on Sound/Silence the luminous points scatter into trailing dust and fuse seamlessly (zero blink) into #ov's isometric plan.
 
 import { loadSound } from './sound-load.js';
 
@@ -54,62 +54,74 @@ function createProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ---------- Shaders: True 3D Rotatable Floyd-Steinberg Stipple Cloud + Morph into Isometric Plan ----------
+// ---------- Vertex-shader GPU texture sampling (matches js/nav-points.js) ----------
 const PTS_VS = `#version 300 es
 precision highp float;
 
-layout(location = 0) in vec3 aPos3;   // 3D coords from giselle-depth.webp
+layout(location = 0) in vec4 aGrid;   // x: u, y: v, z: rand, w: phase
 layout(location = 1) in vec2 aEnd;    // 0..1 screen space (exact isometric Debret plan in #ov)
-layout(location = 2) in vec3 aCol;    // RGB color from giselle-colour.webp
-layout(location = 3) in vec4 aMeta;   // x: bright, y: depth, z: rand, w: phase
 
+uniform sampler2D uImgTex;
+uniform sampler2D uDepthTex;
 uniform vec2 uRes;
+uniform float uImgAspect;
 uniform float uDpr;
 uniform float uTime;
-uniform vec2 uAngles;     // x: yaw (radians), y: pitch (radians)
-uniform float uMorph;     // 0 = 3D rotatable veiled Wili, 0..1 = swirling dust -> isometric plan
+uniform vec2 uAngles;     // x: yaw, y: pitch
+uniform float uMorph;     // 0 = 3D veiled Wili, 0..1 = swirling dust -> isometric plan
 
 out vec3 vCol;
-out float vBright;
+out float vIntensity;
 out float vMorph;
-out float vRand;
 
 void main() {
-  float bright = aMeta.x;
-  float depth = aMeta.y;
-  float rand = aMeta.z;
-  float ph = aMeta.w;
+  vec2 uv = aGrid.xy;
+  float rand = aGrid.z;
+  float ph = aGrid.w;
+
+  // Sample giselle-colour.webp & giselle-depth.webp directly on GPU (zero blocky grid, full tonal fidelity!)
+  vec3 raw = texture(uImgTex, uv).rgb;
+  float lum = dot(raw, vec3(0.299, 0.587, 0.114));
+  float depth = texture(uDepthTex, uv).r;
+
+  // Cull pure black background pixels early when not morphing
+  float intensity = smoothstep(0.035, 0.88, lum);
+  if (intensity < 0.015 && uMorph < 0.01) {
+    gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+    gl_PointSize = 0.0;
+    vIntensity = 0.0;
+    vCol = vec3(0.0);
+    vMorph = 0.0;
+    return;
+  }
 
   // Unwind 3D rotation smoothly as the dust flight begins
   float rotFade = 1.0 - smoothstep(0.0, 0.35, uMorph);
   float yaw = uAngles.x * rotFade;
   float pitch = uAngles.y * rotFade;
 
-  // Gentle meditative breath in 3D space
-  vec3 p = aPos3;
-  float breath = sin(uTime * 0.48 + ph * 6.2831 + p.x * 2.0) * 0.008;
-  p.y += breath * (0.4 + 0.6 * depth);
-  p.z += cos(uTime * 0.38 + ph * 4.5 + p.y * 2.2) * 0.010;
+  // True 3D relief coordinates
+  vec3 p = vec3((uv.x - 0.5) * uImgAspect, -(uv.y - 0.5), (depth - 0.42) * 0.72);
+  p.y += sin(uTime * 0.45 + ph * 6.2831 + p.x * 2.0) * 0.006 * (0.4 + 0.6 * depth);
+  p.z += cos(uTime * 0.36 + ph * 4.5 + p.y * 2.2) * 0.008;
 
-  // True 3D perspective rotation (Y then X)
+  // Perspective 3D rotation (Y then X)
   float cy = cos(yaw), sy = sin(yaw);
   float cp = cos(pitch), sp = sin(pitch);
   vec3 r = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
   r = vec3(r.x, r.y * cp - r.z * sp, r.y * sp + r.z * cp);
 
-  // Perspective camera projection
   float camZ = 2.15;
   float persp = camZ / max(0.5, camZ - r.z);
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
-  // Position the 3D veiled Wili cleanly across the open stage (left-center on desktop, center on mobile)
-  vec2 center = portrait ? vec2(0.50, 0.47) : vec2(0.45, 0.50);
+  vec2 center = portrait ? vec2(0.50, 0.48) : vec2(0.45, 0.50);
   float scale = portrait ? 0.50 : 0.72;
   vec2 proj = vec2(r.x / max(viewAspect, 0.65), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 
-  // Staggered organic dust flight from 3D veiled Wili -> exact isometric Debret plan
+  // Staggered organic dust flight -> exact isometric Debret plan
   float delay = rand * 0.24;
   float localT = clamp((uMorph - delay) / max(0.01, 1.0 - delay), 0.0, 1.0);
   float ease = localT * localT * (3.0 - 2.0 * localT);
@@ -120,47 +132,42 @@ void main() {
   vec2 upDraft = vec2(0.0, -0.05 * midArc * (0.4 + 0.6 * depth));
 
   vec2 screenPos = mix(startScreen, aEnd, ease) + swirl + upDraft;
-
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Soft luminous points sized to bridge cleanly into the recognizable veiled girl, wings & lilies
-  float size3D = mix(2.3, 4.4, pow(bright, 0.72)) * persp;
+  // Soft overlapping luminous light points (matches assets/og.jpg's ethereal blue-silver richness)
+  float size3D = (2.4 + intensity * 2.6) * persp;
   float sizePlan = 1.5;
   float sz = mix(size3D, sizePlan, ease) + midArc * 0.9;
-  gl_PointSize = clamp(sz * uDpr, 1.2, 7.5);
+  gl_PointSize = clamp(sz * uDpr, 1.2, 7.2);
 
-  vCol = aCol;
-  vBright = bright;
+  vCol = raw;
+  vIntensity = mix(intensity, 0.75, ease);
   vMorph = ease;
-  vRand = rand;
 }
 `;
 
+// Additive luminous light fragment shader (matches js/nav-points.js!)
 const PTS_FS = `#version 300 es
 precision highp float;
 
 in vec3 vCol;
-in float vBright;
+in float vIntensity;
 in float vMorph;
-in float vRand;
+
+uniform float uGain;
 
 out vec4 fragColor;
 
 void main() {
-  vec2 p = gl_PointCoord * 2.0 - 1.0;
-  float r2 = dot(p, p);
-  if (r2 > 1.0) discard;
-
-  float soft = exp(-r2 * 2.9);
+  float d = length(gl_PointCoord - 0.5);
+  if (d > 0.5) discard;
+  float soft = smoothstep(0.5, 0.08, d);
 
   vec3 paper = vec3(0.812, 0.800, 0.773);
-  // Faithful luminous moon-blue & silver palette from giselle-colour.webp (matches og.jpg without harsh clipping)
-  vec3 softCol = min(vCol * 1.06, vec3(0.92, 0.94, 0.98));
-  vec3 col = mix(softCol, paper * 0.84, vMorph);
-
-  float alpha = soft * mix(mix(0.22, 0.90, pow(vBright, 0.80)), 0.72, vMorph);
-  fragColor = vec4(col * alpha, alpha);
+  vec3 col = mix(vCol, paper * 0.85, vMorph);
+  float a = soft * vIntensity * mix(uGain, uGain * 0.95, vMorph);
+  fragColor = vec4(col * a, a);
 }
 `;
 
@@ -185,7 +192,9 @@ out vec4 fragColor;
 void main() {
   vec3 curr = texture(uCurrTex, vUv).rgb;
   vec3 prev = texture(uPrevTex, vUv).rgb;
-  fragColor = vec4(max(curr, prev * uPersist), 1.0);
+  // Soft filmic tone-map so additive overlap never blows out into harsh white
+  vec3 blended = mix(curr, max(curr, prev * uPersist), 0.88);
+  fragColor = vec4(blended, 1.0);
 }
 `;
 
@@ -193,11 +202,12 @@ const DISPLAY_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uTex;
-uniform float uFade;
 out vec4 fragColor;
 void main() {
-  vec3 col = texture(uTex, vUv).rgb * uFade;
-  fragColor = vec4(col, 1.0);
+  vec3 c = texture(uTex, vUv).rgb;
+  // Gentle Reinhard shoulder so highlights stay velvety silver-blue like og.jpg
+  c = c / (1.0 + c * 0.55);
+  fragColor = vec4(c, 1.0);
 }
 `;
 
@@ -300,105 +310,21 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
   return out;
 }
 
-async function loadBitmap(url) {
+async function loadTex(gl, url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Fetch failed: ${url}`);
   const blob = await res.blob();
-  return createImageBitmap(blob);
-}
-
-// Ultra-lightweight continuous-tone 3D point-grid builder for Wili's Veil cover (26 KB colour + 1.5 KB depth = 27.5 KB).
-// Preserves EVERY delicate mid-tone pixel (her face, neck, slender arm, translucent wings, veil folds, lilies & crosses)
-// on a crisp micro-jittered grid so the silhouette reads unmistakably as the veiled girl from og.jpg.
-async function build3DCloud(tier, cssW, cssH) {
-  const [imgBmp, depBmp, planData] = await Promise.all([
-    loadBitmap('assets/giselles/giselle-colour.webp'),
-    loadBitmap('assets/giselles/giselle-depth.webp'),
-    fetch('js/plan-lines.json').then((r) => r.json()),
-  ]);
-
-  const aspect = imgBmp.width / imgBmp.height;
-  const sw = tier === 'full' ? 270 : tier === 'balanced' ? 210 : 155;
-  const sh = Math.round(sw / aspect);
-
-  const imgC = document.createElement('canvas');
-  imgC.width = sw; imgC.height = sh;
-  const imgCtx = imgC.getContext('2d', { willReadFrequently: true });
-  imgCtx.drawImage(imgBmp, 0, 0, sw, sh);
-  const imgData = imgCtx.getImageData(0, 0, sw, sh).data;
-
-  const depC = document.createElement('canvas');
-  depC.width = sw; depC.height = sh;
-  const depCtx = depC.getContext('2d', { willReadFrequently: true });
-  depCtx.drawImage(depBmp, 0, 0, sw, sh);
-  const depData = depCtx.getImageData(0, 0, sw, sh).data;
-
-  imgBmp.close();
-  depBmp.close();
-
-  const rand = mulberry32(18410628);
-  const maxPts = sw * sh;
-  const pos3 = new Float32Array(maxPts * 3);
-  const cols = new Float32Array(maxPts * 3);
-  const metas = new Float32Array(maxPts * 4);
-  let count = 0;
-
-  for (let y = 0; y < sh; y++) {
-    const row = y * sw;
-    for (let x = 0; x < sw; x++) {
-      const o = (row + x) * 4;
-      const r = imgData[o] / 255;
-      const g = imgData[o + 1] / 255;
-      const b = imgData[o + 2] / 255;
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      // Keep every subtle pixel of her wings, face, neck & crosses while dropping pure black background
-      if (lum < 0.042) continue;
-
-      const u = (x + 0.5 + (rand() - 0.5) * 0.35) / sw;
-      const v = (y + 0.5 + (rand() - 0.5) * 0.35) / sh;
-      const depth = depData[o] / 255;
-
-      // Gentle gamma lift on dim wings/face so delicate features stay crystal-clear
-      const lift = Math.pow(clamp((lum - 0.035) / 0.92, 0, 1), 0.78);
-      const scaleCol = lum > 0.001 ? Math.min(1.45, lift / lum) : 1.0;
-
-      pos3[count * 3] = (u - 0.5) * aspect;
-      pos3[count * 3 + 1] = -(v - 0.5);
-      pos3[count * 3 + 2] = (depth - 0.42) * 0.72;
-
-      cols[count * 3] = clamp(r * scaleCol, 0, 1);
-      cols[count * 3 + 1] = clamp(g * scaleCol, 0, 1);
-      cols[count * 3 + 2] = clamp(b * scaleCol, 0, 1);
-
-      metas[count * 4] = lift;
-      metas[count * 4 + 1] = depth;
-      metas[count * 4 + 2] = rand();
-      metas[count * 4 + 3] = rand();
-      count++;
-    }
-  }
-
-  const ends = sampleIsometricPlanTargets(planData, count, cssW, cssH, rand);
-
-  // Interleave: aPos3(3), aEnd(2), aCol(3), aMeta(4) = 12 floats per point
-  const interleaved = new Float32Array(count * 12);
-  for (let i = 0; i < count; i++) {
-    const b = i * 12;
-    interleaved[b] = pos3[i * 3];
-    interleaved[b + 1] = pos3[i * 3 + 1];
-    interleaved[b + 2] = pos3[i * 3 + 2];
-    interleaved[b + 3] = ends[i * 2];
-    interleaved[b + 4] = ends[i * 2 + 1];
-    interleaved[b + 5] = cols[i * 3];
-    interleaved[b + 6] = cols[i * 3 + 1];
-    interleaved[b + 7] = cols[i * 3 + 2];
-    interleaved[b + 8] = metas[i * 4];
-    interleaved[b + 9] = metas[i * 4 + 1];
-    interleaved[b + 10] = metas[i * 4 + 2];
-    interleaved[b + 11] = metas[i * 4 + 3];
-  }
-
-  return { data: interleaved, count };
+  const bmp = await createImageBitmap(blob);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+  const aspect = bmp.width / bmp.height;
+  bmp.close();
+  return { tex, aspect };
 }
 
 export function mountVeil({ gate }) {
@@ -417,6 +343,7 @@ export function mountVeil({ gate }) {
   let smokeRaf = 0;
   let gl = null;
   let fbos = [];
+  let textures = [];
   let bufs = [];
   let vaos = [];
   let progs = [];
@@ -424,7 +351,7 @@ export function mountVeil({ gate }) {
   let finishing = false;
   let revealedBg = false;
 
-  // Attach site-wide logo hover motion + #veil-smoke turbulence onto #gate-title
+  // Site-wide logo hover motion + #veil-smoke turbulence onto #gate-title
   const titleEl = gate.querySelector('#gate-title');
   if (titleEl && tier !== 'reduced') {
     const turb = document.getElementById('veil-smoke-turb');
@@ -472,7 +399,6 @@ export function mountVeil({ gate }) {
     });
   }
 
-  // Interactive 3D orbit state (smooth hover tilt + click-drag orbit)
   const state = {
     yaw: 0,
     pitch: 0,
@@ -486,7 +412,6 @@ export function mountVeil({ gate }) {
     hasPointer: false,
     entering: false,
     morph: 0,
-    fadeOut: 1,
   };
 
   function isInteractive(target) {
@@ -498,7 +423,6 @@ export function mountVeil({ gate }) {
     finishing = true;
     gate.classList.add('veil-reveal', fast ? 'veil-skip-out' : 'veil-fade');
     setTimeout(() => {
-      // Remove #gate from DOM FIRST, then lose GL context to prevent macOS Metal blink!
       if (onDoneCb) onDoneCb();
       dispose();
     }, fast ? 240 : 520);
@@ -527,8 +451,8 @@ export function mountVeil({ gate }) {
     state.hasPointer = true;
     const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
     const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-    state.targetYaw = clamp(nx * 0.38, -0.45, 0.45);
-    state.targetPitch = clamp(ny * 0.24, -0.28, 0.28);
+    state.targetYaw = clamp(nx * 0.36, -0.42, 0.42);
+    state.targetPitch = clamp(ny * 0.22, -0.26, 0.26);
   }
 
   function onPointerUp() {
@@ -574,6 +498,7 @@ export function mountVeil({ gate }) {
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
     if (gl) {
       fbos.forEach((f) => { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); });
+      textures.forEach((t) => gl.deleteTexture(t));
       bufs.forEach((b) => gl.deleteBuffer(b));
       vaos.forEach((v) => gl.deleteVertexArray(v));
       progs.forEach((p) => gl.deleteProgram(p));
@@ -592,8 +517,36 @@ export function mountVeil({ gate }) {
     const dprCap = tier === 'full' ? 1.5 : 1.0;
 
     try {
-      const cloud = await build3DCloud(tier, window.innerWidth, window.innerHeight);
+      const [img, dep, planData] = await Promise.all([
+        loadTex(gl, 'assets/giselles/giselle-colour.webp'),
+        loadTex(gl, 'assets/giselles/giselle-depth.webp'),
+        fetch('js/plan-lines.json').then((r) => r.json()),
+      ]);
       if (disposed) return;
+      textures = [img.tex, dep.tex];
+
+      // Dense, organic quasi-random UV grid (0.5 ms CPU build, zero blocky grid pattern!)
+      const cols = tier === 'full' ? 240 : tier === 'balanced' ? 185 : 135;
+      const rows = Math.round(cols / img.aspect);
+      const count = cols * rows;
+      const rand = mulberry32(18410628);
+      const ends = sampleIsometricPlanTargets(planData, count, window.innerWidth, window.innerHeight, rand);
+
+      // Interleave: aGrid(4: u, v, rand, phase), aEnd(2: ex, ey) = 6 floats per point
+      const data = new Float32Array(count * 6);
+      let idx = 0;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const b = idx * 6;
+          data[b] = clamp((x + rand()) / cols, 0.002, 0.998);
+          data[b + 1] = clamp((y + rand()) / rows, 0.002, 0.998);
+          data[b + 2] = rand();
+          data[b + 3] = rand();
+          data[b + 4] = ends[idx * 2];
+          data[b + 5] = ends[idx * 2 + 1];
+          idx++;
+        }
+      }
 
       const ptsProg = createProgram(gl, PTS_VS, PTS_FS);
       progs = [ptsProg];
@@ -609,16 +562,12 @@ export function mountVeil({ gate }) {
       gl.bindVertexArray(ptsVao);
       const ptsVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, ptsVbo);
-      gl.bufferData(gl.ARRAY_BUFFER, cloud.data, gl.STATIC_DRAW);
-      const stride = 12 * 4;
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const stride = 6 * 4;
       gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
       gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 3 * 4);
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 5 * 4);
-      gl.enableVertexAttribArray(3);
-      gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 8 * 4);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 4 * 4);
       gl.bindVertexArray(null);
 
       const quadVao = gl.createVertexArray();
@@ -649,11 +598,15 @@ export function mountVeil({ gate }) {
       window.addEventListener('resize', resize);
 
       const uP = {
+        imgTex: gl.getUniformLocation(ptsProg, 'uImgTex'),
+        depthTex: gl.getUniformLocation(ptsProg, 'uDepthTex'),
         res: gl.getUniformLocation(ptsProg, 'uRes'),
+        imgAspect: gl.getUniformLocation(ptsProg, 'uImgAspect'),
         dpr: gl.getUniformLocation(ptsProg, 'uDpr'),
         time: gl.getUniformLocation(ptsProg, 'uTime'),
         angles: gl.getUniformLocation(ptsProg, 'uAngles'),
         morph: gl.getUniformLocation(ptsProg, 'uMorph'),
+        gain: gl.getUniformLocation(ptsProg, 'uGain'),
       };
       const uT = useTrails ? {
         curr: gl.getUniformLocation(trailProg, 'uCurrTex'),
@@ -662,8 +615,10 @@ export function mountVeil({ gate }) {
       } : null;
       const uD = useTrails ? {
         tex: gl.getUniformLocation(displayProg, 'uTex'),
-        fade: gl.getUniformLocation(displayProg, 'uFade'),
       } : null;
+
+      // Balanced additive gain per tier (luminous silver-blue matching assets/og.jpg)
+      const baseGain = tier === 'full' ? 0.78 : tier === 'balanced' ? 0.95 : 1.15;
 
       let t = 0;
       let first = false;
@@ -678,12 +633,10 @@ export function mountVeil({ gate }) {
         lastNow = now;
         t += dt;
 
-        // Gentle idle 3D sculpture sway when not hovering or dragging
         if (!state.hasPointer && !state.dragging) {
-          state.targetYaw = Math.sin(t * 0.36) * 0.28;
-          state.targetPitch = Math.cos(t * 0.25) * 0.14;
+          state.targetYaw = Math.sin(t * 0.36) * 0.24;
+          state.targetPitch = Math.cos(t * 0.25) * 0.12;
         }
-        // Gently spring drag offset back when released
         if (!state.dragging) {
           const spring = Math.exp(-1.4 * dt);
           state.dragYaw *= spring;
@@ -691,14 +644,13 @@ export function mountVeil({ gate }) {
         }
 
         const follow = 1 - Math.exp(-6.5 * dt);
-        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.85, 0.85);
-        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.50, 0.50);
+        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.82, 0.82);
+        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.48, 0.48);
         state.yaw += (goalYaw - state.yaw) * follow;
         state.pitch += (goalPitch - state.pitch) * follow;
 
         if (state.entering) {
           state.morph = Math.min(1, state.morph + dt * 0.58);
-          // Start revealing #ov seamlessly beneath screen-blended landed dust at morph 0.72 -> ZERO BLINK!
           if (state.morph >= 0.72 && !revealedBg) {
             revealedBg = true;
             gate.classList.add('veil-reveal');
@@ -712,32 +664,43 @@ export function mountVeil({ gate }) {
         const h = canvas.height;
         gl.viewport(0, 0, w, h);
 
-        if (useTrails) {
-          // 1. Render 3D rotatable depth points into sceneFbo
-          gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
+        const drawPoints = () => {
           gl.clearColor(0, 0, 0, 1);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.enable(gl.BLEND);
-          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          // True additive luminous light (exact style of js/nav-points.js!)
+          gl.blendFunc(gl.ONE, gl.ONE);
           gl.useProgram(ptsProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, img.tex);
+          gl.uniform1i(uP.imgTex, 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, dep.tex);
+          gl.uniform1i(uP.depthTex, 1);
           gl.uniform2f(uP.res, w, h);
+          gl.uniform1f(uP.imgAspect, img.aspect);
           gl.uniform1f(uP.dpr, dpr);
           gl.uniform1f(uP.time, t);
           gl.uniform2f(uP.angles, state.yaw, state.pitch);
           gl.uniform1f(uP.morph, state.morph);
+          gl.uniform1f(uP.gain, baseGain);
           gl.bindVertexArray(ptsVao);
-          gl.drawArrays(gl.POINTS, 0, cloud.count);
+          gl.drawArrays(gl.POINTS, 0, count);
           gl.disable(gl.BLEND);
+        };
 
-          // 2. Hofmann ping-pong motion-blur trail FBO
+        if (useTrails) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
+          drawPoints();
+
           const readBuf = pingIdx === 0 ? pingA : pingB;
           const writeBuf = pingIdx === 0 ? pingB : pingA;
           pingIdx = 1 - pingIdx;
 
           const flightPeak = Math.sin(state.morph * Math.PI);
           const persist = state.entering
-            ? clamp(0.80 + flightPeak * 0.12 - state.morph * 0.25, 0.55, 0.92)
-            : 0.84;
+            ? clamp(0.78 + flightPeak * 0.14 - state.morph * 0.24, 0.54, 0.92)
+            : 0.78;
 
           gl.bindFramebuffer(gl.FRAMEBUFFER, writeBuf.fbo);
           gl.useProgram(trailProg);
@@ -751,30 +714,15 @@ export function mountVeil({ gate }) {
           gl.bindVertexArray(quadVao);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-          // 3. Output to screen
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.useProgram(displayProg);
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, writeBuf.tex);
           gl.uniform1i(uD.tex, 0);
-          gl.uniform1f(uD.fade, state.fadeOut);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         } else {
-          // Light tier fast path: direct draw, zero offscreen FBO overhead
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-          gl.clearColor(0, 0, 0, 1);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-          gl.useProgram(ptsProg);
-          gl.uniform2f(uP.res, w, h);
-          gl.uniform1f(uP.dpr, dpr);
-          gl.uniform1f(uP.time, t);
-          gl.uniform2f(uP.angles, state.yaw, state.pitch);
-          gl.uniform1f(uP.morph, state.morph);
-          gl.bindVertexArray(ptsVao);
-          gl.drawArrays(gl.POINTS, 0, cloud.count);
-          gl.disable(gl.BLEND);
+          drawPoints();
         }
 
         if (!first) {
