@@ -1,8 +1,7 @@
-// Wili's Veil — Motion-Blur Dust Entrance -> Exact Isometric Theatre Plan Handoff.
-// Continues the exact visual language of #ov (js/nav-points.js + js/nav-plan.js):
-// luminous points of light with real ping-pong Hofmann motion-blur trails that drift in the 1845 glade,
-// swirl under the cursor, and on Sound/Silence scatter into trailing dust that gathers directly onto
-// the isometric Debret 1841 theatre plan of #ov underneath.
+// Wili's Veil — Lightweight 3D Rotatable Depth-Map Engraving Cloud -> Seamless Isometric Plan Handoff.
+// Uses the 3 KB depth map (act-wilis-glade-1845-depth.webp) for near-instant load even on slow connections.
+// Drag or move pointer to rotate the 1845 Wilis glade in true 3D perspective with Hofmann motion-blur trails;
+// on Sound/Silence the sculpture shatters into trailing dust that fuses seamlessly (zero blink) into #ov's isometric plan.
 
 import { loadSound } from './sound-load.js';
 
@@ -55,21 +54,19 @@ function createProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ---------- Shaders: Motion-Blur Dust Points + Ping-Pong Hofmann Trail ----------
+// ---------- Shaders: True 3D Rotatable Depth Relief Cloud + Morph into Exact Isometric Plan ----------
 const PTS_VS = `#version 300 es
 precision highp float;
 
-layout(location = 0) in vec2 aStart;  // 0..1 screen space (1845 Wilis glade)
+layout(location = 0) in vec3 aPos3;   // 3D engraving relief coords: x, y, z (from 1845 depth map)
 layout(location = 1) in vec2 aEnd;    // 0..1 screen space (exact isometric Debret plan in #ov)
 layout(location = 2) in vec4 aMeta;   // x: ink, y: depth, z: rand, w: phase
 
 uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
-uniform vec2 uPointer;       // 0..1 screen space
-uniform vec2 uPointerVel;    // screen velocity
-uniform float uPointerOn;    // 0..1
-uniform float uMorph;        // 0 = glade, 0..1 = swirling dust -> isometric plan
+uniform vec2 uAngles;     // x: yaw (radians), y: pitch (radians)
+uniform float uMorph;     // 0 = 3D rotatable engraving, 0..1 = swirling dust -> isometric plan
 
 out float vInk;
 out float vDepth;
@@ -82,48 +79,55 @@ void main() {
   float rand = aMeta.z;
   float ph = aMeta.w;
 
-  // Idle meditative drift: points flow gently in slow theatrical air currents (creating subtle motion blur)
-  float t = uTime;
-  float driftX = sin(t * 0.55 + ph * 6.2831 + aStart.y * 5.0) * 0.0085 + cos(t * 0.34 - aStart.x * 4.2 + ph) * 0.0055;
-  float driftY = cos(t * 0.48 + ph * 4.1 + aStart.x * 4.6) * 0.0075 + sin(t * 0.29 + aStart.y * 3.8) * 0.0045;
-  vec2 startPos = aStart + vec2(driftX, driftY) * mix(0.6, 1.4, depth);
+  // Unwind 3D rotation smoothly as the dust flight begins
+  float rotFade = 1.0 - smoothstep(0.0, 0.35, uMorph);
+  float yaw = uAngles.x * rotFade;
+  float pitch = uAngles.y * rotFade;
 
-  // Subtle depth parallax from pointer
-  vec2 para = (uPointer - 0.5) * (depth - 0.45) * vec2(0.045, 0.032) * (1.0 - uMorph);
-  startPos += para;
+  // Subtle living breath in 3D space
+  vec3 p = aPos3;
+  float breath = sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.012;
+  p.y += breath * (0.4 + 0.6 * depth);
+  p.z += cos(uTime * 0.41 + ph * 4.7 + p.y * 2.6) * 0.014;
 
-  // Pointer gust: nearby points swirl with motion-blur trails like a dancer passing through dust
-  vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
-  vec2 dPtr = (startPos - uPointer) * aspect;
-  float dist = length(dPtr);
-  float gust = uPointerOn * (1.0 - uMorph) * exp(-dist * dist * 24.0);
-  vec2 perp = vec2(-dPtr.y, dPtr.x) / max(dist, 0.001);
-  float velMag = clamp(length(uPointerVel) * 18.0, 0.0, 1.8);
-  startPos += (uPointerVel * 0.9 + perp * (0.018 + velMag * 0.025)) * gust;
+  // True 3D perspective rotation (Y then X)
+  float cy = cos(yaw), sy = sin(yaw);
+  float cp = cos(pitch), sp = sin(pitch);
+  vec3 r = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
+  r = vec3(r.x, r.y * cp - r.z * sp, r.y * sp + r.z * cp);
 
-  // Staggered organic dust flight from glade -> exact isometric Debret plan
-  float delay = rand * 0.26;
+  // Perspective camera projection
+  float camZ = 2.15;
+  float persp = camZ / max(0.5, camZ - r.z);
+  float viewAspect = uRes.x / max(uRes.y, 1.0);
+  bool portrait = viewAspect < 0.85;
+
+  // Position the 3D engraving sculpture cleanly in the open left-center stage (clear of right typography)
+  vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.46, 0.50);
+  float scale = portrait ? 0.54 : 0.46;
+  vec2 proj = vec2(r.x / max(viewAspect, 0.65), r.y) * persp * scale;
+  vec2 startScreen = center + vec2(proj.x, -proj.y);
+
+  // Staggered organic dust flight from 3D sculpture -> exact isometric Debret plan
+  float delay = rand * 0.24;
   float localT = clamp((uMorph - delay) / max(0.01, 1.0 - delay), 0.0, 1.0);
-  // Stage ease-in-out curve
   float ease = localT * localT * (3.0 - 2.0 * localT);
   float midArc = sin(localT * 3.14159265);
 
-  // Swirling dust curl during flight so points visibly become trailing dust before landing on the plan
-  float swirlAng = ph * 6.2831 + localT * 4.2;
-  vec2 swirl = vec2(cos(swirlAng), sin(swirlAng)) * midArc * (0.045 + 0.095 * rand);
-  vec2 upDraft = vec2(0.0, -0.055 * midArc * (0.4 + 0.6 * depth));
+  float swirlAng = ph * 6.2831 + localT * 4.4;
+  vec2 swirl = vec2(cos(swirlAng), sin(swirlAng)) * midArc * (0.04 + 0.09 * rand);
+  vec2 upDraft = vec2(0.0, -0.05 * midArc * (0.4 + 0.6 * depth));
 
-  vec2 pos = mix(startPos, aEnd, ease) + swirl + upDraft;
+  vec2 screenPos = mix(startScreen, aEnd, ease) + swirl + upDraft;
 
-  // Top-down 0..1 -> GL clip space
-  vec2 clip = vec2(pos.x * 2.0 - 1.0, 1.0 - pos.y * 2.0);
+  vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Crisp fine points on the glade, delicate dust sparks in flight, architectural pinpoint when landed on plan
-  float sizeIdle = mix(1.5, 3.1, pow(ink, 0.75)) * mix(0.85, 1.25, depth);
-  float sizePlan = 1.65;
-  float sz = mix(sizeIdle, sizePlan, ease) + midArc * 1.15;
-  gl_PointSize = clamp(sz * uDpr, 1.1, 6.5);
+  // Perspective-scaled point size in 3D, converging to crisp architectural pinpoint on the plan
+  float size3D = mix(1.45, 3.05, pow(ink, 0.72)) * persp * mix(0.85, 1.25, depth);
+  float sizePlan = 1.6;
+  float sz = mix(size3D, sizePlan, ease) + midArc * 1.1;
+  gl_PointSize = clamp(sz * uDpr, 1.1, 6.2);
 
   vInk = ink;
   vDepth = depth;
@@ -147,17 +151,16 @@ void main() {
   float r2 = dot(p, p);
   if (r2 > 1.0) discard;
 
-  float soft = exp(-r2 * 2.8);
+  float soft = exp(-r2 * 2.75);
 
-  // Night palette: --tint-act2 (#8fa5c2) moonlit depth -> --paper (#cfccc5) silver highlights & landed plan
   vec3 moonBlue = vec3(0.561, 0.647, 0.761);
-  vec3 paper = vec3(0.83, 0.82, 0.79);
+  vec3 paper = vec3(0.85, 0.84, 0.81);
 
-  vec3 gladeCol = mix(moonBlue * 0.82, paper, smoothstep(0.18, 0.86, vInk * 0.72 + vDepth * 0.34));
-  vec3 col = mix(gladeCol, paper * 0.88, vMorph);
+  vec3 gladeCol = mix(moonBlue * 0.85, paper, smoothstep(0.16, 0.85, vInk * 0.72 + vDepth * 0.36));
+  vec3 col = mix(gladeCol, paper * 0.90, vMorph);
 
-  float lum = mix(mix(0.62, 1.18, vInk), 0.85, vMorph) * (0.86 + 0.28 * vRand);
-  float alpha = soft * mix(mix(0.32, 0.78, vInk), 0.72, vMorph);
+  float lum = mix(mix(0.66, 1.24, vInk), 0.86, vMorph) * (0.86 + 0.28 * vRand);
+  float alpha = soft * mix(mix(0.36, 0.84, vInk), 0.74, vMorph);
 
   fragColor = vec4(col * lum * alpha, alpha);
 }
@@ -173,20 +176,18 @@ void main() {
 }
 `;
 
-// Real Hofmann motion-blur trail FBO accumulation
 const TRAIL_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uCurrTex;
 uniform sampler2D uPrevTex;
-uniform float uPersist; // 0.82 idle .. 0.91 dust flight -> 0.55 settled on plan
+uniform float uPersist;
 out vec4 fragColor;
 
 void main() {
   vec3 curr = texture(uCurrTex, vUv).rgb;
   vec3 prev = texture(uPrevTex, vUv).rgb;
-  vec3 col = max(curr, prev * uPersist);
-  fragColor = vec4(col, 1.0);
+  fragColor = vec4(max(curr, prev * uPersist), 1.0);
 }
 `;
 
@@ -194,9 +195,11 @@ const DISPLAY_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uTex;
+uniform float uFade;
 out vec4 fragColor;
 void main() {
-  fragColor = vec4(texture(uTex, vUv).rgb, 1.0);
+  vec3 col = texture(uTex, vUv).rgb * uFade;
+  fragColor = vec4(col, 1.0);
 }
 `;
 
@@ -215,7 +218,6 @@ function createFbo(gl, w, h) {
   return { fbo, tex };
 }
 
-// Compute exact on-screen isometric Debret plan points matching js/nav-plan.js!
 function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
   const M = 2;
   const [x0, z0, x1, z1] = planData.box;
@@ -232,7 +234,6 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
   const by0 = Math.min(...corners.map((q) => q[1])), by1 = Math.max(...corners.map((q) => q[1]));
   const bw = bx1 - bx0, bh = by1 - by0;
 
-  // Read live bounding box of #ov .pl-svg (exact pixels of the real plan!) or fallback to #ov's lower-center zone
   let rectLeft = cssW * 0.19;
   let rectTop = cssH * 0.48;
   let rectW = cssW * 0.34;
@@ -257,7 +258,6 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
   const ox = rectLeft + (rectW - bw * sc) * 0.5;
   const oy = rectTop + (rectH - bh * sc) * 0.5;
 
-  // Build weighted list of isometric segments (floor + raised walls)
   const isoSegs = [];
   let totalLen = 0;
   for (const [ax, az, bx, bz, ink] of planData.segs) {
@@ -275,7 +275,6 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
     }
   }
 
-  // Cumulative length sampling
   const out = new Float32Array(count * 2);
   const cdf = new Float32Array(isoSegs.length);
   let acc = 0;
@@ -295,8 +294,8 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
     const t = rand();
     const ix = seg[0] + (seg[2] - seg[0]) * t;
     const iy = seg[1] + (seg[3] - seg[1]) * t;
-    const sx = ox + (ix - bx0) * sc + (rand() - 0.5) * 1.2;
-    const sy = oy + (iy - by0) * sc + (rand() - 0.5) * 1.2;
+    const sx = ox + (ix - bx0) * sc + (rand() - 0.5) * 1.1;
+    const sy = oy + (iy - by0) * sc + (rand() - 0.5) * 1.1;
     out[i * 2] = clamp(sx / Math.max(cssW, 1), 0.01, 0.99);
     out[i * 2 + 1] = clamp(sy / Math.max(cssH, 1), 0.01, 0.99);
   }
@@ -310,16 +309,16 @@ async function loadBitmap(url) {
   return createImageBitmap(blob);
 }
 
-async function buildMorphCloud(tier, cssW, cssH) {
-  const isLight = tier === 'light';
+// Fast, ultra-lightweight builder: always uses the 3 KB depth map + compact 380x235 sample grid (< 6 ms CPU)
+async function build3DCloud(tier, cssW, cssH) {
   const [imgBmp, depBmp, planData] = await Promise.all([
     loadBitmap('assets/acts/act-wilis-glade-1845.webp'),
-    loadBitmap(isLight ? 'assets/acts/act-wilis-glade-1845-depth.webp' : 'assets/acts/act-wilis-glade-1845-depth-hq.webp'),
+    loadBitmap('assets/acts/act-wilis-glade-1845-depth.webp'),
     fetch('js/plan-lines.json').then((r) => r.json()),
   ]);
 
   const imgAspect = imgBmp.width / imgBmp.height;
-  const sw = isLight ? 420 : 720;
+  const sw = tier === 'light' ? 280 : 380;
   const sh = Math.round(sw / imgAspect);
 
   const imgC = document.createElement('canvas');
@@ -337,55 +336,41 @@ async function buildMorphCloud(tier, cssW, cssH) {
   imgBmp.close();
   depBmp.close();
 
-  const maxPts = tier === 'full' ? 38000 : tier === 'balanced' ? 24000 : 14000;
+  const maxPts = tier === 'full' ? 28000 : tier === 'balanced' ? 18000 : 10000;
   const rand = mulberry32(18410628);
-  const stride = isLight ? 2 : 1;
 
   let totalWeight = 0;
-  for (let y = 0; y < sh; y += stride) {
-    for (let x = 0; x < sw; x += stride) {
-      const o = (y * sw + x) * 4;
-      const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
-      const ink = 1.0 - lum;
-      if (ink > 0.12) totalWeight += Math.pow(ink, 0.85);
-    }
+  for (let i = 0; i < sw * sh; i++) {
+    const o = i * 4;
+    const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
+    const ink = 1.0 - lum;
+    if (ink > 0.12) totalWeight += Math.pow(ink, 0.82);
   }
   const acceptScale = totalWeight > 0 ? (maxPts * 0.96) / totalWeight : 0;
 
-  // Layout start positions (framing the 1845 glade gracefully across the stage, slightly left/center so right copy breathes)
-  const viewAspect = cssW / Math.max(cssH, 1);
-  const portrait = viewAspect < 0.85;
-  const starts = new Float32Array(maxPts * 2);
+  const pos3 = new Float32Array(maxPts * 3);
   const metas = new Float32Array(maxPts * 4);
   let count = 0;
 
-  for (let y = 0; y < sh && count < maxPts; y += stride) {
-    for (let x = 0; x < sw && count < maxPts; x += stride) {
+  for (let y = 0; y < sh && count < maxPts; y++) {
+    for (let x = 0; x < sw && count < maxPts; x++) {
       const o = (y * sw + x) * 4;
       const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
       const ink = 1.0 - lum;
       if (ink <= 0.12) continue;
-      if (rand() > Math.pow(ink, 0.85) * acceptScale) continue;
+      if (rand() > Math.pow(ink, 0.82) * acceptScale) continue;
 
-      const u = clamp((x + 0.5 + (rand() - 0.5) * stride) / sw, 0, 1);
-      const v = clamp((y + 0.5 + (rand() - 0.5) * stride) / sh, 0, 1);
+      const u = clamp((x + 0.5 + (rand() - 0.5)) / sw, 0, 1);
+      const v = clamp((y + 0.5 + (rand() - 0.5)) / sh, 0, 1);
+      const depth = depData[o] / 255;
 
-      let sx, sy;
-      if (portrait) {
-        sx = 0.04 + u * 0.92;
-        sy = 0.20 + v * 0.54;
-      } else {
-        // Cover-fit across columns 2..11 with generous dark margin for typography
-        const boxW = 0.78;
-        const boxH = Math.min(0.86, boxW * (viewAspect / imgAspect));
-        sx = 0.14 + u * boxW;
-        sy = 0.50 + (v - 0.5) * boxH;
-      }
+      // True 3D relief volume (foreground Wilis forward +Z, deep moonlit arch -Z)
+      pos3[count * 3] = (u - 0.5) * imgAspect;
+      pos3[count * 3 + 1] = -(v - 0.5);
+      pos3[count * 3 + 2] = (depth - 0.45) * 0.72;
 
-      starts[count * 2] = sx;
-      starts[count * 2 + 1] = sy;
       metas[count * 4] = clamp((ink - 0.08) / 0.82, 0.08, 1.0);
-      metas[count * 4 + 1] = depData[o] / 255;
+      metas[count * 4 + 1] = depth;
       metas[count * 4 + 2] = rand();
       metas[count * 4 + 3] = rand();
       count++;
@@ -394,21 +379,22 @@ async function buildMorphCloud(tier, cssW, cssH) {
 
   const ends = sampleIsometricPlanTargets(planData, count, cssW, cssH, rand);
 
-  // Interleave: aStart(2), aEnd(2), aMeta(4) = 8 floats per point
-  const interleaved = new Float32Array(count * 8);
+  // Interleave: aPos3(3), aEnd(2), aMeta(4) = 9 floats per point
+  const interleaved = new Float32Array(count * 9);
   for (let i = 0; i < count; i++) {
-    const b = i * 8;
-    interleaved[b] = starts[i * 2];
-    interleaved[b + 1] = starts[i * 2 + 1];
-    interleaved[b + 2] = ends[i * 2];
-    interleaved[b + 3] = ends[i * 2 + 1];
-    interleaved[b + 4] = metas[i * 4];
-    interleaved[b + 5] = metas[i * 4 + 1];
-    interleaved[b + 6] = metas[i * 4 + 2];
-    interleaved[b + 7] = metas[i * 4 + 3];
+    const b = i * 9;
+    interleaved[b] = pos3[i * 3];
+    interleaved[b + 1] = pos3[i * 3 + 1];
+    interleaved[b + 2] = pos3[i * 3 + 2];
+    interleaved[b + 3] = ends[i * 2];
+    interleaved[b + 4] = ends[i * 2 + 1];
+    interleaved[b + 5] = metas[i * 4];
+    interleaved[b + 6] = metas[i * 4 + 1];
+    interleaved[b + 7] = metas[i * 4 + 2];
+    interleaved[b + 8] = metas[i * 4 + 3];
   }
 
-  return { data: interleaved, count, planData, rand };
+  return { data: interleaved, count };
 }
 
 export function mountVeil({ gate }) {
@@ -422,10 +408,20 @@ export function mountVeil({ gate }) {
 
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
-
-  // Attach site-wide logo hover motion + #veil-smoke turbulence onto #gate-title (matches .gx-word in nav-g.js)
-  const titleEl = gate.querySelector('#gate-title');
+  let disposed = false;
+  let rafId = 0;
   let smokeRaf = 0;
+  let gl = null;
+  let fbos = [];
+  let bufs = [];
+  let vaos = [];
+  let progs = [];
+  let onDoneCb = null;
+  let finishing = false;
+  let revealedBg = false;
+
+  // Attach site-wide logo hover motion + #veil-smoke turbulence onto #gate-title
+  const titleEl = gate.querySelector('#gate-title');
   if (titleEl && tier !== 'reduced') {
     const turb = document.getElementById('veil-smoke-turb');
     const disp = document.getElementById('veil-smoke-disp');
@@ -471,44 +467,70 @@ export function mountVeil({ gate }) {
       wakeSmoke();
     });
   }
-  let disposed = false;
-  let rafId = 0;
-  let gl = null;
-  let fbos = [];
-  let bufs = [];
-  let vaos = [];
-  let progs = [];
-  let onDoneCb = null;
-  let finishing = false;
 
+  // Interactive 3D orbit state (smooth hover tilt + click-drag orbit)
   const state = {
-    ptrX: 0.48,
-    ptrY: 0.48,
-    prevX: 0.48,
-    prevY: 0.48,
-    targetX: 0.48,
-    targetY: 0.48,
-    ptrOn: 0,
+    yaw: 0,
+    pitch: 0,
+    targetYaw: 0,
+    targetPitch: 0,
+    dragYaw: 0,
+    dragPitch: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
     hasPointer: false,
     entering: false,
     morph: 0,
+    fadeOut: 1,
   };
+
+  function isInteractive(target) {
+    return !!(target && target.closest && target.closest('a, button, label, input, fieldset'));
+  }
 
   function finishNow(fast = false) {
     if (finishing) return;
     finishing = true;
-    gate.classList.add(fast ? 'veil-skip-out' : 'veil-fade');
+    gate.classList.add('veil-reveal', fast ? 'veil-skip-out' : 'veil-fade');
     setTimeout(() => {
-      dispose();
+      // Remove #gate from DOM FIRST, then lose GL context to prevent macOS Metal blink!
       if (onDoneCb) onDoneCb();
-    }, fast ? 260 : 620);
+      dispose();
+    }, fast ? 240 : 520);
+  }
+
+  function onPointerDown(e) {
+    if (state.entering || isInteractive(e.target)) return;
+    state.dragging = true;
+    state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
+    gate.classList.add('dragging');
   }
 
   function onPointerMove(e) {
-    if (state.entering || e.pointerType === 'touch') return;
+    if (state.entering) return;
+    if (state.dragging) {
+      const dx = (e.clientX - state.dragStartX) / Math.max(window.innerWidth, 1);
+      const dy = (e.clientY - state.dragStartY) / Math.max(window.innerHeight, 1);
+      state.dragStartX = e.clientX;
+      state.dragStartY = e.clientY;
+      state.dragYaw = clamp(state.dragYaw + dx * 2.1, -0.78, 0.78);
+      state.dragPitch = clamp(state.dragPitch + dy * 1.4, -0.46, 0.46);
+      return;
+    }
+    if (e.pointerType === 'touch') return;
     state.hasPointer = true;
-    state.targetX = clamp(e.clientX / Math.max(window.innerWidth, 1), 0, 1);
-    state.targetY = clamp(e.clientY / Math.max(window.innerHeight, 1), 0, 1);
+    const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+    const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+    state.targetYaw = clamp(nx * 0.38, -0.45, 0.45);
+    state.targetPitch = clamp(ny * 0.24, -0.28, 0.28);
+  }
+
+  function onPointerUp() {
+    if (!state.dragging) return;
+    state.dragging = false;
+    gate.classList.remove('dragging');
   }
 
   function onKeyDown(e) {
@@ -525,7 +547,10 @@ export function mountVeil({ gate }) {
     if (!paused) lastNow = performance.now();
   }
 
+  gate.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerUp, { passive: true });
   window.addEventListener('keydown', onKeyDown);
   document.addEventListener('visibilitychange', onVis);
 
@@ -536,7 +561,10 @@ export function mountVeil({ gate }) {
     disposed = true;
     cancelAnimationFrame(rafId);
     cancelAnimationFrame(smokeRaf);
+    gate.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
     window.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('visibilitychange', onVis);
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
@@ -553,32 +581,38 @@ export function mountVeil({ gate }) {
 
   (async () => {
     if (tier === 'reduced') return;
-    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) return;
 
+    const useTrails = tier !== 'light';
     const dprCap = tier === 'full' ? 1.5 : 1.0;
 
     try {
-      const cloud = await buildMorphCloud(tier, window.innerWidth, window.innerHeight);
+      const cloud = await build3DCloud(tier, window.innerWidth, window.innerHeight);
       if (disposed) return;
 
       const ptsProg = createProgram(gl, PTS_VS, PTS_FS);
-      const trailProg = createProgram(gl, QUAD_VS, TRAIL_FS);
-      const displayProg = createProgram(gl, QUAD_VS, DISPLAY_FS);
-      progs = [ptsProg, trailProg, displayProg];
+      progs = [ptsProg];
+
+      let trailProg = null, displayProg = null;
+      if (useTrails) {
+        trailProg = createProgram(gl, QUAD_VS, TRAIL_FS);
+        displayProg = createProgram(gl, QUAD_VS, DISPLAY_FS);
+        progs.push(trailProg, displayProg);
+      }
 
       const ptsVao = gl.createVertexArray();
       gl.bindVertexArray(ptsVao);
       const ptsVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, ptsVbo);
       gl.bufferData(gl.ARRAY_BUFFER, cloud.data, gl.STATIC_DRAW);
-      const stride = 8 * 4;
+      const stride = 9 * 4;
       gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, stride, 0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
       gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 2 * 4);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 3 * 4);
       gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 4 * 4);
+      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 5 * 4);
       gl.bindVertexArray(null);
 
       const quadVao = gl.createVertexArray();
@@ -596,11 +630,13 @@ export function mountVeil({ gate }) {
         const h = Math.max(1, Math.round(window.innerHeight * dpr));
         canvas.width = w;
         canvas.height = h;
-        fbos.forEach((f) => { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); });
-        sceneFbo = createFbo(gl, w, h);
-        pingA = createFbo(gl, w, h);
-        pingB = createFbo(gl, w, h);
-        fbos = [sceneFbo, pingA, pingB];
+        if (useTrails) {
+          fbos.forEach((f) => { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); });
+          sceneFbo = createFbo(gl, w, h);
+          pingA = createFbo(gl, w, h);
+          pingB = createFbo(gl, w, h);
+          fbos = [sceneFbo, pingA, pingB];
+        }
       };
       resizeHandler = resize;
       resize();
@@ -610,19 +646,18 @@ export function mountVeil({ gate }) {
         res: gl.getUniformLocation(ptsProg, 'uRes'),
         dpr: gl.getUniformLocation(ptsProg, 'uDpr'),
         time: gl.getUniformLocation(ptsProg, 'uTime'),
-        pointer: gl.getUniformLocation(ptsProg, 'uPointer'),
-        pointerVel: gl.getUniformLocation(ptsProg, 'uPointerVel'),
-        pointerOn: gl.getUniformLocation(ptsProg, 'uPointerOn'),
+        angles: gl.getUniformLocation(ptsProg, 'uAngles'),
         morph: gl.getUniformLocation(ptsProg, 'uMorph'),
       };
-      const uT = {
+      const uT = useTrails ? {
         curr: gl.getUniformLocation(trailProg, 'uCurrTex'),
         prev: gl.getUniformLocation(trailProg, 'uPrevTex'),
         persist: gl.getUniformLocation(trailProg, 'uPersist'),
-      };
-      const uD = {
+      } : null;
+      const uD = useTrails ? {
         tex: gl.getUniformLocation(displayProg, 'uTex'),
-      };
+        fade: gl.getUniformLocation(displayProg, 'uFade'),
+      } : null;
 
       let t = 0;
       let first = false;
@@ -637,23 +672,31 @@ export function mountVeil({ gate }) {
         lastNow = now;
         t += dt;
 
-        if (!state.hasPointer) {
-          state.targetX = 0.46 + Math.sin(t * 0.45) * 0.16;
-          state.targetY = 0.48 + Math.cos(t * 0.33) * 0.14;
+        // Gentle idle 3D sculpture sway when not hovering or dragging
+        if (!state.hasPointer && !state.dragging) {
+          state.targetYaw = Math.sin(t * 0.36) * 0.28;
+          state.targetPitch = Math.cos(t * 0.25) * 0.14;
+        }
+        // Gently spring drag offset back when released
+        if (!state.dragging) {
+          const spring = Math.exp(-1.4 * dt);
+          state.dragYaw *= spring;
+          state.dragPitch *= spring;
         }
 
-        const follow = 1 - Math.exp(-8.5 * dt);
-        state.prevX = state.ptrX;
-        state.prevY = state.ptrY;
-        state.ptrX += (state.targetX - state.ptrX) * follow;
-        state.ptrY += (state.targetY - state.ptrY) * follow;
-        state.ptrOn += ((state.hasPointer ? 1.0 : 0.45) - state.ptrOn) * (1 - Math.exp(-4.0 * dt));
-
-        const vx = state.ptrX - state.prevX;
-        const vy = state.ptrY - state.prevY;
+        const follow = 1 - Math.exp(-6.5 * dt);
+        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.85, 0.85);
+        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.50, 0.50);
+        state.yaw += (goalYaw - state.yaw) * follow;
+        state.pitch += (goalPitch - state.pitch) * follow;
 
         if (state.entering) {
-          state.morph = Math.min(1, state.morph + dt * 0.56); // ~1.8 s meditative dust flight onto the isometric plan
+          state.morph = Math.min(1, state.morph + dt * 0.58);
+          // Start revealing #ov seamlessly beneath screen-blended landed dust at morph 0.72 -> ZERO BLINK!
+          if (state.morph >= 0.72 && !revealedBg) {
+            revealedBg = true;
+            gate.classList.add('veil-reveal');
+          }
           if (state.morph >= 0.99 && !finishing) {
             finishNow(false);
           }
@@ -663,53 +706,70 @@ export function mountVeil({ gate }) {
         const h = canvas.height;
         gl.viewport(0, 0, w, h);
 
-        // 1. Render glowing dust points into sceneFbo
-        gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
-        gl.clearColor(0, 0, 0, 1);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.useProgram(ptsProg);
-        gl.uniform2f(uP.res, w, h);
-        gl.uniform1f(uP.dpr, dpr);
-        gl.uniform1f(uP.time, t);
-        gl.uniform2f(uP.pointer, state.ptrX, state.ptrY);
-        gl.uniform2f(uP.pointerVel, vx, vy);
-        gl.uniform1f(uP.pointerOn, state.ptrOn);
-        gl.uniform1f(uP.morph, state.morph);
-        gl.bindVertexArray(ptsVao);
-        gl.drawArrays(gl.POINTS, 0, cloud.count);
-        gl.disable(gl.BLEND);
+        if (useTrails) {
+          // 1. Render 3D rotatable depth points into sceneFbo
+          gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
+          gl.clearColor(0, 0, 0, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(ptsProg);
+          gl.uniform2f(uP.res, w, h);
+          gl.uniform1f(uP.dpr, dpr);
+          gl.uniform1f(uP.time, t);
+          gl.uniform2f(uP.angles, state.yaw, state.pitch);
+          gl.uniform1f(uP.morph, state.morph);
+          gl.bindVertexArray(ptsVao);
+          gl.drawArrays(gl.POINTS, 0, cloud.count);
+          gl.disable(gl.BLEND);
 
-        // 2. Hofmann ping-pong motion-blur trail FBO (strong dreamy trails while dust flies, crisp settle as it lands on plan)
-        const readBuf = pingIdx === 0 ? pingA : pingB;
-        const writeBuf = pingIdx === 0 ? pingB : pingA;
-        pingIdx = 1 - pingIdx;
+          // 2. Hofmann ping-pong motion-blur trail FBO
+          const readBuf = pingIdx === 0 ? pingA : pingB;
+          const writeBuf = pingIdx === 0 ? pingB : pingA;
+          pingIdx = 1 - pingIdx;
 
-        const flightPeak = Math.sin(state.morph * Math.PI);
-        const persist = state.entering
-          ? clamp(0.82 + flightPeak * 0.11 - state.morph * 0.24, 0.58, 0.93)
-          : 0.85;
+          const flightPeak = Math.sin(state.morph * Math.PI);
+          const persist = state.entering
+            ? clamp(0.80 + flightPeak * 0.12 - state.morph * 0.25, 0.55, 0.92)
+            : 0.84;
 
-        gl.bindFramebuffer(gl.FRAMEBUFFER, writeBuf.fbo);
-        gl.useProgram(trailProg);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, sceneFbo.tex);
-        gl.uniform1i(uT.curr, 0);
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, readBuf.tex);
-        gl.uniform1i(uT.prev, 1);
-        gl.uniform1f(uT.persist, persist);
-        gl.bindVertexArray(quadVao);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, writeBuf.fbo);
+          gl.useProgram(trailProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sceneFbo.tex);
+          gl.uniform1i(uT.curr, 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, readBuf.tex);
+          gl.uniform1i(uT.prev, 1);
+          gl.uniform1f(uT.persist, persist);
+          gl.bindVertexArray(quadVao);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        // 3. Output to screen
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.useProgram(displayProg);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, writeBuf.tex);
-        gl.uniform1i(uD.tex, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+          // 3. Output to screen
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.useProgram(displayProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, writeBuf.tex);
+          gl.uniform1i(uD.tex, 0);
+          gl.uniform1f(uD.fade, state.fadeOut);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        } else {
+          // Light tier fast path: direct draw, zero offscreen FBO overhead
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.clearColor(0, 0, 0, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(ptsProg);
+          gl.uniform2f(uP.res, w, h);
+          gl.uniform1f(uP.dpr, dpr);
+          gl.uniform1f(uP.time, t);
+          gl.uniform2f(uP.angles, state.yaw, state.pitch);
+          gl.uniform1f(uP.morph, state.morph);
+          gl.bindVertexArray(ptsVao);
+          gl.drawArrays(gl.POINTS, 0, cloud.count);
+          gl.disable(gl.BLEND);
+        }
 
         if (!first) {
           first = true;

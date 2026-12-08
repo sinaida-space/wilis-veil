@@ -79,6 +79,7 @@
     <footer class="gate-foot">
       <p class="gate-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a class="gate-text" href="text.html">Read as&nbsp;plain&nbsp;text</a></p>
       <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen. Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="gate-credit">3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.</p>
     </footer>
   </div>
 </div>`;
