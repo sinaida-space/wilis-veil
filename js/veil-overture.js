@@ -54,27 +54,28 @@ function createProgram(gl, vsSrc, fsSrc) {
   return prog;
 }
 
-// ---------- Shaders: True 3D Rotatable Depth Relief Cloud + Morph into Exact Isometric Plan ----------
+// ---------- Shaders: True 3D Rotatable Floyd-Steinberg Stipple Cloud + Morph into Isometric Plan ----------
 const PTS_VS = `#version 300 es
 precision highp float;
 
-layout(location = 0) in vec3 aPos3;   // 3D engraving relief coords: x, y, z (from 1845 depth map)
+layout(location = 0) in vec3 aPos3;   // 3D coords from giselle-depth.webp
 layout(location = 1) in vec2 aEnd;    // 0..1 screen space (exact isometric Debret plan in #ov)
-layout(location = 2) in vec4 aMeta;   // x: ink, y: depth, z: rand, w: phase
+layout(location = 2) in vec3 aCol;    // RGB color from giselle-colour.webp
+layout(location = 3) in vec4 aMeta;   // x: bright, y: depth, z: rand, w: phase
 
 uniform vec2 uRes;
 uniform float uDpr;
 uniform float uTime;
 uniform vec2 uAngles;     // x: yaw (radians), y: pitch (radians)
-uniform float uMorph;     // 0 = 3D rotatable engraving, 0..1 = swirling dust -> isometric plan
+uniform float uMorph;     // 0 = 3D rotatable veiled Wili, 0..1 = swirling dust -> isometric plan
 
-out float vInk;
-out float vDepth;
+out vec3 vCol;
+out float vBright;
 out float vMorph;
 out float vRand;
 
 void main() {
-  float ink = aMeta.x;
+  float bright = aMeta.x;
   float depth = aMeta.y;
   float rand = aMeta.z;
   float ph = aMeta.w;
@@ -84,11 +85,11 @@ void main() {
   float yaw = uAngles.x * rotFade;
   float pitch = uAngles.y * rotFade;
 
-  // Subtle living breath in 3D space
+  // Gentle meditative breath in 3D space
   vec3 p = aPos3;
-  float breath = sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.012;
+  float breath = sin(uTime * 0.48 + ph * 6.2831 + p.x * 2.0) * 0.008;
   p.y += breath * (0.4 + 0.6 * depth);
-  p.z += cos(uTime * 0.41 + ph * 4.7 + p.y * 2.6) * 0.014;
+  p.z += cos(uTime * 0.38 + ph * 4.5 + p.y * 2.2) * 0.010;
 
   // True 3D perspective rotation (Y then X)
   float cy = cos(yaw), sy = sin(yaw);
@@ -102,13 +103,13 @@ void main() {
   float viewAspect = uRes.x / max(uRes.y, 1.0);
   bool portrait = viewAspect < 0.85;
 
-  // Position the iconic 3D Carlotta Grisi ballerina cleanly in the open left-center stage
-  vec2 center = portrait ? vec2(0.50, 0.48) : vec2(0.42, 0.50);
-  float scale = portrait ? 0.62 : 0.74;
+  // Position the 3D veiled Wili cleanly across the open stage (left-center on desktop, center on mobile)
+  vec2 center = portrait ? vec2(0.50, 0.47) : vec2(0.45, 0.50);
+  float scale = portrait ? 0.50 : 0.72;
   vec2 proj = vec2(r.x / max(viewAspect, 0.65), r.y) * persp * scale;
   vec2 startScreen = center + vec2(proj.x, -proj.y);
 
-  // Staggered organic dust flight from 3D sculpture -> exact isometric Debret plan
+  // Staggered organic dust flight from 3D veiled Wili -> exact isometric Debret plan
   float delay = rand * 0.24;
   float localT = clamp((uMorph - delay) / max(0.01, 1.0 - delay), 0.0, 1.0);
   float ease = localT * localT * (3.0 - 2.0 * localT);
@@ -123,14 +124,14 @@ void main() {
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Perspective-scaled point size in 3D, converging to crisp architectural pinpoint on the plan
-  float size3D = mix(1.45, 3.05, pow(ink, 0.72)) * persp * mix(0.85, 1.25, depth);
-  float sizePlan = 1.6;
-  float sz = mix(size3D, sizePlan, ease) + midArc * 1.1;
-  gl_PointSize = clamp(sz * uDpr, 1.1, 6.2);
+  // Razor-fine copperplate stipple dots (uniform crisp grain, zero blobby static)
+  float size3D = mix(1.45, 2.25, bright) * persp;
+  float sizePlan = 1.55;
+  float sz = mix(size3D, sizePlan, ease) + midArc * 1.0;
+  gl_PointSize = clamp(sz * uDpr, 1.15, 5.2);
 
-  vInk = ink;
-  vDepth = depth;
+  vCol = aCol;
+  vBright = bright;
   vMorph = ease;
   vRand = rand;
 }
@@ -139,8 +140,8 @@ void main() {
 const PTS_FS = `#version 300 es
 precision highp float;
 
-in float vInk;
-in float vDepth;
+in vec3 vCol;
+in float vBright;
 in float vMorph;
 in float vRand;
 
@@ -151,18 +152,14 @@ void main() {
   float r2 = dot(p, p);
   if (r2 > 1.0) discard;
 
-  float soft = exp(-r2 * 2.75);
+  float soft = exp(-r2 * 2.9);
 
-  vec3 moonBlue = vec3(0.561, 0.647, 0.761);
-  vec3 paper = vec3(0.85, 0.84, 0.81);
+  vec3 paper = vec3(0.84, 0.83, 0.80);
+  // Keep the veiled Wili's authentic luminous moon-blue & silver palette, resolving to paper on the landed plan
+  vec3 col = mix(vCol * 1.12, paper * 0.90, vMorph);
 
-  vec3 gladeCol = mix(moonBlue * 0.85, paper, smoothstep(0.16, 0.85, vInk * 0.72 + vDepth * 0.36));
-  vec3 col = mix(gladeCol, paper * 0.90, vMorph);
-
-  float lum = mix(mix(0.66, 1.24, vInk), 0.86, vMorph) * (0.86 + 0.28 * vRand);
-  float alpha = soft * mix(mix(0.36, 0.84, vInk), 0.74, vMorph);
-
-  fragColor = vec4(col * lum * alpha, alpha);
+  float alpha = soft * mix(mix(0.48, 0.94, vBright), 0.74, vMorph);
+  fragColor = vec4(col * alpha, alpha);
 }
 `;
 
@@ -309,100 +306,52 @@ async function loadBitmap(url) {
   return createImageBitmap(blob);
 }
 
-// Fast, ultra-lightweight 3D sculpture builder for Carlotta Grisi flying in Giselle (1845 NYPL public domain, 97 KB).
-// Isolates the iconic flying ballerina in her white Romantic tutu + her grave cross in crisp sculpted 3D relief
-// (zero noisy background heap) so the silhouette is unmistakably recognizable at first glance.
+// Ultra-lightweight 3D Floyd-Steinberg Stipple builder for Wili's Veil cover (26 KB colour + 1.5 KB depth = 27.5 KB!).
+// Uses Floyd-Steinberg error diffusion for razor-crisp, clump-free copperplate stipple dots preserving the exact
+// luminous moon-blue veil, glowing white lilies, wings, and crosses in true 3D depth.
 async function build3DCloud(tier, cssW, cssH) {
-  const [imgBmp, planData] = await Promise.all([
-    loadBitmap('assets/media/aud-grisi.webp'),
+  const [imgBmp, depBmp, planData] = await Promise.all([
+    loadBitmap('assets/giselles/giselle-colour.webp'),
+    loadBitmap('assets/giselles/giselle-depth.webp'),
     fetch('js/plan-lines.json').then((r) => r.json()),
   ]);
 
-  // Crop cleanly inside the lithograph plate frame (excluding outer paper margin & printed title)
-  const cropX = Math.round(imgBmp.width * 0.13);
-  const cropY = Math.round(imgBmp.height * 0.15);
-  const cropW = Math.round(imgBmp.width * 0.71);
-  const cropH = Math.round(imgBmp.height * 0.66);
-  const aspect = cropW / cropH;
-
-  const sw = tier === 'light' ? 240 : 340;
+  const aspect = imgBmp.width / imgBmp.height;
+  const sw = tier === 'full' ? 320 : tier === 'balanced' ? 250 : 185;
   const sh = Math.round(sw / aspect);
 
   const imgC = document.createElement('canvas');
   imgC.width = sw; imgC.height = sh;
   const imgCtx = imgC.getContext('2d', { willReadFrequently: true });
-  imgCtx.drawImage(imgBmp, cropX, cropY, cropW, cropH, 0, 0, sw, sh);
+  imgCtx.drawImage(imgBmp, 0, 0, sw, sh);
   const imgData = imgCtx.getImageData(0, 0, sw, sh).data;
-  imgBmp.close();
 
-  // Precompute luminance for crisp edge detection + figure/cross isolation
-  const lumBuf = new Float32Array(sw * sh);
+  const depC = document.createElement('canvas');
+  depC.width = sw; depC.height = sh;
+  const depCtx = depC.getContext('2d', { willReadFrequently: true });
+  depCtx.drawImage(depBmp, 0, 0, sw, sh);
+  const depData = depCtx.getImageData(0, 0, sw, sh).data;
+
+  imgBmp.close();
+  depBmp.close();
+
+  // Prepare luminance buffer for Floyd-Steinberg error-diffusion stippling
+  const err = new Float32Array(sw * sh);
+  const brightBuf = new Float32Array(sw * sh);
   for (let i = 0; i < sw * sh; i++) {
     const o = i * 4;
-    lumBuf[i] = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
+    const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
+    // Lift delicate veil & wings softly above black while keeping pure #000 background clean
+    const b = clamp((lum - 0.055) / 0.88, 0, 1);
+    const tone = Math.pow(b, 0.82);
+    err[i] = tone;
+    brightBuf[i] = tone;
   }
 
-  const maxPts = tier === 'full' ? 28000 : tier === 'balanced' ? 18000 : 10000;
-  const rand = mulberry32(18450628);
-
-  // Evaluate figure weight (Carlotta Grisi's luminous white Romantic tutu, wings, arms, head + Giselle's cross)
-  const weights = new Float32Array(sw * sh);
-  const depths = new Float32Array(sw * sh);
-  const brights = new Float32Array(sw * sh);
-  let totalWeight = 0;
-
-  for (let y = 1; y < sh - 1; y++) {
-    const v = y / sh;
-    const row = y * sw;
-    for (let x = 1; x < sw - 1; x++) {
-      const u = x / sw;
-      const idx = row + x;
-      const lum = lumBuf[idx];
-      const gx = Math.abs(lumBuf[idx + 1] - lumBuf[idx - 1]);
-      const gy = Math.abs(lumBuf[idx + sw] - lumBuf[idx - sw]);
-      const edge = Math.min(1.0, (gx + gy) * 2.4);
-
-      // Region 1: Flying Carlotta Grisi (diagonal ellipse from upper-left head/arms to right slippers)
-      const dxF = (u - 0.48) * 1.15;
-      const dyF = (v - 0.43) * 1.45;
-      // Rotate ellipse slightly along her diagonal flight line
-      const rxF = dxF * 0.86 + dyF * 0.50;
-      const ryF = -dxF * 0.50 + dyF * 0.86;
-      const figMask = Math.exp(-(rxF * rxF * 5.8 + ryF * ryF * 12.5));
-
-      // Region 2: Giselle's grave cross in lower-left
-      const dxC = (u - 0.19) * 3.8;
-      const dyC = (v - 0.78) * 3.2;
-      const crossMask = Math.exp(-(dxC * dxC + dyC * dyC) * 1.8);
-
-      // Inside Grisi's flying figure: her bright white tutu, face, arms & wings + crisp contour lines shine vividly!
-      const tutuGlow = clamp((lum - 0.46) / 0.44, 0, 1);
-      const figW = figMask * (tutuGlow * 1.25 + edge * 1.35);
-
-      // On the cross: warm stone highlights + crisp cross outline
-      const crossW = crossMask * (clamp((lum - 0.34) / 0.46, 0, 1) * 0.75 + edge * 0.95);
-
-      // Whisper-quiet romantic mist/foliage edges far behind (never a noisy heap)
-      const bgW = (1.0 - Math.max(figMask, crossMask)) * edge * 0.14 * Math.exp(-((u - 0.5) * (u - 0.5) * 3.0 + (v - 0.5) * (v - 0.5) * 3.0));
-
-      const w = figW + crossW + bgW;
-      if (w < 0.06) continue;
-
-      weights[idx] = w;
-      // Sculpted 3D depth: flying Grisi floats clearly forward (+Z), tutu billows forward, cross mid-front, mist far back
-      const figDepth = 0.56 + tutuGlow * 0.36;
-      const crossDepth = 0.52 + edge * 0.12;
-      depths[idx] = clamp(
-        figMask > 0.28 ? figDepth : (crossMask > 0.25 ? crossDepth : 0.18 + lum * 0.16),
-        0.05, 0.98
-      );
-      brights[idx] = clamp(figMask * (0.45 + tutuGlow * 0.55 + edge * 0.35) + crossMask * (0.35 + edge * 0.4) + bgW * 1.4, 0.12, 1.0);
-      totalWeight += w;
-    }
-  }
-
-  const acceptScale = totalWeight > 0 ? (maxPts * 0.96) / totalWeight : 0;
+  const rand = mulberry32(18410628);
+  const maxPts = tier === 'full' ? 32000 : tier === 'balanced' ? 20000 : 11000;
   const pos3 = new Float32Array(maxPts * 3);
+  const cols = new Float32Array(maxPts * 3);
   const metas = new Float32Array(maxPts * 4);
   let count = 0;
 
@@ -410,19 +359,30 @@ async function build3DCloud(tier, cssW, cssH) {
     const row = y * sw;
     for (let x = 1; x < sw - 1 && count < maxPts; x++) {
       const idx = row + x;
-      const w = weights[idx];
-      if (w <= 0) continue;
-      if (rand() > w * acceptScale) continue;
+      const oldV = err[idx];
+      const newV = oldV > 0.44 ? 1.0 : 0.0;
+      const diff = (oldV - newV) * 0.90;
+      err[idx + 1] += diff * (7 / 16);
+      err[idx + sw - 1] += diff * (3 / 16);
+      err[idx + sw] += diff * (5 / 16);
+      err[idx + sw + 1] += diff * (1 / 16);
 
-      const u = clamp((x + 0.5 + (rand() - 0.5) * 0.85) / sw, 0, 1);
-      const v = clamp((y + 0.5 + (rand() - 0.5) * 0.85) / sh, 0, 1);
-      const depth = depths[idx];
+      if (newV < 0.5 || brightBuf[idx] < 0.04) continue;
+
+      const u = (x + 0.5) / sw;
+      const v = (y + 0.5) / sh;
+      const o = idx * 4;
+      const depth = depData[o] / 255;
 
       pos3[count * 3] = (u - 0.5) * aspect;
       pos3[count * 3 + 1] = -(v - 0.5);
-      pos3[count * 3 + 2] = (depth - 0.45) * 0.74;
+      pos3[count * 3 + 2] = (depth - 0.42) * 0.78;
 
-      metas[count * 4] = brights[idx];
+      cols[count * 3] = imgData[o] / 255;
+      cols[count * 3 + 1] = imgData[o + 1] / 255;
+      cols[count * 3 + 2] = imgData[o + 2] / 255;
+
+      metas[count * 4] = brightBuf[idx];
       metas[count * 4 + 1] = depth;
       metas[count * 4 + 2] = rand();
       metas[count * 4 + 3] = rand();
@@ -432,18 +392,22 @@ async function build3DCloud(tier, cssW, cssH) {
 
   const ends = sampleIsometricPlanTargets(planData, count, cssW, cssH, rand);
 
-  const interleaved = new Float32Array(count * 9);
+  // Interleave: aPos3(3), aEnd(2), aCol(3), aMeta(4) = 12 floats per point
+  const interleaved = new Float32Array(count * 12);
   for (let i = 0; i < count; i++) {
-    const b = i * 9;
+    const b = i * 12;
     interleaved[b] = pos3[i * 3];
     interleaved[b + 1] = pos3[i * 3 + 1];
     interleaved[b + 2] = pos3[i * 3 + 2];
     interleaved[b + 3] = ends[i * 2];
     interleaved[b + 4] = ends[i * 2 + 1];
-    interleaved[b + 5] = metas[i * 4];
-    interleaved[b + 6] = metas[i * 4 + 1];
-    interleaved[b + 7] = metas[i * 4 + 2];
-    interleaved[b + 8] = metas[i * 4 + 3];
+    interleaved[b + 5] = cols[i * 3];
+    interleaved[b + 6] = cols[i * 3 + 1];
+    interleaved[b + 7] = cols[i * 3 + 2];
+    interleaved[b + 8] = metas[i * 4];
+    interleaved[b + 9] = metas[i * 4 + 1];
+    interleaved[b + 10] = metas[i * 4 + 2];
+    interleaved[b + 11] = metas[i * 4 + 3];
   }
 
   return { data: interleaved, count };
@@ -658,13 +622,15 @@ export function mountVeil({ gate }) {
       const ptsVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, ptsVbo);
       gl.bufferData(gl.ARRAY_BUFFER, cloud.data, gl.STATIC_DRAW);
-      const stride = 9 * 4;
+      const stride = 12 * 4;
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
       gl.enableVertexAttribArray(1);
       gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 3 * 4);
       gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 5 * 4);
+      gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 5 * 4);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, 8 * 4);
       gl.bindVertexArray(null);
 
       const quadVao = gl.createVertexArray();

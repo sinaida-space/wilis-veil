@@ -61,8 +61,7 @@
 .gate.gate-veil .veil-fallback {
   position: absolute;
   inset: 0;
-  background: url("../assets/media/aud-grisi.webp") 40% 42% / contain no-repeat;
-  filter: contrast(1.15) brightness(0.45) grayscale(0.75);
+  background: url("../assets/giselles/giselle-colour.webp") 44% 50% / contain no-repeat;
   opacity: 0.45;
   transition: opacity 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
