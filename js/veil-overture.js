@@ -124,11 +124,11 @@ void main() {
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Razor-fine copperplate stipple dots (uniform crisp grain, zero blobby static)
-  float size3D = mix(1.45, 2.25, bright) * persp;
-  float sizePlan = 1.55;
-  float sz = mix(size3D, sizePlan, ease) + midArc * 1.0;
-  gl_PointSize = clamp(sz * uDpr, 1.15, 5.2);
+  // Soft luminous points sized to bridge cleanly into the recognizable veiled girl, wings & lilies
+  float size3D = mix(2.3, 4.4, pow(bright, 0.72)) * persp;
+  float sizePlan = 1.5;
+  float sz = mix(size3D, sizePlan, ease) + midArc * 0.9;
+  gl_PointSize = clamp(sz * uDpr, 1.2, 7.5);
 
   vCol = aCol;
   vBright = bright;
@@ -154,11 +154,12 @@ void main() {
 
   float soft = exp(-r2 * 2.9);
 
-  vec3 paper = vec3(0.84, 0.83, 0.80);
-  // Keep the veiled Wili's authentic luminous moon-blue & silver palette, resolving to paper on the landed plan
-  vec3 col = mix(vCol * 1.12, paper * 0.90, vMorph);
+  vec3 paper = vec3(0.812, 0.800, 0.773);
+  // Faithful luminous moon-blue & silver palette from giselle-colour.webp (matches og.jpg without harsh clipping)
+  vec3 softCol = min(vCol * 1.06, vec3(0.92, 0.94, 0.98));
+  vec3 col = mix(softCol, paper * 0.84, vMorph);
 
-  float alpha = soft * mix(mix(0.48, 0.94, vBright), 0.74, vMorph);
+  float alpha = soft * mix(mix(0.22, 0.90, pow(vBright, 0.80)), 0.72, vMorph);
   fragColor = vec4(col * alpha, alpha);
 }
 `;
@@ -306,9 +307,9 @@ async function loadBitmap(url) {
   return createImageBitmap(blob);
 }
 
-// Ultra-lightweight 3D Floyd-Steinberg Stipple builder for Wili's Veil cover (26 KB colour + 1.5 KB depth = 27.5 KB!).
-// Uses Floyd-Steinberg error diffusion for razor-crisp, clump-free copperplate stipple dots preserving the exact
-// luminous moon-blue veil, glowing white lilies, wings, and crosses in true 3D depth.
+// Ultra-lightweight continuous-tone 3D point-grid builder for Wili's Veil cover (26 KB colour + 1.5 KB depth = 27.5 KB).
+// Preserves EVERY delicate mid-tone pixel (her face, neck, slender arm, translucent wings, veil folds, lilies & crosses)
+// on a crisp micro-jittered grid so the silhouette reads unmistakably as the veiled girl from og.jpg.
 async function build3DCloud(tier, cssW, cssH) {
   const [imgBmp, depBmp, planData] = await Promise.all([
     loadBitmap('assets/giselles/giselle-colour.webp'),
@@ -317,7 +318,7 @@ async function build3DCloud(tier, cssW, cssH) {
   ]);
 
   const aspect = imgBmp.width / imgBmp.height;
-  const sw = tier === 'full' ? 320 : tier === 'balanced' ? 250 : 185;
+  const sw = tier === 'full' ? 270 : tier === 'balanced' ? 210 : 155;
   const sh = Math.round(sw / aspect);
 
   const imgC = document.createElement('canvas');
@@ -335,54 +336,41 @@ async function build3DCloud(tier, cssW, cssH) {
   imgBmp.close();
   depBmp.close();
 
-  // Prepare luminance buffer for Floyd-Steinberg error-diffusion stippling
-  const err = new Float32Array(sw * sh);
-  const brightBuf = new Float32Array(sw * sh);
-  for (let i = 0; i < sw * sh; i++) {
-    const o = i * 4;
-    const lum = (0.299 * imgData[o] + 0.587 * imgData[o + 1] + 0.114 * imgData[o + 2]) / 255;
-    // Lift delicate veil & wings softly above black while keeping pure #000 background clean
-    const b = clamp((lum - 0.055) / 0.88, 0, 1);
-    const tone = Math.pow(b, 0.82);
-    err[i] = tone;
-    brightBuf[i] = tone;
-  }
-
   const rand = mulberry32(18410628);
-  const maxPts = tier === 'full' ? 32000 : tier === 'balanced' ? 20000 : 11000;
+  const maxPts = sw * sh;
   const pos3 = new Float32Array(maxPts * 3);
   const cols = new Float32Array(maxPts * 3);
   const metas = new Float32Array(maxPts * 4);
   let count = 0;
 
-  for (let y = 1; y < sh - 1 && count < maxPts; y++) {
+  for (let y = 0; y < sh; y++) {
     const row = y * sw;
-    for (let x = 1; x < sw - 1 && count < maxPts; x++) {
-      const idx = row + x;
-      const oldV = err[idx];
-      const newV = oldV > 0.44 ? 1.0 : 0.0;
-      const diff = (oldV - newV) * 0.90;
-      err[idx + 1] += diff * (7 / 16);
-      err[idx + sw - 1] += diff * (3 / 16);
-      err[idx + sw] += diff * (5 / 16);
-      err[idx + sw + 1] += diff * (1 / 16);
+    for (let x = 0; x < sw; x++) {
+      const o = (row + x) * 4;
+      const r = imgData[o] / 255;
+      const g = imgData[o + 1] / 255;
+      const b = imgData[o + 2] / 255;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      // Keep every subtle pixel of her wings, face, neck & crosses while dropping pure black background
+      if (lum < 0.042) continue;
 
-      if (newV < 0.5 || brightBuf[idx] < 0.04) continue;
-
-      const u = (x + 0.5) / sw;
-      const v = (y + 0.5) / sh;
-      const o = idx * 4;
+      const u = (x + 0.5 + (rand() - 0.5) * 0.35) / sw;
+      const v = (y + 0.5 + (rand() - 0.5) * 0.35) / sh;
       const depth = depData[o] / 255;
+
+      // Gentle gamma lift on dim wings/face so delicate features stay crystal-clear
+      const lift = Math.pow(clamp((lum - 0.035) / 0.92, 0, 1), 0.78);
+      const scaleCol = lum > 0.001 ? Math.min(1.45, lift / lum) : 1.0;
 
       pos3[count * 3] = (u - 0.5) * aspect;
       pos3[count * 3 + 1] = -(v - 0.5);
-      pos3[count * 3 + 2] = (depth - 0.42) * 0.78;
+      pos3[count * 3 + 2] = (depth - 0.42) * 0.72;
 
-      cols[count * 3] = imgData[o] / 255;
-      cols[count * 3 + 1] = imgData[o + 1] / 255;
-      cols[count * 3 + 2] = imgData[o + 2] / 255;
+      cols[count * 3] = clamp(r * scaleCol, 0, 1);
+      cols[count * 3 + 1] = clamp(g * scaleCol, 0, 1);
+      cols[count * 3 + 2] = clamp(b * scaleCol, 0, 1);
 
-      metas[count * 4] = brightBuf[idx];
+      metas[count * 4] = lift;
       metas[count * 4 + 1] = depth;
       metas[count * 4 + 2] = rand();
       metas[count * 4 + 3] = rand();
