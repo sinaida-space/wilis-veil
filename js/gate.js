@@ -113,8 +113,23 @@
     gate.addEventListener('change', (e) => { if (e.target.name === 'sound') { choice.sound = e.target.value; refresh(); } });
     refresh();
 
+    // Mount Optical Premiere Lens overture lazily (returning visitors never load this module).
+    if (!document.querySelector('link[href$="css/veil-overture.css"]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'css/veil-overture.css';
+      document.head.appendChild(link);
+    }
+    let veilCtrl = null;
+    import('./veil-overture.js')
+      .then((m) => { if (gate.isConnected && m && m.mountVeil) veilCtrl = m.mountVeil({ gate }); })
+      .catch(() => {});
+
+    let entered = false;
     go.addEventListener('click', () => {
+      if (entered) return;
       if (!choice.sound) { gate.querySelector('input[name="sound"]').focus(); return; }
+      entered = true;
       choice.graphics = autoGraphics();
       WVGate.remember(choice);
       root.classList.toggle('gfx-light', choice.graphics === 'light');
@@ -122,8 +137,17 @@
       dispatchEvent(new CustomEvent('wv-enter', { detail: { ...choice } }));
       rest.forEach((el) => { el.inert = false; });
       frames.forEach((f) => { if (f.dataset.tab) f.setAttribute('tabindex', f.dataset.tab); else f.removeAttribute('tabindex'); delete f.dataset.tab; });
-      gate.classList.add('gone');
-      setTimeout(() => gate.remove(), 1400);
+      const cleanup = () => {
+        gate.remove();
+        const ovTitle = document.getElementById('ov-title');
+        if (ovTitle && ovTitle.offsetParent) ovTitle.focus({ preventScroll: true });
+      };
+      if (veilCtrl) {
+        veilCtrl.enter({ sound: choice.sound, onDone: cleanup });
+      } else {
+        gate.classList.add('gone');
+        setTimeout(cleanup, 1200);
+      }
     });
     // Focus the screen itself, not a button: no focus ring until the visitor uses the keyboard.
     gate.tabIndex = -1; gate.style.outline = 'none'; gate.focus({ preventScroll: true });

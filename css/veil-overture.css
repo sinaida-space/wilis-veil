@@ -1,0 +1,364 @@
+/* Wili's Veil — Entry Overture (Optical Premiere Lens) & Tier-Aware Stage Transitions.
+   Night ground tokens from css/tokens.css: --ink #000, --paper #cfccc5, --silver #a29f99, --grey #7d7a75. */
+
+/* ---------- Entry Gate: Night-ground Hofmann layout over the live Optical Lens ---------- */
+.gate.gate-veil {
+  --pp: #000000;
+  --pi: #cfccc5;
+  --pg: #a29f99;
+  background: #000000;
+  color: var(--paper, #cfccc5);
+  overflow-y: auto;
+  isolation: isolate;
+}
+
+@media (min-width: 721px) and (min-aspect-ratio: 1/1) {
+  .gate.gate-veil {
+    display: block;
+    padding: calc(44px + env(safe-area-inset-top)) var(--g, 40px) calc(40px + env(safe-area-inset-bottom)) calc(clamp(120px, 14vw, 220px) + var(--g, 40px));
+  }
+
+  .gate.gate-veil .gate-in {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: min(460px, 42vw);
+    position: relative;
+    z-index: 3;
+    padding: 20px 24px 20px 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.72) 82%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  .gate.gate-veil .gate-title {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -0.04em;
+    margin: 0;
+    padding-top: 20px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: clamp(92px, 11.5vw, 172px);
+    line-height: 0.82;
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    color: var(--paper, #cfccc5);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .gate.gate-veil .gate-welcome {
+    font-size: clamp(18px, 1.45vw, 22px);
+    line-height: 1.28;
+    max-width: 36ch;
+    padding-top: 0;
+  }
+
+  .gate.gate-veil .gate-line {
+    max-width: none;
+    padding-top: 4px;
+    color: var(--paper, #cfccc5);
+  }
+
+  .gate.gate-veil .seg label {
+    min-height: 78px;
+    font-size: 18px;
+    line-height: 21px;
+    gap: 16px;
+  }
+
+  .gate.gate-veil .gate-privacy {
+    max-width: none;
+    padding-top: 0;
+  }
+
+  .gate.gate-veil .gate-go {
+    gap: 10px 18px;
+  }
+}
+
+.gate.gate-veil .veil-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #000000;
+  overflow: hidden;
+}
+
+.gate.gate-veil .veil-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 56% 64% at 58% 48%, rgba(143, 165, 194, 0.10), transparent 72%),
+    #000000;
+  transition: opacity 600ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil.gl-ready .veil-fallback {
+  opacity: 0;
+}
+
+.gate.gate-veil canvas.veil-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil.gl-ready canvas.veil-cv {
+  opacity: 1;
+}
+
+/* Soft dark scrim behind the gate text block so contrast stays >= 4.5:1 over the bright optical lens */
+.gate.gate-veil .gate-in {
+  position: relative;
+  z-index: 2;
+}
+
+.gate.gate-veil .gate-welcome,
+.gate.gate-veil .gate-line,
+.gate.gate-veil .choice,
+.gate.gate-veil .gate-privacy,
+.gate.gate-veil .gate-go {
+  position: relative;
+  z-index: 2;
+  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
+              transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.gate.gate-veil .gate-welcome,
+.gate.gate-veil .gate-line,
+.gate.gate-veil .gate-privacy,
+.gate.gate-veil .gate-contact {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92), 0 0 4px rgba(0, 0, 0, 0.96);
+}
+
+.gate.gate-veil .gate-title {
+  z-index: 3;
+  color: var(--paper, #cfccc5);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  transition: opacity 480ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+/* Sound choice segmented controls on night ground */
+.gate.gate-veil .choice legend {
+  color: var(--paper, #cfccc5);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+
+.gate.gate-veil .seg {
+  border-top: 1px solid rgba(207, 204, 197, 0.42);
+  border-left: 1px solid rgba(207, 204, 197, 0.42);
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.gate.gate-veil .seg label {
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--paper, #cfccc5);
+  border-right: 1px solid rgba(207, 204, 197, 0.42);
+  border-bottom: 1px solid rgba(207, 204, 197, 0.42);
+}
+
+.gate.gate-veil .seg label:hover {
+  background: rgba(207, 204, 197, 0.14);
+}
+
+.gate.gate-veil .seg input:checked + label {
+  background: var(--paper, #cfccc5);
+  color: #000000;
+}
+
+.gate.gate-veil .seg input:focus-visible + label {
+  outline: 2px solid var(--paper, #cfccc5);
+  outline-offset: -7px;
+}
+
+.gate.gate-veil .seg input:checked:focus-visible + label {
+  outline-color: #000000;
+}
+
+.gate.gate-veil .seg-notes p,
+.gate.gate-veil .go-hint,
+.gate.gate-veil .gate-privacy,
+.gate.gate-veil .gate-contact {
+  color: var(--silver, #a29f99);
+}
+
+.gate.gate-veil .gate-privacy a,
+.gate.gate-veil .gate-text,
+.gate.gate-veil .gate-contact a {
+  color: var(--paper, #cfccc5);
+}
+
+.gate.gate-veil #go {
+  background: var(--paper, #cfccc5);
+  color: #000000;
+  border: 1px solid var(--paper, #cfccc5);
+}
+
+.gate.gate-veil #go:hover,
+.gate.gate-veil #go:focus-visible {
+  background: #000000;
+  color: var(--paper, #cfccc5);
+}
+
+.gate.gate-veil #go[aria-disabled="true"] {
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--silver, #a29f99);
+  border: 1px dashed rgba(207, 204, 197, 0.45);
+}
+
+/* Quiet focal-layer pill for the optical lens (non-intrusive, bottom-right on desktop) */
+.veil-dial {
+  position: fixed;
+  right: var(--g, 40px);
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: inline-flex;
+  border: 1px solid rgba(207, 204, 197, 0.28);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+  transition: opacity 380ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.veil-dial button {
+  background: none;
+  border: 0;
+  color: var(--silver, #a29f99);
+  padding: 7px 11px;
+  font: 600 12px/1 var(--font, "Inter", system-ui, sans-serif);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.veil-dial button + button {
+  border-left: 1px solid rgba(207, 204, 197, 0.22);
+}
+
+.veil-dial button[aria-pressed="true"] {
+  background: var(--paper, #cfccc5);
+  color: #000000;
+}
+
+/* Skip button shown only during the Enter handoff */
+.veil-skip {
+  position: fixed;
+  right: var(--g, 40px);
+  top: calc(24px + env(safe-area-inset-top));
+  z-index: 6;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--paper, #cfccc5);
+  border: 1px solid rgba(207, 204, 197, 0.35);
+  font: 600 13px/1 var(--font, "Inter", system-ui, sans-serif);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.gate.gate-veil.entering .veil-skip {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.gate.gate-veil.entering .gate-welcome,
+.gate.gate-veil.entering .gate-line,
+.gate.gate-veil.entering .choice,
+.gate.gate-veil.entering .gate-privacy,
+.gate.gate-veil.entering .gate-go,
+.gate.gate-veil.entering .gate-title,
+.gate.gate-veil.entering .veil-dial {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -14px, 0);
+}
+
+/* Fast crossfade out at end of handoff */
+.gate.gate-veil.veil-fade {
+  opacity: 0;
+  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+  pointer-events: none;
+}
+
+.gate.gate-veil.veil-skip-out {
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
+  .veil-dial { display: none; }
+}
+
+/* ---------- Performance-Aware Page-to-Page Stage Transitions (Shell) ---------- */
+.wv-stage-tr {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  overflow: hidden;
+  --tr-tint: var(--paper, #cfccc5);
+}
+
+/* Full tier: 12 Swiss grid columns flying in/out from the flies on --ease-stage */
+.wv-stage-tr.tier-full {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+
+.wv-stage-tr.tier-full .wv-flat {
+  background: #000000;
+  border-bottom: 2px solid var(--tr-tint);
+  transform: translate3d(0, -104%, 0);
+  will-change: transform;
+  transition: transform 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.wv-stage-tr.tier-full.in .wv-flat {
+  transform: translate3d(0, 0%, 0);
+}
+
+.wv-stage-tr.tier-full.out .wv-flat {
+  transform: translate3d(0, -104%, 0);
+}
+
+/* Balanced tier: single smooth theatrical veil wipe + chapter accent edge */
+.wv-stage-tr.tier-balanced .wv-veil-sheet {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  border-bottom: 2px solid var(--tr-tint);
+  transform: translate3d(0, -102%, 0);
+  will-change: transform;
+  transition: transform 360ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+
+.wv-stage-tr.tier-balanced.in .wv-veil-sheet {
+  transform: translate3d(0, 0%, 0);
+}
+
+.wv-stage-tr.tier-balanced.out .wv-veil-sheet {
+  transform: translate3d(0, -102%, 0);
+}
+
+/* Light tier: crisp GPU-cheap opacity fade on the iframe itself (zero extra animated DOM) */
+iframe.nv-page.wv-fade-swap {
+  transition: opacity 220ms ease;
+}
+
+iframe.nv-page.wv-fade-swap.wv-fading {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wv-stage-tr { display: none !important; }
+  iframe.nv-page.wv-fade-swap { transition: none !important; opacity: 1 !important; }
+  .gate.gate-veil.veil-fade,
+  .gate.gate-veil.veil-skip-out { transition-duration: 0.01s; }
+}

@@ -2,6 +2,7 @@
 // navigation. The page's own header is hidden inside the frame so only the variant's navigation shows.
 // ?p=another.html keeps the page in the address, so a prototype link can be shared.
 import { whereIs } from './nav-map.js';
+import { createPageTransition } from './page-transition.js';
 
 const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }';
 
@@ -12,16 +13,26 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
   const canon = document.querySelector('link[rel="canonical"]');
   const syncCanonical = (p) => { if (canon) canon.href = new URL(p ? p.split('#')[0] : './', location.href).href; };
   const url = (p) => { const u = new URL(location.href); if (p) u.searchParams.set('p', p); else u.searchParams.delete('p'); return u; };
+  const pageTr = createPageTransition(frame);
   // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
   // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
-  function show(href) {
+  function show(href, { animate = false } = {}) {
     const cur = frame.dataset.src || frame.getAttribute('src') || '';
     if (cur.split('#')[0] === href.split('#')[0] && href.includes('#') && frame.contentWindow) {
       try { frame.contentWindow.location.replace(href); report(href); return; } catch (e) { /* not loaded yet */ }
     }
-    frame.dataset.src = href;   // the page in the frame; changing the src attribute itself would add a step to the history
-    try { frame.contentWindow.location.replace(new URL(href, location.href).href); return; } catch (e) { /* no window yet: the src does it */ }
-    frame.setAttribute('src', href);
+    const doSwap = () => {
+      frame.dataset.src = href;   // the page in the frame; changing the src attribute itself would add a step to the history
+      try { frame.contentWindow.location.replace(new URL(href, location.href).href); return; } catch (e) { /* no window yet: the src does it */ }
+      frame.setAttribute('src', href);
+    };
+    if (animate && cur) {
+      const dest = whereIs(href);
+      const tintVar = dest && dest.ch ? `var(--tint-${dest.ch.tint})` : 'var(--paper)';
+      pageTr.run(tintVar, doSwap);
+    } else {
+      doSwap();
+    }
   }
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
@@ -30,8 +41,9 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       if (onAway) onAway();
       return;
     }
+    const fromHome = !!(history.state && history.state.home);
     history.pushState({ p: href }, '', url(href));
-    show(href);
+    show(href, { animate: !fromHome });
     if (onAway) onAway();
   }
   let cur = null;   // the page the frame shows now
@@ -46,6 +58,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     if (p && ok(p)) { if (p !== cur) show(p); if (onAway) onAway(); } else if (onHome) onHome();   // back from the menu to the same page: it stays as it is
   });
   frame.addEventListener('load', () => {
+    pageTr.onFrameLoaded();
     let path = frame.dataset.src || frame.getAttribute('src');
     try {
       const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
