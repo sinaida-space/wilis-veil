@@ -65,6 +65,7 @@
       <p id="gate-line" class="gate-line">An&nbsp;interactive guide to&nbsp;Giselle, drawn from published&nbsp;sources.</p>
       <p class="gate-about"><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
+    <div class="gate-stage" aria-hidden="true"></div>
     <fieldset class="choice">
       <legend>Mode</legend>
       <div class="seg">

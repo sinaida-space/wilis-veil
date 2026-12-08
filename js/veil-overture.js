@@ -68,6 +68,7 @@ layout(location = 1) in vec4 aCol;    // r, g, b, alpha
 layout(location = 2) in vec4 aEnd;    // x: endX, y: endY, z: rand, w: phase
 
 uniform vec2 uRes;
+uniform vec4 uStage;      // x: centerX (0..1), y: centerY (0..1), z: width (0..1), w: height (0..1)
 uniform float uImgAspect;
 uniform float uDpr;
 uniform float uTime;
@@ -110,12 +111,11 @@ void main() {
   float camZ = 2.06 - (sin(uTime * 0.42) * 0.16 + uBreath * 0.14) * rotFade;
   float persp = camZ / max(0.5, camZ - r.z);
   float viewAspect = uRes.x / max(uRes.y, 1.0);
-  bool portrait = viewAspect < 0.85;
 
-  vec2 center = portrait ? vec2(0.50, 0.44) : vec2(0.36, 0.49);
-  float scale = portrait ? 0.33 : 0.55;
-  vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * scale;
-  vec2 startScreen = center + vec2(proj.x, -proj.y);
+  // Contain-fit inside the measured CSS .gate-stage slot (zero overlap with logo, headline, Mode, or footer!)
+  float fitScale = min((uStage.z * viewAspect) / max(uImgAspect, 0.1), uStage.w) * 0.86;
+  vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * fitScale;
+  vec2 startScreen = uStage.xy + vec2(proj.x, -proj.y);
 
   // Staggered organic dust flight -> exact isometric Debret plan
   float delay = rand * 0.24;
@@ -684,6 +684,26 @@ export function mountVeil({ gate }) {
       let sceneFbo, pingA, pingB;
       let pingIdx = 0;
       let dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+      const stageEl = gate.querySelector('.gate-stage');
+      let stageRect = [0.56, 0.48, 0.72, 0.48];
+
+      const measureStage = () => {
+        const vw = Math.max(window.innerWidth, 1);
+        const vh = Math.max(window.innerHeight, 1);
+        if (stageEl) {
+          const r = stageEl.getBoundingClientRect();
+          if (r.width > 40 && r.height > 40) {
+            stageRect = [
+              (r.left + r.width * 0.5) / vw,
+              (r.top + r.height * 0.5) / vh,
+              r.width / vw,
+              r.height / vh,
+            ];
+            return;
+          }
+        }
+        stageRect = [0.50, 0.48, 0.82, 0.44];
+      };
 
       const resize = () => {
         if (disposed || !gl) return;
@@ -692,6 +712,7 @@ export function mountVeil({ gate }) {
         const h = Math.max(1, Math.round(window.innerHeight * dpr));
         canvas.width = w;
         canvas.height = h;
+        measureStage();
         if (useTrails) {
           fbos.forEach((f) => { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); });
           sceneFbo = createFbo(gl, w, h);
@@ -702,10 +723,14 @@ export function mountVeil({ gate }) {
       };
       resizeHandler = resize;
       resize();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { if (!disposed) measureStage(); }).catch(() => {});
+      }
       window.addEventListener('resize', resize);
 
       const uP = {
         res: gl.getUniformLocation(ptsProg, 'uRes'),
+        stage: gl.getUniformLocation(ptsProg, 'uStage'),
         imgAspect: gl.getUniformLocation(ptsProg, 'uImgAspect'),
         dpr: gl.getUniformLocation(ptsProg, 'uDpr'),
         time: gl.getUniformLocation(ptsProg, 'uTime'),
@@ -779,6 +804,7 @@ export function mountVeil({ gate }) {
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.useProgram(ptsProg);
           gl.uniform2f(uP.res, w, h);
+          gl.uniform4f(uP.stage, stageRect[0], stageRect[1], stageRect[2], stageRect[3]);
           gl.uniform1f(uP.imgAspect, grid.aspect);
           gl.uniform1f(uP.dpr, dpr);
           gl.uniform1f(uP.time, t);
