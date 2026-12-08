@@ -1,6 +1,6 @@
-// Wili's Veil — Refined Editorial Page-to-Page Transitions (Tier-Aware).
-// full / balanced: whisper-thin 2 px chapter gaslight rule under the header + serene 10 px plate settle on the iframe.
-// light: fast 200 ms opacity crossfade on the iframe.
+// Wili's Veil — Meditative Dark Theatre Breath Page-to-Page Transitions (Tier-Aware).
+// full / balanced: slow velvet #000 breath fade with a whisper-thin 1 px chapter gaslight horizon line.
+// light: calm 260 ms opacity crossfade on the iframe.
 // prefers-reduced-motion: instant cut.
 
 function getTier() {
@@ -12,7 +12,7 @@ function getTier() {
 }
 
 export function createPageTransition(frame) {
-  let rule = null;
+  let breath = null;
   let swapTimer = 0;
   let revealTimer = 0;
   let safetyTimer = 0;
@@ -20,32 +20,32 @@ export function createPageTransition(frame) {
   let readyToReveal = false;
   let loadedEarly = false;
 
-  function ensureRule() {
-    if (rule) return rule;
-    rule = document.createElement('div');
-    rule.className = 'wv-stage-rule';
-    rule.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(rule);
-    return rule;
+  function ensureBreath() {
+    if (breath) return breath;
+    breath = document.createElement('div');
+    breath.className = 'wv-breath';
+    breath.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(breath);
+    return breath;
   }
 
-  function revealNow() {
+  function exhaleNow() {
     waitingLoad = false;
     readyToReveal = false;
     loadedEarly = false;
     clearTimeout(revealTimer);
     clearTimeout(safetyTimer);
     if (frame) frame.classList.remove('wv-out');
-    if (rule) {
-      rule.classList.remove('run');
-      rule.classList.add('done');
+    if (breath) {
+      breath.classList.remove('in');
+      breath.classList.add('out');
     }
   }
 
   function onFrameLoaded() {
     if (!waitingLoad) return;
     if (readyToReveal) {
-      revealNow();
+      exhaleNow();
     } else {
       loadedEarly = true;
     }
@@ -62,36 +62,41 @@ export function createPageTransition(frame) {
       return;
     }
 
-    const isLight = tier === 'light';
-    frame.classList.remove('wv-tr-editorial', 'wv-tr-light');
-    frame.classList.add(isLight ? 'wv-tr-light' : 'wv-tr-editorial');
-
-    if (!isLight) {
-      const r = ensureRule();
-      r.style.setProperty('--tr-tint', tintVar || 'var(--paper, #cfccc5)');
-      r.classList.remove('done', 'run');
-      void r.offsetWidth;
-      r.classList.add('run');
+    if (tier === 'light') {
+      frame.classList.add('wv-tr-light', 'wv-out');
+      waitingLoad = true;
+      readyToReveal = false;
+      loadedEarly = false;
+      swapTimer = setTimeout(() => {
+        doSwap();
+        revealTimer = setTimeout(() => {
+          readyToReveal = true;
+          if (loadedEarly) exhaleNow();
+        }, 80);
+        safetyTimer = setTimeout(exhaleNow, 950);
+      }, 220);
+      return;
     }
 
-    void frame.offsetWidth;
-    frame.classList.add('wv-out');
+    const el = ensureBreath();
+    el.style.setProperty('--tr-tint', tintVar || 'var(--paper, #cfccc5)');
+    el.classList.remove('out');
+    void el.offsetWidth;
+    el.classList.add('in');
 
     waitingLoad = true;
     readyToReveal = false;
     loadedEarly = false;
 
-    const fadeOutMs = isLight ? 160 : 240;
-    const minHoldMs = isLight ? 60 : 90;
-
+    // Inhale to velvet dark -> swap page -> calm beat -> slow 640 ms exhale
     swapTimer = setTimeout(() => {
       doSwap();
       revealTimer = setTimeout(() => {
         readyToReveal = true;
-        if (loadedEarly) revealNow();
-      }, minHoldMs);
-      safetyTimer = setTimeout(revealNow, 1000);
-    }, fadeOutMs);
+        if (loadedEarly) exhaleNow();
+      }, 120);
+      safetyTimer = setTimeout(exhaleNow, 1300);
+    }, 380);
   }
 
   return { run, onFrameLoaded };

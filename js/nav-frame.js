@@ -121,10 +121,35 @@ export const utilHTML = (UTIL) => UTIL.map((u) => `<li><a href="${u.href}"${u.ex
 // A dialog that opens over everything: focus goes in, Escape and the close button bring it back.
 export function overlay(el, { onOpen, onClose } = {}) {
   let last = null;
+  let hideTimer = 0;
+  let openState = false;
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const api = {
-    open(from) { last = from || document.activeElement; el.hidden = false; void el.offsetWidth; el.classList.add('on'); document.documentElement.classList.add('nv-lock'); onOpen && onOpen(); (el.querySelector('[data-first]') || el.querySelector('a, button')).focus({ preventScroll: true }); },
-    close() { el.classList.remove('on'); el.hidden = true; document.documentElement.classList.remove('nv-lock'); onClose && onClose(); if (last && last.focus) last.focus(); },
-    get isOpen() { return !el.hidden; },
+    open(from) {
+      clearTimeout(hideTimer);
+      openState = true;
+      last = from || document.activeElement;
+      el.hidden = false;
+      void el.offsetWidth;
+      el.classList.add('on');
+      document.documentElement.classList.add('nv-lock');
+      onOpen && onOpen();
+      (el.querySelector('[data-first]') || el.querySelector('a, button')).focus({ preventScroll: true });
+    },
+    close() {
+      clearTimeout(hideTimer);
+      openState = false;
+      el.classList.remove('on');
+      document.documentElement.classList.remove('nv-lock');
+      onClose && onClose();
+      if (last && last.focus) last.focus();
+      if (reduced()) {
+        el.hidden = true;
+      } else {
+        hideTimer = setTimeout(() => { if (!openState) el.hidden = true; }, 560);
+      }
+    },
+    get isOpen() { return openState; },
   };
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') api.close(); });
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => api.close()));

@@ -62,32 +62,29 @@
   <div class="gate-in">
     <p id="gate-title" class="gate-title">Wili’s Veil</p>
     <div class="gate-welcome">
-      <p><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
-      <p>Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
+      <p id="gate-line" class="gate-line">An&nbsp;interactive guide to&nbsp;Giselle, drawn from 1841&nbsp;sources.</p>
     </div>
-    <p id="gate-line" class="gate-line">Choose how you want to&nbsp;enter.</p>
     <fieldset class="choice">
       <legend>Sound</legend>
       <div class="seg">
-        <input type="radio" name="sound" id="sound-on" value="on" aria-describedby="sd-on"><label for="sound-on">With sound</label>
-        <input type="radio" name="sound" id="sound-off" value="off" aria-describedby="sd-off"><label for="sound-off">Without sound</label>
+        <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on">Sound</label>
+        <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off">Silence</label>
       </div>
-      <div class="seg-notes">
-        <p id="sd-on">Procedural sound, made live in&nbsp;your browser for each place you&nbsp;visit.</p>
-        <p id="sd-off">Silence. The&nbsp;Sound button at&nbsp;the&nbsp;top turns it&nbsp;on&nbsp;later.</p>
-      </div>
+      <p class="seg-hint">Sound can be&nbsp;toggled anytime in&nbsp;the&nbsp;header.</p>
     </fieldset>
-    <p class="gate-privacy">No cookies, no tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a></p>
     <div class="gate-go">
       <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
       <p id="go-hint" class="go-hint" aria-live="polite"></p>
-      <a class="gate-text" href="text.html">Older device, screen reader or&nbsp;just want to&nbsp;read? The same guide as&nbsp;plain&nbsp;text</a>
-      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen.<br>Comments, corrections or&nbsp;a&nbsp;story of&nbsp;your own Giselle? <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
     </div>
+    <footer class="gate-foot">
+      <span class="gate-privacy">No&nbsp;cookies. <a href="privacy.html">Privacy</a></span>
+      <a class="gate-text" href="text.html">Plain&nbsp;text</a>
+      <span class="gate-contact"><a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></span>
+    </footer>
   </div>
 </div>`;
 
-  const HINT = 'Choose sound to enter.';
+  const HINT = 'Choose sound or silence to enter.';
 
   function mount() {
     document.body.insertAdjacentHTML('afterbegin', MARKUP);
@@ -110,10 +107,8 @@
       go.setAttribute('aria-disabled', String(missing));
       hint.textContent = missing ? HINT : '';
     };
-    gate.addEventListener('change', (e) => { if (e.target.name === 'sound') { choice.sound = e.target.value; refresh(); } });
-    refresh();
 
-    // Mount Optical Premiere Lens overture lazily (returning visitors never load this module).
+    // Mount meditative moonlight overture lazily (returning visitors never load this module).
     if (!document.querySelector('link[href$="css/veil-overture.css"]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
@@ -126,7 +121,7 @@
       .catch(() => {});
 
     let entered = false;
-    go.addEventListener('click', () => {
+    const doEnter = () => {
       if (entered) return;
       if (!choice.sound) { gate.querySelector('input[name="sound"]').focus(); return; }
       entered = true;
@@ -148,7 +143,28 @@
         gate.classList.add('gone');
         setTimeout(cleanup, 1200);
       }
+    };
+
+    // Clicking "Sound" or "Silence" enters immediately in one calm gesture; keyboard arrows still work with Enter/#go.
+    gate.addEventListener('change', (e) => {
+      if (e.target.name === 'sound') {
+        choice.sound = e.target.value;
+        refresh();
+      }
     });
+    gate.querySelectorAll('.seg label').forEach((lbl) => {
+      lbl.addEventListener('click', (e) => {
+        const input = document.getElementById(lbl.getAttribute('for'));
+        if (!input) return;
+        e.preventDefault();
+        input.checked = true;
+        choice.sound = input.value;
+        refresh();
+        doEnter();
+      });
+    });
+    go.addEventListener('click', doEnter);
+    refresh();
     // Focus the screen itself, not a button: no focus ring until the visitor uses the keyboard.
     gate.tabIndex = -1; gate.style.outline = 'none'; gate.focus({ preventScroll: true });
   }
