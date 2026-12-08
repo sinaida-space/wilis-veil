@@ -68,17 +68,26 @@ uniform vec2 uAngles;
 uniform float uMorph;
 
 out vec2 vUv;
+out float vDepth;
 
 void main() {
   vUv = aUv;
-  float depth = texture(uDepthTex, aUv).r;
+  // Smooth 5-tap depth sample to remove quantization steps from 1.5 KB depth map
+  vec2 tx = vec2(1.0 / 160.0, 1.0 / 90.0);
+  float d0 = texture(uDepthTex, aUv).r;
+  float d1 = texture(uDepthTex, aUv + vec2(tx.x, 0.0)).r;
+  float d2 = texture(uDepthTex, aUv - vec2(tx.x, 0.0)).r;
+  float d3 = texture(uDepthTex, aUv + vec2(0.0, tx.y)).r;
+  float d4 = texture(uDepthTex, aUv - vec2(0.0, tx.y)).r;
+  float depth = (d0 * 2.0 + d1 + d2 + d3 + d4) / 6.0;
+  vDepth = depth;
 
   float rotFade = 1.0 - smoothstep(0.0, 0.35, uMorph);
   float yaw = uAngles.x * rotFade;
   float pitch = uAngles.y * rotFade;
 
-  vec3 p = vec3((aUv.x - 0.5) * uImgAspect, -(aUv.y - 0.5), (depth - 0.42) * 0.56);
-  p.y += sin(uTime * 0.45 + p.x * 2.0) * 0.005 * (0.4 + 0.6 * depth);
+  vec3 p = vec3((aUv.x - 0.5) * uImgAspect, -(aUv.y - 0.5), (depth - 0.42) * 0.28);
+  p.y += sin(uTime * 0.45 + p.x * 2.0) * 0.004 * (0.4 + 0.6 * depth);
 
   float cy = cos(yaw), sy = sin(yaw);
   float cp = cos(pitch), sp = sin(pitch);
@@ -104,18 +113,24 @@ const MESH_FS = `#version 300 es
 precision highp float;
 
 in vec2 vUv;
+in float vDepth;
 uniform sampler2D uImgTex;
 uniform float uMorph;
 out vec4 fragColor;
 
 void main() {
+  // Cull stretched triangles across depth cliffs so rotating never produces horizontal tearing bands
+  float cliff = length(vec2(dFdx(vDepth), dFdy(vDepth)));
+  float tearMask = 1.0 - smoothstep(0.010, 0.030, cliff);
+  if (tearMask < 0.02) discard;
+
   vec3 col = texture(uImgTex, vUv).rgb;
   // Softly vignette outer edges into #000 so there is never a hard rectangle
   vec2 e = abs(vUv - 0.5) * 2.0;
   float vig = smoothstep(1.0, 0.84, e.x) * smoothstep(1.0, 0.84, e.y);
   // Smoothly dissolve the solid 3D relief into the swirling dust points right as Enter begins
   float vis = 1.0 - smoothstep(0.02, 0.34, uMorph);
-  fragColor = vec4(col * vig * vis * 0.92, 1.0);
+  fragColor = vec4(col * vig * vis * tearMask * 0.94, 1.0);
 }
 `;
 
@@ -166,7 +181,7 @@ void main() {
   float pitch = uAngles.y * rotFade;
 
   // True 3D relief coordinates (matches MESH_VS depth scale exactly so dust lifts right off the relief!)
-  vec3 p = vec3((uv.x - 0.5) * uImgAspect, -(uv.y - 0.5), (depth - 0.42) * 0.56);
+  vec3 p = vec3((uv.x - 0.5) * uImgAspect, -(uv.y - 0.5), (depth - 0.42) * 0.28);
   p.y += sin(uTime * 0.45 + ph * 6.2831 + p.x * 2.0) * 0.006 * (0.4 + 0.6 * depth);
   p.z += cos(uTime * 0.36 + ph * 4.5 + p.y * 2.2) * 0.008;
 
@@ -508,16 +523,16 @@ export function mountVeil({ gate }) {
       const dy = (e.clientY - state.dragStartY) / Math.max(window.innerHeight, 1);
       state.dragStartX = e.clientX;
       state.dragStartY = e.clientY;
-      state.dragYaw = clamp(state.dragYaw + dx * 2.1, -0.78, 0.78);
-      state.dragPitch = clamp(state.dragPitch + dy * 1.4, -0.46, 0.46);
+      state.dragYaw = clamp(state.dragYaw + dx * 0.95, -0.30, 0.30);
+      state.dragPitch = clamp(state.dragPitch + dy * 0.65, -0.18, 0.18);
       return;
     }
     if (e.pointerType === 'touch') return;
     state.hasPointer = true;
     const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
     const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-    state.targetYaw = clamp(nx * 0.36, -0.42, 0.42);
-    state.targetPitch = clamp(ny * 0.22, -0.26, 0.26);
+    state.targetYaw = clamp(nx * 0.18, -0.22, 0.22);
+    state.targetPitch = clamp(ny * 0.11, -0.14, 0.14);
   }
 
   function onPointerUp() {
@@ -740,18 +755,18 @@ export function mountVeil({ gate }) {
         t += dt;
 
         if (!state.hasPointer && !state.dragging) {
-          state.targetYaw = Math.sin(t * 0.36) * 0.24;
-          state.targetPitch = Math.cos(t * 0.25) * 0.12;
+          state.targetYaw = Math.sin(t * 0.36) * 0.14;
+          state.targetPitch = Math.cos(t * 0.25) * 0.08;
         }
         if (!state.dragging) {
-          const spring = Math.exp(-1.4 * dt);
+          const spring = Math.exp(-1.8 * dt);
           state.dragYaw *= spring;
           state.dragPitch *= spring;
         }
 
         const follow = 1 - Math.exp(-6.5 * dt);
-        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.82, 0.82);
-        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.48, 0.48);
+        const goalYaw = clamp(state.targetYaw + state.dragYaw, -0.34, 0.34);
+        const goalPitch = clamp(state.targetPitch + state.dragPitch, -0.20, 0.20);
         state.yaw += (goalYaw - state.yaw) * follow;
         state.pitch += (goalPitch - state.pitch) * follow;
 
@@ -824,10 +839,11 @@ export function mountVeil({ gate }) {
           const writeBuf = pingIdx === 0 ? pingB : pingA;
           pingIdx = 1 - pingIdx;
 
+          // Enable Hofmann motion-blur trails ONLY during Enter dust flight (keeps 3D relief razor-clean at rest!)
           const flightPeak = Math.sin(state.morph * Math.PI);
           const persist = state.entering
-            ? clamp(0.78 + flightPeak * 0.14 - state.morph * 0.24, 0.54, 0.92)
-            : 0.78;
+            ? clamp(0.76 + flightPeak * 0.16 - state.morph * 0.24, 0.52, 0.92)
+            : 0.0;
 
           gl.bindFramebuffer(gl.FRAMEBUFFER, writeBuf.fbo);
           gl.useProgram(trailProg);
