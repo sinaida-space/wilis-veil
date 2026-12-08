@@ -66,7 +66,7 @@
       <p class="gate-about"><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
     <fieldset class="choice">
-      <legend>Enter&nbsp;with</legend>
+      <legend>Mode</legend>
       <div class="seg">
         <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on"><b>Sound</b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></label>
         <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off"><b>Silence</b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></label>
@@ -79,7 +79,7 @@
     <footer class="gate-foot">
       <p class="gate-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a class="gate-text" href="text.html">Plain&nbsp;text</a></p>
       <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen. <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
-      <p class="gate-credit">3D&nbsp;depth points from the&nbsp;<i>Wili’s&nbsp;Veil</i> cover artwork. Drag to&nbsp;turn.</p>
+      <p class="gate-credit">3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.</p>
     </footer>
   </div>
 </div>`;

@@ -1,6 +1,6 @@
-// Wili's Veil — Structured 3D Depth-Map Point Cloud (Structure 1: 45° Swiss Halftone Screen, Structure 2: Copperplate Stipple).
-// Samples giselle-colour.webp (26 KB) + giselle-depth.webp (1.5 KB) into crisp structured 3D points (~2 ms CPU boot).
-// Drag or move pointer to rotate the veiled Wili in true 3D perspective;
+// Wili's Veil — Structured 3D Depth-Map Engraving Cloud (Structure 1: 45° Swiss Halftone, Structure 2: Copperplate Stipple).
+// Samples act-wilis-glade-1845.webp + act-wilis-glade-1845-depth.webp (3 KB depth map) into crisp structured 3D points.
+// Drag or move pointer to rotate the 1845 Wilis glade in true 3D perspective;
 // on Sound/Silence the points dissolve into Hofmann motion-blur dust and fuse seamlessly (zero blink) into #ov's isometric plan.
 
 import { loadSound } from './sound-load.js';
@@ -329,20 +329,21 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
   const tone = new Float32Array(n);
   const depthRaw = new Float32Array(n);
   const depth = new Float32Array(n);
-  const rgb = new Float32Array(n * 3);
 
-  for (let i = 0; i < n; i++) {
-    const o = i * 4;
-    const r = cData[o] / 255;
-    const g = cData[o + 1] / 255;
-    const b = cData[o + 2] / 255;
-    rgb[i * 3] = r;
-    rgb[i * 3 + 1] = g;
-    rgb[i * 3 + 2] = b;
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    // Gentle midtone curve so face, eyes, neck, translucent wings & crosses read cleanly without harsh white
-    tone[i] = smoothstep(0.03, 0.94, Math.pow(lum, 0.78));
-    depthRaw[i] = dData[o] / 255;
+  for (let y = 0; y < sh; y++) {
+    const vy = Math.abs(y / sh - 0.5) * 2;
+    const vigY = smoothstep(1.0, 0.78, vy);
+    for (let x = 0; x < sw; x++) {
+      const i = y * sw + x;
+      const o = i * 4;
+      const lum = (0.299 * cData[o] + 0.587 * cData[o + 1] + 0.114 * cData[o + 2]) / 255;
+      // Dark engraving ink on light paper -> luminous silver-paper points on #000 (matches js/nav-points.js)
+      const vx = Math.abs(x / sw - 0.5) * 2;
+      const vig = smoothstep(1.0, 0.78, vx) * vigY;
+      const ink = smoothstep(0.84, 0.22, lum);
+      tone[i] = ink * vig;
+      depthRaw[i] = dData[o] / 255;
+    }
   }
 
   // Smooth 3x3 depth box filter to remove 8-bit quantization steps
@@ -363,13 +364,22 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
     }
   }
 
-  return { sw, sh, aspect, tone, depth, rgb };
+  return { sw, sh, aspect, tone, depth };
 }
 
-// Structure 1: 45-degree Swiss Halftone Screen (ordered Basel print lattice, dot radius = tone)
+// Archival silver-paper foreground blending to cool moonlight slate in distant trees
+function shadeEngraving(t, d) {
+  const mixD = clamp(d, 0, 1);
+  const r = (0.60 + 0.22 * mixD) * (0.72 + 0.28 * t);
+  const g = (0.64 + 0.17 * mixD) * (0.72 + 0.28 * t);
+  const b = (0.70 + 0.08 * mixD) * (0.72 + 0.28 * t);
+  return [r, g, b];
+}
+
+// Structure 1: 45-degree Swiss Halftone Screen (ordered Basel print lattice, dot radius = ink)
 function buildHalftone(grid, tier) {
-  const { sw, sh, tone, depth, rgb } = grid;
-  const step = tier === 'full' ? 2.15 : tier === 'balanced' ? 2.35 : 2.65;
+  const { sw, sh, tone, depth } = grid;
+  const step = tier === 'full' ? 2.45 : tier === 'balanced' ? 2.75 : 3.15;
   const cos45 = Math.SQRT1_2;
   const sin45 = Math.SQRT1_2;
   const diag = Math.hypot(sw, sh);
@@ -384,15 +394,13 @@ function buildHalftone(grid, tier) {
       if (x < 1 || x >= sw - 1 || y < 1 || y >= sh - 1) continue;
       const idx = y * sw + x;
       const t = tone[idx];
-      if (t < 0.055) continue;
+      if (t < 0.07) continue;
 
-      // Preserve soft silver-blue palette from giselle-colour.webp (capped at 0.90 so highlights never glare)
-      const r = Math.min(0.90, Math.pow(rgb[idx * 3], 0.85) * 0.95);
-      const g = Math.min(0.90, Math.pow(rgb[idx * 3 + 1], 0.85) * 0.95);
-      const b = Math.min(0.92, Math.pow(rgb[idx * 3 + 2], 0.85) * 0.98);
-      const sz = (1.35 + Math.pow(t, 0.80) * 3.85) * (step / 2.5);
-      const a = 0.42 + t * 0.54;
-      pts.push(fx / sw, fy / sh, depth[idx], sz, r, g, b, a);
+      const d = depth[idx];
+      const [r, g, b] = shadeEngraving(t, d);
+      const sz = (1.15 + Math.pow(t, 0.85) * 3.15) * (step / 2.6);
+      const a = 0.32 + t * 0.58;
+      pts.push(fx / sw, fy / sh, d, sz, r, g, b, a);
     }
   }
   return pts;
@@ -400,9 +408,9 @@ function buildHalftone(grid, tier) {
 
 // Structure 2: Floyd-Steinberg Copperplate Stipple (crisp uniform grain, organic error-diffused spacing)
 function buildStipple(grid, tier) {
-  const { sw, sh, tone, depth, rgb } = grid;
+  const { sw, sh, tone, depth } = grid;
   const err = new Float32Array(tone);
-  const dotSz = tier === 'full' ? 2.15 : tier === 'balanced' ? 2.35 : 2.65;
+  const dotSz = tier === 'full' ? 1.85 : tier === 'balanced' ? 2.05 : 2.35;
   const pts = [];
 
   for (let y = 1; y < sh - 1; y++) {
@@ -410,19 +418,18 @@ function buildStipple(grid, tier) {
     for (let x = 1; x < sw - 1; x++) {
       const idx = row + x;
       const oldV = err[idx];
-      const newV = oldV > 0.36 ? 1.0 : 0.0;
-      const diff = (oldV - newV) * 0.90;
+      const newV = oldV > 0.44 ? 1.0 : 0.0;
+      const diff = (oldV - newV) * 0.88;
       err[idx + 1] += diff * (7 / 16);
       err[idx + sw - 1] += diff * (3 / 16);
       err[idx + sw] += diff * (5 / 16);
       err[idx + sw + 1] += diff * (1 / 16);
-      if (newV > 0.5 && tone[idx] >= 0.04) {
+      if (newV > 0.5 && tone[idx] >= 0.06) {
         const t = tone[idx];
-        const r = Math.min(0.88, Math.pow(rgb[idx * 3], 0.82) * 0.94);
-        const g = Math.min(0.88, Math.pow(rgb[idx * 3 + 1], 0.82) * 0.94);
-        const b = Math.min(0.90, Math.pow(rgb[idx * 3 + 2], 0.82) * 0.97);
-        const a = 0.48 + t * 0.46;
-        pts.push((x + 0.5) / sw, (y + 0.5) / sh, depth[idx], dotSz, r, g, b, a);
+        const d = depth[idx];
+        const [r, g, b] = shadeEngraving(t, d);
+        const a = 0.42 + t * 0.48;
+        pts.push((x + 0.5) / sw, (y + 0.5) / sh, d, dotSz, r, g, b, a);
       }
     }
   }
@@ -620,7 +627,7 @@ export function mountVeil({ gate }) {
     try {
       const sampleW = tier === 'full' ? 340 : tier === 'balanced' ? 300 : 240;
       const [grid, planData] = await Promise.all([
-        loadImageGrid('assets/giselles/giselle-colour.webp', 'assets/giselles/giselle-depth.webp', sampleW),
+        loadImageGrid('assets/acts/act-wilis-glade-1845.webp', 'assets/acts/act-wilis-glade-1845-depth.webp', sampleW),
         fetch('js/plan-lines.json').then((r) => r.json()),
       ]);
       if (disposed) return;
