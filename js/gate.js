@@ -66,7 +66,7 @@
       <p class="gate-about"><i>Wili’s&nbsp;Veil</i> is&nbsp;an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore. Explore the&nbsp;ballet’s story, its&nbsp;1841 premiere and its&nbsp;modern versions, and notice what moves you&nbsp;before you&nbsp;take your&nbsp;seat.</p>
     </div>
     <fieldset class="choice">
-      <legend>Choose how to&nbsp;enter</legend>
+      <legend>Enter&nbsp;with</legend>
       <div class="seg">
         <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on"><b>Sound</b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></label>
         <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off"><b>Silence</b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></label>

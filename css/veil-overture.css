@@ -270,10 +270,12 @@
   clip-path: inset(50%);
 }
 
-/* Clean single-column footer spanning the exact width of both buttons above */
+/* Clean single-column footer spanning the exact full width of both buttons above */
 .gate.gate-veil .gate-foot {
   grid-column: 7 / 13;
   grid-row: 4;
+  width: 100%;
+  max-width: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -289,21 +291,24 @@
 .gate.gate-veil .gate-foot .gate-contact {
   margin: 0;
   padding: 0;
+  width: 100%;
   max-width: none;
   flex: none;
   font-size: inherit;
   line-height: inherit;
   color: inherit;
-  text-wrap: pretty;
+  text-wrap: normal;
 }
 
 .gate.gate-veil .gate-foot .gate-credit {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: none;
   font-size: 11px;
   line-height: 15px;
   color: rgba(162, 159, 153, 0.72);
-  text-wrap: pretty;
+  text-wrap: normal;
 }
 
 .gate.gate-veil .gate-foot .gate-text {
