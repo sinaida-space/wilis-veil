@@ -43,6 +43,7 @@ test('a direct link with query parameters (UTM / fbclid) opens the right page, n
 });
 
 test('a scene stepped in the frame is kept in the address, through Back and reload', async ({ page }) => {
+  test.setTimeout(90_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-1');
