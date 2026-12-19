@@ -4,6 +4,7 @@
  * Everything is synthesised; no audio files. */
 const Lab = (() => {
   let ctx = null, master = null, noise = null, an = null, user = null, userLevel = 1;   // user: the visitor's volume line
+  let spDirect = null, spWet = null, spPan = null, spActive = false;
   const live = new Set();                      // running plays: { stop() }
   const liveChains = new Set();
   const COND = {
@@ -40,7 +41,17 @@ const Lab = (() => {
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.2;
     master = ctx.createGain(); master.gain.value = 0.9;
-    user = ctx.createGain(); user.gain.value = userLevel; master.connect(user).connect(lim).connect(ctx.destination);
+    user = ctx.createGain(); user.gain.value = userLevel;
+    // 3D binaural stage bus (HRTF PannerNode): inactive (transparent stereo) until a 3D scene calls setSpatial().
+    spDirect = ctx.createGain(); spDirect.gain.value = 1;
+    spWet = ctx.createGain(); spWet.gain.value = 0;
+    spPan = ctx.createPanner();
+    spPan.panningModel = 'HRTF'; spPan.distanceModel = 'inverse';
+    spPan.refDistance = 2.0; spPan.maxDistance = 20; spPan.rolloffFactor = 0.7;
+    spPan.positionX.value = 0; spPan.positionY.value = 0; spPan.positionZ.value = -3.2;
+    master.connect(spDirect).connect(user);
+    master.connect(spWet).connect(spPan).connect(user);
+    user.connect(lim).connect(ctx.destination);
     an = ctx.createAnalyser(); an.fftSize = 2048; lim.connect(an);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -386,8 +397,9 @@ const Lab = (() => {
     init(); if (!o.keep) stopAll();                 // o.keep: play over what is already sounding
     const A = ARR[id] || VARI[id], T0 = Sound.THEMES[key], one = Sound.MOTIFS[key].phrase || Sound.MOTIFS[key].notes;
     const rate = o.rpm === 45 ? 1.35 : o.rpm === 78 ? 2.34 : 1;
-    // A.reps (seconds): play the passage again, as a ballet number repeats its tune, until it lasts about that long.
-    const L1 = one.reduce((a, n) => a + n[1], 0), reps = A.reps ? Math.max(1, Math.min(4, Math.ceil(A.reps / (L1 * T0.q * A.slow / rate)))) : 1;
+    // o.minSec or A.reps (seconds): play the passage again, as a ballet number repeats its tune, until it lasts about that long.
+    const targetSec = o.minSec || A.reps || 0;
+    const L1 = one.reduce((a, n) => a + n[1], 0), reps = targetSec ? Math.max(1, Math.min(8, Math.ceil(targetSec / (L1 * T0.q * A.slow / rate)))) : 1;
     const notes = Array.from({ length: reps }, () => one).flat();
     const T = Object.assign({}, T0, { chords: Array.from({ length: reps }, (_, r) => T0.chords.map(([c, t, b]) => [c + r * L1, t, b])).flat() });
     const C = chain(A.fx), bus = C.input, base = BASE[key] ?? T.tonic;   // themes added later fall back to their tonic
@@ -918,8 +930,22 @@ const Lab = (() => {
     return clicksAmt;
   }
   function getVinylState() { return { condition: cond, needle: needleAmt, clicks: clicksAmt }; }
+  function setSpatial({ yaw = 0, pitch = 0, depth = 0 } = {}) {
+    if (!ctx || !spPan) return;
+    const t = ctx.currentTime, tc = 0.06;
+    if (!spActive) {
+      spActive = true;
+      spDirect.gain.setTargetAtTime(0.28, t, 0.25);
+      spWet.gain.setTargetAtTime(0.88, t, 0.25);
+    }
+    const r = Math.max(1.2, 3.2 - depth * 1.75);
+    const az = -yaw * 2.1;
+    spPan.positionX.setTargetAtTime(Math.sin(az) * r, t, tc);
+    spPan.positionY.setTargetAtTime(Math.sin(pitch * 1.6) * r * 0.65, t, tc);
+    spPan.positionZ.setTargetAtTime(-Math.cos(az) * r, t, tc);
+  }
   function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
-  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, suspend, setCondition, setNeedle, setClicks, getVinylState };
+  return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, setSpatial, suspend, setCondition, setNeedle, setClicks, getVinylState };
 })();
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

@@ -178,7 +178,7 @@ function renderState(st) {
   else btn.textContent = st.playing ? 'Pause' : 'Drop the needle';
   btn.setAttribute('aria-pressed', String(st.playing));
   if (dockBtn) dockBtn.setAttribute('aria-pressed', String(!!st.active));
-  if (deckModeEl) deckModeEl.textContent = `${st.rpm || 33} RPM · ${(st.arr === 'piano' ? 'PIANO' : 'ORCH')}`;
+  if (deckModeEl) deckModeEl.textContent = `${st.rpm || 33} rpm · ${st.arr === 'piano' ? 'Piano' : 'Orchestra'}`;
   now.textContent = st.index < 0 ? '' : `${st.playing ? 'Now playing' : 'Paused'}: ${tracks[st.index].title}`;
   if (timeEl) timeEl.textContent = `${fmtTime(st.elapsed)} / ${fmtTime(st.duration)}`;
   if (barEl) barEl.style.setProperty('--p', `${(st.progress * 100).toFixed(2)}%`);

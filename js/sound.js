@@ -889,7 +889,8 @@ const Sound = (() => {
       chords: [[0, [12, 16, 19], 0], [28, [11, 14, 17], -5], [30, [12, 16, 19], 0]] },
     valse: { q: 0.3, tonic: 74, bar: 3, off: 2, acc: 'oompah', oom: [[0], [2, 4]],   // D pedal, E7, A7, D
       chords: [[0, [12, 16, 19], 0], [11, [12, 18, 21], 2], [17, [11, 14, 17], -5], [23, [12, 16, 19], 0]] },
-    chasse: { q: 0.3, tonic: 62, bar: 3, acc: 'none', lead: 'horn', chords: [] },     // the horns alone
+    chasse: { q: 0.36, tonic: 62, bar: 3, acc: 'none', lead: 'horn',   // D major hunting call, half-close on A7 at bars 4 and 8
+      chords: [[0, [12, 16, 19], 0], [9, [7, 11, 14, 16], -5], [12, [12, 16, 19], 0], [21, [7, 11, 14, 16], -5]] },
     berthe: { q: 0.3, tonic: 77, bar: 4, acc: 'oompah', oom: [[0, 4], [2, 6]],          // F, C7
       chords: [[0, [12, 16, 19], 0], [4, [11, 14, 17], -5], [12, [12, 16, 19], 0], [20, [11, 14, 17], -5], [30, [12, 16, 19], 0]] },
     wiliTale: { q: 0.3, tonic: 72, bar: 4, acc: 'trem', chords: [[0, [7, 11, 14, 17], -5]] },   // tremolo G, G7

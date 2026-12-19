@@ -7,6 +7,7 @@ import { TITLES } from './programme.js';
 import { LAYERS } from './layers.js';
 import { STAGE_UV } from './stage-uv.js';
 import { clipHTML, playClip } from './clip.js';
+import { getLab } from './sound-load.js';
 import { openDance } from './deadance.js';
 
 const K = 5;            // flats per set, front (0) to backcloth (K - 1)
@@ -79,9 +80,26 @@ void main() {
   float gapz = uEye.z - p.z;
   float pass = 1.0 - smoothstep(0.4, 2.2, gapz);
   p += n * pass * 2.5 * uWalk;
-  // The proscenium masks the set: what lies outside the opening, seen from the seat, is in the flies or the wings.
+  // Dreamy cloud dispersion along all four edges: organic scalloped boundary so no flat ever ends on a straight line.
+  float borderNoise =
+    sin(u * 17.0 + k * 2.1) * 0.024 +
+    cos(v * 15.0 - k * 1.7) * 0.024 +
+    sin((u - v) * 29.0 + k * 3.3) * 0.014 +
+    (fract(aS * 19.37) - 0.5) * 0.075;
+  float dEdge = min(min(u, 1.0 - u), min(v, 1.0 - v)) + borderNoise;
+  float fray = 1.0 - smoothstep(0.015, 0.175, dEdge);
+  float fraySq = fray * fray;
+  vec2 outDir = normalize(vec2(u - 0.5, 0.5 - v) + vec2(1e-4));
+  vec3 cloudDir = vec3(
+    outDir.x * (0.45 + 1.25 * fract(aS * 41.3)) + (fract(aS * 97.1) - 0.5) * 1.15,
+    outDir.y * (0.4 + 1.15 * fract(aS * 53.7)) + (fract(aS * 61.9) - 0.4) * 0.95,
+    (fract(aS * 29.3) - 0.5) * 1.45
+  );
+  p += cloudDir * fraySq * 1.25;
+  p += vec3(sin(uWind * 0.42 + aS * 31.0), cos(uWind * 0.35 + aS * 19.0), sin(uWind * 0.29 + aS * 43.0)) * fraySq * 0.2 * uDust;
+  // The proscenium masks the set: relaxed margin so dispersed cloud particles drift freely past the edge.
   vec2 f = vec2(p.x / s, ${(TOP/2).toFixed(2)} + (p.y - ${(TOP/2).toFixed(2)}) / s);
-  vOut = max(abs(f.x) - ${(W/2+0.15).toFixed(2)}, max(f.y - ${(TOP+0.35).toFixed(2)}, -0.05 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
+  vOut = max(abs(f.x) - ${(W/2+1.2).toFixed(2)}, max(f.y - ${(TOP+1.2).toFixed(2)}, -1.2 - f.y)) - uWalk * 50.0;   // inside the stage nothing is masked
   if (uShadow > 0.0) p += vec3(0.04, -0.03, -0.3);   // the flat's shadow on the one behind
   gl_Position = uVP * vec4(p, 1.0);
   // Camera-plane DoF: focal flat stays razor-crisp; foreground/background flats bloom into soft optical bokeh.
@@ -91,9 +109,12 @@ void main() {
   float mistY = 1.0 - smoothstep(-0.3, 3.0, p.y);
   float mistWave = 0.55 + 0.45 * sin(uWind * 0.55 + p.x * 0.42 - p.z * 0.3);
   float mist = uActMix * mistY * mistWave * uDofStrength;
-  gl_PointSize = clamp(baseSz * (1.0 + coc * 1.9 + mist * 0.55), 1.0, 12.0) * (1.0 + loose);   // focal plane stays fine grains, depth planes breathe softly
+  float edgeSize = 1.0 + fray * (0.45 * fract(aS * 83.1) - 0.15);
+  gl_PointSize = clamp(baseSz * (1.0 + coc * 1.9 + mist * 0.55) * edgeSize, 1.0, 12.0) * (1.0 + loose);   // focal plane stays fine grains, depth planes breathe softly
   float shade = 1.0 - k * 0.07;
-  float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b);
+  float keepEdge = smoothstep(fray * 0.88, fray * 0.88 + 0.16, fract(aS * 113.7));
+  float edgeAlpha = mix(1.0, keepEdge * (1.0 - fray * 0.55), smoothstep(0.0, 0.25, fray));
+  float a = (1.0 - smoothstep(0.75, 1.0, tk)) * (1.0 - pass * uWalk) * step(0.05, gapz) * smoothstep(0.0, 0.35, b) * edgeAlpha;
   // After Hofmann's 1959 Giselle poster: light on black. The engraving is printed in negative, its lines in cream.
   float ink = pow(clamp((0.96 - lum) / 0.84, 0.0, 1.0), 1.25);
   // Colour as context: Act I in full daylight, warm and bright; Act II in the white of the Wilis' tutus under blue
@@ -111,7 +132,7 @@ void main() {
   vec3 cream = mix(day, night, uActMix) * ink * shade + gasGlow + moonMist + loose * vec3(0.35);
   vC = uShadow > 0.0 ? vec4(0.0, 0.0, 0.0, 0.55 * a * (1.0 - uWalk)) : vec4(cream, a);
   vR = loose;
-  vDof = clamp(coc + mist * 0.35, 0.0, 1.0);
+  vDof = clamp(coc + mist * 0.35 + fray * 0.72, 0.0, 1.0);
 }`;
 const FF = `#version 300 es
 precision mediump float;
@@ -270,20 +291,42 @@ let si = 0, cur = null, out = null, curPic = -1, changeT = 0, actMix = 0, t0 = p
 // The orbit: drag sideways to turn round the print, so the flats part like the wings of a stage (mouse: up and
 // down tilts it). Points stir only under a pressed finger or button, so no ring follows the cursor.
 const walk = { v: 0, t: 0 }, touch = { a: 0, on: false, nx: 0, ny: 0 }, orbit = { y: 0, p: 0, ty: 0, tp: 0 };
+const hover = { x: 0, y: 0, on: false };
+let lastInteract = 0;
+// Three-stage cascaded filter: bell-shaped (Gaussian) impulse response with C2 slow-in/slow-out and zero overshoot.
+const gaussLag = (rate) => {
+  let a = 0, b = 0, c = 0;
+  return (target, dt, snap = false) => {
+    if (snap) { a = b = c = target; return c; }
+    const k = damp(rate, dt);
+    a += (target - a) * k; b += (a - b) * k; c += (b - c) * k;
+    return c;
+  };
+};
+const lagIdle = gaussLag(1.5), lagY = gaussLag(3.0), lagP = gaussLag(2.3), lagW = gaussLag(1.9);
+const lagGazeY = gaussLag(1.8), lagGazeP = gaussLag(1.6);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // Walking in further than KEEP brings the eye so close that only loose points show: past it the set resists, and once the
 // hand lets go it springs back to KEEP, where the print still reads.
 const KEEP = 0.4;
 let pushed = 0;
 const resist = (t) => (t > KEEP ? KEEP + (t - KEEP) * 0.45 : t);
-cv.addEventListener('wheel', (e) => { pushed = performance.now(); walk.t = clamp(walk.t + e.deltaY * 0.0012 * (walk.t > KEEP && e.deltaY > 0 ? 0.4 : 1), 0, 1); }, { passive: true });
+cv.addEventListener('wheel', (e) => { lastInteract = pushed = performance.now(); walk.t = clamp(walk.t + e.deltaY * 0.0012 * (walk.t > KEEP && e.deltaY > 0 ? 0.4 : 1), 0, 1); }, { passive: true });
 let drag = null;
-cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, w: walk.t, oy: orbit.ty, op: orbit.tp }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', (e) => { lastInteract = performance.now(); drag = { x: e.clientX, y: e.clientY, w: walk.t, oy: orbit.ty, op: orbit.tp }; cv.setPointerCapture(e.pointerId); });
 addEventListener('pointerup', () => { drag = null; touch.on = false; });
 addEventListener('pointercancel', () => { drag = null; touch.on = false; });
+cv.addEventListener('pointerleave', () => { hover.on = false; });
 addEventListener('pointermove', (e) => {
-  touch.nx = ((e.clientX - box.x) / box.w) * 2 - 1; touch.ny = 1 - ((e.clientY - box.y) / box.h) * 2;
+  const nx = ((e.clientX - box.x) / box.w) * 2 - 1, ny = 1 - ((e.clientY - box.y) / box.h) * 2;
+  touch.nx = nx; touch.ny = ny;
+  if (e.pointerType === 'mouse') {
+    const inside = e.clientX >= box.x && e.clientX <= box.x + box.w && e.clientY >= box.y && e.clientY <= box.y + box.h;
+    hover.on = inside;
+    if (inside) { hover.x = clamp(nx, -1, 1); hover.y = clamp(ny, -1, 1); }
+  }
   if (!drag) return;
+  lastInteract = performance.now();
   touch.on = true;
   orbit.ty = clamp(drag.oy - (e.clientX - drag.x) / box.w * 1.1, -0.6, 0.6);   // the print follows the hand, as it does up and down
   if (e.pointerType === 'mouse') orbit.tp = clamp(drag.op + (e.clientY - drag.y) / box.h * 0.6, -0.12, 0.3);
@@ -468,15 +511,29 @@ function frame(now) {
     const fov = 0.62, fw = (W + 0.6) / (2 * Math.tan(fov / 2) * asp * D) * 1.02, fh = (TOP + 0.8) / (2 * Math.tan(fov / 2) * D);
     // A tall box (a phone held upright) lets the print fill its height, the sides going into the wings: drag to see them.
     const fit = Math.max(1, fh, asp < 1 ? fw * 0.62 : fw), dist = D * fit;
-    const br = calm ? 0 : Math.sin(t * 0.25) * 0.04;   // a slow breath, so the print never stands quite still
-    if (!drag && walk.t > KEEP && performance.now() - pushed > 350) walk.t += (KEEP - walk.t) * damp(4, dt);   // the bounce back
-    walk.v += (walk.t - walk.v) * damp(2.2, dt);
+    if (!drag && walk.t > KEEP && performance.now() - pushed > 350) walk.t += (KEEP - walk.t) * damp(calm ? 12 : 4, dt);   // the bounce back
+    walk.v += (walk.t - walk.v) * damp(calm ? 12 : 2.2, dt);
     touch.a += ((touch.on && !calm ? 1 : 0) - touch.a) * damp(4, dt);
-    const wv = ease(walk.v), deep = -(K - 1) * GAP + 0.5;
+    // Slow breathing with Gaussian lag and overlapping action: yaw leads, pitch and depth follow on softer curves,
+    // and the gaze target settles softly behind. Yields while the visitor drags or scrolls; off in reduced motion.
+    const idleW = lagIdle(calm || drag || now - lastInteract < 2500 ? 0 : 1, dt, calm);
+    const hx = !calm && hover.on && !drag ? -hover.x * 0.065 : 0;
+    const hy = !calm && hover.on && !drag ? hover.y * 0.022 : 0;
+    const rawY = (Math.sin(t * 0.31) * 0.145 + Math.sin(t * 0.19 + 1.2) * 0.024) * idleW + hx;
+    const rawP = Math.sin(t * 0.62 - 0.85) * 0.028 * idleW + hy;
+    const rawW = (0.5 - 0.5 * Math.cos(t * 0.31 - 0.55)) * 0.095 * idleW;
+    const brY = lagY(calm ? 0 : rawY, dt, calm);
+    const brP = lagP(calm ? 0 : rawP, dt, calm);
+    const brW = lagW(calm ? 0 : rawW, dt, calm);
+    const gazeY = lagGazeY(calm ? 0 : brY, dt, calm);
+    const gazeP = lagGazeP(calm ? 0 : brP, dt, calm);
+    const wv = ease(clamp(walk.v + brW, 0, 1));
     // Orbit round the middle of the set; walking in brings the eye towards it and past the front flats.
-    const piv = [0, H * 0.5, -(K - 1) * GAP * 0.5], R = (dist - piv[2]) * (1 - wv) + 1.2 * wv, yw = orbit.y + br, pt = orbit.p;
+    const piv = [0, H * 0.5, -(K - 1) * GAP * 0.5], R = (dist - piv[2]) * (1 - wv) + 1.2 * wv;
+    const yw = clamp(orbit.y + brY, -0.65, 0.65), pt = clamp(orbit.p + brP, -0.15, 0.34);
+    const L = getLab(); if (L && L.setSpatial) L.setSpatial({ yaw: yw, pitch: pt, depth: wv });
     const eye = [piv[0] + Math.sin(yw) * Math.cos(pt) * R, piv[1] + Math.sin(pt) * R + 0.4 * (1 - wv), piv[2] + Math.cos(yw) * Math.cos(pt) * R];
-    const at = [piv[0] - Math.sin(yw) * 6 * wv, piv[1] - wv * 0.6, piv[2] - Math.cos(yw) * 6 * wv];
+    const at = [piv[0] - Math.sin(yw) * 6 * wv + (gazeY - brY) * 1.4, piv[1] - wv * 0.6 + (gazeP - brP) * 1.1, piv[2] - Math.cos(yw) * 6 * wv];
     // The shift: clip space scaled and moved so the frustum's window lands on the stage box, not the whole canvas.
     const SH = [box.w / innerWidth, 0, 0, 0, 0, box.h / innerHeight, 0, 0, 0, 0, 1, 0, (box.x + box.w / 2) / innerWidth * 2 - 1, 1 - (box.y + box.h / 2) / innerHeight * 2, 0, 1];
     const VP = mul(SH, mul(persp(fov, asp, 0.05, 80), look(eye, at))), px = box.h * dpr / (2 * Math.tan(fov / 2));
