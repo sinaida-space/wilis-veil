@@ -54,11 +54,11 @@
   const root = document.documentElement;
   root.classList.add('wv-gating');
   const hide = document.createElement('style');
-  hide.textContent = '.wv-gating body > :not(.gate) { visibility: hidden !important; }';
+  hide.textContent = '.wv-gating body > :not(.gate) { visibility: hidden !important; } .gate.gate-veil { background: #000000; color: #cfccc5; }';
   document.head.appendChild(hide);
 
   const MARKUP = `
-<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
+<div id="gate" class="gate gate-veil" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-line">
   <div class="gate-in">
     <p id="gate-title" class="gate-title">Wili’s&nbsp;Veil</p>
     <div class="gate-welcome">
@@ -78,7 +78,7 @@
     </div>
     <footer class="gate-foot">
       <p class="gate-privacy">No&nbsp;cookies, no&nbsp;tracking. Your choice stays on&nbsp;this&nbsp;device. <a href="privacy.html">Privacy</a> · <a class="gate-text" href="text.html">Plain&nbsp;text</a></p>
-      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen. <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p class="gate-contact">Created by&nbsp;<a href="https://sinaida.eu" target="_blank" rel="noopener">Sinaida Krivchenko&nbsp;↗</a>, a&nbsp;new media artist based in&nbsp;Prague who makes interactive experiences for&nbsp;stage and&nbsp;screen. <a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact on&nbsp;sinaida.eu&nbsp;↗</a> or&nbsp;<a href="https://github.com/sinaida-space/wilis-veil/issues" target="_blank" rel="noopener">open an&nbsp;issue on&nbsp;GitHub&nbsp;↗</a>.</p>
       <p class="gate-credit">3D&nbsp;depth points from <i>Giselle’s village</i>, vignette by&nbsp;Jules Collignon, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.</p>
     </footer>
   </div>
