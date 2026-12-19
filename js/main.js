@@ -74,74 +74,60 @@ const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2,
 const keys = new Set();
 const touches = new Set();
 
-// Restore position after a context-loss reload (the gate was already answered).
+const SYS = (() => {
+  if (window.WV_SYS) return window.WV_SYS;
+  try { if (window.parent && window.parent !== window && window.parent.WV_SYS) return window.parent.WV_SYS; } catch (e) { /* cross-origin */ }
+  return null;
+})();
+function getSysTier() {
+  if (SYS && typeof SYS.getTier === 'function') return SYS.getTier();
+  try {
+    const t = sessionStorage.getItem('wv_tier');
+    if (t === 'full' || t === 'balanced' || t === 'light') return t;
+    return localStorage.getItem('wv-graphics') === 'light' ? 'light' : 'full';
+  } catch (e) { return 'full'; }
+}
+
+// Restore position after a context-loss reload.
 let restore = null;
 try {
   restore = JSON.parse(sessionStorage.getItem('wv-state') || 'null');
   sessionStorage.removeItem('wv-state');
-  if (restore) { progTarget = prog = restore.p; light = localStorage.getItem('wv-graphics') === 'light'; document.documentElement.classList.toggle('gfx-light', light); }
+  if (restore) progTarget = prog = restore.p;
 } catch (e) { /* storage unavailable */ }
 
-// ---------- Entry: one consent step on black, the scene loads behind it ----------
-function setProgress(f) { gateBar.style.transform = `scaleX(${clamp(f, 0, 1)})`; }
+light = getSysTier() === 'light';
+document.documentElement.classList.toggle('gfx-light', light);
+
+// ---------- Entry: non-blocking load behind the thin progress bar ----------
+function setProgress(f) { if (gateBar) gateBar.style.transform = `scaleX(${clamp(f, 0, 1)})`; }
 function openPoster() {
   if (gateDone) return;
   gateDone = true;
-  gate.classList.add('gone');
+  if (gate) gate.classList.add('gone');
   furniture.forEach((el) => { el.inert = false; });
   overlay.classList.remove('wait');
-  const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after the choices
+  const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after loading
   if (k) { ROUTES[k](); return; }
   if (restore && restore.e) { enter(); return; }
-  walkTo(0);   // after the choices: the walk at its first step (the plan of the house is the contents page)
+  walkTo(0);
 }
-// Two choices, nothing preselected: sound (only remembered, sound is not built yet) and graphics.
-// Light = the Low tier without SSAO, SSR or trails, less bloom, calm motion. It doubles as the low-power mode.
-const choice = { sound: null, graphics: null };
-const goBtn = $('go'), goHint = $('go-hint');
-const HINTS = { both: 'Choose sound and graphics to enter.', sound: 'Choose sound to enter.', graphics: 'Choose graphics to enter.' };
-const missing = () => (!choice.sound && !choice.graphics ? 'both' : !choice.sound ? 'sound' : !choice.graphics ? 'graphics' : null);
-function refreshGate() {
-  const m = missing();
-  goBtn.setAttribute('aria-disabled', String(!!m));
-  goHint.textContent = m ? HINTS[m] : '';
-}
-gate.addEventListener('change', (e) => {
-  if (e.target.name in choice) { choice[e.target.name] = e.target.value; refreshGate(); }
-});
-refreshGate();
 let onLight = null;
-goBtn.addEventListener('click', () => {
-  const m = missing();
-  if (m) { gate.querySelector(`input[name="${m === 'graphics' ? 'graphics' : 'sound'}"]`).focus(); return; }
-  try { localStorage.setItem('wv-sound', choice.sound); localStorage.setItem('wv-graphics', choice.graphics); } catch (e) { /* storage unavailable */ }
-  if (choice.sound === 'on') wakeWalkSound();   // user gesture: the audio context may start here
-  soundOn = choice.sound === 'on'; showSound();
-  light = choice.graphics === 'light';
-  document.documentElement.classList.toggle('gfx-light', light);   // light.js reads it
-  if (light && onLight) onLight();
-  wantIn = true;
-  if (ready) openPoster(); else gate.classList.add('waiting');
-});
-// The entry step comes first on every visit (js/gate.js keeps it for the other pages). Choices made on this device
-// come preselected. Arriving by a room link (walk.html#pit from the index or the Menu) in a visit that has already
-// chosen skips the step: the screen only shows the scene loading.
-const G = window.WVGate;
-{
-  const r = G ? G.remembered() : { sound: null, graphics: null };
-  for (const k of ['sound', 'graphics']) { const el = r[k] && gate.querySelector(`input[name="${k}"][value="${r[k]}"]`); if (el) { el.checked = true; choice[k] = r[k]; } }
-  refreshGate();
+let syncGfxBtn = null;
+function applyTierLight(isLight) {
+  light = !!isLight;
+  document.documentElement.classList.toggle('gfx-light', light);
+  if (syncGfxBtn) syncGfxBtn();
+  if (onLight) onLight();
 }
-goBtn.addEventListener('click', () => {
-  if (!missing() && G) G.remember(choice);
-  if (!missing() && shellAudio) shellAudio.setMuted(choice.sound !== 'on');
+addEventListener('wv:tier-change', (e) => {
+  const t = e.detail && e.detail.tier;
+  if (t === 'full' || t === 'balanced' || t === 'light') applyTierLight(t === 'light');
 });
-if (G && G.entered() && choice.sound && choice.graphics) {   // same test as js/gate.js (html.wv-auto)
-  gate.classList.add('auto');   // css: the choices give way to the loading line
-  setTimeout(() => goBtn.click());   // after this module has set up the routes
-  // Sound chosen earlier in this visit: browsers let it start only after a tap or a key here.
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn) wakeWalkSound(); }, { once: true, passive: true });
-}
+if (gate) gate.classList.add('auto');
+wantIn = true;
+// Safari audio policy: wake walk sound on first user gesture when sound is enabled.
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn) wakeWalkSound(); }, { once: true, passive: true });
 function becomeReady() {
   ready = true;
   readyMs = Math.round(performance.now());
@@ -431,15 +417,20 @@ async function init() {
   const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = `${t} ${POINTS}`; } });
   onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
   setProgress(0.8); await nextFrame();
-  $('graphics-note').textContent = GFX_NOTE;
+  const gn = $('graphics-note');
+  if (gn) gn.textContent = GFX_NOTE;
   // The menu switch between Full and Light, any time.
   const gfxBtn = document.createElement('button');
   gfxBtn.id = 'mn-gfx'; gfxBtn.className = 'mn-toggle'; gfxBtn.type = 'button'; gfxBtn.textContent = 'Light graphics';
   const showGfx = () => gfxBtn.setAttribute('aria-pressed', String(light));
+  syncGfxBtn = showGfx;
   motionBtn.after(gfxBtn); showGfx();
   gfxBtn.addEventListener('click', () => {
-    light = !light; document.documentElement.classList.toggle('gfx-light', light); showGfx(); onLight(); perf.since = time + 3;
-    try { localStorage.setItem('wv-graphics', light ? 'light' : 'full'); } catch (e) { /* storage unavailable */ }
+    const next = light ? 'full' : 'light';
+    if (SYS && typeof SYS.setTier === 'function') SYS.setTier(next);
+    applyTierLight(next === 'light');
+    perf.since = time + 3;
+    try { localStorage.setItem('wv-graphics', next); } catch (e) { /* storage unavailable */ }
   });
   // Your Giselle: a small chip during the walk, once there is an answer; it opens the programme.
   const chip = document.createElement('button');

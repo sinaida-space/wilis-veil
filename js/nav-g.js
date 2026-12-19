@@ -138,8 +138,53 @@ const fold = foldWord({ scroller: el, word: $('.gx-word'), mark: $('.gx-mark') }
 
 // ---------- Menu: the site's menu, top right everywhere ----------
 const menu = $('#menu');
+const tierBtn = menu.querySelector('[data-tier-toggle]');
 let menuFrom = null;
-function openMenu(from) { menuFrom = from || document.activeElement; menu.hidden = false; document.documentElement.classList.add('nv-lock'); $('#mn-title').focus({ preventScroll: true }); }
+
+function syncTierUI() {
+  if (!tierBtn) return;
+  const tier = window.WV_SYS ? window.WV_SYS.getTier() : (root.classList.contains('gfx-light') ? 'light' : 'full');
+  const isLight = tier === 'light';
+  tierBtn.textContent = isLight ? 'Graphics: Light' : 'Graphics: Full';
+  tierBtn.setAttribute('aria-pressed', String(isLight));
+}
+
+function forwardTierToFrame(tier) {
+  try {
+    const f = document.querySelector('.nv-page');
+    if (f && f.contentDocument && f.contentDocument.documentElement) {
+      f.contentDocument.documentElement.dataset.tier = tier;
+      f.contentDocument.documentElement.classList.toggle('gfx-light', tier === 'light');
+    }
+    if (f && f.contentWindow) {
+      f.contentWindow.dispatchEvent(new CustomEvent('wv:tier-change', { detail: { tier } }));
+    }
+  } catch (e) { /* frame unavailable */ }
+}
+
+if (tierBtn) {
+  tierBtn.addEventListener('click', () => {
+    const curTier = window.WV_SYS ? window.WV_SYS.getTier() : (root.classList.contains('gfx-light') ? 'light' : 'full');
+    const nextTier = curTier === 'light' ? 'full' : 'light';
+    if (window.WV_SYS) window.WV_SYS.setTier(nextTier);
+    else {
+      root.dataset.tier = nextTier;
+      root.classList.toggle('gfx-light', nextTier === 'light');
+      dispatchEvent(new CustomEvent('wv:tier-change', { detail: { tier: nextTier } }));
+    }
+  });
+}
+addEventListener('wv:tier-change', (e) => {
+  syncTierUI();
+  const tier = e.detail && e.detail.tier;
+  if (tier) forwardTierToFrame(tier);
+});
+syncTierUI();
+if (window.WV_SYS && typeof window.WV_SYS.detect === 'function') {
+  window.WV_SYS.detect().then(syncTierUI);
+}
+
+function openMenu(from) { menuFrom = from || document.activeElement; syncTierUI(); menu.hidden = false; document.documentElement.classList.add('nv-lock'); $('#mn-title').focus({ preventScroll: true }); }
 function closeMenu() { menu.hidden = true; if (!ov.isOpen) document.documentElement.classList.remove('nv-lock'); if (menuFrom && menuFrom.focus) menuFrom.focus(); }
 document.querySelectorAll('.nv-menu').forEach((b) => b.addEventListener('click', () => openMenu(b)));
 $('.mn-close').addEventListener('click', closeMenu);
@@ -369,5 +414,42 @@ menu.addEventListener('click', (e) => {
 // Once the dots of the reveal have closed, the screen is lifted for good, so the text at rest is always solid, even
 // where a browser keeps the last frame's mask.
 addEventListener('animationend', (e) => { if (e.animationName === 'dot-in') e.target.classList.add('inked'); }, true);
+
+// Ghostly Act II smoke dissolve when hovering the Wili's Veil display wordmark on the menu page.
+{
+  const word = $('.gx-word');
+  const turb = document.getElementById('veil-smoke-turb');
+  const disp = document.getElementById('veil-smoke-disp');
+  const blur = document.getElementById('veil-smoke-blur');
+  if (word && turb && disp && blur && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let target = 0, amt = 0, raf = 0, last = 0, phase = 0;
+    const step = (now) => {
+      raf = 0;
+      const dt = last ? Math.min(0.05, (now - last) * 0.001) : 0.016;
+      last = now;
+      // Fast onset on hover-in, slower velvety lingering settle when leaving
+      const rate = target > amt ? 10.5 : 1.65;
+      amt += (target - amt) * (1 - Math.exp(-rate * dt));
+      phase += dt;
+      if (amt < 0.003 && target === 0) {
+        amt = 0;
+        word.classList.remove('smoking');
+        disp.setAttribute('scale', '0');
+        blur.setAttribute('stdDeviation', '0');
+        return;
+      }
+      word.classList.add('smoking');
+      const fx = (0.018 + 0.004 * Math.sin(phase * 0.85)).toFixed(4);
+      const fy = (0.044 + 0.010 * Math.cos(phase * 1.1)).toFixed(4);
+      turb.setAttribute('baseFrequency', `${fx} ${fy}`);
+      disp.setAttribute('scale', (amt * 12.5).toFixed(1));
+      blur.setAttribute('stdDeviation', (amt * 1.05).toFixed(2));
+      raf = requestAnimationFrame(step);
+    };
+    const wake = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
+    word.addEventListener('pointerenter', () => { target = 1; wake(); });
+    word.addEventListener('pointerleave', () => { target = 0; wake(); });
+  }
+}
 
 // Je suis le spectre d'une rose que tu portais hier au bal.

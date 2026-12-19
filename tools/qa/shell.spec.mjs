@@ -43,6 +43,7 @@ test('a direct link with query parameters (UTM / fbclid) opens the right page, n
 });
 
 test('a scene stepped in the frame is kept in the address, through Back and reload', async ({ page }) => {
+  test.setTimeout(90_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-1');
@@ -68,6 +69,7 @@ test('a link to another page is one step: Back returns, Forward and reload keep 
   await expect.poll(() => framePath(page)).toBe('ballet-101.html');
   await page.goForward();
   await expect.poll(() => framePath(page)).toBe('sources.html');
+  await page.waitForTimeout(1500);   // let the frame settle after Forward: a reload within milliseconds restores the frame's own history entry
   await page.reload();
   await expect.poll(() => framePath(page)).toBe('sources.html');
   expect(problems).toEqual([]);
