@@ -2,6 +2,7 @@
 // navigation. The page's own header is hidden inside the frame so only the variant's navigation shows.
 // ?p=another.html keeps the page in the address, so a prototype link can be shared.
 import { whereIs } from './nav-map.js';
+import { createPageTransition } from './page-transition.js';
 
 const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }';
 
@@ -12,16 +13,26 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
   const canon = document.querySelector('link[rel="canonical"]');
   const syncCanonical = (p) => { if (canon) canon.href = new URL(p ? p.split('#')[0] : './', location.href).href; };
   const url = (p) => { const u = new URL(location.href); if (p) u.searchParams.set('p', p); else u.searchParams.delete('p'); return u; };
+  const pageTr = createPageTransition(frame);
   // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
   // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
-  function show(href) {
+  function show(href, { animate = false } = {}) {
     const cur = frame.dataset.src || frame.getAttribute('src') || '';
     if (cur.split('#')[0] === href.split('#')[0] && href.includes('#') && frame.contentWindow) {
       try { frame.contentWindow.location.replace(href); report(href); return; } catch (e) { /* not loaded yet */ }
     }
-    frame.dataset.src = href;   // the page in the frame; changing the src attribute itself would add a step to the history
-    try { frame.contentWindow.location.replace(new URL(href, location.href).href); return; } catch (e) { /* no window yet: the src does it */ }
-    frame.setAttribute('src', href);
+    const doSwap = () => {
+      frame.dataset.src = href;   // the page in the frame; changing the src attribute itself would add a step to the history
+      try { frame.contentWindow.location.replace(new URL(href, location.href).href); return; } catch (e) { /* no window yet: the src does it */ }
+      frame.setAttribute('src', href);
+    };
+    if (animate && cur) {
+      const dest = whereIs(href);
+      const tintVar = dest && dest.ch ? `var(--tint-${dest.ch.tint})` : 'var(--paper)';
+      pageTr.run(tintVar, doSwap);
+    } else {
+      doSwap();
+    }
   }
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
@@ -31,7 +42,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       return;
     }
     history.pushState({ p: href }, '', url(href));
-    show(href);
+    show(href, { animate: true });
     if (onAway) onAway();
   }
   let cur = null;   // the page the frame shows now
@@ -46,13 +57,16 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
     if (p && ok(p)) { if (p !== cur) show(p); if (onAway) onAway(); } else if (onHome) onHome();   // back from the menu to the same page: it stays as it is
   });
   frame.addEventListener('load', () => {
+    pageTr.onFrameLoaded();
     let path = frame.dataset.src || frame.getAttribute('src');
     try {
       const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
       path = l.pathname.replace(/^.*\//, '') + l.hash;
       d.documentElement.classList.add('in-shell');
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
-      frame.title = d.title || 'Page';
+      if (window.WVVeilFX && typeof window.WVVeilFX.attachDocument === 'function') window.WVVeilFX.attachDocument(d, w);
+      frame.removeAttribute('title');
+      frame.setAttribute('aria-label', d.title || 'Page');
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
       w.addEventListener('wv-address', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });   // a window over the page moved the address (js/more.js)
       // A link inside the page to another page of the guide is a step in the history too.
@@ -107,10 +121,35 @@ export const utilHTML = (UTIL) => UTIL.map((u) => `<li><a href="${u.href}"${u.ex
 // A dialog that opens over everything: focus goes in, Escape and the close button bring it back.
 export function overlay(el, { onOpen, onClose } = {}) {
   let last = null;
+  let hideTimer = 0;
+  let openState = false;
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const api = {
-    open(from) { last = from || document.activeElement; el.hidden = false; void el.offsetWidth; el.classList.add('on'); document.documentElement.classList.add('nv-lock'); onOpen && onOpen(); (el.querySelector('[data-first]') || el.querySelector('a, button')).focus({ preventScroll: true }); },
-    close() { el.classList.remove('on'); el.hidden = true; document.documentElement.classList.remove('nv-lock'); onClose && onClose(); if (last && last.focus) last.focus(); },
-    get isOpen() { return !el.hidden; },
+    open(from) {
+      clearTimeout(hideTimer);
+      openState = true;
+      last = from || document.activeElement;
+      el.hidden = false;
+      void el.offsetWidth;
+      el.classList.add('on');
+      document.documentElement.classList.add('nv-lock');
+      onOpen && onOpen();
+      (el.querySelector('[data-first]') || el.querySelector('a, button')).focus({ preventScroll: true });
+    },
+    close() {
+      clearTimeout(hideTimer);
+      openState = false;
+      el.classList.remove('on');
+      document.documentElement.classList.remove('nv-lock');
+      onClose && onClose();
+      if (last && last.focus) last.focus();
+      if (reduced()) {
+        el.hidden = true;
+      } else {
+        hideTimer = setTimeout(() => { if (!openState) el.hidden = true; }, 560);
+      }
+    },
+    get isOpen() { return openState; },
   };
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') api.close(); });
   el.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => api.close()));

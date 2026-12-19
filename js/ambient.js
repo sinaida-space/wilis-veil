@@ -54,10 +54,10 @@ if (room) {
     if (!arr) return;
     let i = 0;
     const next = () => {
-      music = L.arrange(o.arc ? pool[i++ % pool.length] : pick(pool), arr, { keep: true });
+      music = L.arrange(o.arc ? pool[i++ % pool.length] : pick(pool), arr, { keep: true, minSec: o.minSec || 0 });
       if (o.once) return;
-      const rest = o.arc && i % pool.length === 0 ? 14 : 6;   // a longer breath after the scene's last number
-      timer = setTimeout(next, ((music.end || 40) + rest + Math.random() * 6) * 1000);
+      const rest = o.minSec ? 3 : (o.arc && i % pool.length === 0 ? 14 : 6);   // shorter breath on scene stages so presence stays continuous
+      timer = setTimeout(next, ((music.end || 40) + rest + Math.random() * (o.minSec ? 2 : 6)) * 1000);
     };
     timer = setTimeout(next, 1500);
   }
@@ -96,8 +96,8 @@ if (room) {
       if (n !== shown) { shown = n; since = now; setTimeout(update, 650); return; }
       if (now - since < 600) return;
       const a = n >= 8 ? 'act2' : 'act1', pool = Snd ? SCENE_MUSIC[n - 1].filter((k) => Snd.THEMES[k] && Snd.MOTIFS[k]) : [];
-      if (n === MAD) play('hush', 'stretch', ['love'], { tag: n, arc: true, once: true });
-      else play(a, 'celesta', pool.length ? pool : ofAct(a), { tag: n, arc: pool.length > 0 });
+      if (n === MAD) play('hush', 'stretch', ['love'], { tag: n, arc: true, once: true, minSec: 32 });
+      else play(a, 'celesta', pool.length ? pool : ofAct(a), { tag: n, arc: pool.length > 0, minSec: 32 });
     } else if (room !== 'silence') play(room, null, null);
   }
 
