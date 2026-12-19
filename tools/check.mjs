@@ -182,6 +182,22 @@ check('CSS brace balance', styles.flatMap((f) => {
   return depth === 0 ? [] : [`${f}: unclosed brace(s) (depth ${depth})`];
 }));
 
+// Every version stamp across HTML pages matches version.json.
+check('version stamps match version.json', (() => {
+  const { version } = JSON.parse(read('version.json'));
+  const problems = [];
+  if (!version) return ['version.json: missing version'];
+  for (const p of pages) {
+    const html = read(p);
+    const stamps = [...html.matchAll(/<span data-wv-version>([^<]*)<\/span>/g)];
+    if (!stamps.length) problems.push(`${p}: missing <span data-wv-version>`);
+    for (const [, v] of stamps) {
+      if (v !== version) problems.push(`${p}: version "${v}" differs from version.json "${version}"`);
+    }
+  }
+  return problems;
+})());
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);
 
