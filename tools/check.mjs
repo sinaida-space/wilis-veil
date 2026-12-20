@@ -219,7 +219,7 @@ check('rights-register.json covers all tracked assets', (() => {
     tracked = execFileSync('git', ['ls-files', 'archive/', 'assets/'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
       .trim().split(/\r?\n/).filter(Boolean);
   } catch { return []; }
-  const required = ['file', 'source', 'author', 'rightsStatus', 'territory', 'attribution', 'derivativeProcessing'];
+  const required = ['file', 'source', 'author', 'rightsStatus', 'euLegalBasis', 'usLegalBasis', 'territory', 'attribution', 'derivativeProcessing'];
   const problems = [];
   for (const f of tracked) {
     const item = map.get(f);

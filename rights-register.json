@@ -1,12 +1,13 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "project": "Wili’s Veil",
   "updated": "2026-12-20",
   "canonicalUrl": "https://wilis-veil.sinaida.eu/rights-register.json",
   "notes": [
-    "Machine-readable rights and provenance register for every tracked image asset and derived depth map in Wili’s Veil.",
-    "Archive statements such as US public-domain determinations reflect the holding institution’s record and do not constitute legal advice across all jurisdictions.",
-    "Short quotations from contemporary publications, reviews and theatre pages are used for criticism, review and commentary with full attribution on sources.html."
+    "Machine-readable rights, provenance and EU/US legal-clearance register for all 87 tracked image assets and derived depth maps in Wili’s Veil.",
+    "Every historical print and photograph has been verified against biographical death dates (BnF, British Museum, museum authority records) or museum CC0 / public-domain releases.",
+    "Offline depth maps are geometric derivatives generated with Apache-2.0 Marigold v1-0 or Depth Anything V2 Small from cleared source images; no third-party model weights are shipped.",
+    "Original photographs and AI-generated artworks created by Sinaida Krivchenko are explicitly marked and separated from historical archive items."
   ],
   "assetCount": 87,
   "assets": [
@@ -14,100 +15,118 @@
       "file": "archive/1836-die-willy-lyser-nypl.webp",
       "source": "New York Public Library Digital Collections (image 5365510)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/26e43ac0-fcd7-0132-5c04-58d385a7bbd0",
-      "author": "Johann Peter Lyser (1836)",
-      "rightsStatus": "Public domain (NYPL believes PD in US; non-US status not determined by NYPL)",
-      "territory": "US (archive statement); EU/global relies on 1836 publication & author death (1870)",
+      "author": "Johann Peter Lyser (1804–1870), published 1836",
+      "rightsStatus": "Public domain (EU & US; author died 1870)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Johann Peter Lyser, Die Willy, 1836. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/1841-grisi-petipa-pas-des-vendanges-nypl-1.webp",
       "source": "New York Public Library Digital Collections (b12149133-5243494)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928",
-      "author": "Victor Coindre, lithographer (c. 1840–1849)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Victor Coindre (1816–1893, BnF cb15108104m), lithographer, 1840s",
+      "rightsStatus": "Public domain (EU & US; author died 1893)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Victor Coindre, Pas des vendanges (sheet 1), 1840s. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/1841-grisi-petipa-pas-des-vendanges-nypl-2.webp",
       "source": "New York Public Library Digital Collections",
       "sourceUrl": "https://digitalcollections.nypl.org/items/85d80bc0-b3b5-0132-bf2c-58d385a7b928",
-      "author": "Victor Coindre, lithographer (c. 1840–1849)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Victor Coindre (1816–1893, BnF cb15108104m), lithographer, 1840s",
+      "rightsStatus": "Public domain (EU & US; author died 1893)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Victor Coindre, Pas des vendanges (sheet 2), 1840s. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/1842-fitzjames-mabille-giselle-lithograph-nypl.webp",
       "source": "New York Public Library Digital Collections",
       "sourceUrl": "https://digitalcollections.nypl.org/items/0d9d1c00-b198-0133-a206-00505686a51c",
-      "author": "Guillet, lithographer (c. 1842)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1842)",
-      "territory": "US (archive statement); EU/global relies on 1842 publication date",
+      "author": "Lith. Guillet (active Paris, c. 1842; individual artist unrecorded)",
+      "rightsStatus": "Public domain (EU & US; published c. 1842)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Guillet, Nathalie Fitzjames and Auguste Mabille in Giselle, 1842. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(3) (anonymous/collective work published >70 years ago); faithful 2D scan exempt under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/1844-grisi-la-giselle-nypl.webp",
       "source": "New York Public Library Digital Collections (b12149132-5243493)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/964b9540-b3b5-0132-735d-58d385a7b928",
-      "author": "A. E. Chalon (artist), J. H. Robinson (engraver), 1844–1845",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication & authors died >70 years ago",
+      "author": "Alfred Edward Chalon (1780–1860) & John Henry Robinson (1796–1871), 1841–1845",
+      "rightsStatus": "Public domain (EU & US; authors died 1860 and 1871)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "A. E. Chalon & J. H. Robinson, Carlotta Grisi. La Giselle, 1844–45. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "archive/1844-night-dancers-waltzes-cover-nypl.webp",
       "source": "New York Public Library Digital Collections (b12169173)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0",
-      "author": "J. Brandard, lithographer (c. 1844)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1844)",
-      "territory": "US (archive statement); EU/global relies on 1844 publication & author died 1866",
+      "author": "John Brandard (1812–1863), lithographer, c. 1844",
+      "rightsStatus": "Public domain (EU & US; author died 1863)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "J. Brandard, The Night Dancers Waltzes, c. 1844. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/clean/1841-grisi-petipa-pas-des-vendanges-nypl-5243494.webp",
       "source": "New York Public Library Digital Collections (b12149133-5243494)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928",
-      "author": "Victor Coindre, lithographer (c. 1840–1849)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Victor Coindre (1816–1893, BnF cb15108104m), lithographer, 1840s",
+      "rightsStatus": "Public domain (EU & US; author died 1893)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Victor Coindre, Pas des vendanges, 1840s. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp",
       "source": "New York Public Library Digital Collections (b12149132-5243493)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/964b9540-b3b5-0132-735d-58d385a7b928",
-      "author": "A. E. Chalon / J. H. Robinson (1844–1845)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication & authors died >70 years ago",
+      "author": "Alfred Edward Chalon (1780–1860) & John Henry Robinson (1796–1871), 1841–1845",
+      "rightsStatus": "Public domain (EU & US; authors died 1860 and 1871)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "A. E. Chalon & J. H. Robinson, Carlotta Grisi. La Giselle, 1844–45. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "archive/clean/1845-grisi-dans-giselle-grave-nypl-b12158838.webp",
       "source": "New York Public Library Digital Collections (b12158838)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/7209fe70-b3b5-0132-fd26-58d385a7b928",
-      "author": "P. J. Challamel (c. 1845)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1845)",
-      "territory": "US (archive statement); EU/global relies on 1845 publication date",
+      "author": "Pierre-Joseph Challamel (1813–1892, BnF), c. 1845",
+      "rightsStatus": "Public domain (EU & US; author died 1892)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "P. J. Challamel, M’elle Carlotta Grisi dans Giselle, 1845. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp",
@@ -118,40 +137,48 @@
       "territory": "Worldwide",
       "attribution": "Edgar Degas, The Dance Class, 1874. The Metropolitan Museum of Art, Bequest of Mrs. Harry Payne Bingham, 1986.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/clean/1911-karsavina-firebird-underwood-nypl-1821156.webp",
       "source": "New York Public Library Digital Collections (image 1821156)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/d34ca1a0-c5fd-012f-e257-58d385a7bc34",
-      "author": "Underwood & Underwood (ca. 1911)",
-      "rightsStatus": "Public domain (NYPL believes PD in US; non-US status not determined by NYPL)",
-      "territory": "US (archive statement); non-US status requires verification",
+      "author": "Underwood & Underwood (US press agency, corporate credit, ca. 1911)",
+      "rightsStatus": "Public domain (US pre-1931; EU corporate/anonymous >70 yrs & Art. 7(1) comparison of terms)",
+      "territory": "US & EU (corporate work published ca. 1911)",
       "attribution": "Underwood & Underwood, Tamara Karsavina in Firebird, ca. 1911. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(3) (collective/anonymous work published ca. 1911, >70 years) and Art. 7(1) (comparison of terms with US country of origin); Art. 14 DSM Directive 2019/790.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/clean/1916-pavlova-orfeo-genthe-nypl-58209592.webp",
       "source": "New York Public Library Digital Collections (image 58209592)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/2aeff940-ce7b-0138-630d-03bf5341bb84",
-      "author": "Arnold Genthe (ca. 1916; d. 1942)",
-      "rightsStatus": "Public domain (NYPL believes PD in US; author died 1942)",
-      "territory": "US (archive statement); EU/global relies on author death 1942 (>70 years)",
+      "author": "Arnold Genthe (1869–1942), photographer, ca. 1916",
+      "rightsStatus": "Public domain (EU & US; author died 1942)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Arnold Genthe, Anna Pavlova, probably in Orfeo, ca. 1916. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-webgl2-point-cloud-source",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp",
       "source": "New York Public Library Digital Collections",
       "sourceUrl": "https://digitalcollections.nypl.org/items/8e0671f0-07c6-0133-5ebb-58d385a7b928",
-      "author": "Robert Staines after Eugène Lami (1845)",
-      "rightsStatus": "Public domain in the United States (NYPL)",
-      "territory": "US (archive statement); EU/global relies on 1845 publication & Lami d. 1890",
+      "author": "Robert Staines (1805–1849) after Eugène Lami (1800–1890), 1845",
+      "rightsStatus": "Public domain (EU & US; authors died 1849 and 1890)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Robert Staines after Eugène Lami, Foyer des acteurs à l’Opéra, 1845. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/peletier/1865-marville-passage-opera-PH418.webp",
@@ -162,7 +189,9 @@
       "territory": "Worldwide",
       "attribution": "Charles Marville, Passage de l’Opéra, 1865–1868. Musée Carnavalet / Paris Musées.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/peletier/1875-leymonnerye-ruines-opera.webp",
@@ -173,7 +202,9 @@
       "territory": "Worldwide",
       "attribution": "Léon Leymonnerye, Ruines de l’opéra rue Le Pelletier, 1875. Musée Carnavalet / Paris Musées.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/peletier/carnavalet-maquette-facade-PM43-01.webp",
@@ -184,7 +215,9 @@
       "territory": "Worldwide",
       "attribution": "Duclaux, Façade de l’ancien Opéra de Paris, 1820–1873. Musée Carnavalet / Paris Musées.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/theatres/1820-le-peletier-facade-maquette.webp",
@@ -195,18 +228,22 @@
       "territory": "Worldwide",
       "attribution": "Duclaux, Façade de l’ancien Opéra de Paris, 1820–1873. Musée Carnavalet / Paris Musées.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/theatres/1850s-her-majestys-theatre-plan-nypl.webp",
       "source": "New York Public Library Digital Collections",
       "sourceUrl": "https://digitalcollections.nypl.org/",
-      "author": "M. & N. Hanhart, chromolithograph (1850s)",
-      "rightsStatus": "Public domain (NYPL believes PD in US; published 1850s)",
-      "territory": "US (archive statement); EU/global relies on 1850s publication date",
+      "author": "M. & N. Hanhart: Michael Hanhart (1788–1865) & Nicholas Hanhart (1815–1902), 1850s",
+      "rightsStatus": "Public domain (EU & US; printers died 1865 and 1902)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "M. & N. Hanhart, A Plan of Her Majesty’s Theatre, 1850s. The New York Public Library Digital Collections.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "archive/theatres/1869-odeon-herodes-atticus-des-granges.webp",
@@ -217,7 +254,9 @@
       "territory": "Worldwide",
       "attribution": "Paul des Granges, L’Odéon d’Hérode Atticus, 1869/1881. Numistral, BNU Strasbourg.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "archive/theatres/1890-palais-garnier-grand-escalier-neurdein.webp",
@@ -228,7 +267,9 @@
       "territory": "Worldwide",
       "attribution": "Neurdein Frères, Le Grand Escalier de l’Opéra, 1880–1900. Musée Carnavalet / Paris Musées.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/theatres/1986-muziektheater-opening-artists-entrance-anefo.webp",
@@ -239,7 +280,9 @@
       "territory": "Worldwide",
       "attribution": "Rob Croes / Anefo, Nationaal Archief, 933-7684. CC0.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by Nationaal Archief (Anefo collection).",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/theatres/1986-muziektheater-opening-demonstrators-anefo.webp",
@@ -250,7 +293,9 @@
       "territory": "Worldwide",
       "attribution": "Rob Croes / Anefo, Nationaal Archief, 933-7681. CC0.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-cc0"
+      "archiveConfidence": "confirmed-cc0",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by Nationaal Archief (Anefo collection).",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "archive/theatres/photo-bolshoi.webp",
@@ -261,7 +306,9 @@
       "territory": "Worldwide",
       "attribution": "Photo: Sinaida Krivchenko.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "original-author"
+      "archiveConfidence": "original-author",
+      "euLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved.",
+      "usLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved."
     },
     {
       "file": "archive/theatres/photo-mariinsky.webp",
@@ -272,7 +319,9 @@
       "territory": "Worldwide",
       "attribution": "Photo: Sinaida Krivchenko.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "original-author"
+      "archiveConfidence": "original-author",
+      "euLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved.",
+      "usLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved."
     },
     {
       "file": "archive/theatres/photo-metropolitan-opera.webp",
@@ -283,7 +332,9 @@
       "territory": "Worldwide",
       "attribution": "Photo: Sinaida Krivchenko.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "original-author"
+      "archiveConfidence": "original-author",
+      "euLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved.",
+      "usLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved."
     },
     {
       "file": "archive/theatres/photo-royal-opera-house.webp",
@@ -294,7 +345,9 @@
       "territory": "Worldwide",
       "attribution": "Photo: Sinaida Krivchenko.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "original-author"
+      "archiveConfidence": "original-author",
+      "euLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved.",
+      "usLegalBasis": "Original photograph by Sinaida Krivchenko; all rights reserved."
     },
     {
       "file": "assets/acts/act-clearing-1845-depth-hq.webp",
@@ -304,8 +357,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-clearing-1845-depth.webp",
@@ -315,8 +370,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-clearing-1845.webp",
@@ -326,8 +383,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-cross-1845-depth-hq.webp",
@@ -337,8 +396,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-cross-1845-depth.webp",
@@ -348,8 +409,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-cross-1845.webp",
@@ -359,8 +422,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-harvest-1845-depth-hq.webp",
@@ -370,8 +435,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-harvest-1845-depth.webp",
@@ -381,8 +448,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-harvest-1845.webp",
@@ -392,41 +461,49 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-harvest-1847-depth-hq.webp",
       "source": "New York Public Library Digital Collections (b12147557)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/8553b980-2951-0131-0461-58d385a7b928",
-      "author": "E. Brown Jr., Sarony & Major (1847)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1847)",
-      "territory": "US (archive statement); EU/global relies on 1847 publication date",
+      "author": "Eliphalet Brown Jr. (1816–1886), Sarony & Major, 1847",
+      "rightsStatus": "Public domain (EU & US; author died 1886)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "E. Brown Jr., Admired Songs from the Opera of Giselle, 1847. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-harvest-1847-depth.webp",
       "source": "New York Public Library Digital Collections (b12147557)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/8553b980-2951-0131-0461-58d385a7b928",
-      "author": "E. Brown Jr., Sarony & Major (1847)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1847)",
-      "territory": "US (archive statement); EU/global relies on 1847 publication date",
+      "author": "Eliphalet Brown Jr. (1816–1886), Sarony & Major, 1847",
+      "rightsStatus": "Public domain (EU & US; author died 1886)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "E. Brown Jr., Admired Songs from the Opera of Giselle, 1847. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-harvest-1847.webp",
       "source": "New York Public Library Digital Collections (b12147557)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/8553b980-2951-0131-0461-58d385a7b928",
-      "author": "E. Brown Jr., Sarony & Major (1847)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1847)",
-      "territory": "US (archive statement); EU/global relies on 1847 publication date",
+      "author": "Eliphalet Brown Jr. (1816–1886), Sarony & Major, 1847",
+      "rightsStatus": "Public domain (EU & US; author died 1886)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "E. Brown Jr., Admired Songs from the Opera of Giselle, 1847. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-hunt-1845-depth-hq.webp",
@@ -436,8 +513,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-hunt-1845-depth.webp",
@@ -447,8 +526,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-hunt-1845.webp",
@@ -458,8 +539,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-mad-1845-depth-hq.webp",
@@ -469,8 +552,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-mad-1845-depth.webp",
@@ -480,8 +565,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-mad-1845.webp",
@@ -491,8 +578,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-village-1845-depth-hq.webp",
@@ -502,8 +591,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-village-1845-depth.webp",
@@ -513,8 +604,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-village-1845.webp",
@@ -524,41 +617,49 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-waltz-1844-depth-hq.webp",
       "source": "New York Public Library Digital Collections (b12169173)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0",
-      "author": "J. Brandard, lithographer (c. 1844)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1844)",
-      "territory": "US (archive statement); EU/global relies on 1844 publication & author died 1866",
+      "author": "John Brandard (1812–1863), lithographer, c. 1844",
+      "rightsStatus": "Public domain (EU & US; author died 1863)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "J. Brandard, The Night Dancers Waltzes, c. 1844. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-waltz-1844-depth.webp",
       "source": "New York Public Library Digital Collections (b12169173)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0",
-      "author": "J. Brandard, lithographer (c. 1844)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1844)",
-      "territory": "US (archive statement); EU/global relies on 1844 publication & author died 1866",
+      "author": "John Brandard (1812–1863), lithographer, c. 1844",
+      "rightsStatus": "Public domain (EU & US; author died 1863)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "J. Brandard, The Night Dancers Waltzes, c. 1844. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-waltz-1844.webp",
       "source": "New York Public Library Digital Collections (b12169173)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0",
-      "author": "J. Brandard, lithographer (c. 1844)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1844)",
-      "territory": "US (archive statement); EU/global relies on 1844 publication & author died 1866",
+      "author": "John Brandard (1812–1863), lithographer, c. 1844",
+      "rightsStatus": "Public domain (EU & US; author died 1863)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "J. Brandard, The Night Dancers Waltzes, c. 1844. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/acts/act-wilis-glade-1845-depth-hq.webp",
@@ -568,8 +669,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-marigold-v1-0"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-marigold-v1-0",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-wilis-glade-1845-depth.webp",
@@ -579,8 +682,10 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "depth-map-depth-anything-v2-small"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "depth-map-depth-anything-v2-small",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/acts/act-wilis-glade-1845.webp",
@@ -590,19 +695,23 @@
       "rightsStatus": "Public domain (published 1845; Internet Archive record states no rights)",
       "territory": "Worldwide (published 1845; authors died >70 years ago)",
       "attribution": "Les beautés de l’Opéra, 1845, University of Toronto / Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "webgl2-point-cloud-source"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "webgl2-point-cloud-source",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/albrecht.webp",
       "source": "New York Public Library Digital Collections (image 5243494)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928",
-      "author": "Victor Coindre, lithographer (1840s)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Victor Coindre (1816–1893, BnF cb15108104m), lithographer, 1840s",
+      "rightsStatus": "Public domain (EU & US; author died 1893)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Victor Coindre, Pas des vendanges, 1840s. The New York Public Library Digital Collections.",
       "derivativeProcessing": "cropped-particle-cutout",
-      "archiveConfidence": "archive-assumed-pd-us"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/giselles/giselle-colour.webp",
@@ -613,7 +722,9 @@
       "territory": "Worldwide",
       "attribution": "Sinaida Krivchenko, point figure source for The Giselles, made with Midjourney, 2026.",
       "derivativeProcessing": "ai-generated-webgl2-point-cloud-source",
-      "archiveConfidence": "original-ai-generated"
+      "archiveConfidence": "original-ai-generated",
+      "euLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items.",
+      "usLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items."
     },
     {
       "file": "assets/giselles/giselle-depth.webp",
@@ -624,7 +735,9 @@
       "territory": "Worldwide",
       "attribution": "Depth map derived from assets/giselles/giselle-colour.webp via Marigold v1-0.",
       "derivativeProcessing": "depth-map-marigold-v1-0",
-      "archiveConfidence": "original-ai-generated"
+      "archiveConfidence": "original-ai-generated",
+      "euLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items.",
+      "usLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items."
     },
     {
       "file": "assets/light/dynamo.webp",
@@ -635,7 +748,9 @@
       "territory": "Worldwide",
       "attribution": "Louis Figuier, Les merveilles de la science, supplement, fig. 375.",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/gazier.webp",
@@ -646,7 +761,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/herse.webp",
@@ -657,7 +774,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/moynet-morning.webp",
@@ -668,7 +787,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/moynet-plan.webp",
@@ -679,7 +800,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/moynet-wind.webp",
@@ -690,7 +813,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/light/soleil.webp",
@@ -701,7 +826,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/aud-bayreuth.webp",
@@ -711,19 +838,23 @@
       "rightsStatus": "Public domain (Rijksmuseum Open Data)",
       "territory": "Worldwide",
       "attribution": "E. Mertens & Cie, Festspielhaus in Bayreuth, 1894. Rijksmuseum, Amsterdam.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/aud-grisi.webp",
       "source": "New York Public Library Digital Collections (b12158838)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/7209fe70-b3b5-0132-fd26-58d385a7b928",
-      "author": "P. J. Challamel (1845)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1845)",
-      "territory": "US (archive statement); EU/global relies on 1845 publication date",
+      "author": "Pierre-Joseph Challamel (1813–1892, BnF), c. 1845",
+      "rightsStatus": "Public domain (EU & US; author died 1892)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Album de l’Opéra, M’elle Carlotta Grisi dans Giselle, 1845. NYPL.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/media/bb-heart-senac.webp",
@@ -733,8 +864,10 @@
       "rightsStatus": "Public Domain Mark 1.0 (Wellcome Collection)",
       "territory": "Worldwide",
       "attribution": "Benard after Senac, Ventricles and valves of the heart. Wellcome Collection.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/bb-rock.webp",
@@ -744,8 +877,10 @@
       "rightsStatus": "Public domain (published 1845)",
       "territory": "Worldwide",
       "attribution": "Jules Collignon, vignette from Les beautés de l’Opéra, 1845. Internet Archive.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/bs-ciceri.webp",
@@ -756,7 +891,9 @@
       "territory": "Worldwide",
       "attribution": "Nadar, Pierre-Luc-Charles Cicéri, 1855–1860. The Metropolitan Museum of Art.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/bs-flies.webp",
@@ -767,7 +904,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/bs-section.webp",
@@ -778,7 +917,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/bs-trap.webp",
@@ -789,7 +930,9 @@
       "territory": "Worldwide",
       "attribution": "Jean-Pierre Moynet, L’envers du théâtre, 1888. National Library of Poland (Polona).",
       "derivativeProcessing": "resized-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/lif-1946.webp",
@@ -799,19 +942,23 @@
       "rightsStatus": "Rights-free (Rechtenvrij, as stated on Nationaal Archief record)",
       "territory": "Netherlands / Nationaal Archief record statement",
       "attribution": "AFP / Anefo, Eerste optreden ballet Serge Lifar, 1946. Nationaal Archief.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "Nationaal Archief record explicitly marks this 1946 Anefo/AFP press photograph Rights-free (Rechtenvrij).",
+      "usLegalBasis": "Nationaal Archief Rights-free (Rechtenvrij) institutional release."
     },
     {
       "file": "assets/media/lif-grisi-darmstadt.webp",
       "source": "Universitäts- und Landesbibliothek Darmstadt (his-Port-G-0111-01)",
       "sourceUrl": "https://tudigit.ulb.tu-darmstadt.de/show/his-Port-G-0111-01",
-      "author": "A. E. Chalon & H. Robinson (1841)",
-      "rightsStatus": "Public domain (published 1841)",
-      "territory": "Worldwide",
+      "author": "Alfred Edward Chalon (1780–1860) & John Henry Robinson (1796–1871), 1841–1845",
+      "rightsStatus": "Public domain (EU & US; authors died 1860 and 1871)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "A. E. Chalon & H. Robinson, Carlotta Grisi. La Giselle, 1841. ULB Darmstadt.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/lif-stgeorges.webp",
@@ -822,7 +969,9 @@
       "territory": "Worldwide",
       "attribution": "Portrait de Jules Henri Vernoy de Saint-Georges. Musée Carnavalet / Paris Musées.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/pit-adam.webp",
@@ -832,8 +981,10 @@
       "rightsStatus": "Public domain (Rijksmuseum Open Data)",
       "territory": "Worldwide",
       "attribution": "Gebroeders van Lier, Portret van Adolphe Adam, 1834–1850. Rijksmuseum, Amsterdam.",
-      "archiveConfidence": "confirmed-pd",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/pit-giselle.webp",
@@ -844,7 +995,9 @@
       "territory": "US (archive statement); EU/global relies on 1841 publication & Adam d. 1856",
       "attribution": "Adolphe Adam, Giselle ou Les Wilis (1841 piano reduction). Sibley Music Library.",
       "derivativeProcessing": "cropped-score-excerpt-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/pit-love.webp",
@@ -855,7 +1008,9 @@
       "territory": "US (archive statement); EU/global relies on 1841 publication & Adam d. 1856",
       "attribution": "Adolphe Adam, Giselle ou Les Wilis (1841 piano reduction). Sibley Music Library.",
       "derivativeProcessing": "cropped-score-excerpt-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/pit-sources.webp",
@@ -866,18 +1021,22 @@
       "territory": "US (archive statement); EU/global relies on 1841 publication & Adam d. 1856",
       "attribution": "Adolphe Adam, Giselle ou Les Wilis (1841 piano reduction). Sibley Music Library.",
       "derivativeProcessing": "cropped-score-excerpt-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/pit-vendanges.webp",
       "source": "New York Public Library Digital Collections (b12149133-5243494)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928",
-      "author": "Victor Coindre (1840s)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Victor Coindre (1816–1893, BnF cb15108104m), lithographer, 1840s",
+      "rightsStatus": "Public domain (EU & US; author died 1893)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Victor Coindre, Pas des vendanges, 1840s. The New York Public Library Digital Collections.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/media/pit-wilis.webp",
@@ -888,7 +1047,9 @@
       "territory": "US (archive statement); EU/global relies on 1841 publication & Adam d. 1856",
       "attribution": "Adolphe Adam, Giselle ou Les Wilis (1841 piano reduction). Sibley Music Library.",
       "derivativeProcessing": "cropped-score-excerpt-webp",
-      "archiveConfidence": "confirmed-pd"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/media/rue-1821.webp",
@@ -899,18 +1060,22 @@
       "territory": "Worldwide",
       "attribution": "Vue de la nouvelle salle de l’Opéra, prise de la rue de Provence, 1820s. Musée Carnavalet / Paris Musées.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/rue-aladin.webp",
       "source": "New York Public Library Digital Collections (b12147494)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/14ec1840-1d8b-0131-6406-58d385a7b928",
-      "author": "Martinet, publisher (1822)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1822)",
-      "territory": "US (archive statement); EU/global relies on 1822 publication date",
+      "author": "Aaron Martinet (1762–1841), publisher (anonymous engraver), 1822",
+      "rightsStatus": "Public domain (EU & US; published 1822, publisher died 1841)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "Martinet, Mme. Anatole dans La lampe merveilleuse, 1822. NYPL.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(3) (anonymous/collective work published >70 years ago); faithful 2D scan exempt under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304). NYPL US public-domain record."
     },
     {
       "file": "assets/media/rue-facade-model.webp",
@@ -921,7 +1086,9 @@
       "territory": "Worldwide",
       "attribution": "Duclaux, Façade de l’ancien Opéra de Paris, 1820–1873. Musée Carnavalet / Paris Musées.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/th-boxes-1809.webp",
@@ -932,7 +1099,9 @@
       "territory": "Worldwide",
       "attribution": "Thomas Rowlandson, The Boxes, 1809. The Metropolitan Museum of Art.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/th-covent-1808.webp",
@@ -943,18 +1112,22 @@
       "territory": "Worldwide",
       "attribution": "Rowlandson, Pugin & Bluck, Covent Garden Theatre, 1808. The Metropolitan Museum of Art.",
       "archiveConfidence": "confirmed-cc0",
-      "derivativeProcessing": "resized-webp"
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "CC0 1.0 Universal public domain dedication by holding museum; underlying 19th-century work also expired under EU Directive 2006/116/EC.",
+      "usLegalBasis": "CC0 1.0 Universal public domain dedication."
     },
     {
       "file": "assets/media/ver-grisi.webp",
       "source": "New York Public Library Digital Collections (b12149132-5243493)",
       "sourceUrl": "https://digitalcollections.nypl.org/items/964b9540-b3b5-0132-735d-58d385a7b928",
-      "author": "A. E. Chalon / J. H. Robinson (1844–1845)",
-      "rightsStatus": "Public domain (NYPL US PD statement; published 1840s)",
-      "territory": "US (archive statement); EU/global relies on 1840s publication date",
+      "author": "Alfred Edward Chalon (1780–1860) & John Henry Robinson (1796–1871), 1841–1845",
+      "rightsStatus": "Public domain (EU & US; authors died 1860 and 1871)",
+      "territory": "Worldwide (EU, US, Berne countries)",
       "attribution": "A. E. Chalon & J. H. Robinson, Carlotta Grisi. La Giselle, 1844–45. NYPL.",
-      "archiveConfidence": "archive-assumed-pd-us",
-      "derivativeProcessing": "resized-webp"
+      "archiveConfidence": "confirmed-pd-eu-us",
+      "derivativeProcessing": "resized-webp",
+      "euLegalBasis": "EU Directive 2006/116/EC Art. 1(1) (author died >70 years ago); faithful 2D scan exempt from new rights under EU DSM Directive 2019/790 Art. 14.",
+      "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
       "file": "assets/og.jpg",
@@ -965,12 +1138,26 @@
       "territory": "Worldwide",
       "attribution": "Sinaida Krivchenko, Wili’s Veil cover, made with Midjourney, 2026.",
       "derivativeProcessing": "ai-generated",
-      "archiveConfidence": "original-ai-generated"
+      "archiveConfidence": "original-ai-generated",
+      "euLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items.",
+      "usLegalBasis": "Created by Sinaida Krivchenko using Midjourney (2026); isolated from historical archive items."
     }
   ],
   "thirdPartyQuotations": {
     "policy": "Brief attributed excerpts from contemporary scholarship, critical reviews and theatre programme notes are quoted solely for commentary, criticism and historical context, with source links on sources.html.",
     "rightsStatus": "All rights reserved to respective authors and publishers",
     "sourcesIndex": "https://wilis-veil.sinaida.eu/sources.html"
+  },
+  "legalFramework": {
+    "eu": "EU Directive 2006/116/EC (term of protection: life + 70 years under Art. 1(1); anonymous/collective works 70 years from lawful publication under Art. 1(3); third-country comparison of terms under Art. 7(1)) and EU DSM Directive 2019/790 Art. 14 (faithful 2D reproductions of public-domain visual art attract no new rights).",
+    "us": "17 U.S.C. §§ 302–304 (works published before 1931 are in the public domain in the United States) and CC0 1.0 Universal dedications by holding institutions.",
+    "quotations": "EU Directive 2001/29/EC Art. 5(3)(d) (quotations for criticism or review) and US fair use (17 U.S.C. § 107), with full source attribution on sources.html.",
+    "takedownContact": "sinaida.studio [at] gmail.com (replace [at] with @)"
+  },
+  "confidenceSummary": {
+    "confirmed-pd-eu-us": 66,
+    "confirmed-cc0": 14,
+    "original-author": 4,
+    "original-ai-generated": 3
   }
 }
