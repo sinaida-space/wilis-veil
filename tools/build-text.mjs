@@ -18,10 +18,55 @@ Object.assign(globalThis, {
 const { buildText } = await import('../js/text-build.js');
 export const START = '<!-- built by tools/build-text.mjs -->', END = '<!-- end of built text -->';
 
+const cleanText = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+
+function extractSources(block) {
+  const seen = new Set(), out = [];
+  for (const m of block.matchAll(/<p class="b101-src">([\s\S]*?)<\/p>/g)) {
+    for (const a of m[1].matchAll(/<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const u = a[1].replace(/&amp;/g, '&');
+      const t = cleanText(a[2]).replace(/\s*↗\s*$/, '').trim();
+      if (!seen.has(u)) { seen.add(u); out.push({ t, u }); }
+    }
+  }
+  return out;
+}
+
+function extractBodyParagraphs(block) {
+  const withoutSrc = block.replace(/<p class="b101-src">[\s\S]*?<\/p>/g, '');
+  return [...withoutSrc.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)].map((m) => m[1].trim()).filter(Boolean);
+}
+
+function parseBallet101() {
+  const raw = readFileSync(new URL('../ballet-101.html', import.meta.url), 'utf8');
+  const steps = [];
+  for (const m of raw.matchAll(/<li class="ev-step" id="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)) {
+    const [, id, block] = m;
+    const title = cleanText(block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] || id);
+    const lead = block.match(/<p class="ev-lead">([\s\S]*?)<\/p>/)?.[1]?.trim() || '';
+    const cards = [...block.matchAll(/<div class="b101-i[^"]*">([\s\S]*?)<\/div>/g)].flatMap((c) => extractBodyParagraphs(c[1]));
+    steps.push({ id, title, lead, paragraphs: cards, sources: extractSources(block) });
+  }
+  for (const m of raw.matchAll(/<section class="ev-coda" id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
+    const [, id, block] = m;
+    const title = cleanText(block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] || id);
+    const lead = block.match(/<p class="ev-sub">([\s\S]*?)<\/p>/)?.[1]?.trim() || '';
+    const entries = [...block.matchAll(/<li class="ev-r[^"]*">([\s\S]*?)<\/li>/g)].map((e) => {
+      const b = e[1];
+      const y = cleanText(b.match(/<p class="ev-y">([\s\S]*?)<\/p>/)?.[1] || '');
+      const h = cleanText(b.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] || '');
+      const card = b.match(/<div class="b101-i[^"]*">([\s\S]*?)<\/div>/)?.[1] || '';
+      return { y, h, paragraphs: extractBodyParagraphs(card) };
+    });
+    steps.push({ id, title, lead, entries, sources: extractSources(block) });
+  }
+  return steps;
+}
+
 export function render(page) {
   const a = page.indexOf(START), b = page.indexOf(END);
   if (a < 0 || b < a) throw new Error('text.html: build markers not found');
-  return page.slice(0, a + START.length) + buildText() + page.slice(b);
+  return page.slice(0, a + START.length) + buildText({ ballet101: parseBallet101() }) + page.slice(b);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

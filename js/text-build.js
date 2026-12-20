@@ -131,12 +131,32 @@ function sequence(id, title, lead, list) {
     + (d.img ? `<figure><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '') + links(srcList(d.s))).join('');
   section(id, title, kids, `<p>${t(lead)}</p>${body}`);
 }
+function ballet101(steps) {
+  if (!steps || !steps.length) {
+    section('ballet-101', 'Ballet 101', [], `<p>The twenty-step primer on how a classical ballet is put together is available on <a href="ballet-101.html">Ballet&nbsp;101</a>.</p>`);
+    return;
+  }
+  const kids = steps.map((s) => ({ id: s.id, title: s.title }));
+  const body = `<p>An introduction to classical ballet in twenty steps, with Giselle as the example (from <a href="ballet-101.html">Ballet&nbsp;101</a>; the interactive Salle Le&nbsp;Peletier floor plan is at <a href="ballet-101.html#b101-house">The whole house</a>).</p>`
+    + steps.map((s) => {
+      let h = `<h3 id="${esc(s.id)}">${t(s.title)}</h3>`;
+      if (s.lead) h += `<p class="lede-t">${s.lead}</p>`;
+      if (s.paragraphs && s.paragraphs.length) h += s.paragraphs.map((p) => `<p>${p}</p>`).join('');
+      if (s.entries && s.entries.length) {
+        h += s.entries.map((e) => `<h4>${e.y ? `${t(e.y)} · ` : ''}${t(e.h)}</h4>${e.paragraphs.map((p) => `<p>${p}</p>`).join('')}`).join('');
+      }
+      if (s.sources && s.sources.length) h += links(s.sources);
+      return h;
+    }).join('');
+  section('ballet-101', 'Ballet 101', kids, body);
+}
 function sources() {
   section('sources', 'Sources and picture credits', [], `<p>Every link, licence and picture credit is listed on <a href="sources.html">the sources page</a>.</p>`);
 }
 
-export function buildText() {
+export function buildText(opts = {}) {
   toc = []; html = '';
+  ballet101(opts.ballet101);
   walk(); choices(); theatre(); lightScore(); atlas(); versions();
   sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
   sequence('primary', 'Primary sources', 'Documents of the time, each summarised from a scan: Gautier’s letters, Adam’s memoirs, the first-night cast, Gautier on Carlotta Grisi and the London Giselle of 1841.', PRIMARY);

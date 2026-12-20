@@ -36,17 +36,12 @@ for (const file of PAGES) {
     await page.goto(file, { waitUntil: 'load' });
     await page.waitForTimeout(1500);   // the scripts finish their first build
     await expect(page.locator('h1').first()).toBeAttached();
+    if (!['walk.html', 'theatre.html'].includes(file)) {
+      expect(await page.evaluate(() => scrollY), `${file} opens at top`).toBe(0);
+    }
     expect(problems).toEqual([]);
   });
 }
-
-test('every page opens at the top', async ({ page }) => {
-  for (const file of PAGES.filter((f) => !['walk.html', 'theatre.html'].includes(f))) {
-    await page.goto(file);
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => scrollY), file).toBe(0);
-  }
-});
 
 test('a version card opens, steps and closes', async ({ page }) => {
   const problems = watch(page);

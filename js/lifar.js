@@ -41,14 +41,14 @@ export const CLAIMS = [
     id: 'story', fact: 'Gautier brought the Wilis from Heine; according to Ivor Guest (cited in Macaulay’s Q&A), Saint-Georges drafted the two-act scenario in three days.', short: 'The story is Saint-Georges’s',
     claim: 'Gautier had the idea. Saint-Georges built the story.',
     for: 'The critic Alastair Macaulay, after Ivor Guest, reports that Vernoy de Saint-Georges, an experienced librettist, produced the two-act scenario in three days. Macaulay writes that Gautier handed Act I over to Saint-Georges.',
-    against: 'Gautier found the idea in Heine and set the theme of the Wilis. Macaulay, a dance critic who has studied the ballet’s sources, credits Saint-Georges with adding that Giselle already loves dancing to excess. The credit is shared.',
+    against: 'Gautier found the Wilis in Heine, shaped the core theme and drafted the opening conception before bringing Saint-Georges in; both men are credited on the published scenario, and the authorship is shared.',
     sources: [W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Heine, Elementargeister', 'https://de.wikisource.org/wiki/Elementargeister')],
   },
   {
-    id: 'vila', fact: 'Heine calls the legend Slavic. Paris met the Wilis through his German essay.', short: 'The Wilis are Slavic',
+    id: 'vila', fact: 'Heine calls the legend Slavic in origin, while Paris met the Wilis through his German essay in French translation; the sources here do not independently verify the pre-literary folklore.', short: 'The Wilis are Slavic',
     claim: 'Heine took the Wilis from Slavic legend and made them German.',
-    for: 'Heinrich Heine, the German poet who told the legend of the Wilis, himself calls it Slavic in origin and places it in a part of Austria. The French text that Gautier prints with his libretto says the tradition is known in the Slavic lands.',
-    against: 'Heine’s essay is the source the libretto prints under his name, so the Wilis reached Paris through a German Romantic writer, whatever the legend’s origin.',
+    for: 'Heinrich Heine, the German poet who told the legend of the Wilis, calls it Slavic in origin and places it in a part of Austria. The French text that Gautier prints with his libretto says the tradition is known in the Slavic lands.',
+    against: 'The sources gathered here trace only the literary transmission through Heine’s 1837 German essay and its French translation in Gautier’s libretto; they do not independently verify the pre-literary Slavic folklore behind Heine’s account, nor do they show that Heine “made them German” beyond writing in German for a German-language essay.',
     sources: [W('Heine, Elementargeister', 'https://de.wikisource.org/wiki/Elementargeister'), W('Gautier, Giselle ou les Wilis, in Théâtre (1882)', 'https://fr.wikisource.org/wiki/Giselle')],
   },
   {

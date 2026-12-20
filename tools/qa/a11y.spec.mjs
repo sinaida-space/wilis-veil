@@ -18,13 +18,16 @@ const AXE_PAGES = [
   'text.html',
   'ballet-101.html',
   'versions.html',
+  'through-the-veil.html',
   'another.html',
   'gramophone.html',
 ];
 
+const PHONE_AXE_PAGES = new Set(['index.html', 'ballet-101.html', 'privacy.html', 'text.html', 'through-the-veil.html']);
+
 for (const file of AXE_PAGES) {
   test(`axe WCAG 2.1 A/AA has no critical or serious violations on ${file}`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'run axe once per page on desktop');
+    test.skip(info.project.name !== 'desktop' && !PHONE_AXE_PAGES.has(file), 'run full axe set on desktop and key pages on phone');
     await page.goto(file, { waitUntil: 'load' });
     await page.waitForTimeout(800);
     const results = await new AxeBuilder({ page })
@@ -33,10 +36,26 @@ for (const file of AXE_PAGES) {
     const severe = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
     expect(
       severe.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help}`),
-      `${file} severe axe violations`
+      `${file} (${info.project.name}) severe axe violations`
     ).toEqual([]);
   });
 }
+
+test('first-visit entry gate has no critical or serious axe violations', async ({ browser }, info) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('ballet-101.html', { waitUntil: 'load' });
+  await expect(page.locator('#gate')).toBeVisible();
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const severe = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+  expect(
+    severe.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help}`),
+    `entry gate (${info.project.name}) severe axe violations`
+  ).toEqual([]);
+  await context.close();
+});
 
 test('index.html provides a complete <noscript> fallback when JavaScript is disabled', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });

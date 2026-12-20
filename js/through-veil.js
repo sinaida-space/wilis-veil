@@ -17,7 +17,7 @@ const CELLS = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
 const cellName = (c, x, y) => `${y > 0 ? c.y.hi : c.y.lo} and ${x > 0 ? c.x.hi : c.x.lo}`.toLowerCase();
 
 function chip(p, i, cid) {
-  return `<li><a class="tv-chip${p.x === null || p.y === null ? ' tv-chip-h' : ''}" href="${href(p.v)}" data-note="${cid}-${i}">${esc(short(p.v))}</a></li>`;
+  return `<li><a class="tv-chip${p.x === null || p.y === null ? ' tv-chip-h' : ''}" href="${href(p.v)}" data-note="${cid}-${i}">${esc(short(p.v))}${p.tag ? ` <span class="tv-tag">(${esc(p.tag)})</span>` : ''}</a></li>`;
 }
 
 function square(c) {
@@ -31,7 +31,7 @@ function square(c) {
   const cells = [slot(-1, 1, 1, 1, 'tv-cell'), slot(1, 1, 1, 3, 'tv-cell'), slot(-1, -1, 3, 1, 'tv-cell'), slot(1, -1, 3, 3, 'tv-cell'),
     slot(null, 1, 1, 2, 'tv-on tv-on-v'), slot(null, -1, 3, 2, 'tv-on tv-on-v'), slot(-1, null, 2, 1, 'tv-on tv-on-h'), slot(1, null, 2, 3, 'tv-on tv-on-h')].join('');
   const halfList = '';
-  const notes = placed.map((p) => `<li id="tv-n-${c.id}-${p.i}"><a href="${href(p.v)}"><b>${esc(short(p.v))}</b></a> ${esc(nb(p.why))} <span class="tv-src">${srcLine(p.src)}</span></li>`).join('');
+  const notes = placed.map((p) => `<li id="tv-n-${c.id}-${p.i}"><a href="${href(p.v)}"><b>${esc(short(p.v))}</b></a>${p.tag ? ` (${esc(p.tag)})` : ''} ${esc(nb(p.why))} <span class="tv-src">${srcLine(p.src)}</span></li>`).join('');
   const off = VERSIONS.filter((v) => !c.places.some((p) => p.v === v.id) && v.id !== 'inger');
   return `<section class="tv-char" id="${c.id}" aria-labelledby="tv-h-${c.id}">
     <header class="tv-ch"><h2 class="print" id="tv-h-${c.id}">${esc(c.name)}</h2><p>${esc(nb(c.note))}</p></header>
