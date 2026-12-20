@@ -23,7 +23,12 @@ let anchors = [], st = { s: [], r: [], p: [], d: null }, root = null, live = nul
 function load() {
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.s)) st = { s: v.s, r: v.r || [], p: v.p || [], d: v.d || null }; } catch (e) { /* storage unavailable */ }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable */ } }
+function save() {
+  try {
+    if (localStorage.getItem('wv-no-remember') === '1') return;
+    localStorage.setItem(KEY, JSON.stringify(st));
+  } catch (e) { /* storage unavailable */ }
+}
 function say(msg) { if (!live) return; live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
 const stationName = (i) => TITLES[i];
 const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} images seen`;

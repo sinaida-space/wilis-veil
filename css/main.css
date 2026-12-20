@@ -1197,6 +1197,7 @@ body:has(.pel:not([hidden])) .shell::before { display: none; }
 .st-q { margin: 0; padding-left: 16px; border-left: 1px solid var(--pi); font-style: normal; }
 .st-prose .st-q p, .st-q p { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-style: normal; }
 .st-q footer { font-size: 12px; line-height: 17px; color: var(--pg); }
+.doc .st-q footer { color: var(--silver); }
 @media (min-width: 721px) { .vs-story .st-q { grid-column: 1 / 7; } .vs-story .st-b > .st-m { grid-row: 1; } }
 .st-m { margin: 0; padding-top: 4px; border-top: 1px solid var(--pi); font-size: 12px; line-height: 17px; color: var(--pg); display: grid; gap: 4px; }
 .st-m b { color: var(--pi); font-weight: 600; }
@@ -1735,7 +1736,7 @@ body:has(.pg:not([hidden]), .rd:not([hidden])) .shell { color: #0b0b0b; text-sha
 
 /* The site map in the footer of the walk (css/chrome.css has the same for the other pages). */
 .pel .wv-map > ul > li + li, .wv-foot .wv-map > ul > li + li { margin-top: 10px; }
-.wv-foot .wv-map-h { display: block; font-weight: 700; opacity: 0.6; }
+.wv-foot .wv-map-h { display: block; font-weight: 700; color: var(--silver); opacity: 1; }
 
 /* The clef's question (js/peletier.js askGramophone): a small paper box over the pit. */
 .pel-ask { position: fixed; inset: 0; margin: auto; height: fit-content; max-width: min(92vw, 380px); padding: 20px 20px 16px; border: 0; background: var(--paper, #cfccc5); color: #000; font: inherit; font-size: 16px; line-height: 24px; }

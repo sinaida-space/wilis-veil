@@ -261,6 +261,31 @@
   outline-offset: 4px;
 }
 
+.gate.gate-veil .gate-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(207, 204, 197, 0.28);
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--paper, #cfccc5);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.gate.gate-veil .gate-skip:hover,
+.gate.gate-veil .gate-skip:focus-visible {
+  background: var(--paper, #cfccc5);
+  color: #000000;
+  border-color: var(--paper, #cfccc5);
+}
+
 /* Keep #go in DOM for keyboard & smoke tests */
 .gate.gate-veil .gate-go {
   position: absolute;

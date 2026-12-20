@@ -7,7 +7,7 @@ const NB = ' ';
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he|or|its|you|your)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+  set(k, v) { try { if (k === 'wv-guide' && localStorage.getItem('wv-no-remember') === '1') return; localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
   sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
   sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
 };
@@ -68,7 +68,9 @@ const FOUND = 'wv-found', orbId = (L) => `orb:${L.text}`;
 const foundSet = () => { try { return new Set(JSON.parse(localStorage.getItem(FOUND) || '[]')); } catch (e) { return new Set(); } };
 function keepOrb(L) {
   const f = foundSet(); f.add(orbId(L));
-  try { localStorage.setItem(FOUND, JSON.stringify([...f])); } catch (e) { /* storage unavailable */ }
+  try {
+    if (localStorage.getItem('wv-no-remember') !== '1') localStorage.setItem(FOUND, JSON.stringify([...f]));
+  } catch (e) { /* storage unavailable */ }
   dispatchEvent(new Event('wv-found'));
 }
 export function initLabels({ acts }) {

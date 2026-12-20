@@ -65,7 +65,7 @@ export function initFrame({ frame, fallback = 'another.html', onPage, onHome, on
       d.documentElement.classList.add('in-shell');
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
       if (window.WVVeilFX && typeof window.WVVeilFX.attachDocument === 'function') window.WVVeilFX.attachDocument(d, w);
-      frame.removeAttribute('title');
+      frame.setAttribute('title', d.title || 'Wili’s Veil page');
       frame.setAttribute('aria-label', d.title || 'Page');
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
       w.addEventListener('wv-address', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });   // a window over the page moved the address (js/more.js)
