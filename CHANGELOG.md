@@ -2,6 +2,14 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.20.04 — 2026-12-20
+
+### Attribution, Epistemic Framing & Bibliography
+- Added inline source attribution and clearer distinction between primary 1841 documents, late accounts (such as Serge Lifar’s 1942 book), scholarly readings, and contemporary interpretations across `another.html`, `ballet-101.html`, `giselles.html`, and the data modules (`js/sections.js`, `js/layers.js`, `js/lifar.js`, `js/pit.js`, `js/versions.js`, `js/through-veil-data.js`, `js/spine.js`, `js/deviation.js`).
+- Marked secondary citation chains and partial/abstract-only consultations inline where claims rely on summaries, reviews, abstracts, or publisher descriptions.
+- Upgraded `sources.html`: added individual source-tier tags, `Supports:` summaries, and secondary-citation notes across `#another`, `#hypotheses`, Lifar, Franko, and Further reading, plus verified page ranges (`Fisher, 2007`, `Takahashi, 2012`, `Coffman, 2024`, `Heine, 1855`, `Demerson, 2022`).
+- Rebuilt `text.html` to reflect all updated copy.
+
 ## 26.12.20.03 — 2026-12-20
 
 ### Privacy, Runtime Hardening & Audit Fixes
