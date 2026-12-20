@@ -29,6 +29,7 @@ function paint(img, cv) {
   if (cv.width === W && cv.height === H && cv.dataset.src === img.currentSrc) return;
   cv.width = W; cv.height = H; cv.dataset.src = img.currentSrc;
   const g = cv.getContext('2d', { willReadFrequently: true });
+  if (!g) { cv.style.display = 'none'; return; }
   // the same crop as the picture: object-fit cover, centred
   const fit = getComputedStyle(img).objectFit;
   const s = fit === 'cover' ? Math.max(W / img.naturalWidth, H / img.naturalHeight) : Math.min(W / img.naturalWidth, H / img.naturalHeight);

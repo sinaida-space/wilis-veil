@@ -7,7 +7,7 @@
  */
 // ---- 2. Console ----
 const LINES = [
-  'Giselle, a village girl, dies of a broken heart when she learns that Albrecht is a duke, promised to another.',
+  'Giselle, a village girl, loses her mind and dies when she learns that Albrecht is a duke, promised to another.',
   'In the forest the Wilis, brides who died before their wedding, dance every traveller to death at midnight.',
   'Giselle’s love holds Albrecht up through the night. When the sun rises, the Wilis lose their power.',
   'Music by Adolphe Adam. Libretto by Théophile Gautier and Jules-Henri Vernoy de Saint-Georges. Paris Opéra, 28 June 1841.',

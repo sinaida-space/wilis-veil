@@ -76,14 +76,18 @@ async function init() {
   const FILL = [];
   for (let c = 0; c < COLOURS; c++) { const t = c / (COLOURS - 1); FILL.push(`rgb(${Math.round(64 + 172 * t)},${Math.round(96 + 146 * t)},${Math.round(196 + 59 * t)})`); }
   const sprite = document.createElement('canvas'); sprite.width = sprite.height = 64;
-  { const g = sprite.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(214,228,255,1)'); gr.addColorStop(0.35, 'rgba(150,180,245,0.35)'); gr.addColorStop(1, 'rgba(120,150,235,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+  { const g = sprite.getContext('2d');
+    if (g) {
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(214,228,255,1)'); gr.addColorStop(0.35, 'rgba(150,180,245,0.35)'); gr.addColorStop(1, 'rgba(120,150,235,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    } }
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   box.append(canvas);
   const ctx = canvas.getContext('2d');
+  if (!ctx) { canvas.remove(); return; }
   let W = 0, H = 0, dpr = 1, scale = 1;
   let visible = true, done = false, fired = false, raf = 0, last = 0, clock = 0, gust = -1, shownAt = 0;
 
