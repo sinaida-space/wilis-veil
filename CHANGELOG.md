@@ -2,6 +2,13 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.20.02 — 2026-12-20
+
+### Rights Clearance & Legal Register
+- Upgraded `rights-register.json` to schema `1.1`: verified biographical death dates (BnF, British Museum, museum authority records) for all 12 nineteenth- and early twentieth-century printmakers/photographers previously listed under US-only archive assumptions, eliminating all `archive-assumed-pd-us` ambiguities (`66` `confirmed-pd-eu-us`, `14` `confirmed-cc0`, `4` `original-author`, `3` `original-ai-generated`).
+- Added explicit `euLegalBasis` (EU Directive 2006/116/EC Art. 1(1), 1(3), 7(1); EU DSM Directive 2019/790 Art. 14) and `usLegalBasis` (17 U.S.C. §§ 302–304; CC0 1.0) fields to every entry in `rights-register.json`, enforced by `tools/check.mjs`.
+- Rewrote the **Licences & rights clearance** section on `sources.html` with clear legal basis for public-domain 2D scans, derived depth maps, isolated AI-generated assets, brief third-party quotations, and a direct takedown/correction contact.
+
 ## 26.12.20.01 — 2026-12-20
 
 ### Infrastructure & SEO
