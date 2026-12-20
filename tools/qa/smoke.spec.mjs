@@ -236,11 +236,11 @@ for (const [w, h] of SIZES) {
     const found = [];
     for (const file of PAGES) {
       await page.goto(file);
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(500);
       const H = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(H, 12000); y += Math.round(h * 0.8)) {
         await page.evaluate((v) => scrollTo(0, v), y);
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(120);
         found.push(...(await page.evaluate(overlaps)).map((o) => `${file} @${y}: ${o}`));
       }
     }
