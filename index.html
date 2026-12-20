@@ -38,7 +38,7 @@
   <button type="button" class="nv-here" aria-live="polite" title="Open chapter index"></button>
   <div class="nv-r"><button type="button" class="nv-btn nv-deck" aria-pressed="false" title="Gramophone player"><span class="nv-deck-led" aria-hidden="true"></span><span class="nv-deck-t">Player</span></button><div class="gx-snd nv-snd"><button type="button" class="nv-sound off" aria-pressed="false" aria-label="Sound off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button><input class="nv-vol" type="range" min="0" max="100" step="1" value="35" aria-label="Volume"></div><button type="button" class="nv-btn nv-menu" aria-haspopup="dialog" aria-controls="menu">Menu</button></div>
 </header>
-<iframe class="nv-page" aria-label="Page"></iframe>
+<iframe class="nv-page" title="Wili’s Veil page" aria-label="Page"></iframe>
 <aside class="nv-player" id="nv-player" hidden aria-label="Gramophone player"></aside>
 <div class="gx nv-ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
   <div class="gx-in">
@@ -49,11 +49,12 @@
     </div>
     <div class="gx-fig"><canvas class="fg-cv" aria-hidden="true"></canvas><img class="ci-img" alt="" hidden></div>
     <div class="gx-cap" aria-live="polite"><p class="gx-name"></p><p class="gx-src"></p></div>
-    <h1 class="gx-word print" aria-hidden="true">Wili’s&nbsp;Veil</h1>
-    <div class="gx-main">
+    <h1 class="gx-word print" id="ov-heading">Wili’s&nbsp;Veil</h1>
+    <main id="main" class="gx-main">
       <p class="gx-intro">Giselle was first danced here, in&nbsp;the Salle Le&nbsp;Peletier, on&nbsp;28&nbsp;June&nbsp;1841. Each room opens a&nbsp;part of&nbsp;the&nbsp;story.</p>
+      <p class="gx-skip"><a href="text.html">Read the&nbsp;text version&nbsp;→</a></p>
       <ol class="gx-list"></ol>
-    </div>
+    </main>
   </div>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
@@ -61,7 +62,7 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.19.03</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.20.01</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><a class="wv-map-solo" href="ballet-101.html">Ballet&nbsp;101</a></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The&nbsp;Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">1841&nbsp;Premiere</span><ul><li><a href="walk.html#hall">Salle Le&nbsp;Peletier</a></li><li><a href="auditorium.html">Auditorium &amp;&nbsp;Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Stagings &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Research &amp;&nbsp;Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays &amp;&nbsp;Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942&nbsp;book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
@@ -127,12 +128,40 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.19.03</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.20.01</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
   </div>
 </div>
+<noscript>
+  <style>
+    body { overflow: auto !important; }
+    .nv-bar, .nv-page, .nv-ov, .nv-player, .mn { display: none !important; }
+    .ns-fallback { max-width: 64ch; margin: 0 auto; padding: 48px 24px 72px; color: #cfccc5; background: #000; font-family: "Inter", system-ui, sans-serif; }
+    .ns-fallback h1 { font-size: clamp(40px, 8vw, 72px); line-height: 0.95; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 20px; color: #f2f0ec; }
+    .ns-fallback p { font-size: 18px; line-height: 28px; margin: 0 0 20px; }
+    .ns-cta { display: inline-block; margin: 8px 0 28px; padding: 12px 20px; border: 1px solid #cfccc5; color: #000; background: #cfccc5; font-weight: 700; text-decoration: none; }
+    .ns-fallback h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: #a29f99; margin: 28px 0 12px; }
+    .ns-fallback ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .ns-fallback li a { color: #cfccc5; text-decoration: underline; text-underline-offset: 4px; font-size: 17px; }
+  </style>
+  <main class="ns-fallback">
+    <h1>Wili’s&nbsp;Veil</h1>
+    <p>Wili’s&nbsp;Veil is&nbsp;an&nbsp;independent art project and&nbsp;curated artistic guide to&nbsp;the&nbsp;ballet <em>Giselle</em> (Paris&nbsp;Opéra, 28&nbsp;June&nbsp;1841), drawn from published&nbsp;sources.</p>
+    <p>The&nbsp;interactive 3D theatre plan and&nbsp;live-synthesised score require JavaScript. The&nbsp;complete guide is&nbsp;available without JavaScript in&nbsp;the&nbsp;plain-text edition.</p>
+    <p><a class="ns-cta" href="text.html">Read the&nbsp;text version&nbsp;→</a></p>
+    <h2>Direct pages</h2>
+    <ul>
+      <li><a href="text.html">Text version (complete guide, works without JavaScript)</a></li>
+      <li><a href="ballet-101.html">Ballet&nbsp;101: one evening in&nbsp;twenty steps</a></li>
+      <li><a href="sources.html">Sources, bibliography and&nbsp;licences</a></li>
+      <li><a href="privacy.html">Privacy policy and&nbsp;local data</a></li>
+      <li><a href="another.html">From the&nbsp;other side: who tells the&nbsp;story</a></li>
+      <li><a href="versions.html">Versions: from 1841 to&nbsp;today</a></li>
+    </ul>
+  </main>
+</noscript>
 <script type="module" src="js/nav-g.js"></script>
 <script type="module" src="js/veil-fx.js"></script>
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
