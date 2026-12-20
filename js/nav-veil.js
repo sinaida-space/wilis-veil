@@ -16,6 +16,7 @@ export function createVeil({ fig, host, onDone }) {
   cv.className = 'gx-veil'; cv.setAttribute('aria-hidden', 'true');
   fig.append(cv);
   const g = cv.getContext('2d');
+  if (!g) { cv.remove(); finish(); return { done: () => true, resample() {} }; }
   const coarse = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
   const N = coarse ? 1400 : 2600;
   host.classList.add('veiled');

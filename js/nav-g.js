@@ -51,6 +51,7 @@ function cut(f) {
   return f.cutting || (f.cutting = (async () => {
     const im = new Image(); im.src = f.src; await im.decode();
     const c = document.createElement('canvas'), W = c.width = im.naturalWidth, H = c.height = im.naturalHeight, x = c.getContext('2d');
+    if (!x) return;
     x.drawImage(im, 0, 0); x.fillStyle = '#fff'; x.beginPath(); x.rect(0, 0, W, H);
     f.mask.forEach((poly) => { poly.forEach(([u, v], i) => (i ? x.lineTo(u * W, v * H) : x.moveTo(u * W, v * H))); x.closePath(); });
     x.fill('evenodd');

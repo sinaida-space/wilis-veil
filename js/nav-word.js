@@ -9,6 +9,7 @@ export function foldWord({ scroller, word, mark, at = 24, ms = 900 }) {
   cv.className = 'gx-fold'; cv.setAttribute('aria-hidden', 'true');
   scroller.append(cv);
   const g = cv.getContext('2d');
+  if (!g) { cv.remove(); return { rebuild() {} }; }
   const N = matchMedia('(pointer: coarse)').matches ? 700 : 1400;
   let pts = null, dpr = 1, raf = 0, p = 0, t0 = 0;
 
@@ -20,6 +21,7 @@ export function foldWord({ scroller, word, mark, at = 24, ms = 900 }) {
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d', { willReadFrequently: true });
+    if (!x) return new Float32Array(n * 2);
     const text = node.textContent.replace(/\s+/g, ' ').trim();
     x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing;

@@ -32,7 +32,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
 
   // At rest the points are away (a blank picture): the plan is the drawing alone, so nothing doubles it.
   const c = document.createElement('canvas'); c.width = c.height = 4;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4);
+  const g = c.getContext('2d'); if (g) { g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); }
   const pic = { canvas: c, w: 4, h: 4, flat: true, blank: true };
   // A true isometric view: the length of the building runs 30 degrees down to the right, its width 30 degrees down to
   // the left, heights straight up. The heavy walls stand up as a low model; the rest stays on the floor.

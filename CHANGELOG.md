@@ -2,6 +2,14 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.20.03 — 2026-12-20
+
+### Privacy, Runtime Hardening & Audit Fixes
+- Excluded `wilis-veil.sinaida.eu` from Cloudflare Web Analytics / RUM automatic script injection at the edge, eliminating CSP console violations while keeping `script-src 'self'`.
+- Documented Cloudflare-managed infrastructure HTTP headers (`Report-To`/`NEL` and `Speculation-Rules`) in the **Hosting and server logs** section of `privacy.html`.
+- Added defensive `null` guards after `getContext('2d')` across `js/dither.js`, `js/nav-veil.js`, `js/nav-word.js`, `js/giselle-figure.js`, `js/nav-g.js`, and `js/nav-plan.js` to prevent transient `fillStyle` errors during rapid navigation.
+- Neutralised the one-line Giselle death summary in `js/eggs.js` so it matches the version-dependent framing across the rest of the site.
+
 ## 26.12.20.02 — 2026-12-20
 
 ### Rights Clearance & Legal Register
