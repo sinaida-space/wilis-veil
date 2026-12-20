@@ -50,7 +50,7 @@ if (list) {
     {
       id: 'pit-speech', cam: 'pit', sec: 'pit',
       title: 'Music as speech',
-      lead: 'In 1841 the orchestra pit spoke for the dancers: mime scenes answered like opera, splitting bright major Act I from flat-key Act II.',
+      lead: 'In musicologist Marian Smith’s reading, the 1841 orchestra pit spoke for the dancers: mime scenes answered like opera, splitting bright major Act I from flat-key Act II.',
       items: [
         [byTitle('Familiar tunes'), 'Dramaturgy'],
         [byTitle('The 1841 sources'), 'Autograph & Titus score'],

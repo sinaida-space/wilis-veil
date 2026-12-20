@@ -45,7 +45,7 @@ export const SECTIONS = [
       },
       {
         h: "The foyer behind the stage",
-        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul, whose garden the theatre was built on. Louis-Désiré Véron, who ran the Opéra for his own profit from 1831 to 1835, belonged to the world that made this custom normal. Eugène Lami, a painter of Paris society, drew the actors’ foyer in the 1840s.",
+        body: "Subscribers, the abonnés who paid for a season in advance, mingled with the dancers in the Foyer de la Danse before performances. The foyer stood backstage in the former Hôtel de Choiseul, whose garden the theatre was built on. According to the Opéra’s own biography, Louis-Désiré Véron ran the house as a private enterprise from 1831 to 1835 and courted wealthy subscribers. Eugène Lami, a painter of Paris society, drew the actors’ foyer in the 1840s.",
         sources: [S.opera, S.donnet, S.veron, S.lami],
       },
       {
@@ -109,7 +109,7 @@ export const SECTIONS = [
       },
       {
         h: "Light from gas",
-        body: "The Opéra’s history says the Salle Le Peletier’s gas lighting, deep stage and large stage housing gave designers new conditions that shaped the repertoire. The dance historian Jane Pritchard links the supernatural mood of Act II to that lighting, which made moonlight and ghostly effects stronger. The same flame was a risk. Water tanks above the proscenium, pumps and two lightning rods are listed by Donnet among the fire precautions.",
+        body: "The Opéra’s history says the Salle Le Peletier’s gas lighting, deep stage and large stage housing gave designers new conditions that shaped the repertoire. As cited by English National Ballet, the dance historian Jane Pritchard links the supernatural mood of Act II to that lighting, which made moonlight and ghostly effects stronger. The same flame was a risk. Water tanks above the proscenium, pumps and two lightning rods are listed by Donnet among the fire precautions.",
         sources: [S.opera19, S.skeaping, S.donnet],
       },
       {
@@ -179,7 +179,7 @@ export const SECTIONS = [
       },
       {
         h: "Hilarion, the hunt and eleven borrowed bars",
-        body: "Alastair Macaulay counts Hilarion and the Courland hunting party among the characters with motifs of their own. The critic Escudier, writing in La France musicale in 1841, called Adam’s score a real tour de force. Ivor Guest, as cited by Macaulay, notes that its only recognised borrowings are eight bars from a song by Loïse Puget and three from the Huntsmen’s Chorus in Weber’s Euryanthe.",
+        body: "Alastair Macaulay counts Hilarion and the Courland hunting party among the characters with motifs of their own. Quoted in Macaulay’s Q&A, the critic Escudier wrote in La France musicale in 1841 that Adam’s score was a real tour de force. Ivor Guest, also cited by Macaulay, notes that its only recognised borrowings are eight bars from a song by Loïse Puget and three from the Huntsmen’s Chorus in Weber’s Euryanthe.",
         sources: [S.mac],
       },
     ],

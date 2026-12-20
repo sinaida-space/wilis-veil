@@ -13,11 +13,11 @@ export const OTHER = [
 ];
 
 const LINES = {
-  fokine: { music: { text: 'Heavily cut, the 1910 piano scores at Harvard show.', src: src('fokine', 1) } },
+  fokine: { music: { text: 'Heavily cut, as Doug Fullington notes in Macaulay’s Q&A from the 1910 piano scores at Harvard.', src: src('fokine', 1) } },
   dawson: { dance: { text: 'Dawson’s neoclassical vocabulary.', src: src('dawson', 0) } },
   eifman: { music: { text: 'Tchaikovsky, Schnittke and Bizet.', src: src('eifman', 0) } },
   khan: {
-    music: { text: 'A new score by Vincenzo Lamagna, keeping four chords of Adam’s mad scene.', src: src('khan', 1) },
+    music: { text: 'A new score by Vincenzo Lamagna, who (per English National Ballet) kept four chords of Adam’s mad scene.', src: src('khan', 1) },
     dance: { text: 'Ballet merged with kathak, the classical dance of north India.', src: src('khan', 0) },
   },
   masilo: {
