@@ -62,6 +62,14 @@ const { render } = await import('./build-text.mjs');
 const textPage = read('text.html');
 check('text.html is prebuilt and current', render(textPage) === textPage ? [] : ['run: node tools/build-text.mjs']);
 
+// Registry of required sections and key headings in text.html so major content cannot silently drop out.
+const REQUIRED_TEXT_IDS = [
+  'ballet-101', 'b101-what', 'b101-french', 'b101-seat', 'b101-history', 'b101-theatres',
+  'act1', 'act2', 'choices', 'theatre', 'light', 'atlas', 'versions', 'giselles',
+  'primary', 'behind', 'smith', 'lifar', 'sources',
+];
+check('text.html covers required sections', REQUIRED_TEXT_IDS.filter((id) => !ids.get('text.html').has(id)).map((id) => `text.html: missing #${id}`));
+
 // The menu's chapters say what the navigation data says (js/nav-map.js), on every page.
 const { CHAPTERS } = await import('../js/nav-map.js');
 const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();

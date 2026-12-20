@@ -2,6 +2,16 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.20.05 — 2026-12-20
+
+### Text Edition, Editorial Precision & Privacy Notice
+- Included all 19 content steps of **Ballet 101** in `text.html` via `tools/build-text.mjs` and `js/text-build.js`, updated the text-edition scope note to list standalone interactive companions, and added a required-sections coverage check in `tools/check.mjs`.
+- Reworked Claim 3 (`The Wilis are Slavic`) and tightened Claim 2 in `js/lifar.js` so every "Against" entry directly limits or challenges its claim, separating folklore origin from literary transmission.
+- Corrected the Académie Royale de Danse chronology in `ballet-101.html` (1661 founding with thirteen dancing masters, separate 1669 Académie Royale de Musique, and Pierre Beauchamp’s directorship from 1680) with an Encyclopædia Britannica citation.
+- Added an explicit `(libretto & 1860s notation)` provenance tag to the `Coralli and Perrot, 1841` placement in `js/through-veil-data.js` and `js/through-veil.js`, and clarified uncertain NYPL issue dates (`issued c. … (date uncertain)`) across `js/archive.js`, `js/more.js`, and `sources.html`.
+- Rewrote `privacy.html` with a good-faith scope statement separating first-party code, Cloudflare infrastructure, user-initiated YouTube embeds, browser behaviour, and direct email/GitHub enquiries; aligned cookie wording across `js/gate.js`, `walk.html`, and page footers, and added an inline local-storage notice to the opening walk question in `js/dialogue.js`.
+- Expanded `tools/qa/a11y.spec.mjs` with first-visit entry gate and mobile (`phone`) axe checks plus `through-the-veil.html`, and folded top-of-page scroll verification into the per-page smoke tests in `tools/qa/smoke.spec.mjs`.
+
 ## 26.12.20.04 — 2026-12-20
 
 ### Attribution, Epistemic Framing & Bibliography

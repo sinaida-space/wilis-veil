@@ -22,7 +22,7 @@ export const CHARACTERS = [
     note: 'The village girl who dies in Act I and stands between Albrecht and the Wilis in Act II. Alastair Macaulay saw a meek, penitential Giselle in Kirov performances of the 1980s; no version on this site is placed on that side by a source.',
     x: { lo: 'Meek', hi: 'Willful' }, y: { lo: 'Withholds forgiveness', hi: 'Forgives and saves him' },
     places: [
-      { v: 'coralli', x: 1, y: 1, why: 'In Macaulay’s Q&A, Marian Smith reads Justamant’s notation as showing a strong young woman who stands up to everyone, “willful, in fact”; the 1841 libretto has her hold back Myrtha’s arm and shield Albrecht until dawn.', src: [QA, PS] },
+      { v: 'coralli', x: 1, y: 1, tag: 'libretto & 1860s notation', why: 'In Macaulay’s Q&A, Marian Smith reads Henri Justamant’s undated notation (usually placed in the 1860s) as showing a strong young woman who stands up to everyone, “willful, in fact”; the 1841 libretto has her hold back Myrtha’s arm and shield Albrecht until dawn.', src: [QA, PS] },
       { v: 'ratmansky', x: 1, y: 1, why: 'The Dancetabs review finds her not sickly, and rather mischievous. Mainiece writes that she saves and forgives the man who killed her.', src: [DT, MAI] },
       { v: 'khan', x: 1, y: 1, why: 'Liber writes that her defiant nature saves Albrecht. Homans writes that she forgives him and releases him.', src: [LK, HOM] },
       { v: 'masilo', x: null, y: -1, why: 'Liber writes that her Giselle has no forgiveness in her heart.', src: [LM] },
