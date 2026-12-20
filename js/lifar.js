@@ -8,7 +8,7 @@ export const CONTEXT = {
   title: 'Serge Lifar and Giselle',
   lede: 'Paris, 1942. Serge Lifar, star of the Opéra, writes a book on Giselle and makes his case: who really made it, where the Wilis come from, what Russia did to it. Who gets to say what a ballet really is?',
   facts: [
-    ['Prometheus', 'Jacques Rouché, director of the Paris Opéra and a great friend and admirer of Serge Diaghilev, founder of the Ballets Russes, suggested that Lifar create a ballet to Beethoven’s Creatures of Prometheus. After its triumph Rouché entrusted the Opéra’s ballet company to Lifar, according to the Fondation Serge Lifar.'],
+    ['Prometheus', 'According to the Fondation Serge Lifar, Paris Opéra director Jacques Rouché, an admirer of Serge Diaghilev, invited Lifar to stage Beethoven’s Creatures of Prometheus and, after its success, entrusted the Opéra’s ballet company to him.'],
     ['Why Giselle', 'Perrot and Coralli’s version was performed for the last time at the Paris Opéra in 1868. The Ballets Russes brought Giselle back to Paris in 1910, and the Opéra staged it again later for the Russian ballerina Olga Spessivtseva.'],
     ['1932', 'The Fondation Serge Lifar dates the premiere of his Giselle to February 1932, with Olga Spessivtseva in the title role.'],
     ['1940', 'Lifar’s own foundation, the Fondation Serge Lifar, writes that after German troops occupied Paris in June 1940, the City of Paris asked Lifar to direct the Opéra and to see that the Nazi flag did not fly on it.'],
@@ -31,14 +31,14 @@ export const VERDICTS = [['yes', 'Convincing'], ['no', 'Not convinced'], ['open'
 // short: the label on the Your Giselle card.
 export const CLAIMS = [
   {
-    id: 'perrot', fact: 'Jean Coralli was the credited choreographer. Jules Perrot arranged all of Carlotta Grisi’s dances, uncredited.', short: 'Perrot made Giselle',
+    id: 'perrot', fact: 'Jean Coralli was the credited choreographer in 1841; later historians widely attribute Carlotta Grisi’s dances to Jules Perrot, uncredited, though eyewitness accounts point to collaboration.', short: 'Perrot made Giselle',
     claim: 'Jean Coralli got the credit. Jules Perrot made the dances.',
     for: 'Alastair Macaulay’s chronology, after the historian Ivor Guest, says that Jules Perrot, Carlotta Grisi’s teacher and partner, arranged all her dances, and that the ballet’s makers knew Giselle’s dances were his. The Petipa Society, a Petipa research site, confirms that Perrot went uncredited.',
     against: 'Jean Coralli, the Opéra’s ballet master, was the credited choreographer, and Gautier’s printed libretto names him as a collaborator. August Bournonville, who watched a rehearsal in 1841, saw Gautier and Coralli share the arrangement with Perrot, and later wrote that Coralli mounted the ballet, as Macaulay quotes him.',
     sources: [W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Petipa Society', 'https://petipasociety.com/giselle'), W('Gautier, Giselle ou les Wilis, in Théâtre (1882)', 'https://fr.wikisource.org/wiki/Giselle')],
   },
   {
-    id: 'story', fact: 'Gautier brought the Wilis from Heine. Saint-Georges wrote the two-act scenario in three days.', short: 'The story is Saint-Georges’s',
+    id: 'story', fact: 'Gautier brought the Wilis from Heine; according to Ivor Guest (cited in Macaulay’s Q&A), Saint-Georges drafted the two-act scenario in three days.', short: 'The story is Saint-Georges’s',
     claim: 'Gautier had the idea. Saint-Georges built the story.',
     for: 'The critic Alastair Macaulay, after Ivor Guest, reports that Vernoy de Saint-Georges, an experienced librettist, produced the two-act scenario in three days. Macaulay writes that Gautier handed Act I over to Saint-Georges.',
     against: 'Gautier found the idea in Heine and set the theme of the Wilis. Macaulay, a dance critic who has studied the ballet’s sources, credits Saint-Georges with adding that Giselle already loves dancing to excess. The credit is shared.',
@@ -52,7 +52,7 @@ export const CLAIMS = [
     sources: [W('Heine, Elementargeister', 'https://de.wikisource.org/wiki/Elementargeister'), W('Gautier, Giselle ou les Wilis, in Théâtre (1882)', 'https://fr.wikisource.org/wiki/Giselle')],
   },
   {
-    id: 'paris', fact: 'The Giselle that came back from Russia had lost its everyday scenes and changed its ensemble dances.', short: 'Russia changed Giselle',
+    id: 'paris', fact: 'The Paris Opéra notes that the 1910 revival differed from 1860s Paris, though historians say the undated French notations make exact 1841 comparisons uncertain.', short: 'Russia changed Giselle',
     claim: 'The Giselle that came back to Paris from Russia in 1910 was not the ballet Paris had seen in 1841.',
     for: 'The Opéra says the ballet left Paris in the 1860s and came back from Russia more romantic, with its everyday scenes cut. Doug Fullington, a dance historian at Pacific Northwest Ballet who reads Stepanov notation, finds many changes in the ensemble dances.',
     against: 'Fullington allows that some changes could have begun with Jules Perrot, who made Giselle’s dances in Paris, but says it is hard to tell. The Justamant manuscript, a French ballet master’s record of the ballet, is undated, so what counts as the original is uncertain.',
@@ -61,7 +61,7 @@ export const CLAIMS = [
   {
     id: 'pointe', fact: 'Marie Taglioni danced on pointe in La Sylphide in 1832, nine years before Giselle; the Paris Opéra calls it the first ballet danced entirely on pointe.', short: 'Grisi came first on pointe',
     claim: 'Grisi stayed on pointe the whole evening. Nobody had done it before.',
-    for: 'The claim rests on Lifar’s book, which points to remarks by the critic Gautier on Grisi’s flesh-coloured shoes.',
+    for: 'The claim rests on Lifar’s 1942 book, which cites remarks by Gautier on Grisi’s flesh-coloured shoes (unverified here against Gautier’s original review).',
     against: 'The Paris Opéra’s own history calls La Sylphide, staged by Philippe Taglioni in 1832, the first ballet entirely danced on pointe, nine years before Giselle.',
     sources: [W('Opéra national de Paris, The Paris Opera in the 19th century', 'https://www.operadeparis.fr/en/about/history/the-paris-opera-in-the-19th-century'), W('Serge Lifar, Giselle, apothéose du ballet romantique (1942)', 'sources.html#src-lifar-1942')],
   },
@@ -75,8 +75,8 @@ export const CLAIMS = [
   {
     id: 'act2', fact: 'The 1841 libretto ends with Bathilde and the court coming back at dawn.', short: 'His Act II is Gautier’s',
     claim: 'Lose the court at dawn. Leave Act II to the moon, as Gautier would have.',
-    for: 'The Opéra reports Lifar’s view that the Russian changes brought the ballet closer to Gautier, the critic who conceived it. Gautier’s first sketch had the heroine dancing all night in a prince’s ballroom until a ghostly queen laid an icy hand on her heart, so a more spectral tone has support.',
-    against: 'The 1841 libretto ends with Bathilde and the court coming back at dawn. Fullington, the Stepanov-notation historian, finds no lilies in the early sources. Lifar argued this in occupied Paris, the period the historian Mark Franko studies as collaboration.',
+    for: 'The Opéra reports Lifar’s view that the Russian changes brought the ballet closer to Gautier, the critic who conceived it. In Gautier’s 5 July 1841 letter to Heine (also summarised in Macaulay’s Q&A), his first sketch had the heroine dancing all night in a prince’s ballroom until a ghostly queen laid an icy hand on her heart, so a more spectral tone has some precedent.',
+    against: 'The 1841 libretto ends with Bathilde and the court coming back at dawn. Fullington, the Stepanov-notation historian, finds no lilies in the early sources. Lifar argued this in occupied Paris, a period that Mark Franko (as reviewed by Tanya Jayani Fernando in The Brooklyn Rail) studies as collaboration.',
     sources: [W('Opéra national de Paris, Giselle', 'https://www.operadeparis.fr/en/season-25-26/ballet/giselle'), W('Macaulay, Giselle Q&A', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers'), W('Franko, M. (2020), The Fascist Turn in the Dance of Serge Lifar: Interwar French Ballet and the German Occupation, Oxford University Press (contents)', 'https://libcat.library.tamu.edu/Record/in00005718331/TOC'), W('The Brooklyn Rail on Franko', 'https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/')],
   },
 ];

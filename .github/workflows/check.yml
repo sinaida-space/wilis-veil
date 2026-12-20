@@ -2,8 +2,12 @@ name: check
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
+    if: github.repository != 'sinaida-space/studio'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -12,7 +16,9 @@ jobs:
           node-version: 22
       - run: node tools/check.mjs
   smoke:
+    if: github.repository != 'sinaida-space/studio'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: tools/qa

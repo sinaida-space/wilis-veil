@@ -1,27 +1,45 @@
 // Finds visible pieces of text that overlap each other on a page: every text line is measured as the browser lays it
 // out, and two lines from different elements may not share any pixel. Used by the smoke tests; runs in the page.
 export function overlaps(scope = document.body, pad = 2) {
+  const styleCache = new Map();
+  const styleOf = (e) => {
+    let c = styleCache.get(e);
+    if (!c) { c = getComputedStyle(e); styleCache.set(e, c); }
+    return c;
+  };
+  const seenCache = new Map();
   // Shown at all: rendered, not inside a closed disclosure, and not (nearly) transparent anywhere up the tree.
   const seen = (el) => {
-    if (!el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true, opacityProperty: true })) return false;
-    if (el.closest('details:not([open])') && !el.closest('summary')) return false;
-    for (let e = el; e && e !== document.documentElement; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return false;
-    return true;
+    if (seenCache.has(el)) return seenCache.get(el);
+    let ok = true;
+    if (!el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true, opacityProperty: true })) ok = false;
+    else if (el.closest('details:not([open])') && !el.closest('summary')) ok = false;
+    else for (let e = el; e && e !== document.documentElement; e = e.parentElement) if (+styleOf(e).opacity < 0.05) { ok = false; break; }
+    seenCache.set(el, ok);
+    return ok;
+  };
+  const clipRectCache = new Map();
+  const clipRect = (e) => {
+    if (clipRectCache.has(e)) return clipRectCache.get(e);
+    const c = styleOf(e);
+    const q = /(hidden|clip|auto|scroll)/.test(c.overflow + c.overflowX + c.overflowY) ? e.getBoundingClientRect() : null;
+    clipRectCache.set(e, q);
+    return q;
   };
   // A line inside a box that hides its overflow shows only where the two meet (a folded list shows nothing).
   const clip = (el, r) => {
     let L = r.left, T = r.top, R = r.right, B = r.bottom;
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {   // the line's own box clips too (line-clamp)
-      const c = getComputedStyle(e);
-      if (!/(hidden|clip|auto|scroll)/.test(c.overflow + c.overflowX + c.overflowY)) continue;
-      const q = e.getBoundingClientRect(); L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom);
+      const q = clipRect(e);
+      if (!q) continue;
+      L = Math.max(L, q.left); T = Math.max(T, q.top); R = Math.min(R, q.right); B = Math.min(B, q.bottom);
       if (R <= L || B <= T) return null;
     }
     return { left: L, top: T, right: R, bottom: B, width: R - L, height: B - T };
   };
   // Bars pinned over the page with a near-opaque ground (the sticky header) cover what scrolls beneath them.
   const covers = [...document.querySelectorAll('body *')].filter((e) => {
-    const c = getComputedStyle(e);
+    const c = styleOf(e);
     if (!/^(fixed|sticky)$/.test(c.position)) return false;
     const m = c.backgroundColor.match(/rgba?\(([^)]+)\)/), a = m ? (m[1].split(',')[3] === undefined ? 1 : +m[1].split(',')[3]) : 0;
     return a >= 0.85 && seen(e);
@@ -39,11 +57,20 @@ export function overlaps(scope = document.body, pad = 2) {
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
   for (let t; (t = walker.nextNode());) {
     const el = t.parentElement;
-    if (!el || el.closest('[aria-hidden="true"], .vh, .sr, .skip, script, style, noscript') || !seen(el)) continue;
+    if (!el || el.closest('[aria-hidden="true"], .vh, .sr, .skip, script, style, noscript')) continue;
     const r = document.createRange(); r.selectNodeContents(t);
-    for (const raw of r.getClientRects()) {
+    const rects = r.getClientRects();
+    let onScreen = false;
+    for (const raw of rects) {
+      if (raw.width > 1 && raw.height > 1 && raw.bottom > 0 && raw.top < innerHeight) { onScreen = true; break; }
+    }
+    if (!onScreen || !seen(el)) continue;
+    const lh = parseFloat(styleOf(el).lineHeight) || 0;
+    const text = t.textContent.trim().slice(0, 40);
+    for (const raw of rects) {
+      if (raw.width <= 1 || raw.height <= 1 || raw.bottom <= 0 || raw.top >= innerHeight) continue;
       const c = clip(el, raw), b = c && uncover(el, c);   // what of the line shows through clipping boxes and pinned bars
-      if (b && b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < innerHeight) boxes.push({ el, b, lh: parseFloat(getComputedStyle(el).lineHeight) || 0, text: t.textContent.trim().slice(0, 40) });
+      if (b && b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < innerHeight) boxes.push({ el, b, lh, text });
     }
   }
   const out = [];
