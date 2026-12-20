@@ -30,9 +30,17 @@
 .doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
 .doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
-.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; overflow-wrap: anywhere; }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+.priv-controls { margin: calc(var(--bl) * 3) 0; padding: calc(var(--bl) * 2.5); border: 1px solid rgba(207, 204, 197, 0.28); max-width: 62ch; box-sizing: border-box; background: rgba(255, 255, 255, 0.03); }
+.priv-controls p { font-size: 16px; line-height: 24px; margin: 0 0 calc(var(--bl) * 1.5); }
+.priv-toggle { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 16px; line-height: 24px; color: #f2f0ec; margin-bottom: calc(var(--bl) * 2); }
+.priv-toggle span { min-width: 0; overflow-wrap: anywhere; }
+.priv-toggle input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: #cfccc5; }
+.priv-btn { font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 600; padding: 10px 18px; border: 1px solid #cfccc5; background: #cfccc5; color: #000; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.priv-btn:hover, .priv-btn:focus-visible { background: #000; color: #cfccc5; }
+.priv-status { margin: calc(var(--bl) * 1.5) 0 0 !important; font-size: 15px !important; line-height: 22px !important; color: var(--silver); min-height: 22px; }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 <meta name="wv-ambient" content="silence">
@@ -106,7 +114,7 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.19.03</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.20.01</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -115,9 +123,9 @@
 <main id="main" class="doc-main">
 
   <h1 class="print">Privacy</h1>
-  <p class="updated">Last updated 6&nbsp;December&nbsp;2026</p>
+  <p class="updated">Last updated 20&nbsp;December&nbsp;2026</p>
 
-  <p>This page explains what happens to&nbsp;personal data when you visit <i>Wili’s&nbsp;Veil</i>. In&nbsp;short: the site sets no&nbsp;cookies, runs no&nbsp;analytics, and sends your choices nowhere. The only data that reaches a&nbsp;server is&nbsp;the technical request every website receives, handled by&nbsp;the host, Cloudflare.</p>
+  <p>This page explains what happens to&nbsp;personal data and&nbsp;device information when you visit <i>Wili’s&nbsp;Veil</i>. In&nbsp;short: the&nbsp;site sets no&nbsp;cookies, runs no&nbsp;analytics, and&nbsp;sends your choices, answers and&nbsp;device capability checks nowhere. The&nbsp;only data that reaches a&nbsp;server is&nbsp;the&nbsp;technical HTTP request every website receives, handled by&nbsp;the&nbsp;host, Cloudflare.</p>
 
   <h2 class="print">Who&nbsp;is&nbsp;responsible</h2>
   <p><i>Wili’s&nbsp;Veil</i> is&nbsp;made and run by&nbsp;Sinaida Krivchenko, a&nbsp;new media artist and experience designer based in&nbsp;Prague, Czech Republic. She is&nbsp;the controller of&nbsp;this website in&nbsp;the sense of&nbsp;Article&nbsp;4(7) GDPR. For privacy enquiries, write to&nbsp;<code>sinaida.studio [at] gmail.com</code> (replace <code>[at]</code> with <code>@</code>) or&nbsp;use <a href="https://sinaida.eu/privacy/#contact-me" rel="noopener">sinaida.eu/privacy&nbsp;↗</a>. No&nbsp;data protection officer is&nbsp;appointed, because none is&nbsp;required for a&nbsp;site of&nbsp;this&nbsp;kind.</p>
@@ -125,31 +133,62 @@
   <h2 class="print">Hosting and server&nbsp;logs</h2>
   <p>The site is&nbsp;hosted on&nbsp;Cloudflare Workers (Cloudflare, Inc., USA). When you open a&nbsp;page, your browser sends a&nbsp;request, and the server receives your IP&nbsp;address, the time of&nbsp;the request, the address you asked for and your browser type. Cloudflare uses this to&nbsp;deliver the pages and to&nbsp;keep the service secure; in&nbsp;rare cases, Cloudflare’s security layer may set a&nbsp;short-lived technical cookie to&nbsp;verify a&nbsp;request. You are not required to&nbsp;provide this data by&nbsp;law or&nbsp;by&nbsp;contract, but without it&nbsp;the page cannot&nbsp;be&nbsp;delivered.</p>
   <p>Purpose: delivering and securing a&nbsp;public website. Legal basis: legitimate interest, Article&nbsp;6(1)(f) GDPR. I&nbsp;weighed this interest against your rights: the data is&nbsp;limited to&nbsp;what a&nbsp;connection needs, and I&nbsp;add no&nbsp;profile or&nbsp;identifier to&nbsp;it. I&nbsp;do&nbsp;not receive, read or&nbsp;store these logs&nbsp;myself.</p>
-  <p>Recipient and transfer: Cloudflare, Inc. is&nbsp;established in&nbsp;the United States. It&nbsp;states that it&nbsp;relies on&nbsp;the EU-U.S. Data Privacy Framework and on&nbsp;standard contractual clauses in&nbsp;its Data Processing Addendum for transfers from the EU. Cloudflare keeps connection logs under its own retention rules, described in&nbsp;its privacy policy below. If&nbsp;you reach this project through an&nbsp;older <code>github.io</code> link, GitHub Pages (GitHub, Inc., USA) and its CDN Fastly, Inc. (USA) also process that initial request under their own privacy terms.</p>
+  <p>Recipient and&nbsp;transfer: Cloudflare, Inc. is&nbsp;established in&nbsp;the&nbsp;United States. It&nbsp;states that it&nbsp;relies on&nbsp;the&nbsp;EU-U.S. Data Privacy Framework and&nbsp;on&nbsp;standard contractual clauses in&nbsp;its Data Processing Addendum for&nbsp;transfers from the&nbsp;EU. Cloudflare keeps connection logs under its own retention rules, described in&nbsp;its privacy policy below. The&nbsp;former <code>github.io</code> mirror has been retired; <code>wilis-veil.sinaida.eu</code> is&nbsp;the&nbsp;sole production host.</p>
   <ul>
     <li><a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare Privacy Policy&nbsp;↗</a></li>
-    <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement&nbsp;↗</a></li>
-    <li><a href="https://www.fastly.com/privacy/" rel="noopener">Fastly Privacy Policy&nbsp;↗</a></li>
   </ul>
 
-  <h2 class="print">What the site stores in&nbsp;your&nbsp;browser</h2>
-  <p>Everything you&nbsp;do&nbsp;on&nbsp;the&nbsp;site is&nbsp;kept in&nbsp;your browser, on&nbsp;your device. The&nbsp;site uses no&nbsp;analytics such as&nbsp;Google Analytics, no&nbsp;tracking scripts and&nbsp;no&nbsp;ads. It&nbsp;has&nbsp;no&nbsp;database and&nbsp;no&nbsp;accounts. It&nbsp;writes a&nbsp;few&nbsp;small values into your browser’s web&nbsp;storage, and&nbsp;it&nbsp;never sends them to&nbsp;a&nbsp;server, so&nbsp;I&nbsp;never receive or&nbsp;see&nbsp;them. The&nbsp;host, Cloudflare Workers, processes connection data such as&nbsp;your IP&nbsp;address to&nbsp;serve the&nbsp;site. If&nbsp;the&nbsp;host changes, this policy will name the&nbsp;new&nbsp;host and&nbsp;say&nbsp;what&nbsp;it&nbsp;collects.</p>
+  <h2 class="print" id="hardware-probe">Device capability check (graphics quality)</h2>
+  <p>Before rendering the&nbsp;interactive 3D point-cloud scenes, a&nbsp;local script (<code>js/syscheck.js</code>) checks your device’s graphics capability so the&nbsp;site can pick a&nbsp;suitable quality tier (<code>full</code>, <code>balanced</code> or&nbsp;<code>light</code>):</p>
   <ul>
-    <li><code>wv-sound</code> and <code>wv-graphics</code> (localStorage): your sound and graphics choices from the entry screen and the&nbsp;sound&nbsp;toggle. They are saved when you confirm the choice and stay until you delete them, so&nbsp;the site can restore your settings when you&nbsp;return.</li>
-    <li><code>wv-programme</code> (localStorage): the&nbsp;Your Giselle programme. It&nbsp;records which stations, rooms and&nbsp;plates you&nbsp;have visited and&nbsp;the&nbsp;date you&nbsp;finished, so&nbsp;the programme remembers them when you&nbsp;come back. It&nbsp;is&nbsp;kept in&nbsp;your browser’s local storage, on&nbsp;this device only. Local storage stays after you&nbsp;close the tab, until you&nbsp;delete it&nbsp;in&nbsp;your browser settings.</li>
-    <li><code>wv-dialogue</code> (localStorage): your answers to&nbsp;the&nbsp;questions on&nbsp;the&nbsp;walk, your choices as&nbsp;director and&nbsp;your verdicts on&nbsp;Lifar’s claims. They are saved in&nbsp;your browser’s local storage, on&nbsp;this device only, so&nbsp;the&nbsp;Your Giselle card can&nbsp;show them when you&nbsp;return. They stay until you&nbsp;press “Clear my&nbsp;answers” on&nbsp;the&nbsp;card or&nbsp;delete them in&nbsp;your browser settings.</li>
-    <li><code>wv-motion</code> (localStorage): your Reduce motion setting from the&nbsp;menu. It&nbsp;is&nbsp;saved in&nbsp;your browser’s local storage, on&nbsp;this device only, so&nbsp;the&nbsp;site keeps it&nbsp;when&nbsp;you&nbsp;return.</li>
-    <li><code>wv-found</code> (localStorage): the&nbsp;glowing points you have found on&nbsp;the paintings and&nbsp;the&nbsp;stars you have opened in&nbsp;the&nbsp;scenes of&nbsp;Through the&nbsp;veil, so&nbsp;both remember them when you&nbsp;return. It&nbsp;is&nbsp;saved on&nbsp;this device only and stays until you delete&nbsp;it.</li>
-    <li><code>wv-guide</code> (localStorage): that you have seen the&nbsp;short introduction to&nbsp;the&nbsp;walk, so&nbsp;it&nbsp;does not show again. It&nbsp;is&nbsp;saved on&nbsp;this device only and stays until you delete&nbsp;it.</li>
-    <li><code>wv-act1</code> (sessionStorage): that the&nbsp;Act&nbsp;I&nbsp;card has been shown in&nbsp;this tab, so&nbsp;it&nbsp;shows once. The&nbsp;browser discards it&nbsp;when you close the&nbsp;tab.</li>
-    <li><code>wv-wings</code> (sessionStorage): set for a&nbsp;moment when you follow a&nbsp;link to&nbsp;another page of&nbsp;this site, so&nbsp;the&nbsp;curtain wings close and&nbsp;open again. The&nbsp;next page removes it&nbsp;as&nbsp;soon as&nbsp;it&nbsp;has been read.</li>
-    <li><code>wv-state</code> (sessionStorage): your position in&nbsp;the story, saved when the page reloads so&nbsp;you return to&nbsp;the same place. The site removes it&nbsp;as&nbsp;soon as&nbsp;it&nbsp;has been read, and the browser discards it&nbsp;when you close the&nbsp;tab.</li>
-    <li><code>wv-nav-sound</code>, <code>wv-nav-vol</code> and <code>wv-rec-vol</code> (localStorage): whether the&nbsp;sound is&nbsp;on or&nbsp;off, the&nbsp;site volume level, and&nbsp;the&nbsp;gramophone record volume. They are saved on&nbsp;this device only, so&nbsp;the&nbsp;site keeps them when you&nbsp;return, and&nbsp;stay until you delete them.</li>
-    <li><code>wv-entered</code> (localStorage, mirrored in&nbsp;sessionStorage for the&nbsp;current tab): that you have passed the&nbsp;entry screen on&nbsp;this device, so&nbsp;it&nbsp;does not ask again on&nbsp;later visits or&nbsp;in&nbsp;new tabs. The&nbsp;localStorage copy stays until you delete site data in&nbsp;your browser settings; the&nbsp;sessionStorage copy ends with the&nbsp;tab.</li>
-    <li><code>wv-veil</code> (sessionStorage): that the&nbsp;veil opening on&nbsp;the&nbsp;pages has been shown in&nbsp;this tab, so&nbsp;it&nbsp;plays once. The&nbsp;browser discards it&nbsp;when you close the&nbsp;tab.</li>
+    <li>it&nbsp;reads the&nbsp;logical CPU core count (<code>navigator.hardwareConcurrency</code>) and&nbsp;approximate device memory (<code>navigator.deviceMemory</code>, where the&nbsp;browser exposes it);</li>
+    <li>it&nbsp;checks your system’s <code>prefers-reduced-motion</code> preference;</li>
+    <li>it&nbsp;creates a&nbsp;small offscreen WebGL2 canvas, reads the&nbsp;GPU renderer string via <code>WEBGL_debug_renderer_info</code> (to&nbsp;detect software renderers or&nbsp;low-power GPUs), and&nbsp;runs a&nbsp;short 6-frame offscreen graphics benchmark capped at&nbsp;115&nbsp;ms.</li>
   </ul>
-  <p>This storage is&nbsp;requested by&nbsp;you through the entry screen or&nbsp;strictly needed to&nbsp;deliver the experience you asked for. Under Article&nbsp;5(3) of&nbsp;the ePrivacy Directive (2002/58/EC) it&nbsp;needs no&nbsp;consent, which is&nbsp;why the site shows no&nbsp;cookie&nbsp;banner.</p>
-  <p>To&nbsp;clear it, delete this site’s data in&nbsp;your browser settings, or&nbsp;use your browser’s developer tools to&nbsp;remove the keys listed above. The entry screen then asks you&nbsp;again.</p>
+  <p>All of&nbsp;this runs strictly locally in&nbsp;your browser. None of&nbsp;the&nbsp;hardware readings, GPU strings or&nbsp;frame timings are logged, stored in&nbsp;a&nbsp;profile or&nbsp;sent to&nbsp;any server. Only the&nbsp;resulting tier name is&nbsp;cached for&nbsp;the&nbsp;tab in&nbsp;<code>sessionStorage</code> (<code>wv_tier</code>) and&nbsp;mirrored as&nbsp;<code>light</code> or&nbsp;<code>full</code> in&nbsp;<code>localStorage</code> (<code>wv-graphics</code>). You can override the&nbsp;graphics tier at&nbsp;any time or&nbsp;use the&nbsp;<a href="text.html">plain-text edition</a>, which loads no&nbsp;WebGL2 scenes.</p>
+
+  <h2 class="print" id="storage">What the&nbsp;site stores in&nbsp;your&nbsp;browser</h2>
+  <p>The&nbsp;site has no&nbsp;database, no&nbsp;accounts, no&nbsp;analytics and&nbsp;no&nbsp;tracking scripts. It&nbsp;uses browser web storage (<code>sessionStorage</code> and&nbsp;<code>localStorage</code>) on&nbsp;this device only, and&nbsp;never sends those values to&nbsp;a&nbsp;server. Storage falls into three distinct categories:</p>
+
+  <div class="priv-controls" id="local-data-controls">
+    <p><strong>Manage data stored in&nbsp;this browser</strong></p>
+    <label class="priv-toggle">
+      <input type="checkbox" id="wv-no-remember">
+      <span><strong>Do not remember my&nbsp;answers and&nbsp;progress</strong> (stops saving optional keys <code>wv-programme</code>, <code>wv-dialogue</code>, <code>wv-found</code> and&nbsp;<code>wv-guide</code>, and&nbsp;clears any currently saved copies; recommended on&nbsp;shared or&nbsp;public computers).</span>
+    </label>
+    <button type="button" class="priv-btn" id="wv-clear-all">Clear all local data</button>
+    <p class="priv-status" id="wv-privacy-status" aria-live="polite"></p>
+  </div>
+
+  <h3>1. Session-scoped technical state (deleted when you close the&nbsp;tab)</h3>
+  <ul>
+    <li><code>wv_tier</code> (sessionStorage): cached graphics quality tier (<code>full</code>, <code>balanced</code> or&nbsp;<code>light</code>) from the&nbsp;local hardware check so it&nbsp;does not re-run on&nbsp;every navigation within the&nbsp;tab.</li>
+    <li><code>wv-act1</code> (sessionStorage): that the&nbsp;Act&nbsp;I card has been shown in&nbsp;this tab, so it&nbsp;appears once.</li>
+    <li><code>wv-wings</code> (sessionStorage): set briefly while moving between pages so the&nbsp;curtain transition plays, then removed as&nbsp;soon as&nbsp;it&nbsp;is&nbsp;read.</li>
+    <li><code>wv-state</code> (sessionStorage): your position in&nbsp;the&nbsp;walk across a&nbsp;page reload; removed as&nbsp;soon as&nbsp;it&nbsp;is&nbsp;read.</li>
+    <li><code>wv-veil</code> (sessionStorage): that the&nbsp;opening veil animation on&nbsp;the&nbsp;index has played in&nbsp;this tab.</li>
+    <li><code>wv-entered</code> (sessionStorage copy): that you have passed the&nbsp;entry screen in&nbsp;this tab.</li>
+  </ul>
+
+  <h3>2. Explicitly requested interface settings (stored indefinitely until you clear them)</h3>
+  <ul>
+    <li><code>wv-sound</code>, <code>wv-nav-sound</code>, <code>wv-nav-vol</code> and&nbsp;<code>wv-rec-vol</code> (localStorage): your sound on/off choice, master volume and&nbsp;gramophone record volume.</li>
+    <li><code>wv-graphics</code> (localStorage): your graphics quality setting (<code>light</code> or&nbsp;<code>full</code>).</li>
+    <li><code>wv-motion</code> (localStorage): your Reduce motion toggle from the&nbsp;menu.</li>
+    <li><code>wv-entered</code> (localStorage copy): that you have passed the&nbsp;entry screen on&nbsp;this device, so it&nbsp;does not ask again on&nbsp;later visits.</li>
+    <li><code>wv-no-remember</code> (localStorage): set to&nbsp;<code>1</code> only if&nbsp;you turn on&nbsp;“Do not remember my&nbsp;answers and&nbsp;progress” above.</li>
+  </ul>
+
+  <h3>3. Optional personalisation and&nbsp;progress (stored indefinitely until you clear them)</h3>
+  <p>These keys are optional conveniences that persist indefinitely in&nbsp;<code>localStorage</code> on&nbsp;this device so the&nbsp;guide remembers your journey across visits. They are not required for&nbsp;reading the&nbsp;site. On&nbsp;a&nbsp;shared or&nbsp;public computer, a&nbsp;later user of&nbsp;the&nbsp;same browser profile could see saved answers or&nbsp;progress unless you press <strong>Clear all local data</strong> or&nbsp;enable <strong>Do not remember my&nbsp;answers and&nbsp;progress</strong> above.</p>
+  <ul>
+    <li><code>wv-programme</code> (localStorage): your <i>Your Giselle</i> programme (which stations, rooms and&nbsp;plates you visited and&nbsp;the&nbsp;date finished).</li>
+    <li><code>wv-dialogue</code> (localStorage): your answers to&nbsp;walk questions, director choices and&nbsp;verdicts on&nbsp;Lifar’s claims.</li>
+    <li><code>wv-found</code> (localStorage): glowing points and&nbsp;scene stars you have discovered.</li>
+    <li><code>wv-guide</code> (localStorage): that you have seen the&nbsp;short walk orientation.</li>
+  </ul>
+
+  <p>Session-scoped keys and&nbsp;interface settings you actively choose (sound, volume, reduced motion, graphics) are needed to&nbsp;deliver the&nbsp;interface as&nbsp;configured. Optional personalisation keys (<code>wv-programme</code>, <code>wv-dialogue</code>, <code>wv-found</code>, <code>wv-guide</code>) exist only to&nbsp;enhance repeat visits on&nbsp;a&nbsp;personal device; you can disable them at&nbsp;any time with the&nbsp;toggle above or&nbsp;erase every stored key with one click on&nbsp;<strong>Clear all local data</strong> (or&nbsp;via your browser’s site-data settings).</p>
 
   <h2 class="print">Fonts</h2>
   <p>The typefaces, Inter for the&nbsp;guide and Geist Pixel for the&nbsp;Pairs game, are stored on&nbsp;this site and delivered with the pages. The site makes no&nbsp;requests to&nbsp;any font&nbsp;service.</p>
@@ -165,11 +204,11 @@
   <h2 class="print">Cookies, analytics and&nbsp;tracking</h2>
   <p>The site sets no&nbsp;cookies. It&nbsp;runs no&nbsp;analytics, advertising or&nbsp;tracking tools, and it&nbsp;loads no&nbsp;scripts from other servers. It&nbsp;makes no&nbsp;automated decisions and builds no&nbsp;profiles of&nbsp;visitors within the meaning of&nbsp;Article&nbsp;22&nbsp;GDPR.</p>
 
-  <h2 class="print">Recipients and third&nbsp;countries</h2>
-  <p>The recipient of&nbsp;connection data on&nbsp;<code>wilis-veil.sinaida.eu</code> is&nbsp;Cloudflare, Inc., the host, in&nbsp;the United States, on&nbsp;the basis described above (and GitHub, Inc. with Fastly, Inc. if&nbsp;you visit via the&nbsp;older <code>github.io</code> address). After a&nbsp;click on&nbsp;a&nbsp;video, Google receives the data described in&nbsp;that section. I&nbsp;pass no&nbsp;data to&nbsp;anyone else, and I&nbsp;sell&nbsp;none.</p>
+  <h2 class="print">Recipients and&nbsp;third&nbsp;countries</h2>
+  <p>The&nbsp;recipient of&nbsp;connection data on&nbsp;<code>wilis-veil.sinaida.eu</code> is&nbsp;Cloudflare, Inc., the&nbsp;host, in&nbsp;the&nbsp;United States, on&nbsp;the&nbsp;basis described above. After a&nbsp;click on&nbsp;a&nbsp;video, Google receives the&nbsp;data described in&nbsp;that section. I&nbsp;pass no&nbsp;data to&nbsp;anyone else, and&nbsp;I&nbsp;sell&nbsp;none.</p>
 
   <h2 class="print">Retention</h2>
-  <p>I&nbsp;store no&nbsp;personal data about visitors. Server logs are kept by&nbsp;Cloudflare for the period set out in&nbsp;its privacy policy. The values in&nbsp;your browser stay on&nbsp;your device until you delete them, except <code>wv-state</code>, <code>wv-act1</code>, <code>wv-wings</code> and&nbsp;<code>wv-veil</code> (plus the&nbsp;tab copy of&nbsp;<code>wv-entered</code>), which end with the&nbsp;tab.</p>
+  <p>I&nbsp;store no&nbsp;personal data about visitors. Server logs are kept by&nbsp;Cloudflare for&nbsp;the&nbsp;period set out in&nbsp;its privacy policy. The&nbsp;values in&nbsp;your browser stay on&nbsp;your device indefinitely until you delete them (for&nbsp;example using <strong>Clear all local data</strong> above), except <code>wv_tier</code>, <code>wv-state</code>, <code>wv-act1</code>, <code>wv-wings</code> and&nbsp;<code>wv-veil</code> (plus the&nbsp;tab copy of&nbsp;<code>wv-entered</code>), which end with the&nbsp;tab.</p>
 
   <h2 class="print">Your&nbsp;rights</h2>
   <p>Under the GDPR you have the right&nbsp;to:</p>
@@ -183,7 +222,7 @@
     <li>withdrawal of&nbsp;consent at&nbsp;any time (Article&nbsp;7(3)), without affecting what happened&nbsp;before;</li>
     <li>lodging a&nbsp;complaint with a&nbsp;supervisory authority (Article&nbsp;77).</li>
   </ul>
-  <p>What you stored in&nbsp;your browser exists only on&nbsp;your device, so&nbsp;you can inspect or&nbsp;delete it&nbsp;yourself at&nbsp;once. For connection data held by&nbsp;Cloudflare, GitHub, Fastly or&nbsp;Google, write to&nbsp;me&nbsp;at&nbsp;the address below. I&nbsp;will answer within one month, and where the host holds the data, I&nbsp;will pass your request&nbsp;on&nbsp;to&nbsp;it.</p>
+  <p>What you stored in&nbsp;your browser exists only on&nbsp;your device, so you can inspect or&nbsp;delete it&nbsp;yourself at&nbsp;once using the&nbsp;controls above. For&nbsp;connection data held by&nbsp;Cloudflare or&nbsp;Google, write to&nbsp;me at&nbsp;the&nbsp;address below. I&nbsp;will answer within one month, and&nbsp;where the&nbsp;host holds the&nbsp;data, I&nbsp;will pass your request on&nbsp;to&nbsp;it.</p>
   <p>The competent authority in&nbsp;the Czech Republic is&nbsp;the <a href="https://uoou.gov.cz" rel="noopener">Úřad pro ochranu osobních údajů ↗</a>. You may also complain to&nbsp;the authority in&nbsp;the country where you live&nbsp;or&nbsp;work.</p>
 
   <h2 class="print">Changes</h2>
@@ -198,7 +237,7 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.19.03</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.20.01</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><a class="wv-map-solo" href="ballet-101.html">Ballet&nbsp;101</a></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The&nbsp;Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">1841&nbsp;Premiere</span><ul><li><a href="walk.html#hall">Salle Le&nbsp;Peletier</a></li><li><a href="auditorium.html">Auditorium &amp;&nbsp;Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Stagings &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Research &amp;&nbsp;Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays &amp;&nbsp;Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942&nbsp;book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html" aria-current="page">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
@@ -213,6 +252,7 @@
   </div>
 </footer>
 <script type="module" src="js/wings.js"></script>
+<script type="module" src="js/privacy-controls.js"></script>
 <script type="module" src="js/eggs.js"></script>
 </body>
 </html>

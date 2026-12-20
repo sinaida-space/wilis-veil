@@ -4,7 +4,7 @@
 
 A site about the ballet Giselle by Sinaida Krivchenko ([sinaida.eu](https://sinaida.eu)). Walk through a village and a moonlit forest, see how the ballet was first danced in Paris in 1841, and follow the versions that came after.
 
-Wili’s Veil is an independent art project, free for anyone to explore: an interactive guide to Giselle drawn from published sources.
+Wili’s Veil is an independent art project, free for anyone to explore: a curated artistic guide to Giselle drawn from published sources.
 
 Open it here: [wilis-veil.sinaida.eu](https://wilis-veil.sinaida.eu/)
 

@@ -383,7 +383,12 @@ try { found = new Set(JSON.parse(localStorage.getItem(FKEY) || '[]')); } catch (
 function discover(L) {
   if (!L || found.has(L.id)) return;
   found.add(L.id);
-  try { JSON.parse(localStorage.getItem(FKEY) || '[]').forEach((x) => found.add(x)); localStorage.setItem(FKEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ }
+  try {
+    if (localStorage.getItem('wv-no-remember') !== '1') {
+      JSON.parse(localStorage.getItem(FKEY) || '[]').forEach((x) => found.add(x));
+      localStorage.setItem(FKEY, JSON.stringify([...found]));
+    }
+  } catch (e) { /* storage unavailable */ }
   for (const m of marks) if (m.id === L.id) m.el.classList.add('seen');
 }
 function placeMarks(set) {

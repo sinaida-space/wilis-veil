@@ -245,7 +245,7 @@ h1, h2, h3, p { margin: 0; }
 .gx-intro { pointer-events: none; }
 /* The text column runs over the top of the plan on wide screens; only its list and results take the pointer. */
 .gx-main { pointer-events: none; }
-.gx-main > .gx-list, .gx-main > .fg-found { pointer-events: auto; }
+.gx-main > .gx-list, .gx-main > .fg-found, .gx-main > .gx-skip { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   .gx.on .gx-word, .gx.on .gx-intro, .gx.on .gx-t, .gx-ch.on .gx-sub li > * { animation-duration: 0.01s; animation-delay: 0s; }
 }
@@ -699,6 +699,9 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
    The room names stay while a figure is up, so the reader can move from room to room; the leaders stay too. */
 .gx-intro { margin: 0; font: 700 clamp(28px, min(3vw, 5.4vh), 56px) / 1.08 var(--font); letter-spacing: -0.03em; color: var(--paper); max-width: 16em;
   clip-path: inset(0 0 100% 0); transition: clip-path 1.2s var(--ease) 0.2s, opacity 0.4s var(--ease); }
+.gx-skip { margin: 14px 0 24px; position: relative; z-index: 4; }
+.gx-skip a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid rgba(207, 204, 197, 0.34); background: rgba(0, 0, 0, 0.55); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--paper); text-decoration: none; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.gx-skip a:hover, .gx-skip a:focus-visible { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .gx.on .gx-intro { clip-path: inset(-10% -10% -10% -10%); }
 @media (min-width: 768px) {
   .gx-list { display: none; }   /* the plan's names and their pages are the menu here: no chapter title repeated above */
@@ -708,11 +711,12 @@ body:has(.gx.nv-ov:not([hidden])) .nv-bar { visibility: hidden; }
   .pl-names a.lit { color: var(--pl-tint); }
 }
 @media (max-width: 767px) {
-  .gx-intro { font-size: 24px; line-height: 32px; margin-bottom: 24px; }
+  .gx-intro { font-size: 24px; line-height: 32px; margin-bottom: 12px; }
 }
 /* The introduction a little narrower, with air under it before the plan's names begin. */
 @media (min-width: 768px) {
-  .gx-intro { max-width: 13em; margin-bottom: 96px; font-size: clamp(28px, min(2.6vw, 4.6vh), 46px); }
+  .gx-intro { max-width: 13em; margin-bottom: 16px; font-size: clamp(28px, min(2.6vw, 4.6vh), 46px); }
+  .gx-skip { margin: 0 0 40px; }
 }
 
 /* The names are the menu (her note, 2026-11-30): resting on one unfolds its chapter's pages right under it and pushes

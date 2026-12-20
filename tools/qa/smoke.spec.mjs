@@ -10,7 +10,7 @@ const ROOT_URL = new URL('../../', import.meta.url);
 const ROOT_DIR = fileURLToPath(ROOT_URL);
 const PAGES = (() => {
   try {
-    return execFileSync('/Library/Developer/CommandLineTools/usr/bin/git', ['ls-files', '*.html'], { cwd: ROOT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+    return execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
       .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
   } catch {
     return readdirSync(ROOT_URL).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');

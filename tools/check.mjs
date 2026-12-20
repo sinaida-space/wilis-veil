@@ -182,8 +182,8 @@ check('CSS brace balance', styles.flatMap((f) => {
   return depth === 0 ? [] : [`${f}: unclosed brace(s) (depth ${depth})`];
 }));
 
-// Every version stamp across HTML pages matches version.json.
-check('version stamps match version.json', (() => {
+// Every version stamp across HTML pages matches version.json, and sitemap.xml lastmod matches the release date.
+check('version stamps and sitemap lastmod match version.json', (() => {
   const { version } = JSON.parse(read('version.json'));
   const problems = [];
   if (!version) return ['version.json: missing version'];
@@ -195,6 +195,51 @@ check('version stamps match version.json', (() => {
       if (v !== version) problems.push(`${p}: version "${v}" differs from version.json "${version}"`);
     }
   }
+  const m = version.match(/^(\d{2})\.(\d{2})\.(\d{2})\b/);
+  if (m) {
+    const expectedDate = `20${m[1]}-${m[2]}-${m[3]}`;
+    const sm = read('sitemap.xml');
+    const mods = [...sm.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((x) => x[1].trim());
+    if (!mods.length || mods.some((d) => d !== expectedDate)) {
+      problems.push(`sitemap.xml: lastmod should match release date ${expectedDate} (run: node tools/stamp-version.mjs)`);
+    }
+  }
+  return problems;
+})());
+
+// Machine-readable rights register covers every tracked asset in archive/ and assets/.
+check('rights-register.json covers all tracked assets', (() => {
+  if (!existsSync(path('rights-register.json'))) return ['rights-register.json not found'];
+  let reg;
+  try { reg = JSON.parse(read('rights-register.json')); }
+  catch (e) { return [`rights-register.json: ${e.message}`]; }
+  const map = new Map((reg.assets || []).map((a) => [a.file, a]));
+  let tracked = [];
+  try {
+    tracked = execFileSync('git', ['ls-files', 'archive/', 'assets/'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+      .trim().split(/\r?\n/).filter(Boolean);
+  } catch { return []; }
+  const required = ['file', 'source', 'author', 'rightsStatus', 'territory', 'attribution', 'derivativeProcessing'];
+  const problems = [];
+  for (const f of tracked) {
+    const item = map.get(f);
+    if (!item) { problems.push(`missing entry for ${f}`); continue; }
+    for (const k of required) if (!item[k]) problems.push(`${f}: missing ${k}`);
+  }
+  return problems;
+})());
+
+// Index accessibility fundamentals: <main>, accessible <h1>, <noscript> fallback, and iframe title.
+check('index.html accessibility fundamentals', (() => {
+  const html = read('index.html');
+  const problems = [];
+  if (!/<main\b/.test(html)) problems.push('index.html: missing <main>');
+  if (/<h1[^>]*aria-hidden="true"/.test(html)) problems.push('index.html: <h1> must not be aria-hidden="true"');
+  if (!/<noscript>[\s\S]*text\.html[\s\S]*<\/noscript>/.test(html)) problems.push('index.html: missing <noscript> fallback linking to text.html');
+  if (!/<iframe[^>]*class="nv-page"[^>]*title="[^"]+"/.test(html)) problems.push('index.html: iframe.nv-page missing title attribute');
+  const robots = read('robots.txt');
+  const wildcards = robots.match(/^User-agent:\s*\*/gm) || [];
+  if (wildcards.length > 1) problems.push('robots.txt: multiple User-agent: * blocks');
   return problems;
 })());
 

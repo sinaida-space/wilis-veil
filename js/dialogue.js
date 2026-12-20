@@ -73,7 +73,13 @@ const t = (s) => esc(nb(s));
 function load() {
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { ...st, ...v, q: v.q || {}, dir: v.dir || {}, lifar: v.lifar || {}, theme: v.theme || null }; } catch (e) { /* storage unavailable */ }
 }
-function save() { st.d = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage unavailable: the session keeps it */ } }
+function save() {
+  st.d = new Date().toISOString();
+  try {
+    if (localStorage.getItem('wv-no-remember') === '1') return;
+    localStorage.setItem(KEY, JSON.stringify(st));
+  } catch (e) { /* storage unavailable: the session keeps it */ }
+}
 function say(msg) { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
 const label = (opts, id) => (opts.find((o) => o[0] === id) || [])[1];
 

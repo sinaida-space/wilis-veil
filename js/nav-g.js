@@ -63,7 +63,7 @@ function placePlan() {
   if (!plan) return;
   // the names begin under the introduction, with air between (only where they share its column)
   // and under the tallest chapter title, which stands in the introduction's place while a chapter is open
-  const intro = $('.gx-intro'), fr = cv.getBoundingClientRect(), ir = intro && intro.offsetParent ? intro.getBoundingClientRect() : null;
+  const intro = $('.gx-skip') || $('.gx-intro'), fr = cv.getBoundingClientRect(), ir = intro && intro.offsetParent ? intro.getBoundingClientRect() : null;
   // (the title stands at the head of the column, where the introduction begins, at 1.45 times its resting size)
   const main = $('.gx-main'), t = $('.gx-t');
   const tb = main && t ? main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop) + parseFloat(getComputedStyle(t).fontSize) * 1.45 + 48 : 0;

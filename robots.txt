@@ -1,7 +1,6 @@
-# Wili's Veil. Open to search and AI answers. Training crawlers are listed below.
-User-agent: *
-Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=no
+# Wili's Veil. Open to search and answer crawlers.
+# Cloudflare Managed robots.txt prepends the single User-agent: * block,
+# Content-Signal directives, and training-crawler Disallow rules at the edge.
 
 # Search and answer crawlers
 User-agent: OAI-SearchBot
@@ -18,25 +17,6 @@ Allow: /
 
 User-agent: PerplexityBot
 Allow: /
-
-# Training crawlers
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-User-agent: anthropic-ai
-Disallow: /
-
-User-agent: Google-Extended
-Disallow: /
-
-User-agent: CCBot
-Disallow: /
-
-User-agent: Applebot-Extended
-Disallow: /
 
 # Base URL: see index.html.
 Sitemap: https://wilis-veil.sinaida.eu/sitemap.xml

@@ -44,7 +44,14 @@ const KEY = 'wv-found';
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage unavailable */ }
 // Merge with what is stored: js/guide.js keeps the story orbs under the same key.
-const keep = (id) => { found.add(id); try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach((x) => found.add(x)); localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) { /* storage unavailable */ } };
+const keep = (id) => {
+  found.add(id);
+  try {
+    if (localStorage.getItem('wv-no-remember') === '1') return;
+    JSON.parse(localStorage.getItem(KEY) || '[]').forEach((x) => found.add(x));
+    localStorage.setItem(KEY, JSON.stringify([...found]));
+  } catch (e) { /* storage unavailable */ }
+};
 
 // Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
 // (libretto, history, productions). The orb carries no name; the card says who and cites the source.

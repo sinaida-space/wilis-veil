@@ -71,6 +71,7 @@
         <input type="radio" name="sound" id="sound-on" value="on"><label for="sound-on"><b>Sound</b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></label>
         <input type="radio" name="sound" id="sound-off" value="off"><label for="sound-off"><b>Silence</b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></label>
       </div>
+      <a class="gate-skip" href="text.html">Skip the&nbsp;experience: read the&nbsp;text version&nbsp;→</a>
     </fieldset>
     <div class="gate-go">
       <button id="go" type="button" aria-disabled="true" aria-describedby="go-hint">Enter</button>
