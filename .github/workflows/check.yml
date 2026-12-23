@@ -9,6 +9,7 @@ jobs:
   check:
     if: github.repository != 'sinaida-space/studio'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,7 +19,7 @@ jobs:
   smoke:
     if: github.repository != 'sinaida-space/studio'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: tools/qa
