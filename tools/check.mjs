@@ -251,6 +251,14 @@ check('index.html accessibility fundamentals', (() => {
   return problems;
 })());
 
+check('legacy redirect generation and Cloudflare isolation', (() => {
+  const problems = [];
+  try { execFileSync(process.execPath, ['tools/build-legacy.mjs', '--check'], { cwd: rootDir, stdio: 'pipe' }); }
+  catch { problems.push('run: node tools/build-legacy.mjs'); }
+  if (!read('.assetsignore').split(/\r?\n/).includes('docs')) problems.push('docs must stay excluded from Cloudflare assets');
+  return problems;
+})());
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);
 
