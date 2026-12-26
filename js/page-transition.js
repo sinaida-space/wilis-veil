@@ -30,6 +30,7 @@ export function createPageTransition(frame) {
   }
 
   function exhaleNow() {
+    clearTimeout(swapTimer);
     waitingLoad = false;
     readyToReveal = false;
     loadedEarly = false;
@@ -99,5 +100,5 @@ export function createPageTransition(frame) {
     }, 380);
   }
 
-  return { run, onFrameLoaded };
+  return { run, onFrameLoaded, cancel: exhaleNow };
 }

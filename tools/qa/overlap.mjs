@@ -28,7 +28,9 @@ export function overlaps(scope = document.body, pad = 2) {
   };
   // A line inside a box that hides its overflow shows only where the two meet (a folded list shows nothing).
   const clip = (el, r) => {
-    let L = r.left, T = r.top, R = r.right, B = r.bottom;
+    // Intersect the viewport before testing pinned bars. A display title may bleed past
+    // the left edge, but the off-screen part cannot make it visible through the header.
+    let L = Math.max(0, r.left), T = Math.max(0, r.top), R = Math.min(innerWidth, r.right), B = Math.min(innerHeight, r.bottom);
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {   // the line's own box clips too (line-clamp)
       const q = clipRect(e);
       if (!q) continue;
@@ -70,7 +72,7 @@ export function overlaps(scope = document.body, pad = 2) {
     for (const raw of rects) {
       if (raw.width <= 1 || raw.height <= 1 || raw.bottom <= 0 || raw.top >= innerHeight) continue;
       const c = clip(el, raw), b = c && uncover(el, c);   // what of the line shows through clipping boxes and pinned bars
-      if (b && b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < innerHeight) boxes.push({ el, b, lh, text });
+      if (b && b.width > 1 && b.height > 1 && b.bottom > 0 && b.top < innerHeight) boxes.push({ el, b, lh, text, thickness: Math.min(raw.width,raw.height) });
     }
   }
   const out = [];
@@ -79,8 +81,9 @@ export function overlaps(scope = document.body, pad = 2) {
     if (p.el === q.el || p.el.contains(q.el) || q.el.contains(p.el)) continue;
     // A line's glyph box can be taller than its line height (display type set tight): half of that extra spills past
     // each side of the line, and only that may meet the next line. A line's thickness is its short side, so turned
-    // titles are measured the same way.
-    const a = p.b, b = q.b, spill = (o) => Math.max(0, Math.min(o.b.width, o.b.height) - (o.lh || 1e9)) / 2;
+    // titles are measured the same way. Use the original dimensions for this calculation:
+    // e.g. the last 20 pixels of a vertical line disappearing behind a header still have the same leading.
+    const a = p.b, b = q.b, spill = (o) => Math.max(0, o.thickness - (o.lh || 1e9)) / 2;
     const v = pad + spill(p) + spill(q);
     if (a.left < b.right - v && b.left < a.right - v && a.top < b.bottom - v && b.top < a.bottom - v) out.push(`“${p.text}” × “${q.text}”`);
   }

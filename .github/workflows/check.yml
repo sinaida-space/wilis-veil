@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node tools/build.mjs && git diff --exit-code --stat
       - run: node tools/check.mjs
   smoke:
     if: github.repository != 'sinaida-space/studio'

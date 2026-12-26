@@ -1,21 +1,10 @@
 // What a visitor does most, checked in a real browser: every page opens cleanly, the version cards open and close,
 // the scenes step and keep their place on reload, the entrance choice is kept, and the answers survive a reload.
 import { test, expect } from '@playwright/test';
-import { readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { sitePages } from '../site.mjs';
 import { overlaps } from './overlap.mjs';
 
-const ROOT_URL = new URL('../../', import.meta.url);
-const ROOT_DIR = fileURLToPath(ROOT_URL);
-const PAGES = (() => {
-  try {
-    return execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
-      .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
-  } catch {
-    return readdirSync(ROOT_URL).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');
-  }
-})();
+const PAGES = sitePages();
 
 // The entry screen (js/gate.js) asks once per visit; these checks run as a visit that has already chosen.
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { sessionStorage.setItem('wv-entered', '1'); } catch (e) { /* storage unavailable */ } }); });
@@ -36,12 +25,40 @@ for (const file of PAGES) {
     await page.goto(file, { waitUntil: 'load' });
     await page.waitForTimeout(1500);   // the scripts finish their first build
     await expect(page.locator('h1').first()).toBeAttached();
+    if (['evening.html', 'through-the-veil.html', 'theatre.html'].includes(file)) {
+      const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(r => new URL(r.name).pathname));
+      expect(scripts).toContain(file === 'theatre.html' ? '/js/stage.js' : '/js/productions.js');
+      expect(scripts.filter(src => /^\/js\/(acts|versions|light|beams)\.js$/.test(src))).toEqual([]);
+    }
     if (!['walk.html', 'theatre.html'].includes(file)) {
       expect(await page.evaluate(() => scrollY), `${file} opens at top`).toBe(0);
     }
     expect(problems).toEqual([]);
   });
 }
+
+test('only the walk sets up the backstage timeline', async ({ page }) => {
+  await page.goto('walk.html#backstage');
+  await expect(page.locator('.ltp')).toBeAttached();
+  await expect(page.locator('.ltp-track button').first()).toBeAttached();
+});
+
+test('the hall opens the illustrated rooms and the complete Auditorium atlas', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('walk.html#rue');
+  await expect(page.locator('#pel-rue .pel-sp')).toContainText('temporary house');
+  await page.locator('#pel-rue .pel-back').click();
+  await page.locator('.pel-directory').selectOption('pit');
+  await expect(page.locator('#pel-pit .pel-sp')).toContainText('Adolphe Adam');
+  await page.locator('#pel-pit .pel-back').click();
+  await page.locator('.pel-directory').selectOption('auditorium');
+  await expect(page).toHaveURL(/auditorium\.html$/);
+  await expect(page.locator('#aud-hall')).toContainText('A hall built for looking');
+  const count = await page.evaluate(async () => (await import('./js/atlas.js')).THEATRES.length);
+  await expect(page.locator('#aud-steps [id^="atl-"]')).toHaveCount(count);
+  expect(problems).toEqual([]);
+});
 
 test('a version card opens, steps and closes', async ({ page }) => {
   const problems = watch(page);
@@ -60,36 +77,74 @@ test('a version card opens, steps and closes', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('the walk steps through scenes and keeps the scene on reload', async ({ page }) => {
+test('theatre steps through scenes and keeps the scene on reload', async ({ page }) => {
   test.setTimeout(60_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
-  await page.waitForTimeout(1500);
+  await expect(page.locator('html')).toHaveClass(/\bready\b/);
   await page.locator('#next').click();
   await expect(page).toHaveURL(/#scene-2$/);
   await page.reload();
-  await page.waitForTimeout(1500);
+  await expect(page.locator('html')).toHaveClass(/\bready\b/);
   await expect(page).toHaveURL(/#scene-2$/);
   await page.locator('#prev').click();
   await expect(page).toHaveURL(/#scene-1$/);
   expect(problems).toEqual([]);
 });
 
-test('the entrance choice is kept on this device', async ({ page }) => {
+test('the walk keeps its graphics choice on reload', async ({ page }) => {
   const problems = watch(page);
-  await page.goto('walk.html#hall');   // walk.html opens only for a room of the hall
-  await expect(page.locator('#gate')).toBeAttached();   // a room link skips the entry page without painting it
-  // Every choice on the gate is answered (graphics: Light), then the visitor enters.
-  for (const name of await page.locator('#gate input[type=radio]').evaluateAll((els) => [...new Set(els.map((e) => e.name))])) {
-    const pick = name === 'graphics' ? page.locator('#gfx-light') : page.locator(`#gate input[name="${name}"]`).first();
-    await pick.evaluate((el) => el.click());
-  }
-  await page.locator('#go').evaluate((b) => b.click());   // the hall in points animates under it, so a pointer click never settles
-  await expect(page.locator('#gate')).toBeHidden();
-  expect(await page.evaluate(() => localStorage.getItem('wv-graphics'))).toBe('light');
+  await page.goto('walk.html#hall');
+  await page.locator('#menu-open').click();
+  const light = page.locator('#mn-gfx');
+  await light.click();
+  const choice = await light.getAttribute('aria-pressed') === 'true' ? 'light' : 'full';
+  expect(await page.evaluate(() => localStorage.getItem('wv-graphics'))).toBe(choice);
   await page.reload();
-  await page.waitForTimeout(800);
-  expect(await page.evaluate(() => localStorage.getItem('wv-graphics'))).toBe('light');
+  await expect(page.locator('html')).toHaveAttribute('data-tier', choice);
+  await expect(light).toHaveAttribute('aria-pressed', String(choice === 'light'));
+  expect(problems).toEqual([]);
+});
+
+test('Programme stations load the walk on demand and return to the hall', async ({ page }) => {
+  const problems = watch(page);
+  const scripts = new Set();
+  page.on('request', r => scripts.add(new URL(r.url()).pathname));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('wv-guide', '1');
+    const gl = WebGL2RenderingContext.prototype, draw = gl.drawElements;
+    window.meshDraws = 0;
+    gl.drawElements = function (...args) {
+      if (this.canvas.id === 'scene') window.meshDraws++;
+      return draw.apply(this, args);
+    };
+  });
+  await page.goto('walk.html#hall');
+  expect(scripts.has('/js/scene-engine.js')).toBe(false);
+  await page.locator('#menu-open').click();
+  await page.locator('[data-go=programme]').click();
+  await page.locator('.pg-b [data-go=station][data-i="7"]').click();
+  await expect(page.locator('.sc-pos')).toContainText('Act II');
+  expect(scripts.has('/js/scene-engine.js')).toBe(true);
+  expect(scripts.has('/js/theatre.js')).toBe(false);
+  expect(scripts.has('/js/deadance.js')).toBe(false);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('wv-programme')).s)).toContain(7);
+  // Wait for a real depth mesh, then check it goes idle and wakes on input.
+  await page.waitForFunction(() => window.meshDraws > 0);
+  await expect.poll(() => page.evaluate(async () => {
+    const n = window.meshDraws;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return window.meshDraws - n;
+  })).toBe(0);
+  const idle = await page.evaluate(() => window.meshDraws);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(n => window.meshDraws > n, idle);
+  await page.keyboard.up('ArrowLeft');
+  await page.locator('#menu-open').click();
+  await page.locator('[data-go=programme]').click();
+  await page.locator('.pg-hall').click();
+  await expect(page.locator('#peletier')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -142,20 +197,69 @@ test('the text version reads without scripts', async ({ browser }) => {
   await page.goto('text.html');
   await expect(page.locator('#toc')).toBeVisible();
   expect(await page.locator('#text section').count()).toBeGreaterThan(5);
+  await page.goto('versions.html#khan-hilarion');
+  await expect(page.locator('#khan-hilarion')).toBeInViewport();
+  await expect(page.locator('.study-jumps').first()).toBeVisible();
+  await expect(page.locator('.print-toggle')).toBeHidden();
   await context.close();
 });
 
 test('theatre scenes 1 and 8 load Act I and Act II cleanly', async ({ page }) => {
   const problems = watch(page);
+  const maps = [];
+  page.on('request', r => {
+    if (r.url().endsWith('-depth-hq.webp')) maps.push(r.url().split('/').pop());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('theatre.html#scene-1');
-  await page.waitForTimeout(1000);
-  await expect(page.locator('.tc-act')).toContainText('Act I');
+  await expect(page.locator('html')).toHaveClass(/\bready\b/);
+  await expect(page.locator('.tc-act')).toHaveText('Act I');
+  await expect(page.locator('#marks button').first()).toBeAttached();
   await expect(page.locator('.tc-title')).not.toBeEmpty();
+  expect(maps).toEqual(['act-village-1845-depth-hq.webp']);
 
   await page.goto('theatre.html#scene-8');
-  await page.waitForTimeout(1000);
-  await expect(page.locator('.tc-act')).toContainText('Act II');
-  await expect(page.locator('.tc-title')).not.toBeEmpty();
+  await expect(page.locator('html')).toHaveClass(/\bready\b/);
+  await expect(page.locator('.tc-act')).toHaveText('Act II');
+  await expect(page.locator('#marks button').first()).toBeAttached();
+  await page.locator('.skip[href="#details"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#details')).toBeFocused();
+  await expect(page).toHaveURL(/#scene-8$/);
+  expect(maps).toEqual(['act-village-1845-depth-hq.webp', 'act-cross-1845-depth-hq.webp']);
+  const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(r => new URL(r.name).pathname));
+  expect(scripts).toContain('/js/scene-engine.js');
+  expect(scripts).not.toContain('/js/deadance.js');
+  await page.locator('#act').click();
+  await expect(page.locator('.dd-stage')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dd-stage')).toHaveCount(0);
+  expect(await page.locator('#c').evaluate(c => c.getContext('webgl2').getError())).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test('without WebGL2 the scene, citations and navigation still work', async ({ page }) => {
+  const problems = watch(page);
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+    };
+  });
+  await page.goto('walk.html#hall');
+  await page.locator('#menu-open').click();
+  await page.locator('[data-go=programme]').click();
+  await page.locator('.pg-b [data-go=station][data-i="7"]').click();
+  await expect(page).toHaveURL(/theatre\.html#scene-8$/);
+  await expect(page.locator('body')).toHaveCSS('opacity', '1');
+  await expect(page.locator('#still')).toBeVisible();
+  await page.locator('#still').evaluate((image) => image.decode());
+  if (await page.locator('#open').isVisible()) await page.locator('#open').click();
+  await expect(page.locator('#note p').first()).toBeVisible();
+  await expect(page.locator('#note a[data-ref]').first()).toContainText('Gautier');
+  await page.locator('#next').click();
+  await expect(page).toHaveURL(/#scene-9$/);
+  await expect(page.locator('#still')).toHaveAttribute('src', /wilis-glade/);
   expect(problems).toEqual([]);
 });
 
@@ -169,6 +273,98 @@ test('ballet-101 has 20 steps including notation and the house', async ({ page }
   await page.locator('#b101-notation').scrollIntoViewIfNeeded();
   await page.locator('#b101-house').scrollIntoViewIfNeeded();
   expect(problems).toEqual([]);
+});
+
+test('Gramophone shows the selected ring and lets readers browse without playing', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('gramophone.html');
+  await expect(page.locator('#needle')).toBeInViewport();
+  const themes = page.locator('#tracks button');
+  await expect(themes).toHaveCount(15);
+  await themes.first().press('ArrowDown');
+  await expect(themes.nth(1)).toBeFocused();
+  await page.locator('#needle').press('ArrowRight');
+  await expect(page.locator('#gr-prev')).toBeFocused();
+  await expect(page.locator('#needle')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#gr-score svg')).toBeVisible();
+  const disc = page.locator('#disc');
+  const box = await disc.boundingBox();
+  await disc.click({ position: { x: .445 * box.width, y: .508 * box.height } });
+  await expect(page.locator('#gr-print')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#gr-print')).toBeHidden();
+  await disc.click({ position: { x: .175 * box.width, y: .508 * box.height } });
+  await expect(themes.nth(8)).toBeFocused();
+  await expect(page.locator('#needle')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').some(r => /\/sound(?:-lab)?\.js$/.test(r.name)))).toBe(false);
+});
+
+test('production studies put evidence before an optional index and keep the sources together', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('versions.html#khan');
+  const khan = page.locator('article[aria-labelledby=khan]');
+  await expect(page.locator('.study-folio, .study-index a span, .study-jumps a span')).toHaveCount(0);
+  await expect(khan.locator('.study-lead a[href*="susyq.es"]')).toBeVisible();
+  await expect(khan.locator('.study-lead a[href*="giselle-synopsis"]')).toBeVisible();
+  const index = khan.locator('.study-jumps');
+  await expect(index.locator('nav')).toBeHidden();
+  await index.locator('summary').press('Enter');
+  await index.locator('a[href="#khan-time"]').click();
+  await expect(page.locator('#khan-time')).toBeInViewport();
+  await expect(index.locator('nav')).toBeHidden();
+  await expect(khan.locator('.study-controls select option:checked')).toHaveText('How long does it take to fold a shirt?');
+  await expect(khan.locator('.study-page a[href*="thedailystar.net"]')).toHaveCount(3);
+  await expect(khan.locator('.study-page a[hreflang=bn]')).toHaveCount(1);
+  await expect(khan.locator('.study-page a[href*="economicsobservatory.com"]')).toHaveText('Dina M. Siddiqi');
+  await page.goto('text.html#khan-savar');
+  await expect(page.locator('#khan-savar')).toBeInViewport();
+  await expect(page.locator('section[aria-labelledby=khan] a[href*="dhakatribune.com"]')).toHaveCount(1);
+  await page.goto('sources.html#reading-by-topic');
+  await page.locator('#reading-language').selectOption('Bangla');
+  await page.locator('#reading-query').fill('মজুরি');
+  await expect(page.locator('#reading-prothom-2023')).toBeVisible();
+});
+
+test('a passage stays readable in a narrow pane and after resizing', async ({page}) => {
+  await page.setViewportSize({ width: 296, height: 680 });
+  await page.goto('versions.html#khan-price');
+  const controls = page.locator('article[aria-labelledby=khan] .study-controls');
+  await expect(controls.locator('.study-picker')).toBeVisible();
+  const select = controls.getByRole('combobox', { name: /Passages in Akram Khan/ });
+  await select.selectOption('#khan-savar');
+  await expect(page.locator('#khan-savar')).toBeInViewport();
+  await expect(controls).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(296);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(controls.locator('.study-picker')).toBeHidden();
+  await expect(select).toHaveValue('#khan-savar');
+  await expect(page.locator('#khan-savar')).toBeInViewport();
+  await controls.locator('button').last().click();
+  await expect(page.locator('#khan-dress')).toBeInViewport();
+  await page.setViewportSize({ width: 296, height: 680 });
+  await expect(controls.locator('.study-picker')).toBeVisible();
+  await expect(select).toHaveValue('#khan-dress');
+  await expect(page.locator('#khan-dress')).toBeInViewport();
+});
+
+test('the study track follows scroll, direct links and reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('versions.html#khan-hilarion');
+  const strip = page.locator('.study-track').first();
+  await expect(strip).toHaveClass(/sweep/);
+  const passage = page.locator('#khan-hilarion');
+  await expect(passage).toBeInViewport();
+  const x = await passage.evaluate(el => el.getBoundingClientRect().left);
+  await page.evaluate(() => scrollBy(0, 100));
+  await expect.poll(() => passage.evaluate(el => el.getBoundingClientRect().left)).toBeLessThan(x - 80);
+  await strip.locator('.study-controls button').last().click();
+  await expect(page.locator('#khan-touch')).toBeInViewport();
+  await expect(page).toHaveURL(/#khan-touch$/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(strip).not.toHaveClass(/sweep/);
+  await page.goto('versions.html#khan-stitches');
+  await expect(page.locator('#khan-stitches')).toBeInViewport();
 });
 
 test('through-the-veil, giselles and gramophone render and respond cleanly', async ({ page }) => {

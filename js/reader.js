@@ -42,12 +42,12 @@ function build() {
   document.body.append(root);
   root.querySelector('.lc-close').addEventListener('click', close);
   root.querySelector('.lc-prev').addEventListener('click', () => show(idx - 1, true));
-  root.querySelector('.lc-next').addEventListener('click', () => { if (idx === END) { close(); if (NAV) NAV('auditorium'); } else show(idx + 1, true); });
+  root.querySelector('.lc-next').addEventListener('click', () => { if (idx === END) { hideReader(); if (NAV) NAV('auditorium'); } else show(idx + 1, true); });
   root.addEventListener('click', (e) => {
     const g = e.target.closest('[data-goto]'); if (!g) return;
     const k = g.dataset.goto;
     if (k === 'first') { show(1, true); return; }
-    close(); if (NAV) NAV(k);
+    hideReader(); if (NAV) NAV(k);
   });
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
@@ -123,12 +123,24 @@ function trap(e) {
 export function openReader(from, at) {
   lastFocus = from || document.activeElement;
   if (!root) build();
+  if (location.hash === '#archive') {
+    history.pushState({ ...history.state, archiveBook: true }, '', '#lifar');
+    dispatchEvent(new Event('wv-address'));
+  }
   root.hidden = false; record(true);
   show(at ?? idx, true);
 }
-function close() {
+export function hideReader() {
+  if (!root || root.hidden) return;
   root.hidden = true; record(false);
   if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+}
+function close() {
+  hideReader();
+  if (location.hash === '#lifar') {
+    if (history.state?.archiveBook) history.back();
+    else { history.replaceState(history.state, '', '#archive'); dispatchEvent(new Event('wv-address')); }
+  }
 }
 window.__lc = { open: (i) => openReader(null, i) };   // dev hook (remove before release)
 

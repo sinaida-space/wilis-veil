@@ -1,0 +1,35 @@
+name: References
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 2 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.repository != 'sinaida-space/studio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency: references-${{ github.event_name }}-${{ github.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build.mjs && git diff --exit-code --stat
+      - name: Check citations and snapshot offline
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: python3 tools/audit-links.py
+      - name: Check publication headers and DOI metadata
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -u tools/audit-links.py --live | tee "$RUNNER_TEMP/references.txt"
+      - name: Publish the report in the run summary
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: sed 's/^/    /' "$RUNNER_TEMP/references.txt" >> "$GITHUB_STEP_SUMMARY"

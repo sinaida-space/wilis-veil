@@ -2,7 +2,11 @@
 // so every page has the same header, menu, sound control and footer. Inside the frame, or for a test browser, it stays.
 (function () {
   try {
-    if (window.top !== window.self || navigator.webdriver) return;
+    if (window.top !== window.self) {
+      if (window.frameElement?.classList.contains('nv-page')) document.documentElement.classList.add('in-shell');
+      return;
+    }
+    if (navigator.webdriver) return;
     var page = location.pathname.split('/').pop() || 'index.html';
     if (/^(index|privacy|text|404)\.html$/.test(page)) return;   // the entry screen links to privacy and the plain text: they open as they are
     location.replace('index.html?p=' + encodeURIComponent(page + location.hash));

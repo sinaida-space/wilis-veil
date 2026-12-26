@@ -23,7 +23,7 @@ export const ARCHIVE = {
     { src: 'archive/1844-night-dancers-waltzes-cover-nypl.webp', w: 826, h: 1200, caption: 'The Night Dancers Waltzes · J. Brandard · c. 1844' },
   ],
   b2: [
-    { src: 'archive/1836-die-willy-lyser-nypl.webp', w: 759, h: 504, caption: 'Die Willy · Johann Peter Lyser · 1836' },
+    { src: 'archive/1836-die-willy-lyser-nypl.webp', w: 759, h: 504, caption: 'Die Willy · attributed to Johann Peter Lyser · 1836' },
   ],
   b3: [],
   b4: [

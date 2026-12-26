@@ -1,6 +1,6 @@
 // The contents rail of a long reading page, as on From the other side: on a wide screen the sections stand in a
 // column at the left edge, the one being read is marked, and a click goes there (one step in the browser history,
-// so Back returns). The rail steps aside while the footer is on screen. Narrow screens keep the page as it was.
+// so Back returns). Narrow screens use a native section picker.
 // Text is taken from the page itself: the top level of an existing contents list, or the section headings.
 (function () {
   const main = document.querySelector('.doc-main');
@@ -18,7 +18,9 @@
         h.id = id;
       }
       used.add(h.id);
-      return { href: '#' + h.id, html: h.innerHTML };
+      const label = h.cloneNode(true);
+      label.querySelectorAll('.src-tag').forEach((tag) => tag.remove());
+      return { href: '#' + h.id, html: label.innerHTML.trim() };
     });
   }
   if (items.length < 3) return;
@@ -32,14 +34,42 @@
   main.before(nav);
   const links = [...nav.querySelectorAll('a')];
   const foot = document.querySelector('footer.wv-foot');
+  const picker = document.getElementById('section-picker');
+  if (picker) {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    label.textContent = 'Jump to a section';
+    select.id = label.htmlFor = 'source-section';
+    select.add(new Option('Choose a section', ''));
+    for (const a of links) select.add(new Option(a.textContent, a.hash));
+    select.onchange = () => {
+      const target = document.getElementById(select.value.slice(1));
+      if (!target) return;
+      location.hash = select.value;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      select.value = '';
+    };
+    picker.append(label, select);
+    picker.hidden = false;
+  }
 
-  let t = 0;
+  let t = 0, current = -1;
   function frame() {
     t = 0;
+    if (!nav.offsetWidth) return;
     const line = innerHeight * 0.35;
     let cur = -1;
     targets.forEach((el, i) => { if (el.getBoundingClientRect().top < line) cur = i; });
-    links.forEach((a, i) => { const on = i === cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+    if (cur !== current) {
+      links.forEach((a, i) => { const on = i === cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      current = cur;
+      const a = links[cur];
+      if (a && !nav.matches(':hover, :focus-within')) {
+        if (a.offsetTop < nav.scrollTop) nav.scrollTop = a.offsetTop;
+        if (a.offsetTop + a.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = a.offsetTop + a.offsetHeight - nav.clientHeight;
+      }
+    }
     const railBottom = nav.getBoundingClientRect().bottom;
     nav.classList.toggle('off', !!foot && foot.getBoundingClientRect().top < railBottom + 24);
   }

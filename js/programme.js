@@ -2,23 +2,21 @@
 // the programme (grey ink), opening an image in the lightbox ticks it under Images seen. When every station is
 // stamped, the programme turns into the "Your Giselle" card, a page to print or save.
 // Progress stays on this device: localStorage 'wv-programme' = { s: station indices, r: rooms, p: plate srcs, d: date }.
+import { TITLES } from './scenes.js';
+export { TITLES };
 import { ARCHIVE } from './archive.js';
 import * as D from './dialogue.js';
-import { openVersion } from './versions.js';
 
 const KEY = 'wv-programme', NB = ' ';
-const ACTS = [['Act I', 'The village', 7, 'I'], ['Act II', 'The forest', 4, 'II']];
-const TOTAL = 11;
-// What each station is, in walk order: Act I the village, Act II the forest. Shared with the ribbon (album.js).
-export const TITLES = ['Dawn on the hill', 'Two doors', 'The petals', 'Berthe’s warning', 'The hunt arrives', 'Harvest and the reveal',
-  'The sword and the mad scene', 'The grave', 'Myrtha and the Wilis', 'Albrecht’s entrance', 'Dawn and the ending'];
-const ROOMS = [['hall', 'Stage', 'S'], ['foyer', `Foyer de${NB}la${NB}danse`, 'F'], ['archive', 'Archive', 'A']];
+const ACTS = [['Act I', 'The village', 7], ['Act II', 'The forest', 4]];
+const TOTAL = TITLES.length;
+const ROOMS = [['hall', 'Stage'], ['foyer', `Foyer de${NB}la${NB}danse`], ['archive', 'Archive']];
 const PLATES = [];
 // Each image remembers the first station it is pinned at (a1-a7 the village, b1-b4 the forest), so the programme can
 // lead to it.
 for (const [key, list] of Object.entries(ARCHIVE)) for (const it of list || []) if (it && it.src && !PLATES.some((p) => p.src === it.src)) PLATES.push({ ...it, at: key[0] === 'a' ? +key.slice(1) - 1 : 6 + +key.slice(1) });
 
-let anchors = [], st = { s: [], r: [], p: [], d: null }, root = null, live = null, lastFocus = null;
+let st = { s: [], r: [], p: [], d: null }, root = null, live = null, lastFocus = null;
 
 function load() {
   try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && Array.isArray(v.s)) st = { s: v.s, r: v.r || [], p: v.p || [], d: v.d || null }; } catch (e) { /* storage unavailable */ }
@@ -30,27 +28,26 @@ function save() {
   } catch (e) { /* storage unavailable */ }
 }
 function say(msg) { if (!live) return; live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 60); }
-const stationName = (i) => TITLES[i];
 const counts = () => `${st.s.length} of${NB}${TOTAL} stations · ${st.p.length} of${NB}${PLATES.length} images seen`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // A plain tick box per place, filled once visited.
-function stamp(label, seed, on) { return `<span class="pg-tick${on ? ' on' : ''}" aria-hidden="true"></span>`; }
+function stamp(on) { return `<span class="pg-tick${on ? ' on' : ''}" aria-hidden="true"></span>`; }
 
 function head() {
   return `<header class="pg-head"><span>Académie royale de${NB}musique · Salle Le${NB}Peletier</span><button type="button" class="pg-close">Close</button></header>`;
 }
 function programme() {
   let k = 0, acts = '';
-  ACTS.forEach(([act, sub, n, rn], a) => {
+  ACTS.forEach(([act, sub, n], a) => {
     acts += `<section class="pg-sec ${a ? 'pg-b' : 'pg-a'}"><h3>${act} · ${sub}</h3><ol>`;
     for (let i = 0; i < n; i++, k++) {
       const on = st.s.includes(k);
-      acts += `<li><button type="button" class="pg-go" data-go="station" data-i="${k}"><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Walk there again' : `Not seen yet: walk there, ${act}`}</span></button>${stamp(`${rn}.${i + 1}`, k + 3, on)}</li>`;
+      acts += `<li><button type="button" class="pg-go" data-go="station" data-i="${k}"><span>${TITLES[k].replace(/ (\S+)$/, `${NB}$1`)}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Walk there again' : `Not seen yet: walk there, ${act}`}</span></button>${stamp(on)}</li>`;
     }
     acts += '</ol></section>';
   });
-  const rooms = ROOMS.map(([id, name, ab], j) => { const on = st.r.includes(id); return `<li><button type="button" class="pg-go" data-go="${id === 'foyer' ? 'versions' : id}"><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Go there again' : 'Not seen yet: go there'}</span></button>${stamp(ab, j + 20, on)}</li>`; }).join('');
+  const rooms = ROOMS.map(([id, name]) => { const on = st.r.includes(id); return `<li><button type="button" class="pg-go" data-go="${id === 'foyer' ? 'versions' : id}"><span>${name}<span class="sr">, ${on ? 'visited' : 'not visited yet'}</span></span><span class="pg-how">${on ? 'Go there again' : 'Not seen yet: go there'}</span></button>${stamp(on)}</li>`; }).join('');
   const plates = PLATES.map((p) => { const on = st.p.includes(p.src); return `<li${on ? ' class="on"' : ''}><span class="pg-tick" aria-hidden="true"></span>${on ? `<span>${esc(p.caption)}<span class="sr">, seen</span></span>` : `<button type="button" class="pg-go" data-go="station" data-i="${p.at}"><span>${esc(p.caption)}<span class="sr">, not seen yet</span></span><span class="pg-how">Pinned at ${esc(TITLES[p.at])}: walk there</span></button>`}</li>`; }).join('');
   return `<div class="pg-sheet">${head()}
     <h2 id="pg-title" class="pg-title" tabindex="-1">Programme</h2>
@@ -94,7 +91,11 @@ function card() {
     <div class="pg-actions"><button type="button" class="pg-hall" data-go="hall">Back to${NB}the${NB}theatre</button><button type="button" class="pg-print">Print or${NB}save</button><button type="button" class="pg-reset">Reset the${NB}programme</button></div>
   </div>`;
 }
-function render() { if (root) root.innerHTML = st.s.length >= TOTAL ? card() : programme(); }
+function render() {
+  if (!root) return;
+  root.innerHTML = st.s.length >= TOTAL ? card() : programme();
+  root.firstElementChild.append(document.getElementById('wv-foot-tpl').content.cloneNode(true));
+}
 
 function trap(e) {
   const f = [...root.querySelectorAll('button, a[href]')].filter((x) => x.offsetParent);
@@ -104,7 +105,6 @@ function trap(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 export const isOpen = () => !!root && !root.hidden;
-export const anchorOf = (i) => anchors[i];   // where station i lies on the walk
 // open(from, 'yours') lands on the visitor's own answers ("Your Giselle") instead of the top of the programme.
 export function open(from, at) {
   lastFocus = from || document.activeElement;
@@ -115,17 +115,15 @@ export function open(from, at) {
 }
 function close() { root.hidden = true; if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); }
 
-function stampStation(i) {
+export function stampStation(i) {
   if (i < 0 || i >= TOTAL || st.s.includes(i)) return;
   st.s.push(i);
   const done = st.s.length >= TOTAL;
   if (done && !st.d) st.d = new Date().toISOString();
   save();
-  say(done ? 'Every station visited. Your Giselle is in the programme.' : `Visited: ${stationName(i)}. ${st.s.length} of ${TOTAL} stations.`);
+  say(done ? 'Every station visited. Your Giselle is in the programme.' : `Visited: ${TITLES[i]}. ${st.s.length} of ${TOTAL} stations.`);
   if (!root.hidden) render();
 }
-// Called every frame of the walk: a station counts once you stand at it.
-export function walk(p) { for (let i = 0; i < anchors.length; i++) if (Math.abs(anchors[i] - p) < 0.004) { stampStation(i); return; } }
 export function visit(room) {
   const r = ROOMS.find((x) => x[0] === room);
   if (!r || st.r.includes(room)) return;
@@ -133,19 +131,15 @@ export function visit(room) {
   say(`Stamped: ${r[1].replace(/ /g, ' ')}.`);
 }
 
-export function init(list) {
-  anchors = list; load();
-  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true'); defs.style.position = 'absolute';
-  defs.innerHTML = '<defs><path id="pg-arc" d="M32,32 m-22.6,0 a22.6,22.6 0 1,1 45.2,0 a22.6,22.6 0 1,1 -45.2,0"/></defs>';
+export function init() {
+  load();
   live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite');
   root = document.createElement('div'); root.id = 'programme'; root.className = 'pg'; root.hidden = true;
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'pg-title');
-  document.body.append(defs, root, live);
-  document.querySelectorAll('[data-prog]').forEach((b) => b.addEventListener('click', () => open(b)));
+  document.body.append(root, live);
   root.addEventListener('click', (e) => {
     const vb = e.target.closest('.dq-ver');
-    if (vb) { const id = vb.dataset.ver; close(); openVersion(id, document.querySelector('[data-prog]')); return; }
+    if (vb) { const id = vb.dataset.ver; close(); D.openVersion(id, lastFocus); return; }
     if (e.target.closest('.pg-close')) close();
     else if (e.target.closest('.pg-print')) print();
     else if (e.target.closest('.pg-clear')) { D.clear(); render(); root.querySelector('.pg-title').focus(); }

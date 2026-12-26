@@ -5,11 +5,10 @@ const W = (t, u) => ({ t, u });
 const QA = W('Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers', 'https://www.alastairmacaulay.com/all-essays/giselle-questions-answers');
 const PS = W('Petipa Society, Giselle', 'https://petipasociety.com/giselle');
 const DT = W('Dancetabs, Bolshoi Giselle review, 2019', 'https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/');
-const MAI = W('Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, in Russian', 'https://vaganov.elpub.ru/jour/article/view/1415');
+const MAI = W('Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, archived abstract in Russian', 'https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415');
 const KUZ = W('Kuznetsova, T. (2019), interview with the choreographer, Kommersant Weekend, in Russian', 'https://www.kommersant.ru/doc/4149723');
 const LK = W('Liber, V. (2016), Akram Khan’s Giselle, British Theatre Guide', 'https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728');
 const LM = W('Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide', 'https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243');
-const HOM = W('Homans, J. (2019), Akram Khan remakes Giselle, The New Yorker', 'https://www.newyorker.com/magazine/2019/04/22/akram-khan-remakes-giselle');
 const AKS = W('Akram Khan Company, Giselle synopsis', 'https://www.akramkhancompany.net/article/giselle-synopsis/');
 const TOME = W('Tomé, L. (2025), Alicia Alonso’s Giselle, Smith ScholarWorks', 'https://scholarworks.smith.edu/dance_books/1/');
 const PARRY = W('Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs', 'https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/');
@@ -22,9 +21,9 @@ export const CHARACTERS = [
     note: 'The village girl who dies in Act I and stands between Albrecht and the Wilis in Act II. Alastair Macaulay saw a meek, penitential Giselle in Kirov performances of the 1980s; no version on this site is placed on that side by a source.',
     x: { lo: 'Meek', hi: 'Willful' }, y: { lo: 'Withholds forgiveness', hi: 'Forgives and saves him' },
     places: [
-      { v: 'coralli', x: 1, y: 1, tag: 'libretto & 1860s notation', why: 'In Macaulay’s Q&A, Marian Smith reads Henri Justamant’s undated notation (usually placed in the 1860s) as showing a strong young woman who stands up to everyone, “willful, in fact”; the 1841 libretto has her hold back Myrtha’s arm and shield Albrecht until dawn.', src: [QA, PS] },
+      { v: 'coralli', x: 1, y: 1, tag: 'libretto & Justamant’s notation', why: 'In Macaulay’s Q&A, Marian Smith reads Henri Justamant’s undated notation (usually placed in the 1860s) as showing a strong young woman who stands up to everyone, “willful, in fact”; the 1841 libretto has her hold back Myrtha’s arm and shield Albrecht until dawn.', src: [QA, PS] },
       { v: 'ratmansky', x: 1, y: 1, why: 'The Dancetabs review finds her not sickly, and rather mischievous. Mainiece writes that she saves and forgives the man who killed her.', src: [DT, MAI] },
-      { v: 'khan', x: 1, y: 1, why: 'Liber writes that her defiant nature saves Albrecht. Homans writes that she forgives him and releases him.', src: [LK, HOM] },
+      { v: 'khan', x: 1, y: 1, why: 'Liber writes that her defiant nature saves Albrecht. In the company synopsis, Giselle defies Myrtha, forgives Albrecht and lets him go.', src: [LK, AKS] },
       { v: 'masilo', x: null, y: -1, why: 'Liber writes that her Giselle has no forgiveness in her heart.', src: [LM] },
     ] },
   { id: 'albrecht', name: 'Albrecht',

@@ -37,7 +37,7 @@ export const SETTING = {
 export const PRISMS = [
   { key: 'where', name: 'Setting', lede: SETTING.lede, lede_s: SETTING.lede_s, rows: SETTING.rows },
   { key: 'maker', name: 'Who made it', lede: 'Who staged each Giselle, and from what.', field: 'maker' },
-  { key: 'symbols', name: 'The characters', lede: 'What Giselle, Albrecht and the Wilis stand for in each version.', field: 'symbols' },
+  { key: 'symbols', name: 'Roles and staging', lede: 'Look for changes in the characters, the steps and the way each production tells the story.', field: 'symbols' },
   { key: 'design', name: 'Design and music', lede: 'Sets, costumes and the score, version by version.', field: 'design' },
   { key: 'light', name: 'Light', lede: LIGHT.lede, light: true },
 ];

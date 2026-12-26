@@ -24,12 +24,13 @@ const framePath = async (page) => {
   return f ? new URL(f.url()).pathname.split('/').pop() + new URL(f.url()).hash : null;
 };
 
-test('a page opened on its own moves into the frame', async ({ page }) => {
+test('a poster field stays open after reloading its shared address', async ({ page }) => {
   const problems = watch(page);
-  await page.goto('versions.html');
-  await expect(page).toHaveURL(/\/index\.html\?p=versions\.html/);
-  await expect.poll(() => framePath(page)).toBe('versions.html');
-  await expect(inFrame(page).locator('h1').first()).toBeAttached();
+  await page.goto('another.html');
+  await inFrame(page).locator('#bb-folklore summary').click();
+  await expect.poll(() => shown(page)).toBe('another.html#bb-folklore');
+  await page.reload();
+  await expect(inFrame(page).locator('#bb-folklore details')).toHaveJSProperty('open', true);
   expect(problems).toEqual([]);
 });
 
@@ -47,13 +48,227 @@ test('a scene stepped in the frame is kept in the address, through Back and relo
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-1');
-  await page.waitForTimeout(1500);   // the stage builds
+  await expect(inFrame(page).locator('html')).toHaveClass(/\bready\b/);
   await inFrame(page).locator('#next').click();
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-2');
+  await page.goBack();
+  await expect.poll(() => shown(page)).toBe('theatre.html#scene-1');
+  await expect(inFrame(page).locator('#title')).toHaveText('Dawn on the hill');
+  await page.goForward();
+  await expect.poll(() => shown(page)).toBe('theatre.html#scene-2');
+  await expect(inFrame(page).locator('#title')).toHaveText('Two doors');
   await page.reload();
   await expect.poll(() => framePath(page)).toBe('theatre.html#scene-2');
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-2');
   expect(problems).toEqual([]);
+});
+
+test('a scene note has a shareable address and a text equivalent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('theatre.html');
+  const stage = inFrame(page);
+  await stage.locator('#choose').selectOption('7');
+  await expect(stage.locator('#title')).toHaveText('The grave');
+  if (await stage.locator('#open').isVisible()) await stage.locator('#open').click();
+  const choice = stage.locator('#more button').first();
+  const id = await choice.getAttribute('data-id');
+  await choice.click();
+  await expect.poll(() => shown(page)).toBe('theatre.html#scene-8/' + id);
+  await page.goBack();
+  await expect.poll(() => shown(page)).toBe('theatre.html#scene-8');
+  if (await stage.locator('#open').isVisible()) {
+    await expect(stage.locator('#open')).toHaveAttribute('aria-expanded', 'false');
+    await expect(stage.locator('#note')).toBeHidden();
+    await expect(stage.locator('#marks')).toHaveJSProperty('inert', false);
+  }
+  await page.goForward();
+  await expect.poll(() => shown(page)).toBe('theatre.html#scene-8/' + id);
+  await expect(stage.locator('#note')).toBeVisible();
+  if (await stage.locator('#open').isVisible()) {
+    await expect(stage.locator('#marks')).toHaveJSProperty('inert', true);
+    await stage.locator('#open').click();
+    await expect(stage.locator('#marks')).toHaveJSProperty('inert', false);
+  }
+  await page.reload();
+  await expect(stage.locator('#note')).toBeVisible();
+  await expect(stage.locator('#note')).toHaveAttribute('data-id', id);
+  await expect(stage.locator('#text-note')).toHaveAttribute('href', 'text.html#layer-' + id);
+  await expect(page.locator('.nv-here b')).toHaveText('Act II');
+});
+
+test('readings filter locally and publisher links leave the guide in place', async ({ page, context }) => {
+  await page.goto('sources.html#reading-by-topic');
+  const f = inFrame(page);
+  const search = f.locator('#reading-query');
+  await expect(search).toBeVisible();
+  const total = await f.locator('h3[id^=reading-] + p + ul > li').count();
+  await search.fill('Cérvellati 1843');
+  await expect(f.locator('#reading-count')).toHaveText(`1 of ${total} readings`);
+  await expect(f.locator('.reading-topics li:visible')).toHaveText([/How the ballet travelled/]);
+  await search.fill('unmatchedword');
+  await expect(f.locator('#reading-count')).toContainText('No matches');
+  await f.locator('#clear-query').click();
+  await expect(search).toBeFocused();
+  await expect(f.locator('#reading-count')).toHaveText(`${total} of ${total} readings`);
+  const link = f.locator('#reading-routes + p + ul a').first();
+  const destination = await link.getAttribute('href');
+  await context.route(destination, (r) => r.fulfill({ contentType: 'text/html', body: 'Test record' }));
+  const [record] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+  await expect(record).toHaveURL(destination);
+  await record.close();
+  expect(shown(page)).toBe('sources.html#reading-by-topic');
+});
+
+test('a reader can go from a production to a study and jump between sections in a narrow pane', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('versions.html');
+  const f = inFrame(page);
+  await f.locator('#production').selectOption('khan');
+  await f.locator('a.vs-claims[href="#khan"]').click();
+  await expect.poll(() => shown(page)).toBe('versions.html#khan');
+  await expect(f.locator('#khan')).toBeInViewport();
+  await page.setViewportSize({ width: 280, height: 720 });
+  await f.locator('.study-controls select').first().selectOption('#khan-hilarion');
+  await expect.poll(() => shown(page)).toBe('versions.html#khan-hilarion');
+  await page.reload();
+  await expect(f.locator('#khan-hilarion')).toBeInViewport();
+  await expect(f.locator('.study-controls select').first()).toHaveValue('#khan-hilarion');
+  await f.locator('.study-next a[href="#studies"]').first().click();
+  await f.locator('.print-toggle').click();
+  await expect(f.locator('.duet.whole')).toBeVisible();
+  expect(await f.locator('body').evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(problems).toEqual([]);
+});
+
+test('legacy study links stay on their parent page and point at the named passage', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 600 });
+  for (const [hash, owner] of [['studio-weight', 'giselles'], ['khan-hilarion', 'versions']]) {
+    await page.goto('remade.html#' + hash);
+    await expect.poll(() => shown(page)).toBe(owner + '.html#' + hash);
+    await expect(inFrame(page).locator('#' + hash)).toBeInViewport();
+    await page.reload();
+    await expect(inFrame(page).locator('#' + hash)).toBeInViewport();
+  }
+});
+
+test('a direct Archive link leaves the home plan, stations and Backstage unloaded', async ({ page }) => {
+  const requests = [];
+  page.on('request', r => requests.push(new URL(r.url()).pathname));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('walk.html#archive');
+  await expect(inFrame(page).locator('#pel-archive [data-st="smith"]')).toBeVisible();
+  const deferred = ['plan-lines.json', 'scene-engine.js', 'acts.js', 'build-worker.js', 'deadance.js', 'light.js', 'beams.js', 'atlas.js', 'versions.js', 'sections.js'];
+  expect(requests.filter(p => deferred.includes(p.split('/').pop()))).toEqual([]);
+  expect(requests.filter(p => p.startsWith('/assets/acts/') || /media\/(pit-|rue-|bs-)/.test(p))).toEqual([]);
+  await page.locator('.nv-mark').click();
+  await expect(page.locator('.pl-names')).toBeAttached();
+  expect(requests.filter(p => p === '/js/plan-lines.json')).toHaveLength(1);
+});
+
+test('the room list works even when a label is outside the projected hall', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('walk.html#hall');
+  const f = inFrame(page);
+  await f.locator('.pel-directory').selectOption('archive');
+  await expect.poll(() => shown(page)).toBe('walk.html#archive');
+  await f.locator('#pel-archive [data-st="smith"]').click();
+  await expect.poll(() => shown(page)).toBe('walk.html#essay-smith');
+  await f.locator('#stories .vs-next').click();
+  await expect.poll(() => shown(page)).toBe('walk.html#essay-mime');
+  await page.goBack();
+  await expect.poll(() => shown(page)).toBe('walk.html#archive');
+  await page.goBack();
+  await expect.poll(() => shown(page)).toBe('walk.html#hall');
+
+  await page.goto('walk.html#essay-smith');
+  await f.locator('#stories .vs-next').click();
+  await expect.poll(() => shown(page)).toBe('walk.html#essay-mime');
+  await f.locator('#stories .vs-close').click();
+  await expect.poll(() => shown(page)).toBe('walk.html#archive');
+});
+
+test('the final scene has an accessible route into the comparison of endings', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 560 });
+  await page.goto('theatre.html#scene-11');
+  const endings = inFrame(page).getByRole('link', { name: 'Compare endings' });
+  await expect(endings).toBeInViewport();
+  await endings.click();
+  await expect.poll(() => shown(page)).toBe('walk.html#essay-atlas');
+  await expect(inFrame(page).locator('#st-h')).toContainText(/endings/i);
+});
+
+test('a reading has a stable address and can be found by language and author', async ({ page }) => {
+  await page.goto('sources.html#reading-by-topic');
+  const f = inFrame(page);
+  await f.locator('#reading-language').selectOption('Russian');
+  await f.locator('#reading-query').fill('Khan 2021');
+  const ref = f.locator('#reading-ryzhakova-2021 .reading-ref');
+  await expect(f.locator('li[data-language]:visible')).toHaveCount(1);
+  await ref.click();
+  await expect.poll(() => shown(page)).toBe('sources.html#reading-ryzhakova-2021');
+  await page.reload();
+  await expect(ref).toBeInViewport();
+  await ref.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await f.getByRole('button', { name: 'Copy citation' }).click();
+  const citation = f.locator('.reading-manual');
+  await expect(citation).toHaveValue(/^Рыжакова.*https:\/\/journals\.iea\.ras\.ru/);
+  await expect(citation).not.toHaveValue(/Permalink|↗|Copy citation/);
+  await f.locator('#reading-ryzhakova-2021 .reading-topics-link').click();
+  await expect.poll(() => shown(page)).toBe('sources.html#reading-by-topic');
+  await expect(f.locator('#reading-query')).toBeInViewport();
+  await f.locator('#reading-query').fill('Рыжакова');
+  await expect(ref).toBeVisible();
+  await f.locator('#clear-query').click();
+  await f.locator('#reading-language').selectOption('Hebrew');
+  await f.locator('#reading-query').fill('Perlstein');
+  await expect(f.locator('#reading-perlstein-kaduri-2000 [lang=he][dir=rtl]')).toBeVisible();
+});
+
+test('a desktop pane can shrink without clipping chapter names or the menu', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'exercises desktop resizing');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('index.html');
+  await page.evaluate(() => document.fonts.ready);
+  const chapters = page.locator('#ov .gx-t');
+  for (const width of [320, 240]) {
+    await page.setViewportSize({ width, height: 820 });
+    await expect(chapters.first()).toBeVisible();
+    // The title buttons can clip their own contents even if the body fits.
+    await expect.poll(() => chapters.evaluateAll((buttons) =>
+      buttons.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent)
+    )).toEqual([]);
+  }
+  await page.locator('#ov .gx-menu').click();
+  await expect(page.locator('.mn-close')).toBeInViewport({ ratio: 1 });
+  await page.locator('#menu a[href="versions.html"]').click();
+  await expect(page.locator('.nv-bar .nv-menu')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(() => shown(page)).toBe('versions.html');
+});
+
+test('home stays at the top level and the menu keeps keyboard focus', async ({ page }) => {
+  await page.goto('index.html?p=index.html');
+  await expect(page.locator('#ov')).toBeVisible();
+  await page.locator('#ov .gx-menu').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#ov')).toBeVisible();
+  expect(shown(page)).toBeNull();
+  expect(await framePath(page)).toBeNull();
+  await page.locator('#ov .gx-menu').click();
+  await expect(page.locator('#mn-title')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#menu a').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.mn-close')).toBeFocused();
+  await page.locator('#menu a[href="another.html"]').click();
+  await expect(inFrame(page).locator('#bb-folklore')).toBeAttached();
+  await page.goBack();
+  await expect(page.locator('#ov')).toBeVisible();
+  await page.locator('#ov .gx-menu').focus();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => shown(page)).toBe('another.html');
+  await expect(page.locator('#ov')).toBeHidden();
 });
 
 test('a link to another page is one step: Back returns, Forward and reload keep it', async ({ page }) => {
@@ -79,6 +294,8 @@ test('the breadcrumb names the chapter and item across key routes', async ({ pag
   const problems = watch(page);
   const cases = [
     ['theatre.html#scene-1', 'Scenes', 'Act I'],
+    ['theatre.html#scene-9', 'Scenes', 'Act II'],
+    ['walk.html#essay-gautier-letter', 'Research & Archive', 'Essays & Primary sources'],
     ['through-the-veil.html', 'Versions & Cast', 'Through the Veil'],
     ['pit.html', 'The Score', 'Orchestra pit'],
     ['another.html', 'Research & Archive', 'From the other side'],
@@ -156,7 +373,7 @@ test('mobile 375x667 under 6x CPU throttling navigates key routes without errors
   const client = await page.context().newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   try {
-    for (const route of ['index.html', 'theatre.html#scene-1', 'walk.html#hall', 'ballet-101.html', 'gramophone.html']) {
+    for (const route of ['index.html', 'theatre.html#scene-1', 'walk.html#hall', 'ballet-101.html', 'versions.html#khan', 'sources.html#reading-by-topic', 'gramophone.html']) {
       await page.goto(route, { waitUntil: 'load' });
       await page.waitForTimeout(800);
       if (route !== 'index.html') {

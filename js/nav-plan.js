@@ -6,12 +6,12 @@
 // The rooms that stand for the chapters, one room to a chapter: the names on the plan are the
 // index itself. [name, [x, z] of the room, row, link, chapter].
 const ROOMS = [
+  ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
   ['Auditorium', [0, -9.5], 'top', 'auditorium.html', 'premiere'],
+  ['Archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
   ['Orchestra', [0, 7], 'bottom', 'pit.html', 'music'],
   ['Scenes', [0, 25], 'top', 'theatre.html#scene-1', 'scenes'],   // the stage: both acts in the black theatre of points
   ['Ballet 101', [0, 46], 'top', 'ballet-101.html', 'basics'],
-  ['Archive', [-20.6, -26.8], 'bottom', 'walk.html#archive', 'readings'],   // the archive room: the book, the essays, the sources
-  ['Versions', [0, -39], 'top', 'versions.html', 'versions'],   // the street front: the way out to every version
 ];
 // The rooms as areas on the plan (from js/peletier.js): [x0, x1, z0, z1] rectangles, or [x, z, r] for the round hall.
 const AREAS = {
@@ -22,6 +22,9 @@ const AREAS = {
 // Where each chapter lives in the theatre.
 const LIVES = { scenes: ['act1', 'act2'], premiere: ['auditorium', 'backstage', 'rue'], music: ['pit'], basics: ['foyer'], versions: ['rue'], readings: ['archive'] };
 const M = 2;   // margin round the drawing, in metres; the names stand in a row above it and a row below, as on the plan page
+
+// The veil samples the same rounded coordinates as the SVG. Keep them only until the gathering ends.
+export const planStrokes = new WeakMap();
 
 export async function createPlan(root, { onRoom, subs = {} } = {}) {
   const data = await (await fetch('js/plan-lines.json')).json();
@@ -40,13 +43,25 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
   const iso = (X, Y, Zh = 0) => [(X - Y) * C, (X + Y) * 0.5 - Zh];
   const P = (x, z) => [u(z) * w, v(x) * h];
   const f1 = (n) => n.toFixed(1);
+  const strokes = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { floor: [], up: [], top: [] };
   let floor = '', top = '', up = ''; const seen = new Set();
   for (const [ax, az, bx, bz, ink] of data.segs) {
     const [Xa, Ya] = P(ax, az), [Xb, Yb] = P(bx, bz), a = iso(Xa, Ya), b = iso(Xb, Yb);
-    floor += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+    const startX = f1(a[0]), startY = f1(a[1]), endX = f1(b[0]), endY = f1(b[1]);
+    floor += `M${startX} ${startY}L${endX} ${endY}`;
+    strokes?.floor.push(+startX, +startY, +endX, +endY);
     if (ink < 0.8) continue;
-    top += `M${f1(a[0])} ${f1(a[1] - WALL)}L${f1(b[0])} ${f1(b[1] - WALL)}`;
-    for (const q of [a, b]) { const k = `${Math.round(q[0] / 6)},${Math.round(q[1] / 6)}`; if (!seen.has(k)) { seen.add(k); up += `M${f1(q[0])} ${f1(q[1])}v${-WALL}`; } }
+    const topStart = f1(a[1] - WALL), topEnd = f1(b[1] - WALL);
+    top += `M${startX} ${topStart}L${endX} ${topEnd}`;
+    strokes?.top.push(+startX, +topStart, +endX, +topEnd);
+    for (const q of [a, b]) {
+      const k = `${Math.round(q[0] / 6)},${Math.round(q[1] / 6)}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const px = q === a ? startX : endX, py = q === a ? startY : endY;
+      up += `M${px} ${py}v${-WALL}`;
+      strokes?.up.push(+px, +py, +px, +py - WALL);
+    }
   }
   const corners = [[0, 0], [w, 0], [0, h], [w, h]].flatMap(([X, Y]) => [iso(X, Y), iso(X, Y, WALL)]);
   const bx0 = Math.min(...corners.map((q) => q[0])), bx1 = Math.max(...corners.map((q) => q[0]));
@@ -64,6 +79,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
     ? `<circle data-room="${room}" cx="${f1(u(a[1]) * w)}" cy="${f1(v(a[0]) * h)}" r="${f1(a[2] / (Z1 - Z0) * w)}"/>`
     : `<rect data-room="${room}" x="${f1(u(a[2]) * w)}" y="${f1(v(a[1]) * h)}" width="${f1((a[3] - a[2]) / (Z1 - Z0) * w)}" height="${f1((a[1] - a[0]) / (X1 - X0) * h)}"/>`)).join('')).join('');
   grp.append(areas, mk(floor, 'pl-floor'), mk(up, 'pl-up'), mk(top, 'pl-top-w')); svg.append(grp, leads);
+  if (strokes) planStrokes.set(root, { group: grp, paths: [strokes.floor, strokes.up, strokes.top] });
   const names = document.createElement('ul'); names.className = 'pl-names';
   // Each name is a menu entry: its chapter's pages unfold under it and push the names below it down (open()).
   const nb = (x) => x.replace(/ (\S+)$/, '&nbsp;$1');
@@ -153,14 +169,21 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
       S0 = Math.min((RW - COL) / (bx1 - bx0), (RH - 24) / (by1 - by0));
       if ((rows - 1 + (cols - 1) / 2) * (LH + AIR) + LH + sub <= bottom - top || cols === 3) break;
     }
+    // Narrow panes already list the six chapters above the drawing. When their
+    // second set of labels is hidden, centre the model across the full plate.
+    const bare = !names.getClientRects().length;
+    if (bare) S0 = Math.min((RW - 24) / (bx1 - bx0), (RH - 24) / (by1 - by0));
+    else S0 = Math.min(S0, (RH - top + 24) / (by1 - by0));  // clear the introduction on wide, shallow screens
     S = Math.max(S0, 0.01);
-    OX = 0; OY = RH - (by1 - by0) * S - 32;   // on the floor of its box, low, with the air above it for the figures
+    OX = bare ? (RW - (bx1 - bx0) * S) / 2 : 0;
+    const spare = RH - (by1 - by0) * S;
+    OY = bare ? spare / 2 : spare - 32;
     grp.setAttribute('transform', `matrix(${S} 0 0 ${S} ${OX - bx0 * S} ${OY - by0 * S})`);
     const list = ROOMS.map(([, [x, z]], i) => { const [ax, ay] = screen(...P(x, z)); return { el: items[i], ax, ay }; }).sort((p, q) => p.ay - q.ay);
     // Spread each column evenly down the model's height, then pull it inside the box with room for the pages to open.
     // A second column stands half a step lower, so its leaders pass between the names of the first.
     const H = (by1 - by0) * S, span = rows - 1 + (cols - 1) / 2, last = bottom - LH - sub;
-    gap = Math.max(LH + AIR, H / rows);
+    gap = Math.max(LH + AIR, Math.min(H / rows, (last - top) / Math.max(span, 1)));
     let y0 = OY + H / 2 - gap * span / 2 - LH / 2;
     if (y0 + gap * span > last) gap = Math.max(LH + AIR, (last - Math.max(top, y0)) / Math.max(span, 1));
     y0 = Math.min(Math.max(y0, top), last - gap * span);
@@ -171,12 +194,12 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
       return { ...o, k, row: i % rows, cx, y: y0 + ((i % rows) + k / 2) * gap };
     });
     right = x + colW.reduce((m, w) => m + w + 32, 0); boxH = RH; boxTop = top;
-    place();
+    place(true);
   }
   let right = 0, boxH = 0, boxTop = 0;
   // The names stay where they are; the open one's pages pop out to the right of all the names, level with it and kept
   // inside the box, so nothing moves under the hand.
-  function place() {
+  function place(layoutChanged = false) {
     const at = placed.find((o) => o.el === openEl);
     placed.forEach((o) => {
       o.el.classList.toggle('open', o === at);
@@ -184,6 +207,8 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
       const sub = o.el.querySelector('.pl-sub');
       if (sub && o === at) { const h = sub.scrollHeight; sub.style.left = `${right - o.cx}px`; sub.style.top = `${Math.max(boxTop - o.y, Math.min(0, boxH - AIR - o.y - h))}px`; }
     });
+    // Opening a submenu leaves the names in place. flash() already updates their highlights.
+    if (!layoutChanged) return;
     // The leaders follow the names while they slide (css: top 0.35 s), drawn from where each name stands this frame.
     // A leader that would pass through the open pages steps back while they are open.
     const draw = () => { leads.innerHTML = placed.map((o) => {
@@ -192,7 +217,7 @@ export async function createPlan(root, { onRoom, subs = {} } = {}) {
       const lit = activeCh && activeCh === ch ? ' class="lit"' : '';
       return `<g data-ch="${ch}"${lit}><path d="M${f1(o.ax)} ${f1(o.ay)}V${f1(y)}H${f1(o.cx - 4)}"/><circle cx="${f1(o.ax)}" cy="${f1(o.ay)}" r="${lit ? '3.4' : '2.5'}"/></g>`;
     }).join(''); };
-    const end = performance.now() + 450;
+    const end = performance.now() + (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
     cancelAnimationFrame(sliding);
     const step = () => { draw(); if (performance.now() < end) sliding = requestAnimationFrame(step); };
     step();

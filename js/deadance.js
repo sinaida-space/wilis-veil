@@ -315,17 +315,4 @@ export function openDance(returnFocus) {
   raf = requestAnimationFrame(frame);
 }
 
-// Console: dance()
-window.dance = function dance() { openDance(); return '♪ ♪ ♪'; };
-window.openDance = openDance;
-
-// Crosses open it too: three clicks on any element marked [data-cross] (the marble cross notes).
-let crossClicks = 0, crossTimer = 0;
-document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-cross]');
-  if (!el) return;
-  crossClicks++; clearTimeout(crossTimer); crossTimer = setTimeout(() => { crossClicks = 0; }, 900);
-  if (crossClicks >= 3) { crossClicks = 0; openDance(el); }
-}, true);
-
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Théophile Gautier, "Le Spectre de la rose", 1837) */

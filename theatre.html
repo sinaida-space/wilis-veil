@@ -31,23 +31,30 @@
    columns and dims any point that drifts over the text field, so the words are never covered. */
 canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 canvas#c:active { cursor: grabbing; }
+#still { position: fixed; object-fit: contain; }
 body { transition: opacity 0.6s var(--ease-stage); }
 html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is ready, so nothing jumps */
 .pt { position: fixed; inset: 0; pointer-events: none;
   --cw: calc((100vw - var(--gutter) * 2 - var(--grid-gap) * (var(--grid-cols) - 1)) / var(--grid-cols)); }   /* one grid column */
+:root { --stage-top: calc(64px + env(safe-area-inset-top)); --stage-nav: 56px; }
+:root:has(#after-scene:not([hidden])) { --stage-nav: 100px; }
+:root.in-shell { --stage-top: var(--gutter); }
 .tc {
-  position: absolute; left: var(--gutter); top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter);
+  position: absolute; left: var(--gutter); top: var(--stage-top); bottom: var(--gutter);
   width: calc(var(--cw) * 4 + var(--grid-gap) * 3);
-  display: flex; flex-direction: column; pointer-events: auto; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; pointer-events: auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--grey) transparent;
   overscroll-behavior: contain;
 }
-.tc::-webkit-scrollbar { display: none; }
-.tc-rule { position: fixed; top: calc(64px + env(safe-area-inset-top)); bottom: var(--gutter); width: 1px; background: rgba(207, 204, 197, 0.28);
+.tc > * { flex-shrink: 0; }
+.tc-rule { position: fixed; top: var(--stage-top); bottom: var(--gutter); width: 1px; background: rgba(207, 204, 197, 0.28);
   left: calc(var(--gutter) + var(--cw) * 4 + var(--grid-gap) * 3.5); }
 .tc-act { font-size: clamp(56px, 6.4vw, 112px); line-height: 0.82; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
 .tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(207, 204, 197, 0.28);
   font-size: var(--small); line-height: 18px; color: var(--silver); display: flex; justify-content: space-between; gap: 12px; }
 .tc-title { margin-top: calc(var(--bl) * 2); font-size: 32px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); text-wrap: balance; }
+.tc-story { margin-top: var(--bl); font-size: 17px; line-height: 25px; text-wrap: pretty; }
+.tc-extra { margin-top: calc(2 * var(--bl)); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+.tc-extra a { text-underline-offset: 3px; padding: 6px 0; }
 .tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.28); }
 .tc-note h2 { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--paper); }
 .tc-note h2 small { display: block; font-size: var(--small); font-weight: 500; color: var(--grey); }
@@ -69,6 +76,7 @@ html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is 
 .tc-more button { display: block; width: 100%; min-height: 36px; padding: 8px 0; text-align: left; font: inherit; font-size: 14px; line-height: 20px;
   color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(207, 204, 197, 0.14); cursor: pointer; }
 .tc-more button:hover, .tc-more button[aria-current="true"] { color: var(--paper); }
+.tc-more button[aria-current="true"]::before { content: ''; display: inline-block; width: 6px; height: 6px; background: currentColor; margin: 0 8px 2px 0; }
 .tc-more button:focus-visible, .tc-open:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .tc-foot { margin-top: auto; padding-top: calc(var(--bl) * 3); }
 .pt-credit { margin-top: var(--bl); font-size: var(--small); line-height: 18px; color: var(--grey); max-width: 40ch; }
@@ -100,32 +108,49 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 @media (prefers-reduced-motion: reduce) { .mk i, body.night .mk.seen i { animation: none; } }
 .load[hidden] { display: none; }
 .load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--grey); font-size: var(--small); pointer-events: none; }
-/* Portrait phones: the text on top, compact, the print full width below; "Read on" opens the whole note over the print. */
-@media (orientation: portrait) and (max-width: 820px) {
-  .tc { right: var(--gutter); width: auto; bottom: auto; max-height: calc(100svh - 64px - var(--gutter)); }
+/* Narrow panes and portrait phones stack the print below the introduction. Read notes opens the full text over the print. */
+@media (max-width: 620px), (orientation: portrait) and (max-width: 820px) {
+  .tc { right: var(--gutter); width: auto; bottom: auto; max-height: calc(100svh - var(--stage-top) - var(--stage-nav)); }
+  /* Let the print shrink first, then scroll the introduction above the scene controls. */
+  .tc:not(.open) { max-height: calc(100svh - var(--stage-top) - var(--stage-nav) - clamp(24px, 100svh - 300px, 72px)); }
   .tc-rule { display: none; }
   .tc-act { font-size: 44px; }
   .tc-title { font-size: 24px; line-height: 27px; margin-top: var(--bl); }
-  .tc-note { margin-top: var(--bl); padding-top: var(--bl); }
-  .tc-note h2 { display: none; }
-  .tc-note p { font-size: 15px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .tc-refs, .tc-more, .tc-foot, .tc-note .tc-also, .cl-video, .tc-note .cl-chan { display: none; }
+  .tc-story { font-size: 15px; line-height: 21px; }
+  .tc:not(.open) :is(.tc-note,.tc-more,.tc-foot,.tc-extra) { display: none; }
+  .tc-note p { font-size: 15px; line-height: 22px; }
   .tc-open { display: inline-block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 14px; color: var(--paper); background: none; border: 0;
     text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .tc.open { left: 0; right: 0; padding: 0 var(--gutter) var(--gutter); max-height: calc(100svh - 64px); background: rgba(0, 0, 0, 0.9); }
-  .tc.open .tc-note h2 { display: block; }
-  .tc.open .tc-note p { display: block; -webkit-line-clamp: none; overflow: visible; }
-  .tc.open .tc-refs, .tc.open .tc-more, .tc.open .tc-foot { display: block; }
-  .tc.open .cl-video, .tc.open .tc-note .tc-also { display: block; }
-  .tc.open .tc-note .cl-chan, .tc-note .cl-notice p { display: block; -webkit-line-clamp: none; overflow: visible; }
+  .tc.open { left: 0; right: 0; bottom: var(--stage-nav); padding: 0 var(--gutter) var(--gutter); background: var(--ink); }
+  body:has(.tc.open) .th-nav { background: var(--ink); }
+  .tc.open .tc-open { position: sticky; top: 0; z-index: 1; background: var(--ink); }
+  .tc-more button { min-height: 44px; }
+  .tc-refs a { display: block; padding: 5px 0; }
+  .tc-sc { margin-top: var(--bl); padding-bottom: var(--bl); }
+  @media (max-height: 480px) {
+    .tc-act { font-size: 30px; }
+    .tc-sc { margin-top: 6px; padding-bottom: 4px; }
+    .tc-title { font-size: 20px; line-height: 23px; margin-top: 6px; }
+    .tc-story { margin-top: 4px; line-height: 20px; }
+  }
 }
 </style>
 <style>
 /* Previous and Next stand under the print, centred on the stage box (placed by js/theatre.js). */
-.th-nav { position: fixed; z-index: 12; display: flex; justify-content: center; gap: 40px; pointer-events: none; }
+.th-nav { position: fixed; z-index: 12; height: var(--stage-nav); display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 0 clamp(10px, 3vw, 36px); pointer-events: none; }
+.th-after:not([hidden]) { flex-basis: 100%; display: flex; justify-content: center; gap: 16px; font-size: 14px; line-height: 18px; }
+.th-after a { display: flex; align-items: center; min-height: 44px; text-align: center; text-underline-offset: 3px; pointer-events: auto; }
+.th-pick { position: relative; display: grid; align-items: center; min-height: 44px; pointer-events: auto; color: var(--paper); font-size: 15px; font-weight: 600; }
+.th-pick select { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; opacity: 0; cursor: pointer; }
+.th-pick:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+.th-pick:hover { color: white; }
 .th-nav button { pointer-events: auto; min-height: 44px; padding: 13px 0; color: #cfccc5; font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; cursor: pointer; text-shadow: 0 0 6px #000, 0 0 2px #000; }
 .th-nav button:hover { color: #fff; }
 .th-nav :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 260px) {
+  .th-nav, .th-after:not([hidden]) { column-gap: 6px; }
+  .th-nav button, .th-pick { font-size: 14px; }
+}
 </style>
 <meta name="wv-ambient" content="acts">
 <script src="js/gate.js"></script>
@@ -133,9 +158,18 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 <body>
 <p class="skips"><a class="skip" href="#details">Skip to the content</a></p>
 <canvas id="c" aria-label="Through the veil: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
+<img id="still" alt="" hidden>
+<noscript><style>html:not(.ready) body { opacity: 1; } .pt, #load, #c, #th-nav { display: none; }</style>
+  <p style="margin: 6rem 2rem"><a href="text.html#act1">Read the scenes and their notes in the text edition</a></p>
+</noscript>
 <nav class="th-nav" id="th-nav" aria-label="Scenes">
   <button type="button" id="prev" aria-label="Previous scene">← Previous</button>
+  <label class="th-pick"><span aria-hidden="true">Scenes ▾</span><select id="choose" aria-label="Choose a scene"></select></label>
   <button type="button" id="next" aria-label="Next scene">Next →</button>
+  <div class="th-after" id="after-scene" hidden>
+    <a href="walk.html#essay-atlas">Compare endings</a>
+    <a href="through-the-veil.html">Explore characters</a>
+  </div>
 </nav>
 <header class="shell">
   <div class="shell-brand"><button type="button" class="shell-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="shell-mark" href="./" aria-label="Wili’s Veil: back to the start">Wili’s&#8202;Veil</a></div>
@@ -150,37 +184,46 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
     <nav class="mn-nav" aria-label="Main">
       <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
-        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
+        <li><a class="mn-a" href="ballet-101.html">Ballet 101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
+        <li><a class="mn-a" href="evening.html">Your evening with Giselle <span class="mn-sub">· Before the curtain and after</span></a></li>
       </ul>
       <h3 class="mn-h">Scenes</h3>
       <ul>
-        <li><a class="mn-a" href="theatre.html#scene-1">Act&nbsp;I <span class="mn-sub">· The&nbsp;village</span></a></li>
-        <li><a class="mn-a" href="theatre.html#scene-8">Act&nbsp;II <span class="mn-sub">· The&nbsp;forest</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-1">Act I <span class="mn-sub">· The&nbsp;village</span></a></li>
+        <li><a class="mn-a" href="theatre.html#scene-8">Act II <span class="mn-sub">· The&nbsp;forest</span></a></li>
+        <li><a class="mn-a" href="gestures.html">One gesture, two centuries <span class="mn-sub">· Read the mime</span></a></li>
+        <li><a class="mn-a" href="wilis.html">Anatomy of a Wili <span class="mn-sub">· The corps, costume and dawn</span></a></li>
       </ul>
       <h3 class="mn-h">The&nbsp;Score</h3>
       <ul>
         <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
         <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
       </ul>
       <h3 class="mn-h">1841&nbsp;Premiere</h3>
       <ul>
-        <li><a class="mn-a" href="walk.html#hall">Salle Le&nbsp;Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
-        <li><a class="mn-a" href="auditorium.html">Auditorium &amp;&nbsp;Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">Auditorium &amp; Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
         <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
-        <li><a class="mn-a" href="walk.html#rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
       </ul>
       <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
       <ul>
-        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today in&nbsp;one&nbsp;turn</span></a></li>
-        <li><a class="mn-a" href="through-the-veil.html">Through the&nbsp;Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
-        <li><a class="mn-a" href="giselles.html">The&nbsp;Giselles <span class="mn-sub">· Dancers who shaped&nbsp;Giselle</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="giselles.html">The Giselles <span class="mn-sub">· Dancers and interviews</span></a></li>
+        <li><a class="mn-a" href="lineage.html">A family tree <span class="mn-sub">· Who taught whom</span></a></li>
       </ul>
       <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
       <ul>
-        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="walk.html#archive">Essays &amp;&nbsp;Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
-        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942&nbsp;book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
+        <li><a class="mn-a" href="another.html">From the other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Essays &amp; Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942 book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
         <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
+        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
+        <li><a class="mn-a" href="table.html">The manuscript table <span class="mn-sub">· Evidence and disagreements</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -194,7 +237,7 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.22.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -207,9 +250,11 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
     <p class="tc-act" id="act">Act I</p>
     <p class="tc-sc"><span id="scene"></span><span id="count">1 of 11</span></p>
     <h1 class="tc-title" id="title" aria-live="polite">Dawn on the hill</h1>
-    <article class="tc-note" id="note"></article>
-    <button type="button" class="tc-open" id="open" aria-expanded="false">Read on</button>
+    <p class="tc-story" id="story"></p>
+    <button type="button" class="tc-open" id="open" aria-controls="note more" aria-expanded="false">Read notes</button>
+    <article class="tc-note" id="note" tabindex="-1"></article>
     <ul class="tc-more" id="more" aria-label="More notes in this scene"></ul>
+    <p class="tc-extra"><a id="text-note" href="text.html#layers-h">Read as text</a><a id="further" href="sources.html#reading-by-topic">Further reading</a><a href="gestures.html">Read the mime</a><a href="wilis.html">Anatomy of a Wili</a><a id="in-studio" href="giselles.html#rehearsal" hidden>Dancers in rehearsal</a></p>
     <div class="tc-foot">
       <p class="pt-credit" id="credit"></p>
       <p class="pt-credit" id="hint">Drag to turn round the print, scroll over it to walk in.</p>

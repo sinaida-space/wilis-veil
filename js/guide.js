@@ -1,6 +1,7 @@
 // The guidance layer of the walk: the act cards (before Act I, between the acts), a first-visit orientation in three
 // steps, the scene map in the scene bar, and the "What you see" labels on the stage.
 // Facts on the act cards come from js/more.js (Gautier's libretto as sourced there).
+import { found, remember } from './stage-uv.js';
 import { LABELS } from './labels.js';
 
 const NB = ' ';
@@ -64,13 +65,9 @@ export function initMap({ bar, titles, onJump }) {
 // Each orb opens a small card with the object's story and its sources. Only labels with a story become orbs.
 // Found orbs are kept with the scene notes' found list (js/spots.js reads the same key), and each change asks the
 // scene counter to recount.
-const FOUND = 'wv-found', orbId = (L) => `orb:${L.text}`;
-const foundSet = () => { try { return new Set(JSON.parse(localStorage.getItem(FOUND) || '[]')); } catch (e) { return new Set(); } };
+const orbId = L => `orb:${L.text}`;
 function keepOrb(L) {
-  const f = foundSet(); f.add(orbId(L));
-  try {
-    if (localStorage.getItem('wv-no-remember') !== '1') localStorage.setItem(FOUND, JSON.stringify([...f]));
-  } catch (e) { /* storage unavailable */ }
+  remember(orbId(L));
   dispatchEvent(new Event('wv-found'));
 }
 export function initLabels({ acts }) {
@@ -95,10 +92,9 @@ export function initLabels({ acts }) {
     render(i) {
       closeCard(); host.replaceChildren();
       cur = i;
-      const seen = foundSet();
       items = LABELS.filter((L) => L.story && L.scenes.includes(i)).map((L) => {
         const el = document.createElement('button');
-        el.type = 'button'; el.className = `lp lp-story${seen.has(orbId(L)) ? ' found' : ''}`; el.hidden = true;
+        el.type = 'button'; el.className = `lp lp-story${found.has(orbId(L)) ? ' found' : ''}`; el.hidden = true;
         el.setAttribute('aria-label', nb(L.text)); el.setAttribute('aria-haspopup', 'dialog'); el.setAttribute('aria-expanded', 'false');
         el.addEventListener('click', () => { if (!card.hidden && from === el) closeCard(); else openStory(L, el); });
         host.append(el);
@@ -257,13 +253,12 @@ export function initGuide({ coarse, chip, mapEl, onDone }) {
     get busy() { return !card.hidden || at >= 0; },
     // A step of the walk while a card is up: an act card closes; the orientation keeps the walk still.
     onStep() { if (!card.hidden && cardAct >= 0) { closeCard(); return true; } return at >= 0 || !card.hidden; },
-    // settled: the curtain's dust has landed (js/peletier.js through window.__world.dustSettle); 6 s at most.
-    tick(here, i, now, calm, settled) {
+    tick(here, i, now, calm) {
       // The tour waits while a page lies over the walk (programme, versions, reader, lightbox), so it never covers one.
-      if (!here || this.busy || document.querySelector('.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .rd:not([hidden]), .lightbox:not([hidden])')) { restSince = -1; return; }
+      if (!here || this.busy || document.querySelector('.pg:not([hidden]), .vs:not([hidden]), .lc:not([hidden]), .lightbox:not([hidden])')) { restSince = -1; return; }
       if (restSince < 0) restSince = now;
       const t = now - restSince;
-      if (!(t > 6 || (settled && t > (calm ? 0.2 : 0.8)))) return;
+      if (t <= (calm ? 0.2 : 0.8)) return;
       if (want || !store.get('wv-guide')) { want = false; orient(); }
     },
     place,

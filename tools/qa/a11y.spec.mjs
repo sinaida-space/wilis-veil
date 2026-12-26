@@ -1,6 +1,7 @@
 // Accessibility, progressive enhancement, reduced-motion, high-contrast, keyboard and privacy control checks.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { exhibitionPages } from '../site.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -15,15 +16,17 @@ const AXE_PAGES = [
   'index.html',
   'privacy.html',
   'sources.html',
+  'giselles.html',
   'text.html',
   'ballet-101.html',
   'versions.html',
   'through-the-veil.html',
   'another.html',
   'gramophone.html',
+  ...exhibitionPages(),
 ];
 
-const PHONE_AXE_PAGES = new Set(['index.html', 'ballet-101.html', 'privacy.html', 'text.html', 'through-the-veil.html']);
+const PHONE_AXE_PAGES = new Set(['index.html', 'giselles.html', 'versions.html', 'gramophone.html', 'sources.html', 'ballet-101.html', 'privacy.html', 'text.html', 'through-the-veil.html']);
 
 for (const file of AXE_PAGES) {
   test(`axe WCAG 2.1 A/AA has no critical or serious violations on ${file}`, async ({ page }, info) => {
@@ -41,7 +44,7 @@ for (const file of AXE_PAGES) {
   });
 }
 
-test('first-visit entry gate has no critical or serious axe violations', async ({ browser }, info) => {
+test('first-visit gate passes axe and accepts a keyboard choice', async ({ browser }, info) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto('ballet-101.html', { waitUntil: 'load' });
@@ -54,6 +57,19 @@ test('first-visit entry gate has no critical or serious axe violations', async (
     severe.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s) — ${v.help}`),
     `entry gate (${info.project.name}) severe axe violations`
   ).toEqual([]);
+  const gate = page.locator('#gate');
+  const silence = gate.getByRole('button', { name: /^Silence/ });
+  if (info.project.name === 'desktop') {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect(gate.getByRole('button', { name: /^Sound/ })).toBeInViewport({ ratio: 1 });
+    await expect(silence).toBeInViewport({ ratio: 1 });
+  }
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(silence).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#gate')).toBeHidden({ timeout: 12_000 });
+  expect(await page.evaluate(() => localStorage.getItem('wv-sound'))).toBe('off');
   await context.close();
 });
 

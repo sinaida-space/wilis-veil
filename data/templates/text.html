@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="js/in-shell.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text version · Wili’s Veil</title>
+<meta name="description" content="The Wili’s Veil guide to Giselle as plain text: the story scene by scene, the 1841 premiere, the versions and the sources.">
+<meta name="author" content="Sinaida Krivchenko">
+<link rel="author" href="https://sinaida.eu">
+<!-- Public base URL: change it here, in robots.txt and in sitemap.xml. -->
+<link rel="canonical" href="https://wilis-veil.sinaida.eu/text.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sinaida.eu">
+<meta property="og:title" content="Text version · Wili’s Veil">
+<meta property="og:description" content="The Wili’s Veil guide to Giselle as plain text: the story scene by scene, the 1841 premiere, the versions and the sources.">
+<meta property="og:url" content="https://wilis-veil.sinaida.eu/text.html">
+<meta property="og:image" content="https://wilis-veil.sinaida.eu/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
+<style>
+/* On a page this long a late typeface swap can move a bookmark by several screens. */
+@font-face { font-family: "Inter Text"; src: url("fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: optional; }
+:root { --font: "Inter Text", system-ui, sans-serif; }
+.doc h3 { font-size: 22px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
+.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li a, .doc dd a { text-underline-offset: 3px; }
+.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
+.doc p.note { color: var(--silver); font-size: 16px; }
+.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+
+/* Text version: wider measure for reading, skip links, contents, print */
+.doc-main.txt { max-width: 46rem; overflow-wrap: anywhere; padding-top: calc(var(--bl) * 6); }
+.doc .txt-ref { color: var(--silver); font-size: 15px; }
+.doc h2.sec { font-size: 28px; line-height: 34px; margin-top: calc(var(--bl) * 9); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.4); }
+.doc h4 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--silver); margin: calc(var(--bl) * 2.5) 0 calc(var(--bl) * 0.5); }
+.doc h5 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 0.5); }
+/* Allow space for the site bar and, on narrow screens, the return link. */
+html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset) + 56px); }
+@media (max-width: 600px) { html { --txt-offset: 0px; } }
+.txt-chapters [id]:target { box-shadow: -9px 0 var(--ink), -11px 0 var(--paper); }
+.doc-main.txt h1 { margin-bottom: calc(var(--bl) * 4); }
+.doc .lede-t { font-size: 20px; line-height: 31px; margin-bottom: calc(var(--bl) * 3); }
+.doc .txt-jumps { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 15px; line-height: 22px; }
+.txt-jumps a { padding-block: 11px; }
+.txt-exhibitions summary { cursor: pointer; font-size: 16px; padding: 10px 0; }
+.doc .kicker { font-size: inherit; line-height: inherit; color: var(--silver); margin: 0 0 calc(var(--bl) * 0.5); font-weight: 600; }
+.doc blockquote { margin: 0 0 calc(var(--bl) * 2); padding-left: 16px; border-left: 2px solid var(--silver); max-width: 62ch; }
+.doc blockquote p { margin-bottom: calc(var(--bl) * 1); }
+.doc dl { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
+.doc dt { font-weight: 700; font-size: 16px; line-height: 25px; margin-top: calc(var(--bl) * 1.5); }
+.doc dd { margin: 0; font-size: 18px; line-height: 29px; color: #dedbd5; }
+.doc figure { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
+.doc figure img { display: block; max-width: min(100%, 360px); height: auto; }
+.doc figcaption { font-size: 14px; line-height: 22px; color: var(--silver); margin-top: 6px; }
+.toc { margin: 32px 0; max-width: 62ch; }
+.doc .toc h2 { font-size: 18px; line-height: 29px; color: var(--silver); margin: 0 0 12px; }
+.doc .toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
+.doc .toc li { margin: 0; font-size: 16px; line-height: 23px; }
+.toc > ol > li { position: relative; border-top: 1px solid rgba(207, 204, 197, 0.22); }
+.toc a { display: block; padding: 10px 0; text-decoration: none; }
+.toc a:hover, .toc a:focus-visible, .toc a[aria-current] { text-decoration: underline; }
+.toc a[aria-current] { font-weight: 700; }
+.toc a:has(+ details) { margin-right: 44px; }
+.toc summary { position: absolute; top: 0; right: 0; width: 43px; height: 43px; cursor: pointer; display: grid; place-items: center; }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::before { content: '+'; font-size: 22px; }
+.toc details[open] summary::before { content: '−'; }
+.doc .toc ol ol { margin: 0 8px 12px 16px; }
+.toc ol ol a { color: var(--silver); font-size: 15px; padding: 7px 0; }
+.txt-return { display: flex; align-items: center; gap: 20px; position: sticky; z-index: 1; top: var(--txt-offset); background: var(--ink); font-size: 15px; }
+.txt-return a { white-space: nowrap; padding: 12px 0; text-underline-offset: 3px; }
+.txt-return span { color: var(--silver); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Keep the title first in reading order, with or without JavaScript. */
+@media screen and (min-width: 1100px) {
+  html { scroll-padding-top: calc(var(--txt-offset) + 16px); }
+  .doc-main.txt { max-width: calc(46rem + 324px); display: grid; grid-template-columns: 268px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  #text { display: contents; }
+  .txt-intro, .txt-chapters { grid-column: 2; }
+  .txt-return { display: none; }
+  .toc { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: calc(var(--txt-offset) + 16px); max-height: calc(100vh - var(--txt-offset) - 32px); overflow-y: auto; margin: 0; padding: 5px; overscroll-behavior: contain; }
+}
+.skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
+.skip:focus { transform: none; }
+.doc .skip { z-index: 21; }
+.doc .skips { margin: 0; }
+.doc a:focus-visible, .toc summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.skip:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
+.doc .quiet { color: var(--silver); font-size: 15px; line-height: 24px; }
+@media print {
+  /* main.css hides everything except the interactive programme when printing. */
+  body.doc > #main.txt { display: block !important; }
+  .toc, .txt-return, .txt-exhibitions, .doc .txt-jumps { display: none; }
+  html:has(body.doc), body.doc { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+  #main, #main * { color: #000 !important; filter: none; box-shadow: none; }
+  .doc-main, .doc-main.txt { max-width: none; margin: 0; padding: 0; }
+  .doc-main.txt h1 { font-size: 40px; }
+  .doc h2.sec { border-top: 0; margin-top: 0; }
+  .txt-chapters section + section { break-before: page; }
+  .doc h2, .doc h3, .doc h4, .doc h5 { break-after: avoid; }
+  .doc figure, .doc blockquote { break-inside: avoid; }
+  .doc ul.src a::after { content: " (" attr(href) ")"; word-break: break-all; font-size: 12px; }
+}
+</style>
+<link rel="stylesheet" href="css/chrome.css">
+<noscript><style>.wv-lily, #menu-open { display: none; }</style></noscript>
+<meta name="wv-ambient" content="silence">
+</head>
+<body class="doc">
+<svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.16 0 0 0 1.064" result="grain"/>
+    <feComposite in="SourceGraphic" in2="grain" operator="in" result="grained"/>
+    <feGaussianBlur in="grained" stdDeviation="0.3" result="soft"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="spread"/>
+    <feFlood flood-color="#dce4ee" flood-opacity="0.036"/>
+    <feComposite in2="spread" operator="in" result="halo"/>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+<p class="skips"><a class="skip" href="#ballet-101">Skip to the text</a><a class="skip" href="#toc">Skip to contents</a></p>
+<header class="wv-top">
+  <div class="wv-brand-row"><button type="button" class="wv-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="wv-home" href="index.html">Wili’s&#8202;Veil</a></div>
+  <div class="wv-r"><button id="menu-open" class="wv-menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false">Menu</button></div>
+</header>
+<div id="menu" class="mn" role="dialog" aria-modal="true" aria-labelledby="mn-title" hidden>
+  <div class="mn-sheet">
+    <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
+    <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
+    <nav class="mn-nav" aria-label="Main"></nav>
+    <div class="mn-side">
+      <h3>Read</h3>
+      <ul class="mn-links">
+        <li><a href="text.html" aria-current="page">Text version</a></li>
+        <li><a href="sources.html">Sources</a></li>
+        <li><a href="sources.html#made">How it&nbsp;is&nbsp;made</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Contact&nbsp;↗</a></li>
+      </ul>
+    </div>
+    <footer class="mn-foot">
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
+      <p>© 2026 Sinaida Krivchenko</p>
+      <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
+    </footer>
+  </div>
+</div>
+<main class="doc-main txt" id="main">
+  <div class="txt-intro">
+    <h1 class="print">Text version</h1>
+    <p class="lede-t">Read <i>Giselle</i> scene by scene, visit the theatre of 1841 and see how later dancers changed the ballet.</p>
+    <p class="txt-jumps"><a href="downloads/giselle.html" download>Download the illustrated edition for offline reading or print ↓</a></p>
+    <details class="txt-exhibitions"><summary>Read the eight exhibitions</summary>
+      <p class="txt-jumps"><a href="evening.html#before">Before the curtain</a><a href="gestures.html">One gesture, two centuries</a><a href="wilis.html">Anatomy of a Wili</a><a href="scorebook.html">The record sleeve</a><a href="premiere.html">A night in 1841</a><a href="lineage.html">A family tree</a><a href="perspectives.html">Ways of seeing</a><a href="table.html">The manuscript table</a></p>
+    </details>
+    <p class="txt-jumps"><a href="#ballet-101">Ballet&nbsp;101</a><a href="#act1">Act&nbsp;I</a><a href="#act2">Act&nbsp;II</a><a href="#versions">Versions</a><a href="sources.html">Sources</a></p>
+  </div>
+  <div id="text"><!-- built by tools/build-text.mjs --><!-- end of built text --></div>
+</main>
+<footer class="wv-foot">
+  <div class="wv-foot-grid">
+    <div>
+      <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+      <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
+      <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.26.01</span></p>
+    </div>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
+    <div><h2>Contact</h2>
+      <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
+      <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+      <p><a href="https://github.com/sinaida-space/wilis-veil/issues" target="_blank" rel="noopener">Open an&nbsp;issue on&nbsp;GitHub&nbsp;↗</a></p>
+      <p class="wv-ver">No&nbsp;first-party cookies, no&nbsp;tracking.</p>
+    </div>
+  </div>
+  <div class="wv-legal">
+    <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+  </div>
+</footer>
+<script type="module" src="js/text.js"></script>
+<script type="module" src="js/wings.js"></script>
+<script type="module" src="js/ambient.js"></script>
+<script type="module" src="js/eggs.js"></script>
+</body>
+</html>

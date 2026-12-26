@@ -1,33 +1,19 @@
-// The album around the walk: the quiet hint, the station ribbon, and the cards
+// The album around the walk: the quiet hint and the cards
 // at each station, set as plates of a Swiss magazine page on a fixed grid (print, rule, caption).
 import { ARCHIVE } from './archive.js';
-import { TITLES } from './programme.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-let cards = [], marks = [], bead = null, hint = null, hintUsed = false, stations = [];
+let cards = [];
 
-export function initWalk({ list, anchors, go }) {
-  stations = list;
-  hint = $('hint');
+export function initWalk(list) {
+  const hint = $('hint');
+  let hintUsed = false;
   const markHint = () => { if (!hintUsed && document.body.classList.contains('in-forest')) { hintUsed = true; hint.classList.add('used'); } };
   addEventListener('wheel', markHint, { passive: true });
   addEventListener('touchmove', markHint, { passive: true });
   addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) markHint(); });
-
-  // The ribbon: one mark per station along the walk; click a mark to go there.
-  const rib = $('ribbon'), ol = rib.querySelector('ol');
-  list.forEach((p, i) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `${i < 7 ? 'Act I' : 'Act II'}: ${TITLES[i]}`);
-    li.style.top = `${p * 100}%`;
-    if (i === 7) li.classList.add('act2');
-    b.addEventListener('click', () => go(p));
-    li.append(b); ol.append(li); marks.push(b);
-  });
-  bead = rib.querySelector('.bead');
 
   // The plates: per station one block on the grid, the main print with its rule and caption, the
   // smaller prints in a row under it. Built once, hidden until their station; images load when it is first reached.
@@ -94,19 +80,11 @@ function load(c) {
   }
 }
 
-// Every frame: fade in the plate of the station you stand at. Plates sit on the page grid, not in the scene.
-// show: when given, the plate opens only on request (the glowing point in the scene), not on arrival.
-export function frameWalk({ prog, active, still, night, show }) {
-  if (!hint) return;
-  document.body.classList.toggle('walking', active);
-  document.body.classList.toggle('night', night);
-  bead.style.top = `${prog * 100}%`;
-  let near = 0;
-  stations.forEach((p, i) => { if (Math.abs(p - prog) < Math.abs(stations[near] - prog)) near = i; });
-  marks.forEach((b, i) => { if (i === near) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+// Fade in a print when the visitor opens it at a station.
+export function frameWalk(prog, show) {
   for (const c of cards) {
     if (!c.els.length) continue;
-    const target = (show ?? active) && !still ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
+    const target = show ? 1 - sm(0.004, 0.014, Math.abs(prog - c.p)) : 0;
     c.a += (target - c.a) * (target < c.a ? 0.25 : 0.12);   // leave quickly, arrive gently
     if (c.a < 0.01) { if (!c.set.hidden) c.set.hidden = true; continue; }
     if (!c.loaded) load(c);

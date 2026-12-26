@@ -18,7 +18,7 @@ const title = document.querySelector('.b101-title');
 const toc = document.querySelector('.b101-toc');
 const tocItems = toc ? [...toc.querySelectorAll('li')] : [];
 const top = document.querySelector('.wv-top');
-const foot = document.querySelector('.wv-foot');
+const foot = document.querySelector('.study-reader, .wv-foot');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 860px), (orientation: portrait)');
 const light = () => { try { return localStorage.getItem('wv-graphics') === 'light'; } catch (e) { return false; } };
@@ -28,7 +28,7 @@ const smooth = (v) => v * v * (3 - 2 * v);
 // The hall loads only on a page that has one (From the other side shares this script without it).
 let pel = null;
 if (pelRoot) {
-  try { const { initPeletier } = await import('./peletier.js'); pel = initPeletier({ isLight: light, isReduced: () => reduce.matches, onRoom() {}, onVisit() {}, onBook() {}, tour: true }); } catch (e) { pel = null; }
+  try { const { initPeletier } = await import('./peletier.js'); pel = initPeletier({ isLight: light, isReduced: () => reduce.matches, tour: true }); } catch (e) { pel = null; }
 }
 
 // The step nearest the band is the one on stage: its room is lit.
@@ -398,6 +398,7 @@ const jump = (e) => {
   const y = b.el.getBoundingClientRect().top + scrollY - b.stick + 2;
   scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
   history.replaceState(null, '', a.getAttribute('href'));
+  dispatchEvent(new Event('wv-address'));
   const h = b.el.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 };
 if (toc) toc.addEventListener('click', jump);
@@ -434,13 +435,24 @@ fields.forEach((d) => d.addEventListener('toggle', () => {
   if (!d.open && !fields.some((f) => f.open)) setTimeout(() => { const r = d.parentElement.getBoundingClientRect(); if (r.top < 80 || r.top > innerHeight - 120) d.parentElement.scrollIntoView({ block: 'center' }); }, 120);
   if (quiet) { quiet--; return; }
   const h = '#' + d.parentElement.id;
-  if (d.open) { if (location.hash !== h) history.pushState({ field: 1 }, '', h); bring(d.parentElement, true); }
+  if (d.open) {
+    if (location.hash !== h) { history.pushState({ field: 1 }, '', h); dispatchEvent(new Event('wv-address')); }
+    bring(d.parentElement, true);
+  }
   else if (location.hash === h && !fields.some((f) => f.open)) {
-    if (history.state && history.state.field) history.back(); else history.replaceState(null, '', location.pathname + location.search);
+    if (history.state && history.state.field) history.back();
+    else { history.replaceState(null, '', location.pathname + location.search); dispatchEvent(new Event('wv-address')); }
   }
 }));
 addEventListener('popstate', follow);
-if (fields.length) { history.scrollRestoration = 'manual'; if (location.hash) addEventListener('load', follow); }   // the fields place the page themselves
+if (fields.length) {
+  history.scrollRestoration = 'manual';
+  // The asynchronous house import can finish after the load event.
+  if (location.hash) {
+    if (document.readyState === 'complete') follow();
+    else addEventListener('load', follow, { once: true });
+  }
+}
 
 // A sentence never runs from one column of a field's text into the next.
 import('./dither.js').catch(() => {});

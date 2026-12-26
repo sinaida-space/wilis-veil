@@ -11,7 +11,8 @@
   padding: 0;
   background: #000000;
   color: var(--paper, #cfccc5);
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   isolation: isolate;
   cursor: grab;
   transition: background-color 650ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)),
@@ -86,8 +87,9 @@
 
 /* 12-column Swiss editorial grid matching #ov (.gx[data-v="a"]) */
 .gate.gate-veil .gate-in {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
   z-index: 3;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -95,6 +97,14 @@
   column-gap: 24px;
   padding: calc(44px + env(safe-area-inset-top)) clamp(24px, 3vw, 48px) calc(24px + env(safe-area-inset-bottom));
   pointer-events: none;
+}
+
+/* The canvas spans the viewport for the transition. At rest the print
+   occupies its own part of the grid, clear of the type and the buttons. */
+.gate-plate {
+  grid-column: 3 / 7;
+  grid-row: 1 / 5;
+  max-height: 84svh;
 }
 
 /* Vertical spine title: exact match to .gx[data-v="a"] .gx-word with interactive smoke + magnetic hover */
@@ -111,6 +121,7 @@
   font-size: min(calc((100dvh - 110px) / 3.9), 20vw);
   line-height: 0.78;
   font-weight: 800;
+  font-variation-settings: "opsz" 32;
   letter-spacing: -0.055em;
   color: var(--paper, #cfccc5);
   pointer-events: auto;
@@ -198,14 +209,7 @@
   background: none;
 }
 
-.gate.gate-veil .seg input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.gate.gate-veil .seg label {
+.gate.gate-veil .seg button {
   all: unset;
   box-sizing: border-box;
   display: flex;
@@ -225,18 +229,14 @@
               border-color 280ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
 }
 
-.gate.gate-veil .seg label::before {
-  display: none;
-}
-
-.gate.gate-veil .seg label b {
+.gate.gate-veil .seg button b {
   font-size: 20px;
   line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.gate.gate-veil .seg label span {
+.gate.gate-veil .seg button span {
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
@@ -244,19 +244,19 @@
   transition: color 280ms ease;
 }
 
-.gate.gate-veil .seg label:hover,
-.gate.gate-veil .seg input:focus-visible + label {
+.gate.gate-veil .seg button:hover,
+.gate.gate-veil .seg button:focus-visible {
   background: var(--paper, #cfccc5);
   color: #000000;
   border-color: var(--paper, #cfccc5);
 }
 
-.gate.gate-veil .seg label:hover span,
-.gate.gate-veil .seg input:focus-visible + label span {
+.gate.gate-veil .seg button:hover span,
+.gate.gate-veil .seg button:focus-visible span {
   color: rgba(0, 0, 0, 0.72);
 }
 
-.gate.gate-veil .seg input:focus-visible + label {
+.gate.gate-veil .seg button:focus-visible {
   outline: 2px solid var(--paper, #cfccc5);
   outline-offset: 4px;
 }
@@ -284,15 +284,6 @@
   background: var(--paper, #cfccc5);
   color: #000000;
   border-color: var(--paper, #cfccc5);
-}
-
-/* Keep #go in DOM for keyboard & smoke tests */
-.gate.gate-veil .gate-go {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 /* Clean single-column footer spanning the exact full width of both buttons above */
@@ -330,9 +321,9 @@
   padding: 0;
   width: 100%;
   max-width: none;
-  font-size: 11px;
-  line-height: 15px;
-  color: rgba(162, 159, 153, 0.72);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--silver, #a29f99);
   text-wrap: normal;
 }
 
@@ -366,6 +357,12 @@
   pointer-events: none;
 }
 
+@media (min-width: 781px) and (max-height: 640px) {
+  .gate.gate-veil .gate-title { align-self: start; }
+  .gate.gate-veil .gate-in { padding-top: calc(20px + env(safe-area-inset-top)); }
+  .gate.gate-veil .gate-welcome { padding: 0 0 16px; }
+}
+
 /* Mobile / Portrait */
 @media (max-width: 780px), (orientation: portrait) and (max-width: 900px) {
   .gate.gate-veil .gate-in {
@@ -393,6 +390,12 @@
     max-width: none;
   }
 
+  .gate-plate {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: min(45vw, 22svh);
+  }
+
   .gate.gate-veil .gate-line {
     font-size: 22px;
     line-height: 1.2;
@@ -404,7 +407,7 @@
     margin-bottom: 16px;
   }
 
-  .gate.gate-veil .seg label {
+  .gate.gate-veil .seg button {
     min-height: 78px;
     padding: 12px;
   }
@@ -413,6 +416,27 @@
     grid-column: 1;
     grid-row: 5;
   }
+}
+
+@media (max-width: 780px) and (max-height: 760px), (max-width: 350px) {
+  .gate.gate-veil .gate-in { grid-template-rows: auto auto 1fr auto auto auto; }
+  .gate.gate-veil .gate-welcome { display: contents; }
+  .gate.gate-veil .gate-line { grid-column: 1; grid-row: 2; }
+  .gate.gate-veil .gate-about { grid-row: 5; margin: 0 0 16px; }
+  .gate.gate-veil .gate-foot { grid-row: 6; }
+}
+
+/* Keep both entry choices above the supporting copy on short screens. */
+@media (max-width: 780px) and (max-height: 500px) and (orientation: landscape) {
+  .gate.gate-veil .gate-in { grid-template-rows: repeat(6, auto); padding: calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)); }
+  .gate.gate-veil .gate-title { font-size: min(10vw, 48px); margin-bottom: 6px; }
+  .gate.gate-veil .gate-welcome { display: contents; }
+  .gate.gate-veil .gate-line { grid-row: 2; font-size: 18px; max-width: none; }
+  .gate.gate-veil .choice { grid-row: 3; margin: 8px 0 0; padding-top: 4px; }
+  .gate.gate-veil .choice legend { margin-bottom: 4px; }
+  .gate.gate-veil .seg button { min-height: 62px; padding: 8px; gap: 4px; }
+  .gate-plate { grid-row: 4; min-height: 40svh; }
+  .gate.gate-veil .gate-about { margin: 16px 0; }
 }
 
 /* ---------- Smooth #ov Open/Close Fade (Fixes 0 ms snap-cut) ---------- */
@@ -457,7 +481,18 @@ iframe.nv-page.wv-tr-light.wv-out { opacity: 0; }
   .wv-breath { display: none !important; }
   .nv-ov { transition: none !important; }
   iframe.nv-page.wv-tr-light { transition: none !important; opacity: 1 !important; }
+  .gate.gate-veil { cursor: auto; }
+  .gate.gate-veil canvas.veil-cv,
   .gate.gate-veil,
   .gate.gate-veil.veil-fade,
   .gate.gate-veil.veil-skip-out { transition-duration: 0.01s; }
+}
+
+.gate-veil:not(.gl-ready) .gate-drag { display: none; }
+@media (max-width: 310px) {
+  .gate.gate-veil .seg { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gate.gate-veil .seg button { gap: 4px; min-height: 64px; }
+  .gate.gate-veil .gate-title { font-size: 15vw; }
+  .gate.gate-veil .gate-line { font-size: 20px; }
+  .gate.gate-veil .gate-foot { overflow-wrap: anywhere; }
 }

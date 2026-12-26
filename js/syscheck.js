@@ -49,8 +49,8 @@ void main() {
   outColor = vec4(accum / max(total, 0.0001), 1.0);
 }`;
 
-  const readStore = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } };
-  const writeStore = (s, k, v) => { try { s.setItem(k, v); } catch (e) { /* storage unavailable */ } };
+  const readStore = (s, k) => { try { return window[s].getItem(k); } catch (e) { return null; } };
+  const writeStore = (s, k, v) => { try { window[s].setItem(k, v); } catch (e) { /* storage unavailable */ } };
   const isReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   let currentTier = 'balanced';
@@ -61,8 +61,8 @@ void main() {
     if (!VALID_TIERS.has(tier)) return currentTier;
     currentTier = tier;
     if (persist) {
-      writeStore(sessionStorage, STORAGE_KEY, tier);
-      writeStore(localStorage, LEGACY_GFX_KEY, tier === 'light' ? 'light' : 'full');
+      writeStore('sessionStorage', STORAGE_KEY, tier);
+      writeStore('localStorage', LEGACY_GFX_KEY, tier === 'light' ? 'light' : 'full');
     }
     const root = document.documentElement;
     if (root) {
@@ -76,10 +76,10 @@ void main() {
   }
 
   function initialTier() {
-    const cached = readStore(sessionStorage, STORAGE_KEY);
+    const cached = readStore('sessionStorage', STORAGE_KEY);
     if (VALID_TIERS.has(cached)) return cached;
     if (isReducedMotion()) return 'light';
-    if (readStore(localStorage, LEGACY_GFX_KEY) === 'light') return 'light';
+    if (readStore('localStorage', LEGACY_GFX_KEY) === 'light') return 'light';
     const cores = navigator.hardwareConcurrency || 4;
     const mem = typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : null;
     if (cores < 4 || (mem !== null && mem < 4)) return 'light';
@@ -263,13 +263,32 @@ void main() {
     return { tier, reducedMotion: false, reason };
   }
 
+  // Two consecutive slow windows while a drawing is actually moving. No extra animation
+  // loop, no timings leave this tab, and an explicit choice always takes precedence.
+  let last = 0, frames = 0, slow = 0, badWindows = 0;
+  function sampleFrame(now) {
+    if (manualOverride || currentTier === 'light' || pendingDetect) return;
+    const dt = now - last;
+    last = now;
+    if (dt < 4 || dt > 200 || document.hidden) { frames = slow = badWindows = 0; return; }
+    if (dt > 38) slow++;
+    if (++frames < 36) return;
+    badWindows = slow >= 24 ? badWindows + 1 : 0;
+    frames = slow = 0;
+    if (badWindows < 2) return;
+    badWindows = 0;
+    // Keep an automatic downgrade local to this tab. The next visit can probe afresh.
+    writeStore('sessionStorage', STORAGE_KEY, 'light');
+    applyTier('light', { emit: true });
+  }
   const WV_SYS = {
+    sampleFrame,
     detect() {
       const reducedMotion = isReducedMotion();
       if (manualOverride) {
         return Promise.resolve({ tier: currentTier, reducedMotion, reason: 'manual' });
       }
-      const cached = readStore(sessionStorage, STORAGE_KEY);
+      const cached = readStore('sessionStorage', STORAGE_KEY);
       if (VALID_TIERS.has(cached)) {
         applyTier(cached, { persist: false, emit: false });
         return Promise.resolve({ tier: cached, reducedMotion, reason: 'cached' });

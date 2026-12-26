@@ -1,7 +1,14 @@
 /* Wili's Veil design tokens: the single source for colour, type, spacing and the grid. css/main.css imports this
    file; DESIGN-SYSTEM.md explains each value. After Hofmann's Giselle poster (1959): black ground, light grotesque. */
+/* Local subsets for the scripts in titles and names. The browser only requests the ranges it needs. */
+@font-face { font-family: "WV Cyrillic"; src: url("../fonts/NotoSans-Cyrillic.woff2") format("woff2"); unicode-range: U+0400-04FF; font-display: swap; }
+@font-face { font-family: "WV Hebrew"; src: url("../fonts/NotoSans-Hebrew.woff2") format("woff2"); unicode-range: U+0590-05FF; font-display: swap; }
+@font-face { font-family: "WV JP"; src: url("../fonts/NotoSans-JP.woff2") format("woff2"); unicode-range: U+3000-30FF,U+4E00-9FFF; font-display: swap; }
+@font-face { font-family: "WV KR"; src: url("../fonts/NotoSans-KR.woff2") format("woff2"); unicode-range: U+3000-303F,U+AC00-D7AF; font-display: swap; }
+@font-face { font-family: "WV TC"; src: url("../fonts/NotoSans-TC.woff2") format("woff2"); unicode-range: U+3000-303F,U+4E00-9FFF; font-display: swap; }
+@font-face { font-family: "WV SC"; src: url("../fonts/NotoSans-SC.woff2") format("woff2"); unicode-range: U+3000-303F,U+4E00-9FFF; font-display: swap; }
 :root {
-  --font: "Inter", system-ui, sans-serif;   /* the one font switch */
+  --font: "Inter", system-ui, "WV Cyrillic", "WV Hebrew", "WV JP", "WV KR", "WV TC", "WV SC", sans-serif;   /* the one font switch */
   --ink: #000;
   --paper: #cfccc5;
   --silver: #a29f99;

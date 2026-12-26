@@ -2,7 +2,6 @@
 // Giselle for Basel. One huge year per moment, the facts in a narrow column beside it, the years down the edge. Moving
 // on, only the figures that change roll over, like a counter, and the column sets itself line by line. The room's
 // column steps aside while the poster is up. Every line is stated by the text it links to.
-import { createBeams } from './beams.js';
 
 const L = (t, u) => ({ t, u });
 const SRC = {
@@ -297,6 +296,8 @@ const reduced = () => document.documentElement.classList.contains('reduce') || m
 const first = (y) => +y.slice(0, 4);
 const kebab = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slug = (m) => `${m.year.replace(/ to /, '-')}-${kebab(m.name)}`;   // stable: the sources page links to these
+// Keep the build-time link check in sync with fromHash() below.
+export const lightingSlugs = () => build([], [], null).map(slug);
 const Y0 = 1720, Y1 = 2027;
 
 function build(spreads, media, opening) {
@@ -330,16 +331,10 @@ function text(m) {
     + `${m.watch ? `<li><a href="${esc(m.watch.u)}" target="_blank" rel="noopener">Watch: ${esc(m.watch.t)}&nbsp;↗</a></li>` : ''}</ul>`;
 }
 
-let started = false;
-async function init() {
-  const panel = document.getElementById('pel-backstage'), root = panel && panel.closest('.pel');
-  if (!panel) {   // other modules read LIGHT before the theatre is built: wait for the room to exist
-    const mo = new MutationObserver(() => { if (document.getElementById('pel-backstage')) { mo.disconnect(); init(); } });
-    mo.observe(document.body, { childList: true, subtree: true });
-    return;
-  }
-  if (started) return;
-  started = true;
+// Only the walk builds this room. Importing the source notes has no page effects.
+export async function initLighting(panel) {
+  const root = panel.closest('.pel');
+  const { createBeams } = await import('./beams.js');
   let spreads = [], media = [], opening = null;
   try {
     const [sec, med] = await Promise.all([import('./sections.js'), import('./media.js')]);
@@ -364,8 +359,7 @@ async function init() {
   const yearEl = $('.ltp-year'), mid = $('.ltp-mid'), col = $('.ltp-col'), mark = $('.ltp-mark');
   const ticks = [...P.querySelectorAll('.ltp-track button')];
   const eras = [...P.querySelectorAll('.ltp-eras button')];
-  for (const m of M) for (const f of m.figs || []) { const im = new Image(); im.decoding = 'async'; im.src = f.src; }   // every figure ready before it is needed
-  let cur = -1, busy = 0, depth = 0, quiet = false;
+  let cur = -1, busy = 0, depth = 0;
 
   // the year as an odometer: every changed figure rolls through the digits between the old year and the new one,
   // all at once, the way a counter turns
@@ -415,34 +409,29 @@ async function init() {
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
     beams.set(m.year, m.level);
     busy = performance.now() + (still ? 0 : 160);
-    if (push) { depth++; history.pushState({ wv: 'bs', i, d: depth }, '', `#backstage/${slug(m)}`); }
+    if (push) { depth++; history.pushState({ ...history.state, wv: 'bs', d: depth }, '', `#backstage/${slug(m)}`); dispatchEvent(new Event('wv-address')); }
   }
   const step = (d) => { if (performance.now() >= busy) show(Math.max(0, Math.min(n - 1, cur + d)), true); };
   const fromHash = () => { const k = M.findIndex((m) => `#backstage/${slug(m)}` === decodeURIComponent(location.hash)); return k < 0 ? 0 : k; };
   // the room opens straight into the timeline; its own column steps aside
   function open() {
     P.hidden = false; panel.classList.add('lt-away'); cur = -1; beams.start();
-    const st = history.state;
-    if (st && st.wv === 'bs') { depth = st.d; show(st.i); }
-    else { const i = fromHash(); depth = 0; show(i); depth = 1; history.pushState({ wv: 'bs', i, d: 1 }, '', `#backstage/${slug(M[i])}`); }
+    followMoment();
     P.focus({ preventScroll: true });
   }
   function close() {
     P.hidden = true; panel.classList.remove('lt-away'); cur = -1; beams.stop();
     dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: null } }));
-    const st = history.state;
-    if (st && st.wv === 'bs' && !quiet) { quiet = true; history.go(-st.d); }   // leaving by the site's own button unwinds the moments
     depth = 0;
   }
   const leave = () => root && root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  addEventListener('popstate', (e) => {
-    if (quiet) { quiet = false; return; }
-    const st = e.state;
-    if (st && st.wv === 'bs') {
-      if (P.hidden) { const b = document.querySelector('button[data-room="backstage"]:not(.pel-tag)'); if (b) b.click(); return; }
-      depth = st.d; show(st.i);
-    } else if (!P.hidden) { quiet = true; leave(); quiet = false; }
-  });
+  // The walk handles entering and leaving the room. Only a new choice adds a moment.
+  function followMoment() {
+    if (P.hidden || !/^#backstage(?:\/|$)/.test(location.hash)) return;
+    depth = history.state?.wv === 'bs' ? history.state.d : 0;
+    show(fromHash());
+  }
+  addEventListener('hashchange', followMoment);
   $('.ltp-back').addEventListener('click', leave);
   ticks.forEach((b, i) => b.addEventListener('click', () => show(i, true)));
   eras.forEach((b) => b.addEventListener('click', () => show(+b.dataset.era, true)));
@@ -467,16 +456,9 @@ async function init() {
     if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);   // sideways only: up and down scroll the text
   });
-  // a link from the sources page: once the theatre is open, walk straight into Backstage
-  if (/^#backstage\//.test(location.hash) && root) {
-    const go = () => { const b = document.querySelector('button[data-room="backstage"]:not(.pel-tag)'); if (b && !root.hidden && panel.hidden) { b.click(); return true; } return false; };
-    const mo = new MutationObserver(() => { if (go()) mo.disconnect(); });
-    if (!go()) { mo.observe(root, { attributes: true, attributeFilter: ['hidden', 'data-phase'] }); setTimeout(() => mo.disconnect(), 600000); }
-  }
   const sync = () => { if (panel.hidden && !P.hidden) close(); else if (!panel.hidden && P.hidden) open(); };
   new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   sync();
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // Je suis le spectre d'une rose que tu portais hier au bal.

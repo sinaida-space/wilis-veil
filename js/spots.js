@@ -4,7 +4,8 @@
 // Positions come from acts.anchor(act, u, t): the world point the painting's splats sit on, so a point stays on its
 // object at every camera.
 
-import { STAGE_UV } from './stage-uv.js';
+import { found, notePosition, remember } from './stage-uv.js';
+import { CITATIONS } from './scene-citations.js';
 
 const DAISY_AT = { act: 0, uv: [0.55, 0.88], scenes: [1, 2] };
 const PHRASES = ['Il m’aime', 'un peu', 'beaucoup', 'passionnément', 'à la folie', 'pas du tout'];
@@ -40,19 +41,6 @@ export const UI = {
   last: (p) => `The last petal says “${p}”. And for your day:`,
 };
 
-const KEY = 'wv-found';
-let found = new Set();
-try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* storage unavailable */ }
-// Merge with what is stored: js/guide.js keeps the story orbs under the same key.
-const keep = (id) => {
-  found.add(id);
-  try {
-    if (localStorage.getItem('wv-no-remember') === '1') return;
-    JSON.parse(localStorage.getItem(KEY) || '[]').forEach((x) => found.add(x));
-    localStorage.setItem(KEY, JSON.stringify([...found]));
-  } catch (e) { /* storage unavailable */ }
-};
-
 // Two kinds of orb: what the experts say (Marian Smith's points and the interpretations, css .lp-exp) and the story
 // (libretto, history, productions). The orb carries no name; the card says who and cites the source.
 const EXPERT = (L) => L.type === 'Smith' || L.type === 'Interpretation';
@@ -82,23 +70,10 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
     else if (e.target.closest('.dz-again')) daisy(true);
   });
 
-  // References read as short citations from sources.html (fetched once, on the first card).
-  let cites = null;
-  const cite = (r) => (cites && cites[r]) || 'Source';
-  function loadCites() {
-    if (cites) return;
-    cites = {};
-    fetch('sources.html').then((x) => x.text()).then((html) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      doc.querySelectorAll('[id]').forEach((el) => { const tx = el.textContent.replace(/\s+/g, ' ').trim(); cites[el.id] = tx.length > 90 ? `${tx.slice(0, 88).replace(/\s\S*$/, '')}…` : tx; });
-      card.querySelectorAll('[data-ref]').forEach((a) => { a.textContent = cite(a.dataset.ref); });
-    }).catch(() => {});
-  }
   function openLayer(it) {
-    loadCites();
     const L = it.data;
-    keep(it.id); it.el.classList.add('found'); it.el.setAttribute('aria-expanded', 'true'); renderCount();
-    const refs = (L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">${esc(cite(r))}</a></li>`).join('');
+    remember(it.id); it.el.classList.add('found'); it.el.setAttribute('aria-expanded', 'true'); renderCount();
+    const refs = (L.refs || []).map((r) => `<li><a href="sources.html#${encodeURIComponent(r)}" data-ref="${esc(r)}">${esc(CITATIONS[r])}</a></li>`).join('');
     show(`<header><p class="lp-tag">${esc(tagOf(L))}</p><button type="button" class="lp-x">${UI.close}</button></header>
       <h2 id="lp-h" tabindex="-1">${esc(nb(L.title))}</h2><p class="lp-body">${esc(nb(L.body))}</p>
       ${L.more ? `<p class="lp-body"><a href="${esc(L.more)}">${UI.another}</a></p>` : ''}
@@ -114,7 +89,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       <h2 id="lp-h" tabindex="-1">${esc(nb(UI.daisyH))}</h2><p class="lp-body">${esc(nb(UI.daisyIntro))}</p>
       <div class="dz">${svg}</div><p class="dz-say" aria-live="polite"></p>
       <button type="button" class="dz-pull">${UI.pull}</button>`, daisyBtn);
-    keep('daisy');
+    remember('daisy');
   }
   function drawDaisy() {
     let s = '<svg viewBox="-50 -50 100 100" width="120" height="120" aria-hidden="true">';
@@ -147,9 +122,12 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
   function render(i, act) {
     scene = i; close(false);
     host.textContent = ''; items = [];
-    // The stage pictures' own anchors (js/stage-uv.js) win over the uv set on the earlier paintings.
-    const at = (L) => STAGE_UV[L.id] || L;
-    const list = layers.filter((L) => at(L).act === act + 1 && L.scenes.includes(i)).map((L) => ({ id: L.id, act, uv: (at(L).at && at(L).at[i]) || at(L).uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: EXPERT(L) }));
+    const list = [];
+    for (const L of layers) {
+      if (!L.scenes.includes(i)) continue;
+      const uv = notePosition(L, i, act);
+      if (uv) list.push({ id: L.id, act, uv, data: L, label: `${tagOf(L)}: ${L.title}`, smith: EXPERT(L) });
+    }
     const pr = print(i);
     if (pr) list.push({ id: `print-${i}`, act, uv: pr.uv, print: true, label: `${UI.openPrint}: ${pr.caption}` });
     for (const it of list) {
@@ -158,7 +136,7 @@ export function initSpots({ acts, layers, nb, esc, print, onOpen }) {
       b.setAttribute('aria-label', nb(it.label)); b.setAttribute('aria-expanded', 'false'); b.hidden = true;
       if (it.id === 'marble-cross') b.dataset.cross = '';   // three clicks on the cross open the hidden game (js/deadance.js)
       b.addEventListener('click', () => {
-        if (it.print) { keep(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
+        if (it.print) { remember(it.id); b.classList.add('found'); renderCount(); const o = pr.toggle(); b.setAttribute('aria-expanded', String(o)); return; }
         if (!card.hidden && from === b) close(); else openLayer(it);
       });
       host.append(b); it.el = b; items.push(it);

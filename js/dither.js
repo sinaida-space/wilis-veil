@@ -3,7 +3,7 @@
 // on an opened picture does it, and a second tap brings the dots back. The original image stays in the page as it
 // is (its alt text, its size, its link); the dots are a canvas laid over it and hidden from assistive technology.
 // field tiles and their opened pictures, the timeline pictures beside them, and the essay windows of the walk's Archive
-const SEL = '.bbp summary img, .bbp-body figure img, .ev-fig img, .st-fig img, .atl-fig img' + (document.getElementById('pel-archive') ? ', .vs-fig img' : '');
+const SEL = '.bbp summary img, .bbp-body figure img, .ev-fig img, .st-fig img' + (document.getElementById('pel-archive') ? ', .vs-fig img' : '');
 const PAPER = [207, 204, 197];
 // 4 × 4 Bayer matrix: the brightness each dot position needs to light up
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -92,7 +92,15 @@ addEventListener('resize', later);
 let s2 = 0;   // a layout that settles while scrolling (pictures loading above) moves the pictures: the dots follow
 addEventListener('scroll', () => { cancelAnimationFrame(s2); s2 = requestAnimationFrame(() => { for (const [img, cv] of pairs) align(img, cv); }); }, { passive: true, capture: true });
 document.addEventListener('toggle', later, true);   // a field opened: its pictures now have a size
-new MutationObserver(later).observe(document.body, { childList: true, subtree: true });   // essay windows arrive later
+// An essay can bring new prints. Changing counters and text should not repaint every image.
+function hasImage(node) {
+  return node.nodeType === 1 && (node.tagName === 'IMG' || node.querySelector('img'));
+}
+new MutationObserver(changes => {
+  for (const change of changes) {
+    if ([...change.addedNodes, ...change.removedNodes].some(hasImage)) { later(); break; }
+  }
+}).observe(document.body, { childList: true, subtree: true });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
 addEventListener('load', later);
 later();

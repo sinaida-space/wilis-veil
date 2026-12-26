@@ -200,3 +200,12 @@ body.doc:has(.ev-h1) { --cols: 0; }
 .doc .aud-notes li { margin: 0 0 6px; font-size: 14px; line-height: 21px; color: #cfccc5; }
 .doc .aud-notes li:last-child { margin-bottom: 0; }
 .doc .aud-notes b { color: var(--paper); font-weight: 600; }
+
+@media (max-width: 340px) {
+  .doc .ev { overflow-wrap: anywhere; }
+  .doc .ev-h1 { font-size: min(40px, 13vw); overflow-wrap: anywhere; }
+  .doc .ev-steps { margin-left: 0; }
+  .ev-head { width: 100%; }
+  .doc .ev-head h2 { font-size: min(28px, 8.5vw); }
+  .b101-toc a { grid-template-columns: 1.3em minmax(0, 1fr); overflow-wrap: anywhere; }
+}

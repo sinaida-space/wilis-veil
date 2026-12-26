@@ -2,3 +2,23 @@ tools/qa/node_modules/
 tools/qa/test-results/
 tools/qa/playwright-report/
 .wrangler/
+# Built by tools/build.mjs before serving or deploying.
+/downloads/giselle.bib
+/downloads/giselle.html
+/downloads/giselle.json
+/downloads/giselle.ris
+/js/search-index.json
+# Pages built from data/exhibitions/ and data/templates/.
+/evening.html
+/gestures.html
+/wilis.html
+/scorebook.html
+/premiere.html
+/lineage.html
+/perspectives.html
+/table.html
+/text.html
+/versions.html
+/giselles.html
+/sources.html
+/js/scene-citations.js

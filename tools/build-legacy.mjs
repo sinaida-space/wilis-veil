@@ -1,11 +1,9 @@
 // Builds the isolated GitHub Pages redirect, including no-script chapter entry points.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { checking, file, publish, sitePages } from './site.mjs';
 
-const root = new URL('../', import.meta.url);
-const read = (file) => readFileSync(new URL(file, root));
-const pages = execFileSync('git', ['ls-files', '*.html'], { cwd: root, encoding: 'utf8' })
-  .trim().split('\n').filter((file) => !file.includes('/') && file !== '404.html');
+const read = path => readFileSync(file(path));
+const pages = sitePages().filter(page => page !== '404.html');
 const canonical = 'https://wilis-veil.sinaida.eu';
 const outputs = new Map();
 for (const page of [...pages, '404.html']) {
@@ -66,21 +64,12 @@ outputs.set('OFL-inter.txt', read('fonts/OFL-inter.txt'));
 outputs.set('favicon.svg', read('favicon.svg'));
 outputs.set('.nojekyll', '');
 
-const check = process.argv.includes('--check');
-if (!check) mkdirSync(new URL('docs/', root), { recursive: true });
-const errors = [];
-for (const [file, content] of outputs) {
-  const url = new URL(`docs/${file}`, root);
-  if (check) {
-    try { if (!readFileSync(url).equals(Buffer.from(content))) errors.push(file); }
-    catch { errors.push(file); }
-  } else writeFileSync(url, content);
+for (const [path, content] of outputs) publish('docs/' + path, content);
+if (checking) {
+  const extra = readdirSync(file('docs/')).filter(path => !outputs.has(path));
+  if (extra.length) throw Error('Unexpected legacy files: ' + extra.join(', '));
 }
-if (check) {
-  for (const file of readdirSync(new URL('docs/', root))) if (!outputs.has(file)) errors.push(file);
-  if (errors.length) throw new Error(`Rebuild legacy redirects: ${errors.join(', ')}`);
-}
-console.log(`${check ? 'Checked' : 'Built'} ${outputs.size} isolated redirect files.`);
+if (!process.exitCode) console.log(`${checking ? 'Checked' : 'Built'} ${outputs.size} isolated redirect files.`);
 
 // Je suis le spectre d'une rose que tu portais hier au bal.
 // Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain.

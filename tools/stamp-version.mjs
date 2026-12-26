@@ -17,10 +17,12 @@ const releaseDate = dateMatch ? `20${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3
 
 writeFileSync(verPath, `${JSON.stringify({ version }, null, 2)}\n`);
 
-const pages = readdirSync(root).filter((f) => f.endsWith('.html')).sort();
+const pages = [
+  ...readdirSync(root).filter((f) => f.endsWith('.html')).sort().map((f) => join(root, f)),
+  ...readdirSync(join(root, 'data/templates')).filter((f) => f.endsWith('.html')).sort().map((f) => join(root, 'data/templates', f)),
+];
 let changed = 0;
-for (const file of pages) {
-  const full = join(root, file);
+for (const full of pages) {
   const before = readFileSync(full, 'utf8');
   const after = before.replace(
     /<span data-wv-version>[^<]*<\/span>/g,

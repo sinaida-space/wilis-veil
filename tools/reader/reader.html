@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Sinaida Krivchenko">
+<meta name="description" content="Wili’s Veil, an illustrated guide to Giselle. The story, performances, essays and sources in one portable edition.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Giselle · Wili’s Veil · Academic edition</title>
+<!-- Built by tools/build-reader.mjs. Edit the source texts or the templates in tools/reader/. -->
+<style>
+{{fonts}}
+{{css}}
+</style>
+</head>
+<body id="top">
+<nav class="bar" aria-label="Reader">
+  <a class="brand" href="#top">Wili’s Veil</a>
+  <a href="#contents">Contents</a>
+  <a class="topics" href="#sources-reading-by-topic">Reading guide</a>
+  <a href="#sources">Sources</a>
+  <label><input type="checkbox" id="night">Night</label>
+</nav>
+<header class="cover">
+  <div class="title-page">
+    <p class="edition"><strong>Wili’s Veil</strong> <span>Academic edition · 2026</span></p>
+    <h1>Giselle</h1>
+    <p class="deck">An illustrated guide to the ballet, from the Paris première of 1841 to the stage today.</p>
+    <p class="byline">Sinaida Krivchenko</p>
+  </div>
+  <figure>
+    <div class="crop"><img src="{{cover}}" width="941" height="1200" alt="Carlotta Grisi leans away from Lucien Petipa, supported by his arm."></div>
+    <figcaption>Victor Coindre, <a href="#sources-src-nypl-giselles-vendanges"><i lang="fr">Pas des vendanges</i></a>, detail. New York Public Library.</figcaption>
+  </figure>
+  <a class="start" href="#contents">Open contents <span aria-hidden="true">↓</span></a>
+</header>
+<nav class="contents" id="contents" aria-labelledby="contents-title">
+  <h2 id="contents-title">Contents</h2>
+  <p>Try the <a href="#evening-before">five-minute visit without spoilers</a>, begin with <a href="#text-act1">the village</a> and <a href="#text-act2">the forest</a>, or follow a question into the exhibitions. The <a href="#sources-reading-by-topic">reading guide</a> brings together {{readings}} works in {{languages}} languages.</p>
+  <div class="groups">{{contents}}</div>
+  <p class="note">The text, illustrations and references are available offline. Links to publishers, collections and the interactive <a href="https://wilis-veil.sinaida.eu/">Wili’s Veil ↗</a> need a connection.</p>
+</nav>
+<main id="text">
+{{volumes}}
+</main>
+<footer id="colophon">
+  <h2>Colophon</h2>
+  <p>Sinaida Krivchenko. <cite>Wili’s Veil. An illustrated guide to Giselle.</cite> Academic edition, 2026.</p>
+  <p>For the latest revision and the interactive exhibitions, visit <a href="https://wilis-veil.sinaida.eu/">wilis-veil.sinaida.eu ↗</a>.</p>
+  <p>Set in Inter and Noto Sans. The <a href="#sources-licences">rights and credits</a> for texts, images and quotations accompany the sources.</p>
+  <details><summary>Font credits and SIL Open Font License</summary><pre>{{licence}}</pre></details>
+  <a href="#contents">↑ Contents</a>
+</footer>
+</body>
+</html>

@@ -1,32 +1,18 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
-import * as A from './album.js';
 import { menuHistory, markMenu } from './menu-history.js';
 import './dither.js';
 import { initPeletier } from './peletier.js';
 import * as PG from './programme.js';
-import { openReader, setReaderNav } from './reader.js';
-import { initFoyer } from './versions.js';
-import { LINES as RAW_LINES, SCENE_MORE, SRC, UI as MUI, initStories, srcList } from './more.js';
+import { openReader, hideReader, setReaderNav } from './reader.js';
 import * as D from './dialogue.js';
-import { clamp, lerp, smoothstep } from './math.js';
-import { createActs, TIERS, SCENES } from './acts.js';
+import { clamp, lerp } from './math.js';
 import { TITLES } from './programme.js';
 import { ARCHIVE } from './archive.js';
 import { soundControl, readVolume } from './sound-ui.js';
 import { getSound, loadSound } from './sound-load.js';
-import { initSpots } from './spots.js';
-import { LAYERS } from './layers.js';
-import { initGuide, initLabels, initMap } from './guide.js';
-// The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
-if (!location.hash) location.replace('theatre.html');
-if (location.hash === '#versions') location.replace('versions.html');   // the old Foyer room is closed: the Versions page took its place
-// The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
-if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene'), overlay = $('overlay'), enterBtn = $('enter'), hud = $('hud');
-const gate = $('gate'), gateBar = $('gate-bar');
-const furniture = [document.querySelector('.shell'), document.querySelector('.bar-bottom')];   // the poster (#overlay) wakes only in leave()
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 // Reduced motion: the menu toggle overrides the OS setting and is remembered ('wv-motion' = 'reduce' | 'full').
 let reduced = motionQuery.matches, motionPref = null;
@@ -37,6 +23,7 @@ function applyMotion() {
   document.documentElement.classList.toggle('reduce', reduced);
   document.documentElement.classList.toggle('full', !reduced);   // undoes the OS reduced-motion CSS (css: html:not(.full))
   motionBtn.setAttribute('aria-pressed', String(reduced));
+  pel.invalidate();
 }
 motionQuery.addEventListener('change', applyMotion);
 motionBtn.addEventListener('click', () => {
@@ -44,8 +31,6 @@ motionBtn.addEventListener('click', () => {
   try { localStorage.setItem('wv-motion', motionPref); } catch (e) { /* storage unavailable */ }
   applyMotion();
 });
-applyMotion();
-const TAU = Math.PI * 2;
 
 const coarse = matchMedia('(pointer: coarse)').matches;
 const safariUA = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);   // starts low, never upgrades mid-walk
@@ -58,35 +43,14 @@ const STATIONS = [EDGE, 0.632, 0.813, 1];                  // keys 1-4: the Act 
 // horns, harvest and the reveal, the sword and the mad scene. The cameras live in js/acts.js SCENES.
 const ACT1 = [0, 0.042, 0.079, 0.108, 0.208, 0.275, 0.335];
 const ANCHORS = [...ACT1, ...STATIONS];   // every stop on the walk (reduced-motion steps, the station magnet)
-// Your walk is the clock: autumn sun in the village, dusk past the last station, moonlight from the forest edge.
-const dayAt = (p) => 1 - smoothstep(0.33, EDGE, p);
-const floodAt = (p) => smoothstep(0.34, EDGE - 0.004, p);   // the exposure falls between the last village station and the forest edge
-
-// Act I light and dust. dust.arrive: 1 = the curtain's particles have just landed, 0 = settled.
-const dust = { arrive: 0, mist: 0 };   // mist: the same for Act II (mist and fireflies)
-let entered = false, veil = 1, time = 0, mtime = 0, last = performance.now();
-let prog = 0, progTarget = 0, shift = 0.3, curAct = '', soundScene = '', soundCue = -2;
-let ready = false, gateDone = false, wantIn = false, readyMs = 0, light = false;
+let entered = false, time = 0, mtime = 0;
+let prog = 0, progTarget = 0, curAct = '', soundScene = '', soundCue = -2;
 const calm = () => reduced || light;   // reduced motion or the Light version: non-essential motion stops
-let walk = 0, lastWalkIn = 0;
-const look = { hx: 0, hy: 0, dragYaw: 0, dragPitch: 0, keyYaw: 0, yaw: 0, pitch: 0 };
-const ptr = { x: 0, y: 0, moved: -10, down: false, id: -1, lx: 0, ly: 0, w: 0.2, world: [0, 0, 0] };
+let lastWalkIn = 0;
+const look = { dragYaw: 0, dragPitch: 0, keyYaw: 0 };
+const ptr = { down: false };
 const keys = new Set();
-const touches = new Set();
-
-const SYS = (() => {
-  if (window.WV_SYS) return window.WV_SYS;
-  try { if (window.parent && window.parent !== window && window.parent.WV_SYS) return window.parent.WV_SYS; } catch (e) { /* cross-origin */ }
-  return null;
-})();
-function getSysTier() {
-  if (SYS && typeof SYS.getTier === 'function') return SYS.getTier();
-  try {
-    const t = sessionStorage.getItem('wv_tier');
-    if (t === 'full' || t === 'balanced' || t === 'light') return t;
-    return localStorage.getItem('wv-graphics') === 'light' ? 'light' : 'full';
-  } catch (e) { return 'full'; }
-}
+let light = document.documentElement.classList.contains('gfx-light');
 
 // Restore position after a context-loss reload.
 let restore = null;
@@ -96,72 +60,27 @@ try {
   if (restore) progTarget = prog = restore.p;
 } catch (e) { /* storage unavailable */ }
 
-light = getSysTier() === 'light';
-document.documentElement.classList.toggle('gfx-light', light);
-
-// ---------- Entry: non-blocking load behind the thin progress bar ----------
-function setProgress(f) { if (gateBar) gateBar.style.transform = `scaleX(${clamp(f, 0, 1)})`; }
-function openPoster() {
-  if (gateDone) return;
-  gateDone = true;
-  if (gate) gate.classList.add('gone');
-  furniture.forEach((el) => { el.inert = false; });
-  overlay.classList.remove('wait');
-  const k = hashRoute();   // a room linked from the index (walk.html#pit) opens straight after loading
-  if (k) { ROUTES[k](); return; }
-  if (restore && restore.e) { enter(); return; }
-  walkTo(0);
-}
-let onLight = null;
-let syncGfxBtn = null;
-function applyTierLight(isLight) {
-  light = !!isLight;
-  document.documentElement.classList.toggle('gfx-light', light);
-  if (syncGfxBtn) syncGfxBtn();
-  if (onLight) onLight();
-}
-addEventListener('wv:tier-change', (e) => {
-  const t = e.detail && e.detail.tier;
-  if (t === 'full' || t === 'balanced' || t === 'light') applyTierLight(t === 'light');
+let onLight;
+const gfxBtn = document.createElement('button');
+gfxBtn.id = 'mn-gfx'; gfxBtn.className = 'mn-toggle'; gfxBtn.type = 'button'; gfxBtn.textContent = 'Light graphics';
+motionBtn.after(gfxBtn);
+gfxBtn.setAttribute('aria-pressed', String(light));
+gfxBtn.addEventListener('click', () => window.WV_SYS.setTier(light ? 'full' : 'light'));
+addEventListener('wv:tier-change', ({ detail }) => {
+  const next = detail.tier === 'light';
+  if (next === light) return;
+  light = next;
+  gfxBtn.setAttribute('aria-pressed', String(light));
+  pel.refreshTier();
+  onLight?.();
 });
-if (gate) gate.classList.add('auto');
-wantIn = true;
-// Safari audio policy: wake walk sound on first user gesture when sound is enabled.
+// Safari audio policy: wake sound on the first user gesture when enabled.
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (soundOn) wakeWalkSound(); }, { once: true, passive: true });
-function becomeReady() {
-  ready = true;
-  readyMs = Math.round(performance.now());
-  setProgress(1);
-  if (wantIn || restore) openPoster();
-}
 
-
-// Keep Tab inside an open modal (the gate, Le Peletier), as js/versions.js does for its dialogs.
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-// boxes: the dialog, plus the frame when its Menu is a way out of it. Other dialogs opened on top keep their own focus.
-function holdFocus(boxes, isOpen) {
-  const inside = (el) => boxes.some((b) => b.contains(el));
-  const stops = () => boxes.flatMap((b) => [...b.querySelectorAll(FOCUSABLE)]).filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length
-    && (el.type !== 'radio' || el.checked || (!document.querySelector(`input[name="${el.name}"]:checked`) && document.querySelector(`input[name="${el.name}"]`) === el)));
-  addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || !isOpen() || !inside(document.activeElement)) return;
-    const f = stops(); if (!f.length) return;
-    const at = document.activeElement, i = f.indexOf(at);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
-    else if (i >= 0) { e.preventDefault(); f[i + (e.shiftKey ? -1 : 1)].focus(); }   // keeps the frame and the dialog in one ring
-  }, true);
-  document.addEventListener('focusin', (e) => {
-    if (!isOpen() || inside(e.target) || e.target.closest('[role="dialog"]:not(#gate):not(#peletier)')) return;
-    const f = stops(); if (f.length) f[0].focus();
-  });
-}
-holdFocus([gate], () => !gateDone);
 function enter() {
-  if (!gateDone) return;
   if (entered) { progTarget = ANCHORS.find((a) => a > progTarget + 1e-3) ?? 1; return; }   // walk on to the next station
   entered = true;
-  document.body.classList.add('in-forest');
+  document.body.classList.add('in-forest', 'night', 'walking');
   overlay.classList.add('gone');
   overlay.setAttribute('aria-hidden', 'true');
   overlay.inert = true;   // the hidden poster button must not take focus
@@ -169,7 +88,7 @@ function enter() {
 }
 function leave() {
   entered = false;
-  document.body.classList.remove('in-forest');
+  document.body.classList.remove('in-forest', 'walking');
   overlay.classList.remove('gone');
   overlay.removeAttribute('aria-hidden');
   overlay.inert = false;
@@ -178,21 +97,49 @@ function leave() {
 enterBtn.addEventListener('click', () => enter());
 // The Salle Le Peletier replaces the contents page. Its stage opens onto the world: Act I lands in the first
 // village scene, Act II in the forest. The foyer and the archive live inside it.
-let guide = null;   // js/guide.js: the act cards and the orientation, set up in init()
+let guide = null;   // js/guide.js: the act cards and the orientation, set up in initStage()
+function roomAddress(room) {
+  const hash = '#' + room;
+  if (location.hash === hash) return;
+  const state = history.state;
+  if (room === 'hall') {
+    // Unwind only steps created by this visit. A direct room link has no hall behind it.
+    const steps = state?.wv === 'bs' ? state.d : state?.archiveBook ? 1 : 0;
+    if (state?.walkRoom) { history.go(-steps - 1); return; }
+    if (steps) {
+      addEventListener('popstate', () => roomAddress('hall'), { once: true });
+      history.go(-steps);
+      return;
+    }
+    history.replaceState(null, '', hash);
+  } else {
+    history.pushState({ walkRoom: true }, '', hash);
+  }
+  dispatchEvent(new Event('wv-address'));
+}
+let stories;
+function loadStories() {
+  return stories ??= import('./more.js').then(m => {
+    m.initStories($('gs-list'), $('bs-list'), $('ps-list'), $('hy-list'));
+  });
+}
+const foyer = document.querySelector('#pel-foyer .vs-list');
 const pel = initPeletier({
   isLight: () => light, isReduced: () => reduced,
-  onVisit: (k) => PG.visit(k), onBook: (el) => openReader(el),
-  onRoom: (k) => {
-    if (k === 'act1') { if (guide) guide.arrive(); goTo(0); prog = 0; }
-    else { goTo(EDGE); prog = EDGE; }
+  onNavigate: roomAddress,
+  onVisit(k) {
+    PG.visit(k);
+    setRoomSound(k);
+    if (k === 'archive' || k === 'foyer') loadStories();
+    if (k === 'foyer' && !foyer.childElementCount) {
+      import('./versions.js').then(m => m.initFoyer(foyer, from => openReader(from, 0)));
+    }
   },
+  onBook: (el) => openReader(el),
 });
-holdFocus([document.querySelector('.shell'), $('peletier')], () => pel.covering && !document.querySelector('[role="dialog"]:not(#gate):not(#peletier):not([hidden])'));
-PG.init(ANCHORS);
+applyMotion();
+PG.init();
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
-initStories(document.getElementById('gs-list'), document.getElementById('bs-list'), document.getElementById('ps-list'), document.getElementById('hy-list'));
-initFoyer(document.querySelector('#pel-foyer .vs-list'), (from) => openReader(from, 0));
-function goTo(p) { if (!gateDone) return; if (!entered) enter(); progTarget = p; }
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
 const menu = $('menu'), menuBtn = $('menu-open');
@@ -214,11 +161,22 @@ const sndCtl = soundControl({
   },
 });
 $('snd').replaceWith(sndCtl.el);
+// Switch ambience on arrival or when sound is enabled, even if the hall is idle.
+const ROOM_SOUND = { rue: 'street', auditorium: 'hall', pit: 'pit', foyer: 'foyer', backstage: 'backstage', archive: 'archive' };
+function setRoomSound(k) {
+  const S = getSound();
+  if (!S || !pel.covering) return;
+  soundScene = ROOM_SOUND[k] || 'theatre';
+  S.setScene(soundScene);
+  soundCue = -1;
+  S.setSceneCue(soundCue);
+}
 let soundLoading = false;
 function wakeWalkSound() {
   const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
   const Snd = getSound();
   if (Snd) {
+    setRoomSound(pel.room);
     Snd.volume(shellAudio ? shellAudio.getSiteVolume() : readVolume());
     Snd.mute(!soundOn || grPlaying);
     if (soundOn && !grPlaying) Snd.init();
@@ -230,9 +188,10 @@ function wakeWalkSound() {
     soundLoading = false;
     if (!S) return;
     const grNow = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
+    setRoomSound(pel.room);
     S.volume(shellAudio ? shellAudio.getSiteVolume() : readVolume());
     S.mute(!soundOn || grNow);
-    if (soundOn && !grNow && gateDone) S.init();
+    if (soundOn && !grNow) S.init();
   }, () => { soundLoading = false; });
 }
 if (typeof Sound !== 'undefined') {
@@ -254,7 +213,7 @@ if (shellAudio && shellAudio.player && shellAudio.player.subscribe) {
   const unsubPlayer = shellAudio.player.subscribe((st) => {
     const Snd = getSound();
     if (st.playing) { if (Snd) Snd.mute(true); }
-    else if (soundOn && !shellAudio.getMuted()) { if (gateDone) wakeWalkSound(); }
+    else if (soundOn && !shellAudio.getMuted()) { wakeWalkSound(); }
   });
   addEventListener('pagehide', unsubPlayer, { once: true });
 }
@@ -265,14 +224,14 @@ addEventListener('wv-audio-master', (e) => {
   if (typeof d.muted === 'boolean') {
     soundOn = !d.muted;
     const grPlaying = shellAudio && shellAudio.player && shellAudio.player.isPlaying();
-    if (!d.muted && !grPlaying && gateDone) wakeWalkSound();
+    if (!d.muted && !grPlaying) wakeWalkSound();
     else if (Snd) Snd.mute(true);
     showSound();
   }
 });
 showSound();
 addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyM' || !gateDone || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.code !== 'KeyM' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input, textarea, select')) return;
   setSound(!soundOn);
 });
@@ -290,33 +249,64 @@ function closeMenu(back = true) {
 function home() {   // the start: the contents page, the plan of the Salle Le Peletier
   location.href = 'index.html';
 }
-function walkTo(p) {
-  if (!gateDone) return;
+// Only a Programme station needs the walk. Keep the room in view until it is ready.
+let stage, request = 0;
+async function walkTo(p) {
+  const id = ++request;
+  stage ??= initStage().catch(() => null);
+  const start = await stage;
+  if (id !== request) return;
+  if (!start) {
+    const index = ANCHORS.findLastIndex(a => a <= p);
+    location.href = 'theatre.html#scene-' + (index + 1);
+    return;
+  }
   if (pel.covering) pel.close();
   enter(); prog = progTarget = p;
+  start();
 }
 const ROUTES = {
-  hall: () => { if (gateDone) pel.open('hall'); }, versions: () => { location.href = 'versions.html'; },
+  hall: () => { pel.open('hall'); }, versions: () => { location.href = 'versions.html'; },
   auditorium: () => { location.href = 'auditorium.html'; },
-  ...Object.fromEntries(['pit', 'backstage', 'rue'].map((k) => [k, () => { if (gateDone) pel.open(k); }])),
-  act1: () => walkTo(0), programme: () => PG.open(menuBtn), yours: () => PG.open(menuBtn, 'yours'), start: home,
-  station: (b) => { const p = PG.anchorOf(+b.dataset.i); if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
-  walk: () => walkTo(progTarget), archive: () => { if (gateDone) pel.open('archive'); },
+  ...Object.fromEntries(['pit', 'backstage', 'rue', 'foyer'].map((k) => [k, () => { pel.open(k); }])),
+  act1: () => walkTo(0), programme: () => { PG.open(menuBtn); import('./scene-engine.js').catch(() => {}); }, yours: () => PG.open(menuBtn, 'yours'), start: home,
+  station: (b) => { const p = ANCHORS[+b.dataset.i]; if (p != null) walkTo(p); },   // the programme's way to a station not seen yet
+  walk: () => walkTo(progTarget), archive: () => { pel.open('archive'); },
   // Lifar's book by its own link: the Archive, with the book already open.
-  lifar: () => { if (!gateDone) return; pel.open('archive'); const b = document.querySelector('.pel-book'); if (b) setTimeout(() => openReader(b), 1300); },   // after the entry fades (css .gate.gone, 1.2 s)
+  lifar: () => { pel.open('archive'); openReader(document.querySelector('.pel-book')); },
   // One essay of the Archive by its own link (walk.html#essay-smith): the Archive, with that essay open.
-  essay: () => { if (!gateDone) return; const id = location.hash.slice(7); pel.open('archive'); setTimeout(() => { const b = document.querySelector(`#pel-archive [data-st="${CSS.escape(id)}"]`); if (b) b.click(); }, 1300); },
-  act2: () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
-  guide: () => { if (!gateDone || !guide) return; if (!entered || pel.covering) walkTo(progTarget); guide.want(); },
+  essay: async () => {
+    const hash = location.hash;
+    const id = decodeURIComponent(location.hash.slice(7));
+    if (pel.room !== 'archive') pel.open('archive');
+    await loadStories();
+    if (location.hash !== hash || pel.room !== 'archive') return;
+    document.querySelector(`#pel-archive [data-st="${CSS.escape(id)}"]`)?.click();
+  },
+  act2: async () => { const fromAct1 = entered && !pel.covering && prog < EDGE - 0.02; await walkTo(EDGE); if (fromAct1 && guide) guide.act(1); },
+  guide: async () => { if (!entered || pel.covering) await walkTo(progTarget); guide?.want(); },
 };
 // D3: the menu is reachable from every page (the frame sits above the paper pages); a route closes what is open on top.
 function closeOverlays() {
-  document.querySelectorAll('.lc, .vs, .pg, .rd, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
+  hideReader();
+  document.querySelectorAll('.vs, .pg, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
 }
-setReaderNav((k) => { closeOverlays(); (ROUTES[k] || ROUTES.hall)(); });
+setReaderNav((k) => {
+  closeOverlays();
+  if (k === 'hall') roomAddress('hall');
+  (ROUTES[k] || ROUTES.hall)();
+});
 // Room links from the index and the search: walk.html#pit, #act2, #yours … (only the routes a link can name)
 function hashRoute() { const k = decodeURIComponent(location.hash.slice(1)); if (/^essay-[\w-]+$/.test(k)) return 'essay'; if (/^backstage\/[\w-]+$/.test(k)) return 'backstage'; return k !== 'station' && k !== 'essay' && Object.hasOwn(ROUTES, k) ? k : null; }
-addEventListener('hashchange', () => { const k = hashRoute(); if (k && gateDone) { closeOverlays(); ROUTES[k](); } });
+addEventListener('hashchange', () => {
+  request++;
+  const k = hashRoute();
+  if (!k) return;
+  closeOverlays();
+  // Keep the initiating button focused after a sheet closes. Backstage handles its own moments.
+  if (pel.covering && (k === pel.room || (k === 'hall' && pel.phase === 'hall'))) return;
+  ROUTES[k]();
+});
 menuBtn.addEventListener('click', openMenu);
 // Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
 document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
@@ -329,7 +319,7 @@ menu.addEventListener('click', (e) => {
   if (a) {
     const h = a.getAttribute('href').slice('walk.html#'.length);
     const k = /^essay-[\w-]+$/.test(h) ? 'essay' : Object.hasOwn(ROUTES, h) ? h : null;
-    if (k) { e.preventDefault(); closeMenu(false); closeOverlays(); history.replaceState(null, '', '#' + h); ROUTES[k](); }
+    if (k) { e.preventDefault(); closeMenu(false); closeOverlays(); history.replaceState(null, '', '#' + h); dispatchEvent(new Event('wv-address')); ROUTES[k](); }
   }
 });
 menu.addEventListener('keydown', (e) => {
@@ -362,47 +352,21 @@ function setAct(act) {
   });
 }
 
-// ---------- WebGL: the acts (js/acts.js) ----------
-const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-function fallback() {
-  $('nogl').hidden = false;
-  enterBtn.hidden = true;
-  document.body.classList.add('no-gl');
-  becomeReady();
-}
-if (!gl) fallback();
-else init().catch((err) => { console.error(err); fallback(); });
-
-// Yield to the browser between loading steps (rAF while visible, a task when hidden).
-function nextFrame() { return new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 34); }); }
-
-
 const NB = ' ';
 // Short words keep to the next one, and the last two words stay together.
 const nb = (s) => s.replace(/(?<=^|\s)(a|an|the|of|on|to|in|at|by|is|as|up|and|her|his|for|who|she|he)\s/gi, `$1${NB}`).replace(/\s(\S+)$/, `${NB}$1`);
-// One line per scene, what happens and what can be tapped. The titles are TITLES in programme.js.
-// The libretto scene by scene, from js/more.js; the glowing points now sit on the stage pictures.
-const LINES = [
-  coarse ? 'The first scene of Gautier’s 1841 libretto. Tap a glowing point for its story, then swipe up for the next scene.'
-    : 'The first scene of Gautier’s 1841 libretto. Click a glowing point for its story, then scroll down for the next scene.',
-  RAW_LINES[1],
-  'Giselle plucks a daisy to find out whether Loys loves her, and the test turns out well.',
-  'Berthe, Giselle’s mother, worries about her delicate daughter.',
-  'Bathilde, Albrecht’s fiancée, arrives from the hunt with her father, the Prince of Courland.',
-  RAW_LINES[5],
-  'Giselle loses her mind, seizes the sword and dances until she dies.',
-  'Night in a moonlit forest beside a pond. Giselle’s grave carries a cross of white marble.',
-  RAW_LINES[8], RAW_LINES[9],
-  'At dawn Giselle sinks back into her grave. Bathilde and her court arrive.',
-].map(nb);
-// The graphics choice, with what each costs.
-const GFX_NOTE = `Both download about${NB}1${NB}MB to${NB}begin.`;   // each mode's own line sits in its label (index.html, .seg-sub)
-   // measured with the cache off: 973 KB to scene 1, Full and Light alike
 const IDS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b1', 'b2', 'b3', 'b4'];
-const perf = { acc: 0, frames: 0, fps: 0, dts: [], since: 0 };
+const perf = { acc: 0, frames: 0, fps: 0, since: 0 };
 
-async function init() {
-  setProgress(0.1); await nextFrame();
+async function initStage() {
+  const { createSceneEngine } = await import('./scene-engine.js');
+  const engine = createSceneEngine(canvas);
+  if (!engine) return null;
+  const [{ createActs, TIERS, SCENES }, { initGuide, initLabels, initMap }, { initSpots }, { LAYERS }, A, more] = await Promise.all([
+    import('./acts.js'), import('./guide.js'), import('./spots.js'), import('./layers.js'), import('./album.js'), import('./more.js'),
+  ]);
+  const { LINES: rawLines, SCENE_MORE, UI: MUI, srcList } = more;
+  const LINES = rawLines.map(nb);
   const tierOf = () => {
     const t = { ...TIERS[light ? 0 : (coarse ? 1 : 2)] };
     if (safariUA && !light) { t.dpr = Math.min(t.dpr, 1.5); t.fd = 3; t.steps = Math.min(t.steps, 9); }   // Safari: same points, a lighter fill
@@ -414,35 +378,12 @@ async function init() {
   credit.className = 'act-credit';
   // Styled in css/main.css (13 px on an ink plate for contrast over the bright paintings).
   document.getElementById('scenes').append(credit);   // inside the scene bar, so it shows only in the acts
-  const acts = createActs(gl, { tier: tierOf(), onStep: (i) => setProgress(0.3 + i * 0.3), onCredit: (t) => { credit.textContent = `${t} ${POINTS}`; } });
-  onLight = () => acts.retier(tierOf());   // at the gate, and from the menu
-  setProgress(0.8); await nextFrame();
-  const gn = $('graphics-note');
-  if (gn) gn.textContent = GFX_NOTE;
-  // The menu switch between Full and Light, any time.
-  const gfxBtn = document.createElement('button');
-  gfxBtn.id = 'mn-gfx'; gfxBtn.className = 'mn-toggle'; gfxBtn.type = 'button'; gfxBtn.textContent = 'Light graphics';
-  const showGfx = () => gfxBtn.setAttribute('aria-pressed', String(light));
-  syncGfxBtn = showGfx;
-  motionBtn.after(gfxBtn); showGfx();
-  gfxBtn.addEventListener('click', () => {
-    const next = light ? 'full' : 'light';
-    if (SYS && typeof SYS.setTier === 'function') SYS.setTier(next);
-    applyTierLight(next === 'light');
-    perf.since = time + 3;
-    try { localStorage.setItem('wv-graphics', next); } catch (e) { /* storage unavailable */ }
-  });
-  // Your Giselle: a small chip during the walk, once there is an answer; it opens the programme.
+  const acts = createActs(engine, { tier: tierOf(), onCredit: (t) => { credit.textContent = `${t} ${POINTS}`; } });
+  onLight = () => { acts.retier(tierOf()); perf.since = time + 3; };
   const chip = document.createElement('button');
   chip.type = 'button'; chip.className = 'yg-chip'; chip.hidden = true;
   document.body.append(chip);
-  // Always there during the walk, so the answers a question card keeps have a place you can see (comment 53).
-  let chipN = D.answerCount();
-  const showChip = () => {
-    chip.hidden = true;
-  };
   chip.addEventListener('click', () => PG.open(chip, 'yours'));
-  addEventListener('wv:dialogue', showChip); showChip();
   // Phone: a question slip folds to its kicker line after a few seconds untouched, so the glowing points show; a tap
   // on the kicker opens it again. Only questions fold (they carry answer buttons), never a revealed fact.
   const PHONE = matchMedia('(max-width: 560px), (max-height: 520px)');
@@ -550,13 +491,11 @@ async function init() {
   }, { passive: true });
   let downX = 0, downY = 0;
   canvas.addEventListener('pointerdown', (e) => {
-    touches.add(e.pointerId);
     if (ptr.down) return;
     ptr.down = true; ptr.id = e.pointerId; ptr.lx = downX = e.clientX; ptr.ly = downY = e.clientY; ptr.type = e.pointerType;
     canvas.setPointerCapture(e.pointerId);
   });
   const release = (e) => {
-    touches.delete(e.pointerId);
     if (e.pointerId !== ptr.id || !ptr.down) return;
     ptr.down = false;
     const dx = e.clientX - downX, dy = e.clientY - downY;
@@ -566,8 +505,6 @@ async function init() {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   addEventListener('pointermove', (e) => {
-    ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; ptr.moved = time;
-    ptr.over = e.target === canvas;
     if (!ptr.down || e.pointerId !== ptr.id) return;
     const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
     ptr.lx = e.clientX; ptr.ly = e.clientY;
@@ -575,7 +512,6 @@ async function init() {
     if (ptr.type === 'touch' && Math.abs(dy) > Math.abs(dx)) walkBy(-dy * 0.03);   // drag up: walk in
     if (ptr.type !== 'touch') look.dragPitch = clamp(look.dragPitch + dy * 0.002, -0.2, 0.2);
   });
-  addEventListener('mouseout', (e) => { if (!e.relatedTarget) ptr.over = false; });   // the pointer left the window
   addEventListener('keydown', (e) => {
     if (pel.covering || menuOpen() || PG.isOpen()) return;   // the theatre and the panels have their own keys
     if (e.code === 'KeyH') { hud.hidden = !hud.hidden; return; }
@@ -596,7 +532,7 @@ async function init() {
   addEventListener('blur', () => keys.clear());
 
   // ---------- Frame ----------
-  let s = sOf(prog), sv = 0, lastProg = prog, yaw = 0, pitch = 0, raf = 0, warmed = false;
+  let s = sOf(prog), sv = 0, lastProg = prog, lineProg, yaw = 0, pitch = 0;
   // Steady frames or fewer points: a slow second (after the first two in a scene) drops a step. Never upward,
   // never a reallocation, so the step itself cannot hitch.
   function adapt(dt) {
@@ -605,29 +541,24 @@ async function init() {
     const avg = perf.acc / perf.frames;
     perf.fps = Math.round(1 / avg); perf.acc = 0; perf.frames = 0;
     if (avg > 1 / 50 && time - perf.since > 2 && !document.hidden) { if (acts.stepDown()) perf.since = time; }
-    if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${acts.tier} · ${acts.size.join('×')} · ready ${readyMs} ms`;
+    if (!hud.hidden) hud.textContent = `${perf.fps} fps · ${acts.tier} · ${acts.size.join('×')}`;
   }
-  // Each room of the hall has its own sound (comment 67h); the corridors between them are 'theatre'.
-  const ROOM_SOUND = { rue: 'street', auditorium: 'hall', pit: 'pit', foyer: 'foyer', backstage: 'backstage', archive: 'archive' };
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
+  function frame(_now, dt) {
+    if (pel.covering) {
+      D.frame(prog, ANCHORS, false, false);
+      return;
+    }
     if (typeof Sound !== 'undefined') {   // the mix follows the place: theatre, then the village and the forest
-      const sc = pel.covering ? (pel.phase === 'plan' ? 'plan' : (ROOM_SOUND[pel.room] || 'theatre')) : (prog < EDGE ? 'act1' : 'act2');
+      const sc = prog < EDGE ? 'act1' : 'act2';
       if (sc !== soundScene) { soundScene = sc; Sound.setScene(sc); }
       Sound.setProgress(prog);
-      const cue = pel.covering ? -1 : idxOf(prog);   // the plot scene under the camera picks the scene cue
+      const cue = idxOf(prog);   // the plot scene under the camera picks the scene cue
       if (cue !== soundCue) { soundCue = cue; Sound.setSceneCue(cue); }
     }
-    D.frame(prog, ANCHORS, entered && !pel.covering, Math.abs(progTarget - prog) < 0.004);
-    walkline.style.transform = `scaleX(${prog.toFixed(4)})`;
-    if (pel.covering) {   // the theatre covers the world: it rests
-      perf.since = time + 1;
-      // Once, as soon as the first two prints are built: one hidden frame of the walk, so the GPU prepares every
-      // program the walk uses here, under the theatre, and the first frame after Begin does not stall.
-      if (!warmed && acts.loaded) { warmed = true; acts.draw({ s: 0, prog: 0, t: 4, calm: true, yaw: 0, pitch: 0, arrive: [0, 0], moving: false, fade: 1 }); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
-      return;
+    D.frame(prog, ANCHORS, entered, Math.abs(progTarget - prog) < 0.004);
+    if (lineProg !== prog) {
+      lineProg = prog;
+      walkline.style.transform = `scaleX(${prog.toFixed(4)})`;
     }
     time += dt;
     if (!reduced) mtime += dt;   // Light keeps its drifting particles; reduced motion stops them
@@ -647,7 +578,6 @@ async function init() {
       const st0 = sOf(progTarget), near = Math.round(st0);
       if (Math.abs(st0 - near) < 0.22 && Math.abs(st0 - near) > 1e-4) progTarget = ANCHORS[near];
     }
-    walk = 0;
     look.keyYaw = clamp(look.keyYaw + ((keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0) - (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0)) * dt * 1.4, -1.2, 1.2);
     // The head turns only on a drag (mouse button held) or the arrow keys: a pointer that just moves stays free
     // to catch the glowing points.
@@ -664,41 +594,43 @@ async function init() {
     if (spots.open) { const r = spots.el.getBoundingClientRect(); avoid.push(r); if (wide) rw = innerWidth - r.left; }
     const shiftGoal = -(lw - rw) / innerWidth;
     lensShift = reduced ? shiftGoal : lensShift + (shiftGoal - lensShift) * (1 - Math.exp(-dt * 3));
-    acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, walk, arrive: [dust.arrive, dust.mist], moving, fade: fadeA, shift: lensShift });
+    acts.draw({ s, prog, t: mtime, calm: reduced, yaw, pitch, moving, fade: fadeA, shift: lensShift });
     // The scene under the camera: the bar, the glowing points, the print.
-    const i = idxOf(prog), here = !moving && Math.abs(ANCHORS[i] - prog) < 0.004;
+    const i = idxOf(prog), atStation = Math.abs(ANCHORS[i] - prog) < 0.004, here = !moving && atStation;
     if (i !== shown) { shown = i; open = false; renderBar(i); }
     spots.frame(here && entered, avoid);
     labels.frame(here && entered && !guide.busy, avoid, floor);
-    if (entered && !pel.covering) guide.tick(here, i, time, reduced, dust.arrive < 0.15);
+    if (entered) guide.tick(here, i, time, reduced);
     chip.classList.toggle('on', entered);
-    A.frameWalk({ prog, active: entered, still: moving, night: true, show: entered && open && here });
-    if (entered) PG.walk(prog);
-    adapt(dt);
+    A.frameWalk(prog, entered && open && here);
+    if (entered && atStation) PG.stampStation(i);
+    if (!reduced || !hud.hidden) adapt(dt);
+    return true;
   }
   // Context loss: stop drawing; on restore, reload where the visitor stood.
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); });
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault());
   canvas.addEventListener('webglcontextrestored', () => {
     try { sessionStorage.setItem('wv-state', JSON.stringify({ p: progTarget, e: entered })); } catch (err) { /* ignore */ }
     location.reload();
   });
-  // The hooks for the curtain-to-dust landing (js/peletier.js settle): t 0 = just arrived .. 1 = settled.
-  window.__world = Object.assign(window.__world || {}, {
-    dustSettle: (t) => { dust.arrive = 1 - clamp(+t || 0, 0, 1); },
-    mistSettle: (t) => { dust.mist = 1 - clamp(+t || 0, 0, 1); },
-  });
-  window.__wv = { perf, get tier() { return acts.tier; }, get size() { return acts.size; }, get readyMs() { return readyMs; }, get prog() { return prog; }, get scene() { return idxOf(prog); }, go: (p) => { progTarget = p; }, jump: (p) => { prog = progTarget = p; }, step, get light() { return light; }, get count() { return acts.count; } };
 
-  A.initWalk({ list: ANCHORS, go: goTo, anchors: [] });
+  A.initWalk(ANCHORS);
   renderBar(idxOf(prog)); shown = idxOf(prog);
 
-  // Warm-up: draw once while the gate still covers the canvas.
-  if (light) onLight();
-  acts.draw({ s, prog, t: 4, calm: true, yaw: 0, pitch: 0, arrive: [0, 0], moving: false, fade: 1 });
-  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  becomeReady();
-  last = performance.now();
-  raf = requestAnimationFrame(frame);
+  return engine.loop(frame);
 }
+
+// The enclosing site already handled entry. Room links never wait for the station renderer.
+const route = hashRoute();
+// The walk itself is theatre.html; this page opens only for a room of the hall (walk.html#pit and the like).
+if (!location.hash) location.replace('theatre.html');
+else if (location.hash === '#versions') location.replace('versions.html');   // the old Foyer room is closed: the Versions page took its place
+// The acts live in theatre.html now: an old link to the walk's acts, its guide or its programme lands there.
+else if (/^#(act1|act2|walk|guide|programme)$/.test(location.hash)) location.replace(location.hash === '#act2' ? 'theatre.html#scene-8' : 'theatre.html#scene-1');
+else if (restore?.e) walkTo(progTarget);
+else if (route) {
+  if (route === 'yours') pel.open('hall');
+  ROUTES[route]();
+} else if (location.hash) pel.open('hall');
 
 /*! Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. */

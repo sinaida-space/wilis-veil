@@ -13,14 +13,22 @@ The site is a static web page with a WebGL2 scene and sound synthesised in the b
 - [Scenes](theatre.html): every scene of Giselle as a print in depth, in two acts.
 - [Auditorium & Atlas](auditorium.html): the 1841 auditorium and historic and modern stages where Giselle played.
 - [Orchestra pit](pit.html): Adolphe Adam’s score, motifs and musical dramaturgy.
-- [Versions](versions.html): key moments of the 1841 plot, and the changes later versions make.
+- [Versions](versions.html): the 1841 plot, timeline, Akram Khan, Johan Inger, critical perspectives and seven retellings.
 - [Through the Veil](through-the-veil.html): six characters across versions on two axes, placed by sources.
-- [The Giselles](giselles.html): selected dancers who shaped the history of Giselle.
+- [The Giselles](giselles.html): selected dancers and published interviews on mime, partnering and rehearsal.
 - [Ballet 101](ballet-101.html): how a classical ballet is put together, part by part, with Giselle as the example.
 - [From the other side](another.html): what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.
-- [The gramophone](gramophone.html): a synthesised sketch of Adolphe Adam's music for Giselle.
+- [The gramophone](gramophone.html): fifteen themes in Adam’s score and a portrait of Carlotta Grisi.
+- [Your evening with Giselle](evening.html) — A first visit without spoilers, a printable programme and a place to keep your impressions of the performance.
+- [One gesture, two centuries](gestures.html) — Follow the daisy, the sword and six more moments through an early libretto, dancers’ accounts and modern stagings of Giselle.
+- [Anatomy of a Wili](wilis.html) — Explore the geometry of the corps de ballet and the making of a ghost in the second act of Giselle.
+- [The record sleeve](scorebook.html) — Open the sleeve, follow fifteen themes from Giselle and study the choices a conductor makes with a dancer.
+- [A night in 1841](premiere.html) — Visit the first night of Giselle in Paris through a period print, the audience and the machinery of the stage.
+- [A family tree](lineage.html) — Trace Giselle from Paris to later revivals and reinterpretations through dancers, teachers and written records.
+- [Ways of seeing](perspectives.html) — Read ten essays on Giselle, follow their references and explore a multilingual glossary of the ballet.
+- [The manuscript table](table.html) — Examine prints at close range and weigh conflicting readings of Giselle against the evidence cited by scholars.
 - [Text version](text.html): the guide's content as plain text.
-- [Sources](sources.html): archive material with the licence of each item.
+- [Sources](sources.html): reading guide by subject and language, archival references and image credits.
 - [Privacy](privacy.html): what the site stores in the browser.
 
 ## Licence
