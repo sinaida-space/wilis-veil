@@ -16,7 +16,7 @@
   position: relative; max-width: 62rem; margin-block: 24px;
   container: depth / inline-size;
 }
-.depth-viewer { color: var(--paper); border-block: 1px solid #676662; }
+.depth-viewer { color: var(--paper); border-block: 1px solid #647283; }
 .depth-viewer [hidden] { display: none; }
 .depth-viewer :is(button, select, a, input):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .depth-viewer :is(button, select) { color: inherit; background: var(--ink); font: 550 16px/1.2 var(--font); min-height: 44px; cursor: pointer; }

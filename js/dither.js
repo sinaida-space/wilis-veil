@@ -4,7 +4,7 @@
 // is (its alt text, its size, its link); the dots are a canvas laid over it and hidden from assistive technology.
 // field tiles and their opened pictures, the timeline pictures beside them, and the essay windows of the walk's Archive
 const SEL = '.bbp summary img, .bbp-body figure img, .ev-fig img, .st-fig img' + (document.getElementById('pel-archive') ? ', .vs-fig img' : '');
-const PAPER = [207, 204, 197];
+const PAPER = [227, 237, 247];
 // 4 × 4 Bayer matrix: the brightness each dot position needs to light up
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 

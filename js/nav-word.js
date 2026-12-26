@@ -76,7 +76,7 @@ export function foldWord({ scroller, word, mark, at = 24, ms = 900 }) {
     const ra = word.getBoundingClientRect(), rb = mark.getBoundingClientRect();
     const sx = rb.width / Math.max(1, Math.round(rb.width)), sy = rb.height / Math.max(1, Math.round(rb.height));
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#cfccc5';
+    g.fillStyle = '#e3edf7';
     const { a, b, seed } = pts;
     for (let i = 0; i < N; i++) {
       const z = seed[i];

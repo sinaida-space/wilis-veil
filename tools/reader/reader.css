@@ -1,9 +1,9 @@
 :root {
-  --paper: #f2f0ec;
-  --ink: #10100f;
-  --muted: #58554e;
-  --rule: #b8b5ae;
-  --mark: #8c4c35;
+  --paper: #f1f7fd;
+  --ink: #0e1115;
+  --muted: #455466;
+  --rule: #acbdce;
+  --mark: #304c6c;
   --gutter: clamp(1rem, 5vw, 5rem);
   --width: 76rem;
   --pp: var(--paper);
@@ -16,11 +16,11 @@
 }
 @media screen {
   :root:has(#night:checked) {
-    --paper: #141412;
-    --ink: #eeeae2;
-    --muted: #bcbbb5;
-    --rule: #555550;
-    --mark: #edac89;
+    --paper: #10141a;
+    --ink: #e3edf7;
+    --muted: #b6c4d2;
+    --rule: #485767;
+    --mark: #c3d6ed;
     color-scheme: dark;
   }
 }
@@ -84,7 +84,7 @@ h1 { margin: .28em 0 .25em -.04em; font-size: min(15vw, 12.6rem); font-weight: 8
 .start { display: flex; align-items: center; justify-content: space-between; width: min(18rem, 75%); border-top: 1px solid; text-decoration: none; padding: .65rem 0 }
 .start span { font-size: 1.45rem }
 .cover figure { grid-area: 1 / 2 / span 2; align-self: stretch }
-.crop { position: relative; overflow: hidden; aspect-ratio: .94; background: #e6decb }
+.crop { position: relative; overflow: hidden; aspect-ratio: .94; background: #e1ebf5 }
 .crop img { position: absolute; width: 215%; max-width: none; left: -54%; top: -45%; filter: saturate(.78) contrast(1.08) }
 figcaption, .note, .kicker, .credit, .updated, .lic, .quiet, blockquote footer, .txt-ref, small { color: var(--muted) }
 figcaption { margin-top: .65rem; font-size: .82rem; line-height: 1.4; text-wrap: pretty }
@@ -197,11 +197,11 @@ figcaption { margin-top: .65rem; font-size: .82rem; line-height: 1.4; text-wrap:
 
 /* The sleeve is laid flat. Each ring has a corresponding entry in the score map. */
 .sb-object { position: relative }
-.sb-front { width: 72%; margin: 0 auto 1.5em; background: #bf2819; print-color-adjust: exact; break-inside: avoid }
+.sb-front { width: 72%; margin: 0 auto 1.5em; background: #304863; print-color-adjust: exact; break-inside: avoid }
 .sb-front svg { width: 100%; aspect-ratio: 1 }
-.sb-cv-title { font-size: 286px; letter-spacing: -.025em; font-weight: 850; fill: #551a15 }
-.sb-cv-small { fill: #fff0cf; font-size: 26px; font-weight: 600 }
-.sb-cv-base, .sb-cv-runs { stroke: #ffd48b; fill: none; stroke-width: 1.7; opacity: .7 }
+.sb-cv-title { font-size: 286px; letter-spacing: -.025em; font-weight: 850; fill: #172334 }
+.sb-cv-small { fill: #f1f7fd; font-size: 26px; font-weight: 600 }
+.sb-cv-base, .sb-cv-runs { stroke: #c4d6e8; fill: none; stroke-width: 1.7; opacity: .7 }
 .sb-cv-runs { stroke-width: 4; opacity: 1 }
 .sb-disc { position: absolute; width: 24%; top: 0; left: 38%; transform: translateY(100%) }
 .sb-inside { margin-top: 1.4em }
@@ -289,7 +289,7 @@ figcaption { margin-top: .65rem; font-size: .82rem; line-height: 1.4; text-wrap:
 @page exhibitions { @top-right { content: "Exhibitions" } }
 @page references { @top-right { content: "Sources and evidence" } }
 @media print {
-  :root { --ink: #111; --paper: white; --muted: #3c3b39; --rule: #aaa; font-size: 11pt; scroll-padding: 0 }
+  :root { --ink: #111; --paper: white; --muted: #354150; --rule: #aaa; font-size: 11pt; scroll-padding: 0 }
   body { margin: 0; padding: 0; max-width: none }
   .bar, .start, .rail, .jump, #sources-reading-exports, .pr-back, .prose .sb-step { display: none }
   a { text-decoration-color: #999; text-decoration-thickness: .4pt }

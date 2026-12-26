@@ -103,7 +103,7 @@ export function createVeil({ fig, host, onDone }) {
       const b = Math.max(0, Math.min(LV - 1, (a * LV) | 0)), k = (b * N + cnt[b]++) * 3;
       bx[k] = x; bx[k + 1] = y; bx[k + 2] = 1.2 + (1 - q) * 0.6;
     }
-    g.fillStyle = 'rgb(207, 204, 197)';
+    g.fillStyle = 'rgb(227, 237, 247)';
     for (let b = 0; b < LV; b++) {
       if (!cnt[b]) continue;
       g.globalAlpha = ((b + 0.5) / LV) * (1 - gone); g.beginPath();

@@ -386,4 +386,86 @@ test('mobile 375x667 under 6x CPU throttling navigates key routes without errors
   expect(problems).toEqual([]);
 });
 
+test('a cold load of versions.html#v-ek opens the Mats Ek sheet', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('versions.html#v-ek');
+  await expect.poll(() => shown(page)).toBe('versions.html#v-ek');
+  const f = inFrame(page);
+  await expect(f.locator('#versions')).toBeVisible();
+  await expect(f.locator('#vs-h')).toHaveText('Mats Ek');
+  expect(problems).toEqual([]);
+});
+
+test('/ opens My guide from a chapter with focus inside the frame', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('ballet-101.html');
+  await expect.poll(() => framePath(page)).toBe('ballet-101.html');
+  await expect(page.locator('iframe.nv-page')).toHaveAttribute('title', /Ballet 101/);
+  const link = inFrame(page).locator('#main a[href]').first();
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(page.locator('#my-guide')).toHaveJSProperty('open', true);
+  await expect(page.locator('#my-guide input[type="search"]')).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('with storage throwing, one entry choice lasts while moving between chapters', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    const blocked = () => { throw new DOMException('Blocked', 'SecurityError'); };
+    Object.defineProperty(window, 'localStorage', { get: blocked, configurable: true });
+    Object.defineProperty(window, 'sessionStorage', { get: blocked, configurable: true });
+  });
+  await page.goto('ballet-101.html');
+  await expect(page.locator('#gate')).toBeVisible();
+  await page.locator('#gate #sound-off').click();
+  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect.poll(() => framePath(page)).toBe('ballet-101.html');
+  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  await page.locator('.nv-bar .nv-menu').click();
+  await page.locator('#menu a[href="another.html"]').click();
+  await expect.poll(() => framePath(page)).toBe('another.html');
+  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  await page.locator('.nv-bar .nv-menu').click();
+  await page.locator('#menu a[href="sources.html"]').first().click();
+  await expect.poll(() => framePath(page)).toBe('sources.html');
+  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  expect(problems).toEqual([]);
+  await context.close();
+});
+
+for (const file of ['theatre.html', 'ballet-101.html', 'auditorium.html', 'pit.html', 'versions.html', 'giselles.html']) {
+  test(`${file} prints dark text without its backdrop`, async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('wv-sound', 'off'); } catch { /* blocked */ } });
+    await page.goto('index.html?p=' + file);
+    await expect.poll(async () => (await framePath(page))?.split('#')[0]).toBe(file);   // the scenes add their own #scene-1
+    await page.emulateMedia({ media: 'print' });
+    const pale = await inFrame(page).locator('body').evaluate((body) => [...body.querySelectorAll('main *, .ev *')].filter((e) => {
+      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.checkVisibility()) return false;
+      const [r, g, b] = getComputedStyle(e).color.match(/[\d.]+/g).map(Number);
+      return Math.max(r, g, b) > 120;
+    }).map((e) => e.textContent.trim().slice(0, 40)));
+    expect(pale).toEqual([]);
+    for (const drawing of await inFrame(page).locator('#c, #pel-canvas').all()) await expect(drawing).toBeHidden();
+  });
+}
+
+test('Ctrl+P prints the open chapter once', async ({ page }) => {
+  await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed++; }; });
+  await page.goto('index.html?p=sources.html');
+  await expect.poll(() => framePath(page)).toBe('sources.html');
+  await expect(page.locator('iframe.nv-page')).toHaveAttribute('title', /Sources/);
+  await page.keyboard.press('Control+p');
+  expect(await page.evaluate(() => window.printed)).toBe(0);
+  expect(await inFrame(page).locator('body').evaluate(() => window.printed)).toBe(1);
+});
+
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

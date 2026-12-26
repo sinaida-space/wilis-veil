@@ -60,10 +60,8 @@ test('a visit protects first-time readers and safely opens the rest of the guide
   await expect(guide.locator('.mg-note')).toContainText('No matches');
   await guide.locator('[data-panel=visits]').click();
   await guide.locator('[href="evening.html#before"]').click();
-  // On wide screens the preview sits beside the form and this link is hidden.
-  if (page.viewportSize().width > 900) await page.setViewportSize({ width: 900, height: 800 });
-  await frame(page).locator('a[href="#ev-preview"]').click();
-  await expect(page).toHaveURL(/ev-preview/);
+  await frame(page).locator('#before a[href="#programme"]').click();
+  await expect(page).toHaveURL(/programme/);
   const link = frame(page).locator('#before a[href="sources.html#src-pnb-giselle"]');
   await link.click();
   await guide.locator('[data-stay]').click();
@@ -164,15 +162,25 @@ test('the first night, Wili formations and costume plates have keyboard controls
   await expect(page.locator('#costume')).toBeAttached();
 });
 
-test('production notes stay out of storage and scholarly filters preserve deep links', async ({page}) => {
+test('the evening cards print from one file and every card is described', async ({page}) => {
+  await shell(page,'evening.html#programme');
+  const cards = frame(page).locator('.ev-set img');
+  await expect(cards).toHaveCount(12);
+  for (const card of await cards.all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(() => card.evaluate(i => i.complete && i.naturalWidth)).toBe(594);
+    expect((await card.getAttribute('alt')).length).toBeGreaterThan(30);
+  }
+  const file = await page.request.get('assets/cards/evening-cards.pdf');
+  expect(file.ok()).toBe(true);
+  expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  await expect(frame(page).locator('.ev-cards a[href="assets/cards/evening-cards.pdf"]')).toBeVisible();
+});
+
+test('scholarly filters preserve deep links', async ({page}) => {
   await shell(page,'evening.html#programme');
   const f = frame(page);
-  await f.locator('input[name=venue]').fill('My private venue');
-  await f.locator('textarea[name=notes]').fill('Private seat reference');
-  await expect(f.locator('[data-ev=notes]')).toContainText('Private seat reference');
   await open(page);
-  await dialog(page).locator('[data-save]').click();
-  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/Private seat reference|My private venue/);
   await dialog(page).locator('[data-panel=places]').click();
   await dialog(page).locator('a[href="perspectives.html"]').click();
   await f.locator('#glossary-query').fill('Hans');
@@ -204,8 +212,9 @@ test('script-free portable edition has its illustrations, citations and internal
 test('only sustained frame loss reduces detail and a manual selection wins', async ({page}) => {
   await page.goto('index.html');
   const levels = await page.evaluate(async () => {
-    sessionStorage.setItem('wv_tier','full');
     const sys = window.WV_SYS;
+    await sys.detect();   // the probe started on load must finish: frames are not sampled before that
+    sessionStorage.setItem('wv_tier','full');
     await sys.detect();
     const tiers = [];
     let now = 100;

@@ -57,8 +57,8 @@ export const UTIL = [
 ];
 
 // Gaslight tints of css/tokens.css as colours for points, lifted halfway toward the paper so they read on black.
-const TINT = { act1: '#c9a46c', act2: '#8fa5c2', foyer: '#c3a0a4', archive: '#a68e70', auditorium: '#b5736a', rue: '#93a98b', backstage: '#a39dbb', pit: '#a99a58' };
-export const tintRGB = (k) => { const h = TINT[k] || '#cfccc5'; return [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255 + 0.95) / 2); };
+const TINT = { act1: '#c9a46c', act2: '#8fa5c2', foyer: '#b4b4cc', archive: '#99a9b5', auditorium: '#859cb4', rue: '#93a98b', backstage: '#a39dbb', pit: '#90b1b8' };
+export const tintRGB = (k) => { const h = TINT[k] || '#e3edf7'; return [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255 + 0.95) / 2); };
 
 // One figure per chapter, cut close (crop: u0, v0, u1, v1 of the print) so the points draw a silhouette.
 // pin: where its name sits on the picture, in the picture's own 0..1 coordinates.

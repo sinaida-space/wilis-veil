@@ -27,7 +27,7 @@ Light stays light on the night ground: prints are set in negative, their line
 ## Grid and spacing
 
 - Baseline unit `--bl` 8 px; every vertical gap is a multiple of it.
-- Night pages: `--gutter` clamp(16 px, 2.2 vw, 36 px) round the edges; the title column is `--col` wide (0.8 × `--T`), and `--cols` columns of it stand on the left (2 on desktop, one per word).
+- Night pages: `--gutter` 24 px on phones (16 px on the narrowest) and up to 36 px on wide screens, round the edges; the title column is `--col` wide (0.8 × `--T`), and `--cols` columns of it stand on the left (2 on desktop, one per word).
 - Magazine pages: `--grid-cols` 12 columns, `--grid-gap` 24 px, page margin `--g` 40 px. Text blocks start and end on column lines; rules are 1 px at 55% paper.
 
 ## Gaslight tints

@@ -1,8 +1,8 @@
 /* One gesture, two centuries. The plate and the Act II cross share the
    night ground with the theatre. Paper marks the disputed interval. */
 .ed-gestures {
-  --ge-line: 1px solid rgb(207 204 197 / 35%);
-  --ge-padding: clamp(16px, 5vw, 72px);
+  --ge-line: 1px solid rgba(var(--paper-rgb), 35%);
+  --ge-padding: clamp(16px, 6.4vw, 72px);
   --ge-space: clamp(40px, 6vw, 80px);
   --ge-gap: clamp(24px, 5vw, 80px);
   max-width: 90rem;

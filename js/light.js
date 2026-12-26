@@ -154,7 +154,7 @@ const MOMENTS = [
       { act: 0, t: 'The house opened on 16 August 1821, seven months late, with room for 1,800 spectators.', s: [SRC.peletier] },
     ] },
   { year: '1822', level: 0.4, name: 'Paris Opéra', who: 'Gas comes to the Opéra',
-    quote: { t: '“No modern stage could afford to be without it.”', by: 'Frederick Penzel on gas, 1978' },
+    credit: '6 February 1822', role: 'First production lit entirely by gas',
     lines: [
       { act: 0, t: 'Louis XVIII had the Opéra in mind for gas, Frederick Penzel writes, and sent his household minister to London in 1819 (some sources say 1818) to study theatre lighting.', s: [SRC.penzel] },
       { act: 0, t: 'The engineers Darcet and Cagniard de la Tour built a gas works in Montmartre. Inside the theatre the work took eight days, and in August 1821 the Opéra reopened with a ballet, Filets du Vulcain.', s: [SRC.penzel] },
@@ -167,11 +167,11 @@ const MOMENTS = [
       { act: 0, t: 'Gas lit the moon “for the first time from the flies, which illuminated the stage according to the laws of nature, from above”.', s: [SRC.serie] },
     ] },
   { year: '1837', level: 0.5, name: 'Limelight', who: 'Drury Lane, London',
-    quote: { t: '“The operator strives to pursue and overtake her with this lamp”', by: 'An observer on the dancer, quoted by Penzel' },
+    credit: '30 November 1837', role: 'Probable first use in a theatre',
     lines: [
       { act: 0, t: 'Limelight was probably first used in the theatre on 30 November 1837 at Drury Lane, Scott Palmer writes, in the premiere of Balfe’s Joan of Arc.', s: [SRC.palmer] },
       { act: 0, t: 'At first, Penzel writes, limelights seem to have been used mostly for moonlight, probably because of their greenish colour.', s: [SRC.penzel] },
-      { act: 0, t: 'Crossing the rays of lamps of different tints, a writer he quotes explains, could produce “strange twilight and soft moonlight effects”.', s: [SRC.penzel] },
+      { act: 0, t: 'Beams of different tints, crossed on the stage, could suggest dusk or moonlight, according to an account he cites.', s: [SRC.penzel] },
       { act: 0, t: 'With lenses came the first spotlights, and the follow spot that chased the dancer across the stage.', s: [SRC.penzel] },
     ] },
   { year: '1840', level: 0.4, kind: 'machine', name: 'The flies of the Salle Le Peletier', who: 'A builder’s critique, one year before Giselle',
@@ -185,11 +185,11 @@ const MOMENTS = [
   { year: '1841', page: 4, level: 0.3, name: 'Giselle, Act II', who: 'How the Wilis appeared, in the Justamant and Stepanov notations', media: [4], kind: 'machine' },
   { row: '1846', era: 'Arc light and flame' },
   { year: '1861', level: 0.6, name: 'The old Paris Opéra', who: 'A safer footlight',
-    quote: { t: '“Stories of actors set afire by them are innumerable.”', by: 'Frederick Penzel on gas footlights' },
+    credit: '80 cm', role: 'Depth of the burners below the stage',
     lines: [
-      { act: 0, t: 'Gas footlights were larger and hotter than oil ones, Penzel writes, and a danger to anyone who came too close. Costumes were fireproofed and wire screens set before the flames.', s: [SRC.penzel] },
+      { act: 0, t: 'Gas footlights were larger and hotter than oil ones, Penzel writes, and many actors were said to have caught fire at them. Costumes were fireproofed and wire screens set before the flames.', s: [SRC.penzel] },
       { act: 0, t: 'In July 1861 the firm of Melon and Lecoq rebuilt the Opéra’s footlights: the burners sat eighty centimetres below the stage, enclosed, their light thrown up by curved reflectors through ground glass.', s: [SRC.penzel] },
-      { act: 0, t: '“The eyes of the actors are not dazzled,” The Builder reported.', s: [SRC.penzel] },
+      { act: 0, t: 'The Builder reported that the new footlights spared the actors the glare.', s: [SRC.penzel] },
     ] },
   { year: '1862', page: 5, level: 0.6, name: 'Paris Opéra', who: 'Emma Livry', media: [5], kind: 'life' },
   { year: '1873', level: 0.7, kind: 'life', name: 'Salle Le Peletier', who: 'The fire',
@@ -244,11 +244,11 @@ const MOMENTS = [
       { act: 0, t: 'By light, Appia writes in a footnote, he means “aktives, gestaltendes Licht”, active, shaping light, more than the mere fact of seeing.', s: [SRC.appia] },
       { act: 0, t: 'He lists four ways of lighting the stage at once and calls the footlight, which lights scenery and singers from the front and from below, “diese merkwürdige Mißgeburt unserer Theater”, this strange freak of our theatres.', s: [SRC.appia] },
     ] },
-  { year: '1932', level: 0.9, name: 'Stanley McCandless', who: 'A Method of Lighting the Stage, first published 1932, quoted from the edition of 1947',
-    quote: { t: '“Something more than a medium to promote visibility”', by: 'Stanley McCandless, p. 13' },
+  { year: '1932', level: 0.9, name: 'Stanley McCandless', who: 'A Method of Lighting the Stage, first published 1932, read in the edition of 1947',
+    credit: '45°', role: 'Angle of light, in plan and in elevation',
     lines: [
-      { act: 0, t: 'Light, McCandless writes, “becomes a determining element in the composition of a stage picture”, and it creates “that intangible dramatic essence called mood”.', s: [SRC.mccandless] },
-      { act: 0, t: 'For form he sets the light at 45° in plan and in elevation, “along a diagonal drawn between the extreme corners of a cube”.', s: [SRC.mccandless] },
+      { act: 0, t: 'For McCandless, visibility is only the start: light also shapes the stage picture and sets its mood.', s: [SRC.mccandless] },
+      { act: 0, t: 'For form he sets the light at 45° in plan and in elevation, a direction he compares to the diagonal of a cube.', s: [SRC.mccandless] },
     ] },
   { year: '1955', level: 0.9, name: 'Tom Skelton, Dance Magazine', who: 'Handbook of Dance Stagecraft, November 1955',
     quote: { t: '“To give maximum plasticity to the body, the light source should be 45 degrees to the side.”', by: 'Tom Skelton' },
@@ -287,7 +287,7 @@ const MOMENTS = [
   { row: '2027' },
 ];
 
-const GAS = [0.93, 0.86, 0.68], DIM = [0.42, 0.40, 0.37];   // one accent, a pale gas flame; the stage relights toward it
+const GAS = [0.93, 0.86, 0.68], ELECTRIC = [0.89, 0.93, 0.97], DIM = [0.37, 0.40, 0.42];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ACT = { 1: 'Act I', 2: 'Act II' };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -334,7 +334,7 @@ function text(m) {
 // Only the walk builds this room. Importing the source notes has no page effects.
 export async function initLighting(panel) {
   const root = panel.closest('.pel');
-  const { createBeams } = await import('./beams.js');
+  const { createBeams, rigFor } = await import('./beams.js');
   let spreads = [], media = [], opening = null;
   try {
     const [sec, med] = await Promise.all([import('./sections.js'), import('./media.js')]);
@@ -394,6 +394,9 @@ export async function initLighting(panel) {
     if (i < 0 || i >= n || i === cur) return;
     const still = reduced() || cur < 0, m = M[i];
     cur = i;
+    const electric = ['craft', 'moving', 'led'].includes(rigFor(m.year));
+    P.classList.toggle('electric', electric);
+    const lamp = electric ? ELECTRIC : GAS;
     setYear(m.year, still);
     $('.ltp-sr').textContent = `${m.year}, ${m.name}`; $('.ltp-name').textContent = m.name;
     const kd = $('.ltp-kind'); kd.textContent = KIND[m.kind || 'light']; kd.dataset.kind = m.kind || 'light'; $('.ltp-who').textContent = m.who;
@@ -406,7 +409,7 @@ export async function initLighting(panel) {
     mid.innerHTML = middle(m); col.innerHTML = text(m);
     if (!still) [mid, ...col.children].forEach((el, k) => { el.classList.remove('set'); void el.offsetWidth; el.style.animationDelay = `${k * 30}ms`; el.classList.add('set'); });
     col.scrollTop = 0;
-    dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, GAS[k], m.level))) } }));
+    dispatchEvent(new CustomEvent('wv:light', { detail: { room: 'backstage', tint: toHex(DIM.map((d, k) => lerp(d, lamp[k], m.level))) } }));
     beams.set(m.year, m.level);
     busy = performance.now() + (still ? 0 : 160);
     if (push) { depth++; history.pushState({ ...history.state, wv: 'bs', d: depth }, '', `#backstage/${slug(m)}`); dispatchEvent(new Event('wv-address')); }

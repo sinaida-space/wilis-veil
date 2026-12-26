@@ -400,6 +400,22 @@ const { ov, frame } = setup({
   },
 });
 ovRef = ov; frameRef = frame; placeSound();
+// Print the open chapter through its own window; leave home, menu and dialogs to the browser default.
+function printChapter(e) {
+  if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.shiftKey) return;
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'p') return;
+  if (!frame.hasPage() || ov.isOpen || !menu.hidden || $('#my-guide').open ||
+      document.querySelector('#gate:not(.gone):not([hidden]), dialog[open], [aria-modal="true"]:not(#ov):not([hidden])')) return;
+  const win = pageFrame.contentWindow;
+  if (!win) return;
+  e.preventDefault();
+  win.print();
+}
+document.addEventListener('keydown', printChapter);
+pageFrame.addEventListener('load', () => {
+  try { pageFrame.contentDocument?.addEventListener('keydown', printChapter); }
+  catch (e) { /* frame unavailable */ }
+});
 pageFrame.addEventListener('load', () => {
   syncCover();
   forwardTierToFrame(window.WV_SYS?.getTier() || root.dataset.tier || 'full');

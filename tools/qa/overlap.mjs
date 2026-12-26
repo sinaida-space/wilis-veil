@@ -51,7 +51,9 @@ export function overlaps(scope = document.body, pad = 2) {
     for (const { e, r } of covers) {
       if (e.contains(el) || b.left >= r.right || b.right <= r.left || b.top >= r.bottom || b.bottom <= r.top) continue;
       if ((b.top >= r.top || r.top <= 0) && b.bottom <= r.bottom) return null;   // a bar at the top edge also hides what is above the screen
-      if (b.top < r.bottom && b.bottom > r.bottom && b.left >= r.left && b.right <= r.right) b = { ...b, top: r.bottom, height: b.bottom - r.bottom };
+      // a line crossing the bar's upper edge shows only above it
+      if (b.top < r.top && b.bottom <= r.bottom && b.left >= r.left && b.right <= r.right) b = { ...b, bottom: r.top, height: r.top - b.top };
+      else if (b.top < r.bottom && b.bottom > r.bottom && b.left >= r.left && b.right <= r.right) b = { ...b, top: r.bottom, height: b.bottom - r.bottom };
     }
     return b;
   };

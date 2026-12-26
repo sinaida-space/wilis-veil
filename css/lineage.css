@@ -1,12 +1,12 @@
 /* A night score. Each line connects two records named in the catalogue. */
 .edition.ed-lineage {
-  --ln-rule: 1px solid rgb(207 204 197 / 35%);
+  --ln-rule: 1px solid rgba(var(--paper-rgb), 35%);
   --ln-rail: clamp(80px, 13vw, 212px);
   --ln-space: clamp(24px, 5vw, 84px);
   width: 100%;
   max-width: 108rem;
   margin: 0 auto;
-  padding: clamp(32px, 5vw, 80px) clamp(16px, 4vw, 72px) 80px;
+  padding: clamp(32px, 5vw, 80px) clamp(16px, 6.4vw, 72px) 80px;
   background: var(--ink);
   color: var(--paper);
   overflow-wrap: anywhere;

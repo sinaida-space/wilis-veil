@@ -80,7 +80,7 @@ export function createPageTransition(frame) {
     }
 
     const el = ensureBreath();
-    el.style.setProperty('--tr-tint', tintVar || 'var(--paper, #cfccc5)');
+    el.style.setProperty('--tr-tint', tintVar || 'var(--paper, #e3edf7)');
     el.classList.remove('out');
     void el.offsetWidth;
     el.classList.add('in');

@@ -1,6 +1,6 @@
 /* Studies in Versions and The Giselles share a reading layout. */
 .study-reader {
-  --line: 1px solid rgb(207 204 197 / 34%);
+  --line: 1px solid rgba(var(--paper-rgb), 34%);
   --accent: #c3d6ed;
   --gap: clamp(24px, 6vw, 108px);
   overflow-wrap: anywhere;

@@ -296,7 +296,7 @@ a, button, [role="button"], label, summary { cursor: url("data:image/svg+xml,%3C
       const dy = Math.max(-14, Math.min(14, vel * 0.42));
       const alpha = Math.min(0.36, Math.abs(vel) * 0.014);
       const blurPx = Math.min(12, Math.abs(vel) * 0.35);
-      const shadow = `0 ${dy.toFixed(1)}px ${blurPx.toFixed(1)}px rgba(207, 204, 197, ${alpha.toFixed(3)}), 0 ${(dy * 1.8).toFixed(1)}px ${(blurPx * 1.6).toFixed(1)}px rgba(143, 165, 194, ${(alpha * 0.65).toFixed(3)})`;
+      const shadow = `0 ${dy.toFixed(1)}px ${blurPx.toFixed(1)}px rgba(227, 237, 247, ${alpha.toFixed(3)}), 0 ${(dy * 1.8).toFixed(1)}px ${(blurPx * 1.6).toFixed(1)}px rgba(143, 165, 194, ${(alpha * 0.65).toFixed(3)})`;
       list.forEach((el) => { el.style.textShadow = shadow; });
       echoRaf = win.requestAnimationFrame(tickEcho);
     };

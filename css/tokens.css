@@ -10,11 +10,12 @@
 :root {
   --font: "Inter", system-ui, "WV Cyrillic", "WV Hebrew", "WV JP", "WV KR", "WV TC", "WV SC", sans-serif;   /* the one font switch */
   --ink: #000;
-  --paper: #cfccc5;
-  --silver: #a29f99;
-  --grey: #7d7a75;
+  --paper: #e3edf7;
+  --paper-rgb: 227, 237, 247;
+  --silver: #b6c4d2;
+  --grey: #94a5b6;
   --bl: 8px;
-  --gutter: clamp(16px, 2.2vw, 36px);
+  --gutter: clamp(16px, 6.4vw, max(24px, min(2.2vw, 36px)));
   --small: 13px;
   --T: min(40vh, 21vw);                      /* the title's size */
   --col: calc(var(--T) * 0.8);               /* the width of one title column */
@@ -25,19 +26,19 @@
 :root {
   --tint-act1: #c9a46c;        /* warm amber */
   --tint-act2: #8fa5c2;        /* moon blue */
-  --tint-foyer: #c3a0a4;       /* rose */
-  --tint-archive: #a68e70;     /* sepia */
-  --tint-auditorium: #b5736a;  /* red velvet, apart from the amber of Act I */
+  --tint-foyer: #b4b4cc;       /* violet grey */
+  --tint-archive: #99a9b5;     /* slate */
+  --tint-auditorium: #859cb4;  /* steel */
   --tint-rue: #93a98b;         /* gas green */
   --tint-backstage: #a39dbb;   /* lavender */
-  --tint-pit: #a99a58;         /* brass */
+  --tint-pit: #90b1b8;         /* pale teal */
 }
 
-/* The magazine page (the gate, the rooms, the plan): paper and ink, a 12-column grid. */
+/* The magazine page (the rooms, the plan): paper and ink, a 12-column grid. */
 :root {
-  --pp: #f2f0ec;   /* paper */
+  --pp: #f1f7fd;   /* paper */
   --pi: #0b0b0b;   /* ink */
-  --pg: #57554f;   /* grey on paper */
+  --pg: #455466;   /* grey on paper */
   --g: 40px;       /* page margin of the magazine grid */
   --grid-cols: 12;
   --grid-gap: 24px;
@@ -50,7 +51,7 @@
 
 /* Text on the night ground of the prism page. */
 :root {
-  --night-text: #dedbd5;   /* body text on night */
+  --night-text: var(--paper);   /* body text on night */
   --moon-note: #b9c6d8;    /* small notes in moon blue */
   --moon-label: #9fb0c8;   /* uppercase labels */
   --moon-text: #dfe6f0;    /* links and names in moon blue */

@@ -1,6 +1,6 @@
 /* A night poster and a reading column, followed by a paper glossary. */
 .edition.ed-perspectives {
-  --pv-edge: max(clamp(14px, 5vw, 88px), (100% - 88rem) / 2);
+  --pv-edge: max(clamp(16px, 6.4vw, 88px), (100% - 88rem) / 2);
   --pv-space: clamp(40px, 6vw, 104px);
   --pv-gap: clamp(24px, 5vw, 88px);
   --pv-rule: 1px solid color-mix(in srgb, currentColor 32%, transparent);

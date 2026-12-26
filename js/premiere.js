@@ -85,7 +85,7 @@ function impressions(source, map) {
   const sheets = Array.from({ length: 4 }, plate);
   const prints = sheets.map(context => context.createImageData(width, height));
   const ink = getComputedStyle(root).getPropertyValue('--paper').trim();
-  const cream = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
+  const paperRGB = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
 
   // A staggered screen gives the lithographer’s fine shading a tooth on black.
   for (let y = 0; y < height; y++) {
@@ -96,9 +96,9 @@ function impressions(source, map) {
       const light = tone[i] * .3 + tone[i + 1] * .6 + tone[i + 2] * .1;
       const dot = (x + (y % 4 < 2 ? 0 : 1)) % 3 === 0 && y % 2 === 0;
       const value = (light - 42) * 1.7 * (dot ? .35 : 1);
-      out[i] = cream[0];
-      out[i + 1] = cream[1];
-      out[i + 2] = cream[2];
+      out[i] = paperRGB[0];
+      out[i + 1] = paperRGB[1];
+      out[i + 2] = paperRGB[2];
       out[i + 3] = value;
     }
   }
@@ -137,7 +137,7 @@ async function lithograph() {
       sheet.style.transform =
         'translate(' + (amount * z * 34) + '%, ' + (amount * z * 8) + '%) ' +
         'skewY(' + (-12 * amount) + 'deg) scale(' + (scale * (1 - .34 * amount)) + ', ' + scale + ')';
-      sheet.style.outline = '1px solid rgb(207 204 197 / ' + (amount * .65) + ')';
+      sheet.style.outline = '1px solid rgb(227 237 247 / ' + (amount * .65) + ')';
     });
     readout(spread, !amount ? 'Flat print' : amount === 1 ? 'Fully open' : spread.value + '% open');
     split.textContent = amount > .5 ? 'Close layers' : 'Open fully';

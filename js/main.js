@@ -80,6 +80,7 @@ for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (so
 function enter() {
   if (entered) { progTarget = ANCHORS.find((a) => a > progTarget + 1e-3) ?? 1; return; }   // walk on to the next station
   entered = true;
+  canvas.removeAttribute('aria-hidden');
   document.body.classList.add('in-forest', 'night', 'walking');
   overlay.classList.add('gone');
   overlay.setAttribute('aria-hidden', 'true');
@@ -88,6 +89,7 @@ function enter() {
 }
 function leave() {
   entered = false;
+  canvas.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('in-forest', 'walking');
   overlay.classList.remove('gone');
   overlay.removeAttribute('aria-hidden');
@@ -333,6 +335,11 @@ menu.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM') e.stopPropagation();   // the walk does not move under the menu
 });
 document.querySelector('.shell-mark').addEventListener('click', (e) => { e.preventDefault(); home(); });
+// Give the skip link its usual focus behaviour while keeping the room address shareable.
+document.querySelector('.skip[href="#peletier"]')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  ($('peletier').hidden ? canvas : $('peletier')).focus({ preventScroll: true });
+});
 // The one controls line, in the walk and in the menu.
 // The digits jump to the four Act II stations.
 // Says plainly what moves the walk.

@@ -7,9 +7,9 @@
 }
 :root {
   --ink: #000;
-  --paper: #cfccc5;
-  --silver: #a29f99;
-  --rule: #7d7a75;
+  --paper: #e3edf7;
+  --silver: #b6c4d2;
+  --rule: #94a5b6;
   --space: 8px;
   --gutter: clamp(24px, 5vw, 80px);
   --title: clamp(80px, 17vw, 248px);

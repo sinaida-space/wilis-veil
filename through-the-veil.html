@@ -32,7 +32,7 @@
 .doc .tv-hero p { grid-column: 1 / 7; margin: 0 0 calc(var(--bl) * 2); max-width: 44ch; font-size: 18px; line-height: 27px; }
 .doc .tv-hero p.tv-how { grid-column: 7 / 12; color: var(--silver); font-size: 15px; line-height: 22px; }
 .tv-chars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--bl) * 10) 48px; }
-.tv-char { min-width: 0; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 12px; }
+.tv-char { min-width: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 12px; }
 .tv-ch h2 { margin: 0 0 6px; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
 .doc .tv-ch p { margin: 0 0 calc(var(--bl) * 3); max-width: 46ch; font-size: 16px; line-height: 24px; color: var(--night-text); }
 .tv-plot { position: relative; }
@@ -40,8 +40,8 @@
 .tv-ax, .tv-axb { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--moon-label); letter-spacing: 0.02em; }
 .tv-ax-yh::before { content: "↑ "; }
 .tv-axb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
-.tv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(140px, auto) auto minmax(140px, auto); border: 1px solid rgba(207, 204, 197, 0.35); }
-.tv-vl, .tv-hl { pointer-events: none; background: rgba(207, 204, 197, 0.35); }
+.tv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(140px, auto) auto minmax(140px, auto); border: 1px solid rgba(var(--paper-rgb), 0.35); }
+.tv-vl, .tv-hl { pointer-events: none; background: rgba(var(--paper-rgb), 0.35); }
 .tv-vl { grid-area: 1 / 2 / 4 / 3; position: relative; justify-self: center; width: 1px; }
 .tv-hl { grid-area: 2 / 1 / 3 / 4; position: relative; align-self: center; height: 1px; }
 .tv-cell { padding: 10px 12px 12px; min-width: 0; }
@@ -52,7 +52,7 @@
 .tv-on .tv-cn { display: none; }
 .tv-on-v ul { flex-direction: column; align-items: center; }
 .doc .tv-cell li, .doc .tv-on li { margin: 0; font-size: 14px; line-height: 20px; }
-.tv-chip { display: inline-block; padding: 4px 9px 5px; border: 1px solid rgba(207, 204, 197, 0.5); border-radius: 999px; background: #000; color: var(--paper); text-decoration: none; max-width: 100%; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.tv-chip { display: inline-block; padding: 4px 9px 5px; border: 1px solid rgba(var(--paper-rgb), 0.5); border-radius: 999px; background: #000; color: var(--paper); text-decoration: none; max-width: 100%; transition: background 0.2s, color 0.2s, border-color 0.2s; }
 .tv-chip:hover, .tv-chip:focus-visible, .tv-chip.tv-lit { background: var(--paper); color: #000; border-color: var(--paper); }
 .tv-chip-h { border-style: dashed; }
 .doc .tv-key { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--grey); }
@@ -77,7 +77,7 @@
 .doc .tv-out h3 { margin: 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 800; color: var(--paper); }
 .doc .tv-out h4 { margin: 14px 0 6px; font-size: 15px; line-height: 22px; color: var(--moon-label); }
 .tv-res { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 10px; }
-.doc .tv-res li { margin: 0; border-top: 1px solid rgba(207, 204, 197, 0.35); padding-top: 8px; }
+.doc .tv-res li { margin: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 8px; }
 .tv-res a { color: var(--paper); text-decoration: none; }
 .tv-res b { font-size: 19px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .tv-ry { margin-right: 4px; font-size: 18px; font-weight: 700; color: var(--moon-label); }
@@ -193,7 +193,7 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -222,7 +222,7 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.26.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.26.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li><li><a href="evening.html">Your evening with Giselle</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">The Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">1841 Premiere</span><ul><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">Auditorium &amp; Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="premiere.html">A night in 1841</a></li></ul></li><li><span class="wv-map-h">Versions &amp; Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html" aria-current="page">Through the Veil</a></li><li><a href="giselles.html">The Giselles</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; Archive</span><ul><li><a href="sources.html#reading-by-topic">Reading guide</a></li><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Essays &amp; Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="table.html">The manuscript table</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
