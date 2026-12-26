@@ -47,8 +47,50 @@
 .src-tag--review { border-color: rgba(207, 173, 189, 0.55); color: #e5c3d3; }
 .src-tag--interpretation { border-color: rgba(196, 176, 214, 0.55); color: #d9c7ea; }
 .src-tag--partial { border-color: rgba(219, 176, 134, 0.65); color: #f0cba4; }
+.doc-main [id] { scroll-margin-block-start: calc(var(--wv-top-h, 52px) + 16px); }
+.doc-main li:target { box-shadow: -2px 0 var(--tint-act1); padding-left: 12px; list-style: none; }
+.doc-main :is(select, input) { font: inherit; color: var(--paper); background: var(--ink); width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--grey); }
+#section-picker { margin: 0 0 24px; }
+#section-picker label, .reading-filter label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.reading-filter .reading-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr); gap: 12px; }
+.reading-filter label { min-width: 0; }
+.reading-filter :is(input, select) { margin-top: 6px; font-size: 16px; font-weight: 400; }
+.reading-filter div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.reading-filter button { min-height: 44px; }
+.doc-main .reading-ref, .doc-main li:target .reading-topics-link { display: inline-block; font-size: 14px; padding-block: 4px; color: var(--silver); text-underline-offset: 3px; }
+.reading-topics-link { display: none; margin-inline-start: 8px; }
+.reading-tools, #reading-exports, .reading-subset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.doc-main :is(.reading-tools, #reading-exports, .reading-subset) { color: var(--silver); font-size: 15px; line-height: 1.5; }
+.reading-tools { border-block: 1px solid var(--grey); margin-top: 8px; padding-block: 4px; }
+.reading-tools button, #reading-exports a, .reading-subset button { min-height: 44px; display: inline-flex; align-items: center; }
+.reading-tools button, .reading-subset button { background: none; border: 0; color: var(--paper); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.reading-tools button:is(:hover, :focus-visible), .reading-subset button:is(:hover, :focus-visible) { color: #c3d6ed; }
+.reading-tools :is(.reading-more, .reading-manual) { flex: 1 0 100%; min-width: 0; }
+.reading-more a { display: block; padding-block: 6px; }
+.reading-tools button:disabled, .reading-subset button:disabled { cursor: progress; }
+#reading-exports { margin: 0 0 12px; }
+.reading-manual { display: block; width: 100%; padding: 8px; background: var(--ink); color: var(--paper); font: inherit; font-size: 16px; }
+@media (max-width: 560px) { .reading-filter .reading-fields { grid-template-columns: 1fr; gap: 4px; } }
+@media print { .reading-ref, .reading-tools, .reading-topics-link, #reading-exports, .reading-subset { display: none !important; } }
+.reading-filter button { background: none; border: 0; color: var(--paper); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.reading-filter output { display: block; margin: 8px 0; color: var(--silver); font-size: 14px; }
+.doc .reading-topics { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 24px; }
+.doc .reading-topics li { margin: 0; border-top: 1px solid var(--grey); }
+.reading-topics a { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--paper); }
+.evidence { margin-block: 36px; scroll-margin-top: calc(var(--wv-top-h) + 32px); }
+.evidence details { border-top: 1px solid var(--grey); }
+.evidence details:last-child { border-bottom: 1px solid var(--grey); }
+.evidence summary { min-height: 48px; padding-block: 14px; cursor: pointer; font-weight: 640; }
+.evidence summary:is(:hover, :focus-visible), .evidence details[open] summary { color: #c3d6ed; }
+.evidence p { font-size: 17px; line-height: 1.55; }
+.reading-topics small { color: var(--silver); }
+.doc-main .return-topics { display: inline-block; font-size: 14px; padding: 12px 0; text-underline-offset: 3px; }
+.doc-main [hidden] { display: none; }
+@media (min-width: 1200px) { #section-picker { display: none; } }
+@media print { .reading-filter, .return-topics, #section-picker { display: none !important; } }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
+<link rel="stylesheet" href="css/relief.css">
 <meta name="wv-ambient" content="silence">
 <script src="js/gate.js"></script>
 </head>
@@ -74,42 +116,7 @@
   <div class="mn-sheet">
     <header class="mn-head"><span>Wili’s Veil</span><button type="button" class="mn-close">Close</button></header>
     <h2 id="mn-title" class="mn-title" tabindex="-1">Menu</h2>
-    <nav class="mn-nav" aria-label="Main">
-      <h3 class="mn-h">Ballet&nbsp;101</h3>
-      <ul>
-        <li><a class="mn-a" href="ballet-101.html">Ballet&nbsp;101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
-      </ul>
-      <h3 class="mn-h">Scenes</h3>
-      <ul>
-        <li><a class="mn-a" href="theatre.html#scene-1">Act&nbsp;I <span class="mn-sub">· The&nbsp;village</span></a></li>
-        <li><a class="mn-a" href="theatre.html#scene-8">Act&nbsp;II <span class="mn-sub">· The&nbsp;forest</span></a></li>
-      </ul>
-      <h3 class="mn-h">The&nbsp;Score</h3>
-      <ul>
-        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-      </ul>
-      <h3 class="mn-h">1841&nbsp;Premiere</h3>
-      <ul>
-        <li><a class="mn-a" href="walk.html#hall">Salle Le&nbsp;Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
-        <li><a class="mn-a" href="auditorium.html">Auditorium &amp;&nbsp;Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
-        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
-        <li><a class="mn-a" href="walk.html#rue">Rue Le&nbsp;Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
-      </ul>
-      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
-      <ul>
-        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to&nbsp;today in&nbsp;one&nbsp;turn</span></a></li>
-        <li><a class="mn-a" href="through-the-veil.html">Through the&nbsp;Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
-        <li><a class="mn-a" href="giselles.html">The&nbsp;Giselles <span class="mn-sub">· Dancers who shaped&nbsp;Giselle</span></a></li>
-      </ul>
-      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
-      <ul>
-        <li><a class="mn-a" href="another.html">From the&nbsp;other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="walk.html#archive">Essays &amp;&nbsp;Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
-        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942&nbsp;book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
-        <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
-      </ul>
-    </nav>
+    <nav class="mn-nav" aria-label="Main"></nav>
     <div class="mn-side">
       <h3>Read</h3>
       <ul class="mn-links">
@@ -121,7 +128,7 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.22.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html" aria-current="page">Sources</a></p>
     </footer>
@@ -130,31 +137,35 @@
 <main id="main" class="doc-main">
 
   <h1 class="print">Sources</h1>
-  <p class="updated">Latest revision 20&nbsp;December&nbsp;2026</p>
-  <p><i>Wili’s&nbsp;Veil</i> is&nbsp;a&nbsp;<strong>curated artistic guide</strong> to&nbsp;<i>Giselle</i>, made with my&nbsp;best intentions and&nbsp;knowledge from the&nbsp;published sources listed below. It&nbsp;is&nbsp;an&nbsp;independent cultural project rather than a&nbsp;peer-reviewed historical reference work. The&nbsp;historians and&nbsp;critics quoted here took no&nbsp;part in&nbsp;making it, and&nbsp;the&nbsp;guide is&nbsp;unaffiliated with any theatre, company or&nbsp;scholar it&nbsp;names. If&nbsp;you have comments or&nbsp;corrections, write to&nbsp;me through <a href="https://sinaida.eu" rel="noopener">sinaida.eu&nbsp;↗</a>.</p>
+  <p class="updated">Latest revision 24&nbsp;December&nbsp;2026</p>
+  <p>Looking for a way into <i>Giselle</i>? <a href="#reading-by-topic">Browse the reading guide</a> by subject, or start with <a href="#src-gautier-1882">the printed libretto</a>.</p>
+  <p class="note">For sources in context, follow the <a href="versions.html#khan">Akram Khan study</a>, <a href="versions.html#retellings">seven retellings</a> or <a href="giselles.html#rehearsal">dancer interviews</a>. Links throughout those studies lead to the documents.</p>
+  <p class="note"><a href="perspectives.html">Ten ways of seeing <i>Giselle</i></a> · <a href="table.html">Examine a print</a> · <a href="#depth">Explore the depth maps</a> · <a href="table.html#evidence">Weigh a disputed claim</a> · <a href="#changes">Editorial history</a></p>
+  <div id="section-picker" hidden></div>
+  <p><i>Wili’s Veil</i> is my independent guide to the ballet. The scholars and companies cited here took no part in making it. I welcome <a href="https://sinaida.eu/#contact" rel="noopener">corrections and comments&nbsp;↗</a>.</p>
 
   <div class="src-guide-note" id="source-tiers">
-    <p><strong>How to&nbsp;read this bibliography (facts vs.&nbsp;interpretation):</strong> Historical dates, cast lists, libretto passages and&nbsp;attributed quotations come from the&nbsp;cited sources below. Visual metaphors, comparative framings and&nbsp;editorial commentary across the&nbsp;guide are authorial interpretation. Where only an&nbsp;abstract, first page, book review or&nbsp;publisher’s description was consulted instead of&nbsp;a&nbsp;full text, or&nbsp;where a&nbsp;claim is&nbsp;cited through a&nbsp;secondary source, that limit is&nbsp;marked both inline and&nbsp;in&nbsp;the&nbsp;entry below.</p>
+    <p><strong>How to read the references</strong></p>
+    <p>A libretto tells us what was written for the stage. A rehearsal score can tell us what the dancers were asked to do. A review records what one spectator saw. Where these accounts differ, look for the production and the date.</p>
+    <p>The connections I draw between them are my own. A partial reading is marked where I relied on an abstract, a description or another writer’s account.</p>
     <ul class="src-legend" aria-label="Source tier legend">
-      <li><span class="src-tag src-tag--primary">Primary</span> 19th-century librettos, scores, letters, archival prints</li>
+      <li><span class="src-tag src-tag--primary">Primary</span> librettos, scores, letters, archival prints and&nbsp;interviews</li>
       <li><span class="src-tag src-tag--scholarly">Scholarly</span> peer-reviewed studies, monographs, theses, museum catalogues</li>
       <li><span class="src-tag src-tag--institutional">Institutional</span> company, theatre and&nbsp;archive pages</li>
       <li><span class="src-tag src-tag--review">Review</span> critical reviews and&nbsp;journalism</li>
-      <li><span class="src-tag src-tag--interpretation">Interpretation</span> comparative readings and&nbsp;hypotheses</li>
+      <li><span class="src-tag src-tag--interpretation">Interpretation</span> analysis, comparative readings and&nbsp;hypotheses</li>
       <li><span class="src-tag src-tag--partial">Partial / Abstract</span> abstract, first page or&nbsp;publisher description only</li>
     </ul>
   </div>
 
-  <h2 class="print" id="licences">Licences &amp;&nbsp;rights clearance</h2>
+  <h2 class="print" id="licences">Licences and credits</h2>
   <ul>
-    <li><strong>Source code:</strong> <a href="LICENSE">Apache License&nbsp;2.0</a> (HTML, CSS and&nbsp;JavaScript only; see&nbsp;<a href="NOTICE">NOTICE</a>).</li>
-    <li><strong>Texts, concept, original photographs and&nbsp;design:</strong> © 2026 Sinaida Krivchenko, all rights reserved.</li>
-    <li><strong>Machine-readable rights register:</strong> every tracked image asset and&nbsp;derived depth map (87&nbsp;files) is&nbsp;logged in&nbsp;<a href="rights-register.json">rights-register.json</a> with source institution, verified creator lifespan/death date, EU and&nbsp;US legal basis, territory, attribution and&nbsp;derivative processing type.</li>
-    <li><strong>Public-domain prints and&nbsp;2D&nbsp;scans (EU &amp;&nbsp;US):</strong> historical prints and&nbsp;photographs are cleared under EU&nbsp;Directive 2006/116/EC (life&nbsp;+&nbsp;70&nbsp;years under Art.&nbsp;1(1); anonymous or&nbsp;collective works 70&nbsp;years from publication under Art.&nbsp;1(3)), EU&nbsp;DSM Directive 2019/790 Art.&nbsp;14 (faithful 2D&nbsp;reproductions of&nbsp;public-domain visual art attract no&nbsp;new rights), US&nbsp;pre-1931 public domain (17&nbsp;U.S.C. §§&nbsp;302–304), or&nbsp;explicit museum CC0&nbsp;1.0 / Rights-free dedications (Met Open Access, Paris Musées, Rijksmuseum, Wellcome Collection, Nationaal Archief).</li>
-    <li><strong>Derived depth maps and&nbsp;point clouds:</strong> stage prints are converted into 3D&nbsp;point clouds in&nbsp;the&nbsp;browser from offline depth maps generated with Apache-2.0 Marigold depth v1-0 (or&nbsp;Depth Anything V2&nbsp;Small) from cleared public-domain images.</li>
-    <li><strong>AI-generated assets (explicitly isolated):</strong> the&nbsp;link-preview cover (<code>assets/og.jpg</code>) and&nbsp;the&nbsp;point figure on&nbsp;The&nbsp;Giselles (<code>assets/giselles/giselle-colour.webp</code> and&nbsp;its depth map) were generated by&nbsp;Sinaida Krivchenko with Midjourney in&nbsp;2026 and&nbsp;are kept strictly separate from historical archive items.</li>
-    <li><strong>Brief third-party quotations:</strong> short attributed excerpts from contemporary scholarship, critical reviews and&nbsp;theatre programme notes appear solely for&nbsp;commentary, criticism and&nbsp;historical context (EU&nbsp;Directive 2001/29/EC Art.&nbsp;5(3)(d); US&nbsp;17&nbsp;U.S.C. §&nbsp;107), with full source links below.</li>
-    <li><strong>Corrections and&nbsp;takedown requests:</strong> if&nbsp;any rights holder or&nbsp;archive believes an&nbsp;attribution or&nbsp;rights determination is&nbsp;inaccurate, write to&nbsp;<code>sinaida.studio [at] gmail.com</code> (replace <code>[at]</code> with <code>@</code>) for&nbsp;immediate review, correction or&nbsp;removal.</li>
+    <li>The <a href="LICENSE">Apache License 2.0</a> covers the site’s source code. See the <a href="NOTICE">copyright notice</a> for the scope of the licence.</li>
+    <li>© 2026 Sinaida Krivchenko for the original writing, photographs and design. Quoted passages and third-party material retain their own rights.</li>
+    <li>The <a href="rights-register.json">image register</a> records the sources, credits and grounds for using the images and depth maps in the archive and assets folders. For a print you want to reuse, check the collection record linked below. A public-domain mark, a CC0 dedication and an archive’s statement about a particular photograph have different meanings.</li>
+    <li>Marigold and Depth Anything V2 Small estimated depth from historical images. The point projections are interpretations made for this guide. The cover preview and the figure on The Giselles use images Sinaida Krivchenko created with Midjourney.</li>
+    <li>Short quotations from scholarship, criticism, interviews and reporting accompany discussion of the sources. A citation identifies the work. It gives no general permission to reproduce it. Consult the original publication before reusing a passage.</li>
+    <li>For a correction or removal request, send the page address and the item in question to <code>sinaida.studio [at] gmail.com</code> (replace <code>[at]</code> with <code>@</code>).</li>
   </ul>
 
   <h2 class="print">Primary texts and&nbsp;scholarship <span class="src-tag src-tag--primary">Primary</span> <span class="src-tag src-tag--scholarly">Scholarly</span></h2>
@@ -185,26 +196,27 @@
     <li id="src-survey-1970"><span class="src-tag src-tag--scholarly">Scholarly</span>Sheppard, F. H. W. (Ed.). (1970). <em>Survey of&nbsp;London: Volume 35, the&nbsp;Theatre Royal, Drury Lane, and&nbsp;the&nbsp;Royal Opera House, Covent Garden</em>. London County Council. British History Online. Supports: the&nbsp;Royal Opera House spots, the&nbsp;royal box&nbsp;and&nbsp;Floral Street (pp. 99, 103), the&nbsp;ante-room mirror and&nbsp;the&nbsp;basement “foyer or&nbsp;smoking-room” (p. 102), the&nbsp;medallion of&nbsp;Queen Victoria (p. 104) and&nbsp;the&nbsp;gas&nbsp;chandelier (p. 105). <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">british-history.ac.uk ↗</a></li>
     <li id="src-survey-1960"><span class="src-tag src-tag--scholarly">Scholarly</span>Sheppard, F. H. W. (Ed.). (1960). <em>Survey of&nbsp;London: Volumes 29 and&nbsp;30, St&nbsp;James Westminster, Part 1</em>. London County Council. British History Online. Supports: the&nbsp;Her&nbsp;Majesty’s spots, Nash and&nbsp;Repton’s alterations of&nbsp;1816 to&nbsp;1818, the&nbsp;names of&nbsp;the&nbsp;house, the&nbsp;fire of&nbsp;1867 and&nbsp;Charles Lee’s rebuilding. <a href="https://www.british-history.ac.uk/node/33664" rel="noopener">british-history.ac.uk ↗</a></li>
     <li id="src-darcy-2021"><span class="src-tag src-tag--scholarly">Scholarly</span>d’Arcy, C. (2021). Emma Livry brûlée à l’Opéra, un&nbsp;événement médiatique et&nbsp;judiciaire (1862–1875). <em>Romantisme, 193</em>, 61–71. Supports: the&nbsp;fire that killed Emma Livry and&nbsp;its&nbsp;aftermath in&nbsp;the&nbsp;press and&nbsp;the&nbsp;courts. <a href="https://revues.armand-colin.com/lettres-langues/romantisme/romantisme-ndeg193-32021/emma-livry-brulee-lopera-evenement-mediatique-judiciaire-1862-1875" rel="noopener">revues.armand-colin.com ↗</a><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1862-paris-opera">Backstage, 1862</a>.</span></li>
-    <li id="src-mellby-2013"><span class="src-tag src-tag--institutional">Institutional</span>Mellby, J. (2013, October 8). Pierre-Luc-Charles Cicéri (1782–1868). <em>Graphic Arts</em>. Princeton University Library. Supports: Cicéri’s posts at&nbsp;the&nbsp;Opéra from 1805 and&nbsp;1816. <a href="https://graphicarts.princeton.edu/2013/10/08/pierre-luc-charles-ciceri-1782-1868" rel="noopener">graphicarts.princeton.edu ↗</a><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1805-1822-paris-opera">Backstage, 1805–⁠1822</a>.</span></li>
+    <li id="src-mellby-2013"><span class="src-tag src-tag--institutional">Institutional</span>Mellby, J. (2013, October 8). Pierre-Luc-Charles Cicéri (1782–1868). <em>Graphic Arts</em>. Princeton University Library. Supports: Cicéri’s posts at&nbsp;the&nbsp;Opéra from 1805 and&nbsp;1816. <a href="https://graphicarts.princeton.edu/2013/10/08/pierre-luc-charles-ciceri-1782-1868" rel="noopener">graphicarts.princeton.edu ↗</a><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1805-paris-opera">Backstage, 1805</a>.</span></li>
     <li id="src-vass-rhee-2008"><span class="src-tag src-tag--institutional">Institutional</span>Vass-Rhee, F. (2008). <em>Reconciling Giselle (Giselle Aussöhnen): Dramaturg’s note</em> [Programme booklet for&nbsp;David Dawson’s Giselle]. Semperoper Dresden. Kent Academic Repository. Supports: the&nbsp;dramaturgy of&nbsp;Dawson’s Giselle. <a href="https://kar.kent.ac.uk/66298/" rel="noopener">kar.kent.ac.uk ↗</a></li>
     <li id="src-boyle-2017"><span class="src-tag src-tag--scholarly">Scholarly</span>Boyle, E. (2017, January 27). The&nbsp;heart of&nbsp;Giselle. <em>Hektoen International: A&nbsp;Journal of&nbsp;Medical Humanities</em>. Supports: two modern medical explanations for&nbsp;a&nbsp;sudden death like Giselle’s, stress (takotsubo) and&nbsp;hypertrophic cardiomyopathy; death from extreme exertion; Hilarion’s death by&nbsp;drowning. <a href="https://hekint.org/2017/01/27/the-heart-of-giselle/" rel="noopener">hekint.org ↗</a></li>
-    <li id="src-mainiece-2020"><span class="src-tag src-tag--scholarly">Scholarly</span>Mainiece, V. (2020). Moskovskie “Zhizeli” [Moscow Giselles]. <em>Vestnik Akademii Russkogo baleta im. A.&nbsp;Ya.&nbsp;Vaganovoi</em>, (3), 148–159. CC&nbsp;BY&nbsp;4.0. Supports: the&nbsp;Bolshoi stagings of&nbsp;1944, 1987, 1997 and&nbsp;2019; the&nbsp;lost flights, glides and&nbsp;grave traps; Ratmansky’s Wilis, the&nbsp;crossed arms, the&nbsp;fugue and&nbsp;the&nbsp;dropped weak heart; the&nbsp;white wedding dress after Queen Victoria; Giselle as&nbsp;a&nbsp;bacchante at&nbsp;the&nbsp;harvest. <a href="https://vaganov.elpub.ru/jour/article/view/1415" rel="noopener">vaganov.elpub.ru ↗</a></li>
+    <li id="src-mainiece-2020"><span class="src-tag src-tag--scholarly">Scholarly</span>Mainiece, V. (2020). Moskovskie “Zhizeli” [Moscow Giselles]. <em>Vestnik Akademii Russkogo baleta im. A.&nbsp;Ya.&nbsp;Vaganovoi</em>, (3), 148–159. CC&nbsp;BY&nbsp;4.0. Supports: the&nbsp;Bolshoi stagings of&nbsp;1944, 1987, 1997 and&nbsp;2019; the&nbsp;lost flights, glides and&nbsp;grave traps; Ratmansky’s Wilis, the&nbsp;crossed arms, the&nbsp;fugue and&nbsp;the&nbsp;dropped weak heart; the&nbsp;white wedding dress after Queen Victoria; Giselle as&nbsp;a&nbsp;bacchante at&nbsp;the&nbsp;harvest. <a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" rel="noopener">Archived journal abstract and references ↗</a>. The capture lacks the article PDF. We checked staging details against a <a href="https://forum.balletfriends.ru/viewtopic.php?p=535155#535155" rel="noopener">reader’s transcription on Balletfriends ↗</a>.</li>
     <li id="src-juric-2023"><span class="src-tag src-tag--partial">Partial / Abstract</span>Jurić, D. (2023). Where does the&nbsp;vila live? Returning to&nbsp;a&nbsp;simple question. <em>Folklore</em>, <em>134</em>(1), 48–72. Abstract read. Supports: the&nbsp;history of&nbsp;scholarship on&nbsp;the&nbsp;South Slavic vila, and&nbsp;the&nbsp;separation of&nbsp;evidence from older conjecture. <a href="https://doi.org/10.1080/0015587X.2022.2093966" rel="noopener">doi.org/10.1080/0015587X.2022.2093966 ↗</a></li>
     <li id="src-coffman-2024"><span class="src-tag src-tag--partial">Partial / Abstract</span>Coffman, C.&nbsp;K. (2024). Literary sources for&nbsp;Puccini’s <em>Le&nbsp;Villi</em>: Translating Alphonse Karr’s “Les&nbsp;Willis”. <em>Opera Journal</em>, <em>57</em>(1), 1–25. Abstract read (Music Index). Supports: Karr’s tale as&nbsp;the&nbsp;source of&nbsp;<em>Le&nbsp;Villi</em> (1884), the&nbsp;first full English translation, and&nbsp;the&nbsp;line from Heine through <em>Giselle</em> to&nbsp;Puccini. <a href="https://www.ebsco.com/articles/history/52de28e2-dffa-5ea3-90d1-f5591129458e/literary-sources-for-puccini-s-le-villi-translating-alphonse-karr-s-les-willis/" rel="noopener">ebsco.com ↗</a></li>
     <li id="src-houghton-sergeev"><span class="src-tag src-tag--institutional">Institutional</span>Houghton Library. (n.d.). How to&nbsp;notate dance? Notations and&nbsp;scores for&nbsp;the&nbsp;Mariinskii Theatre production of&nbsp;“Giselle” [Nikolai Sergeev, 1903; Harvard Theatre Collection, MS&nbsp;Thr&nbsp;245&nbsp;(4)]. In <em>Take Note</em>. Harvard Library. Retrieved 23 November 2026. Supports: Stepanov’s notation of&nbsp;1892, the&nbsp;Mariinsky recordings under Sergeev, the&nbsp;1903 sheet for&nbsp;Vaganova and&nbsp;Obukhov, Sergeev’s restagings in&nbsp;the&nbsp;West from 1921 to&nbsp;1951. <a href="https://takenote.library.harvard.edu/16-how-notate-dance" rel="noopener">takenote.library.harvard.edu ↗</a></li>
     <li id="src-nasa-moon"><span class="src-tag src-tag--institutional">Institutional</span>NASA Science. (n.d.). Moon phases. Retrieved 23 November 2026. Supports: a&nbsp;full moon rises around sunset and&nbsp;sets around sunrise. <a href="https://science.nasa.gov/moon/moon-phases/" rel="noopener">science.nasa.gov ↗</a></li>
-    <li id="src-wainwright-2004"><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S.&nbsp;P., &amp;&nbsp;Williams, C. (2004). <em>Giselle</em>, madness &amp;&nbsp;death. <em>Medical Humanities</em>, <em>30</em>(2), 79–81. Abstract and&nbsp;footnote read. Supports: Giselle as&nbsp;a&nbsp;case study of&nbsp;narratives of&nbsp;hysteria and&nbsp;suicide. <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">doi.org/10.1136/jmh.2003.000149&nbsp;↗</a></li>
+    <li id="src-wainwright-2004"><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S.&nbsp;P., &amp;&nbsp;Williams, C. (2004). <em>Giselle</em>, madness &amp;&nbsp;death. <em>Medical Humanities</em>, <em>30</em>(2), 79–81. Abstract, selected passages on pp.&nbsp;79–80 and note consulted. The authors discuss hysteria and suicide, Charcot’s lectures and the Jockey Club. The comments by Felicia McCarren are quoted through their article. <a href="https://mh.bmj.com/content/medhum/30/2/79.full.pdf#page=2" rel="noopener">Page 80&nbsp;↗</a> <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">doi.org/10.1136/jmh.2003.000149&nbsp;↗</a></li>
+    <li id="src-brondino-2012"><span class="src-tag src-tag--partial">Partial / Abstract</span>Brondino, N., Politi, P., &amp; Emanuele, E. (2012). Olga Spessivtseva (1895–1991): Life imitates art. <em>American Journal of Psychiatry, 169</em>(6), 576. Biographical passage consulted for the hospital and dates of her stay. <a href="https://doi.org/10.1176/appi.ajp.2012.12010069" rel="noopener">doi.org&nbsp;↗</a></li>
     <li id="src-seattle-2003"><span class="src-tag src-tag--review">Review</span>Berson, M. (2003, May&nbsp;3). Ballerina breakdown gives grist to&nbsp;‘Giselle’. <em>The&nbsp;Seattle Times</em>. Supports: Spessivtseva’s years in&nbsp;a&nbsp;psychiatric hospital as&nbsp;the&nbsp;subject of&nbsp;Eifman’s <em>Red Giselle</em>. <a href="https://archive.seattletimes.com/archive/20030503/giselle03/ballerina-breakdown-gives-grist-to-giselle" rel="noopener">seattletimes.com&nbsp;↗</a><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1997-boris-eifman-red-giselle">Backstage, 1997</a>.</span></li>
     <li id="src-harss-2019"><span class="src-tag src-tag--review">Review</span>Harss, M. (2019, November&nbsp;24). Bolshoi Ballet: Giselle (Ratmansky premiere), Moscow [Review]. <em>DanceTabs</em>. Supports: Ratmansky’s sources (Stepanov notation for&nbsp;the&nbsp;steps, Justamant for&nbsp;mime and&nbsp;action), Robert Perdziola’s designs, the&nbsp;restored fugue and&nbsp;the&nbsp;flying rig for&nbsp;one Wili. <a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" rel="noopener">dancetabs.com ↗</a><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/2019-alexei-ratmansky-bolshoi-theatre">Backstage, 2019</a>.</span></li>
-    <li id="src-nypl-willy"><span class="src-tag src-tag--primary">Primary</span>New York Public Library. (n.d.). <em>Die Willy</em> [Lithograph by&nbsp;J.&nbsp;P.&nbsp;Lyser, Stuttgart, 1836]. Jerome Robbins Dance Division, Prints depicting dance. Supports: the&nbsp;date, the&nbsp;scene and&nbsp;the&nbsp;library’s note that&nbsp;the&nbsp;print predates Giselle. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026). <a href="https://digitalcollections.nypl.org/items/26e43ac0-fcd7-0132-5c04-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
+    <li id="src-nypl-willy"><span class="src-tag src-tag--primary">Primary</span>New York Public Library. (n.d.). <em>Die Willy</em> [Lithograph attributed to&nbsp;Johann Peter Lyser, Stuttgart, 1836]. Jerome Robbins Dance Division, Prints depicting dance. NYPL’s 2016 metadata describes the&nbsp;scene and&nbsp;notes that&nbsp;the&nbsp;print predates <em>Giselle</em>. It leaves the&nbsp;artist’s identity unconfirmed. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026). <a href="https://digitalcollections.nypl.org/items/26e43ac0-fcd7-0132-5c04-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li id="src-goldner-1982"><span class="src-tag src-tag--review">Review</span>Goldner, N. (1982, November&nbsp;18). Messing up a&nbsp;classic. <em>The&nbsp;Christian Science Monitor</em>. <a href="https://www.csmonitor.com/1982/1118/111803.html" rel="noopener">csmonitor.com&nbsp;↗</a>. Supports: Mats Ek’s Giselle at&nbsp;the&nbsp;Brooklyn Academy of&nbsp;Music, Act&nbsp;II in&nbsp;a&nbsp;mental institution, Ana Laguna as&nbsp;Giselle.</li>
     <li id="src-kisselgoff-1982"><span class="src-tag src-tag--review">Review</span>Kisselgoff, A. (1982, November 10). Ballet: Cullberg ‘Giselle’. <em>The&nbsp;New&nbsp;York Times</em>. Supports: Mats Ek’s Giselle for&nbsp;the&nbsp;Cullberg Ballet at&nbsp;the&nbsp;Brooklyn Academy of&nbsp;Music.</li>
-    <li id="src-chabernaud-2022"><span class="src-tag src-tag--scholarly">Scholarly</span>Chabernaud, C. (2022, April 29). Claque (théâtre). In <em>Publictionnaire: Dictionnaire encyclopédique et&nbsp;critique des&nbsp;publics</em>. In&nbsp;French. Supports: the&nbsp;claque at&nbsp;the&nbsp;Paris Opéra and&nbsp;Auguste Levasseur, with Ginisty (1898, p.&nbsp;63), Véron’s&nbsp;memoirs (1856–1857, pp. 234–237), Gautier’s&nbsp;defence of&nbsp;the&nbsp;claque (1858, p.&nbsp;191), Castel on&nbsp;the&nbsp;dames-claques (1829, p.&nbsp;310) and&nbsp;Hemmings (1993, pp. 114–116) on&nbsp;1853 and&nbsp;on&nbsp;the&nbsp;darkened auditorium, as&nbsp;Chabernaud cites them. <a href="https://publictionnaire.huma-num.fr/notice/claque-theatre/" rel="noopener">publictionnaire.huma-num.fr&nbsp;↗</a></li>
+    <li id="src-chabernaud-2022"><span class="src-tag src-tag--scholarly">Scholarly</span>Chabernaud, C. (2022, April 29). Claque (théâtre). In <em>Publictionnaire: Dictionnaire encyclopédique et&nbsp;critique des&nbsp;publics</em>. In&nbsp;French. Supports: the&nbsp;claque at&nbsp;the&nbsp;Paris Opéra and&nbsp;Auguste Levasseur, with Ginisty (1898, p.&nbsp;63), Véron’s&nbsp;memoirs (1856–1857, pp. 234–237), Gautier’s&nbsp;defence of&nbsp;the&nbsp;claque (1858, p.&nbsp;191), Castel on&nbsp;the&nbsp;dames-claques (1829, p.&nbsp;310) and&nbsp;Hemmings (1993, pp. 114–116) on&nbsp;1853 and&nbsp;on&nbsp;the&nbsp;darkened auditorium, as&nbsp;Chabernaud cites them. <a href="https://web.archive.org/web/20251201231650/https://publictionnaire.huma-num.fr/notice/claque-theatre/" rel="noopener">Archived dictionary entry&nbsp;↗</a></li>
     <li id="src-pennant-rea-2018"><span class="src-tag src-tag--scholarly">Scholarly</span>Pennant-Rea, N. (2018, July 10). The&nbsp;dancing plague of&nbsp;1518. <em>The&nbsp;Public Domain Review</em>. Secondary synthesis (cites the&nbsp;Imlin chronicle, the&nbsp;1636 chronicle and&nbsp;John Waller). Supports: the&nbsp;dancing in&nbsp;Strasbourg in&nbsp;July 1518, the&nbsp;platforms and&nbsp;musicians, and&nbsp;Waller’s&nbsp;view on&nbsp;ergot as&nbsp;summarised here. <a href="https://publicdomainreview.org/essay/the-dancing-plague-of-1518/" rel="noopener">publicdomainreview.org&nbsp;↗</a></li>
     <li id="src-waller-2008"><span class="src-tag src-tag--partial">Partial / Abstract</span>Waller, J. C. (2008). In&nbsp;a&nbsp;spin: The&nbsp;mysterious dancing epidemic of&nbsp;1518. <em>Endeavour, 32</em>(3), 117–121. Abstract read. Supports: as&nbsp;many as&nbsp;400 dancers in&nbsp;Strasbourg and&nbsp;the&nbsp;deaths from exhaustion that the&nbsp;chronicles record. <a href="https://doi.org/10.1016/j.endeavour.2008.05.001" rel="noopener">https://doi.org/10.1016/j.endeavour.2008.05.001 ↗</a></li>
     <li id="src-bertolini-2021"><span class="src-tag src-tag--review">Review</span>Bertolini, C. (2021, March 8). Poderosa versión de&nbsp;cámara de&nbsp;una&nbsp;Giselle siglo XXI. <em>La&nbsp;Nación</em>. In&nbsp;Spanish. Supports: Jorge Amarante’s&nbsp;Giselle in&nbsp;Buenos Aires and&nbsp;its&nbsp;Wilis. <a href="https://www.lanacion.com.ar/espectaculos/danza/poderosa-version-de-camara-de-una-giselle-siglo-xxi-nid08032021/" rel="noopener">lanacion.com.ar&nbsp;↗</a></li>
     <li id="src-camargo-2012"><span class="src-tag src-tag--scholarly">Scholarly</span>Camargo, K. A. F. de. (2012). Giselle e&nbsp;o&nbsp;Romantismo na&nbsp;primeira metade do&nbsp;século XIX. <em>Odisseia, 9</em>, 13–20. Universidade Federal do&nbsp;Rio&nbsp;Grande do&nbsp;Norte. In&nbsp;Portuguese. Supports: Giselle read against the&nbsp;double revolution. <a href="https://periodicos.ufrn.br/odisseia/article/download/10826/7625/30842" rel="noopener">periodicos.ufrn.br&nbsp;↗</a></li>
-    <li id="src-oliveira-2023"><span class="src-tag src-tag--scholarly">Scholarly</span>Oliveira, K. C. de. (2023). <em>Considerações poéticas e&nbsp;autoetnográficas sobre o&nbsp;processo de&nbsp;montagem e&nbsp;releitura da&nbsp;variação do&nbsp;ato&nbsp;I&nbsp;da&nbsp;personagem Giselle</em> [Bachelor’s final project, Universidade do&nbsp;Estado do&nbsp;Amazonas]. In&nbsp;Portuguese. Supports: the&nbsp;Act&nbsp;I&nbsp;variation and&nbsp;its&nbsp;re-reading. <a href="https://ri.uea.edu.br/handle/riuea/2761" rel="noopener">ri.uea.edu.br&nbsp;↗</a></li>
+    <li id="src-oliveira-2023"><span class="src-tag src-tag--scholarly">Scholarly</span>Oliveira, K. C. de. (2023). <em>Considerações poéticas e&nbsp;autoetnográficas sobre o&nbsp;processo de&nbsp;montagem e&nbsp;releitura da&nbsp;variação do&nbsp;ato&nbsp;I&nbsp;da&nbsp;personagem Giselle</em> [Bachelor’s final project, Universidade do&nbsp;Estado do&nbsp;Amazonas]. In&nbsp;Portuguese. Supports: the&nbsp;Act&nbsp;I&nbsp;variation and&nbsp;its&nbsp;re-reading. <a href="https://ri.uea.edu.br/server/api/core/bitstreams/cc623787-620d-44d0-b134-fb38220c2169/content" rel="noopener">University repository PDF&nbsp;↗</a></li>
     <li id="src-ntus"><span class="src-tag src-tag--scholarly">Scholarly</span>Chen, S.-Y. (2004). <em>Research the&nbsp;role of&nbsp;female ballet dancers under the&nbsp;social consciousness of&nbsp;the&nbsp;patriarchy</em> [Master’s thesis, National Taiwan College of&nbsp;Physical Education, now National Taiwan University of&nbsp;Sport]. In&nbsp;Chinese. Supports: Bathilde and&nbsp;Giselle as&nbsp;the&nbsp;angel in&nbsp;the&nbsp;house and&nbsp;the&nbsp;fallen woman (p.&nbsp;54), and&nbsp;Giselle as&nbsp;an&nbsp;altruist (pp. 57–58). <a href="https://ir.ntus.edu.tw/bitstreams/38d21b8e-4733-499c-9485-7fba3aabe860/download" rel="noopener">ir.ntus.edu.tw&nbsp;↗</a></li>
     <li id="src-jorge-2014"><span class="src-tag src-tag--review">Review</span>Jorge, R. (2014, September 27). Love, madness, mortality in&nbsp;‘Giselle’. <em>Rappler</em>. Supports: Ballet Philippines’ Giselle and&nbsp;the&nbsp;local narratives Jorge compares it&nbsp;with. <a href="https://www.rappler.com/life-and-style/arts-and-culture/70294-giselle-ballet-philippines-2014" rel="noopener">rappler.com&nbsp;↗</a></li>
   </ul>
@@ -246,7 +258,9 @@
     <li>Eifman Ballet. (n.d.). <em>Red&nbsp;Giselle</em>. Retrieved 21 November 2026. <a href="https://eifmanballet.com/performances/5" rel="noopener">eifmanballet.com ↗</a></li>
     <li>Pacific Northwest Ballet. (n.d.). <em>Doug Fullington</em> [Artist biography]. Retrieved 21 November 2026. <a href="https://www.pnb.org/artists/doug-fullington/" rel="noopener">pnb.org ↗</a></li>
     <li>Semperoper Dresden. (n.d.). <em>Giselle</em> [Production page, David Dawson]. Retrieved 21 November 2026. <a href="https://www.semperoper.de/en/whats-on/schedule/stid/giselle/60810.html" rel="noopener">semperoper.de ↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/2008-david-dawson-semperoper-ballett">Backstage, 2008</a>.</span></li>
-    <li>Dance Theatre of&nbsp;Harlem. (n.d.). <em>Inside Creole Giselle</em>. Retrieved 21 November 2026. <a href="https://dancetheatreofharlem.org/inside-creole-giselle/" rel="noopener">dancetheatreofharlem.org ↗</a></li>
+    <li id="src-columbia-creole">Columbia University Libraries. (n.d.). <em>Arthur Mitchell: Harlem’s Ballet Trailblazer</em>. Film credits for <em>Creole Giselle</em>, listed under 1988. <a href="https://exhibitions.library.columbia.edu/exhibits/show/mitchell/the-exhibition/moving-image-lists" rel="noopener">Moving image lists&nbsp;↗</a></li>
+    <li id="src-dth-creole-programme">Dance Theatre of&nbsp;Harlem. (n.d.). <em>DTH On Demand: Creole Giselle</em> [Archived programme]. The company dates the London premiere to 1984 and the filming in Aarhus to 1987. The programme lists a conversation with original cast members Lorraine Graves, Augustus van Heerden and Theara Ward. The film stream was temporary. <a href="https://www.dancetheatreofharlem.org/dthondemand-creolegiselle/" rel="noopener">dancetheatreofharlem.org ↗</a></li>
+    <li id="src-dth-creole">Dance Theatre of&nbsp;Harlem. (n.d.). <em>Inside Creole Giselle</em>. Retrieved 21 November 2026. <a href="https://dancetheatreofharlem.org/inside-creole-giselle/" rel="noopener">dancetheatreofharlem.org ↗</a></li>
     <li>Dutch National Opera &amp; Ballet. (n.d.-a). <em>Giselle</em> [Production page, season 2023–2024]. Retrieved 21 November 2026. <a href="https://www.operaballet.nl/en/dutch-national-ballet/2023-2024/giselle" rel="noopener">operaballet.nl ↗</a></li>
     <li>Dutch National Opera &amp; Ballet. (n.d.-b). The&nbsp;80s. In <em>History of&nbsp;Dutch National Ballet</em>. Retrieved 21 November 2026. <a href="https://operaballet.nl/en/history-dutch-national-ballet-80s" rel="noopener">operaballet.nl ↗</a></li>
     <li>Dutch National Opera &amp; Ballet. (n.d.-c). The&nbsp;10s. In <em>History of&nbsp;Dutch National Ballet</em>. Retrieved 21 November 2026. <a href="https://operaballet.nl/en/history-dutch-national-ballet-10s" rel="noopener">operaballet.nl ↗</a></li>
@@ -259,18 +273,19 @@
     <li id="src-arop-giselle">Opéra national de&nbsp;Paris. (n.d.). <em>Giselle</em> [AROP evening programme]. Retrieved 25 November 2026. Supports: the&nbsp;Bart and&nbsp;Polyakov staging as&nbsp;faithful to&nbsp;Coralli and&nbsp;Perrot, the&nbsp;sets realised by&nbsp;Silvano Mattei and&nbsp;the&nbsp;costumes by&nbsp;Claudie Gastine after Benois. <a href="https://arop.operadeparis.fr/en/programme/soiree/giselle-3" rel="noopener">arop.operadeparis.fr&nbsp;↗</a></li>
     <li id="src-vam-taglioni">Victoria and&nbsp;Albert Museum. (n.d.). <em>Marie Taglioni. / (Sylphide.)</em> [Lithograph coloured by&nbsp;hand after Achille Devéria, Paris, early 1830s; Rambert collection]. Retrieved 23&nbsp;November 2026. Supports: the&nbsp;Sylph as&nbsp;a&nbsp;spirit of&nbsp;the&nbsp;air, pointe work as&nbsp;character, the&nbsp;peacock-eyed wings, and&nbsp;the&nbsp;costume that became the&nbsp;dancer’s uniform. <a href="https://collections.vam.ac.uk/item/O106038/" rel="noopener">collections.vam.ac.uk ↗</a></li>
     <li id="src-enb-skeaping-2024">English National Ballet. (2024, October&nbsp;22). <em>Five things you didn’t know about Mary Skeaping’s Giselle</em>. Retrieved 23&nbsp;November 2026. Supports: the&nbsp;wings of&nbsp;the&nbsp;1841 Wilis and&nbsp;Myrtha’s lithograph, the&nbsp;green-tinged Wilis and&nbsp;Pavlova’s grass-coloured dresses of&nbsp;1910. <a href="https://www.ballet.org.uk/blog/five-things-mary-skeapings-giselle/" rel="noopener">ballet.org.uk ↗</a></li>
-    <li>Bolshoi Theatre. (n.d.-a). <em>The&nbsp;building</em>. Retrieved 21 November 2026. <a href="https://bolshoi.ru/en/about/building" rel="noopener">bolshoi.ru ↗</a></li>
-    <li>Bolshoi Theatre. (n.d.-b). <em>Giselle</em> [Production page, Alexei Ratmansky]. Retrieved 21 November 2026. <a href="https://www.bolshoi.ru/en/performances/7095/" rel="noopener">bolshoi.ru ↗</a></li>
+    <li>Bolshoi Theatre. (n.d.-a). <em>The&nbsp;building</em>. Retrieved 21 November 2026. <a href="https://web.archive.org/web/20240806133917/https://bolshoi.ru/en/about/building" rel="noopener">Archived theatre page ↗</a></li>
+    <li>City of Moscow. <a href="https://www.mos.ru/upload/documents/files/2716/honoraryrestorers_book_280x280_block_loRez.pdf#page=115" rel="noopener">Restoration of the imperial coat of arms ↗</a> (in Russian, PDF, pp. 228–229). The plaster relief above the central box was reconstructed from archival materials.</li>
+    <li>Bolshoi Theatre. (n.d.-b). <em>Giselle</em> [Production page, Alexei Ratmansky]. Retrieved 21 November 2026. <a href="https://web.archive.org/web/20210730143508/https://www.bolshoi.ru/en/performances/7095/" rel="noopener">Archived theatre page ↗</a></li>
     <li>Bayreuther Festspiele. (n.d.). <em>Festival history: Origins at&nbsp;a&nbsp;glance</em>. Retrieved 26 November 2026. <a href="https://www.bayreuther-festspiele.de/en/festival/history/" rel="noopener">bayreuther-festspiele.de ↗</a></li>
     <li>National Centre for&nbsp;the&nbsp;Performing Arts. (n.d.). <em>Explore NCPA</em>. Retrieved 21 November 2026. <a href="https://en.chncpa.org/visit/explorencpa/" rel="noopener">en.chncpa.org ↗</a></li>
     <li>Zaha Hadid Architects. (n.d.). <em>Guangzhou Opera House</em> [Project page]. Retrieved 21 November 2026. <a href="https://www.zha.com/architecture/guangzhou-opera-house/" rel="noopener">zha.com ↗</a></li>
     <li>China Daily. (2025, February 18). <em>National Ballet of&nbsp;China set to&nbsp;wow audiences in&nbsp;Guangzhou</em>. Retrieved 21 November 2026. <a href="https://govt.chinadaily.com.cn/s/202502/18/WS67b428d1498eec7e1f72f8f9/national-ballet-of-china-set-to-wow-audiences-in-guangzhou.html" rel="noopener">chinadaily.com.cn ↗</a></li>
     <li>Frearson, A. (2015, December 16). MAD’s sinuous Harbin Opera House completes in&nbsp;north-east China. <em>Dezeen</em>. <a href="https://www.dezeen.com/2015/12/16/mad-sinuous-harbin-opera-house-completes-north-east-china/" rel="noopener">dezeen.com ↗</a></li>
     <li>Lobmeyr. (n.d.). <em>The&nbsp;Metropolitan Opera</em>. Retrieved 21 November 2026. <a href="https://www.lobmeyr.at/stories/the-metropolitan-opera/" rel="noopener">lobmeyr.at ↗</a></li>
-    <li id="src-cooper-hofmann">Cooper Hewitt, Smithsonian Design Museum. (n.d.). <em>Poster, Giselle, Basler Freilichtspiele, Rosenfeldpark, August 19–31, 1959</em> (Armin Hofmann, photo by Paul Merkle, printed by Wassermann A.G., accession 1997-19-142). Retrieved 4 December 2026. <a href="https://collection.cooperhewitt.org/objects/18666261/" rel="noopener">collection.cooperhewitt.org ↗</a></li>
+    <li id="src-cooper-hofmann">Cooper Hewitt, Smithsonian Design Museum. (n.d.). <em>Poster, Giselle, Basler Freilichtspiele, Rosenfeldpark, August 19–31, 1959</em> (Armin Hofmann, photo by Paul Merkle, printed by Wassermann A.G., accession 1997-19-142). Retrieved 4 December 2026. <a href="https://www.si.edu/object/chndm_1997-19-142" rel="noopener">Smithsonian collections ↗</a></li>
     <li id="src-operaroma-caracalla">Teatro dell’Opera di Roma, Archivio Storico. (n.d.). <em>Giselle at&nbsp;Terme di Caracalla</em> (1988, 2008, 2012). Retrieved 4 December 2026. <a href="https://archiviostorico.operaroma.it/" rel="noopener">archiviostorico.operaroma.it ↗</a></li>
     <li id="src-desgranges-herodes">des Granges, P. (1825–1911). <em>L’Odéon d’Hérode Atticus</em> [Photograph, negative 1869, print 1881, Fonds Adolf Michaelis, Gl.I.A.b.33]. Numistral, Bibliothèque nationale et universitaire de Strasbourg (courtesy copy via Wikimedia Commons). Public domain (pre-1900 work; author died 70+&nbsp;years ago; faithful library scan). <a href="https://commons.wikimedia.org/wiki/File:L%27Od%C3%A9on_d%27H%C3%A9rode_Atticus._-_(Gl.I.A.b.33).jpg" rel="noopener">commons.wikimedia.org ↗</a></li>
-    <li id="src-scala-1843">Bajetti, G., &amp;&nbsp;Cortesi, A. (1843). <em>Gisella ossia Le&nbsp;Willi: ballo fantastico in&nbsp;cinque quadri</em>. Milan. Bayerische Staatsbibliothek / Deutsche Digitale Bibliothek. <a href="https://www.deutsche-digitale-bibliothek.de/item/SXPDJ3AC4QYVLGRG2UZL2EOGGQCMLBPJ" rel="noopener">deutsche-digitale-bibliothek.de ↗</a></li>
+    <li id="src-scala-1843">Cortesi, A. (1843). <em lang="it">Gisella ossia le&nbsp;Willi. Ballo fantastico in&nbsp;cinque quadri</em>. Milan, Gaspare Truffi. Museo internazionale e biblioteca della musica, Bologna, Lo.7535. <a href="https://www.bibliotecamusica.it/cmbm/scripts/gaspari/scheda.asp?id=13961" rel="noopener">Catalogo Gaspari, including the music credit on p.&nbsp;7 ↗</a></li>
     <li id="src-leroux-1910">Leroux, G. (1910). <em>Le&nbsp;Fantôme de&nbsp;l’Opéra</em>. Project Gutenberg. <a href="https://www.gutenberg.org/ebooks/62215" rel="noopener">gutenberg.org ↗</a></li>
     <li id="src-abt-giselle">American Ballet Theatre. (n.d.). <em>Giselle</em> [Repertoire page]. <a href="https://www.abt.org/events/giselle/" rel="noopener">abt.org ↗</a></li>
     <li id="src-mariinsky-giselle">Mariinsky Theatre. (n.d.). <em>Giselle</em> [Repertoire page]. <a href="https://www.mariinsky.ru/playbill/repertoire/ballet/giselle/" rel="noopener">mariinsky.ru ↗</a></li>
@@ -281,7 +296,6 @@
     <li id="src-qb-music">Queensland Ballet. (2022, March 18). <em>The&nbsp;music of&nbsp;Giselle</em> [Interview with N. Gaynor]. Supports: Adam’s themes, tempi and solos as storytelling; most companies today play orchestrations with more drama than Adam’s scoring; the viola solo of Act II. <a href="https://www.queenslandballet.com.au/news/the-music-of-giselle" rel="noopener">queenslandballet.com.au ↗</a></li>
     <li>Krijnen, K. (n.d.). <em>The&nbsp;auditorium</em> [Photograph]. Dutch National Opera &amp; Ballet, via Google Arts &amp; Culture. Retrieved 21 November 2026. <a href="https://artsandculture.google.com/asset/the-auditorium/1AFXCdHFX3JtPg" rel="noopener">artsandculture.google.com ↗</a></li>
     <li>Google Arts &amp; Culture. (n.d.). <em>American Ballet Theatre: The&nbsp;Journey Begins</em> [Story]. Retrieved 21 November 2026. <a href="https://artsandculture.google.com/story/LQVhexaxJwIfIQ" rel="noopener">artsandculture.google.com ↗</a></li>
-    <li>New&nbsp;York Public Library. (n.d.). <em>Creole Giselle</em> [Research catalogue record]. Retrieved 21 November 2026. <a href="https://www.nypl.org/research/research-catalog/bib/b12171403" rel="noopener">nypl.org ↗</a></li>
     <li>New&nbsp;York Public Library. (n.d.). <em>Foyer des&nbsp;acteurs à l’Opéra</em> [After E. Lami, 1845; digital collections]. <a href="https://digitalcollections.nypl.org/items/8e0671f0-07c6-0133-5ebb-58d385a7b928" rel="noopener">digitalcollections.nypl.org ↗</a></li>
   </ul>
 
@@ -298,7 +312,7 @@
     <li>de&nbsp;Pedro Pascual, C. (2010, December&nbsp;8). David Dawson’s Giselle for&nbsp;the&nbsp;Dresden SemperOper Ballet [Review]. <em>Dance Voices</em>. <a href="https://www.dancevoices.com/articles/david-dawsons-giselle-for-the-dresden-semperoper-ballet-2/" rel="noopener">dancevoices.com ↗</a></li>
     <li>Sutherland, C. (2015, December&nbsp;8). National Ballet of&nbsp;China: Preserving the&nbsp;romance of&nbsp;Giselle [Review]. <em>Bachtrack</em>. <a href="https://bachtrack.com/review-giselle-national-ballet-china-ncpa-beijing-december-2015" rel="noopener">bachtrack.com ↗</a></li>
     <li id="src-potter-2013">Potter, M. (2013, January 28). Some thoughts on&nbsp;Giselle and&nbsp;the&nbsp;Paris Opera Ballet. <em>Michelle Potter: On&nbsp;dance</em>. <a href="https://michellepotter.org/articles/giselle-and-the-paris-opera-ballet/" rel="noopener">michellepotter.org ↗</a></li>
-    <li id="src-franko-2020"><span class="src-tag src-tag--partial">Partial / Abstract</span>Franko, M. (2020). <em>The&nbsp;fascist turn in&nbsp;the&nbsp;dance of&nbsp;Serge Lifar: Interwar French ballet and&nbsp;the&nbsp;German Occupation</em>. Oxford University Press. Table of&nbsp;contents consulted only; book’s argument read through Tanya Jayani Fernando’s review below. <a href="https://libcat.library.tamu.edu/Record/in00005718331/TOC" rel="noopener">Contents (library record)</a>. Supports: a&nbsp;chapter on&nbsp;Lifar and&nbsp;collaboration under the&nbsp;Occupation.</li>
+    <li id="src-franko-2020"><span class="src-tag src-tag--partial">Partial / Abstract</span>Franko, M. (2020). <em>The&nbsp;fascist turn in&nbsp;the&nbsp;dance of&nbsp;Serge Lifar: Interwar French ballet and&nbsp;the&nbsp;German Occupation</em>. Oxford University Press. Table of&nbsp;contents consulted only; book’s argument read through Tanya Jayani Fernando’s review below. <a href="https://academic.oup.com/book/36749" rel="noopener">Contents (Oxford University Press)</a>. Supports: a&nbsp;chapter on&nbsp;Lifar and&nbsp;collaboration under the&nbsp;Occupation.</li>
     <li>Fernando, Tanya Jayani. (2021, December). The&nbsp;fascist turn and&nbsp;dance [Review of&nbsp;the&nbsp;book <em>The&nbsp;fascist turn in&nbsp;the&nbsp;dance of&nbsp;Serge Lifar</em>, by&nbsp;M. Franko]. <a href="https://brooklynrail.org/2021/12/dance/The-Fascist-Turn-and-Dance/" rel="noopener">brooklynrail.org ↗</a></li>
   </ul>
 
@@ -360,11 +374,13 @@
     <li id="src-posterhouse-hofmann">Poster House. (2020). Armin Hofmann, 1920–2020. Retrieved 24 November 2026. Supports: the&nbsp;Giselle poster as&nbsp;perhaps his most enduring poster. <a href="https://posterhouse.org/blog/armin-hofmann-1920-2020/" rel="noopener">posterhouse.org&nbsp;↗</a></li>
   </ul>
 
-  <h2 class="print">Depth of&nbsp;the&nbsp;prints</h2>
-  <p>The&nbsp;depth that lets the&nbsp;prints stand in&nbsp;space was estimated once, offline, by&nbsp;two open models. Apart from the&nbsp;Giselles figure, no&nbsp;image was generated.</p>
+  <h2 class="print" id="depth">Depth of&nbsp;the&nbsp;prints</h2>
+  <p>Find the edge of a skirt in the original, then trace it on the map. Light marks are nearer, dark ones farther away. On <a href="#depth-opera">Duclaux’s model of the Opéra</a>, turn the points and watch the windows recede behind the columns. The detail view stretches the greys to make small differences easier to see. Choose <i>Whole plate</i> for the unadjusted map.</p>
+  <!-- depth plates -->
+  <p>These are estimates of distance within a picture. A border can come forward like a wall, and a hand can merge with the sleeve behind it. The model cannot tell us where a dancer stood on the historical stage.</p>
   <ul class="src">
-    <li id="src-marigold">Ke, B., et&nbsp;al. (2024). Repurposing diffusion-based image generators for&nbsp;monocular depth estimation. CVPR&nbsp;2024. Model Marigold depth v1-0, Apache License&nbsp;2.0. Used for: the&nbsp;full-size depth maps of&nbsp;Through the&nbsp;veil. <a href="https://huggingface.co/prs-eth/marigold-depth-v1-0" rel="noopener">huggingface.co&nbsp;↗</a></li>
-    <li id="src-depth-anything">Yang, L., et&nbsp;al. (2024). Depth Anything V2. Model Depth Anything V2 Small, Apache License&nbsp;2.0. Used for: the&nbsp;depth maps of&nbsp;the&nbsp;walk. <a href="https://github.com/DepthAnything/Depth-Anything-V2" rel="noopener">github.com&nbsp;↗</a></li>
+    <li id="src-marigold">Ke, B., et&nbsp;al. (2024). Repurposing diffusion-based image generators for&nbsp;monocular depth estimation. CVPR&nbsp;2024. Model Marigold depth v1-0, Apache License&nbsp;2.0. The full-size maps used for the scene prints, chapter previews and illustrated covers. <a href="https://huggingface.co/prs-eth/marigold-depth-v1-0" rel="noopener">huggingface.co&nbsp;↗</a></li>
+    <li id="src-depth-anything">Yang, L., et&nbsp;al. (2024). Depth Anything V2. Model Depth Anything V2 Small, Apache License&nbsp;2.0. The smaller fallback maps for the scene prints. <a href="https://github.com/DepthAnything/Depth-Anything-V2" rel="noopener">github.com&nbsp;↗</a></li>
   </ul>
 
   <h2 class="print">Versions in&nbsp;their time</h2>
@@ -385,7 +401,7 @@
     <li>Fastenberg, A. (1984, November 7), Challenging the&nbsp;norms, The&nbsp;Harvard Crimson. Retrieved 25 November 2026. <a href="https://thecrimson.com/article/1984/11/7/challenging-the-norms-pbtbhe-dance-theatre" rel="noopener">thecrimson.com&nbsp;↗</a></li>
     <li>GOV.UK, Population of&nbsp;England and&nbsp;Wales (Census 2021). Retrieved 25 November 2026. <a href="https://www.ethnicity-facts-figures.service.gov.uk/uk-population-by-ethnicity/national-and-regional-populations/population-of-england-and-wales/latest/" rel="noopener">ethnicity-facts-figures.service.gov.uk&nbsp;↗</a></li>
     <li>Human Rights Watch (2013, April 25), Bangladesh: Tragedy shows urgency of&nbsp;worker protections. Retrieved 25 November 2026. <a href="https://www.hrw.org/news/2013/04/25/bangladesh-tragedy-shows-urgency-worker-protections" rel="noopener">hrw.org&nbsp;↗</a></li>
-    <li>Illarionov, B. A. (2017), 1910 god: Petipa i&nbsp;Dyagilev [1910: Petipa and&nbsp;Diaghilev], Vestnik Akademii Russkogo baleta im.&nbsp;A.&nbsp;Ya.&nbsp;Vaganovoy 3&nbsp;(50), pp.&nbsp;117–122. Retrieved 30 November 2026. <a href="https://vaganov.elpub.ru/jour/article/download/428/420" rel="noopener">vaganov.elpub.ru&nbsp;↗</a></li>
+    <li>Illarionov, B. A. (2017), 1910 god: Petipa i&nbsp;Dyagilev [1910: Petipa and&nbsp;Diaghilev], Vestnik Akademii Russkogo baleta im.&nbsp;A.&nbsp;Ya.&nbsp;Vaganovoy 3&nbsp;(50), pp.&nbsp;116–122. Retrieved 30 November 2026. <a href="https://web.archive.org/web/20210814065800/https://vaganov.elpub.ru/jour/article/download/428/420" rel="noopener">Archived article PDF&nbsp;↗</a></li>
     <li>INA, Giselle de&nbsp;Mats Ek&nbsp;à l’Opéra de&nbsp;Paris. Retrieved 25 November 2026. <a href="https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html" rel="noopener">fresques.ina.fr&nbsp;↗</a></li>
     <li>INA, Giselle et&nbsp;Le&nbsp;Sacre du&nbsp;printemps de&nbsp;Mats Ek&nbsp;au&nbsp;Théâtre de&nbsp;la&nbsp;Ville. Retrieved 25 November 2026. <a href="https://fresques.ina.fr/en-scenes/fiche-media/Scenes00722/giselle-et-le-sacre-du-printemps-de-mats-ek-au-theatre-de-la-ville.html" rel="noopener">fresques.ina.fr&nbsp;↗</a></li>
     <li>International Labour Organization (2014), Rana Plaza anniversary. Retrieved 25 November 2026. <a href="https://www.ilo.org/dhaka/Informationresources/Publicinformation/Pressreleases/WCMS_241591/lang--en/index.htm" rel="noopener">ilo.org&nbsp;↗</a></li>
@@ -399,7 +415,7 @@
     <li>Petipa Society, Giselle. Retrieved 25 November 2026. <a href="https://petipasociety.com/giselle" rel="noopener">petipasociety.com&nbsp;↗</a></li>
     <li>Playbill (2018), Arthur Mitchell, founder of&nbsp;Dance Theatre of&nbsp;Harlem, dies at&nbsp;84. Retrieved 25 November 2026. <a href="https://playbill.com/article/arthur-mitchell-revolutionary-dancer-and-founder-of-dance-theatre-of-harlem-dies-at-84" rel="noopener">playbill.com&nbsp;↗</a></li>
     <li>Royal Ballet and&nbsp;Opera, Ninette de&nbsp;Valois. Retrieved 30 November 2026. <a href="https://www.rbo.org.uk/people/ninette-de-valois" rel="noopener">rbo.org.uk&nbsp;↗</a></li>
-    <li>Siddiqi, D. M., What’s happening in&nbsp;Bangladesh’s garment industry?, Economics Observatory. Retrieved 25 November 2026. <a href="https://www.economicsobservatory.com/?p=30832" rel="noopener">economicsobservatory.com&nbsp;↗</a></li>
+    <li>Siddiqi, D. M. (2025, March 26), What’s happening in&nbsp;Bangladesh’s garment industry?, Economics Observatory. Retrieved 25 November 2026. <a href="https://www.economicsobservatory.com/whats-happening-in-bangladeshs-garment-industry" rel="noopener">economicsobservatory.com&nbsp;↗</a></li>
     <li>Sörenson, M. (2016), Mats Ek: On&nbsp;criticism, Critical Stages 10. Retrieved 25 November 2026. <a href="https://www.critical-stages.org/10/mats-ek-on-criticism-%e2%94%81-interview-with-choreographer-and-director-mats-ek/" rel="noopener">critical-stages.org&nbsp;↗</a></li>
     <li>Tower Hamlets Council, The&nbsp;Tower Hamlets context. Retrieved 25 November 2026. <a href="https://www.towerhamlets.gov.uk/FAQs/Integrated-Commissioning/Marketing-Position-Statement/The-Tower-Hamlets-context.aspx" rel="noopener">towerhamlets.gov.uk&nbsp;↗</a></li>
     <li>UN&nbsp;News (2025, March), Fast fashion. Retrieved 25 November 2026. <a href="https://news.un.org/en/story/2025/03/1161636" rel="noopener">news.un.org&nbsp;↗</a></li>
@@ -432,9 +448,9 @@
   <ul class="src">
     <li id="src-notizie-2010"><span class="src-tag src-tag--review">Review</span>Redazione Notizie.it. (2010). Giselle di&nbsp;Mats Ek, le&nbsp;ragioni profonde del&nbsp;balletto (e&nbsp;del&nbsp;coreografo). In&nbsp;Italian. Supports: Ek on&nbsp;the&nbsp;contrast of&nbsp;common people and&nbsp;court. <a href="https://www.notizie.it/giselle-di-mats-ek-1982/" rel="noopener">notizie.it&nbsp;↗</a></li>
     <li id="src-ina-ek"><span class="src-tag src-tag--institutional">Institutional</span>INA. (n.d.). Giselle de&nbsp;Mats Ek à&nbsp;l’Opéra de&nbsp;Paris. <em>Fresques, En&nbsp;scènes</em>. In&nbsp;French. Supports: the&nbsp;asylum of&nbsp;Ek’s second act. <a href="https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html" rel="noopener">fresques.ina.fr&nbsp;↗</a></li>
-    <li id="src-whatsonstage-2018"><span class="src-tag src-tag--review">Review</span>WhatsOnStage. (2018, April&nbsp;17). Akram Khan: ‘I&nbsp;wanted to&nbsp;portray Giselle as&nbsp;a&nbsp;strong leader, not a&nbsp;coy young woman’. Supports: Khan on&nbsp;migrants, landowners and&nbsp;factories. <a href="https://www.whatsonstage.com/london-theatre/news/akram-khan-giselle-strong-woman-interview-xenos_46261.html" rel="noopener">whatsonstage.com&nbsp;↗</a></li>
+    <li id="src-whatsonstage-2018"><span class="src-tag src-tag--primary">Interview</span>WhatsOnStage. (2018, April&nbsp;17). Akram Khan: ‘I&nbsp;wanted to&nbsp;portray Giselle as&nbsp;a&nbsp;strong leader, not a&nbsp;coy young woman’. Supports: Khan on&nbsp;migrants, landowners and&nbsp;factories. <a href="https://www.whatsonstage.com/london-theatre/news/akram-khan-giselle-strong-woman-interview-xenos_46261.html" rel="noopener">whatsonstage.com&nbsp;↗</a></li>
     <li id="src-huang-2025"><span class="src-tag src-tag--review">Review</span>Huang, P. (2025, March&nbsp;17). Akram Khan’s Giselle comes in&nbsp;May. <em>Tatler Asia</em> (Taiwan). In&nbsp;Chinese. Supports: Khan’s Giselle as&nbsp;a&nbsp;cross-class story of&nbsp;a&nbsp;textile worker. <a href="https://www.tatlerasia.com/lifestyle/arts/art-tifa-akram-khan-interview-zh-hant-zh-hant" rel="noopener">tatlerasia.com&nbsp;↗</a></li>
-    <li id="src-siddiqi-2025"><span class="src-tag src-tag--scholarly">Scholarly</span>Siddiqi, D.&nbsp;M. (2025, March&nbsp;26). What’s happening in&nbsp;Bangladesh’s garment industry? <em>Economics Observatory</em>. Supports: the&nbsp;size of&nbsp;the&nbsp;industry and&nbsp;the&nbsp;share of&nbsp;women in&nbsp;it. <a href="https://www.economicsobservatory.com/?p=30832" rel="noopener">economicsobservatory.com&nbsp;↗</a></li>
+    <li id="src-siddiqi-2025"><span class="src-tag src-tag--interpretation">Analysis</span>Siddiqi, D.&nbsp;M. (2025, March&nbsp;26). What’s happening in&nbsp;Bangladesh’s garment industry? <em>Economics Observatory</em>. Siddiqi questions the&nbsp;frequently cited estimate that women held 80&nbsp;per cent of&nbsp;these jobs. <a href="https://www.economicsobservatory.com/whats-happening-in-bangladeshs-garment-industry" rel="noopener">economicsobservatory.com&nbsp;↗</a></li>
     <li id="src-hrw-2013"><span class="src-tag src-tag--institutional">Institutional</span>Human Rights Watch. (2013, April&nbsp;25). Bangladesh: Tragedy shows urgency of&nbsp;worker protections. Supports: the&nbsp;Rana Plaza building, its&nbsp;five factories and&nbsp;the&nbsp;time of&nbsp;the&nbsp;collapse. <a href="https://www.hrw.org/news/2013/04/25/bangladesh-tragedy-shows-urgency-worker-protections" rel="noopener">hrw.org&nbsp;↗</a></li>
     <li id="src-ccc-ranaplaza"><span class="src-tag src-tag--institutional">Institutional</span>Clean Clothes Campaign. (n.d.). Rana Plaza. Supports: the&nbsp;managers’ choice given to&nbsp;workers that morning. <a href="https://cleanclothes.org/campaigns/past/ua/2013/cases/ranaplaza" rel="noopener">cleanclothes.org&nbsp;↗</a></li>
     <li id="src-enb-khan-story"><span class="src-tag src-tag--institutional">Institutional</span>English National Ballet. (n.d.). <em>Akram Khan’s Giselle</em> [Production page with&nbsp;synopsis]. Supports: Giselle forgives Albrecht and&nbsp;releases him into&nbsp;life. <a href="https://www.ballet.org.uk/production/akram-khan-giselle/" rel="noopener">ballet.org.uk&nbsp;↗</a></li>
@@ -459,14 +475,131 @@
     <li id="src-fullington-smith-2024"><span class="src-tag src-tag--partial">Partial / Abstract</span>Fullington, D., &amp; Smith, M. (2024). <em>Five ballets from Paris and&nbsp;St.&nbsp;Petersburg: Giselle, Paquita, Le&nbsp;Corsaire, La&nbsp;Bayadère, Raymonda</em>. Oxford University Press. Publisher’s abstract read. Supports: the&nbsp;chapters on&nbsp;Giselle and&nbsp;the&nbsp;scene-by-scene descriptions drawn from archival documents. <a href="https://doi.org/10.1093/oso/9780190944506.001.0001" rel="noopener">https://doi.org/10.1093/oso/9780190944506.001.0001 ↗</a></li>
     <li id="src-smith-2000"><span class="src-tag src-tag--partial">Partial / Abstract</span>Smith, M. (2000). <em>Ballet and&nbsp;opera in&nbsp;the&nbsp;age&nbsp;of&nbsp;Giselle</em>. Princeton University Press. <a href="https://doi.org/10.1515/9781400832477" rel="noopener">https://doi.org/10.1515/9781400832477 ↗</a> Secondary citation (not read directly). Pages are cited as&nbsp;the&nbsp;following sources cite them. Via Hibberd (2002): the&nbsp;central argument (pp.&nbsp;xiii–xiv, xvii), the&nbsp;music of&nbsp;mime scenes and&nbsp;the&nbsp;air&nbsp;parlant (chapter&nbsp;1), the&nbsp;family resemblance of&nbsp;opera and&nbsp;ballet (chapter&nbsp;2), parody ballet (p.&nbsp;96), words in&nbsp;ballet (p.&nbsp;97), the&nbsp;hybrid works of&nbsp;1828–1832 (chapter&nbsp;5, pp.&nbsp;124–166, with pp.&nbsp;140 and&nbsp;166), Giselle and&nbsp;opera (p.&nbsp;167). Via Urista (2011): plots and&nbsp;the&nbsp;circulation of&nbsp;libretti (p.&nbsp;22), Lucia di&nbsp;Lammermoor (p.&nbsp;168), Adam’s dated sections (p.&nbsp;173), the&nbsp;Albert and&nbsp;Wilfrid dialogue (p.&nbsp;178), Giselle’s laughter in&nbsp;the&nbsp;violins (p.&nbsp;183), audiences who knew the&nbsp;plot (pp.&nbsp;199–200), the&nbsp;libretto and&nbsp;translation (pp.&nbsp;227–238), Adam’s standing (p.&nbsp;276). Via Clark (2001): the&nbsp;archival evidence and&nbsp;the&nbsp;appendix with the&nbsp;libretto. Chapter openings from the&nbsp;Google Books contents page: pp.&nbsp;3, 19, 59, 97, 124, 167.</li>
     <li id="src-princeton-smith"><span class="src-tag src-tag--partial">Partial / Abstract</span>Princeton University Press. (n.d.). <em>Ballet and&nbsp;opera in&nbsp;the&nbsp;age&nbsp;of&nbsp;Giselle</em> [Book page / publisher’s description]. Retrieved 22 November 2026. Supports: Marian Smith at&nbsp;the&nbsp;University of&nbsp;Oregon, the&nbsp;2001 de&nbsp;la&nbsp;Torre Bueno Prize for&nbsp;the&nbsp;book, the&nbsp;press’s description and&nbsp;the&nbsp;reviews it&nbsp;quotes by&nbsp;Giannandrea Poesio and&nbsp;M.&nbsp;Lignana Rosenberg. <a href="https://press.princeton.edu/books/paperback/9780691146492/ballet-and-opera-in-the-age-of-giselle" rel="noopener">press.princeton.edu ↗</a></li>
-    <li><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S. P., &amp; Williams, C. (2004). Giselle, madness &amp; death. <em>Medical Humanities, 30</em>(2), 79–81. Abstract and&nbsp;footnote consulted (see&nbsp;<a href="#src-wainwright-2004">above</a>). <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">https://doi.org/10.1136/jmh.2003.000149 ↗</a></li>
+    <li><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S. P., &amp; Williams, C. (2004). Giselle, madness &amp; death. <em>Medical Humanities, 30</em>(2), 79–81. Selected passages consulted (see&nbsp;<a href="#src-wainwright-2004">above</a>). <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">https://doi.org/10.1136/jmh.2003.000149 ↗</a></li>
+  </ul>
+
+  <h2 class="print" id="reading-by-topic">Reading by&nbsp;topic</h2>
+  <p>These 131 readings follow the ballet from the Paris stage to other countries and other media. Each suggests something to look or listen for. Open a permalink to copy a citation, save it to Zotero or find more by the same author.</p>
+  <p class="note"><span class="src-tag src-tag--partial">Partial / Abstract</span>Suggestions draw on publication records, abstracts and selected passages. The references elsewhere on this page document the guide’s claims.</p>
+  <search class="reading-filter" hidden>
+    <div class="reading-fields">
+      <label>Find a reading<input id="reading-query" type="search" autocomplete="off" placeholder="Author, title, year or subject"></label>
+      <label>Publication language<select id="reading-language"><option value="">All languages</option></select></label>
+      <label>Author or editor<select id="reading-author"><option value="">All contributors</option></select></label>
+      <label>Publication type<select id="reading-kind"><option value="">All types</option></select></label>
+    </div>
+    <div><output for="reading-query reading-language reading-author reading-kind" id="reading-count" aria-live="polite"></output><button id="clear-query" type="button">Clear filters</button></div>
+  </search>
+  <div class="reading-subset" role="group" aria-label="Export filtered readings" hidden><span>Save these results</span></div>
+  <p id="reading-exports">Download the full reading list
+    <a href="downloads/giselle.ris" download>RIS for Zotero</a>
+    <a href="downloads/giselle.bib" download>BibTeX</a>
+    <a href="downloads/giselle.json" download>CSL JSON</a>
+  </p>
+  <ul class="src reading-topics">
+    <li><a href="#reading-paris">Making Giselle in Paris</a></li>
+    <li><a href="#reading-stage">Behind the curtain</a></li>
+    <li><a href="#reading-folk">The Wilis and the vila</a></li>
+    <li><a href="#reading-readings">The village and the forest</a></li>
+    <li><a href="#reading-score">Listening to Adam</a></li>
+    <li><a href="#reading-routes">How the ballet travelled</a></li>
+    <li><a href="#reading-versions">Retelling the story</a></li>
+    <li><a href="#reading-screen">Camera and screen</a></li>
+    <li><a href="#reading-watch">Watching the dancers</a></li>
+  </ul>
+
+  <div id="evidence" class="evidence">
+    <h3>How do we know what changed?</h3>
+    <p>Pick a moment. Follow it through two accounts, then try it on a third performance.</p>
+    <details id="witnesses">
+      <summary>What can each kind of evidence tell us?</summary>
+      <p><a href="premiere.html#evening">Eyewitnesses</a> describe what caught their attention. Two critics in the same theatre may see a different ballet.</p>
+      <p><a href="lineage.html#justamant">Manuscripts and notation</a> preserve instructions for particular stagings. Ask when and for whom they were written.</p>
+      <p><a href="table.html#light-table">Archival documents</a> give a print an identity. Compare the engraver, publisher, inscriptions and shelf mark before treating two images as separate witnesses.</p>
+      <p><a href="table.html#evidence-reconstruction">Scholarly reconstructions</a> bring records into the rehearsal room. Look for an explanation of how the team filled gaps.</p>
+      <p><a href="giselles.html#rehearsal">Performers’ testimony</a> records how a dancer remembers, teaches or interprets a role.</p>
+      <p><a href="perspectives.html#class">Editorial interpretation</a> connects those observations. You can follow the same evidence and disagree with the reading.</p>
+    </details>
+    <details>
+      <summary>Who has the last word in the waltz?</summary>
+      <p>Watch where the couple stand when the semicircle returns. In <a href="#src-macaulay-qa">Doug Fullington’s comparison in question 19</a>, Justamant puts them downstage right, the Stepanov notation in the centre. Draw the same semicircle twice and mark the pair with two dots. Which arrangement makes the whole village seem to frame them?</p>
+      <p>Those dots belong to different records. Look up <a href="#reading-justamant-2008">Justamant’s facsimile</a> and the <a href="#reading-bologna-giselle">Bologna inventory</a> before assigning either position to opening night. <a href="#reading-harss-2015">Fullington explains how to read a step</a>.</p>
+    </details>
+    <details>
+      <summary>What can the orchestra tell us about a gesture?</summary>
+      <p>The <a href="#reading-scenario-1841">1841 scenario</a> describes the action. A rehearsal score associated with the 1842 St Petersburg production places French instructions beside music for violin and cello. In <a href="#src-macaulay-qa">his answer to question 10</a>, Doug Fullington describes the document and the uncertainty about who made it.</p>
+      <p>Now take the moment when Giselle touches Bathilde’s dress. In <a href="versions.html#khan-stitches">Khan’s staging</a> a seamstress recognises her work. What changes if you see curiosity first, or recognition? For the problems of dating what we hear, try <a href="#reading-bauer-smith-2026">Smith’s account of editing the score</a> alongside the <a href="#reading-adam-2025">critical edition</a>.</p>
+    </details>
+    <details>
+      <summary>Whose story is it?</summary>
+      <p><a href="#reading-randi-2017">Elena Randi</a> counts fourteen scenes for Albrecht and twelve for Giselle. Try her test with a different unit. Count the moments when one character can change another’s fate. Does the answer change?</p>
+      <p>Read <a href="#reading-banes-1998">Sally Banes</a> with a question in mind. Who gets to marry? Carry it from the engagement scene to <a href="versions.html#modern-masilo">Dada Masilo’s Bathilde</a>. For a different way of testing the heroine’s power, read <a href="#reading-bruner-1997">Jody Bruner</a> and follow the women who police the forest.</p>
+    </details>
+    <details>
+      <summary>Did the audience see what the writer imagined?</summary>
+      <p>Two Wilis, Moyna and Zulmé, have dances in Gautier’s imagination. <a href="#reading-leucci-2022">Tiziana Leucci</a> takes us back to the descriptions. Before writing “they danced”, ask what a witness saw, and when. A proposed scene, a review and a dancer’s recollection answer different questions.</p>
+      <p>Try the same distinction with <a href="versions.html#inger">Inger’s announced Paris production</a> and <a href="giselles.html#rehearsal">interviews from the rehearsal room</a>. Keep the company, date and cast beside each observation.</p>
+    </details>
+  </div>
+  <h3 id="reading-paris">Making Giselle in Paris</h3>
+  <p class="note">Read a critic’s account beside a rehearsal story. Where does each place the work of invention? <a href="walk.html#archive">Essays and primary sources&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-stage">Behind the curtain</h3>
+  <p class="note">The same theatre employed apprentices, star dancers, painters and machinists. Each left a different kind of trace. <a href="walk.html#backstage">Stage machinery&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-folk">The Wilis and the vila</h3>
+  <p class="note">Heine called the legend Slavic. These studies offer comparisons across places and periods. A likeness alone cannot tell us which story he heard. <a href="walk.html#lifar">Lifar’s claims&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-readings">The village and the forest</h3>
+  <p class="note">The story changes when we look at it through rank, memory, landscape or the literature of the fantastic. <a href="theatre.html#scene-8">Act II&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-score">Listening to Adam</h3>
+  <p class="note">Follow a gesture into the orchestra, then listen for what survives in a piano arrangement or on a record. <a href="pit.html">Orchestra pit&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-routes">How the ballet travelled</h3>
+  <p class="note">A libretto, a page of notation and a dancer’s recollection each preserve a different part of a performance. <a href="giselles.html">The Giselles&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-versions">Retelling the story</h3>
+  <p class="note">Who can act, who must obey, and who gets to decide the ending? <a href="versions.html">Versions&nbsp;→</a> · <a href="versions.html#khan">Read the Khan study&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-screen">Camera and screen</h3>
+  <p class="note">A camera chooses where to look. A game can let the spectator choose what happens next. <a href="through-the-veil.html">Through the Veil&nbsp;→</a></p>
+  <ul class="src">
+
+  </ul>
+
+  <h3 id="reading-watch">Watching the dancers</h3>
+  <p class="note">The movement studies here concern modern dancers and audiences. Use them as prompts for looking and listening today. <a href="ballet-101.html">Ballet 101&nbsp;→</a></p>
+  <ul class="src">
+
   </ul>
 
   <h2 class="print">Portraits and&nbsp;theatre pictures</h2>
   <ul class="src">
     <li>Neurdein Frères. (c. 1880–1900). <em>Le&nbsp;Grand Escalier de&nbsp;l’Opéra</em> [Photograph]. Musée Carnavalet, Paris Musées. CC0. <a href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/le-grand-escalier-de-l-opera-9eme-arrondissement-paris" rel="noopener">parismuseescollections.paris.fr ↗</a></li>
     <li>Croes, R., &amp; Anefo. (1986, September 23). <em>Opening Muziektheater in&nbsp;Amsterdam in&nbsp;aanwezigheid van&nbsp;Koningin Beatrix en&nbsp;Prins Claus</em> [Photographs, Bestanddeelnr 933-7681 to&nbsp;933-7688]. Nationaal Archief, Fotocollectie Anefo. CC0. Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Opening_Muziektheater_in_Amsterdam_in_aanwezigheid_van_Koningin_Beatrix_en_Prins_Claus,_23_september_1986,_Bestanddeelnr_933-7681.jpg" rel="noopener">commons.wikimedia.org ↗</a></li>
-    <li><i>A&nbsp;Plan of&nbsp;Her Majesty’s Theatre</i> [chromolithograph], M.&nbsp;&amp;&nbsp;N.&nbsp;Hanhart, London, 1850s. New York Public Library, Jerome Robbins Dance Division. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December&nbsp;2026). <a href="https://digitalcollections.nypl.org/items/79a73ff0-2a5e-0133-4988-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
+    <li><i>A&nbsp;Plan of&nbsp;Her Majesty’s Theatre</i> [chromolithograph], M.&nbsp;&amp;&nbsp;N.&nbsp;Hanhart, London, 1850s. New York Public Library, Jerome Robbins Dance Division, b12149418. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December&nbsp;2026). <a href="https://digitalcollections.nypl.org/items/79a73ff0-2a5e-0133-4988-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>Giselle here today, links in&nbsp;the&nbsp;Theatre Atlas to&nbsp;the&nbsp;companies’ own Giselle pages, checked 1&nbsp;December&nbsp;2026: Opéra national de&nbsp;Paris, seasons 2025/26 and&nbsp;2026/27; Mariinsky Theatre; American Ballet Theatre; The&nbsp;Royal Ballet; English National Ballet; Dutch National Ballet.</li>
     <li>Royal Opera House, auditorium [photograph]. Photo: Sinaida Krivchenko.</li>
     <li>Metropolitan Opera House, lobby [photograph]. Photo: Sinaida Krivchenko.</li>
@@ -500,10 +633,10 @@
     <li>Pas&nbsp;des&nbsp;vendanges, danced by&nbsp;Melle Carlotta Grisi and&nbsp;Mr.&nbsp;Petipa, Victor Coindre (lithographer), issued c.&nbsp;1840–49 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections. Public domain (published 1840s; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>Pas&nbsp;des&nbsp;vendanges, second sheet, Victor Coindre (lithographer), issued c.&nbsp;1840–49 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections. Public domain (published 1840s; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/85d80bc0-b3b5-0132-bf2c-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li id="img-fitzjames-mabille">Nathalie Fitzjames and&nbsp;Auguste Mabille (probably) in&nbsp;Giselle, lith. Guillet, issued c.&nbsp;1842 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections. Public domain (published 1842; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/0d9d1c00-b198-0133-a206-00505686a51c" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
-    <li>The&nbsp;Night Dancers Waltzes, J.&nbsp;Brandard (lithographer), M.&nbsp;&amp;&nbsp;N.&nbsp;Hanhart (printers), C.&nbsp;Jefferys (publisher), London, c. 1844. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12169173. Public domain (published 1844; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
-    <li id="img-willy-lyser">Die Willy, Johann Peter Lyser, 1836. The&nbsp;New&nbsp;York Public Library Digital Collections, image 5365510. Public domain (published 1836; faithful&nbsp;scan). NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026). <a href="https://digitalcollections.nypl.org/items/26e43ac0-fcd7-0132-5c04-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
+    <li id="img-waltzes">The&nbsp;Night Dancers Waltzes, J.&nbsp;Brandard (lithographer), M.&nbsp;&amp;&nbsp;N.&nbsp;Hanhart (printers), C.&nbsp;Jefferys (publisher), London, c. 1844. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12169173. Public domain (published 1844; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/78bcc610-b5f9-0132-52cb-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
+    <li id="img-willy-lyser">Die Willy, 1836, attributed to&nbsp;Johann Peter Lyser. The&nbsp;New&nbsp;York Public Library Digital Collections, image 5365510. NYPL’s 2016 metadata leaves the&nbsp;artist’s identity unconfirmed. Public domain (published 1836; faithful&nbsp;scan). NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026). <a href="https://digitalcollections.nypl.org/items/26e43ac0-fcd7-0132-5c04-58d385a7bbd0" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>M’elle Carlotta Grisi dans Giselle, P.&nbsp;J. Challamel, issued c.&nbsp;1845 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12158838. Public domain (published 1845; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/7209fe70-b3b5-0132-fd26-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
-    <li>Admired Songs from&nbsp;the&nbsp;Opera of&nbsp;Giselle, or&nbsp;the&nbsp;Night Dancers, lith. E.&nbsp;Brown&nbsp;Jr., Sarony &amp; Major; music E.&nbsp;J. Loder; New&nbsp;York: Atwill, 1847. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12147557. Public domain (published 1847; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/8553b980-2951-0131-0461-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
+    <li id="img-songs">Admired Songs from&nbsp;the&nbsp;Opera of&nbsp;Giselle, or&nbsp;the&nbsp;Night Dancers, lith. E.&nbsp;Brown&nbsp;Jr., Sarony &amp; Major; music E.&nbsp;J. Loder; New&nbsp;York: Atwill, 1847. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12147557. Public domain (published 1847; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/b75a23e0-14d3-0131-e126-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>Madlle. Fleury, Myrtha in&nbsp;Giselle, William C.&nbsp;Steer, published by&nbsp;W.&nbsp;Spooner, London, 12&nbsp;March 1844. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12148377. Public domain (published 1844; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/5d1c7c90-a706-0131-29d4-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>Miss Emma Harding as&nbsp;Queen of&nbsp;the&nbsp;Wilis, in&nbsp;The&nbsp;Phantom Dancers, J.&nbsp;W. Childe (artist), J.&nbsp;Brandard (lithographer), 1847. The&nbsp;New&nbsp;York Public Library Digital Collections, NYPL b12148613. Public domain (published 1847; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/f06ab0f0-1217-0133-5c85-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></li>
     <li>The&nbsp;Dance Class, Edgar Degas, 1874. The&nbsp;Metropolitan Museum of&nbsp;Art, Bequest of&nbsp;Mrs. Harry Payne Bingham, 1986, 1987.47.1. CC0, Met&nbsp;Open Access. <a href="https://www.metmuseum.org/art/collection/search/438817" rel="noopener">metmuseum.org&nbsp;↗</a></li>
@@ -519,7 +652,7 @@
   <p id="img-pit-vendanges"><i>Pas des vendanges. Dansé par Melle. Carlotta Grisi &amp; Mr. Petipa dans Giselle. Ballet composé par Ad. Adam (NYPL b12149133-5243494)</i>, Victor Coindre (lithographer), issued c.&nbsp;1840–49 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections. Public domain (published 1840s; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></p>
   <p id="img-rue-1821"><i>N°120 Vue de la nouvelle salle de l’Opéra, prise de la rue de Provence</i> [etching, hand-coloured], unknown engraver. Musée Carnavalet, Paris Musées. Public domain (anonymous, published in&nbsp;the&nbsp;1820s; faithful scan). <a href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/ndeg120-vue-de-la-nouvelle-salle-de-l-opera-prise-de-la-rue-de-provence" rel="noopener">parismuseescollections.paris.fr ↗</a></p>
   <p id="img-ver-grisi"><i>Carlotta Grisi. La&nbsp;Giselle (NYPL b12149132-5243493)</i>, A.&nbsp;E. Chalon / J.&nbsp;H. Robinson, issued c.&nbsp;1844–45 (date uncertain). The&nbsp;New&nbsp;York Public Library Digital Collections. Public domain (published 1840s; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/964b9540-b3b5-0132-735d-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></p>
-  <p id="img-rue-aladin"><i>Pas noble du 1er ballet. Mme. Anatole dans La lampe merveilleuse, opéra</i>, print published by&nbsp;Martinet, 1822. New York Public Library, Jerome Robbins Dance Division, b12147494. Public domain (published 1822; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/14ec1840-1d8b-0131-6406-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></p>
+  <p id="img-rue-aladin"><i>Pas noble du 1er ballet. Mme. Anatole dans La lampe merveilleuse, opéra</i>, print published by&nbsp;Martinet, 1822. New York Public Library, Jerome Robbins Dance Division, b12147494. Public domain (published 1822; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/27861680-14d2-0131-385e-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></p>
   <p id="img-aud-grisi"><i>M’elle Carlotta Grisi dans Giselle</i>, Album de&nbsp;l’Opéra, 1845. New York Public Library, b12158838. Public domain (published 1845; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/7209fe70-b3b5-0132-fd26-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a></p>
   <p id="img-aud-bayreuth"><i>Festspielhaus in&nbsp;Bayreuth</i>, photograph by&nbsp;E.&nbsp;Mertens &amp; Cie, 1894. Rijksmuseum, Amsterdam, RP-F-F18321. Public domain, checked on&nbsp;the&nbsp;record page on&nbsp;24&nbsp;November 2026. <a href="https://www.rijksmuseum.nl/en/collection/object/RP-F-F18321--0d5bb4afac9ae6762e1d95c2061b5a11" rel="noopener">rijksmuseum.nl&nbsp;↗</a></p>
   <p id="img-bs-ciceri"><i>Pierre-Luc-Charles Cicéri</i>, salted paper print by&nbsp;Nadar, 1855–1860. The&nbsp;Metropolitan Museum of&nbsp;Art, 1991.1199. CC0, checked on&nbsp;the&nbsp;record page on&nbsp;24&nbsp;November 2026. <a href="https://www.metmuseum.org/art/collection/search/266481" rel="noopener">metmuseum.org&nbsp;↗</a></p>
@@ -563,7 +696,7 @@
     <li id="src-midgelow-2007"><span class="src-tag src-tag--partial">Partial / Abstract</span>Midgelow, V.&nbsp;L. (2007). <em>Reworking the&nbsp;ballet: Counter narratives and&nbsp;alternative bodies</em>. Routledge. Publisher’s description. <a href="https://www.routledge.com/Reworking-the-Ballet-Counter-Narratives-and-Alternative-Bodies/Midgelow/p/book/9780415976039" rel="noopener">routledge.com&nbsp;↗</a></li>
     <li id="src-milwaukee-clap">Milwaukee Ballet. (n.d.). <em>When to&nbsp;clap during classical ballet</em>. Retrieved 25&nbsp;November 2026. Supports: the&nbsp;parts of&nbsp;the&nbsp;grand pas de&nbsp;deux; when to&nbsp;clap. <a href="https://milwaukeeballet.org/post/When-To-Clap-During-Classical-Ballet" rel="noopener">milwaukeeballet.org&nbsp;↗</a></li>
     <li id="src-museoscala-palchi">Museo Teatrale alla Scala. (2019–2020). <em>Inside La&nbsp;Scala’s boxes: Milanese stories</em> [Exhibition]. Retrieved 27&nbsp;November 2026. Supports: the&nbsp;boxes and&nbsp;their owners. <a href="https://www.museoscala.org/en/exhibitions/nei-palchi-della-scala-storie-milanesi.html" rel="noopener">museoscala.org&nbsp;↗</a></li>
-    <li id="src-noahh-amare">NOAHH. (n.d.). <em>Performing arts centre Amare</em>. Archello. Retrieved 27&nbsp;November 2026. <a href="https://archello.com/project/performing-arts-centre-amare" rel="noopener">archello.com&nbsp;↗</a></li>
+    <li id="src-noahh-amare">NOAHH. (n.d.). <em>Amare, The Hague (NL)</em>. Project description by the architects. <a href="https://noahh.nl/portfolio_page/amare-the-hague/" rel="noopener">noahh.nl&nbsp;↗</a></li>
     <li id="src-numeridanse-relecture">Numeridanse. (n.d.). <em>La&nbsp;relecture des œuvres: Le&nbsp;Lac des&nbsp;cygnes, Giselle</em> [in&nbsp;French]. Retrieved 25&nbsp;November 2026. <a href="https://numeridanse.com/app/uploads/2024/12/La_relecture_des_oeuvresVLFR_0.pdf" rel="noopener">numeridanse.com&nbsp;↗</a></li>
     <li id="src-numeridanse-pantomimes">Numeridanse. (n.d.). <em>Pantomimes</em> [Thematic dossier]. Retrieved 30&nbsp;November 2026. Supports: ballet mime codified in&nbsp;the&nbsp;nineteenth century as&nbsp;a&nbsp;set of&nbsp;defined gestures, Noverre’s ballet d’action (1760) and&nbsp;Petipa’s preference for&nbsp;virtuosity. <a href="https://numeridanse.com/app/uploads/2024/12/PantomimesVLEN.pdf" rel="noopener">numeridanse.com&nbsp;↗</a></li>
     <li id="src-opera-paris-school">Opéra national de&nbsp;Paris. (n.d.). <em>The Ballet School: History</em>. Retrieved 2&nbsp;December 2026. Supports: the&nbsp;1713 decree and&nbsp;the&nbsp;school’s beginnings. <a href="https://www.operadeparis.fr/en/artists/ballet-school/history" rel="noopener">operadeparis.fr&nbsp;↗</a></li>
@@ -574,8 +707,8 @@
     <li id="src-reason-reynolds-2010">Reason, M., &amp;&nbsp;Reynolds, D. (2010). Kinesthesia, empathy, and&nbsp;related pleasures: An&nbsp;inquiry into audience experiences of&nbsp;watching dance. <em>Dance Research Journal, 42</em>(2). <a href="https://doi.org/10.1017/S0149767700001030" rel="noopener">doi.org&nbsp;↗</a></li>
     <li id="src-robinson-op-riots">Robinson, T.&nbsp;F. (n.d.). National theatre in&nbsp;transition: The&nbsp;London patent theatre fires of&nbsp;1808–1809 and&nbsp;the&nbsp;Old Price riots. <em>BRANCH: Britain, Representation and&nbsp;Nineteenth-Century History</em>. Retrieved 27&nbsp;November 2026. <a href="https://branchcollective.org/?p=2779" rel="noopener">branchcollective.org&nbsp;↗</a></li>
     <li id="src-rogers-libretexts">Rogers, K.&nbsp;M. (n.d.). Introduction: Pushing into ballet history. In&nbsp;<em>Dance studies: Choreographing dance and&nbsp;life</em> (Worth). LibreTexts. CC&nbsp;BY&nbsp;4.0. Retrieved 2&nbsp;December 2026. Supports: turnout, dress and&nbsp;the&nbsp;codified technique. <a href="https://human.libretexts.org/Bookshelves/Dance/Dance_Studies%3A_Choreographing_Dance_and_Life_(Worth)/02%3A_Ballet_History_-_Push_and_Pull/2.01%3A_Introduction-_Pushing_into_Ballet_History" rel="noopener">libretexts.org&nbsp;↗</a></li>
-    <li id="src-rad-benesh">Royal Academy of&nbsp;Dance. (n.d.). <em>Benesh International</em>. Retrieved 3&nbsp;December 2026. Supports: Benesh Movement Notation (1956) and&nbsp;the&nbsp;work of&nbsp;choreologists in&nbsp;ballet companies. <a href="https://www.royalacademyofdance.org/about-us/benesh-international/" rel="noopener">royalacademyofdance.org&nbsp;↗</a></li>
-    <li id="src-rad-history">Royal Academy of&nbsp;Dance. (n.d.). <em>History of&nbsp;the&nbsp;RAD</em>. Retrieved 2&nbsp;December 2026. Supports: the&nbsp;Academy’s founding in&nbsp;1920. <a href="https://www.royalacademyofdance.org/about-us/history/" rel="noopener">royalacademyofdance.org&nbsp;↗</a></li>
+    <li id="src-rad-benesh">Royal Academy of&nbsp;Dance. (n.d.). <em>Benesh International</em>. Retrieved 3&nbsp;December 2026. Supports: Benesh Movement Notation (1956) and&nbsp;the&nbsp;work of&nbsp;choreologists in&nbsp;ballet companies. <a href="https://www.royalacademyofdance.org/benesh-international/" rel="noopener">royalacademyofdance.org&nbsp;↗</a></li>
+    <li id="src-rad-history">Royal Academy of&nbsp;Dance. (n.d.). <em>History of&nbsp;the&nbsp;RAD</em>. Retrieved 2&nbsp;December 2026. Supports: the&nbsp;Academy’s founding in&nbsp;1920. <a href="https://www.royalacademyofdance.org/about-the-rad/history/" rel="noopener">royalacademyofdance.org&nbsp;↗</a></li>
     <li id="src-roh-staff">Royal Opera House. (n.d.). <em>The&nbsp;Royal Ballet: Staff</em>. Retrieved 25&nbsp;November 2026. <a href="https://www.roh.org.uk/about/the-royal-ballet/staff" rel="noopener">roh.org.uk&nbsp;↗</a></li>
     <li id="src-saito-2020"><span class="src-tag src-tag--partial">Partial / Abstract</span>Saito, K. (2020). Japan-Soviet cultural exchange during the&nbsp;Khrushchev period (1953–1964): Focusing on&nbsp;the&nbsp;ballet. <em>Russian and&nbsp;East European Studies</em>, 49. Abstract. Retrieved 25&nbsp;November 2026. Supports: the&nbsp;Soviet ballet tours of&nbsp;1954, 1956 and&nbsp;1959. <a href="https://www.jstage.jst.go.jp/article/jarees/2020/49/2020_1/_article/-char/en" rel="noopener">jstage.jst.go.jp&nbsp;↗</a></li>
     <li id="src-survey-london-35">Sheppard, F.&nbsp;H.&nbsp;W. (Ed.). (1970). Covent Garden Theatre and&nbsp;the&nbsp;Royal Opera House: Buildings. In&nbsp;<em>Survey of&nbsp;London, vol.&nbsp;35</em> (pp.&nbsp;86–108). London County Council. Retrieved 27&nbsp;November 2026. Supports: the&nbsp;boxes, the&nbsp;gallery and&nbsp;the&nbsp;royal box at&nbsp;Covent Garden. <a href="https://www.british-history.ac.uk/survey-london/vol35/pp86-108" rel="noopener">british-history.ac.uk&nbsp;↗</a></li>
@@ -595,6 +728,14 @@
   <p id="img-th-covent-1808">Rowlandson, T., &amp;&nbsp;Pugin, A.&nbsp;C., engraved by&nbsp;J.&nbsp;Bluck (1808). <i>Covent Garden Theatre</i>, Microcosm of&nbsp;London, plate&nbsp;27. The&nbsp;Metropolitan Museum of&nbsp;Art, 59.533.1671(15). CC0, checked on&nbsp;the&nbsp;record page on&nbsp;27&nbsp;November 2026. <a href="https://www.metmuseum.org/art/collection/search/744255" rel="noopener">metmuseum.org&nbsp;↗</a></p>
   <p id="img-th-op-riots">Rowlandson, T. (1809, 12&nbsp;December). <i>The&nbsp;Boxes</i> [Etching, hand-coloured]. The&nbsp;Metropolitan Museum of&nbsp;Art, 59.533.1228. CC0, Met Open Access. <a href="https://www.metmuseum.org/art/collection/search/786270" rel="noopener">metmuseum.org&nbsp;↗</a></p>
   
+  <h2 class="print" id="changes">Editorial history</h2>
+  <p>To check a reading, start with the date and the production. A scenario records a plan for the action. A dancer’s account describes one way of performing it. A historian may use both to argue for a third reading. The <a href="gestures.html#deaths">scene of Giselle’s death</a> is a good test case.</p>
+  <p><time datetime="2026-12-24">24 December 2026</time> · We had repeated an estimate of women’s share of garment work in Bangladesh without explaining that <a href="#src-siddiqi-2025">Dina M. Siddiqi</a> disputes it. The <a href="versions.html#khan-savar">Khan study</a> and the background notes now include her objection.</p>
+  <p><time datetime="2026-12-24">24 December 2026</time> · An earlier note said we had found no statement by Akram Khan about Rana Plaza. In <a href="#reading-donat-2019">Begoña Donat’s interview</a>, Khan names the collapse and discusses the price of clothing. The <a href="versions.html#khan-savar">revised study</a> distinguishes his account from the demands survivors made in Bangladesh.</p>
+  <p><time datetime="2026-12-24">24 December 2026</time> · Added the <a href="lineage.html">family tree</a>, <a href="perspectives.html">critical essays</a> and <a href="table.html">manuscript table</a>. The <a href="#reading-by-topic">reading guide</a> now supplies citation files for individual works and the collection. Dates in the family tree refer to particular stagings. The notes on each connection explain what links them.</p>
+  <p><time datetime="2026-12-24">24 December 2026</time> · <strong>Corrections and variants.</strong> The <a href="lineage.html#sokolova">Prague entry</a> now gives the evidence for 1909 alongside a chronology that says 1910. The dates for the Paris opening remain in dispute. The note on <a href="gestures.html#cross">the cross</a> distinguishes a description of the Seattle staging from the company’s printed synopsis.</p>
+  <p>To <a href="https://sinaida.eu/#contact" rel="noopener" target="_blank">suggest a correction ↗</a>, please include the page link, the passage and, if possible, an edition and page number, catalogue record or time in the performance. Substantive changes to the interpretation of a source will be recorded here.</p>
+
   <h2 class="print" id="made">How it&nbsp;is&nbsp;made</h2>
   <p><i>Wili’s&nbsp;Veil</i> runs in&nbsp;the&nbsp;browser with WebGL2 and&nbsp;plain JavaScript, without a&nbsp;framework or&nbsp;a&nbsp;build step.</p>
   <p>The&nbsp;walk and&nbsp;Scenes are&nbsp;drawn from public-domain prints of&nbsp;Giselle. Each print becomes a&nbsp;field of&nbsp;points of&nbsp;light, and&nbsp;a&nbsp;depth map&nbsp;gives every point its&nbsp;place in&nbsp;space. The&nbsp;depth maps were estimated once, before publishing, with the&nbsp;Marigold depth model (see&nbsp;Depth of&nbsp;the&nbsp;prints); the&nbsp;model itself never runs in&nbsp;the&nbsp;browser.</p>
@@ -602,7 +743,8 @@
   <p>The&nbsp;sound is&nbsp;made live in&nbsp;the&nbsp;browser with the&nbsp;Web&nbsp;Audio API, with no&nbsp;recordings and&nbsp;no&nbsp;streaming, and&nbsp;its&nbsp;scripts load only when sound is&nbsp;turned on. Nothing on&nbsp;the&nbsp;site is&nbsp;tracked. The&nbsp;code is&nbsp;under the&nbsp;Apache License 2.0.</p>
   <p>The&nbsp;concept, art direction, research, source selection and&nbsp;editing are by&nbsp;Sinaida Krivchenko; the&nbsp;site and&nbsp;its&nbsp;code were assembled with agentic coding&nbsp;tools.</p>
   <h2 class="print">Typefaces</h2>
-  <p>Inter, designed by&nbsp;Rasmus Andersson, sets the&nbsp;guide. Geist Pixel, from the&nbsp;Geist typeface family by&nbsp;Vercel, sets the&nbsp;Pairs game. Both are&nbsp;released under the&nbsp;SIL&nbsp;Open Font License&nbsp;1.1 and&nbsp;stored with the&nbsp;pages as&nbsp;WOFF2 files, each with its&nbsp;licence. <a href="https://rsms.me/inter/" rel="noopener">rsms.me/inter&nbsp;↗</a> <a href="https://github.com/vercel/geist-font" rel="noopener">github.com/vercel/geist-font&nbsp;↗</a></p>
+  <p>For titles and names in Cyrillic, Hebrew, Japanese, Korean and Chinese, the site and offline reader include small selections of Noto Sans. See the <a href="fonts/NOTICES.txt">font credits</a> and <a href="fonts/OFL-inter.txt">SIL Open Font License</a>.</p>
+  <p>Inter, designed by&nbsp;Rasmus Andersson, sets the&nbsp;guide. <a href="fonts/OFL-geist-pixel.txt">Geist Pixel</a>, from the&nbsp;Geist typeface family by&nbsp;Vercel, sets the&nbsp;Pairs game. Both are&nbsp;released under the&nbsp;SIL&nbsp;Open Font License&nbsp;1.1 and&nbsp;stored with the&nbsp;pages as&nbsp;WOFF2 files, each with its&nbsp;licence. <a href="https://rsms.me/inter/" rel="noopener">rsms.me/inter&nbsp;↗</a> <a href="https://github.com/vercel/geist-font" rel="noopener">github.com/vercel/geist-font&nbsp;↗</a></p>
 </main>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
@@ -610,9 +752,9 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.22.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.26.01</span></p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><a class="wv-map-solo" href="ballet-101.html">Ballet&nbsp;101</a></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act&nbsp;I</a></li><li><a href="theatre.html#scene-8">Act&nbsp;II</a></li></ul></li><li><span class="wv-map-h">The&nbsp;Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li></ul></li><li><span class="wv-map-h">1841&nbsp;Premiere</span><ul><li><a href="walk.html#hall">Salle Le&nbsp;Peletier</a></li><li><a href="auditorium.html">Auditorium &amp;&nbsp;Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le&nbsp;Peletier</a></li></ul></li><li><span class="wv-map-h">Stagings &amp;&nbsp;Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the&nbsp;Veil</a></li><li><a href="giselles.html">The&nbsp;Giselles</a></li></ul></li><li><span class="wv-map-h">Research &amp;&nbsp;Archive</span><ul><li><a href="another.html">From the&nbsp;other side</a></li><li><a href="walk.html#archive">Essays &amp;&nbsp;Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942&nbsp;book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html" aria-current="page">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -626,6 +768,8 @@
 </footer>
 <script type="module" src="js/wings.js"></script>
 <script src="js/doc-rail.js" defer></script>
+<script type="module" src="js/depth-desk.js"></script>
+<script type="module" src="js/readings.js"></script>
 <script type="module" src="js/eggs.js"></script>
 </body>
 </html>

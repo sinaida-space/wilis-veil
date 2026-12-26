@@ -2,13 +2,12 @@
 // Salle Le Peletier, drawn and named as on the site's plan page, while the orchestra tunes. A chapter in focus (or a
 // room on the plan) lights its rooms, and the chapter's figure rises out of them in faint points like a genie from a
 // lamp, cut from a print in the chapter's colour; when nothing is in focus it sinks
-// back. The plan lies in an isometric view throughout. Movement leaves a faint trail, after Hofmann's Giselle poster. Search is the field in the top line; its
-// results take the place of the chapters.
+// back. The plan lies in an isometric view throughout. Movement leaves a faint trail, after Hofmann's Giselle poster.
+import { createGuide } from './site-search.js';
 import { CHAPTERS, FIGURES, tintRGB } from './nav-map.js';
 import { createPoints } from './nav-points.js';
 import { createPlan } from './nav-plan.js';
 import { startHall, stopHall, hallVolume } from './nav-hall.js';
-import { search } from './nav-search.js';
 import { $, setup, youAreHere } from './nav-common.js';
 import { foldWord } from './nav-word.js';
 import { createVeil } from './nav-veil.js';
@@ -30,9 +29,10 @@ if (nvBar) {
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, a&nbsp;new drawing after François Debret’s&nbsp;plan</span>', ''];
 // How a print on the stage is made, said beside its credit wherever it shows in points.
-const POINTS = 'Drawn in&nbsp;points by&nbsp;code, with depth estimated from the&nbsp;print.';
+const POINTS = 'Points of&nbsp;light, with depth estimated from the&nbsp;original image.';
 // Where a figure appears: above the model, in the free space at the top right of the picture box.
-const FIG_AT = [0.36, 0.3, 0.5];
+// The plan and the chapter list share the lower part of the drawing.
+const figureAt = () => innerWidth < 768 ? [.5, .47, .81] : [.19, .246, Math.min(.445, cv.clientWidth / cv.clientHeight * .357)];
 let here = null, cur = null, shown = null, capTimer = 0, restTimer = 0, goTimer = 0, plan = null, veil = null;
 
 function paint() {
@@ -41,8 +41,7 @@ function paint() {
     <div class="gx-sub" id="g-${c.id}"><div><ul><li class="gx-line">${c.line}</li>${c.items.map((it) => `<li><a href="${it.href}">${it.t}${youAreHere(here, it)}<span>${it.s}</span></a></li>`).join('')}</ul></div></div></li>`).join('');
 }
 paint();
-const pts = createPoints(cv, { mode: 'depth', depth: 0.85, gain: 0.12, size: 0.68, scale: SCALE, fit: 'contain', points: 148, pointsLight: 99, yaw: 0.22, sway: 0, genie: true, dur: 2000, trail: 0.1, active: () => ov.isOpen });
-if (!pts) { cv.hidden = true; $('.ci-img').hidden = false; }
+let pts, planStarted = false;
 
 // A print whose ground is as grey as the dancer gets a hand-drawn outline: everything outside it turns to paper,
 // so only the figure takes points.
@@ -92,16 +91,16 @@ function rest() {
 const restSoon = () => { clearTimeout(restTimer); restTimer = setTimeout(rest, 700); };
 function setActive(id, open = true) {
   clearTimeout(restTimer);
-  if (!id) return;
-  if (!CHAPTERS.some((x) => x.id === id)) return;
+  const c = CHAPTERS.find(x => x.id === id);
+  if (!c) return;
   if (open && id !== cur) {
     cur = id;
     list.querySelectorAll('.gx-ch').forEach((li) => { const on = li.dataset.ch === id; li.classList.toggle('on', on); li.querySelector('.gx-t').setAttribute('aria-expanded', on); });
   }
   if (shown === id) return;
-  const fromPlan = shown === 'plan' || (shown === null && plan); shown = id;
-  const c = CHAPTERS.find((x) => x.id === id), f = FIGURES[id];
-  if (!c || !f) return;   // a page outside the six rooms (Readings, Sources) has no figure
+  shown = id;
+  const f = FIGURES[id];
+  if (!f) return;   // a page outside the six rooms (Readings, Sources) has no figure
   caption(`${f.name}<span>${c.title}</span>`, `${esc(f.credit)}. ${POINTS}`, c.tint);
   // The chapter's rooms light up, then the figure rises out of them.
   clearTimeout(goTimer);
@@ -111,14 +110,17 @@ function setActive(id, open = true) {
     if (shown !== id) return;
     el.classList.add('figure');
     sfx.rustle(0.8);
-    if (pts) cut(f).then(() => { if (shown === id) pts.show({ ...f, col: tintRGB(c.tint), at: FIG_AT }, { from: plan ? plan.anchor(id) : null }); }); else $('.ci-img').src = f.src;
+    if (pts) cut(f).then(() => {
+      if (shown === id) return pts.show({ ...f, col: tintRGB(c.tint), at: figureAt }, { from: plan ? plan.anchor(id) : null });
+    }).catch(() => { if (shown === id) rest(); });
+    else $('.ci-img').src = f.src;
   }, plan && pts ? 300 : 0);
 }
 const fine = matchMedia('(hover: hover)');
 // Hover intent: a chapter opens once the pointer rests on it for a moment, so passing over the list never flickers.
 let hoverTimer = 0;
 list.addEventListener('pointerover', (e) => { const li = e.target.closest('.gx-ch'); if (!li || !fine.matches) return; clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(li.dataset.ch), li.dataset.ch === cur ? 0 : 140); });
-list.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches && !el.classList.contains('finding')) restSoon(); });
+list.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches) restSoon(); });
 // On touch the press focuses the title (which opens it), so the click compares with what was open before the press.
 let wasCur = null;
 list.addEventListener('pointerdown', () => { wasCur = cur; });
@@ -191,12 +193,36 @@ document.querySelectorAll('.nv-menu').forEach((b) => b.addEventListener('click',
 $('.mn-close').addEventListener('click', closeMenu);
 menuHistory(menu, () => openMenu(), closeMenu);
 menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } });
+// Both sheets cover the frame. Keep keyboard navigation on the active sheet
+// without making the iframe inert (see the browser caveat in gate.js).
+for (const sheet of [menu, el]) sheet.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || e.defaultPrevented) return;
+  const stops = [...sheet.querySelectorAll('a[href], button, input, [tabindex]')].filter((node) =>
+    node.tabIndex >= 0 && !node.disabled && node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+  if (!stops.length) return;
+  const index = stops.indexOf(document.activeElement);
+  if (e.shiftKey ? index <= 0 : index === stops.length - 1) {
+    e.preventDefault();
+    (e.shiftKey ? stops.at(-1) : stops[0]).focus();
+  }
+});
 
 // ---------- Sound: unified shell master audio, 3D corridor behind the wall, and persistent Gramophone player ----------
 const volEl = $('.gx-vol');
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
-const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy)\.html$/i;
+const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy|evening|wilis|scorebook)\.html$/i;
 let ovRef = null, frameRef = null, soundStarted = false, soundLoading = false;
+
+// visibility:hidden on a frame leaves its animation callbacks running.
+function syncCover() {
+  const doc = pageFrame.contentDocument?.documentElement;
+  const covered = !menu.hidden || !!ovRef?.isOpen || $('#my-guide').open;
+  if (!doc || doc.hasAttribute('data-wv-covered') === covered) return;
+  doc.toggleAttribute('data-wv-covered', covered);
+  pageFrame.contentWindow.dispatchEvent(new CustomEvent('wv:covered', { detail: covered }));
+}
+new MutationObserver(syncCover).observe($('#my-guide'), { attributes:true, attributeFilter:['open'] });
+new MutationObserver(syncCover).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
 
 function currentPageName() {
   try {
@@ -325,7 +351,6 @@ shellAudio = createShellAudio({
   onPlayer: (st) => { placeSound(); syncDeckBtn(st); },
   onOpenGramophone: () => {
     if (frameRef) frameRef.go('gramophone.html');
-    if (ovRef && ovRef.isOpen) ovRef.close();
   },
 });
 
@@ -354,8 +379,6 @@ showSoundUI();
 // The entry screen (js/gate.js): its Enter is the tap that lets the orchestra start tuning.
 addEventListener('wv-enter', (e) => {
   shellAudio.setMuted(e.detail.sound !== 'on');
-  // The walk under the screen asked with its own gate: now that the visit has chosen, it opens straight on its room.
-  try { const g = pageFrame && pageFrame.contentDocument.querySelector('#gate'); if (g && !g.classList.contains('gone')) pageFrame.contentWindow.location.reload(); } catch (err) { /* another page: nothing to do */ }
 });
 
 addEventListener('storage', (e) => {
@@ -363,15 +386,25 @@ addEventListener('storage', (e) => {
   else if (e.key === 'wv-nav-vol') { const v = parseFloat(e.newValue); if (v >= 0 && v <= 1) shellAudio.setSiteVolume(v); }
 });
 
+const guide = createGuide({ pageFrame, go: h => frame.go(h), onPlan: () => ov.isOpen, menu });
 const { ov, frame } = setup({
-  ownSearch: true,
-  onClose: () => placeSound(),
-  onPage: (w) => { here = w; paint(); },
+  allow: guide.allow,
+  onClose: () => { syncCover(); placeSound(); },
+  onPage: (w, path) => { here = w; paint(); guide.visit(w, path); },
   // the chapter prints load once the plan and its names are up, not alongside them
-  onOpen: () => { placeSound(); if (pts) { pts.resize(); const warm = () => Object.values(FIGURES).forEach((f) => { pts.preload(f); cut(f); }); if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200); } placePlan(); requestAnimationFrame(() => fold.rebuild()); shown = null; cur = null; rest(); },
+  onOpen: () => {
+    syncCover(); placeSound();
+    if (!planStarted) startPlan();
+    else { pts?.resize(); placePlan(); shown = null; cur = null; rest(); }
+    requestAnimationFrame(() => fold.rebuild());
+  },
 });
 ovRef = ov; frameRef = frame; placeSound();
-pageFrame.addEventListener('load', placeSound);   // the page just opened may keep to its own quiet
+pageFrame.addEventListener('load', () => {
+  syncCover();
+  forwardTierToFrame(window.WV_SYS?.getTier() || root.dataset.tier || 'full');
+  placeSound();   // the page just opened may keep to its own quiet
+});
 // The page's scroll walks the corridor: any scroller in the page that holds most of its length.
 pageFrame.addEventListener('load', () => {
   let d = null; try { d = pageFrame.contentDocument; } catch (e) { return; }
@@ -397,20 +430,26 @@ showSoundUI();
 // The rooms' names are the index: resting on one opens its chapter (the figure rises, the title stands large where the
 // introduction was), with the same hover intent as the list.
 function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTimer = setTimeout(() => setActive(ch), ch === cur ? 0 : 140); }
-createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) }).then((p) => {
-  plan = p; el.classList.add('plan-menu'); placePlan();
+// A shared chapter link can stay in the frame for the whole visit without opening the plan.
+async function startPlan() {
+  planStarted = true;
+  pts = createPoints(cv, { depth: 0.85, gain: .32, size: .93, scale: SCALE, points: 308, pointsLight: 197, yaw: 0.22, dur: 1350, trail: .33, active: () => ov.isOpen });
+  if (!pts) { cv.hidden = true; $('.ci-img').hidden = false; }
+  plan = await createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) });
+  el.classList.add('plan-menu'); placePlan();
   veil = createVeil({ fig, host: el, onDone: () => sfx.rustle(1.4, 1.4) });
   const names = fig.querySelector('.pl-names');
   // every room's name has its own string
   names.addEventListener('pointerover', (e) => { const a = e.target.closest('.pl-name'); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) sfx.pluck(CHAPTERS.findIndex((c) => c.id === a.dataset.ch)); });
-  names.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches && !el.classList.contains('finding')) restSoon(); });
+  names.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); if (fine.matches) restSoon(); });
   names.addEventListener('focusout', (e) => { if (!names.contains(e.relatedTarget)) restSoon(); });
   if (ov.isOpen) { shown = null; rest(); }
-});
+}
 menu.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest('a[href]'); if (!a) return;
-  const h = a.getAttribute('href'); if (/^https?:/.test(h)) return;
-  e.preventDefault(); closeMenu(); frame.go(h); if (ov.isOpen) ov.close();   // the page first, so closing the index adds no step of its own
+  const h = a.getAttribute('href'); if (/^https?:/.test(h) || !/\.html(#|$)/.test(h)) return;
+  e.preventDefault(); closeMenu(); frame.go(h);
 });
 // Once the dots of the reveal have closed, the screen is lifted for good, so the text at rest is always solid, even
 // where a browser keeps the last frame's mask.

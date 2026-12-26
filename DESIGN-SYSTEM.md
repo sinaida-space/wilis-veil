@@ -62,9 +62,9 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 ## Pages and chrome
 
 - `index.html` is the contents: the 1841 theatre plan, six rooms as six chapters. `walk.html` is the walk; its rooms open from links (`walk.html#pit`, `#act2`, `#yours`).
-- Every page carries the same top bar: the lily (it opens the Pairs game) and the wordmark home on the left; Search and Menu on the right as two quiet pills. The stage pages (the walk, Scenes) keep their scene controls in the same bar. The Menu sheet is the same everywhere: chapters, the walk, readings, then the reading links. Behaviour lives inside `js/wings.js` and `js/site-search.js`, styles inside `css/chrome.css` rules.
-- Search by meaning is on every page: the Search pill or the `/` key.
-- Poster pages (contents, Ballet 101, Versions, the gramophone, the struck set) set the title up the left edge, one column per line (`.v-title`). Long reading pages (From the other side, Sources, Read as text, Privacy) set it across the top in the printed dot texture (`.print`). Phones set every title across the top.
+- The shell carries the lily, wordmark, chapter location, sound controls and Menu. The Menu sheet repeats the chapter links on every page. Standalone pages use `js/wings.js` and the shell uses `js/nav-g.js`. Both share `js/menu-history.js`.
+- The Gramophone sets its title across the page, wrapping after “The” on narrow screens. The record and deck share a row only when both controls and lettering fit.
+- Poster pages (contents, Ballet 101, Versions, the struck set) set the title up the left edge, one column per line (`.v-title`). Long reading pages (From the other side, Sources, Read as text, Privacy) set it across the top in the printed dot texture (`.print`). Phones set every title across the top.
 - Lists carry no numbers such as 01, 02, 03. The current item carries a small square.
 - Every reading page ends on the same three-column footer: about, pages, contact, then the legal line.
 

@@ -2,9 +2,15 @@
 // has stood at a station for a while. Answers stay on this device under localStorage 'wv-dialogue' and are set on
 // the Your Giselle card (programme.js).
 // Shape: { first, last, q: { station index: option id | 'skip' }, dir: { who, mad, place, end }, d }.
-import { TITLES } from './programme.js';
+import { TITLES } from './scenes.js';
 import { CLAIMS as LC, VERDICTS, CONTEXT as LCUI } from './lifar.js';
-import { openVersion, versionName } from './versions.js';
+import { PRODUCTIONS } from './productions.js';
+
+const versionName = (id) => { const v = PRODUCTIONS.find((x) => x.id === id); return v ? `${v.name}, ${v.year}` : id; };
+export async function openVersion(id, from) {
+  const versions = await import('./versions.js');
+  versions.openVersion(id, from);
+}
 
 const KEY = 'wv-dialogue', NB = ' ', LINGER = 5;
 // Typography: a non-breaking space after short words and before the last word (no widows).

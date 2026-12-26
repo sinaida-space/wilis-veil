@@ -18,7 +18,7 @@ const S = {
   timeout: { t: "Time Out Amsterdam, Nationale Opera & Ballet", u: "https://www.timeout.com/amsterdam/music/nationale-opera-ballet" },
   gaAms: { t: "Google Arts & Culture, “The auditorium”, Dutch National Opera & Ballet", u: "https://artsandculture.google.com/asset/the-auditorium/1AFXCdHFX3JtPg" },
   eArch: { t: "e-architect, Waterlooplein Amsterdam, the opera and city hall building (secondary)", u: "https://www.e-architect.com/amsterdam/waterlooplein" },
-  bolshoi: { t: "Bolshoi Theatre, “The building”", u: "https://bolshoi.ru/en/about/building" },
+  bolshoi: { t: "Bolshoi Theatre, “The building” (archived)", u: "https://web.archive.org/web/20240806133917/https://bolshoi.ru/en/about/building" },
   garnierPdf: { t: "Opéra national de Paris, Palais Garnier visitor document", u: "https://res.cloudinary.com/opera-national-de-paris/image/upload/v1648137447/Palais_Garnier_BAT_HD_yzex20.pdf" },
   leroux: { t: "Gaston Leroux, Le Fantôme de l’Opéra, Project Gutenberg", u: "https://www.gutenberg.org/ebooks/62215" },
   daniels: { t: "Daniels, B. V. (1981), Cicéri and Daguerre: Set designers for the Paris Opera, 1820–1822, Theatre Survey, 22(1), 69–90", u: "https://cambridge.org/core/journals/theatre-survey/article/ciceri-and-daguerre-set-designers-for-the-paris-opera-18201822/312D806663F3193B59867C2C02768835" },

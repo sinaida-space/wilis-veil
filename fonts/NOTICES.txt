@@ -1,0 +1,19 @@
+The reader embeds unmodified Inter from fonts/Inter-var.woff2 and static
+Noto Sans subsets from Google Fonts (https://fonts.google.com/noto).
+All are distributed under the SIL Open Font License 1.1 in fonts/OFL-inter.txt.
+
+Noto Sans JP, KR, SC and TC
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+Noto Sans Hebrew
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/hebrew)
+
+Noto Sans (Cyrillic)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+The WOFF2 subsets are the regular weight from the Google Fonts CSS2
+service with the text parameter set to sorted, unique characters.
+The CJK subsets cover the titles, author names and journal names in the
+edition. When adding new CJK citations, refresh the corresponding file.
+
+Inter

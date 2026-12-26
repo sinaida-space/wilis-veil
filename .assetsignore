@@ -1,5 +1,7 @@
 # Kept out of Cloudflare Workers Static Assets
 tools
+.gitattributes
+data
 .claude
 .git
 .github

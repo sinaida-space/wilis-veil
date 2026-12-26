@@ -1,9 +1,10 @@
 // Wili's Veil — Structured 3D Depth-Map Engraving Cloud (Structure 1: 45° Swiss Halftone, Structure 2: Copperplate Stipple).
-// Samples act-wilis-glade-1845.webp + act-wilis-glade-1845-depth.webp (3 KB depth map) into crisp structured 3D points.
+// Sample the chosen engraving and its matching relief into structured 3D points.
 // Drag or move pointer to rotate the 1845 Wilis glade in true 3D perspective;
 // on Sound/Silence the points dissolve into Hofmann motion-blur dust and fuse seamlessly (zero blink) into #ov's isometric plan.
 
 import { loadSound } from './sound-load.js';
+import { loadScenePair } from './scene-depth.js';
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
@@ -35,31 +36,31 @@ const SCENES = {
     id: 'clearing',
     img: 'assets/acts/act-clearing-1845.webp',
     depth: 'assets/acts/act-clearing-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s flight in&nbsp;the&nbsp;clearing</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+    credit: '3D&nbsp;depth points from <i>Giselle’s flight in&nbsp;the&nbsp;clearing</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain).',
   },
   '2': {
     id: 'wilis',
     img: 'assets/acts/act-wilis-glade-1845.webp',
     depth: 'assets/acts/act-wilis-glade-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+    credit: '3D&nbsp;depth points from <i>The&nbsp;Wilis under the&nbsp;trees</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain).',
   },
   '3': {
     id: 'cross',
     img: 'assets/acts/act-cross-1845.webp',
     depth: 'assets/acts/act-cross-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s cross at&nbsp;night</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+    credit: '3D&nbsp;depth points from <i>Giselle’s cross at&nbsp;night</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain).',
   },
   '4': {
     id: 'village',
     img: 'assets/acts/act-village-1845.webp',
     depth: 'assets/acts/act-village-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s village</i>, vignette by&nbsp;Jules Collignon, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+    credit: '3D&nbsp;depth points from <i>Giselle’s village</i>, vignette by&nbsp;Jules Collignon, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain).',
   },
   '5': {
     id: 'mad',
     img: 'assets/acts/act-mad-1845.webp',
     depth: 'assets/acts/act-mad-1845-depth.webp',
-    credit: '3D&nbsp;depth points from <i>Giselle’s fall among the&nbsp;villagers</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain). Drag to&nbsp;turn.',
+    credit: '3D&nbsp;depth points from <i>Giselle’s fall among the&nbsp;villagers</i>, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845 (University of&nbsp;Toronto, Internet Archive, public&nbsp;domain).',
   },
 };
 
@@ -122,6 +123,8 @@ layout(location = 2) in vec4 aEnd;    // x: endX, y: endY, z: rand, w: phase
 
 uniform vec2 uRes;
 uniform float uImgAspect;
+uniform vec4 uPlate;      // centre and extents of the space left by the copy
+uniform float uSamples;
 uniform float uDpr;
 uniform float uTime;
 uniform vec2 uAngles;     // x: yaw, y: pitch
@@ -148,8 +151,8 @@ void main() {
 
   // True 3D relief coordinates with living depth-layered breath & micro-drift
   vec3 p = vec3((u - 0.5) * uImgAspect * swell, -(v - 0.5) * swell, (depth - 0.42) * 0.44);
-  p.x += sin(uTime * 0.38 + ph * 6.2831 + p.y * 2.4) * 0.005 * (0.3 + 0.7 * depth) * rotFade;
-  p.y += sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.007 * (0.3 + 0.7 * depth) * rotFade;
+  p.x += sin(uTime * 0.38 + ph * 6.2831 + p.y * 2.4) * 0.001 * (0.3 + 0.7 * depth) * rotFade;
+  p.y += sin(uTime * 0.52 + ph * 6.2831 + p.x * 2.2) * 0.001 * (0.3 + 0.7 * depth) * rotFade;
   p.z += cos(uTime * 0.44 + ph * 4.5 + p.x * 2.0 + p.y * 1.8) * 0.012 * rotFade;
 
   // Perspective 3D rotation (Y then X)
@@ -162,12 +165,11 @@ void main() {
   float camZ = 2.08 - (sin(uTime * 0.42) * 0.16 + uBreath * 0.14) * rotFade;
   float persp = camZ / max(0.5, camZ - r.z);
   float viewAspect = uRes.x / max(uRes.y, 1.0);
-  bool portrait = viewAspect < 0.85;
-
-  vec2 center = portrait ? vec2(0.50, 0.49) : vec2(0.43, 0.49);
-  float scale = portrait ? 0.40 : 0.75;
+  float scale = min(uPlate.w, uPlate.z * viewAspect / uImgAspect * 1.24);
   vec2 proj = vec2(r.x / max(viewAspect, 0.25), r.y) * persp * scale;
-  vec2 startScreen = center + vec2(proj.x, -proj.y);
+  vec2 startScreen = uPlate.xy + vec2(proj.x, -proj.y);
+  vec2 paperEdge = smoothstep(vec2(0.39), vec2(0.51), abs(proj) / uPlate.zw);
+  float vignette = (1.0 - paperEdge.x) * (1.0 - paperEdge.y);
 
   // Staggered organic dust flight -> exact isometric Debret plan
   float delay = rand * 0.24;
@@ -183,8 +185,8 @@ void main() {
   vec2 clip = vec2(screenPos.x * 2.0 - 1.0, 1.0 - screenPos.y * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
 
-  // Scale dot size with viewport height & perspective so stipple stays razor-clean on every screen
-  float vpScale = clamp(uRes.y / (900.0 * uDpr), 0.72, 1.25);
+  // Match the projected spacing of the ink dots across the print.
+  float vpScale = clamp(uRes.y * scale * uImgAspect / (uSamples * uDpr), 0.68, 3.2);
   float size3D = baseSize * persp * vpScale;
   float sizePlan = 1.65;
   float sz = mix(size3D, sizePlan, ease) + midArc * 0.85;
@@ -193,7 +195,7 @@ void main() {
   // Subtle living moonlight shimmer across the stipple points
   float twinkle = 0.86 + 0.14 * sin(uTime * 1.15 + ph * 6.2831 + depth * 4.0);
   vCol = aCol.rgb;
-  vAlpha = mix(aCol.a * twinkle, 0.82, ease);
+  vAlpha = mix(aCol.a * twinkle * vignette, 0.82, ease);
   vMorph = ease;
 }
 `;
@@ -213,7 +215,7 @@ void main() {
   if (d > 0.5) discard;
   // Crisp Basel print circle at rest, softer glowing dust mote in flight
   float edge = mix(0.32, 0.10, vMorph);
-  float circle = smoothstep(0.5, edge, d);
+  float circle = 1.0 - smoothstep(edge, 0.5, d);
 
   vec3 paper = vec3(0.812, 0.800, 0.773);
   vec3 col = mix(vCol, paper * 0.88, vMorph);
@@ -359,9 +361,7 @@ function sampleIsometricPlanTargets(planData, count, cssW, cssH, rand) {
 }
 
 async function loadImageGrid(colourUrl, depthUrl, sw) {
-  const [cRes, dRes] = await Promise.all([fetch(colourUrl), fetch(depthUrl)]);
-  const [cBlob, dBlob] = await Promise.all([cRes.blob(), dRes.blob()]);
-  const [cBmp, dBmp] = await Promise.all([createImageBitmap(cBlob), createImageBitmap(dBlob)]);
+  const [cBmp, dBmp] = await loadScenePair(colourUrl, depthUrl);
   const aspect = cBmp.width / cBmp.height;
   const sh = Math.round(sw / aspect);
 
@@ -397,7 +397,7 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
     }
   }
 
-  // Smooth 3x3 depth box filter to remove 8-bit quantization steps
+  // Smooth 8-bit terraces without pulling the background onto a dancer's outline.
   for (let y = 0; y < sh; y++) {
     for (let x = 0; x < sw; x++) {
       let sum = 0, cnt = 0;
@@ -407,7 +407,9 @@ async function loadImageGrid(colourUrl, depthUrl, sw) {
         for (let dx = -1; dx <= 1; dx++) {
           const nx = x + dx;
           if (nx < 0 || nx >= sw) continue;
-          sum += depthRaw[ny * sw + nx];
+          const sample = depthRaw[ny * sw + nx];
+          if (Math.abs(sample - depthRaw[y * sw + x]) > 0.035) continue;
+          sum += sample;
           cnt++;
         }
       }
@@ -458,10 +460,10 @@ function buildHalftone(grid, tier) {
 }
 
 // Structure 2: Floyd-Steinberg Copperplate Stipple (crisp uniform grain, organic error-diffused spacing)
-function buildStipple(grid, tier) {
+function buildStipple(grid) {
   const { sw, sh, tone, depth } = grid;
   const err = new Float32Array(tone);
-  const dotSz = tier === 'full' ? 1.85 : tier === 'balanced' ? 2.05 : 2.35;
+  const dotSz = 1.62;
   const pts = [];
 
   for (let y = 1; y < sh - 1; y++) {
@@ -498,6 +500,7 @@ export function mountVeil({ gate }) {
 
   const canvas = bg.querySelector('canvas.veil-cv');
   const tier = getTier();
+  const still = tier === 'reduced';
   const style = getStyle();
   const scene = getScene();
   const creditEl = gate.querySelector('.gate-credit');
@@ -592,7 +595,7 @@ export function mountVeil({ gate }) {
   }
 
   function onPointerDown(e) {
-    if (state.entering || isInteractive(e.target)) return;
+    if (still || state.entering || isInteractive(e.target)) return;
     state.dragging = true;
     state.dragStartX = e.clientX;
     state.dragStartY = e.clientY;
@@ -600,7 +603,7 @@ export function mountVeil({ gate }) {
   }
 
   function onPointerMove(e) {
-    if (state.entering) return;
+    if (still || state.entering) return;
     if (state.dragging) {
       const dx = (e.clientX - state.dragStartX) / Math.max(window.innerWidth, 1);
       const dy = (e.clientY - state.dragStartY) / Math.max(window.innerHeight, 1);
@@ -645,7 +648,7 @@ export function mountVeil({ gate }) {
   window.addEventListener('keydown', onKeyDown);
   document.addEventListener('visibilitychange', onVis);
 
-  let resizeHandler = null;
+  let resizeHandler = null, place = null, observer = null;
 
   function dispose() {
     if (disposed) return;
@@ -659,6 +662,8 @@ export function mountVeil({ gate }) {
     window.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('visibilitychange', onVis);
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+    observer?.disconnect();
+    if (place) gate.removeEventListener('scroll', place);
     if (gl) {
       fbos.forEach((f) => { gl.deleteFramebuffer(f.fbo); gl.deleteTexture(f.tex); });
       bufs.forEach((b) => gl.deleteBuffer(b));
@@ -671,27 +676,30 @@ export function mountVeil({ gate }) {
   }
 
   (async () => {
-    if (tier === 'reduced') return;
     gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) return;
 
-    const useTrails = tier !== 'light';
+    const plate = document.createElement('div');
+    plate.className = 'gate-plate';
+    plate.setAttribute('aria-hidden', 'true');
+    gate.querySelector('.gate-in').append(plate);
+    const useTrails = !still && tier !== 'light';
     const dprCap = tier === 'full' ? 1.5 : 1.0;
 
     try {
-      const sampleW = tier === 'full' ? 340 : tier === 'balanced' ? 300 : 240;
+      const sampleW = tier === 'full' ? 680 : tier === 'balanced' ? 552 : 444;
       const [grid, planData] = await Promise.all([
         loadImageGrid(scene.img, scene.depth, sampleW),
-        fetch('js/plan-lines.json').then((r) => r.json()),
+        still ? null : fetch('js/plan-lines.json').then((r) => r.json()),
       ]);
-      if (disposed) return;
+      if (disposed || finishing) return;
 
-      const rawPts = style === 'stipple' ? buildStipple(grid, tier) : buildHalftone(grid, tier);
+      const rawPts = style === 'stipple' ? buildStipple(grid) : buildHalftone(grid, tier);
       const count = rawPts.length / 8;
       if (count < 10) return;
 
       const rand = mulberry32(18410628);
-      const ends = sampleIsometricPlanTargets(planData, count, window.innerWidth, window.innerHeight, rand);
+      const ends = still ? null : sampleIsometricPlanTargets(planData, count, window.innerWidth, window.innerHeight, rand);
 
       // Interleave: aPos(4: u, v, depth, size), aCol(4: r, g, b, a), aEnd(4: ex, ey, rand, phase) = 12 floats
       const data = new Float32Array(count * 12);
@@ -706,8 +714,10 @@ export function mountVeil({ gate }) {
         data[d + 5] = rawPts[s + 5];
         data[d + 6] = rawPts[s + 6];
         data[d + 7] = rawPts[s + 7];
-        data[d + 8] = ends[i * 2];
-        data[d + 9] = ends[i * 2 + 1];
+        if (ends) {
+          data[d + 8] = ends[i * 2];
+          data[d + 9] = ends[i * 2 + 1];
+        }
         data[d + 10] = rand();
         data[d + 11] = rand();
       }
@@ -758,6 +768,7 @@ export function mountVeil({ gate }) {
           pingB = createFbo(gl, w, h);
           fbos = [sceneFbo, pingA, pingB];
         }
+        place?.();
       };
       resizeHandler = resize;
       resize();
@@ -766,6 +777,8 @@ export function mountVeil({ gate }) {
       const uP = {
         res: gl.getUniformLocation(ptsProg, 'uRes'),
         imgAspect: gl.getUniformLocation(ptsProg, 'uImgAspect'),
+        plate: gl.getUniformLocation(ptsProg, 'uPlate'),
+        samples: gl.getUniformLocation(ptsProg, 'uSamples'),
         dpr: gl.getUniformLocation(ptsProg, 'uDpr'),
         time: gl.getUniformLocation(ptsProg, 'uTime'),
         angles: gl.getUniformLocation(ptsProg, 'uAngles'),
@@ -783,14 +796,15 @@ export function mountVeil({ gate }) {
 
       let t = 0;
       let first = false;
+      const box = new Float32Array(4);
       lastNow = performance.now();
 
       const frame = (now) => {
         if (disposed || !gl) return;
-        rafId = requestAnimationFrame(frame);
-        if (paused) return;
+        rafId = still ? 0 : requestAnimationFrame(frame);
+        if (paused && !still) return;
 
-        const dt = clamp((now - lastNow) / 1000, 0.001, 0.033);
+        const dt = still ? 0 : clamp((now - lastNow) / 1000, 0.001, 0.033);
         lastNow = now;
         t += dt;
 
@@ -840,6 +854,8 @@ export function mountVeil({ gate }) {
           gl.useProgram(ptsProg);
           gl.uniform2f(uP.res, w, h);
           gl.uniform1f(uP.imgAspect, grid.aspect);
+          gl.uniform4fv(uP.plate, box);
+          gl.uniform1f(uP.samples, sampleW);
           gl.uniform1f(uP.dpr, dpr);
           gl.uniform1f(uP.time, t);
           gl.uniform2f(uP.angles, state.yaw, state.pitch);
@@ -889,13 +905,28 @@ export function mountVeil({ gate }) {
 
         if (!first) {
           first = true;
+          if (!still && creditEl) creditEl.append(' Drag to\u00a0turn.');
           gate.classList.add('gl-ready');
         }
       };
 
-      rafId = requestAnimationFrame(frame);
+      // Measure only when the grid changes. A reduced-motion visit paints
+      // one still impression and redraws only when its placement changes.
+      place = () => {
+        const { left, top, width, height } = plate.getBoundingClientRect();
+        box[0] = (left + width / 2) / innerWidth;
+        box[1] = (top + height / 2) / innerHeight;
+        box[2] = Math.max(width, 1) / innerWidth;
+        box[3] = Math.max(height, 1) / innerHeight;
+        if (!rafId) rafId = requestAnimationFrame(frame);
+      };
+      observer = new ResizeObserver(place);
+      observer.observe(plate);
+      observer.observe(gate);
+      gate.addEventListener('scroll', place, { passive: true });
+      place();
     } catch {
-      // Static fallback stays visible
+      plate.remove();
     }
   })();
 
@@ -912,7 +943,8 @@ export function mountVeil({ gate }) {
           .catch(() => {});
       }
 
-      if (tier === 'reduced' || !gl) {
+      // Enter at once if the print is still loading or failed to initialise.
+      if (still || !gl || !gate.classList.contains('gl-ready')) {
         finishNow(true);
         return;
       }

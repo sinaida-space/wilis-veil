@@ -1,22 +1,18 @@
 // Basic checks for the static site, with no dependencies: run before every merge, and on every push (see
 // .github/workflows/check.yml). Each check prints what it found; the run fails if any check fails.
-// Run: node tools/check.mjs
+// Run node tools/build.mjs once after checkout, then node tools/check.mjs.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { file as path, read, root as rootDir, sitePages, tracked } from './site.mjs';
 
-const root = new URL('../', import.meta.url);
-const rootDir = fileURLToPath(root);
-const path = (p) => new URL(p, root);
-const read = (p) => readFileSync(path(p), 'utf8');
-const pages = (() => {
-  try {
-    return execFileSync('git', ['ls-files', '*.html'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
-      .trim().split(/\r?\n/).filter((f) => f && !f.includes('/') && f.endsWith('.html'));
-  } catch {
-    return readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'dither-demo.html');
-  }
-})();
+// Validate generated and embedded content through the same pipeline that publishes it.
+try {
+  execFileSync(process.execPath, ['tools/build.mjs', '--check'], { cwd: rootDir, stdio: 'inherit' });
+} catch {
+  process.exit(1);
+}
+
+const pages = sitePages();
 const scripts = readdirSync(path('js/')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`);
 const styles = readdirSync(path('css/')).filter((f) => f.endsWith('.css')).map((f) => `css/${f}`);
 let failed = 0;
@@ -28,58 +24,142 @@ function check(name, problems) {
 // Every script parses as a module.
 check('scripts parse', scripts.flatMap((f) => {
   try { execFileSync(process.execPath, ['--input-type=module', '--check'], { input: read(f), stdio: ['pipe', 'pipe', 'pipe'] }); return []; }
-  catch (e) { return [`${f}: ${String(e.stderr).split('\n').find((l) => /Error/.test(l)) || 'syntax error'}`]; }
+  catch (e) { return [`${f}: ${String(e.stderr).split('\n').find((l) => /Error/.test(l)) || e.message}`]; }
 }));
 
-// Every JSON file parses.
-check('JSON parses', ['js/search-index.json', 'js/plan-lines.json'].filter((f) => existsSync(path(f))).flatMap((f) => {
+check('JSON parses', ['js/search-index.json', 'js/plan-lines.json', 'downloads/giselle.json'].flatMap((f) => {
   try { JSON.parse(read(f)); return []; } catch (e) { return [`${f}: ${e.message}`]; }
 }));
 
 // Every local link and asset in the pages points at a file that exists, and every same-site anchor at an id.
-const STATIC = new Set(['text.html', 'sources.html', 'privacy.html', 'ballet-101.html']);
+// Include routes built by the client as well as fragments rendered in HTML.
+await import('./build-text.mjs'); // DOM stand-ins for the interactive modules.
+const { VERSIONS } = await import('../js/versions.js');
+const { PRISMS } = await import('../js/prisms.js');
+const { TITLES } = await import('../js/scenes.js');
+const { BEHIND, PRIMARY } = await import('../js/more.js');
+const { GROUPS } = await import('../js/atlas.js');
+const { lightingSlugs } = await import('../js/light.js');
+const { LAYERS } = await import('../js/layers.js');
+const { CHARACTERS } = await import('../js/through-veil-data.js');
+const routes = {
+  'theatre.html': [...TITLES.map((_, i) => 'scene-' + (i + 1)),
+    ...LAYERS.flatMap(l => l.scenes.map(s => 'scene-' + (s + 1) + '/' + l.id))],
+  'through-the-veil.html': CHARACTERS.map(c => c.id),
+  'versions.html': [...VERSIONS.map((v) => 'v-' + v.id), ...PRISMS.map((v) => 'compare-' + v.key)],
+  'walk.html': ['hall', 'rue', 'pit', 'backstage', 'lifar', 'archive', 'act1', 'act2',
+    ...[...BEHIND, ...PRIMARY].map((s) => 'essay-' + s.id),
+    ...lightingSlugs().map((slug) => 'backstage/' + slug)],
+  'auditorium.html': ['aud-hall', ...GROUPS.map((g) => 'aud-' + g.id)],
+  'pit.html': [...read('js/pit.js').matchAll(/id: '(pit-[a-z-]+)'/g)].map((m) => m[1]),
+};
 const ids = new Map(pages.map((p) => [p, new Set([...read(p).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
+for (const [file, fragments] of Object.entries(routes)) {
+  for (const fragment of fragments) ids.get(file).add(fragment);
+}
 check('local links resolve', pages.flatMap((p) => [...read(p).replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/\s(?:href|src)="([^"]+)"/g)]
   .map((m) => m[1]).filter((u) => !/^(https?:|mailto:|data:|javascript:|\/\/)/.test(u))
   .flatMap((u) => {
     const [file, hash] = u.split('#'), target = file.split('?')[0] || p;
     if (!existsSync(path(target))) return [`${p}: ${u} (no file)`];
-    // Most pages build their ids at runtime (rooms, scenes, versions); the plain documents are checked by id.
-    if (hash && STATIC.has(target) && !ids.get(target).has(decodeURIComponent(hash))) return [`${p}: ${u} (no id)`];
+    if (hash && ids.has(target) && !ids.get(target).has(decodeURIComponent(hash))) return [`${p}: ${u} (no id)`];
     return [];
   })));
 
-// The menu says the same thing on every page.
-const subs = new Map();
-pages.forEach((p) => [...read(p).matchAll(/href="([^"]+)">([^<]+)<span class="mn-sub">([^<]+)<\/span>/g)].forEach(([, href, , sub]) => {
-  if (!subs.has(href)) subs.set(href, new Map());
-  subs.get(href).set(sub.trim(), [...(subs.get(href).get(sub.trim()) || []), p]);
-}));
-check('menu lines agree', [...subs].filter(([, m]) => m.size > 1).map(([href, m]) => `${href}: ${[...m].map(([s, ps]) => `“${s}” on ${ps.length} page(s)`).join(' vs ')}`));
+// Verify native WebP dimensions directly, without installing an image decoder in CI.
+// The archival inputs and derived geometry must be the same version of the scan.
+const { plates } = await import('../js/plates.js');
+const { FIGURES } = await import('../js/nav-map.js');
+const { createHash } = await import('node:crypto');
+function webpSize(data) {
+  const format = data.toString('ascii', 12, 16);
+  if (format === 'VP8 ') return [data.readUInt16LE(26) & 16383, data.readUInt16LE(28) & 16383];
+  if (format === 'VP8L') {
+    const n = data.readUInt32LE(21);
+    return [(n & 16383) + 1, ((n >>> 14) & 16383) + 1];
+  }
+  if (format === 'VP8X') return [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1];
+  throw new Error('Unrecognised WebP');
+}
+const reg = JSON.parse(read('rights-register.json'));
+const assets = new Map(reg.assets.map(a => [a.file, a]));
+check('each projected print uses its own registered, full-size Marigold map', (() => {
+  const hash = data => createHash('sha256').update(data).digest('hex');
+  const problems = [];
+  for (const [id, {src, depth, ref}] of Object.entries(plates)) {
+    const entry = assets.get(depth), parent = assets.get(src);
+    if (!ids.get('sources.html').has(ref) || !ids.get('sources.html').has('depth-' + id)) problems.push('Missing plate reference for ' + id);
+    if (!entry || !parent || entry.derivativeProcessing !== 'depth-map-marigold-v1-0' ||
+        entry.sourceUrl !== parent.sourceUrl || !parent.archiveConfidence?.startsWith('confirmed-')) {
+      problems.push('Check the source and rights for ' + depth);
+      continue;
+    }
+    try {
+      const photo = readFileSync(path(src)), relief = readFileSync(path(depth));
+      if (String(webpSize(photo)) !== String(webpSize(relief))) problems.push('Dimensions differ at ' + depth);
+      if (depth.startsWith('assets/depth/') &&
+          (src !== entry.derivedFrom || hash(photo) !== entry.sourceSha256 || hash(relief) !== entry.sha256)) {
+        problems.push('Review the scan and regenerate the map at ' + depth);
+      }
+    } catch (e) { problems.push(e.message); }
+  }
+  for (const f of Object.values(FIGURES)) {
+    if (!Object.values(plates).some(p => p.src === f.src && p.depth === f.depth)) problems.push('Missing chapter map for ' + f.name);
+  }
+  return problems;
+})());
 
-// The text version carries its prebuilt text (importing the builder also sets up the stand-in browser the data needs), and that text matches the data.
-const { render } = await import('./build-text.mjs');
-const textPage = read('text.html');
-check('text.html is prebuilt and current', render(textPage) === textPage ? [] : ['run: node tools/build-text.mjs']);
+// The index and suggested visits contain real, shareable URLs, including scene notes and cast entries.
+const { journeys } = await import('../js/journeys.js');
+const search = JSON.parse(read('js/search-index.json'));
+check('guide visits, search and bookmarks use known destinations', [
+  ...journeys.flatMap((j,i) => j.steps.reduce((n, step) => n + step[3], 0) === [5,15,30,60][i] ? [] : ['Check duration of ' + j.title]),
+  ...[...search.map(row => row.href), ...journeys.flatMap(j => j.steps.map(step => step[0]))].flatMap(href => {
+    const [page, anchor] = href.split('#');
+    return ids.has(page) && (!anchor || ids.get(page).has(anchor)) ? [] : ['Check guide destination ' + href];
+  }),
+  ...TITLES.flatMap((title, i) => {
+    const href = 'scorebook.html#stop-' + (i + 1);
+    return search.find(row => row.href === href)?.t === title ? [] : ['Check search title for ' + href];
+  }),
+  ...search.filter(r => !r.t || /\[object Object\]|\bundefined\b/.test(r.t + r.w + r.x)).map(r => 'Check indexed text at ' + r.href),
+]);
+// Publication links, stable references and language filters share the same list.
+const guide = read('sources.html').split('id="reading-by-topic">')[1]?.split('<h2')[0] || '';
+const readings = [...guide.split('<h3 id="reading-paris"').at(-1).matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)];
+const readingIds = new Set(), readingUrls = new Set();
+const readingIssues = [];
+if (!readings.length || !guide.includes('These ' + readings.length + ' readings')) readingIssues.push('Check the advertised reading count');
+for (const [, attrs, entry] of readings) {
+  const id = attrs.match(/id="(reading-[a-z0-9-]+)"/)?.[1];
+  const url = entry.match(/<a href="(https:\/\/[^"]+)"/)?.[1]?.split('#')[0];
+  if (!id || readingIds.has(id) || !/data-language="[A-Za-z]+"/.test(attrs)) readingIssues.push('Invalid reading attributes ' + attrs);
+  if (!url || readingUrls.has(url)) readingIssues.push('Missing or repeated publication for ' + id);
+  readingIds.add(id);
+  readingUrls.add(url);
+}
+check('readings have unique references, publication links and language labels', readingIssues);
+
+const { studies } = await import('../js/studies.js');
+const { studyLinks } = await import('../js/versions.js');
+check('production studies and interviews appear on their own pages', [
+  ...studies.flatMap((s) => [s, ...s.kids].flatMap(({ id }) =>
+    [s.owner, 'text'].filter((f) => !ids.get(f + '.html').has(id)).map((f) => f + '.html missing #' + id))),
+  ...Object.entries(studyLinks).filter(([id, [hash]]) =>
+    !VERSIONS.some((v) => v.id === id) || !ids.get('versions.html').has(hash)).map(([id]) => 'Bad study link for ' + id),
+]);
 
 // Registry of required sections and key headings in text.html so major content cannot silently drop out.
 const REQUIRED_TEXT_IDS = [
-  'ballet-101', 'b101-what', 'b101-french', 'b101-seat', 'b101-history', 'b101-theatres',
+  'ballet-101', 'b101-what', 'b101-french', 'b101-seat', 'b101-notation', 'b101-house', 'b101-history', 'b101-theatres',
   'act1', 'act2', 'choices', 'theatre', 'light', 'atlas', 'versions', 'giselles',
-  'primary', 'behind', 'smith', 'lifar', 'sources',
+  'khan', 'retellings', 'rehearsal', 'primary', 'behind', 'smith', 'lifar', 'layers-h', 'sources',
 ];
 check('text.html covers required sections', REQUIRED_TEXT_IDS.filter((id) => !ids.get('text.html').has(id)).map((id) => `text.html: missing #${id}`));
 
 // The menu's chapters say what the navigation data says (js/nav-map.js), on every page.
 const { CHAPTERS } = await import('../js/nav-map.js');
 const norm = (x) => String(x).replace(/&nbsp;|\u00a0/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const known = new Set(CHAPTERS.flatMap((c) => [`${c.title}|${c.line}`, ...c.items.map((i) => `${i.t}|${i.s}`)]).map(norm));
-check('menu chapters match the navigation data', pages.flatMap((p) => {
-  const m = read(p).match(/<h3 class="mn-h">Chapters<\/h3>\s*<ul>([\s\S]*?)<\/ul>/);
-  return m ? [...m[1].matchAll(/<a class="mn-a"[^>]*>([^<]+)<span class="mn-sub">· ([^<]+)<\/span>/g)]
-    .map(([, title, sub]) => `${norm(title)}|${norm(sub)}`).filter((k) => !known.has(k)).map((k) => `${p}: “${k.replace('|', ' · ')}” is not in js/nav-map.js`) : [];
-}));
-
 // A count written in words matches what it counts: Ballet 101's steps.
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 check('counts in words match', (() => {
@@ -89,7 +169,6 @@ check('counts in words match', (() => {
 })());
 
 // Every version, story moment and change carries its source, and no text is empty.
-const { VERSIONS } = await import('../js/versions.js');
 const { BEATS, TURNS } = await import('../js/spine.js');
 const { changesOf } = await import('../js/deviation.js');
 const hasSrc = (list) => Array.isArray(list) && list.length && list.every((x) => x && x.t);
@@ -118,7 +197,7 @@ check('menu parity across pages', (() => {
   for (const p of pages) {
     const html = read(p);
     const m = html.match(/<div id="menu"[\s\S]*?<footer class="mn-foot">[\s\S]*?<\/footer>\s*<\/div>\s*<\/div>/);
-    if (!m) continue;
+    if (!m) { problems.push(`${p}: missing menu`); continue; }
     const links = [...m[0].matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
       .map(([, href, label]) => `${href}|${stripHtml(label)}`);
     menus.push({ p, block: m[0], links });
@@ -132,6 +211,11 @@ check('menu parity across pages', (() => {
   }
   const navBlock = base.block.match(/<nav class="mn-nav"[\s\S]*?<\/nav>/);
   const navText = navBlock ? stripHtml(navBlock[0]) : '';
+  const expected = CHAPTERS.flatMap((c) => c.items.map((it) => norm(`${it.href}|${it.t} · ${it.s}`)));
+  const actual = [...base.block.matchAll(/<a class="mn-a" href="([^"]+)">([\s\S]*?)<\/a>/g)]
+    .map(([, href, label]) => `${href}|${stripHtml(label)}`);
+  if (actual.length !== expected.length) problems.push(`${base.p}: expected ${expected.length} chapter links, got ${actual.length}`);
+  expected.forEach((entry, i) => { if (actual[i] !== entry) problems.push(`${base.p}: expected ${entry}, got ${actual[i]}`); });
   for (const c of CHAPTERS) {
     const title = norm(c.title);
     if (!navText.includes(title)) problems.push(`menu missing chapter ${c.id} (${title})`);
@@ -148,8 +232,7 @@ check('CSP and referrer meta tags', pages.flatMap((p) => {
   return missing;
 }));
 
-// Every local .html link in llms.txt and sitemap.xml exists on disk, and all 12 content pages appear in sitemap.xml.
-const CONTENT_PAGES = ['index', 'walk', 'theatre', 'auditorium', 'pit', 'through-the-veil', 'versions', 'giselles', 'ballet-101', 'another', 'gramophone', 'sources', 'text', 'privacy'];
+// Every local .html link in llms.txt and sitemap.xml exists on disk, and all content pages appear in sitemap.xml.
 check('llms.txt and sitemap.xml resolve', (() => {
   const problems = [];
   const llms = read('llms.txt');
@@ -165,8 +248,8 @@ check('llms.txt and sitemap.xml resolve', (() => {
     seen.add(file);
     if (!existsSync(path(file))) problems.push(`sitemap.xml: ${file} not found`);
   }
-  for (const name of CONTENT_PAGES) {
-    const file = `${name}.html`;
+  for (const file of pages) {
+    if (/<meta name="robots" content="noindex/.test(read(file))) continue;
     if (!seen.has(file)) problems.push(`sitemap.xml: missing ${file}`);
   }
   return problems;
@@ -217,20 +300,20 @@ check('version stamps and sitemap lastmod match version.json', (() => {
 
 // Machine-readable rights register covers every tracked asset in archive/ and assets/.
 check('rights-register.json covers all tracked assets', (() => {
-  if (!existsSync(path('rights-register.json'))) return ['rights-register.json not found'];
-  let reg;
-  try { reg = JSON.parse(read('rights-register.json')); }
-  catch (e) { return [`rights-register.json: ${e.message}`]; }
-  const map = new Map((reg.assets || []).map((a) => [a.file, a]));
-  let tracked = [];
-  try {
-    tracked = execFileSync('git', ['ls-files', 'archive/', 'assets/'], { cwd: rootDir, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
-      .trim().split(/\r?\n/).filter(Boolean);
-  } catch { return []; }
+  const files = tracked('archive/', 'assets/');
   const required = ['file', 'source', 'author', 'rightsStatus', 'euLegalBasis', 'usLegalBasis', 'territory', 'attribution', 'derivativeProcessing'];
   const problems = [];
-  for (const f of tracked) {
-    const item = map.get(f);
+  if (assets.size !== reg.assetCount || reg.assets.length !== assets.size || files.length !== assets.size) {
+    problems.push('Check the rights register count and duplicate or retired entries');
+  }
+  const counts = new Map();
+  for (const item of reg.assets) counts.set(item.archiveConfidence, (counts.get(item.archiveConfidence) || 0) + 1);
+  if (counts.size !== Object.keys(reg.confidenceSummary).length ||
+      [...counts].some(([name, count]) => reg.confidenceSummary[name] !== count)) {
+    problems.push('Update the rights register confidence summary');
+  }
+  for (const f of files) {
+    const item = assets.get(f);
     if (!item) { problems.push(`missing entry for ${f}`); continue; }
     for (const k of required) if (!item[k]) problems.push(`${f}: missing ${k}`);
   }
@@ -251,13 +334,8 @@ check('index.html accessibility fundamentals', (() => {
   return problems;
 })());
 
-check('legacy redirect generation and Cloudflare isolation', (() => {
-  const problems = [];
-  try { execFileSync(process.execPath, ['tools/build-legacy.mjs', '--check'], { cwd: rootDir, stdio: 'pipe' }); }
-  catch { problems.push('run: node tools/build-legacy.mjs'); }
-  if (!read('.assetsignore').split(/\r?\n/).includes('docs')) problems.push('docs must stay excluded from Cloudflare assets');
-  return problems;
-})());
+check('Cloudflare isolation', read('.assetsignore').split(/\r?\n/).includes('docs')
+  ? [] : ['docs must stay excluded from Cloudflare assets']);
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

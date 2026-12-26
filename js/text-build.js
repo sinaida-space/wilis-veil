@@ -4,22 +4,22 @@
 // Nothing is written out here. Every string is read at runtime from the same modules the walk uses
 // (versions.js, lifar.js, sections.js, programme.js, archive.js, dialogue.js), so the text cannot drift
 // from the site.
-import { VERSIONS, UI as VUI } from './versions.js';
+import { TIMELINE, UI as VUI } from './versions.js';
 import { CONTEXTS, linkCites } from './contexts.js';
-import { CONTEXT, CLAIMS, BY, VERDICTS, UI as LUI } from './lifar.js';
+import { CONTEXT, CLAIMS, BY, UI as LUI } from './lifar.js';
 import { SECTIONS } from './sections.js';
-import { TITLES } from './programme.js';
+import { TITLES, LINES } from './scenes.js';
 import { ARCHIVE } from './archive.js';
 import { THEATRES, GROUPS } from './atlas.js';
-import { LINES, SCENE_MORE, GISELLES, BEHIND, PRIMARY, srcList, UI as MUI } from './more.js';
+import { SCENE_MORE, GISELLES, BEHIND, PRIMARY, srcList, UI as MUI } from './more.js';
 import { FIRST, LAST, ASK, DIRECT, UI as DUI, nb } from './dialogue.js';
 import { LAYERS } from './layers.js';
 import { LIGHT } from './light.js';
+import { studies } from './studies.js';
 
 const NB = ' ';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (s) => esc(nb(String(s)));
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const paras = (s) => String(s).split(/\n\s*\n/).map((p) => `<p>${t(p)}</p>`).join('');
 const links = (list) => (list && list.length ? `<ul class="src">${list.map((x) => `<li><a href="${esc(x.u)}" rel="noopener">${t(x.t)}${NB}↗</a></li>`).join('')}</ul>` : '');
 
@@ -27,26 +27,43 @@ let toc = [];   // [{id, title, kids: [{id, title}]}]
 let html = '';
 function section(id, title, kids, body) {
   toc.push({ id, title, kids });
-  html += `<section aria-labelledby="${id}"><h2 class="sec" id="${id}">${t(title)}</h2>${body}</section>`;
+  html += `<section aria-labelledby="${id}"><h2 class="sec" id="${id}" tabindex="-1">${t(title)}</h2>${body}</section>`;
 }
 
 // ---------- The walk: Act I and Act II, station by station ----------
-function walk() {
+// Short labels let readers distinguish adjacent references without leaving the
+// paragraph. Use the date of the edition in the bibliography, not the ID.
+function reference(label) {
+  const authors = label.split(' (')[0].replace(/\.$/, '');
+  const year = label.match(/\((\d{4})/)?.[1];
+  const first = authors.split(',')[0];
+  const other = authors.match(/, & ([^,]+),/);
+  const by = other ? `${first} & ${other[1]}` : authors.split(',').length > 2 ? `${first} et al.` : first;
+  return year ? `${by}, ${year}` : by;
+}
+function walk(citations) {
   const acts = [['act1', 'Act I', 'The village', 'a', 0, 7], ['act2', 'Act II', 'The forest', 'b', 7, 4]];
-  const intro = `<p>The walk has eleven stations: seven in the village, four in the forest. Each has a title, a print pinned there where one exists and, at some, a question.</p>`;
+  const intro = `<p>Follow the story through seven stops in the village and <a href="#act2">four in the forest</a>. Some stops cover several scenes. Roman numerals in the notes refer to scenes in the printed libretto. To find a particular detail, use the <a href="#layers-h">index of notes</a>.</p>`;
   acts.forEach(([id, act, place, pre, from, n], k) => {
     let body = k === 0 ? intro : '';
     const kids = [];
     for (let i = 0; i < n; i++) {
       const idx = from + i, sid = `${id}-s${i + 1}`;
       const plates = ARCHIVE[`${pre}${i + 1}`] || [];
-      kids.push({ id: sid, title: `${act}.${i + 1} ${TITLES[idx]}` });
-      body += `<h3 id="${sid}">${t(`${act}.${i + 1}`)} · ${t(TITLES[idx])}</h3>`;
+      kids.push({ id: sid, title: `${idx + 1}. ${TITLES[idx]}` });
+      body += `<h3 id="${sid}">${t(`${act}, stop ${idx + 1}`)} · ${t(TITLES[idx])}</h3><p>${t(LINES[idx])}</p>`;
+      const next = i + 1 < n ? `${id}-s${i + 2}` : k === 0 ? 'act2' : 'choices';
+      const label = i + 1 < n ? 'Next scene' : k === 0 ? 'Act II' : 'Questions';
+      body += `<p class="txt-jumps"><a href="theatre.html#scene-${idx + 1}" aria-label="View on stage, ${t(TITLES[idx])}">View on stage</a><a href="#${next}">${t(label)} →</a></p>`;
       body += plates.map((p) => `<figure><img src="${esc(p.src)}" width="${p.w}" height="${p.h}" loading="lazy" alt=""><figcaption>${t(p.caption)}</figcaption></figure>`).join('');
-      body += `<p>${t(LINES[idx])}</p>`;
       if (SCENE_MORE[idx]) body += `<h4>${t(MUI.more)}</h4>${SCENE_MORE[idx].p.map((x) => `<p>${t(x)}</p>`).join('')}${links(srcList(SCENE_MORE[idx].s))}`;
       const notes = LAYERS.filter((L) => L.scenes.includes(idx));
-      if (notes.length) body += `<h4>Notes in&nbsp;this scene</h4>${notes.map((L) => `<p><strong>${t(L.title)}${/[.?!…][”’]?$/.test(L.title) ? "" : "."}</strong> ${t(L.body)}${(L.refs || []).map((r) => ` <a href="sources.html#${esc(r)}">[source]</a>`).join('')}</p>`).join('')}`;
+      if (notes.length) body += `<h4>Notes in&nbsp;this scene</h4>` + notes.map((L) => {
+        // Preserve old links to the appendix on the first occurrence of each note.
+        const anchor = idx === Math.min(...L.scenes) ? ` id="layer-${esc(L.id)}"` : ` id="scene-${idx + 1}-layer-${esc(L.id)}"`;
+        const refs = (L.refs || []).map((r) => ` <a class="txt-ref" href="sources.html#${esc(r)}">[${esc(reference(citations[r]))}]</a>`).join('');
+        return `<p${anchor}><strong>${t(L.title)}${/[.?!…][”’]?$/.test(L.title) ? '' : '.'}</strong> ${t(L.body)}${refs}</p>`;
+      }).join('');
       const a = ASK[idx];
       if (a) body += `<h4>${t(DUI.kicker)}</h4><p>${t(a.q)}</p><ul>${a.options.map((o) => `<li>${t(o[1])}</li>`).join('')}</ul>`;
     }
@@ -64,7 +81,7 @@ function choices() {
   for (const d of Object.values(DIRECT)) {   // branches: one prompt each, then the productions that took each path
     body += `<h4>${t(d.label)}</h4><p>${t(d.q)}</p><dl>${d.options.map((o) => `<dt>${t(o[1])}</dt><dd>${t(o[2])} <span class="quiet">${t(o[3])}</span></dd>`).join('')}</dl>`;
   }
-  section('choices', 'Questions on the walk', kids, `<p>The walk asks how the story lands with you. None of the questions has a right answer. They are prompts for a conversation with whoever you go to the ballet with, and your answers are kept on your own device for the programme card, “Your&nbsp;Giselle”.</p>${body}`);
+  section('choices', 'Questions on the walk', kids, `<p>What would you have done in Giselle’s place? Take these questions to the ballet with you. Compare your answers afterwards with a friend’s, or with the choices made in <a href="#versions">different productions</a>.</p>${body}`);
 }
 
 // ---------- The theatre: the Salle Le Peletier rooms ----------
@@ -77,10 +94,10 @@ function theatre() {
 
 // ---------- The productions ----------
 function versions() {
-  const kids = VERSIONS.map((v) => ({ id: `v-${v.id}`, title: `${v.name}, ${v.year}` }));
+  const kids = TIMELINE.map((v) => ({ id: `v-${v.id}`, title: `${v.name}, ${v.year}` }));
   const keys = ['maker', 'why', 'symbols', 'design'];
-  const body = VERSIONS.map((v) => {
-    let h = `<h3 id="v-${v.id}">${t(v.name)} · ${t(v.place)}, ${t(v.year)}</h3>`;
+  const body = TIMELINE.map((v) => {
+    let h = `<h3 id="v-${v.id}">${t(v.name)} · ${t(v.place)}, ${t(v.year)}</h3>${v.status ? '<p>' + t(v.status) + '</p>' : ''}`;
     keys.forEach((k, i) => { if (v[k]) h += `<h4>${t(VUI.heads[i])}</h4>${paras(v[k])}`; });
     if (v.trailer && v.trailer.id) h += `<h4>${t(VUI.official)}</h4><p>${t(v.trailer.note || '')} <a href="https://www.youtube.com/watch?v=${esc(v.trailer.id)}" rel="noopener">${t(VUI.official)}, ${t(v.trailer.channel || 'YouTube')}${NB}↗</a></p>`;
     const c = CONTEXTS[v.id];
@@ -88,7 +105,7 @@ function versions() {
     h += `<h4>${t(VUI.heads[4])}</h4>${links(c ? [...v.sources, ...c.sources].filter((w, k, a) => a.findIndex((x) => x.u === w.u) === k) : v.sources)}`;
     return h;
   }).join('');
-  section('versions', 'Versions', kids, `<p>One panel for each production, as&nbsp;in&nbsp;the Foyer de&nbsp;la&nbsp;danse.</p>${body}`);
+  section('versions', 'Versions', kids, `<p>Follow the changes from production to production, or choose a staging on the <a href="versions.html">interactive timeline</a>.</p>${body}`);
 }
 
 // ---------- Lifar's claims ----------
@@ -128,7 +145,7 @@ const quote = (q) => q ? `<blockquote class="st-q"><p${q.lang ? ` lang="${esc(q.
 function sequence(id, title, lead, list) {
   const kids = list.map((d) => ({ id: `${id}-${d.id}`, title: `${d.name} (${d.sub})` }));
   const body = list.map((d) => `<h3 id="${id}-${d.id}">${t(d.name)} · ${t(d.kicker)}</h3>${d.lede ? `<p><strong>${t(d.lede)}</strong></p>` : ''}${d.p.map((x) => (typeof x === 'string' ? `<p>${t(x)}</p>` : `<p><strong>${t(x.k)}</strong> ${t(x.d || '')}</p>${quote(x.q)}`)).join('')}`
-    + (d.img ? `<figure><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '') + links(srcList(d.s))).join('');
+    + (d.img ? `<figure><img src="archive/${esc(d.img.f)}" width="${d.img.w}" height="${d.img.h}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '') + links(srcList(d.s))).join('');
   section(id, title, kids, `<p>${t(lead)}</p>${body}`);
 }
 function ballet101(steps) {
@@ -137,7 +154,7 @@ function ballet101(steps) {
     return;
   }
   const kids = steps.map((s) => ({ id: s.id, title: s.title }));
-  const body = `<p>An introduction to classical ballet in twenty steps, with Giselle as the example (from <a href="ballet-101.html">Ballet&nbsp;101</a>; the interactive Salle Le&nbsp;Peletier floor plan is at <a href="ballet-101.html#b101-house">The whole house</a>).</p>`
+  const body = `<p>Twenty steps through an evening at the ballet, with <i>Giselle</i> as your guide. Read on, or start with <a href="#b101-house">a room in the theatre</a>.</p>`
     + steps.map((s) => {
       let h = `<h3 id="${esc(s.id)}">${t(s.title)}</h3>`;
       if (s.lead) h += `<p class="lede-t">${s.lead}</p>`;
@@ -145,28 +162,41 @@ function ballet101(steps) {
       if (s.entries && s.entries.length) {
         h += s.entries.map((e) => `<h4>${e.y ? `${t(e.y)} · ` : ''}${t(e.h)}</h4>${e.paragraphs.map((p) => `<p>${p}</p>`).join('')}`).join('');
       }
+      if (s.rooms) {
+        h += `<p>Choose a room to revisit the steps that belong there, or explore the <a href="ballet-101.html#b101-house">interactive floor plan</a>.</p>`;
+        h += `<dl>${s.rooms.map((room) => `<dt>${t(room.name)}</dt><dd>${room.links.map((link) => `<a href="${esc(link.u)}">${t(link.t)}</a>`).join(' · ')}</dd>`).join('')}</dl>`;
+      }
       if (s.sources && s.sources.length) h += links(s.sources);
       return h;
     }).join('');
   section('ballet-101', 'Ballet 101', kids, body);
 }
 function sources() {
-  section('sources', 'Sources and picture credits', [], `<p>Every link, licence and picture credit is listed on <a href="sources.html">the sources page</a>.</p>`);
+  section('sources', 'Sources and picture credits', [], `<p>Look up a reference, licence or picture credit on the <a href="sources.html">sources page</a>. For further reading, <a href="sources.html#reading-by-topic">choose a topic</a> from stage machinery to the Wilis.</p>
+    <p id="state">Elsewhere in the guide, <a href="through-the-veil.html">Through the&nbsp;Veil</a> follows six characters across productions, <a href="another.html">From the other side</a> asks who tells the story and <a href="gramophone.html">The gramophone</a> explores the score.</p>`);
 }
 
 export function buildText(opts = {}) {
   toc = []; html = '';
   ballet101(opts.ballet101);
-  walk(); choices(); theatre(); lightScore(); atlas(); versions();
+  walk(opts.citations); choices(); theatre(); lightScore(); atlas(); versions();
+  for (const s of studies.filter((item) => item.owner === 'versions')) section(s.id, s.title, s.kids, s.body);
   sequence('giselles', 'The Giselles', 'Dancers through time, as in the Foyer de la danse.', GISELLES);
+  for (const s of studies.filter((item) => item.owner === 'giselles')) section(s.id, s.title, s.kids, s.body);
   sequence('primary', 'Primary sources', 'Documents of the time, each summarised from a scan: Gautier’s letters, Adam’s memoirs, the first-night cast, Gautier on Carlotta Grisi and the London Giselle of 1841.', PRIMARY);
   sequence('behind', 'Essays', 'The literary sources, ballet mime, the claque, the dancing plagues and Giselle around the world, as in the Archive.', BEHIND.filter((d) => d.id !== 'smith'));
   sequence('smith', 'Marian Smith', 'Marian Smith’s work and her arguments on ballet and opera at the Paris Opéra in Giselle’s time, with the pages of her 2000 book.', BEHIND.filter((d) => d.id === 'smith'));
-  lifar(); sources();
+  lifar();
+  section('layers-h', 'Index of scene notes', [], `<p>Each link leads to the first scene where the note appears.</p>
+    <ul>${LAYERS.map((l) => `<li><a href="#layer-${esc(l.id)}">${t(l.title)}</a> · ${t(TITLES[Math.min(...l.scenes)])}</li>`).join('')}</ul>`);
+  sources();
 
-  const nav = `<nav class="toc" id="toc" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) =>
-    `<li><a href="#${s.id}">${t(s.title)}</a><ol>${s.kids.map((k) => `<li><a href="#${k.id}">${t(k.title)}</a></li>`).join('')}</ol></li>`).join('')}</ol></nav>`;
-  return nav + html;
+  const nav = `<nav class="toc" id="toc" tabindex="-1" aria-labelledby="toc-h"><h2 id="toc-h">Contents</h2><ol>${toc.map((s) => {
+    const sub = s.kids.length ? `<details><summary aria-label="Sections in ${t(s.title)}"></summary><ol>${s.kids.map((k) =>
+      `<li><a href="#${k.id}">${t(k.title)}</a></li>`).join('')}</ol></details>` : '';
+    return `<li><a href="#${s.id}">${t(s.title)}</a>${sub}</li>`;
+  }).join('')}</ol></nav>`;
+  return nav + `<div class="txt-chapters"><div class="txt-return"><a href="#toc">↑ Contents</a><span aria-hidden="true"></span></div>${html}</div>`;
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

@@ -32,6 +32,24 @@ console.log(
   'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker, playlist() for the music the site was made to. The lily in the frame hides a game of pairs.',
   'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
 
+// The Act II game has its own canvas. Load it only when somebody opens it.
+export async function openDance(trigger = document.activeElement) {
+  const game = await import('./deadance.js');
+  game.openDance(trigger);
+}
+// Console: dance()
+window.dance = function dance() { openDance(); return '♪ ♪ ♪'; };
+window.openDance = openDance;
+
+// Crosses open it too: three clicks on any element marked [data-cross] (the marble cross notes).
+let crossClicks = 0, crossTimer = 0;
+document.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('[data-cross]');
+  if (!el) return;
+  crossClicks++; clearTimeout(crossTimer); crossTimer = setTimeout(() => { crossClicks = 0; }, 900);
+  if (crossClicks >= 3) { crossClicks = 0; openDance(el); }
+}, true);
+
 // ---- 3. Pairs ----
 // Twelve cards, six pairs, all public-domain images already on the site. Each matched pair reveals a one-line
 // caption taken from the site's sourced texts. Plain DOM and CSS, no libraries; images load only when the game opens.
@@ -42,8 +60,8 @@ const PAIRS = [
     cap: 'Carlotta Grisi as Giselle at her grave, 1845', ref: 'img-aud-grisi' },
   { id: 'grisi', src: 'archive/1844-grisi-la-giselle-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Print of Carlotta Grisi as Giselle, 1844',
     cap: 'Carlotta Grisi, the first Giselle, 1841', ref: 'src-opera-19c' },
-  { id: 'willy', src: 'archive/1836-die-willy-lyser-nypl.webp', fit: 'cover', pos: '50% 40%', alt: 'Drawing of a Willy, 1836',
-    cap: 'Die Willy, drawn by Johann Peter Lyser in 1836, five years before the ballet', ref: 'img-willy-lyser' },
+  { id: 'willy', src: 'archive/1836-die-willy-lyser-nypl.webp', fit: 'cover', pos: '50% 40%', alt: 'Lithograph of a Willy, 1836',
+    cap: 'Die Willy, a lithograph published in 1836, five years before the ballet', ref: 'img-willy-lyser' },
   { id: 'fitzjames', src: 'archive/1842-fitzjames-mabille-giselle-lithograph-nypl.webp', fit: 'cover', pos: '50% 30%', alt: 'Lithograph of Nathalie Fitzjames and Auguste Mabille in Giselle, 1842',
     cap: 'Nathalie Fitzjames and Auguste Mabille (probably) in Giselle, lithograph, 1842', ref: 'img-fitzjames-mabille' },
   { id: 'albrecht', bg: '#0b0b0b', src: 'assets/albrecht.webp', fit: 'contain', pos: '50% 50%', alt: 'Albrecht cut from the 1841 sheet-music illustration of Grisi and Petipa',

@@ -2,7 +2,7 @@
 // 1) "Do not remember my answers and progress" toggle (wv-no-remember)
 // 2) "Clear all local data" button removing every wv-* / wv_tier key from localStorage and sessionStorage.
 const NO_REMEMBER_KEY = 'wv-no-remember';
-const OPTIONAL_KEYS = ['wv-programme', 'wv-dialogue', 'wv-found', 'wv-guide'];
+const OPTIONAL_KEYS = ['wv-places', 'wv-programme', 'wv-dialogue', 'wv-found', 'wv-guide'];
 
 function isWvKey(k) {
   return k && (k.startsWith('wv-') || k === 'wv_tier');
@@ -23,8 +23,9 @@ function clearOptional() {
 
 function clearAllStorage() {
   let removed = 0;
-  for (const store of [localStorage, sessionStorage]) {
+  for (const name of ['localStorage', 'sessionStorage']) {
     try {
+      const store = window[name];
       const keys = [];
       for (let i = 0; i < store.length; i++) {
         const k = store.key(i);

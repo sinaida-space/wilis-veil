@@ -203,25 +203,27 @@ export function createBeams(host, reduced) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) {
-    if (!on) return;
+    raf = 0;
+    if (!on || document.hidden || document.documentElement.hasAttribute('data-wv-covered')) return;
     draw(now);
-    if (reduced() || document.hidden) { raf = 0; return; }
-    raf = requestAnimationFrame(loop);
+    if (!reduced()) kick();
   }
   const kick = () => { if (on && !raf) raf = requestAnimationFrame(loop); };
   document.addEventListener('visibilitychange', kick);
-  addEventListener('resize', () => { if (on && !raf) requestAnimationFrame(draw); });
+  addEventListener('wv:covered', kick);
+  addEventListener('resize', kick);
 
   return {
     set(year, lv) {
       const name = rigFor(year);
       level = lv == null ? 1 : lv;
-      if (to.name === name) { kick(); if (reduced()) requestAnimationFrame(draw); return; }
-      from = to; to = RIGS[name](); to.name = name;
-      mixT = from.length ? 0 : 1; mixStart = performance.now();
-      if (reduced()) requestAnimationFrame(draw); else kick();
+      if (to.name !== name) {
+        from = to; to = RIGS[name](); to.name = name;
+        mixT = from.length ? 0 : 1; mixStart = performance.now();
+      }
+      kick();
     },
-    start() { on = true; fresh = true; t0 = performance.now(); kick(); if (reduced()) requestAnimationFrame(draw); },
+    start() { on = true; fresh = true; t0 = performance.now(); kick(); },
     stop() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; from = []; to = []; },
   };
 }

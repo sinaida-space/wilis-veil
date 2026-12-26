@@ -1,20 +1,32 @@
+// The menu and the breadcrumb share one destination for each nested route.
+export function menuTarget(path) {
+  const [file, fragment = ''] = path.split('#');
+  const hash = fragment.split('/')[0];
+  if (file === 'sources.html' && hash.startsWith('reading-')) return 'sources.html#reading-by-topic';
+  if (file === 'theatre.html') {
+    const scene = Number(hash.match(/^scene-(\d+)$/)?.[1]);
+    return 'theatre.html#scene-' + (scene >= 8 ? 8 : 1);
+  }
+  if (file === 'walk.html') {
+    if (hash.startsWith('essay-') && hash !== 'essay-smith') return 'walk.html#archive';
+    if (hash === 'act2') return 'theatre.html#scene-8';
+    if (hash === 'pit') return 'pit.html';
+    if (hash === 'versions') return 'versions.html';
+    if (hash === 'auditorium') return 'auditorium.html';
+    if (['hall', 'rue', 'backstage', 'archive', 'lifar', 'essay-smith'].includes(hash)) return file + '#' + hash;
+    return 'theatre.html#scene-1';
+  }
+  return file;
+}
+
 // Mark the active link inside the menu using pathname + hash (or ?p= on index.html).
 export function markMenu(menu) {
   if (!menu) return;
   const p = new URLSearchParams(location.search).get('p');
   const raw = p || ((location.pathname.replace(/^.*\//, '') || 'index.html') + location.hash);
-  const [f, h = ''] = raw.split('#');
-  const baseH = h.split('/')[0];
-  let target = baseH ? `${f}#${baseH}` : f;
-  if (f === 'theatre.html') {
-    const sc = +((baseH.match(/^scene-(\d+)$/) || [])[1] || 0);
-    target = `theatre.html#scene-${sc >= 8 ? 8 : 1}`;
-  } else if (f === 'walk.html' && (/^essay-/.test(baseH) || baseH === 'lifar')) {
-    target = 'walk.html#archive';
-  }
+  const target = menuTarget(raw);
   const links = [...menu.querySelectorAll('a[href]')];
-  const active = links.find((a) => a.getAttribute('href') === target)
-    || links.find((a) => a.getAttribute('href').split('#')[0] === f);
+  const active = links.find((a) => a.getAttribute('href') === target);
   links.forEach((a) => {
     if (a === active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

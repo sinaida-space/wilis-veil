@@ -1,0 +1,348 @@
+:root {
+  --paper: #f2f0ec;
+  --ink: #10100f;
+  --muted: #58554e;
+  --rule: #b8b5ae;
+  --mark: #8c4c35;
+  --gutter: clamp(1rem, 5vw, 5rem);
+  --width: 76rem;
+  --pp: var(--paper);
+  font-family: Inter, Cyrillic, Hebrew, JP, KR, TC, SC, system-ui, sans-serif;
+  font-size: 100%;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-top: 5rem;
+  overflow-wrap: anywhere;
+}
+@media screen {
+  :root:has(#night:checked) {
+    --paper: #141412;
+    --ink: #eeeae2;
+    --muted: #bcbbb5;
+    --rule: #555550;
+    --mark: #edac89;
+    color-scheme: dark;
+  }
+}
+:lang(zh-Hant), [data-language="Chinese"]:has([lang="zh-Hant"]) { font-family: Inter, TC, sans-serif }
+:lang(zh-Hans), [data-language="Chinese"]:has([lang="zh-Hans"]) { font-family: Inter, SC, sans-serif }
+:lang(ko), [data-language="Korean"] { font-family: Inter, KR, sans-serif }
+* { box-sizing: border-box }
+body, figure, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, blockquote { margin: 0 }
+body { margin-inline: auto; padding: 0 var(--gutter); max-width: calc(var(--width) + 2 * var(--gutter)) }
+a { color: inherit; text-decoration-thickness: .055em; text-underline-offset: .17em }
+a:hover { color: var(--mark); text-decoration-thickness: .11em }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px }
+img, svg { display: block; max-width: 100%; height: auto }
+code { font: inherit; font-weight: 575 }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; line-height: 1.09 }
+h2 { font-size: clamp(2.4rem, 5.2vw, 4.5rem); font-weight: 780; letter-spacing: -.035em }
+h3 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 695; letter-spacing: -.025em }
+h4 { font-size: 1.19em; letter-spacing: -.03em }
+h5, h6 { font-size: 1em }
+.bar, .edition, .byline, .start, .rail, .online, .language, .src-tag { font-weight: 565 }
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(.85rem, 3vw, 2.5rem);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  border-bottom: 1px solid;
+  font-size: .9rem;
+  line-height: 1.3;
+}
+.bar a, .bar label { text-decoration: none; display: flex; align-items: center; min-height: 3.6rem }
+.brand { margin-right: auto; font-size: 1.18em; font-weight: 750; letter-spacing: -.035em }
+.bar label { cursor: pointer; gap: .45em }
+#night {
+  appearance: none;
+  border: 1px solid;
+  border-radius: 50%;
+  color: inherit;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  margin: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+#night:checked { transform: rotate(180deg) }
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-rows: 1fr auto;
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+  column-gap: 3%;
+  align-items: start;
+}
+.edition { display: flex; gap: .5em 1.5em; flex-wrap: wrap; font-size: .88rem }
+.edition span { color: var(--muted) }
+h1 { margin: .28em 0 .25em -.04em; font-size: min(15vw, 12.6rem); font-weight: 855; letter-spacing: -.027em; line-height: .92 }
+.deck { max-width: 23ch; font-size: clamp(1.4rem, 2.35vw, 2rem); line-height: 1.18; letter-spacing: -.036em; font-weight: 475; text-wrap: pretty }
+.byline { margin-block: 1.6em 2.2em; font-size: 1.1rem }
+.start { display: flex; align-items: center; justify-content: space-between; width: min(18rem, 75%); border-top: 1px solid; text-decoration: none; padding: .65rem 0 }
+.start span { font-size: 1.45rem }
+.cover figure { grid-area: 1 / 2 / span 2; align-self: stretch }
+.crop { position: relative; overflow: hidden; aspect-ratio: .94; background: #e6decb }
+.crop img { position: absolute; width: 215%; max-width: none; left: -54%; top: -45%; filter: saturate(.78) contrast(1.08) }
+figcaption, .note, .kicker, .credit, .updated, .lic, .quiet, blockquote footer, .txt-ref, small { color: var(--muted) }
+figcaption { margin-top: .65rem; font-size: .82rem; line-height: 1.4; text-wrap: pretty }
+#colophon pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit }
+#colophon summary { cursor: pointer; margin-bottom: 1em }
+.contents, #colophon { border-top: 2px solid; padding-block: 2rem 5rem }
+.contents > p, #colophon p { max-width: 57ch; line-height: 1.52; font-size: 1.13rem; margin-block: 1.2em }
+.contents .note { font-size: .95rem; max-width: 68ch }
+.groups { margin: 2.5rem 0; columns: 3; column-gap: 2.5rem }
+.groups section { break-inside: avoid; padding-bottom: 2rem }
+.groups h3 { font-size: 1.42rem; margin-bottom: .65em; letter-spacing: -.035em }
+.groups ul, .rail ul, ul.src, .src-legend { padding: 0; list-style: none }
+.groups li, .rail li { border-top: 1px solid var(--rule) }
+.groups a, .rail a { display: block; padding-block: .62em; line-height: 1.32; text-decoration: none }
+.groups a:hover, .rail a:hover, .bar a:hover { text-decoration: underline }
+.part { display: grid; grid-template-columns: minmax(11rem, 16rem) minmax(0, 42rem); column-gap: 8%; justify-content: center; padding-bottom: 6rem }
+.rail {
+  font-size: .85rem;
+  position: sticky;
+  top: 5.25rem;
+  max-height: calc(100vh - 7rem);
+  overflow: auto;
+  align-self: start;
+  scrollbar-width: thin;
+}
+.rail > a { color: var(--muted); padding: 0 }
+.rail strong { display: block; margin-block: 1.85em 1em; font-size: 1.22em; letter-spacing: -.025em }
+.prose { font-size: clamp(1.055rem, 1.35vw, 1.16rem); line-height: 1.61; letter-spacing: -.009em }
+.prose :target { box-shadow: -.52rem 0 var(--paper), -.68rem 0 var(--mark) }
+.prose h2 { font-size: clamp(2.15rem, 4.5vw, 3.5rem); padding-top: .36em; border-top: .052em solid; margin-bottom: .67em }
+.prose h3 { margin: 2em 0 .62em }
+.prose h4, .prose h5, .prose h6 { margin: 1.8em 0 .52em; line-height: 1.28 }
+.prose h2 + h3, .prose h3 + h4, .prose h4 + h5, .prose .ln-place + h3 { margin-top: 0 }
+.prose > section + section, .exhibit + .exhibit { margin-top: 6rem }
+.prose p, .prose ul, .prose ol, .prose dl { margin-bottom: 1.05em }
+.prose p { text-wrap: pretty }
+.prose ul:not(.src, .src-legend), .prose ol { padding-left: 1.1em }
+.prose li { margin-bottom: .5em }
+.prose dt { font-weight: 680; margin-top: 1em }
+.jump { margin-bottom: 1.5rem; border-block: 1px solid var(--rule); font-size: .9em }
+.jump summary { padding-block: .72em; cursor: pointer; font-weight: 585 }
+.jump summary:hover { color: var(--mark) }
+.jump ol { list-style: none }
+.jump li { break-inside: avoid }
+@media (min-width: 40rem) { .jump ol { columns: 2; column-gap: 1.6em } }
+.prose .lede-t { font-size: 1.13em; letter-spacing: -.02em; line-height: 1.46 }
+.prose blockquote, .src-guide-note { padding-left: 1.25em; margin: 1.75em 0; border-left: 2px solid var(--mark) }
+.prose blockquote p { margin-bottom: .55em }
+.prose figure { margin-block: 2rem; text-align: center }
+.prose :is(img, figure svg) { margin-inline: auto; max-height: 32rem; object-fit: contain }
+.prose figure figcaption { margin-inline: auto; max-width: 50ch }
+.credit, .txt-ref, .txt-jumps, blockquote footer, .prose .note, .prose .updated, .online, .prose nav, .ln-sources, .pr-small, .src-legend { font-size: .86em }
+.txt-jumps, .prose nav { display: flex; flex-wrap: wrap; gap: .6em 1.4em }
+.txt-jumps a:first-child::after { content: " ↗" }
+.src { font-size: .9em; line-height: 1.5 }
+.guide .src { border-left: 1px solid var(--rule); padding-left: 1em; margin: 1em 0 2em }
+.bibliography h2 { font-size: 1.9em; margin-top: 2.4em }
+#sources-overview { margin-top: 0 }
+.bibliography .src li { padding: .85em 0; margin: 0; border-bottom: 1px solid var(--rule) }
+.lic { display: block; margin-top: .28em; font-size: .91em }
+.src-tag, .language { display: inline-block; font-size: .78rem; line-height: 1.3; color: var(--mark); margin-right: .55em; letter-spacing: normal; vertical-align: .04em }
+#sources-reading-exports a { display: inline-block; margin-right: 1em }
+.reading-topics { columns: 2; column-gap: 1em }
+.reading-topics li { break-inside: avoid }
+.exhibit > header p:first-of-type { font-size: 1.13em; line-height: 1.39 }
+.exhibit nav { margin-block: 1.25em }
+.exhibit article { margin-block: 2em }
+.exhibit article > a, .exhibit .pr-house > a { display: block; font-size: .9em; margin-block: .65em }
+.exhibit .online { margin-top: 2em }
+.mt-credit, .mt-type, .ge-year, .pr-act { font-size: .88em; color: var(--muted) }
+.mt-excerpts blockquote { margin-bottom: .6em }
+.mt-translation { padding-left: 1.4em }
+.mt-catalogue .mt-thumb { break-after: avoid }
+.mt-judgment { border-top: 1px solid var(--rule); padding-top: .65em }
+.pv-group dd + dd { margin-top: .35em }
+.ev-path dt { margin-top: 1em; font-weight: 650; }
+.ev-path dd { margin-inline: 0; }
+.ev-path small { font-size: .72em; font-weight: 400; color: var(--muted); }
+.ev-fine { font-size: .88em; color: var(--muted); }
+.ev-memory a { display: block; padding-block: .4em; }
+.pv-group dt + dd { color: var(--muted); font-size: .9em }
+.exhibit .ge-label, .exhibit .ln-place, .exhibit .ge-year { margin-bottom: .36em }
+.exhibit .ge-label + :is(h3, h4), .exhibit .ge-year + h5 { margin-top: 0 }
+.ge-study h4 > span { display: block; font-size: 1.15em; color: var(--ink) }
+.ge-study h4 { color: var(--muted); font-size: 1em }
+.ge-study, .ge-trial { margin-top: 3em }
+.ge-index svg { display: inline-block; width: 2.2em; margin-right: .25em; vertical-align: middle; stroke: currentColor; fill: none; stroke-width: 2.5 }
+.pv-index a { flex-basis: 100% }
+.pv-index span, .mt-type { display: block; color: var(--muted); font-size: .9em; font-weight: 580 }
+.pv-essay header > span, .ln-place, .ge-label { font-size: .83em; font-weight: 620; color: var(--mark) }
+.pv-essay header h4 { margin-top: .28em }
+.pr-stub { display: none }
+.pr-seats { border: 1px solid var(--rule); margin: 1em 0; min-width: 0 }
+.pr-seats b { float: right }
+.pr-keys circle { fill: var(--paper) }
+.pr-keys text { text-anchor: middle; fill: currentColor; stroke: none; font-size: 22px }
+
+.wl-over, .wl-desk, .wl-lamps { display: none }
+.wl-still { margin-bottom: 1.8rem }
+.prose ol.wl-forms { padding: 0; list-style: none }
+.wl-form { display: grid; grid-template-columns: 21% 1fr; gap: 1.4em; border-top: 1px solid var(--rule); padding-top: 1em }
+.wl-plan { width: 100%; max-width: 9rem; fill: none; stroke: currentColor; stroke-linecap: round }
+.wl-dot { stroke-width: .74 }
+.wl-tail { stroke-width: .16; opacity: .7 }
+.wl-lead { stroke-width: 1.15; stroke: var(--mark) }
+.wl-form h4 { margin-top: 0 }
+.wl-form p { margin-bottom: .65em }
+.wl-marks, .wl-ev, .wl-mark, .wl-small { color: var(--muted); font-size: .88em }
+.prose .wl-details { font-size: .9em; text-align: left; margin-top: 1.3em }
+
+/* The sleeve is laid flat. Each ring has a corresponding entry in the score map. */
+.sb-object { position: relative }
+.sb-front { width: 72%; margin: 0 auto 1.5em; background: #bf2819; print-color-adjust: exact; break-inside: avoid }
+.sb-front svg { width: 100%; aspect-ratio: 1 }
+.sb-cv-title { font-size: 286px; letter-spacing: -.025em; font-weight: 850; fill: #551a15 }
+.sb-cv-small { fill: #fff0cf; font-size: 26px; font-weight: 600 }
+.sb-cv-base, .sb-cv-runs { stroke: #ffd48b; fill: none; stroke-width: 1.7; opacity: .7 }
+.sb-cv-runs { stroke-width: 4; opacity: 1 }
+.sb-disc { position: absolute; width: 24%; top: 0; left: 38%; transform: translateY(100%) }
+.sb-inside { margin-top: 1.4em }
+.sb-inside img { width: 66%; margin-bottom: 1.5em; filter: invert(1) sepia(.7) }
+.sb-script { font-style: italic; font-weight: 720; letter-spacing: -.045em }
+.sb-spine, .sb-side-n, .sb-arcs, .sb-track, .sb-acts, .sb-sheet-top { display: none }
+.sb-here, .sb-src, .sb-go, .sb-k, .sb-fine, .sb-note, .sb-legend, .sb-chips, .sb-on, .sb-pocket { font-size: .86em; color: var(--muted) }
+.sb-big, .sb-pocket, .sb-cover-n, .sb-back-h, .sb-k { font-weight: 660 }
+.sb-ways a, .sb-spans span, .sb-row > span.sb-vh { display: block }
+.sb-counts div, .sb-counts figcaption { display: flex; justify-content: space-around; align-items: end; gap: .6em }
+.sb-counts i { height: 2.7em; border-left: 1px solid }
+.sb-counts i.hard { height: 4.5em; border-width: .4em }
+.sb-counts span { flex: 1 }
+.prose .sb-counts figcaption { max-width: none }
+.sb-nums { display: flex; flex-wrap: wrap; gap: .5em 1em }
+.sb-nums a { min-width: 1.4em; display: inline-block; font-weight: 680 }
+.prose .sb-map ol { list-style: none; padding: 0 }
+.sb-map { font-size: .9em; line-height: 1.4 }
+.sb-map .sb-row { padding-block: .53em; border-top: 1px solid var(--rule); margin-bottom: 0 }
+.sb-row .sb-vh { color: var(--muted); font-size: .92em }
+.prose .sb-k { margin-bottom: .4em }
+.sb-card .sb-k + h5 { margin-top: 0; font-size: 1.21em }
+.sb-group .sb-card { border-top: 1px solid var(--rule); padding-top: 1em }
+.sb-card .sb-step { display: flex; justify-content: space-between; gap: .75em; font-size: .86em }
+@media screen {
+  .prose .mt-thumb img { max-height: 23rem; cursor: zoom-in }
+  .prose .mt-thumb img:target { max-height: none; cursor: default }
+}
+@media screen and (min-width: 23.01rem) {
+  .edition strong { display: none }
+  .edition span::before { content: ""; display: inline-block; vertical-align: .09em; width: .56em; height: .56em; margin-right: .55em; background: var(--ink) }
+}
+
+@media screen and (max-width: 56rem) {
+  .groups { columns: 2 }
+  .part { display: block; margin-inline: auto; max-width: 42rem }
+  .rail { display: none }
+  .cover { column-gap: 1.5rem; grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr) }
+  .cover figure { align-self: center }
+  .edition { font-size: .8rem; gap: .45rem .85rem }
+  .byline { margin-block: 1.2em }
+}
+@media screen and (max-width: 40rem) {
+  .bar { font-size: .8rem }
+  .bar .topics { display: none }
+  .cover { display: flex; flex-direction: column; padding: 1.6rem 0 .8rem; gap: 1.55rem }
+  .cover figure { width: 100% }
+  .crop { aspect-ratio: 1.52 }
+  .crop img { width: 160%; top: -61%; left: -30% }
+  h1 { font-size: 26.4vw }
+  .deck { max-width: 29ch; font-size: 1.29rem }
+  .byline { font-size: .96rem; margin: 1em 0 0 }
+  .start { width: 100%; padding: 0; border: 0 }
+  .groups, .reading-topics { columns: 1 }
+  .contents { padding-bottom: 2.5rem }
+  .prose figure { margin-block: 1.3rem }
+  .part { padding-bottom: 3.5rem }
+  .wl-form { display: block }
+  .wl-plan { margin-bottom: 1rem }
+}
+@media screen and (max-width: 23rem) {
+  .brand { display: none !important }
+  .bar { justify-content: space-between; gap: .45rem }
+  .edition { font-size: .73rem }
+}
+
+@page {
+  size: A4;
+  margin: 21mm 24mm 22mm;
+  @top-left { content: "Wili’s Veil"; font: 600 8.5pt Inter, sans-serif }
+  @top-right { content: "Giselle"; font: 500 8.5pt Inter, sans-serif }
+  @bottom-left { content: "Sinaida Krivchenko    /    Academic edition    2026"; font: 8pt Inter, sans-serif }
+  @bottom-right { content: counter(page); font: 630 9pt Inter, sans-serif }
+}
+@page :first {
+  @top-left { content: none }
+  @top-right { content: none }
+  @bottom-left { content: none }
+  @bottom-right { content: none }
+}
+@page ballet { @top-right { content: "At the ballet" } }
+@page theatre { @top-right { content: "The theatre" } }
+@page productions { @top-right { content: "Productions and dancers" } }
+@page archive { @top-right { content: "The archive" } }
+@page exhibitions { @top-right { content: "Exhibitions" } }
+@page references { @top-right { content: "Sources and evidence" } }
+@media print {
+  :root { --ink: #111; --paper: white; --muted: #3c3b39; --rule: #aaa; font-size: 11pt; scroll-padding: 0 }
+  body { margin: 0; padding: 0; max-width: none }
+  .bar, .start, .rail, .jump, #sources-reading-exports, .pr-back, .prose .sb-step { display: none }
+  a { text-decoration-color: #999; text-decoration-thickness: .4pt }
+  .cover { display: block; border-top: 2pt solid; padding: 4mm 0 0; break-after: page }
+  .edition { font-size: 11pt; justify-content: space-between }
+  h1 { font-size: 129pt; margin-top: 12mm; margin-bottom: 8mm }
+  .deck { font-size: 18pt; max-width: 30ch; line-height: 1.15 }
+  .byline { margin: 5mm 0 10mm; font-size: 12pt }
+  .cover figure { width: 100% }
+  .crop { aspect-ratio: 1.37 }
+  .crop img { width: 174%; top: -61%; left: -37% }
+  .contents { padding-top: 5mm; padding-bottom: 0; break-after: page }
+  .contents > p, #colophon p { margin: 4mm 0; font-size: 11pt; max-width: 35em }
+  .contents h2, #colophon h2 { font-size: 30pt }
+  .groups { columns: 2; column-gap: 9mm; margin: 7mm 0 3mm }
+  .groups section { padding-bottom: 5mm }
+  .groups h3 { font-size: 13pt; margin-bottom: 2mm }
+  .groups a { font-size: 10pt; padding-block: .9mm }
+  .contents .note { font-size: 9pt }
+  .part { display: block; padding: 0; break-before: page }
+  .part:has(#text-ballet-101) { page: ballet }
+  .part:has(#text-theatre) { page: theatre }
+  .part:has(#text-versions) { page: productions }
+  .part:has(#text-primary) { page: archive }
+  .exhibitions { page: exhibitions }
+  .bibliography, #colophon { page: references }
+  .prose { font-size: 11pt; line-height: 1.44; max-width: 149mm; margin-inline: auto }
+  .prose h2 { font-size: 27pt; margin-bottom: 5mm }
+  .prose h3 { font-size: 17pt; margin-top: 8mm; margin-bottom: 3mm }
+  .prose h4 { font-size: 13pt; margin-top: 5mm }
+  .prose h5, .prose h6 { margin-top: 4mm }
+  .prose > section + section, .exhibit + .exhibit { margin-top: 0; break-before: page }
+  .prose > section[aria-labelledby="text-sources"] { break-before: auto; margin-top: 8mm }
+  .prose p, .prose ul, .prose ol, .prose dl { margin-bottom: 3mm; orphans: 3; widows: 3 }
+  .prose .src { font-size: 9.6pt; line-height: 1.4 }
+  .bibliography h2 { font-size: 19pt; margin-top: 8mm }
+  #sources-reading-by-topic { break-before: page }
+  .bibliography .src li { padding-block: 2.2mm }
+  .prose figure { margin: 5mm auto }
+  .prose :is(img, figure svg) { max-height: 92mm; max-width: 100% }
+  figcaption { font-size: 8.5pt }
+  .prose :target { box-shadow: none }
+  h1, h2, h3, h4, h5, h6, dt, legend, .kicker, .ln-place, .ge-label, .ge-year, .pr-act, .mt-credit, .pv-essay header, .pr-small:has(+ h5) { break-after: avoid }
+  h1, h2, h3, h4, h5, h6, figure, li, blockquote, fieldset, .groups section { break-inside: avoid }
+  blockquote footer, .credit, .txt-jumps, .ln-sources, .online, .pr-small:has(a), .mt-translation, .exhibit article > a:not(.mt-thumb) { break-before: avoid }
+  .pv-group dl > div, .mt-excerpts article { break-inside: avoid }
+  .sb-k, .sb-cover-n, .sb-big, .sb-sheet-top { break-after: avoid }
+  .sb-go, .sb-here, .sb-on, .sb-src { break-before: avoid }
+  .sb-inside img { width: 43%; filter: none }
+  .sb-front { width: 60% }
+  .sb-disc { left: 40%; width: 20% }
+  .sb-map { font-size: 9.5pt }
+  .sb-map .sb-row { padding-block: .35em }
+  .exhibit .online { margin: 4mm 0 0 }
+  #colophon { margin-top: 12mm; padding: 5mm 0 0; break-inside: avoid }
+}

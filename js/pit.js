@@ -72,7 +72,7 @@ if (list) {
       lead: 'Hilarion, the hunting party, eleven borrowed bars, and every theme playable in full on the Gramophone.',
       items: [
         [Object.assign({}, byTitle('Hilarion, the hunt and eleven borrowed bars'), { motif: 'chasse' }), 'Hunt & borrowings'],
-        [{ h: 'All sixteen themes on the Gramophone', body: 'Open the Gramophone to hear every transcribed motif from Act I and Act II at 33, 45 or 78 rpm, in orchestra or piano scoring, and keep the record playing while you explore the rest of Wili’s Veil.', sources: [] }, 'Full player'],
+        [{ h: 'All fifteen themes on the Gramophone', body: 'Open the Gramophone to hear every transcribed motif from Act I and Act II at 33, 45 or 78 rpm, in orchestra or piano scoring, and keep the record playing while you explore the rest of Wili’s Veil.', sources: [] }, 'Full player'],
       ],
     },
   ];

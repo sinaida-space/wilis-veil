@@ -61,4 +61,29 @@ export const STAGE_UV = {
   'smith-petipa': { uv: [0.4, 0.55], act: 2, at: { 10: [0.38, 0.64] } },   // the path at dawn
 };
 
+// The same note may be pinned to different details in successive prints.
+export function notePosition(note, scene, act) {
+  const marker = STAGE_UV[note.id] || note;
+  return marker.act === act + 1 ? marker.at?.[scene] ?? marker.uv : null;
+}
+
+// A mark found in either view is also found in the other one. Merge the
+// current page's discoveries with any saved in another tab.
+const KEY = 'wv-found';
+export const found = new Set();
+function readFound() {
+  try {
+    JSON.parse(localStorage.getItem(KEY) || '[]').forEach(id => found.add(id));
+  } catch { /* storage unavailable */ }
+}
+readFound();
+export function remember(id) {
+  found.add(id);
+  try {
+    if (localStorage.getItem('wv-no-remember') === '1') return;
+    readFound();
+    localStorage.setItem(KEY, JSON.stringify([...found]));
+  } catch { /* storage unavailable */ }
+}
+
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

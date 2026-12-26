@@ -2,6 +2,22 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.24.02 — 2026-12-24
+
+- Replaced numbered study panels with optional passage lists and kept the current passage in view when a pane changes width. Added Bangladeshi labour reporting, Asian criticism and nine catalogue entries. Corrected the account of Khan’s comments on Rana Plaza and restored Dina M. Siddiqi’s objection to a widely cited workforce estimate.
+- Restored full-size Marigold maps to the entrance, Walk, Versions and the struck set. Added seven archival maps with matching sources and provenance, including Duclaux’s model of the Salle Le Peletier for the 1841 Premiere.
+- Added a comparison of sixteen originals, maps and point projections to Sources. Illustrated covers lead directly to their plates.
+- Improved the Wilis’ stage lighting, silhouettes and choreography controls. Resized the theatre plan and reading guide for narrow and short windows.
+- Added direct access to exhibitions and tests for depth, source alignment and graphics fallbacks.
+
+## 26.12.24.01 — 2026-12-24
+
+- Added eight exhibitions to the six existing chapters, including a production family tree, first-night stage machinery, a silent conductor’s desk and a programme to print or keep offline.
+- Added ten critical essays, an eleven-language glossary, translated excerpts, profiles of scholars and a public register of corrections and disputed readings.
+- Built the reading guide and three citation formats from 122 records. Added a self-contained, illustrated print edition.
+- Added guided visits, spoiler protection, local search, a quiet reading view, passage citations and saved places that respect the privacy controls.
+- Reused the floor plan’s projected geometry for the curtain, adapted graphics to sustained frame loss and extended the browser, visual and citation checks.
+
 ## 26.12.20.05 — 2026-12-20
 
 ### Text Edition, Editorial Precision & Privacy Notice

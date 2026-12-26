@@ -1,10 +1,8 @@
-// The Salle Le Peletier, the Paris Opéra where Giselle premiered in 1841 (burned 1873), as the site's contents.
-// A plan traced from Debret (1821) and Donnet (pl. 20) lies on a Swiss magazine page. On Enter its lines lift and
-// shed points that build the hall upward: the theatre is drawn in light, after the long-exposure dancer of Armin
-// Hofmann's 1959 Giselle poster, with gaslit fog. Black and white, a muted gaslight tint per section.
+// The Salle Le Peletier, the Paris Opéra where Giselle premiered in 1841.
+// Walk opens the hall and its rooms. The guided tours also show the model rising
+// from its floor plan. The home page draws the same geometry in nav-plan.js.
 
-import { theatreAtlas } from './atlas.js';
-import { wingsClose, wingsOpen } from './wings.js';
+import './wings.js';
 import { getSound, loadSound } from './sound-load.js';
 
 const $ = (id) => document.getElementById(id);
@@ -259,17 +257,16 @@ function build(lite) {
 // ---------- Rooms, labels and camera keys ----------
 // The front-block room is the site's Archive: no source names a library in the 1821 building (only the foyers, the
 // actors' rooms and the administration), so it is kept as a room of this site, not as a claim about the hall.
-// Picking areas: on the plan (y 0) and in the hall (a floor at height y). x0, x1, z0, z1[, y]
+// Each room’s clickable floor in the hall, [x0, x1, z0, z1, height].
 const ROOMS = {
-  act1: { plan: [[-11.5, 11.5, ST.z0, 26]], hall: [[-ST.x, ST.x, 8.6, 26, ST.floor]] },
-  act2: { plan: [[-11.5, 11.5, 26, ST.z1]], hall: [[-ST.x, ST.x, 26, ST.z1, ST.floor]] },
-  foyer: { plan: [[-11, 11, ST.z1 + 1, 50.5]], hall: [[-11, 11, ST.z1 + 1, 50.5, ST.floor]] },
-  archive: { plan: [[-FX, -12, -32.2, -21.6]], hall: [[-FX, -12, -32.2, -21.6, 8.8]] },
-  auditorium: { plan: [[-15, 15, -20, 2.5]], hall: [[-15, 15, -20, 5.4, 0]] },
-  // On the plan the pit takes the whole gap between the tiers and the stage, so the finger finds it.
-  pit: { plan: [[-9, 9, 2.5, ST.z0]], hall: [[-7.5, 7.5, 5.4, 8.6, 0]] },
-  backstage: { plan: [[-ST.x, -11.5, 11.5, ST.z1], [11.5, ST.x, 11.5, ST.z1]], hall: [[-ST.x, ST.x, 11.5, ST.z1, 17]] },
-  rue: { plan: [[-FX - 4, FX + 4, -46, -32.4]], hall: [[-FX - 4, FX + 4, -46, -32.4, 0]] },
+  act1: [-ST.x, ST.x, 8.6, 26, ST.floor],
+  act2: [-ST.x, ST.x, 26, ST.z1, ST.floor],
+  foyer: [-11, 11, ST.z1 + 1, 50.5, ST.floor],
+  archive: [-FX, -12, -32.2, -21.6, 8.8],
+  auditorium: [-15, 15, -20, 5.4, 0],
+  pit: [-7.5, 7.5, 5.4, 8.6, 0],
+  backstage: [-ST.x, ST.x, 11.5, ST.z1, 17],
+  rue: [-FX - 4, FX + 4, -46, -32.4, 0],
 };
 // Gaslight tints, one per section (the same values as the --tint-* tokens in css/main.css). Muted, never neon, no red.
 const TINT = {
@@ -293,34 +290,19 @@ const GLOW = {
   act1: [[0, 5, 18], 9], act2: [[0, 5, 32], 9], foyer: [[0, 5, 45.5], 7], archive: [[-20, 11, -27], 6],
   auditorium: [[0, 8, -4], 12], rue: [[0, 4, -38], 14], backstage: [[0, 20, 25], 11], pit: [[0, 1.5, 7], 5],
 };
-// Visible labels. [text, point, phase, room, label point in the hall, wrap]
-const CALL = 23.5;   // plan units from the axis to the callout rows, just past the outer walls
-const OUT = FX + 0.4, GAP = 8;   // the plan names stand past the facade, the widest line of the building, and GAP px clear of it
+// [text, point, room, label position]
 const TAGS = [
-  // On the plan the room names stand in two clear rows outside the building, each with a straight leader to its room.
-  // The stage carries one name, the performance: its walk runs through both acts and opens at the start of Act I.
-  ['Auditorium', [0, 0, -9.5], 'plan', 'auditorium', [CALL, 0, -9.5]], ['Story', [0, 0, 25], 'plan', 'act1', [CALL, 0, 25]],
-  ['Foyer de la danse', [0, 0, 46], 'plan', 'foyer', [CALL + 1.5, 0, 46]],
-  ['Orchestra', [0, 0, 7], 'plan', 'pit', [-CALL, 0, 7]], ['Backstage', [-12, 0, 24], 'plan', 'backstage', [-CALL, 0, 24]],
-  ['Archive', [-20.6, 0, -26.8], 'plan', 'archive', [-CALL, 0, -11.5]], ['Rue Le Peletier', [0, 0, -40.8], 'plan', 'rue', null, 0, 1],
-  ['Story', [-2.5, 1.3, 16], 'hall', 'act1', [-11.5, 4.2, 10.4]],
-  ['Archive', [-20.6, 11, -26.5], 'hall', 'archive', [-20.6, 15.5, -26.5]],
-  ['Auditorium', [9, 6, -8], 'hall', 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'hall', 'pit', [-6, 2.6, 2.5]],
-  ['Backstage', [0, 19, 24], 'hall', 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'hall', 'rue', [0, 3, -36]],
+  ['Story', [-2.5, 1.3, 16], 'act1', [-11.5, 4.2, 10.4]],
+  ['Archive', [-20.6, 11, -26.5], 'archive', [-20.6, 15.5, -26.5]],
+  ['Auditorium', [9, 6, -8], 'auditorium', [12, 9, -6]], ['Orchestra pit', [0, 0.4, 7], 'pit', [-6, 2.6, 2.5]],
+  ['Backstage', [0, 19, 24], 'backstage', [8, 18.5, 11]], ['Rue Le Peletier', [0, 1, -38], 'rue', [0, 3, -36]],
 ];
 const HUB = { e: [0, 6.4, -12.5], t: [0, 5, 22], f: 56, fog: 0.011 };
 const HUB_P = { e: [0, 30, -27], t: [0, 3, 7], f: 82, fog: 0.009 };   // a phone: high over the stalls, the horseshoe of tiers in frame
 const PATHS = {
-  // The rise: from the plan straight above, an arc round the street corner, onto the axis of the proscenium, over the
-  // front block and down into the stalls at eye level.
-  rise: [null, { e: [-60, 95, -70], t: [0, 4, 4], f: 30, fog: 0.002 }, { e: [-30, 52, -62], t: [0, 6, 8], f: 36, fog: 0.004 }, { e: [0, 34, -44], t: [0, 7, 12], f: 42, fog: 0.007 },
-    { e: [0, 22.5, -15], t: [0, 6, 20], f: 48, fog: 0.01 }, { e: [0, 10.5, -10.5], t: [0, 5.4, 22], f: 54, fog: 0.012 }, HUB],
-  act: [HUB, { e: [0, 5.4, 0], t: [0, 6.2, 30], f: 52, fog: 0.014 }, { e: [0, 6.6, 3.2], t: [0, 7.2, 30], f: 50, fog: 0.016 }],
   foyer: [HUB, { e: [0, 5.2, 6], t: [0, 4.2, 30], f: 50, fog: 0.017 }, { e: [0, 3.7, 29], t: [0, 3.4, 45], f: 52, fog: 0.018 }, { e: [0, 3.3, 39.9], t: [0, 3.1, 48], f: 56, fog: 0.02 }, { e: [-6, 3.4, 43.2], t: [6, 2.6, 48.6], f: 60, fog: 0.02, room: 1 }],
   archive: [HUB, { e: [0, 24, -12], t: [-6, 12, -27], f: 52, fog: 0.015 }, { e: [-5, 22, -26.9], t: [-12, 11, -26.9], f: 54, fog: 0.016 }, { e: [-8, 11.4, -26.9], t: [-20, 10.8, -27.5], f: 56, fog: 0.018 },
     { e: [-13.6, 11.8, -26.6], t: [-26, 10.2, -30.5], f: 60, fog: 0.02, room: 1 }],
-  // The hall itself turned round: centered on the horseshoe auditorium so it orbits cleanly in the top stage band.
-  auditorium: [HUB, { e: [0, 14, 14], t: [0, 7, -4], f: 54, fog: 0.008 }, { e: [0, 18, 25], t: [0, 7, -4], f: 50, fog: 0.007, room: 1 }],
   // Down to the rail of the orchestra, the conductor's place facing the players.
   pit: [HUB, { e: [0, 5, -3], t: [0, 2, 8], f: 54, fog: 0.012 }, { e: [-2.5, 3.2, 2.2], t: [2, 0.8, 7.6], f: 58, fog: 0.014, room: 1 }],
   // Up through the arch into the fly tower, the grid and the borders hanging over the planes.
@@ -334,28 +316,19 @@ const PATHS = {
 const BAND = 0.4;
 const TOP = {
   pit: { e: [0, 17, -5], t: [0, 1, 7], f: 46, fog: 0.008, room: 1 },
-  auditorium: { e: [0, 26, 20], t: [0, 6, -6], f: 52, fog: 0.006, room: 1 },
   backstage: { e: [-24, 42, 0], t: [0, 12, 24], f: 50, fog: 0.005, room: 1 },
   rue: { e: [0, 30, -70], t: [0, 6, -36], f: 50, fog: 0.004, room: 1 },
 };
 const STACK = matchMedia('(max-width: 720px), (orientation: portrait) and (max-width: 900px)');   // the same query as css/main.css
-const DUR = { rise: 2.8, act: 1.6, foyer: 2.6, archive: 2.6, auditorium: 2.5, pit: 2.4, backstage: 2.6, rue: 2.8 };
-const RISE = (u) => sm(0.02, 0.8, u);   // the building is up a little before the camera lands
+const DUR = { foyer: 2.6, archive: 2.6, pit: 2.4, backstage: 2.6, rue: 2.8 };
+
 const PAPER = [0.949, 0.941, 0.925], VOID = [0.018, 0.019, 0.022];   // the page, and the hall's dark air at night
 // Point budgets: Light or a weak GPU, a phone, a laptop. The points are shuffled, so a lower tier draws a prefix.
 const TIERS = [40000, 100000, 220000];
 
-// A stand-in for js/sections.js while it is being written: the same shape.
-const STUB = [
-  { id: 'auditorium', title: 'Premiere night', color: '', spreads: [{ h: 'Auditorium', body: 'Text in preparation.', sources: [] }] },
-  { id: 'rue', title: 'The lost theatre', color: '', spreads: [{ h: 'Rue Le Peletier', body: 'Text in preparation.', sources: [] }] },
-  { id: 'backstage', title: 'Stage machinery', color: '', spreads: [{ h: 'Backstage', body: 'Text in preparation.', sources: [] }] },
-  { id: 'pit', title: 'Adam’s score', color: '', spreads: [{ h: 'Orchestra pit', body: 'Text in preparation.', sources: [] }] },
-];
-const SEC_NAME = { auditorium: 'Auditorium', rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
+const SEC_NAME = { rue: 'Rue Le Peletier', backstage: 'Backstage', pit: 'Orchestra pit' };
 // The way through the house, as an evening goes: in from the street, into the hall, down to the pit, behind the stage, then the archive.
-const NEXT_ROOM = { rue: ['auditorium', 'Auditorium'], auditorium: ['pit', 'Orchestra pit'], pit: ['backstage', 'Backstage'], backstage: ['archive', 'Archive'] };
-const SEC_MATCH = { auditorium: /audit|premi/i, rue: /rue|street|lost|peletier/i, backstage: /back|mach/i, pit: /pit|orch|score|adam/i };
+const NEXT_ROOM = { rue: ['auditorium', 'Auditorium'], pit: ['backstage', 'Backstage'], backstage: ['archive', 'Archive'] };
 const MOTIFS = [['giselle', 'Giselle’s theme'], ['love', 'The love theme'], ['wilis', 'The Wilis']];
 const PHRASE = ['First phrase', 'Second phrase', 'Third phrase'];
 const MOTIF_NAME = { giselle: 'Giselle’s own theme', love: 'the love theme', wilis: 'the Wilis’ theme' };
@@ -600,30 +573,30 @@ const TOUR = Object.fromEntries(Object.entries({
   backstage: [[0, 14, 25], 26], act2: [[0, 4, 32], 28], foyer: [[0, 4, 45], 28], bows: [[0, 6, 4], 23],
   house: [[0, 6, 4], 38],   // the whole house at the end of the evening, every room in view
 }).map(([k, [t, f]]) => [k, { e: t.map((v, i) => v + TOUR_OFF[i]), t, f, fog: 0.004 }]));
-export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour = false }) {
-  const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil'), planBox = root.querySelector('.pel-plan');
+export function initPeletier({ isLight, isReduced, onVisit, onBook, onNavigate, tour = false }) {
+  const root = $('peletier'), cv = $('pel-canvas'), veil = root.querySelector('.pel-veil');
   const tagBox = root.querySelector('.pel-tags'), list = root.querySelector('.pel-rooms');
   let gl = null, PP, UP = {}, PZ, PL, UL = {}, PFg, UF = {}, PC, UC = {}, vaP, vaL, nL = 0, built = 0, nDraw = 0, D = null;
-  let tw = 0, th = 0, fbP = null, txP = null, fbF = null, txF = null, fmt = null, fresh = true;
-  let phase = 'plan', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, exiting = false, hot = null, VP = null, basis = null;
-  let level = 2, locked = false, time = 0, curtain = false;
-  const stats = { frames: 0, t0: 0, fps: 0, dts: [] };
+  let tw = 0, th = 0, fbP = null, txP = null, fbF = null, txF = null, fmt = null, fresh = true, points = null;
+  let phase = 'hall', rise = 0, fly = 0, stream = 0, cam = null, anim = null, raf = 0, need = true, hot = null, VP = null, basis = null;
+  let level = 2, time = 0;
+  const stats = { last: 0, drop: 0, dts: [] };
   const calm = () => isLight() || isReduced();
   const portrait = () => innerHeight > innerWidth * 1.05;
   const coarse = matchMedia('(pointer: coarse)');
   const tintArr = new Float32Array(27); SEC.forEach((k, i) => { if (k) tintArr.set(hex(TINT[k]), i * 3); });
 
-  // Labels on the plan and in the hall.
+  // Only the interactive hall needs labels. The tours have their own captions.
   const SVG = 'http://www.w3.org/2000/svg', leads = document.createElementNS(SVG, 'svg');
   leads.setAttribute('class', 'pel-leads'); tagBox.appendChild(leads);
-  const tags = TAGS.map(([text, p, ph, room, lp, wrap, along]) => {
-    const el = document.createElement(room ? 'button' : 'span');
-    el.className = 'pel-tag' + (room ? ' room' : ' cap') + (lp ? (ph === 'plan' ? ' call' : ' lead') : '') + (wrap ? ' wrap' : ''); el.textContent = text;
-    if (room) { el.type = 'button'; el.tabIndex = -1; el.dataset.room = room; el.style.setProperty('--t', `var(--tint-${room})`); }
+  const tags = tour ? [] : TAGS.map(([text, p, room, lp]) => {
+    const el = document.createElement('button');
+    el.className = 'pel-tag room lead'; el.textContent = text;
+    el.type = 'button'; el.tabIndex = -1; el.dataset.room = room; el.style.setProperty('--t', `var(--tint-${room})`);
     tagBox.appendChild(el);
-    let ln = null, dot = null;
-    if (lp) { ln = document.createElementNS(SVG, 'line'); dot = document.createElementNS(SVG, 'circle'); dot.setAttribute('r', '2'); if (ph === 'plan') { ln.classList.add('call'); dot.classList.add('call'); } leads.append(ln, dot); }
-    return { el, p, ph, room, lp, ln, dot, along, call: !!lp && ph === 'plan' };
+    const ln = document.createElementNS(SVG, 'line'), dot = document.createElementNS(SVG, 'circle');
+    dot.setAttribute('r', '2'); leads.append(ln, dot);
+    return { el, p, room, lp, ln, dot };
   });
   list.querySelectorAll('[data-room]').forEach((b) => b.style.setProperty('--t', `var(--tint-${b.dataset.room})`));
   // The book on the Archive table: a closed cover standing on the table (a slot for the real print, see BOOK_PLAIN).
@@ -633,7 +606,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   bookTag.addEventListener('click', (e) => { e.stopPropagation(); if (onBook) onBook(root.querySelector('.pel-book')); });
   tagBox.appendChild(bookTag);
 
-  // ---------- The four reading rooms, built from SECTIONS (js/sections.js) ----------
+  // ---------- The three reading rooms, built from SECTIONS (js/sections.js) ----------
   const secPanels = {};
   // D3: room figures from js/media.js (D2): MEDIA[room] = [{ factId | index, src, alt, caption, credit, ref }].
   // A spread shows the entry whose factId matches the spread's id or whose index matches its position; none, no figure.
@@ -641,7 +614,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   if (!tour) import('./media.js').then((m) => {
     MEDIA = m.MEDIA || m.default || null; Object.keys(secPanels).forEach((k) => renderSec(k));
     const bk = MEDIA && Array.isArray(MEDIA.archive) && MEDIA.archive.find((x) => x && x.factId === 'book' && x.src);
-    if (bk) { const im = new Image(); im.src = bk.src; im.alt = ''; im.decoding = 'async'; bookTag.replaceChildren(im); }
+    if (bk) { const im = new Image(); im.loading = 'lazy'; im.src = bk.src; im.alt = ''; im.decoding = 'async'; bookTag.replaceChildren(im); }
   }).catch(() => {});
   function mediaFor(k, sp, i) {
     const list = MEDIA && Array.isArray(MEDIA[k]) ? MEDIA[k] : [];
@@ -693,7 +666,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     s.querySelector('h3').textContent = SEC_NAME[k];
     s.addEventListener('click', (e) => {
       const st = e.target.closest('[data-step]');
-      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); need = true; renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
+      if (st) { const P = secPanels[k], n = P.data ? P.data.spreads.length : 1; P.i = +st.dataset.step > 0 && P.i === n - 1 ? 0 : Math.max(0, Math.min(n - 1, P.i + +st.dataset.step)); turnT = P.i * TURN * (P.i % 2 ? 1 : -0.6); invalidate(); renderSec(k); P.el.scrollTo({ top: 0, behavior: isReduced() ? 'auto' : 'smooth' }); return; }
       const mo = e.target.closest('[data-motif]');
       if (mo) {
         const sh = getShellAudio();
@@ -775,22 +748,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     res.textContent = right ? PIT_UI.right : PIT_UI.wrong(MOTIF_NAME[findOrder[i]], PHRASE[at]);
     dispatchEvent(new CustomEvent('wv:theme', { detail: { pick: findOrder[i], right } }));
   }
-  function mountAuditorium(P, d) {
-    P.el.classList.add('atl-ev');
-    P.el.classList.remove('stack');
-    if (!P.plan) {
-      P.plan = theatreAtlas(isReduced, {
-        scroller: P.el,
-        onOrbit: ({ yaw, tilt: tl, hand: hd }) => { turnT = yaw; tiltT = tl; hand = !!hd; need = true; },
-      });
-      P.el.appendChild(P.plan.el);
-    }
-    P.plan.setSpreads(d.spreads || []);
-  }
   // A phone: the whole room as one page, every spread in turn, a row of its headings to jump along (css .pel-room.stack).
   function renderStack(k) {
     const P = secPanels[k], d = P.data, box = P.el.querySelector('.pel-sp');
-    if (k === 'auditorium') { mountAuditorium(P, d); return; }
     P.el.classList.add('stack');
     P.el.querySelector('.pel-word').textContent = d.title || SEC_NAME[k];
     P.el.querySelector('.pel-sec-nav').hidden = true;
@@ -835,8 +795,7 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   STACK.addEventListener('change', () => Object.keys(secPanels).forEach((k) => renderSec(k)));
   function renderSec(k) {
-    const P = secPanels[k], d = P.data; if (!d) return;
-    if (k === 'auditorium') { mountAuditorium(P, d); return; }
+    const P = secPanels[k], d = P.data; if (P.el.hidden || !d) return;
     if (STACK.matches) { renderStack(k); return; }
     P.el.classList.remove('stack');
     const sp = d.spreads[P.i] || {}, box = P.el.querySelector('.pel-sp'), n = d.spreads.length;
@@ -855,25 +814,31 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     nav.querySelector('.pel-pos').textContent = `${P.i + 1} of ${n}`;
     nav.querySelector('[data-step="-1"]').disabled = P.i === 0; nav.querySelector('[data-step="1"]').textContent = P.i === n - 1 ? 'Start over' : 'Next';
   }
-  function fillSections(all) {
-    const arr = Array.isArray(all) ? all : [], used = new Set();
-    for (const k of Object.keys(SEC_NAME)) {
-      const d = arr.find((s) => s && s.id === k) || arr.find((s) => s && !used.has(s) && SEC_MATCH[k].test(`${s.id} ${s.title}`)) || STUB.find((s) => s.id === k);
-      used.add(d);
-      secPanels[k].data = { ...d, spreads: d.spreads && d.spreads.length ? d.spreads : STUB.find((s) => s.id === k).spreads }; secPanels[k].i = 0; renderSec(k);
+  let sections, lighting;
+  function showSection(k, panel) {
+    // The Auditorium has its own page. Only fetch the other rooms' text on entry.
+    if (!sections) {
+      sections = import('./sections.js').then(({ SECTIONS }) => {
+        for (const [key, section] of Object.entries(secPanels)) {
+          section.data = SECTIONS.find(s => s.id === (key === 'rue' ? 'street' : key));
+          renderSec(key);
+        }
+      }).catch(() => {
+        sections = null;
+        panel.querySelector('.pel-sp').textContent = 'Could not load this room. Reopen it to try again.';
+      });
+    }
+    renderSec(k);
+    if (k === 'backstage') {
+      lighting ??= import('./light.js').then(m => m.initLighting(panel)).catch(() => { lighting = null; });
     }
   }
-  if (!tour) {
-    fillSections(STUB);
-    import('./sections.js').then((m) => fillSections(m.SECTIONS || m.default)).catch(() => {});
-    import('./light.js').catch(() => {});
-  }   // the light of Giselle: a score in the middle of Backstage
   // Relight: light.js asks for an act's tint on the Backstage points; it eases over 0.9 s, at once under reduced motion.
   const BASE_BK = TINT.backstage, toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
   let relit = null;
   addEventListener('wv:light', (e) => {
     const to = hex((e.detail && e.detail.tint) || BASE_BK), from = hex(TINT.backstage);
-    relit = { from, to, t0: performance.now(), dur: isReduced() ? 0 : 900 }; need = true;
+    relit = { from, to, t0: performance.now(), dur: isReduced() ? 0 : 900 }; invalidate();
   });
 
   function initGL() {
@@ -913,12 +878,13 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       [[0, 3, 0], [2, 1, 24], [3, 1, 28]].forEach(([loc, n, off]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 32, off); });
       nL = D.L.length / 8;
     }
-    if (!locked) level = tierFor();
+    level = tierFor();
     const want = TIERS[level];
     if (want > built) {
       const { data, count } = samplePoints(D, want);
       gl.bindVertexArray(vaP);
-      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      points ??= gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, points); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
       built = count;
@@ -927,17 +893,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     nDraw = Math.min(built, want);
   }
 
-  // The plan fills its box in the page grid: a near-orthographic camera straight above, shifted onto the box.
-  function planKey() {
-    const W = innerWidth, H = innerHeight, r = planBox.getBoundingClientRect(), pt = r.height > r.width * 1.05;   // the plan turns with its box, not with the window
-    const nx0 = (r.left / W) * 2 - 1, nx1 = (r.right / W) * 2 - 1, ny0 = 1 - (r.bottom / H) * 2, ny1 = 1 - (r.top / H) * 2;
-    const ext = pt ? [74, 99] : [99, 74], f = 20, tf = Math.tan((f * Math.PI) / 360);   // across the axis: the building plus the two callout rows
-    // Across the axis the building takes 2 * OUT units and each row of names its own pixels; the scale leaves room for both.
-    let row = 0; for (const t of tags) if (t.call) row = Math.max(row, pt ? t.el.offsetWidth : t.el.offsetHeight);
-    const rowN = (4 * (row + GAP + 2)) / H, aW = (nx1 - nx0) * (W / H), aH = ny1 - ny0;
-    const k = Math.max(1e-3, Math.min(pt ? (aW - rowN) / (2 * OUT) : aW / ext[0], pt ? aH / ext[1] : (aH - rowN) / (2 * OUT), aW / ext[0], aH / ext[1]));   // a collapsed box must not blow the camera away
-    return { e: [0, 1 / (k * tf), 2.5], t: [0, 0, 2.5], f, fog: 0, up: pt ? [0, 0, 1] : [1, 0, 0], sx: (nx0 + nx1) / 2, sy: (ny0 + ny1) / 2 };
-  }
   // The hall view sits beside the rooms list: right of its column on a wide screen, above the sheet on a phone.
   function hubKey() {
     const r = list.parentElement.getBoundingClientRect();
@@ -946,7 +901,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   // In a room the view moves aside for the panel: between the list and the panel on a wide screen, above it on a phone.
   function roomShift(name) {
-    if (name === 'auditorium') return { sx: 0, sy: portrait() ? 0.56 : 0.44 };
     if (STACK.matches) return { sx: 0, sy: 1 - BAND };   // the room's part of the hall in the band over the page
     if (portrait()) return { sx: 0, sy: 0.4 };
     const W = innerWidth, g = parseFloat(getComputedStyle(root).getPropertyValue('--g')) || 40, L = list.parentElement.getBoundingClientRect().right;
@@ -955,7 +909,6 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   }
   const keysFor = (name) => {
     const k = STACK.matches && TOP[name] ? [hubKey(), TOP[name]] : PATHS[name].map((key) => (key === HUB ? hubKey() : key));
-    if (name === 'rise') { k[0] = planKey(); if (portrait()) k.splice(4, 2); }
     const last = k[k.length - 1];
     if (last.room) k[k.length - 1] = { ...last, ...roomShift(name) };
     return k;
@@ -1018,20 +971,20 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     const w = cv.width, h = cv.height, fd = level === 0 ? 3 : 2, fw = Math.max(1, Math.round(w / fd)), fh = Math.max(1, Math.round(h / fd));
     // A page turn moves the room a little: the camera swings round its target by TURN per page and eases there.
     const tq = isReduced() ? 1 : hand ? 0.25 : 0.05;   // in the hand the house follows the fingers closely
-    turnV += (turnT - turnV) * tq; if (Math.abs(turnT - turnV) > 1e-4) need = true;
-    tiltV += (tiltT - tiltV) * tq; if (Math.abs(tiltT - tiltV) > 1e-4) need = true;
+    turnV += (turnT - turnV) * tq; if (Math.abs(turnT - turnV) > 1e-4) invalidate();
+    tiltV += (tiltT - tiltV) * tq; if (Math.abs(tiltT - tiltV) > 1e-4) invalidate();
     let c = tilt(orbit(cam, turnV), tiltV);
     if (tour && frameT) {   // the evening: the hall framed in its own field of the page, clear of the text
       const q = isReduced() ? 1 : 0.06;
-      for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) need = true; }
-      if (riseT != null) { rise += (riseT - rise) * q; if (Math.abs(riseT - rise) > 1e-4) need = true; }
+      for (const k of ['sx', 'sy', 'k']) { frameV[k] += (frameT[k] - frameV[k]) * q; if (Math.abs(frameT[k] - frameV[k]) > 1e-4) invalidate(); }
+      if (riseT != null) { rise += (riseT - rise) * q; if (Math.abs(riseT - rise) > 1e-4) invalidate(); }
       c = { ...c, sx: frameV.sx, sy: frameV.sy, f: (Math.atan(Math.tan((c.f * Math.PI) / 360) / frameV.k) * 360) / Math.PI };
     }
     const m = matrices(c, w / h); VP = m.M; basis = m;
     const dark = tour && !isLight() ? 1 : sm(0.04, 0.4, rise), still = isReduced() || isLight() || !fmt.hdr;
     // 1. Points: the last frames fade (a long exposure while the camera moves), the new ones are added on top.
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbP); gl.viewport(0, 0, w, h);
-    const decay = still || fresh ? 0 : (anim ? (phase === 'rising' ? 0.9 : 0.86) : 0.5);
+    const decay = still || fresh ? 0 : (anim ? 0.86 : 0.5);
     gl.bindVertexArray(null);
     if (decay > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.CONSTANT_ALPHA); gl.blendColor(0, 0, 0, decay); gl.useProgram(PZ); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else { gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
@@ -1078,61 +1031,37 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       gl.disable(gl.BLEND);
     }
   }
-  // Labels: on the plan at their rooms, inside the plan box; in the hall on the wall around the arch, a fine leader
-  // line to the room. Later labels step aside from earlier ones, so none overlap.
+  // The labels step aside from earlier ones and leave the room list clear.
   function placeTags() {
+    if (tour) return;
     const W = innerWidth, H = innerHeight, show = anim ? null : phase, M = VP, placed = [];
     const proj = (p) => { const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return [((x / w) * 0.5 + 0.5) * W, (0.5 - (y / w) * 0.5) * H, w]; };
     const col = list.parentElement.getBoundingClientRect(), pt = portrait();
     let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
-    if (show === 'plan') { const r = planBox.getBoundingClientRect(); x0 = r.left; x1 = r.right; y0 = r.top; y1 = r.bottom; }
-    else if (!col.height) { /* the rooms list lives in the Menu once inside the hall */ }
+    if (!col.height) { const link = root.querySelector('.pel-contents'); if (link?.offsetHeight) y1 = link.getBoundingClientRect().top - 8; }
     else if (pt) y1 = Math.min(y1, col.top - 8); else x0 = Math.max(x0, col.right + 12);
-    // The plan names: each stands wholly outside the building, past the facade (its widest line) and GAP px clear of it,
-    // on one of two rows. Each row is then laid out as a whole: in order, never touching, inside the plan box.
     // The hall's own title and text stay clear: a name that would land on them steps past them, on its own row.
     const keep = [];
-    if (show !== 'plan') for (const id of ['pel-title']) { const h = $(id), x = h && h.nextElementSibling; for (const e of [h, x]) { if (!e || !e.offsetParent || +getComputedStyle(e).opacity < 0.05) continue; const r = e.getBoundingClientRect(); if (r.width) keep.push(r); } }
-    const callPos = new Map();
-    if (show === 'plan' && M) {
-      const rows = {};
-      for (const t of tags) {
-        if (!t.call || !t.el.offsetWidth) continue;
-        const hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2, c = proj([0, 0, t.lp[2]]), e = proj([(t.lp[0] < 0 ? -1 : 1) * OUT, 0, t.lp[2]]);
-        let ux = e[0] - c[0], uy = e[1] - c[1]; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
-        const off = GAP + Math.abs(ux) * hw + Math.abs(uy) * hh;
-        (rows[t.lp[0] < 0 ? 'a' : 'b'] ||= []).push({ t, sx: e[0] + ux * off, sy: e[1] + uy * off, hw, hh, h: Math.abs(uy) >= Math.abs(ux) });
-      }
-      for (const r of Object.values(rows)) {
-        const P = r[0].h ? 'sx' : 'sy', S = r[0].h ? 'hw' : 'hh', lo = r[0].h ? x0 : y0, hi = r[0].h ? x1 : y1, sp = 16;
-        r.sort((p, q) => p[P] - q[P]);
-        for (let i = 0; i < r.length; i++) r[i][P] = Math.max(r[i][P], lo + r[i][S], i ? r[i - 1][P] + r[i - 1][S] + r[i][S] + sp : -Infinity);
-        for (let i = r.length - 1; i >= 0; i--) r[i][P] = Math.min(r[i][P], hi - r[i][S], i < r.length - 1 ? r[i + 1][P] - r[i + 1][S] - r[i][S] - sp : Infinity);
-        for (const q of r) callPos.set(q.t, q);
-      }
+    const title = $('pel-title');
+    for (const e of [title, title?.nextElementSibling]) {
+      if (!e?.offsetParent || +getComputedStyle(e).opacity < 0.05) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width) keep.push(r);
     }
     for (const t of tags) {
-      let vis = t.ph === show && M && t.el.offsetWidth > 0, a = null;   // a name the phone css hides takes its leader with it
-      if (t.along) { const b = planBox.getBoundingClientRect(); t.el.classList.toggle('along', b.width > b.height * 1.05); }   // the street runs with the plan, not with the window   // the street runs up the page on a wide plan: the name runs with it, inside the street
+      let vis = show === 'hall' && M && t.el.offsetWidth > 0;
       if (vis) {
-        a = proj(t.ph === 'plan' ? [t.p[0], 0, t.p[2]] : t.p);
-        const l = t.lp ? proj(t.lp) : a, hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
+        const a = proj(t.p), l = proj(t.lp), hw = t.el.offsetWidth / 2, hh = t.el.offsetHeight / 2;
         let sx = Math.min(Math.max(l[0], x0 + hw), x1 - hw), sy = Math.min(Math.max(l[1], y0 + hh), y1 - hh);
-        if (t.call && callPos.has(t)) { const q = callPos.get(t); sx = q.sx; sy = q.sy; }
         for (const r of keep) if (sx + hw > r.left - 12 && sx - hw < r.right + 12 && sy + hh > r.top - 8 && sy - hh < r.bottom + 8) { if (pt) sy = r.bottom + hh + 12; else sx = r.right + hw + 12; }
-        if (!t.call) for (let pass = 0; pass < 3; pass++) for (const q of placed) {
+        for (let pass = 0; pass < 3; pass++) for (const q of placed) {
           if (Math.abs(sx - q.x) < hw + q.hw + 6 && Math.abs(sy - q.y) < hh + q.hh + 4) {
-            if (t.call) sx = sx >= q.x ? q.x + q.hw + hw + 8 : q.x - q.hw - hw - 8;   // a callout row steps sideways, it keeps its row
-            else sy = sy >= q.y ? q.y + q.hh + hh + 4 : q.y - q.hh - hh - 4;
+            sy = sy >= q.y ? q.y + q.hh + hh + 4 : q.y - q.hh - hh - 4;
           }
-        }
-        if (t.along && t.ph === 'plan') {   // the street name lives inside the street; where the street is shorter than the name, the list below carries it
-          const s0 = proj([-FX, 0, t.p[2]]), s1 = proj([FX, 0, t.p[2]]), len = t.el.classList.contains('along') ? t.el.offsetHeight : t.el.offsetWidth;
-          if (len > Math.hypot(s1[0] - s0[0], s1[1] - s0[1]) - 2 * GAP) a[2] = 0;
         }
         vis = a[2] > 0.5 && l[2] > 0.5 && sx - hw >= x0 - 1 && sx + hw <= x1 + 1 && sy - hh >= y0 - 1 && sy + hh <= y1 + 1 && sx > 8 && sx < W - 8;
         if (vis) { t.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; placed.push({ x: sx, y: sy, hw, hh }); }
-        if (vis && t.ln) {
+        if (vis) {
           // The leader stops just short of the name, so it never runs through the letters.
           const dx = a[0] - sx, dy = a[1] - sy, k = Math.min(dx ? (hw + 5) / Math.abs(dx) : Infinity, dy ? (hh + 4) / Math.abs(dy) : Infinity), ex = k < 1 ? sx + dx * k : a[0], ey = k < 1 ? sy + dy * k : a[1];
           t.ln.setAttribute('x1', a[0].toFixed(1)); t.ln.setAttribute('y1', a[1].toFixed(1)); t.ln.setAttribute('x2', ex.toFixed(1)); t.ln.setAttribute('y2', ey.toFixed(1));
@@ -1140,8 +1069,9 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
         }
       }
       t.el.classList.toggle('on', !!vis);
-      t.el.classList.toggle('hot', !!t.room && t.room === hot);
-      if (t.ln) { t.ln.classList.toggle('on', !!vis); t.dot.classList.toggle('on', !!vis); }
+      t.el.tabIndex = vis ? 0 : -1;
+      t.el.classList.toggle('hot', t.room === hot);
+      t.ln.classList.toggle('on', !!vis); t.dot.classList.toggle('on', !!vis);
     }
     const bk = show === 'room' && room === 'archive' && M ? proj(BOOK) : null, bvis = !!bk && bk[2] > 0.5;
     if (bvis) {
@@ -1157,30 +1087,47 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (s.last) { const dt = now - s.last; if (dt < 250) { s.dts.push(dt); if (s.dts.length > 60) s.dts.shift(); } }
     s.last = now;
     if (s.dts.length < 60) return;
-    const avg = s.dts.reduce((a, b) => a + b, 0) / s.dts.length; s.fps = 1000 / avg;
-    if (!locked && avg > (safari ? 19 : 24) && level > 0 && now - (s.drop || 0) > 2500 && !document.hidden) {
-      s.drop = now; level--; nDraw = Math.min(built, TIERS[level]); s.dts.length = 0; need = true;
+    const avg = s.dts.reduce((a, b) => a + b, 0) / s.dts.length;
+    if (avg > (safari ? 19 : 24) && level > 0 && now - s.drop > 2500 && !document.hidden) {
+      s.drop = now; level--; nDraw = Math.min(built, TIERS[level]); s.dts.length = 0; invalidate();
     }
   }
   let odd = false;
+  // The static hall sleeps between layout changes. The tour can also pause off screen.
+  let active = false;
+  function invalidate() {
+    need = true;
+    if (!raf && active && !root.hidden) raf = requestAnimationFrame(loop);
+  }
+  addEventListener('wv:covered', invalidate);
+  function refreshTier() {
+    if (gl) upload();
+    root.classList.toggle('calm', calm());
+    invalidate();
+  }
+  if (tour) addEventListener('wv:tier-change', refreshTier);
   function loop(now) {
-    raf = requestAnimationFrame(loop);
+    raf = 0;
+    if (document.documentElement.hasAttribute('data-wv-covered')) { stats.last = 0; return; }
     let moved = false;
     if (anim) {
       const a = anim, k = Math.min(1, (now - a.t0) / (a.dur * 1000)), u = ease(k), uu = a.rev ? 1 - u : u;
       cam = sample(a.keys, uu); a.onU && a.onU(uu); need = true; moved = true;
       if (k >= 1) { anim = null; a.done && a.done(); }
-      if (!anim && queued && !exiting && !curtain) { const q = queued; queued = null; go(q); }   // a room tapped mid-flight
+      if (!anim && queued) { const q = queued; queued = null; go(q); }   // a room tapped mid-flight
     }
     if (relit) {
       const k = relit.dur ? Math.min(1, (now - relit.t0) / relit.dur) : 1, u = ease(k), c = relit.from.map((v, i) => lerp(v, relit.to[i], u));
       TINT.backstage = toHex(c); tintArr.set(c, SEC.indexOf('backstage') * 3); need = true;
       if (k >= 1) relit = null;
     }
-    const live = !!gl && !isReduced() && rise > 0.001;            // the dust breathes: draw every frame (every other on Light)
+    const timeline = !tour && room === 'backstage' && secPanels.backstage.el.classList.contains('lt-away');
+    const live = !!gl && !timeline && !isReduced() && rise > 0.001;            // the dust breathes: draw every frame (every other on Light)
     odd = !odd;
     if (need || (live && (level > 0 || odd))) { const tagged = need; need = false; time = now / 1000; draw(); if (tagged || moved) placeTags(); }
-    adapt(now);
+    if (live) adapt(now);
+    else stats.last = 0;
+    if (!raf && active && (live || need || anim || relit)) raf = requestAnimationFrame(loop);
   }
   function play(name, { rev = false, onU, done } = {}) {
     anim = { keys: keysFor(name), dur: DUR[name], t0: performance.now(), rev, onU, done };
@@ -1189,32 +1136,22 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   // Light and reduced motion: a short crossfade through the paper instead of a flight.
   function dissolve(fn) {
     veil.classList.add('on');
-    setTimeout(() => { fn(); need = true; fresh = true; requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); }, 360);
+    setTimeout(() => { fn(); invalidate(); fresh = true; requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on'))); }, 360);
   }
   function setPhase(p) {
-    phase = p; root.dataset.phase = p; need = true;
+    phase = p; root.dataset.phase = p; invalidate();
     if (p === 'hall' || p === 'room') root.classList.add('risen');
   }
   function current(k) { list.querySelectorAll('[data-room]').forEach((b) => { if (b.dataset.room === k) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current'); }); }
 
   function atHall() { rise = 1; fly = 0; stream = 0; setPhase('hall'); root.classList.add('up'); cam = hubKey(); current(null); if (onVisit) onVisit('hall'); }
-  function rise3d(then) {
-    if (phase !== 'plan') { then && then(); return; }
-    if (calm() || !gl) { dissolve(() => { atHall(); then ? then() : focusList(); }); return; }
-    root.classList.add('risen'); setPhase('rising'); fresh = true;
-    play('rise', { onU: (u) => { rise = RISE(u); }, done: () => { atHall(); then ? then() : focusList(); } });
-    anim.keys[0] = planKey(); setPhase('rising');
-  }
-  const focusList = () => list.querySelector('button').focus({ preventScroll: true });
+  const focusList = () => (root.querySelector('.pel-contents') || list.querySelector('button')).focus({ preventScroll: true });
 
   function showPanel(k, on) {
     const panel = $(`pel-${k}`);
     if (!panel) return;
     panel.hidden = !on; turnT = 0; tiltT = 0; hand = false;
-    if (k === 'auditorium') {
-      root.classList.toggle('in-auditorium', on);
-      if (secPanels.auditorium && secPanels.auditorium.plan) secPanels.auditorium.plan.setActive(on);
-    }
+    if (on && secPanels[k]) showSection(k, panel);
     if (on) {
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });   // lazy: plates load on the first visit
       const mo = panel.querySelector('.pel-motifs'); if (mo) mo.hidden = false;
@@ -1223,50 +1160,30 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
       Sound.volume(getSiteVol(getShellAudio()));
     }
     if (on) {
-      const h = panel.querySelector('.atl-title, h3');
+      const h = panel.querySelector('h3');
       if (h) h.focus({ preventScroll: true });
     }
   }
-  let room = null;
-  // Stage to world: the camera moves toward the stage while the flats drop from the flies (js/wings.js); behind them
-  // the theatre gives way to the act, and they rise again on the world. Reduced motion: a 600 ms crossfade.
-  let curtainT = 0, queued = null;
-  function toWorld(k) {
-    queued = null;
-    const out = (ms) => { if (exiting) return; exiting = true; clearTimeout(curtainT); onRoom(k); root.classList.add('out'); setTimeout(() => { close(); curtain = false; }, ms); };
-    skipCurtain = () => { anim = null; out(0); wingsOpen(); };
-    if (isReduced() || !gl) { out(650); return; }
-    curtain = true;
-    if (typeof Sound !== 'undefined' && typeof Sound.swell === 'function') Sound.swell();
-    const fromPlan = phase === 'plan';
-    if (!isLight()) { play('act', {}); if (fromPlan) anim.keys[0] = planKey(); }
-    wingsClose().then(() => { if (exiting) return; anim = null; settle(k); out(0); requestAnimationFrame(() => wingsOpen()); });
-  }
-  // One continuous move: the world's own dust (Act I) or mist and fireflies (Act II) starts
-  // crowded round the walker as the flats rise, and settles into the ambient drift.
-  function settle(k) {
-    const W = window.__world, fn = W && (k === 'act2' ? W.mistSettle : W.dustSettle);
-    if (typeof fn !== 'function') return;
-    const t0 = performance.now();
-    fn(0);
-    const tick = (now) => {
-      const t = (now - t0) / 1000, u = Math.min(Math.max((t - 1.6) / 4.2, 0), 1);
-      fn(u * u * (3 - 2 * u));
-      if (u < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+  let room = null, queued = null;
+  // A projection may leave some room labels outside the current view.
+  const directory = root.querySelector('.pel-directory');
+  if (directory) {
+    for (const item of list.querySelectorAll('[data-room]')) {
+      directory.add(new Option(item.textContent.split(' ·')[0], item.dataset.room));
+    }
+    directory.addEventListener('change', () => {
+      const room = directory.value;
+      directory.selectedIndex = 0;
+      if (room) go(room);
+    });
   }
   function go(k) {
     if (k === 'act1' || k === 'act2') { location.href = `theatre.html#scene-${k === 'act1' ? 1 : 8}`; return; }   // the acts live in the black theatre now
     if (k === 'auditorium') { location.href = 'auditorium.html'; return; }
-    if (exiting || curtain) return;
     if (anim) { queued = k; skip(); return; }   // never swallow a tap made mid-flight: finish the flight, then go
-    if (phase === 'plan' && (k === 'act1' || k === 'act2')) { current(k); toWorld(k); return; }   // the stage opens straight from the plan
-    if (phase === 'plan') { rise3d(() => go(k)); return; }
     if (phase === 'room') { if (room === k) return; back(() => go(k)); return; }
-    if (k === 'act1' || k === 'act2') { current(k); toWorld(k); return; }
     room = k; current(k);
-    const arrive = () => { stream = 0; setPhase('room'); showPanel(k, true); if (onVisit) onVisit(k); };
+    const arrive = () => { stream = 0; setPhase('room'); showPanel(k, true); onNavigate?.(k); if (onVisit) onVisit(k); };
     const end = keysFor(k).pop();
     if (calm() || !gl) { dissolve(() => { cam = sample([end, end], 1); fly = k === 'foyer' ? 1 : 0; arrive(); }); return; }
     play(k, { onU: (u) => { stream = Math.sin(Math.PI * u) * 0.9; if (k === 'foyer') fly = sm(0.05, 0.5, u); }, done: arrive });
@@ -1274,38 +1191,38 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
   function back(then) {
     if (phase !== 'room') return;
     const k = room; room = null; showPanel(k, false); current(null);
-    const done = () => { atHall(); if (then) then(); else { const b = list.querySelector(`[data-room="${k}"]`); if (b) b.focus({ preventScroll: true }); } };
+    const done = () => {
+      atHall();
+      if (then) { then(); return; }
+      onNavigate?.('hall');
+      focusList();
+      // Reprojection can hide a label after a resize. Keep the contents link as a fallback.
+      requestAnimationFrame(() => {
+        if (phase === 'hall' && document.activeElement === root.querySelector('.pel-contents')) {
+          tagBox.querySelector(`.on[data-room="${k}"]`)?.focus({ preventScroll: true });
+        }
+      });
+    };
     if (calm() || !gl) { dissolve(done); return; }
     play(k, { rev: true, onU: (u) => { stream = Math.sin(Math.PI * u) * 0.9; if (k === 'foyer') fly = sm(0.05, 0.5, u); }, done });
   }
 
-  // Picking: a ray from the eye to each room's floor (on the plan, the page).
+  // Intersect the ray from the eye with each room’s floor.
   function pick(ev) {
-    if (!basis || anim || (phase !== 'plan' && phase !== 'hall')) return null;
-    if (phase === 'plan') {   // a leader is part of its name: anywhere within reach of the line or its dot picks that room
-      let near = null, nd = 10;
-      for (const t of tags) {
-        if (!t.call || !t.ln.classList.contains('on')) continue;
-        const ax = +t.ln.getAttribute('x1'), ay = +t.ln.getAttribute('y1'), bx = +t.ln.getAttribute('x2'), by = +t.ln.getAttribute('y2');
-        const vx = bx - ax, vy = by - ay, u = Math.max(0, Math.min(1, ((ev.clientX - ax) * vx + (ev.clientY - ay) * vy) / (vx * vx + vy * vy || 1)));
-        const d = Math.hypot(ev.clientX - ax - vx * u, ev.clientY - ay - vy * u);
-        if (d < nd) { nd = d; near = t.room; }
-      }
-      if (near) return near;
-    }
+    if (!basis || anim || phase !== 'hall') return null;
     const rect = cv.getBoundingClientRect(), px = ((ev.clientX - rect.left) / rect.width) * 2 - 1, py = 1 - ((ev.clientY - rect.top) / rect.height) * 2;
     const b = basis, dx = ((px - b.sx) * b.aspect) / b.f, dy = (py - b.sy) / b.f;
     const d = [0, 1, 2].map((i) => b.fw[i] + b.r[i] * dx + b.u[i] * dy);
     let best = null, bt = Infinity;
-    for (const [k, R] of Object.entries(ROOMS)) for (const [x0, x1, z0, z1, fy] of (phase === 'plan' ? R.plan : R.hall)) {
-      const y = phase === 'plan' ? 0 : fy, t = (y - b.e[1]) / d[1];
+    for (const [k, [x0, x1, z0, z1, y]] of Object.entries(ROOMS)) {
+      const t = (y - b.e[1]) / d[1];
       if (!(t > 0) || t >= bt) continue;
       const x = b.e[0] + d[0] * t, z = b.e[2] + d[2] * t;
       if (x >= x0 && x <= x1 && z >= z0 && z <= z1) { best = k; bt = t; }
     }
     return best;
   }
-  const setHot = (k) => { if (k !== hot) { hot = k; need = true; if (VP) placeTags(); } };
+  const setHot = (k) => { if (k !== hot) { hot = k; invalidate(); if (VP) placeTags(); } };
   // The clef asks first: the gramophone opens in a new tab, or the reader stays in the pit as before.
   let gramAsk = null;
   function askGramophone() {
@@ -1346,47 +1263,45 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (e.target.closest('#pel-enter')) { location.href = 'theatre.html#scene-1'; return; }   // the way in: Act I in the black theatre
   });
   // Skip a flight: a tap, a key or the wheel lands it at once.
-  let skipCurtain = null;
   function skip() {
-    if (curtain && skipCurtain) { skipCurtain(); return; }
     if (anim) anim.t0 = -1e9;
   }
-  root.addEventListener('pointerdown', () => { if (anim || curtain) skip(); });
-  root.addEventListener('wheel', () => { if (anim || curtain) skip(); }, { passive: true });
+  root.addEventListener('pointerdown', () => { skip(); });
+  root.addEventListener('wheel', () => { skip(); }, { passive: true });
   root.addEventListener('keydown', (e) => {
-    if ((anim || curtain) && e.key !== 'Tab') { skip(); if (e.key === 'Escape') return; }
+    if (anim && e.key !== 'Tab') { skip(); if (e.key === 'Escape') return; }
     if (e.key !== 'Escape') return;
     if (phase === 'room') { e.preventDefault(); back(); }
   });
-  addEventListener('resize', () => { if (!anim) { if (phase === 'plan') cam = sample([planKey(), planKey()], 0); else if (phase === 'hall') cam = hubKey(); } need = true; fresh = true; });
+  addEventListener('resize', () => {
+    if (!anim && phase === 'hall' && !tour) cam = hubKey();
+    invalidate(); fresh = true;
+  });
 
   function open(where = 'plan') {
     // The plan of the house is the contents page (index.html); the walk opens only the hall and its rooms.
     if (where === 'plan') { location.href = 'index.html'; return; }
+    if (where === 'auditorium') { location.href = 'auditorium.html'; return; }
     if (!gl && !root.classList.contains('nogl')) initGL();
     upload();
     root.classList.toggle('calm', calm());
-    curtain = false;
-    root.hidden = false; root.classList.remove('out'); exiting = false; anim = null; hot = null; stream = 0; fresh = true;
+    root.hidden = false; queued = null; anim = null; hot = null; stream = 0; fresh = true;
     Object.keys(ROOMS).forEach((k) => showPanel(k, false));
-    if (where === 'plan') { root.classList.remove('risen', 'up'); rise = 0; fly = 0; setPhase('plan'); cam = sample([planKey(), planKey()], 0); $('pel-enter').focus({ preventScroll: true }); }
-    else { atHall(); if (where === 'hall' || !ROOMS[where]) focusList(); else { room = where; current(where); const end = keysFor(where).pop(); cam = sample([end, end], 1); fly = where === 'foyer' ? 1 : 0; setPhase('room'); showPanel(where, true); if (onVisit) onVisit(where); } }
-    need = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-    // The plan box is measured by layout: once more on the next frame, when the page grid has settled.
-    requestAnimationFrame(() => { if (phase === 'plan' && !anim) { cam = sample([planKey(), planKey()], 0); need = true; } });
+    atHall();
+    if (where === 'hall' || !ROOMS[where]) focusList();
+    else {
+      room = where; current(where);
+      const end = keysFor(where).pop();
+      cam = sample([end, end], 1); fly = where === 'foyer' ? 1 : 0;
+      setPhase('room'); showPanel(where, true); onVisit?.(where);
+    }
+    tourOn(true);
   }
-  function close() { root.hidden = true; root.classList.remove('out'); exiting = false; anim = null; cancelAnimationFrame(raf); }
+  function close() {
+    if (phase === 'room') showPanel(room, false);
+    root.hidden = true; queued = anim = null; tourOn(false);
+  }
 
-  // Dev hooks for screenshots and timing (remove before release).
-  window.__pel = {
-    hold(name, u) { anim = null; const keys = keysFor(name); cam = sample(keys, u); if (name === 'foyer') fly = sm(0.05, 0.5, u);
-      if (name === 'rise') { rise = RISE(u); root.classList.add('risen'); setPhase('rising'); } need = true; },
-    tier(i) { locked = i != null; if (locked) { level = i; upload(); nDraw = Math.min(built, TIERS[i]); } stats.dts.length = 0; need = true; },
-    get stats() { return { fps: Math.round(stats.fps), level, points: nDraw, hdr: fmt && fmt.hdr }; },
-    frame(sec = performance.now() / 1000) { time = sec; draw(); placeTags(); },   // draw now, for a throttled pane
-    land() { if (anim) { const a = anim; anim = null; cam = sample(a.keys, a.rev ? 0 : 1); a.done && a.done(); } need = true; },
-    go, open, setHot, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; },
-  };
   // The evening (tour mode): the hall already risen, one room lit at a time, a short flight between steps.
   const tourCam = (k) => { const c = TOUR[k] || TOUR.bows, p = portrait(); return { ...c, sx: p ? 0 : 0.3, sy: p ? 0.28 : 0 }; };
   function tourTo(k, sec) {
@@ -1397,9 +1312,13 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (first || !cam) { cam = sample([to, to], 1); fresh = true; }
     else if (calm() || !gl) dissolve(() => { cam = sample([to, to], 1); });
     else { anim = { keys: [{ ...cam }, to], dur: 1.6, t0: performance.now(), onU: (u) => { stream = Math.sin(Math.PI * u) * 0.6; } }; }
-    need = true; tourOn(true);
+    tourOn(true);
   }
-  function tourOn(on) { cancelAnimationFrame(raf); raf = 0; if (on && !root.hidden) { need = true; raf = requestAnimationFrame(loop); } }
+  function tourOn(on) {
+    active = on;
+    if (on) invalidate();
+    else { cancelAnimationFrame(raf); raf = 0; }
+  }
   if (tour) addEventListener('resize', () => { if (phase === 'room' && !anim) { const sel = root.dataset.k; if (sel) cam = sample([tourCam(sel), tourCam(sel)], 1); } });
 
   // The page steers the evening: yaw turns the camera round the hall, rise builds it from the plan, sx/sy/k frame it.
@@ -1410,14 +1329,14 @@ export function initPeletier({ isLight, isReduced, onRoom, onVisit, onBook, tour
     if (g != null) gather = isReduced() ? 1 : g;
     if (r != null) riseT = r;
     if (sx != null) { frameT = { sx, sy: sy || 0, k: k || 1 }; if (!frameV) frameV = { ...frameT }; }
-    need = true;
+    invalidate();
   }
   // The house at the end of the evening: the camera stays, only the light moves from room to room.
-  const tourLight = (sec) => { room = sec || null; need = true; tourOn(true); };
-  const tourHot = (sec) => { hot = sec || null; need = true; tourOn(true); };
+  const tourLight = (sec) => { room = sec || null; tourOn(true); };
+  const tourHot = (sec) => { hot = sec || null; tourOn(true); };
   // Where a point of the hall stands on the screen right now (CSS px), for the page's own callouts; null behind the eye.
   const tourProject = (p) => { const M = VP; if (!M) return null; const x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return w > 0 ? [((x / w) * 0.5 + 0.5) * innerWidth, (0.5 - (y / w) * 0.5) * innerHeight] : null; };
-  return { open, close, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, tourProject, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden && !exiting; } };
+  return { open, close, invalidate, refreshTier, tourTo: (k, sec) => { root.dataset.k = k; tourTo(k, sec); }, tourOn, tourView, tourLight, tourHot, tourProject, get phase() { return phase; }, get room() { return phase === 'room' ? room : null; }, get covering() { return !root.hidden; } };
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */

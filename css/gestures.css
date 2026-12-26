@@ -1,0 +1,284 @@
+/* One gesture, two centuries. The plate and the Act II cross share the
+   night ground with the theatre. Paper marks the disputed interval. */
+.ed-gestures {
+  --ge-line: 1px solid rgb(207 204 197 / 35%);
+  --ge-padding: clamp(16px, 5vw, 72px);
+  --ge-space: clamp(40px, 6vw, 80px);
+  --ge-gap: clamp(24px, 5vw, 80px);
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 64px) var(--ge-padding) var(--ge-space);
+  overflow-wrap: anywhere;
+  color: var(--paper);
+  background: var(--ink);
+  line-height: 1.5;
+}
+.ed-gestures [hidden] { display: none; }
+.ed-gestures :where(section, nav)[id] { scroll-margin-block-start: calc(var(--wv-top-h, 0px) + 16px); }
+.ed-gestures a { color: inherit; text-underline-offset: .2em; }
+.ed-gestures a:hover { text-decoration-thickness: 2px; }
+.ed-gestures :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ed-gestures p {
+  margin: 0 0 16px;
+  max-width: 56ch;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--night-text);
+  text-wrap: pretty;
+}
+.ed-gestures p:last-child { margin-bottom: 0; }
+.ed-gestures .ge-label, .ge-plate figcaption, .ge-key > p {
+  font-size: var(--small);
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--silver);
+}
+.ed-gestures :is(h1, h2, h3, h4) {
+  letter-spacing: -.05em;
+  font-weight: 850;
+  line-height: .96;
+  text-wrap: balance;
+  margin: 0;
+}
+.ed-gestures h1 {
+  font-size: clamp(2rem, 7.15vw, 6.4rem);
+  line-height: .91;
+  font-weight: 900;
+  margin-block: 24px 32px;
+}
+.ed-gestures h2 { font-size: clamp(2rem, 5.2vw, 4.65rem); }
+.ed-gestures h3, .ed-gestures h4 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.ge-poster, .ge-study, .ge-key {
+  display: grid;
+  gap: var(--ge-gap);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.ge-poster {
+  align-items: center;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  margin-bottom: 40px;
+  gap: 16px;
+}
+.ge-poster .ge-lead, .ge-study > div > p, .ge-trial > header p:not(.ge-label) {
+  font-size: clamp(1.18rem, 2vw, 1.68rem);
+  line-height: 1.32;
+  letter-spacing: -.02em;
+  font-weight: 500;
+  max-width: 36ch;
+}
+.ge-poster .ge-lead { max-width: 31ch; margin-bottom: 24px; }
+.ge-poster > div > p:last-child { max-width: 41ch; }
+.ge-plate { width: 100%; max-width: 36rem; margin-inline: auto; }
+.ge-print { position: relative; aspect-ratio: 1.14; overflow: hidden; }
+.ge-print img {
+  position: absolute;
+  width: 222%;
+  max-width: none;
+  height: auto;
+  left: -56%;
+  top: -69%;
+  filter: grayscale(1) invert(1) contrast(1.55);
+  mask-image: radial-gradient(ellipse 29% 24% at 47% 37%, black 47%, transparent 85%);
+}
+/* Coindre's engraving is 941 × 1200. Centre the larger crop at (523, 389). */
+.ge-print[data-view="hands"] img {
+  width: 505%;
+  left: -231%;
+  top: -188%;
+  mask-image: radial-gradient(ellipse 12% 9% at 55.6% 32.4%, black 47%, transparent 85%);
+}
+.ge-print[data-view="print"] img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+  mask-image: none;
+}
+.ge-plate figcaption { text-align: center; margin-top: 8px; text-wrap: pretty; }
+.ge-switch { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.ge-plate .ge-switch { justify-content: center; margin-bottom: 8px; }
+.ge-switch button, .ge-arrows button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--silver);
+  border-block: 2px solid transparent;
+}
+.ge-switch button:hover, .ge-switch button[aria-pressed="true"] { color: var(--night-text); }
+.ge-switch button[aria-pressed="true"] { border-bottom-color: var(--paper); }
+.ge-index {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border-block: var(--ge-line);
+}
+.ge-index a {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  align-content: center;
+  text-decoration: none;
+  padding: 16px 0;
+  font-size: clamp(.85rem, 1.25vw, 1rem);
+  font-weight: 550;
+}
+.ge-index a:hover, .ge-index a:focus-visible { color: var(--pp); text-decoration: underline; }
+.ge-index svg {
+  display: block;
+  width: min(60%, 5rem);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+.ge-key { margin-block: 32px var(--ge-space); }
+.ge-key > p { grid-column: 2; }
+.ge-level .ge-label { margin-bottom: 0; }
+.ge-study {
+  --ge-act: var(--tint-act1);
+  border-top: var(--ge-line);
+  padding-block: var(--ge-space);
+}
+.ge-night { --ge-act: var(--tint-act2); }
+.ge-study .ge-label { border-inline-start: 3px solid var(--ge-act); padding-inline-start: 12px; }
+.ge-study > div > p { margin-bottom: 24px; }
+.ge-study details { border-top: var(--ge-line); }
+.ge-study details:last-of-type { border-bottom: var(--ge-line); }
+.ge-study summary {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding-block: 16px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ge-study summary::-webkit-details-marker { display: none; }
+.ge-study summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
+.ge-study details[open] summary::after { content: "−"; }
+.ge-study summary span { color: var(--silver); font-weight: 500; }
+.ge-study summary:hover span, .ge-study details[open] summary span { color: var(--night-text); }
+.ge-study details p:last-child { margin-bottom: 24px; }
+.ed-gestures .ge-forward, .ge-exit a, .ge-trial article > a {
+  display: inline-block;
+  max-width: 100%;
+  font-size: .94rem;
+  font-weight: 600;
+  text-underline-offset: 4px;
+  padding-block: 12px;
+}
+.ge-forward { margin-top: 12px; }
+
+.ge-trial {
+  margin: 0 calc(-1 * var(--ge-padding)) var(--ge-space);
+  padding: var(--ge-space) var(--ge-padding);
+  color: var(--pi);
+  background: var(--pp);
+}
+.ge-trial p { color: inherit; }
+.ge-trial .ge-label { color: var(--pg); }
+.ge-trial h2 { font-size: clamp(2.15rem, 8vw, 7.2rem); margin-block: 24px; max-width: 12ch; }
+.ge-witnesses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px var(--ge-gap);
+  margin-block: var(--ge-space);
+}
+.ge-trial article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-top: 1px solid var(--pg);
+  padding-top: 16px;
+}
+.ge-trial article :is(h3, h4) { margin-bottom: 16px; }
+.ge-trial article > a { margin-top: auto; }
+.ge-railhead, .ge-exit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ge-railhead { margin-bottom: 16px; }
+.ge-arrows { display: flex; gap: 8px; }
+.ge-arrows button {
+  border: 1px solid var(--pg);
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+}
+.ge-arrows button[aria-disabled="true"] { color: var(--pg); border-color: transparent; cursor: default; }
+.ge-arrows button:not([aria-disabled="true"]):hover { background: var(--pi); color: var(--pp); }
+.ge-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(89%, clamp(16rem, 28vw, 24rem));
+  gap: clamp(16px, 3vw, 40px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-block: 4px 16px;
+  scrollbar-color: var(--pg) transparent;
+}
+.ge-track article { scroll-snap-align: start; }
+.ge-track article > a:focus-visible { outline-offset: -2px; }
+.ge-track article p { font-size: 1rem; }
+.ge-track article .ge-year {
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+.ge-track h4 { font-size: clamp(1.3rem, 1.8vw, 1.5rem); }
+.ge-after { max-width: 62ch; margin: var(--ge-space) auto 0; }
+.ge-after .ge-label { font-size: 1.25rem; line-height: 1.25; color: var(--pi); font-weight: 750; }
+.ge-exit { border-top: var(--ge-line); padding-top: 24px; }
+
+@media (max-width: 880px) {
+  .ge-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ge-index svg { max-width: 3.5rem; }
+}
+@media (max-width: 700px) {
+  .ge-poster, .ge-key, .ge-study, .ge-witnesses { grid-template-columns: minmax(0, 1fr); }
+  .ed-gestures h1 { font-size: clamp(1.9rem, 12.6vw, 5rem); margin-block: 16px 24px; }
+  .ed-gestures h2 { font-size: clamp(2rem, 10.6vw, 4rem); }
+  .ge-key > p { grid-column: auto; }
+  .ge-key { gap: 16px; }
+  .ge-plate { max-width: 19rem; }
+  .ge-poster { margin-bottom: 24px; }
+  .ge-study { gap: 24px; }
+  .ge-railhead, .ge-exit { gap: 8px; }
+}
+@media (max-width: 430px) {
+  .ge-study summary { grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .ge-study summary::after { grid-area: 1 / 2; }
+  .ge-study summary span { grid-area: 2 / 1; }
+  .ge-switch { column-gap: 12px; }
+}
+@media (max-width: 350px) {
+  .ge-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ge-index a { padding-block: 12px; }
+  .ge-switch button { font-size: .875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ge-index svg { transition: transform .24s var(--ease-stage); }
+  .ge-index a:is(:hover, :focus-visible) svg { transform: translateY(-4px); }
+  .ge-track { scroll-behavior: smooth; }
+}
+@media print {
+  .ed-gestures { padding: 0; }
+  .ed-gestures, .ed-gestures p, .ed-gestures .ge-label { color: black; background: white; }
+  .ed-gestures :is(.ge-level, .ge-switch, .ge-arrows) { display: none; }
+  .ge-track { grid-auto-flow: row; grid-template-columns: 1fr 1fr; overflow: visible; }
+  .ge-trial article { break-inside: avoid; }
+  .ge-study details::details-content { content-visibility: visible; }
+}

@@ -1,0 +1,5 @@
+# Reproducible outputs only. Keep editorial sources and hand-written pages visible.
+/js/scene-citations.js linguist-generated=true
+/docs/*.html linguist-generated=true
+/docs/redirect.js linguist-generated=true
+/docs/redirect.css linguist-generated=true

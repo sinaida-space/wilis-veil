@@ -31,7 +31,7 @@ export const BEATS = [
   { key: 'mask', title: 'The unmasking', text: 'Hilarion, the gamekeeper who loves her, proves who Loys really is.', src: [S.gautier] },
   { key: 'death', title: 'Madness and death', text: 'The truth breaks her mind and her heart. In the published libretto she takes up his sword and her mother takes it away; grief and dancing exhaust her strength, and she presses a hand to her heart, which often pains her. In Gautier’s letter after the premiere, Albrecht turns the blade aside, yet ‘the blow has reached the heart’.', src: [S.gautier, S.letter, S.mac] },
   { key: 'wilis', title: 'Among the Wilis', text: 'Myrtha, queen of the Wilis, calls the dead girl into the ring of brides who dance men to death. They waltz Hilarion to the edge of the lake, and he falls in.', src: [S.gautier] },
-  { key: 'dawn', title: 'Dawn and forgiveness', text: 'Her love keeps Albrecht dancing until dawn, when the Wilis must go. She points him to Bathilde and vanishes among the flowers. He lives.', src: [S.gautier] },
+  { key: 'dawn', title: 'Dawn and forgiveness', text: 'Giselle shelters Albrecht at the cross. Myrtha orders her to dance. He leaves the cross, seizes the enchanted branch and dances with her until dawn saves him. He carries her away from the grave. She points him to Bathilde and disappears among the flowers.', src: [S.gautier] },
 ];
 
 // Each turn's kind of change decides the side its thread leaves the braid on (js/braid-gl.js).
@@ -59,6 +59,7 @@ export const TURNS = [
   { beat: 'death', v: 'alonso', kind: 'death', text: 'As noted in Macaulay’s Q&A, she dies by the sword.', src: [S.mac] },
   { beat: 'death', v: 'skeaping', kind: 'death', text: 'According to English National Ballet, in 1971 her heart gives out from the shock, as Anna Pavlova played it.', src: [S.skeaping] },
   { beat: 'death', v: 'eifman', kind: 'death', text: 'The ballerina breaks down and ends up in a sanatorium.', src: [S.eifman] },
+  { beat: 'death', v: 'dth', kind: 'death', text: 'In the 1987 recording reviewed by Jann Parry, Giselle dies by her lover’s swordstick.', src: [S.parry] },
   { beat: 'death', v: 'dawson', kind: 'death', text: 'In dramaturg Freya Vass-Rhee’s note, a shock exposes a weakness in a robust Giselle.', src: [S.vass] },
   { beat: 'death', v: 'khan', kind: 'death', text: 'In one critic’s reading, Hilarion kills her on the landlord’s order; the synopsis leaves what happens inside the crowd open.', src: [S.btgKhan, S.akc] },
   { beat: 'wilis', v: 'petipa', kind: 'world', text: 'According to the Petipa Society, the dances of the Wilis grow into an elaborate Grand Pas des Wilis.', src: [S.ps] },
@@ -70,6 +71,7 @@ export const TURNS = [
   { beat: 'dawn', v: 'petipa', kind: 'end', text: 'As cited in Macaulay’s Q&A, in the 1899 notation of the St Petersburg staging Albrecht collapses and dies.', src: [S.mac] },
   { beat: 'dawn', v: 'lifar', kind: 'end', text: 'In Lifar’s 1942 account of his staging, Bathilde and the hunters are cut and Albrecht ends as a spectre.', src: [S.lifar42] },
   { beat: 'dawn', v: 'ek', kind: 'end', text: 'In Kisselgoff’s review, Albrecht ends naked in the real world and Hilarion gives him a blanket.', src: [S.kisselgoff] },
+  { beat: 'dawn', v: 'dth', kind: 'end', text: 'Parry sees forgiveness in Giselle’s face. Her lover ends the ballet alone at her tomb.', src: [S.parry] },
   { beat: 'dawn', v: 'masilo', kind: 'end', text: 'As Liber reviews the ending, there is no forgiveness in Giselle’s heart.', src: [S.btgMasilo] },
 ];
 

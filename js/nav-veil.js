@@ -3,13 +3,20 @@
 // Once a session: a later visit sees only a short dissolve. With reduced motion there is no veil at all.
 // A 2D canvas over the figure, drawn only while the veil is moving.
 
+import { planStrokes } from './nav-plan.js';
+
 const KEY = 'wv-veil';
 
 export function createVeil({ fig, host, onDone }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seen = false;
   try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage unavailable */ }
-  const finish = () => { host.classList.remove('veiled'); host.classList.add('gathered'); try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage unavailable */ } if (onDone) onDone(); };
+  const finish = () => {
+    planStrokes.delete(fig);
+    host.classList.remove('veiled'); host.classList.add('gathered');
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage unavailable */ }
+    if (onDone) onDone();
+  };
   if (reduced) { finish(); return { done: () => true, resample() {} }; }
 
   const cv = document.createElement('canvas');
@@ -34,28 +41,42 @@ export function createVeil({ fig, host, onDone }) {
     const r = fig.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const paths = [...fig.querySelectorAll('.pl-svg .pl-floor, .pl-svg .pl-top-w, .pl-svg .pl-up')];
-    const segs = [];
-    let total = 0;
+    // The three paths share one SVG transform. Preserve their paint order and the
+    // half-pixel cutoff as the plan scales, without reading the path strings back.
+    const strokes = planStrokes.get(fig), m = strokes?.group.getScreenCTM();
+    const paths = m ? strokes.paths : [];
+    const size = paths.reduce((sum, path) => sum + path.length / 4, 0);
+    // Each entry holds distance from the start, length, origin and displacement.
+    const stride = 6, segments = new Float64Array(size * stride);
+    let count = 0, total = 0;
     for (const path of paths) {
-      const m = path.getScreenCTM(); if (!m) continue;
-      const d = path.getAttribute('d') || '', re = /M([-\d.]+) ([-\d.]+)(?:L([-\d.]+) ([-\d.]+)|v([-\d.]+))/g;
-      let k;
-      while ((k = re.exec(d))) {
-        const ax = +k[1], ay = +k[2], bx = k[3] !== undefined ? +k[3] : ax, by = k[3] !== undefined ? +k[4] : ay + +k[5];
-        const A = [m.a * ax + m.c * ay + m.e - r.left, m.b * ax + m.d * ay + m.f - r.top], B = [m.a * bx + m.c * by + m.e - r.left, m.b * bx + m.d * by + m.f - r.top];
-        const len = Math.hypot(B[0] - A[0], B[1] - A[1]); if (len < 0.5) continue;
-        segs.push([A, B, total]); total += len;
+      for (let i = 0; i < path.length; i += 4) {
+        const ax = path[i], ay = path[i + 1], bx = path[i + 2], by = path[i + 3];
+        const x = m.a * ax + m.c * ay + m.e - r.left, y = m.b * ax + m.d * ay + m.f - r.top;
+        const dx = m.a * bx + m.c * by + m.e - r.left - x, dy = m.b * bx + m.d * by + m.f - r.top - y;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.5) continue;
+        const k = count++ * stride;
+        segments[k] = total; segments[k + 1] = len;
+        segments[k + 2] = x; segments[k + 3] = y;
+        segments[k + 4] = dx; segments[k + 5] = dy;
+        total += len;
       }
     }
-    if (!segs.length) { for (let i = 0; i < N; i++) { tx[i] = W * (0.3 + Math.random() * 0.4); ty[i] = H * (0.4 + Math.random() * 0.3); } return; }
-    let s = 0;
+    if (!count) { for (let i = 0; i < N; i++) { tx[i] = W * (0.3 + Math.random() * 0.4); ty[i] = H * (0.4 + Math.random() * 0.3); } return; }
+    // Independent random distances jump all over the plan. Binary search the
+    // cumulative lengths instead of walking back from the previous point.
     for (let i = 0; i < N; i++) {
       const at = Math.random() * total;
-      while (s > 0 && segs[s][2] > at) s--;
-      while (s < segs.length - 1 && segs[s + 1][2] <= at) s++;
-      const [A, B, from] = segs[s], len = Math.hypot(B[0] - A[0], B[1] - A[1]), f = Math.min(1, (at - from) / len);
-      tx[i] = A[0] + (B[0] - A[0]) * f; ty[i] = A[1] + (B[1] - A[1]) * f;
+      let lo = 0, hi = count;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (segments[mid * stride] <= at) lo = mid;
+        else hi = mid;
+      }
+      const k = lo * stride, f = Math.min(1, (at - segments[k]) / segments[k + 1]);
+      tx[i] = segments[k + 2] + segments[k + 4] * f;
+      ty[i] = segments[k + 3] + segments[k + 5] * f;
     }
   }
 
