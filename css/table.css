@@ -2,7 +2,7 @@
   --mt-rule: color-mix(in srgb, var(--pi) 25%, var(--pp));
   --mt-mount: color-mix(in srgb, var(--ink) 88%, var(--paper));
   --mt-sheet-filter: none;
-  padding: calc(var(--bl) * 4) max(clamp(16px, 5vw, var(--g)), calc((100% - 78rem) / 2)) calc(var(--bl) * 5);
+  padding: calc(var(--bl) * 4) max(clamp(16px, 6.4vw, var(--g)), calc((100% - 78rem) / 2)) calc(var(--bl) * 5);
   background: var(--pp);
   color: var(--pi);
   color-scheme: light;

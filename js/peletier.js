@@ -270,8 +270,8 @@ const ROOMS = {
 };
 // Gaslight tints, one per section (the same values as the --tint-* tokens in css/main.css). Muted, never neon, no red.
 const TINT = {
-  act1: '#c9a46c', act2: '#8fa5c2', foyer: '#c3a0a4', archive: '#a68e70',
-  auditorium: '#b5736a', rue: '#93a98b', backstage: '#a39dbb', pit: '#a99a58',
+  act1: '#c9a46c', act2: '#8fa5c2', foyer: '#b4b4cc', archive: '#99a9b5',
+  auditorium: '#859cb4', rue: '#93a98b', backstage: '#a39dbb', pit: '#90b1b8',
 };
 const SEC = ['', 'act1', 'act2', 'foyer', 'archive', 'auditorium', 'rue', 'backstage', 'pit'];   // section ids on the points
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);

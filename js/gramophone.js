@@ -167,9 +167,9 @@ list.innerHTML = tracks.map((t, i) => `<li data-in="${t.act}">${i && tracks[i - 
 
 const css = getComputedStyle(document.documentElement);
 const token = (name, or) => css.getPropertyValue(name).trim() || or;
-const RED = token('--tint-auditorium', '#b5736a'), TINT = { act1: token('--tint-act1', '#c9a46c'), act2: token('--tint-act2', '#8fa5c2') };
-const IVORY = '#e9e6df', TAU = Math.PI * 2, TOP = -Math.PI / 2;
-const paper = (a) => `rgba(207, 204, 197,${a})`;
+const RED = token('--tint-auditorium', '#859cb4'), TINT = { act1: token('--tint-act1', '#c9a46c'), act2: token('--tint-act2', '#8fa5c2') };
+const PAPER = token('--paper', '#e3edf7'), TAU = Math.PI * 2, TOP = -Math.PI / 2;
+const paper = (a) => `rgba(227, 237, 247,${a})`;
 
 const PLATTER = 1.028, SIDE_GAP = 0.007; // Smooth ring between Act I and Act II.
 const act2 = tracks.findIndex((t) => t.act === 'act2'), RING = (CUT[1] - CUT[0] - SIDE_GAP) / tracks.length;
@@ -265,7 +265,7 @@ function lightRing(c, i, beat, playing) {         // beat: -1 in the lead-in and
   const [ro, ri] = band(i), w = Math.max(1.4, RING * R * 0.13);
   c.beginPath(); c.arc(0, 0, ro * R, 0, TAU); c.arc(0, 0, ri * R, 0, TAU, true); c.fillStyle = 'rgba(0, 0, 0, 0.55)'; c.fill();
   c.strokeStyle = TINT[tracks[i].act]; c.lineWidth = Math.max(1, 0.9 * u); circle(c, 0, 0, ro * R); c.stroke(); circle(c, 0, 0, ri * R); c.stroke();
-  c.strokeStyle = IVORY; c.lineWidth = w; c.globalAlpha = playing ? 0.45 : 1; notesOf(c, i); c.globalAlpha = 1;
+  c.strokeStyle = PAPER; c.lineWidth = w; c.globalAlpha = playing ? 0.45 : 1; notesOf(c, i); c.globalAlpha = 1;
   if (!playing || beat < 0) return;
   notesOf(c, i, (n) => n.at + n.d <= beat);
   const due = (n) => n.at <= beat && beat < n.at + n.d;

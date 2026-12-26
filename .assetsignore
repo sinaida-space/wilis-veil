@@ -17,6 +17,7 @@ dither-demo.html
 DESIGN-SYSTEM.md
 README.md
 *.pdf
+!assets/cards/evening-cards.pdf
 giselle-cover.png
 github_*.png
 sinaida-giselle-*.jpg

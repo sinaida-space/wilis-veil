@@ -2,6 +2,13 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.26.02 — 2026-12-26
+
+- Replaced the programme in *Your evening with Giselle* with twelve cards to print and fill in by hand, one for each moment of an evening at the ballet.
+- Changed the cream text and paper to a pale moonlight blue and redrew the opening sound screen. Widened the margins on phones.
+- Added a black-on-white print layout for the chapters and a short address for every page.
+- Updated the texts and source notes in the Backstage timeline and improved keyboard access in the theatre walk.
+
 ## 26.12.24.02 — 2026-12-24
 
 - Replaced numbered study panels with optional passage lists and kept the current passage in view when a pane changes width. Added Bangladeshi labour reporting, Asian criticism and nine catalogue entries. Corrected the account of Khan’s comments on Rana Plaza and restored Dina M. Siddiqi’s objection to a widely cited workforce estimate.

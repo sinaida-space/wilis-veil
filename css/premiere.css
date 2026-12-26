@@ -1,4 +1,4 @@
-/* A night in 1841. The black poster opens onto a programme on ivory stock. */
+/* A night in 1841. The black poster opens onto a programme on pale stock. */
 .ed-premiere {
   --pr-gap: clamp(32px, 5vw, 80px);
   --pr-edge: max(var(--gutter), (100% - 1440px) / 2);
@@ -103,7 +103,7 @@
 .pr-portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pr-intro, .pr-index, .pr-poster h1 { position: relative; z-index: 1; }
 .pr-portrait figcaption { text-align: right; z-index: 1; }
-.pr-ghost { filter: grayscale(1) contrast(1.28) sepia(.12); }
+.pr-ghost { filter: grayscale(1) contrast(1.28); }
 .pr-trace { filter: blur(9px); }
 
 /* Programme, divided into twelve columns. */
@@ -233,7 +233,7 @@
   width: auto;
   aspect-ratio: 1239 / 1450;
 }
-.pr-art > img { filter: grayscale(1) sepia(.12); }
+.pr-art > img { filter: grayscale(1); }
 .pr-planes { visibility: hidden; }
 .pr-planes canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -283,14 +283,14 @@
 .pr-section { max-height: 82svh; }
 .pr-keys circle { fill: var(--pi); stroke: var(--pp); }
 .pr-keys text { text-anchor: middle; font-size: 24px; font-weight: 750; fill: var(--pp); stroke: none; }
-.pr-cloths { filter: grayscale(1) sepia(.1); opacity: var(--pr-level); }
+.pr-cloths { filter: grayscale(1); opacity: var(--pr-level); }
 .pr-backdrop { transform: translateY(-360px); opacity: 0; }
 [data-scene="moon"] .pr-forest,
 [data-scene="village"] .pr-village,
 [data-scene="dawn"] .pr-dawn { transform: translateY(0); opacity: 1; }
 .pr-light { fill: var(--pp); opacity: var(--pr-gas); }
-.pr-air { filter: grayscale(1) sepia(.1) contrast(1.45) drop-shadow(0 1px 3px var(--ink)); }
-.pr-figure { filter: grayscale(1) sepia(.1) contrast(1.6) drop-shadow(0 2px 6px var(--ink)); }
+.pr-air { filter: grayscale(1) contrast(1.45) drop-shadow(0 1px 3px var(--ink)); }
+.pr-figure { filter: grayscale(1) contrast(1.6) drop-shadow(0 2px 6px var(--ink)); }
 [data-scene="village"] .pr-orb { opacity: 0; transform: translate(327px, 216px); }
 [data-scene="dawn"] .pr-orb { transform: translate(423px, 350px) scale(1.66); }
 .pr-key {

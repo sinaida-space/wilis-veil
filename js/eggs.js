@@ -16,7 +16,7 @@ const LINES = [
 let lineAt = 0;
 window.giselle = function giselle() {
   const line = LINES[lineAt++ % LINES.length];
-  console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #a29f99; background: #000; padding: 6px 10px;');
+  console.log('%c' + line, 'font: 14px/1.6 Georgia, serif; color: #b6c4d2; background: #000; padding: 6px 10px;');
   return '♪';
 };
 // humans(): the maker's own humans.txt, as published on sinaida.eu (a copy, so nothing is fetched from another site).
@@ -25,12 +25,12 @@ window.humans = function humans() {
   console.log('%c' + HUMANS, 'font: 12px/1.6 "PgPixel", "Geist Pixel", ui-monospace, monospace; color: #9fb4ff; background: #04060f; padding: 10px 14px;');
   return '☾';
 };
-console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #cfccc5; background: #000; padding: 8px 14px;');
+console.log('%cWili’s Veil', 'font: 700 28px/1.4 Georgia, serif; color: #e3edf7; background: #000; padding: 8px 14px;');
 console.log(
   '%cAn interactive guide to the ballet Giselle, made by Sinaida Krivchenko, a new media artist currently based in Prague.\n' +
   'https://sinaida.eu\n' +
   'Type giselle() for a line from the libretto, dance() to join the Wilis, humans() to meet the maker, playlist() for the music the site was made to. The lily in the frame hides a game of pairs.',
-  'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
+  'font: 13px/1.7 Georgia, serif; color: #b6c4d2; background: #000; padding: 8px 14px;');
 
 // The Act II game has its own canvas. Load it only when somebody opens it.
 export async function openDance(trigger = document.activeElement) {
@@ -74,47 +74,47 @@ const T = {
   facts: 'What you found',
 };
 const css = `
-.mx { position: fixed; inset: 0; z-index: 40; background: #050505; color: #f6f6f6; font-family: var(--font, system-ui, sans-serif);
+.mx { position: fixed; inset: 0; z-index: 40; background: #050505; color: #e3edf7; font-family: var(--font, system-ui, sans-serif);
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; overflow: hidden;
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .mx * { box-sizing: border-box; }
 .mx-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .mx h2, .mx-pix { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; letter-spacing: .02em; }
 .mx h2 { font-size: 22px; margin: 0; }
-.mx button { font: inherit; font-size: 15px; color: #f6f6f6; background: #050505; border: 1px solid #737373; min-height: 44px; padding: 0 16px;
+.mx button { font: inherit; font-size: 15px; color: #e3edf7; background: #050505; border: 1px solid #8393a4; min-height: 44px; padding: 0 16px;
   cursor: pointer; touch-action: manipulation; }
-.mx button:hover { background: #f6f6f6; color: #050505; }
+.mx button:hover { background: #e3edf7; color: #050505; }
 .mx button:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
 .mx-btns { display: flex; gap: 8px; }
 .mx-btns button, .mx-end button { font-family: "PgPixel", "Geist Pixel", monospace; }
-.mx-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0; font-size: 14px; color: #999; }
-.mx-stats { font-variant-numeric: tabular-nums; color: #cccccc; white-space: nowrap; }
+.mx-sub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0; font-size: 14px; color: #a1b1c2; }
+.mx-stats { font-variant-numeric: tabular-nums; color: #c5d2df; white-space: nowrap; }
 .mx-area { position: relative; min-height: 0; display: grid; place-items: center; }
 .mx-grid { display: grid; gap: 10px; width: 100%; height: 100%; max-width: 860px; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
-.mx-card { position: relative; padding: 0 !important; min-height: 0 !important; border: 1px solid #737373; background: #050505; perspective: 700px; overflow: visible; }
-.mx-card:hover { background: #050505 !important; border-color: #f6f6f6; }
+.mx-card { position: relative; padding: 0 !important; min-height: 0 !important; border: 1px solid #8393a4; background: #050505; perspective: 700px; overflow: visible; }
+.mx-card:hover { background: #050505 !important; border-color: #e3edf7; }
 .mx-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s ease; }
 .mx-card.up .mx-in { transform: rotateY(180deg); }
 .mx-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-.mx-front { transform: rotateY(180deg); background: #f6f6f6; }
+.mx-front { transform: rotateY(180deg); background: #e3edf7; }
 .mx-front img { width: 100%; height: 100%; display: block; }
 .mx-back { background-color: #050505; background-image: repeating-linear-gradient(45deg, #262626 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, #1a1a1a 0 1px, transparent 1px 9px); display: grid; place-items: center; }
 .mx-back svg { width: 46%; height: auto; max-height: 70%; }
-.mx-card.done { border-color: #f6f6f6; }
-.mx-card.done .mx-front { outline: 2px solid #cfccc5; outline-offset: -2px; }
-.mx-foot { min-height: 44px; margin: 0; font-size: 15px; line-height: 1.4; color: #f6f6f6; text-align: center; display: flex; align-items: center; justify-content: center; }
-.mx-end { position: absolute; inset: 0; background: #050505; border: 1px solid #737373; padding: 16px; overflow: auto; }
+.mx-card.done { border-color: #e3edf7; }
+.mx-card.done .mx-front { outline: 2px solid #e3edf7; outline-offset: -2px; }
+.mx-foot { min-height: 44px; margin: 0; font-size: 15px; line-height: 1.4; color: #e3edf7; text-align: center; display: flex; align-items: center; justify-content: center; }
+.mx-end { position: absolute; inset: 0; background: #050505; border: 1px solid #8393a4; padding: 16px; overflow: auto; }
 .mx-end[hidden] { display: none; }
 .mx-end h3 { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; font-size: 20px; margin: 0 0 8px; }
 .mx-end p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
 .mx-end ul { list-style: none; margin: 0 0 14px; padding: 0; font-size: 14px; line-height: 1.45; }
 .mx-end li { padding: 0 0 6px 14px; position: relative; }
-.mx-end li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; background: #999; }
-.mx-end a { color: #f6f6f6; text-underline-offset: 3px; }
+.mx-end li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; background: #a1b1c2; }
+.mx-end a { color: #e3edf7; text-underline-offset: 3px; }
 .mx-end a:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
 .mx-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .mx-row button { flex: 1 1 140px; }
-.mx-primary { background: #f6f6f6 !important; color: #050505 !important; }
+.mx-primary { background: #e3edf7 !important; color: #050505 !important; }
 .mx .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) and (orientation: portrait) { .mx-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; } .mx h2 { font-size: 20px; } }
 @media (max-width: 360px) { .mx { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); } .mx button { padding: 0 12px; } }
@@ -130,7 +130,7 @@ const css = `
 @font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
 // Card back: a veil of fine diagonals with a lily in one pale line.
-const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#cfccc5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+const LILY = '<svg viewBox="0 0 60 80" aria-hidden="true" fill="none" stroke="#e3edf7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M30 16C23 30 23 42 30 52C37 42 37 30 30 16Z"/><path d="M30 52C17 47 10 36 8 25C20 28 28 38 30 52Z"/>' +
   '<path d="M30 52C43 47 50 36 52 25C40 28 32 38 30 52Z"/><path d="M30 52V70"/><path d="M30 62C24 60 21 57 20 54"/></svg>';
 
@@ -272,15 +272,15 @@ const PL = {
 };
 const plCss = `
 .pl { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(5, 5, 5, 0.86); font-family: var(--font, system-ui, sans-serif); }
-.pl-box { width: min(440px, 100%); background: #050505; color: #f6f6f6; border: 1px solid #737373; padding: 20px; }
+.pl-box { width: min(440px, 100%); background: #050505; color: #e3edf7; border: 1px solid #8393a4; padding: 20px; }
 .pl h2 { font-family: "PgPixel", "Geist Pixel", monospace; font-weight: 400; letter-spacing: .02em; font-size: 22px; margin: 0 0 12px; }
-.pl p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: #cccccc; }
+.pl p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: #c5d2df; }
 .pl-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .pl-row a, .pl-row button { flex: 1 1 160px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
-  font: 15px "PgPixel", "Geist Pixel", monospace; color: #f6f6f6; background: #050505; border: 1px solid #737373; text-decoration: none; cursor: pointer; touch-action: manipulation; }
-.pl-row a { background: #f6f6f6; color: #050505; border-color: #f6f6f6; }
-.pl-row button:hover { background: #f6f6f6; color: #050505; }
-.pl-row a:hover { background: #cfccc5; }
+  font: 15px "PgPixel", "Geist Pixel", monospace; color: #e3edf7; background: #050505; border: 1px solid #8393a4; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.pl-row a { background: #e3edf7; color: #050505; border-color: #e3edf7; }
+.pl-row button:hover { background: #e3edf7; color: #050505; }
+.pl-row a:hover { background: #e3edf7; }
 .pl a:focus-visible, .pl button:focus-visible { outline: 2px solid #ff1a1a; outline-offset: 2px; }
 @font-face { font-family: "PgPixel"; src: url("fonts/GeistPixel-Regular.woff2") format("woff2"); font-display: swap; }
 `;
@@ -314,7 +314,7 @@ function openPlaylist(from) {
   root.querySelector('a').focus();
 }
 window.playlist = function playlist() {
-  console.log('%cGiselle’s playlist: the music the site was made to, apart from the score of Giselle.\n' + PLAYLIST, 'font: 13px/1.7 Georgia, serif; color: #a29f99; background: #000; padding: 8px 14px;');
+  console.log('%cGiselle’s playlist: the music the site was made to, apart from the score of Giselle.\n' + PLAYLIST, 'font: 13px/1.7 Georgia, serif; color: #b6c4d2; background: #000; padding: 8px 14px;');
   return '♫';
 };
 

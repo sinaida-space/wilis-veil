@@ -52,7 +52,7 @@ export function breathe(cv, { src, depth, mode = 'ink', place = contain, density
       const [ox, oy, pw, ph] = place(W, H, aspect);
       cx.clearRect(0, 0, W, H);
       if (pw <= 0 || ph <= 0) return;
-      cx.fillStyle = '#cfccc5';
+      cx.fillStyle = '#e3edf7';
       const grain = clamp(pw / sw, 0.74, 1.65);
       const e = burst * burst * (3 - 2 * burst), reach = Math.max(W, H) * 0.5;   // eased: slow start, then flight
       for (const [u, v, d, k, ph0, dx, dy, sp] of P) {

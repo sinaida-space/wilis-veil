@@ -25,7 +25,7 @@ for (const file of PAGES) {
     await page.goto(file, { waitUntil: 'load' });
     await page.waitForTimeout(1500);   // the scripts finish their first build
     await expect(page.locator('h1').first()).toBeAttached();
-    if (['evening.html', 'through-the-veil.html', 'theatre.html'].includes(file)) {
+    if (['through-the-veil.html', 'theatre.html'].includes(file)) {
       const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(r => new URL(r.name).pathname));
       expect(scripts).toContain(file === 'theatre.html' ? '/js/stage.js' : '/js/productions.js');
       expect(scripts.filter(src => /^\/js\/(acts|versions|light|beams)\.js$/.test(src))).toEqual([]);

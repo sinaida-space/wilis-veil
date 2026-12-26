@@ -1,5 +1,5 @@
-// Backstage: the light that falls on the timeline. One full-screen pass of soft beams, laid over the panel
-// with screen blending, so the text and the pictures catch it. The rig follows the year on show:
+// Backstage: the light that falls on the timeline. One full-screen pass of soft beams, behind the type
+// with screen blending, with the intensity bounded in CSS. The rig follows the year on show:
 // candles at the footlights, then gas, the arc's single hard beam, the crossed beams of the craft,
 // moving lights, and at last coloured LED. Each frame is laid over a fading copy of the last, so a beam
 // that moves leaves a faint trail. Fades are ordered dither (8 steps), the way the Statement light fades.
@@ -84,7 +84,7 @@ void main() {
 
 // the rigs: each is a list of beams { x, y (uv, 0 at the bottom), a (angle, radians, 0 points right), s (half spread), c [r,g,b], k (strength), r (reach), f (flicker), w (sweep) }
 const up = Math.PI / 2, down = -Math.PI / 2;
-const WARM = [1, 0.62, 0.28], GAS = [1, 0.74, 0.42], ARC = [0.86, 0.92, 1], COOL = [0.62, 0.78, 1], AMBER = [1, 0.7, 0.4];
+const WARM = [1, 0.62, 0.28], GAS = [1, 0.74, 0.42], ARC = [0.86, 0.92, 1], COOL = [0.62, 0.78, 1];
 
 function row(n, y, a, s, c, k, r, f) {
   return Array.from({ length: n }, (_, i) => ({ x: (i + 0.5) / n, y, a, s, c, k, r, f, ph: i * 1.7 }));
@@ -97,17 +97,17 @@ const RIGS = {
   gas: () => [...row(14, 0.012, up, 0.85, GAS, 0.26, 0.3, 0.06), ...row(5, 1.0, down, 0.7, GAS, 0.14, 0.32, 0.04)],
   // the arc: one hard white beam from high in the wings, over the gas that still lights the house
   arc: () => [...row(12, 0.012, up, 0.85, GAS, 0.14, 0.24, 0.06), { x: 0.94, y: 1.06, a: -2.25, s: 0.07, c: ARC, k: 0.5, r: 1.1, f: 0.03, ph: 0 }],
-  // the craft: two beams crossing at forty-five degrees, warm from one side, cool from the other, and a soft fill
+  // the craft: two beams crossing at forty-five degrees, white from one side, cool from the other, and a soft fill
   craft: () => [
-    { x: 0.06, y: 1.06, a: -0.8, s: 0.16, c: AMBER, k: 0.36, r: 0.9, f: 0, ph: 0 },
+    { x: 0.06, y: 1.06, a: -0.8, s: 0.16, c: ARC, k: 0.36, r: 0.9, f: 0, ph: 0 },
     { x: 0.94, y: 1.06, a: -2.34, s: 0.16, c: COOL, k: 0.32, r: 0.9, f: 0, ph: 1 },
-    ...row(3, 1.04, down, 0.9, [0.9, 0.85, 0.8], 0.06, 0.35, 0),
+    ...row(3, 1.04, down, 0.9, [0.8, 0.85, 0.9], 0.06, 0.35, 0),
   ],
   // moving lights: white heads that pan slowly across the stage
-  moving: () => row(5, 1.05, down, 0.09, [0.95, 0.93, 0.88], 0.3, 0.95, 0).map((b, i) => ({ ...b, w: 0.38, ph: i * 1.3 })),
+  moving: () => row(5, 1.05, down, 0.09, [0.89, 0.93, 0.97], 0.3, 0.95, 0).map((b, i) => ({ ...b, w: 0.38, ph: i * 1.3 })),
   // LED: a rig of colour, each head its own hue, mixing where the beams cross
   led: () => {
-    const hues = [[1, 0.18, 0.5], [0.2, 0.75, 1], [0.6, 0.3, 1], [1, 0.55, 0.15], [0.15, 1, 0.7], [1, 0.2, 0.25], [0.35, 0.45, 1]];
+    const hues = [[0.56, 0.52, 1], [0.2, 0.75, 1], [0.6, 0.3, 1], ARC, [0.15, 1, 0.7], COOL, [0.35, 0.45, 1]];
     return hues.map((c, i) => ({ x: (i + 0.5) / hues.length, y: 1.05, a: down, s: 0.1, c, k: 0.27, r: 0.95, f: 0, w: 0.45, ph: i * 0.9 }));
   },
 };

@@ -1,79 +1,171 @@
-/* First visit, before the plan or a chapter opens. */
-.gate { position: fixed; inset: 0; z-index: 100; overflow-y: auto; opacity: 1; transition: opacity 1.2s ease, visibility 0s; }
-.gate.gone { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s 1.2s; }
-.gate, .gate * { box-sizing: border-box; }
-.gate p { margin: 0; }
-.gate .choice { border: 0; min-width: 0; }
-.gate button { font: inherit; cursor: pointer; }
-/* ---------- The entry as a Swiss magazine page, on the same paper and ink as the plan ---------- */
+/* The first visit is a playbill. The forest and the title share the left half. */
 .gate {
-  --pp: #f2f0ec; --pi: #0b0b0b; --pg: #57554f; --g: 40px;
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto auto minmax(24px, 1fr) auto;
-  column-gap: 24px; row-gap: 32px; align-items: start; justify-content: stretch; align-content: stretch;
-  padding: calc(var(--g) + env(safe-area-inset-top)) var(--g) calc(var(--g) * 0.6 + env(safe-area-inset-bottom));
-  background: var(--pp); color: var(--pi); overflow-y: auto; font-family: var(--font);
+  --gate-title-size: clamp(26px, 2.7vw, 44px);
+  --gate-body-size: clamp(16px, 1.3vw, 20px);
+  --gate-note-size: clamp(14px, 1.05vw, 16px);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  font: 400 var(--gate-note-size)/1.4 var(--font);
+  color: var(--paper);
+  background: var(--ink);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
 }
-.gate-in { display: contents; }
-.gate-title {
-  grid-column: 1 / 13; grid-row: 5; align-self: end; margin: 0 0 0 -0.05em; padding: 0; background: none;
-  color: var(--pi); font-size: clamp(64px, 15.5vw, 300px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.78; white-space: nowrap; filter: none;
+.gate.gone { opacity: 0; visibility: hidden; }
+.gate, .gate * { box-sizing: border-box; }
+.gate .gate-in {
+  position: relative;
+  min-height: 100%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr auto 1fr;
+  column-gap: var(--grid-gap);
+  row-gap: clamp(24px, 5svh, 64px);
+  padding: calc(40px + env(safe-area-inset-top)) clamp(24px, 3vw, 48px) calc(24px + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
-.gate-line { grid-column: 1 / 4; grid-row: 2; padding-top: 8px; color: var(--pi); font-size: 15px; line-height: 21px; font-weight: 600; max-width: 26ch; }
-.gate .choice { grid-row: 2; display: block; padding: 0; margin: 0; }
-.gate .choice:nth-of-type(1) { grid-column: 5 / 13; }
-.gate .choice legend { float: left; width: 100%; padding: 8px 0; font-size: inherit; line-height: inherit; font-weight: 600; text-transform: none; color: var(--pi); }
-.gate .seg { clear: both; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--pi); border-left: 1px solid var(--pi); }
-.gate .seg input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.gate .seg label {
-  all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
-  min-height: 112px; padding: 10px 12px 12px; cursor: pointer; border-right: 1px solid var(--pi); border-bottom: 1px solid var(--pi);
-  font-family: var(--font); font-size: 22px; line-height: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--pi); background: var(--pp);
-  transition: background-color 0.2s ease, color 0.2s ease;
+.gate-plate {
+  grid-column: 3 / 7;
+  grid-row: 1 / -1;
+  max-height: 84svh;
+  align-self: center;
+  height: 100%;
 }
-.gate .seg label::before { content: ""; position: static; display: block; width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 0; background: none; box-shadow: none; transform: none; }
-.gate .seg label:hover { background: #e2dfd8; }
-.gate .seg input:checked + label { background: var(--pi); color: var(--pp); box-shadow: none; }
-.gate .seg input:checked + label::before { background: currentColor; box-shadow: none; }
-.gate .seg input:focus-visible + label { outline: 2px solid var(--pi); outline-offset: -7px; }
-.gate .seg input:checked:focus-visible + label { outline-color: var(--pp); }
-.gate .choice-note { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--pg); max-width: 34ch; }
-.gate-privacy { grid-column: 1 / 4; grid-row: 3; margin: 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); max-width: 30ch; }
-.gate-privacy a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; }
-.gate-privacy a:focus-visible { outline: 2px solid var(--pi); outline-offset: 2px; }
-.gate-go { grid-column: 5 / 13; grid-row: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
-.gate #go { font-family: var(--font); font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.02em; padding: 14px 40px; background: var(--pi); color: var(--pp); border: 1px solid var(--pi); border-radius: 0; }
-.gate #go:hover, .gate #go:focus-visible { background: var(--pp); color: var(--pi); }
-.gate #go:focus-visible { outline: 2px solid var(--pi); outline-offset: 3px; }
-.gate #go[aria-disabled="true"] { background: none; color: var(--pg); border: 1px dashed var(--pg); cursor: not-allowed; }
-.gate .go-hint { font-size: 13px; line-height: 18px; color: var(--pg); }
-/* The welcome sits on the first row of the entry grid, above the choices; the rest of the page moves down one row. */
-.gate-welcome { grid-column: 1 / 10; grid-row: 1; margin: 0; padding-top: 8px; max-width: 44ch;
-  color: var(--pi); font-size: clamp(20px, 1.9vw, 30px); line-height: 1.2; font-weight: 700; letter-spacing: -0.018em; }
-.gate-welcome p { margin: 0; font: inherit; color: inherit; max-width: none; }
-.gate-welcome p + p { margin-top: 0.5em; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 900px) {
-  .gate { --g: 16px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto; row-gap: 20px; align-content: start; }
-  .gate-welcome { grid-column: 1; grid-row: 2; font-size: 19px; line-height: 25px; }
-  .gate-title { grid-row: 1; grid-column: 1; font-size: 25vw; line-height: 0.8; white-space: normal; margin-bottom: 4px; }
-  .gate-line { grid-row: 3; grid-column: 1; max-width: none; }
-  .gate .choice:nth-of-type(1), .gate .choice:nth-of-type(2), .gate-go, .gate-privacy { grid-column: 1; grid-row: auto; }
-  .gate-privacy { max-width: none; }
-  .gate .seg label { min-height: 76px; font-size: 19px; line-height: 22px; gap: 16px; }
-  .gate #go { padding: 13px 32px; }
+.gate .gate-title {
+  grid-column: 1 / 3;
+  grid-row: 1 / -1;
+  align-self: end;
+  margin: 0 0 -0.02em -0.1em;
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-size: min(calc((100dvh - 110px) / 3.9), 20vw);
+  line-height: 0.78;
+  font-weight: 800;
+  font-variation-settings: "opsz" 32;
+  letter-spacing: -0.055em;
+  color: var(--paper);
+  pointer-events: auto;
+  cursor: default;
 }
 
-/* Gate: a quiet way to read instead of walk, and a contact line under everything. */
-.gate .gate-text { font-size: 13px; line-height: 18px; color: var(--pi); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
-.gate .gate-contact { flex: 1 0 100%; margin: 12px 0 0; padding-top: 8px; font-size: 13px; line-height: 18px; color: var(--pg); }
-.gate .gate-contact a { color: var(--pi); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 6px 0; }
-.gate .gate-text:focus-visible, .gate .gate-contact a:focus-visible { outline: 2px solid var(--pi); outline-offset: 2px; }
-/* Gate: each option's description sits under its button, on the same two columns. */
-.gate .seg-notes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0; margin-top: 10px; }
-.gate .seg-notes p { margin: 0; padding-right: 16px; font-size: 13px; line-height: 18px; color: var(--pg); }
+.gate :is(.gate-welcome, .choice, .gate-foot) {
+  grid-column: 7 / -1;
+  min-width: 0;
+  width: 100%;
+  max-width: 48rem;
+  pointer-events: auto;
+}
+.gate .gate-welcome { grid-row: 1; align-self: center; }
+.gate .gate-line, .gate .seg b {
+  font-size: var(--gate-title-size);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.gate .gate-line { max-width: 26ch; text-wrap: balance; }
+.gate .gate-about {
+  max-width: 53ch;
+  margin: 1em 0 0;
+  font-size: var(--gate-body-size);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
 
-/* A visit that has already chosen: the walk's gate only shows the scene loading. */
+.gate .choice { grid-row: 2; border: 0; margin: 0; padding: 0; }
+.gate .choice legend { padding: 0; margin: 0 0 8px; color: var(--silver); }
+.gate .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.gate .seg button {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 1.6vw, 28px);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.gate .seg b { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; }
+.gate .seg svg { width: 1.15em; height: 1em; stroke: currentColor; stroke-width: 2; }
+.gate .seg span { max-width: 30ch; text-wrap: pretty; }
+.gate .seg button:is(:hover, :focus-visible) { background: var(--silver); }
+.gate .seg button:active { background: var(--tint-act2); }
+.gate :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gate .seg button:focus-visible { outline-offset: -6px; }
+.gate a { color: var(--paper); text-decoration: underline; text-underline-offset: 0.2em; }
+.gate a:hover { text-decoration-thickness: 2px; }
+.gate .gate-skip { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
+.gate .gate-foot {
+  grid-row: 3;
+  align-self: end;
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid rgba(var(--paper-rgb), 0.3);
+  padding-top: 16px;
+  color: var(--silver);
+  text-wrap: pretty;
+}
+.gate .gate-foot p, .gate .gate-line { margin: 0; }
+@media (min-width: 781px) and (max-height: 700px) {
+  .gate .gate-in { padding-top: calc(20px + env(safe-area-inset-top)); row-gap: 20px; }
+  .gate .gate-title { align-self: start; }
+}
 
+/* On phones the plate separates the introduction from the two doors. */
+@media (max-width: 780px), (orientation: portrait) and (max-width: 900px) {
+  .gate {
+    --gate-title-size: clamp(20px, 5.7vw, 28px);
+    --gate-body-size: 16px;
+    --gate-note-size: 14px;
+  }
+  .gate .gate-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    padding: calc(20px + env(safe-area-inset-top)) clamp(14px, 5vw, 32px) calc(24px + env(safe-area-inset-bottom));
+    row-gap: 16px;
+  }
+  .gate .gate-title {
+    grid-area: 1 / 1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    margin: 0 0 0 -0.04em;
+    font-size: min(17vw, 88px);
+    line-height: 0.9;
+  }
+  .gate .gate-welcome { display: contents; }
+  .gate .gate-line { grid-area: 2 / 1; }
+  .gate-plate { grid-area: 3 / 1; min-height: min(49vw, 24svh); }
+  .gate .choice { grid-area: 4 / 1; }
+  .gate .seg button { padding: 12px; gap: 10px; }
+  .gate .gate-about { grid-area: 5 / 1; margin: 0; }
+  .gate .gate-foot { grid-area: 6 / 1; }
+}
+@media (max-width: 350px) {
+  .gate .gate-in { row-gap: 12px; }
+  .gate .seg button { padding: 10px; }
+}
+@media (max-width: 310px) {
+  .gate .seg { grid-template-columns: 1fr; }
+  .gate .gate-foot { overflow-wrap: anywhere; }
+}
+@media (max-width: 780px) and (max-height: 500px) and (orientation: landscape) {
+  .gate .gate-in { padding-top: calc(12px + env(safe-area-inset-top)); row-gap: 10px; }
+  .gate .gate-title { font-size: 42px; }
+  .gate .gate-line { max-width: none; }
+  .gate { --gate-title-size: 20px; }
+  .gate .choice { grid-row: 3; }
+  .gate-plate { grid-row: 4; min-height: 40svh; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .gate, .gate.gone { transition-duration: 0.01s; }
-  .gate .seg label { transition: none; }
+  .gate .seg button { transition: none; }
 }

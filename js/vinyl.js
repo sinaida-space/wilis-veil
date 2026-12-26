@@ -39,15 +39,15 @@ function label(g, r, art) {
   g.save();
   // Draw on a fixed grid so that the type and the portrait have one scale.
   g.scale(r / 300, r / 300);
-  const ink = '#ffeac2';
+  const ink = '#f1f7fd';
   ring(g, 303, '#080708', 0);
   ring(g, 300, gradient(g.createLinearGradient(-230, -245, 180, 240), [
-    [0, '#f14b2d'], [.35, '#d92b1d'], [.76, '#b51613'], [1, '#921210']
+    [0, '#425d78'], [.35, '#344f6d'], [.76, '#243e5c'], [1, '#172d45']
   ]), 0);
-  ring(g, 291, '#ffb080', 1.7);
-  ring(g, 285, 'rgba(255,215,155,.75)', 1);
+  ring(g, 291, '#bad1e6', 1.7);
+  ring(g, 285, 'rgba(217,232,247,.75)', 1);
   ring(g, 238, ink, 1.6);
-  ring(g, 234, 'rgba(255,212,169,.78)', 1);
+  ring(g, 234, 'rgba(216,229,244,.78)', 1);
   g.fillStyle = ink;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -113,9 +113,9 @@ function label(g, r, art) {
     ring(g, 7, ink, 0);
     g.restore();
   }
-  ring(g, 59, 'rgba(69,6,0,.28)', 3);
-  ring(g, 62, 'rgba(255,191,126,.36)', 2);
-  ring(g, 21, '#210f0b', 0);
+  ring(g, 59, 'rgba(14,26,46,.28)', 3);
+  ring(g, 62, 'rgba(192,212,232,.36)', 2);
+  ring(g, 21, '#0b1521', 0);
   g.restore();
 }
 
@@ -190,10 +190,10 @@ export function reflectVinyl(g, R, platter, band, count) {
 // A stationary bearing and the rolled metal lip under the record.
 export function metal(g, R, platter) {
   const surface = g.createConicGradient ? gradient(g.createConicGradient(.25, 0, 0), [
-    [0, '#282a2d'], [.116, '#807971'], [.131, '#f5eadc'], [.182, '#766f6d'],
+    [0, '#282a2d'], [.116, '#717e8b'], [.131, '#eaf3fb'], [.182, '#68717a'],
     [.24, '#393939'], [.29, '#141619'], [.4, '#a3a5a9'], [.431, '#f0f3f5'],
-    [.47, '#656a70'], [.53, '#15171a'], [.63, '#807d78'], [.724, '#191c20'],
-    [.78, '#626970'], [.83, '#dae1eb'], [.85, '#f4f3ea'], [.93, '#464a4e'], [1, '#282a2d']
+    [.47, '#656a70'], [.53, '#15171a'], [.63, '#78838f'], [.724, '#191c20'],
+    [.78, '#626970'], [.83, '#dae1eb'], [.85, '#edf4fb'], [.93, '#464a4e'], [1, '#282a2d']
   ]) : '#65686c';
   ring(g, R * (platter - .005), surface, R * .01);
   ring(g, R * (platter - .011), '#070809', R * .004);
@@ -202,6 +202,6 @@ export function metal(g, R, platter) {
   const s = .021 * R;
   ring(g, s, surface, 0);
   ring(g, s * .8, gradient(g.createLinearGradient(-s, -s, s, s), [
-    [0, '#535258'], [.29, '#fffffa'], [.69, '#a09f9e'], [1, '#111113']
+    [0, '#535258'], [.29, '#f6faff'], [.69, '#a09f9e'], [1, '#111113']
   ]), 0);
 }

@@ -56,7 +56,7 @@
     document.head.appendChild(link);
   }
   const hide = document.createElement('style');
-  hide.textContent = '.wv-gating body > :not(.gate) { visibility: hidden !important; } .gate.gate-veil { background: #000000; color: #cfccc5; }';
+  hide.textContent = '.wv-gating body > :not(.gate) { visibility: hidden !important; } .gate.gate-veil { background: #000000; color: var(--paper, #e3edf7); }';
   document.head.appendChild(hide);
 
   const MARKUP = `
@@ -70,8 +70,8 @@
     <fieldset class="choice">
       <legend>Mode</legend>
       <div class="seg">
-        <button type="button" id="sound-on" value="on"><b>Sound</b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></button>
-        <button type="button" id="sound-off" value="off"><b>Silence</b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></button>
+        <button type="button" id="sound-on" value="on"><b>Sound<svg aria-hidden="true" focusable="false" viewBox="0 0 36 32"><path d="M2 14v4 M6 10v12 M10 4v24 M14 8v16 M18 12v8 M22 6v20 M26 10v12 M30 13v6 M34 14v4"/></svg></b><span>Live 1841&nbsp;motifs &amp;&nbsp;hall. Mute anytime in&nbsp;header.</span></button>
+        <button type="button" id="sound-off" value="off"><b>Silence<svg aria-hidden="true" focusable="false" viewBox="0 0 36 32"><path d="M1 16h34"/></svg></b><span>Quiet reading. Turn sound on&nbsp;anytime in&nbsp;header.</span></button>
       </div>
       <a class="gate-skip" href="text.html">Skip the&nbsp;experience: read the&nbsp;text version&nbsp;→</a>
     </fieldset>

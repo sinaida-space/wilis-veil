@@ -255,6 +255,37 @@ check('llms.txt and sitemap.xml resolve', (() => {
   return problems;
 })());
 
+// Extensionless addresses redirect permanently to their .html pages (Cloudflare Workers Static Assets _redirects).
+check('_redirects matches sitemap.xml', (() => {
+  if (!existsSync(path('_redirects'))) return ['missing _redirects'];
+  const problems = [];
+  const sm = read('sitemap.xml');
+  const expected = new Set(
+    [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)]
+      .map((m) => new URL(m[1].trim()).pathname)
+      .filter((p) => p !== '/' && /\.html$/i.test(p))
+      .map((p) => `${p.slice(0, -5)} ${p} 301`)
+  );
+  const seen = new Set();
+  for (const raw of read('_redirects').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const parts = line.split(/\s+/);
+    const normLine = parts.join(' ');
+    if (parts.length !== 3 || parts[2] !== '301' || `${parts[0]}.html` !== parts[1]) {
+      problems.push(`_redirects: unexpected rule "${line}"`);
+      continue;
+    }
+    if (seen.has(normLine)) problems.push(`_redirects: duplicate rule "${normLine}"`);
+    seen.add(normLine);
+    if (!expected.has(normLine)) problems.push(`_redirects: extra rule not in sitemap.xml: "${normLine}"`);
+  }
+  for (const rule of expected) {
+    if (!seen.has(rule)) problems.push(`_redirects: missing rule "${rule}"`);
+  }
+  return problems;
+})());
+
 // Every CSS file has balanced braces outside comments and quoted strings.
 check('CSS brace balance', styles.flatMap((f) => {
   const s = read(f);

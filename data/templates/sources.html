@@ -27,26 +27,26 @@
 <link rel="stylesheet" href="css/main.css">
 <style>
 .doc .lic { display: block; margin-top: 4px; font-size: 14px; line-height: 22px; color: var(--silver); }
-.doc .lic b { font-weight: 700; color: #dedbd5; }
+.doc .lic b { font-weight: 700; color: var(--night-text); }
 .doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
 .doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
 .doc p.note { color: var(--silver); font-size: 16px; }
 .doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
-.src-guide-note { margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 2); border: 1px solid rgba(207, 204, 197, 0.24); max-width: 62ch; background: rgba(255, 255, 255, 0.025); }
+.src-guide-note { margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 2); border: 1px solid rgba(var(--paper-rgb), 0.24); max-width: 62ch; background: rgba(255, 255, 255, 0.025); }
 .src-guide-note p { font-size: 16px; line-height: 24px; margin: 0 0 calc(var(--bl) * 1.25); }
 .src-guide-note p:last-child { margin-bottom: 0; }
 .src-legend { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: calc(var(--bl) * 1.5) 0 0; padding: 0; list-style: none; }
 .src-legend li { margin: 0; font-size: 13px; line-height: 20px; color: var(--silver); }
-.src-tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; margin-right: 6px; border: 1px solid rgba(207, 204, 197, 0.35); color: #dedbd5; vertical-align: 1px; }
-.src-tag--primary { border-color: rgba(214, 195, 146, 0.65); color: #ebd9a8; }
+.src-tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; margin-right: 6px; border: 1px solid rgba(var(--paper-rgb), 0.35); color: var(--night-text); vertical-align: 1px; }
+.src-tag--primary { border-color: rgba(206, 220, 234, 0.65); color: #e3edf7; }
 .src-tag--scholarly { border-color: rgba(154, 186, 219, 0.6); color: #b9d5f2; }
 .src-tag--institutional { border-color: rgba(169, 201, 173, 0.55); color: #c4e2c8; }
-.src-tag--review { border-color: rgba(207, 173, 189, 0.55); color: #e5c3d3; }
+.src-tag--review { border-color: rgba(173, 182, 204, 0.55); color: #ced9ea; }
 .src-tag--interpretation { border-color: rgba(196, 176, 214, 0.55); color: #d9c7ea; }
-.src-tag--partial { border-color: rgba(219, 176, 134, 0.65); color: #f0cba4; }
+.src-tag--partial { border-color: rgba(139, 157, 177, 0.65); color: #b6c4d2; }
 .doc-main [id] { scroll-margin-block-start: calc(var(--wv-top-h, 52px) + 16px); }
 .doc-main li:target { box-shadow: -2px 0 var(--tint-act1); padding-left: 12px; list-style: none; }
 .doc-main :is(select, input) { font: inherit; color: var(--paper); background: var(--ink); width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--grey); }
@@ -128,7 +128,7 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html" aria-current="page">Sources</a></p>
     </footer>
@@ -325,12 +325,12 @@
     <li>Moynet, J.-P. (1888). <em>L’envers du&nbsp;théâtre: machines et&nbsp;décorations</em>. Hachette. Copy of&nbsp;the&nbsp;University of&nbsp;Toronto, Robarts Library, Internet Archive. <a href="https://archive.org/details/lenversdutht00moynuoft" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public&nbsp;domain (author died 70+&nbsp;years ago; faithful&nbsp;scan). The Internet Archive record is&nbsp;marked not in&nbsp;copyright.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1720-1822-paris-opera">Backstage, 1720–⁠1822</a>, <a href="walk.html#backstage/1846-paris-opera">Backstage, 1846</a>, <a href="walk.html#backstage/1875-eight-in-the-morning">Backstage, 1875</a>, <a href="walk.html#backstage/1875-under-the-stage">Backstage, 1875</a>, <a href="walk.html#backstage/1875-weather-by-hand">Backstage, 1875</a>.</span></li>
     <li>Moynet, M.&nbsp;J. (1875). <em>L’envers du&nbsp;théâtre: machines et&nbsp;décorations</em>. Hachette. Copy of&nbsp;the&nbsp;Hamilton Public Library, Internet Archive. <a href="https://archive.org/details/lenversdutheatre0000mjmo" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain by&nbsp;age. Facts and&nbsp;short quotes, our translations.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1875-eight-in-the-morning">Backstage, 1875</a>, <a href="walk.html#backstage/1875-under-the-stage">Backstage, 1875</a>, <a href="walk.html#backstage/1875-in-the-flies">Backstage, 1875</a>, <a href="walk.html#backstage/1875-weather-by-hand">Backstage, 1875</a>.</span></li>
     <li><em>Architectonographie des&nbsp;théâtres, 2e&nbsp;série: théâtres construits depuis 1820, détails et&nbsp;machines théâtrales</em> (1840). L.&nbsp;Mathias. Copy of&nbsp;the&nbsp;Getty Research Institute, Internet Archive. <a href="https://archive.org/details/architectonograp01donn" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> Public domain by&nbsp;age. Facts and&nbsp;a&nbsp;short quote, our translation.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1840-the-flies-of-the-salle-le-peletier">Backstage, 1840</a>.</span></li>
-    <li>Penzel, F. (1978). <em>Theatre lighting before electricity</em>. Wesleyan University Press. Open access on&nbsp;Project MUSE. <a href="https://doi.org/10.1353/book.77792" rel="noopener">doi.org&nbsp;↗</a><span class="lic"><b>Licence:</b> <em>Theatre Lighting Before Electricity</em>, by&nbsp;Frederick Penzel, is&nbsp;licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="noopener">CC&nbsp;BY-NC&nbsp;4.0</a>. Project MUSE also lists CC&nbsp;BY&nbsp;4.0; the&nbsp;stricter licence, printed in&nbsp;the&nbsp;book itself, applies here. Facts and&nbsp;short quotes only, with no&nbsp;change of&nbsp;meaning; none of&nbsp;its pictures is&nbsp;used.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1822-paris-opera">Backstage, 1822</a>, <a href="walk.html#backstage/1837-limelight">Backstage, 1837</a>, <a href="walk.html#backstage/1846-paris-opera">Backstage, 1846</a>, <a href="walk.html#backstage/1861-the-old-paris-opera">Backstage, 1861</a>, <a href="walk.html#backstage/1875-the-new-paris-opera">Backstage, 1875</a>.</span></li>
   </ul>
   <h3>Books and&nbsp;articles in&nbsp;copyright</h3>
   <ul class="src">
-    <li>McCandless, S. (1947). <em>A method of&nbsp;lighting the&nbsp;stage</em> (3rd&nbsp;ed.; first published 1932). Theatre Arts. Copy of&nbsp;the&nbsp;University of&nbsp;Alberta Libraries, Internet Archive. <a href="https://archive.org/details/methodoflighting00mcca" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1932-stanley-mccandless">Backstage, 1932</a>.</span></li>
+    <li>McCandless, S. (1947). <em>A method of&nbsp;lighting the&nbsp;stage</em> (3rd&nbsp;ed.; first published 1932). Theatre Arts. Copy of&nbsp;the&nbsp;University of&nbsp;Alberta Libraries, Internet Archive. <a href="https://archive.org/details/methodoflighting00mcca" rel="noopener">archive.org&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Facts only, retold in&nbsp;my&nbsp;own words, with credit. No&nbsp;text or&nbsp;pictures from the&nbsp;book are used.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1932-stanley-mccandless">Backstage, 1932</a>.</span></li>
     <li>Palmer, S. (2015). A “choréographie” of&nbsp;light and&nbsp;space: Adolphe Appia and&nbsp;the&nbsp;first scenographic turn. <em>Theatre and&nbsp;Performance Design</em>, 1(1–⁠2), 31–⁠47. Accepted manuscript, White Rose Research Online. <a href="https://eprints.whiterose.ac.uk/id/eprint/86263/" rel="noopener">eprints.whiterose.ac.uk&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1837-limelight">Backstage, 1837</a>.</span></li>
+    <li>Penzel, F. (1978). <em>Theatre lighting before electricity</em>. Wesleyan University Press. Open access on&nbsp;Project MUSE. <a href="https://doi.org/10.1353/book.77792" rel="noopener">doi.org&nbsp;↗</a><span class="lic"><b>Licence:</b> In&nbsp;copyright. Facts only, retold in&nbsp;my&nbsp;own words, with credit. No&nbsp;text or&nbsp;pictures from the&nbsp;book are used.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1822-paris-opera">Backstage, 1822</a>, <a href="walk.html#backstage/1837-limelight">Backstage, 1837</a>, <a href="walk.html#backstage/1846-paris-opera">Backstage, 1846</a>, <a href="walk.html#backstage/1861-the-old-paris-opera">Backstage, 1861</a>, <a href="walk.html#backstage/1875-the-new-paris-opera">Backstage, 1875</a>.</span></li>
     <li>Sérié, P. (n.d.). A total work of&nbsp;art? The visual element in&nbsp;Robert le&nbsp;Diable. Palazzetto Bru Zane, Bru Zane Mediabase. <a href="https://bruzanemediabase.com/sites/default/files/2024-01/robert_le_diable_serie_en.pdf" rel="noopener">bruzanemediabase.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1831-robert-le-diable-paris-opera">Backstage, 1831</a>.</span></li>
     <li>Skelton, T. (1955, November). Handbook of&nbsp;dance stagecraft, part&nbsp;II: Lighting. <em>Dance Magazine</em>. Hosted by&nbsp;the&nbsp;University of&nbsp;Minnesota Duluth. <a href="https://www.d.umn.edu/~mharvey/handbook5511.html" rel="noopener">d.umn.edu&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1955-tom-skelton-dance-magazine">Backstage, 1955</a>.</span></li>
     <li>Dufford, S., &amp;&nbsp;the&nbsp;editors of&nbsp;Encyclopaedia Britannica. (n.d.). Stagecraft: Electrification. In&nbsp;<em>Encyclopaedia Britannica</em>. Retrieved 24&nbsp;November 2026. <a href="https://www.britannica.com/art/stagecraft/Electrification" rel="noopener">britannica.com&nbsp;↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/1846-paris-opera">Backstage, 1846</a>, <a href="walk.html#backstage/1879-1886-paris-opera">Backstage, 1879–⁠1886</a>.</span></li>
@@ -752,7 +752,7 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.26.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.26.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>

@@ -83,7 +83,7 @@ for (const name of exhibitions) {
   // here and keep the interactive builder's URL for readers who want the fold-out.
   const exhibition = name === 'evening'
     ? '<h1>Your evening with Giselle</h1>' + source.slice(source.indexOf('<section class="ev-before"'), source.indexOf('<section id="programme"'))
-      .replace(/<a class="ev-link" href="#programme">.*?<\/a>/, '<a href="evening.html#programme">Make a programme online ↗</a>') +
+      .replace(/<a class="ev-link" href="#programme">.*?<\/a>/, '<a href="evening.html#programme">Print the cards online ↗</a>') +
       source.slice(source.indexOf('<section class="ev-after"'))
     : source;
   const body = exhibition

@@ -217,7 +217,7 @@ void main() {
   float edge = mix(0.32, 0.10, vMorph);
   float circle = 1.0 - smoothstep(edge, 0.5, d);
 
-  vec3 paper = vec3(0.812, 0.800, 0.773);
+  vec3 paper = vec3(227.0, 237.0, 247.0) / 255.0;
   vec3 col = mix(vCol, paper * 0.88, vMorph);
   float a = circle * vAlpha;
   fragColor = vec4(col * a, a);

@@ -32,7 +32,7 @@
 :root { --font: "Inter Text", system-ui, sans-serif; }
 .doc h3 { font-size: 22px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
 .doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li { font-size: 18px; line-height: 29px; color: #dedbd5; margin-bottom: calc(var(--bl) * 1); }
+.doc li { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
 .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
 .doc p.note { color: var(--silver); font-size: 16px; }
@@ -41,7 +41,7 @@
 /* Text version: wider measure for reading, skip links, contents, print */
 .doc-main.txt { max-width: 46rem; overflow-wrap: anywhere; padding-top: calc(var(--bl) * 6); }
 .doc .txt-ref { color: var(--silver); font-size: 15px; }
-.doc h2.sec { font-size: 28px; line-height: 34px; margin-top: calc(var(--bl) * 9); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(207, 204, 197, 0.4); }
+.doc h2.sec { font-size: 28px; line-height: 34px; margin-top: calc(var(--bl) * 9); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(var(--paper-rgb), 0.4); }
 .doc h4 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--silver); margin: calc(var(--bl) * 2.5) 0 calc(var(--bl) * 0.5); }
 .doc h5 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 0.5); }
 /* Allow space for the site bar and, on narrow screens, the return link. */
@@ -58,7 +58,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
 .doc blockquote p { margin-bottom: calc(var(--bl) * 1); }
 .doc dl { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
 .doc dt { font-weight: 700; font-size: 16px; line-height: 25px; margin-top: calc(var(--bl) * 1.5); }
-.doc dd { margin: 0; font-size: 18px; line-height: 29px; color: #dedbd5; }
+.doc dd { margin: 0; font-size: 18px; line-height: 29px; color: var(--night-text); }
 .doc figure { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
 .doc figure img { display: block; max-width: min(100%, 360px); height: auto; }
 .doc figcaption { font-size: 14px; line-height: 22px; color: var(--silver); margin-top: 6px; }
@@ -66,7 +66,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
 .doc .toc h2 { font-size: 18px; line-height: 29px; color: var(--silver); margin: 0 0 12px; }
 .doc .toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .toc li { margin: 0; font-size: 16px; line-height: 23px; }
-.toc > ol > li { position: relative; border-top: 1px solid rgba(207, 204, 197, 0.22); }
+.toc > ol > li { position: relative; border-top: 1px solid rgba(var(--paper-rgb), 0.22); }
 .toc a { display: block; padding: 10px 0; text-decoration: none; }
 .toc a:hover, .toc a:focus-visible, .toc a[aria-current] { text-decoration: underline; }
 .toc a[aria-current] { font-weight: 700; }
@@ -149,7 +149,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>26.12.26.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -173,7 +173,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>26.12.26.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>26.12.26.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>
