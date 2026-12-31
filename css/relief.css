@@ -4,7 +4,7 @@
   [data-relief].has-relief > :is(img,svg) { opacity: 0; }
   [data-relief]:not(.sb-inside).has-relief { touch-action: pan-y pinch-zoom; }
   .sb-inside > .wv-relief { mix-blend-mode: screen; pointer-events: none; }
-  .pv-cover [data-relief].has-relief, .ev-opening [data-relief].has-relief { mask-image: none; }
+  .pv-cover [data-relief].has-relief { mask-image: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-relief]:not(.sb-inside).has-relief { cursor: grab; }

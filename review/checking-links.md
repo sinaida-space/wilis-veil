@@ -21,7 +21,7 @@ The [snapshot](link-audit.csv) began with the [24 December 2026 review](research
 
 ## Audit of 24 December 2026
 
-The expanded site has 524 inventoried addresses. Each has a record in the [snapshot](link-audit.csv). The offline audit confirms that the sites listed in the snapshot match the links in the guide and that the exports describe the same 131 works as the reading list.
+The expanded site has 523 inventoried addresses. Each has a record in the [snapshot](link-audit.csv). The offline audit confirms that the sites listed in the snapshot match the links in the guide and that the exports describe the same 131 works as the reading list.
 
 A separate live publication run found 68 registered DOIs across the catalogue and other references, including 66 Crossref and two DataCite records. This tests identifiers and publication metadata. It cannot certify an interpretation of a source.
 

@@ -4,7 +4,7 @@
 
 ## Routes through the guide
 
-- On the home page, **First ballet?** leads to [the five-minute spoiler-free visit](../data/exhibitions/evening.html#before). The last scene offers the [Atlas of endings](../walk.html#essay-atlas) and [character comparisons](../through-the-veil.html).
+- On the home page, **First ballet?** leads to [Ballet 101](../ballet-101.html). The last scene offers the [Atlas of endings](../walk.html#essay-atlas) and [character comparisons](../through-the-veil.html).
 - [Versions](../js/studies.js) holds the studies of [Akram Khan](../js/khan-study.js), [Johan Inger](../js/inger-study.js), [Ek, Dance Theatre of Harlem and Masilo](../js/contemporary-study.js) and [seven other retellings](../js/rare-stages.js). Production cards lead into related passages. Follow [Hilarion](../js/khan-study.js) from Khan’s recollection back to the [2016 production](../js/versions.js).
 - [The Giselles](../js/rehearsal.js) brings published interviews into the dancers’ history. The [text edition](../js/text-build.js) shares each section’s title, text and fragment identifier. Old illustrated bookmarks go to the corresponding passage.
 - The [Gramophone](../gramophone.html) pairs the grooves with the list of themes. Selecting a groove focuses its title. The illustrated centre label opens a [public-domain print of Grisi](../data/templates/sources.html#img-aud-grisi). A separate button makes the same action available by keyboard.
@@ -22,7 +22,7 @@ Inger’s Paris production is [announced for June 2027](https://www.operadeparis
 
 ## What the external checks establish
 
-The [link audit](link-audit.csv) lists 524 addresses across root HTML, script literals and the rights register. They represent 516 destinations after removing fragments and trailing slashes. The exhibitions added ten addresses to the existing inventory. Nine of those ten returned HTTP 200. The UFJF thesis timed out from the test host. The indexed university PDF and its catalogue record support the citation, with direct access still unconfirmed.
+The [link audit](link-audit.csv) lists 523 addresses across root HTML, script literals and the rights register. They represent 515 destinations after removing fragments and trailing slashes. The exhibitions added ten addresses to the existing inventory. Nine of those ten returned HTTP 200. The UFJF thesis timed out from the test host. The indexed university PDF and its catalogue record support the citation, with direct access still unconfirmed.
 
 The Khan revision added eight addresses. Seven returned 200 directly. The Dhaka Tribune article was readable through the web index, while a direct request received a browser challenge. Its account of the survivors’ press conference was checked against the text of the report. An older short link was also replaced with the full address of [Dina M. Siddiqi’s analysis](https://www.economicsobservatory.com/whats-happening-in-bangladeshs-garment-industry). Both addresses presented a browser challenge on this run. The indexed article confirms that Siddiqi disputes the figure she quotes for women’s share of garment work.
 

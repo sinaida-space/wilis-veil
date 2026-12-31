@@ -113,7 +113,7 @@ check('each projected print uses its own registered, full-size Marigold map', ((
 const { journeys } = await import('../js/journeys.js');
 const search = JSON.parse(read('js/search-index.json'));
 check('guide visits, search and bookmarks use known destinations', [
-  ...journeys.flatMap((j,i) => j.steps.reduce((n, step) => n + step[3], 0) === [5,15,30,60][i] ? [] : ['Check duration of ' + j.title]),
+  ...journeys.flatMap((j,i) => j.steps.reduce((n, step) => n + step[3], 0) === [15,30,60][i] ? [] : ['Check duration of ' + j.title]),
   ...[...search.map(row => row.href), ...journeys.flatMap(j => j.steps.map(step => step[0]))].flatMap(href => {
     const [page, anchor] = href.split('#');
     return ids.has(page) && (!anchor || ids.get(page).has(anchor)) ? [] : ['Check guide destination ' + href];

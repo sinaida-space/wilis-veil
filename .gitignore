@@ -9,7 +9,6 @@ tools/qa/playwright-report/
 /downloads/giselle.ris
 /js/search-index.json
 # Pages built from data/exhibitions/ and data/templates/.
-/evening.html
 /gestures.html
 /wilis.html
 /scorebook.html
@@ -22,4 +21,3 @@ tools/qa/playwright-report/
 /giselles.html
 /sources.html
 /js/scene-citations.js
-!assets/cards/evening-cards.pdf

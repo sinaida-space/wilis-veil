@@ -2,7 +2,7 @@
 .guide-open { display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-width: 32px; min-height: 40px; font-size: 15px; font-weight: 500; color: var(--paper); white-space: nowrap; }
 .guide-open svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.65; }
 .gx-top > .guide-open { grid-column: 5 / 9; justify-self: center; }
-.guide-open:hover, .guide-open.mg-safe { color: #e3edf7; }
+.guide-open:hover { color: #e3edf7; }
 .nv-bar { box-shadow: inset 0 -1px var(--stage-light, transparent); transition: box-shadow 1.6s ease; }
 .nv-here i { background-color: var(--stage-light,var(--t)); transition: background-color 1.6s ease; }
 @media (max-width: 1000px) {
@@ -81,8 +81,8 @@
 .mg-paper { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 10px var(--pad) 36px; }
 .mg-paper:focus { outline: none; }
 #my-guide .mg-note, #my-guide .mg-end { color: var(--faint); font-size: 14px; margin: 16px 0; }
-#my-guide .mg-end, .mg-current > div, .mg-actions { display: flex; gap: 4px 20px; align-items: center; flex-wrap: wrap; font-size: 14px; }
-.mg-end a, .mg-current button, .mg-actions button, #my-guide article a { text-decoration: underline; text-underline-offset: .25em; padding-block: 8px; }
+#my-guide .mg-end, .mg-current > div { display: flex; gap: 4px 20px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.mg-end a, .mg-current button, #my-guide article a { text-decoration: underline; text-underline-offset: .25em; padding-block: 8px; }
 .mg-current { padding: 6px 0; border-bottom: 1px solid var(--hair); }
 #mg-citation { display: block; padding-block: 6px 12px; }
 #mg-citation[hidden] { display: none; }

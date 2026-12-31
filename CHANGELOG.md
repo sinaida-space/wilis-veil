@@ -2,6 +2,13 @@
 
 All notable changes to *Wili’s Veil* are documented here. Release versions follow `YY.MM.DD.NN` (see `version.json`).
 
+## 26.12.31.01 — 2026-12-31
+
+- Removed *Your evening with Giselle* with its printable cards, the five-minute visit and the spoiler-free mode of My guide.
+- **First ballet?** on the home page now opens Ballet 101.
+- Corrected the layout of the links under the contents of Orchestra pit and Auditorium.
+- Kept the theatre drawing clear of the text in Ballet 101, Orchestra pit, Auditorium, The Giselles and From the other side. Added space in the acts, Versions and the gramophone.
+
 ## 26.12.26.02 — 2026-12-26
 
 - Replaced the programme in *Your evening with Giselle* with twelve cards to print and fill in by hand, one for each moment of an evening at the ballet.

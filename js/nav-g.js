@@ -210,7 +210,7 @@ for (const sheet of [menu, el]) sheet.addEventListener('keydown', (e) => {
 // ---------- Sound: unified shell master audio, 3D corridor behind the wall, and persistent Gramophone player ----------
 const volEl = $('.gx-vol');
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
-const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy|evening|wilis|scorebook)\.html$/i;
+const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy|wilis|scorebook)\.html$/i;
 let ovRef = null, frameRef = null, soundStarted = false, soundLoading = false;
 
 // visibility:hidden on a frame leaves its animation callbacks running.
@@ -388,7 +388,6 @@ addEventListener('storage', (e) => {
 
 const guide = createGuide({ pageFrame, go: h => frame.go(h), onPlan: () => ov.isOpen, menu });
 const { ov, frame } = setup({
-  allow: guide.allow,
   onClose: () => { syncCover(); placeSound(); },
   onPage: (w, path) => { here = w; paint(); guide.visit(w, path); },
   // the chapter prints load once the plan and its names are up, not alongside them

@@ -3,7 +3,6 @@ import { relief } from './relief.js';
 
 const windows = {
   vendanges: { edge: .78, isolate: [.015,.114] },
-  duet: { edge: .82, isolate: [.738,.82] },
   grave: { edge: .69, isolate: [.18,.315] },
   willy: { edge: .49, tint: [.88,.93,1] },
   glade: { ratio: 1, detail: [.51,.5,.61], edge: 0, tint: [1,.73,.4] },

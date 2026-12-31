@@ -1,5 +1,5 @@
 // My guide belongs to the shell. Only internal paths and public labels may be remembered.
-// Nothing typed into the programme, the search field or the walk is read here.
+// Nothing typed into the search field or the walk is read here.
 import { CHAPTERS } from './nav-map.js';
 import { editions } from './editions.js';
 import { menuTarget } from './menu-history.js';
@@ -7,8 +7,8 @@ import { journeys } from './journeys.js';
 
 const key = 'wv-places';
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const valid = h => typeof h === 'string' && /^[a-z0-9-]+\.html(#[\w/-]+)?$/.test(h);
-const safe = h => /^evening\.html(?:#(?:before|programme|ev-preview|after))?$/.test(h);
+// Bookmarks may outlive a page: a saved address of the retired evening page is dropped.
+const valid = h => typeof h === 'string' && /^(?!evening\.)[a-z0-9-]+\.html(#[\w/-]+)?$/.test(h);
 const clean = s => s.replace(/\s+/g, ' ').trim().slice(0, 130);
 const remembered = () => {
   try { return localStorage.getItem('wv-no-remember') !== '1'; } catch { return false; }
@@ -37,7 +37,7 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
   const field = box.querySelector('input'), paper = box.querySelector('.mg-paper');
   const output = box.querySelector('.mg-content'), status = box.querySelector('[role=status]');
   const openers = document.querySelectorAll('.guide-open');
-  let state = restore(), current = null, page = null, panel = 'visits', request = 0, protect = false, pending = '';
+  let state = restore(), current = null, page = null, panel = 'visits', request = 0;
   let durable = remembered(), results = [], limit = 12;
   function persist() {
     durable = remembered();
@@ -57,8 +57,6 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
   };
   function visit(where, path) {
     if (!valid(path)) return;
-    if (!safe(path)) setSafe(false);
-    else if (!page && path === 'evening.html#before') setSafe(true);
     const label = where?.item?.t || where?.label || path.split('.')[0];
     const hash = path.split('#')[1];
     page = { href:path, t: label };
@@ -98,29 +96,13 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
     return { href:base + '#' + pick.id, t:title ? page.t + ' · ' + title : page.t };
   }
 
-  function setSafe(value) {
-    protect = value;
-    openers.forEach(b => {
-      b.classList.toggle('mg-safe', value);
-      b.querySelector('span').textContent = value ? 'Before the show' : 'My guide';
-    });
-    field.placeholder = value ? 'Search before the show' : 'Search the guide';
-  }
-  function allow(href) {
-    if (href === 'evening.html#before') setSafe(true);
-    if (!protect || safe(href)) return true;
-    pending = href;
-    open('warning');
-    return false;
-  }
   function open(next) {
     if (box.open) return;
     current = passage();
     field.value = '';
     box.showModal();
     draw(next || (['saved','places','exhibitions'].includes(panel) ? panel : 'visits'));
-    if (next === 'warning') box.querySelector('[data-stay]').focus();
-    else if (next === 'exhibitions') output.querySelector('.mg-item')?.focus({ preventScroll:true });
+    if (next === 'exhibitions') output.querySelector('.mg-item')?.focus({ preventScroll:true });
     else if (next === 'search' || matchMedia('(pointer:fine)').matches) field.focus();
     else box.querySelector('[data-close]').focus();
   }
@@ -139,7 +121,7 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
   window.addEventListener('popstate', () => { if (box.open) box.close(); });
 
   function actions() {
-    if (!current || protect && !safe(current.href)) return '';
+    if (!current) return '';
     const saved = state.saved.some(x => x.href === current.href);
     return `<div class="mg-current"><b>${esc(current.t)}</b><div><button data-save aria-pressed="${saved}">${saved ? '✓ Saved' : 'Save passage'}</button>
       <button data-copy>Copy link</button><button data-cite aria-expanded="false" aria-controls="mg-citation">Cite</button><button data-quiet>Quiet reading</button></div>
@@ -147,20 +129,18 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
         <small>For a work discussed here, cite the original from the reading guide.</small></div></div>`;
   }
   function visits() {
-    const j = journeys[protect ? 0 : state.route];
+    const j = journeys[state.route];
     const opened = j.steps.filter(s => seen(s[0])).length;
     return `<div class="mg-durations" role="group" aria-label="Approximate length of visit">${journeys.map((r,i) =>
       `<button type="button" data-route="${i}" aria-pressed="${j === r}">${minutes(r)} <span>min</span></button>`).join('')}</div>
       <p class="mg-kicker">${j.audience}${opened ? ' · ' + opened + ' of ' + j.steps.length + ' stops visited' : ''}</p><h3>${j.title}</h3>
-      ${j.steps.map(([h,t,s,n]) => link(h,t,s,seen(h) ? '✓' : n ? n + ' min' : 'Extra')).join('')}
+      ${j.steps.map(([h,t,s,n]) => link(h,t,s,seen(h) ? '✓' : n + ' min')).join('')}
       <p class="mg-note">${opened < j.steps.length ? 'Open My guide at each stop for the next one.' : 'You’ve opened every stop on this visit.'}</p>
-      ${protect ? '' : '<h4>Three ways in</h4>' + link('gestures.html#daisy','Discover','Why count petals?') +
+      <h4>Three ways in</h4>${link('gestures.html#daisy','Discover','Why count petals?') +
        link('versions.html#lenses','Explore','Compare the stagings') + link('table.html#excerpts','Investigate','The original words and translations')}`;
   }
   function places() {
     const exhibitions = panel === 'exhibitions';
-    if (protect) return (exhibitions ? '<p class="mg-note">The exhibitions discuss the story. Turn off spoiler-free mode above to see them.</p>' : '') +
-      journeys[0].steps.map(([h,t,s]) => link(h,t,s)).join('');
     const filter = `<button class="mg-toggle" data-filter aria-pressed="${exhibitions}">Exhibitions only <span>${exhibitions ? 'On' : 'Off'}</span></button>`;
     if (exhibitions) return filter + '<h3>Exhibitions</h3>' +
       editions.map(it => link(it.href,it.t,it.description,seen(it.href) ? '✓' : '↗')).join('');
@@ -168,29 +148,23 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
       CHAPTERS.map(c => '<h4>' + esc(c.title) + '</h4>' + c.items.map(it => link(it.href,it.t,noTags(it.s),seen(it.href) ? '✓' : '○')).join('')).join('');
   }
   function saved() {
-    const show = item => !protect || safe(item.href);
-    return '<h3>Saved passages</h3>' + (state.saved.filter(show).map(item =>
+    return '<h3>Saved passages</h3>' + (state.saved.map(item =>
       `<div class="mg-row">${link(item.href,item.t)}<button data-remove="${esc(item.href)}" aria-label="Remove ${esc(item.t)}">×</button></div>`).join('') || empty) +
-      '<h4>Recently opened</h4>' + (state.recent.filter(show).map(item => link(item.href,item.t)).join('') || '<p class="mg-note">No visits yet.</p>') +
+      '<h4>Recently opened</h4>' + (state.recent.map(item => link(item.href,item.t)).join('') || '<p class="mg-note">No visits yet.</p>') +
       '<p class="mg-note">' + (durable ? 'Kept in this browser. You can erase your history in Privacy.' : 'Your places last until you leave this tab or reload.') + '</p>';
   }
   function draw(next) {
     ++request;
     panel = next === 'search' ? 'visits' : next;
-    box.classList.toggle('mg-reading', panel === 'quiet' || panel === 'warning');
+    box.classList.toggle('mg-reading', panel === 'quiet');
     const selected = panel === 'exhibitions' ? 'places' : panel;
     box.querySelectorAll('[data-panel]').forEach(b => b.setAttribute('aria-pressed', b.dataset.panel === selected));
     field.value = '';
     status.textContent = '';
     paper.scrollTop = 0;
     box.scrollTop = 0;
-    if (panel === 'warning') {
-      output.innerHTML = '<h3>Beyond the curtain</h3><p>This page may give away the story.</p><div class="mg-actions"><button data-stay>Stay spoiler-free</button><button data-continue>Continue to the full guide →</button></div>';
-      return;
-    }
-    const toggle = `<button class="mg-toggle" data-safe aria-pressed="${protect}">Spoiler-free mode <span>${protect ? 'On' : 'Off'}</span></button>`;
-    output.innerHTML = actions() + toggle + (protect ? '<p class="mg-note">This visit and its search stay with the pre-show guide. You’ll be asked before opening other chapters.</p>' : '') +
-      (panel === 'saved' ? saved() : selected === 'places' ? places() : visits()) + (protect ? '' : tools);
+    output.innerHTML = actions() +
+      (panel === 'saved' ? saved() : selected === 'places' ? places() : visits()) + tools;
   }
 
   async function loadRows(callback) {
@@ -199,9 +173,9 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
     try {
       const { library, find } = await import('./nav-search.js');
       const rows = await library();
-      if (id === request && box.open) callback(protect ? rows.filter(row => safe(row.href)) : rows, find);
+      if (id === request && box.open) callback(rows, find);
     } catch {
-      if (id === request) output.innerHTML = '<p>The index is unavailable. Try again or browse Places.</p>' + (protect ? '' : tools);
+      if (id === request) output.innerHTML = '<p>The index is unavailable. Try again or browse Places.</p>' + tools;
     }
   }
   function showResults() {
@@ -268,7 +242,6 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
     if (a && !a.hasAttribute('download') && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       e.preventDefault();
       const href = a.getAttribute('href');
-      if (panel === 'visits' && !field.value && journeys[0].steps.some(s => s[0] === href)) setSafe(true);
       box.close();
       go(href);
       return;
@@ -276,20 +249,14 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if ('close' in d || 'stay' in d) box.close();
-    else if ('continue' in d) { box.close(); setSafe(false); go(pending); }
+    if ('close' in d) box.close();
     else if ('panel' in d) draw(d.panel);
     else if ('filter' in d) {
       draw(panel === 'exhibitions' ? 'places' : 'exhibitions');
       box.querySelector('[data-filter]').focus({ preventScroll:true });
     } else if ('route' in d) {
       state.route = +d.route;
-      setSafe(state.route === 0);
       persist(); draw('visits'); box.querySelector('[data-route="' + state.route + '"]').focus({ preventScroll:true });
-    } else if ('safe' in d) {
-      setSafe(!protect);
-      if (protect) state.route = 0;
-      draw(panel); box.querySelector('[data-safe]').focus();
     } else if ('save' in d || 'remove' in d) {
       const href = d.remove || current.href;
       const remove = state.saved.some(x => x.href === href);
@@ -316,5 +283,5 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
       showResults(); output.querySelectorAll('.mg-result')[prev]?.focus();
     }
   });
-  return { visit, allow };
+  return { visit };
 }

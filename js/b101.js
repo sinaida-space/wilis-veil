@@ -67,6 +67,7 @@ const probe = document.createElement('div');
 probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;width:var(--L);height:var(--rail);pointer-events:none';
 document.body.append(probe);
 
+const AIR = 24;   // the clear space between the hall and the text under it
 let vw = innerWidth, vh = innerHeight, fy = 0, fx = 0, headH = 0, stripH = 0, frameBox = null, fyT = null, fyRaf = 0;
 // The hall's field follows the step on stage: its lower edge eases to the top of that step's text, and the camera
 // reframes the hall inside it.
@@ -79,7 +80,7 @@ function field(target) {
     if (pelRoot) pelRoot.style.setProperty('--fy', `${fy.toFixed(1)}px`);
     if (pel && pel.tourView && frameBox) {
       const { x0, x1, y0 } = frameBox;
-      pel.tourView({ sx: (x0 + x1) / vw - 1, sy: 1 - (y0 + fy) / vh - 0.25 * (fy - y0) / vh, k: Math.min((x1 - x0) / vw, (fy - y0) / vh) * 0.9 });
+      pel.tourView({ sx: (x0 + x1) / vw - 1, sy: 1 - (y0 + fy) / vh - 0.25 * Math.max(1, fy - y0) / vh, k: Math.min((x1 - x0) / vw, Math.max(1, fy - y0) / vh) * 0.9 });
     }
     if (fy !== fyT) fyRaf = requestAnimationFrame(tick);
   };
@@ -127,13 +128,16 @@ function measure() {
     b.dwell = dwell;
     // Each step gives the hall the field its text leaves free above it; the rivers, with no hall, sit in the middle.
     // Without the hall the band starts under the page head, so the text sits high with air above it.
-    b.fy = pelRoot ? Math.round(clamp(vh - h - 8, Math.max(headH + stripH + 120, vh * 0.2), vh * 0.55)) : Math.round(Math.max(headH + stripH + 120, Math.min(vh * 0.2, vh - h - 8)));
-    b.stick = b.coda ? Math.round(Math.max(headH + stripH + 16, Math.min((vh - h) / 2, vh - h))) : Math.round(Math.max(headH + stripH, Math.min(b.fy + 8, vh - h)));
+    b.fy = pelRoot ? Math.round(clamp(vh - h - AIR, Math.max(headH + stripH + 120, vh * 0.2), vh * 0.55)) : Math.round(Math.max(headH + stripH + 120, Math.min(vh * 0.2, vh - h - 8)));
+    b.stick = b.coda ? Math.round(Math.max(headH + stripH + 16, Math.min((vh - h) / 2, vh - h))) : Math.round(Math.max(headH + stripH, Math.min(b.fy + (pelRoot ? AIR : 8), vh - h)));
+    if (pelRoot && !b.coda) b.fy = Math.min(b.fy, b.stick - AIR);   // a tall text takes its room from the hall
     b.pin.style.position = ''; b.pin.style.top = `${b.stick}px`;
     b.el.style.height = `${h + dwell * 2 + b.dist}px`;
     b.el.style.marginBottom = `${Math.round(vh * 0.06)}px`;
   }
-  onStage = -1; fyT = null;
+  // The first text waits below the hall's field, where it will stand once the hall reaches the top of the screen.
+  if (pelRoot && stepsOl && blocks[0] && !blocks[0].coda) stepsOl.style.paddingTop = `${blocks[0].stick}px`;
+  onStage = -2; fyT = null;   // the next frame sets the field, even before the first step is on stage
   frame();
 }
 
@@ -162,7 +166,7 @@ function frame() {
       const fromRight = (vw - e.left) / (vw * 0.2);
       const fromLeft = inRow ? 1 - (edge - e.left) / (e.width * 0.35) : 9;   // a note dissolves as it slides under the edge
       const fromBelow = (vh - e.top) / (vh * 0.18);
-      const fromAbove = b.coda ? (e.bottom - headH) / (vh * 0.15) : (e.top - (b.fy - 120)) / 100;
+      const fromAbove = b.coda ? (e.bottom - headH) / (vh * 0.15) : pelRoot && !b.flat ? (e.top - (b.fy - 16)) / (16 + AIR) : (e.top - (b.fy - 120)) / 100;
       setA(el, Math.min(fromRight, fromLeft, fromBelow, fromAbove));
     }
   }
@@ -175,8 +179,14 @@ function frame() {
     tocItems.forEach((li) => { const on = !!id && li.querySelector('a').getAttribute('href') === id; li.classList.toggle('on', on); const a = li.querySelector('a'); if (on) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
     const b = blocks[k];
     if (b && !b.coda) show(b.el);
-    const f = (b && !b.coda ? b : blocks[0]).fy;
-    if (f !== fyT) field(f);
+    const f = b && !b.coda ? b : blocks[0];
+    if (f && f.fy !== fyT) field(f.fy);
+  }
+  // The next text pushes the hall's lower edge up as it comes in, so the two never meet.
+  const next = pelRoot && !inHouse && blocks[k + 1];
+  if (next && !next.coda && frameBox) {
+    const room = Math.max(frameBox.y0, Math.round(next.pin.getBoundingClientRect().top - pelRoot.getBoundingClientRect().top - AIR));
+    if (room < fy) { fy = room; field(room); } else if (fyT < blocks[Math.max(k, 0)].fy) field(Math.min(room, blocks[Math.max(k, 0)].fy));
   }
   // The contents slide from the poster column into the rail as the evening starts.
   if (toc && ev) {
@@ -187,7 +197,11 @@ function frame() {
       : (reduce.matches ? (scrollY > 8 ? 1 : 0) : smooth(clamp(scrollY / Math.max(1, evTop * 0.85))));
     toc.style.setProperty('--t', t.toFixed(3));
     toc.classList.toggle('rail', t > 0.6);
-    if (pelRoot) pelRoot.style.opacity = clamp((t - 0.5) * 2).toFixed(3);   // the hall comes up once the contents have stepped aside
+    // The hall shows under the opening contents while it stands clear of them, goes dark as they slide across it and
+    // comes up again once they have stepped aside.
+    // With too little height left for it the hall goes dark.
+    const seen = inHouse || !frameBox ? 1 : clamp((fyT - frameBox.y0 - 48) / 48);
+    if (pelRoot) pelRoot.style.opacity = (seen * Math.max(clamp((t - 0.5) * 2), t < 0.5 && toc.getBoundingClientRect().bottom + AIR <= evRect.top ? 1 : 0)).toFixed(3);
   }
   // The camera walks round the hall through the evening, and the hall rises from its plan.
   if (pel && pel.tourView && stepsOl) {

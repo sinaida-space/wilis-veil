@@ -29,6 +29,8 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transform-origin: left center; transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
+.doc .b101-toc ol + .toc-k { margin-top: calc(var(--bl) * 3); }
+.b101-toc .toc-k a { display: inline-block; }   /* a line of its own under the list, without the number column */
 .b101-toc .toc-n { font-size: max(11px, 0.5em); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .b101-toc:not(.rail) a { color: var(--paper); }
 .b101-toc ol:hover a { opacity: 0.36; }
@@ -50,6 +52,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 
 .ev { position: relative; }
 .pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
+.pel.ev-pel:not([hidden]) { animation: none; transition-duration: 0.35s; }   /* js/b101.js sets its opacity */
 .pel.ev-pel[hidden] { display: block; visibility: hidden; }
 .ev-pel canvas { pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
@@ -101,7 +104,7 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   body.doc:has(.ev) { --cols: 0; --L: 0px; --cw: min(22rem, 100vw - var(--gutter) * 2); }
   .ev-main { height: auto; min-height: 64svh; padding-bottom: calc(var(--bl) * 4); }
   .doc .b101-title { position: static; top: auto; bottom: auto; inset: auto; z-index: auto; pointer-events: auto; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); line-height: 0.92; }
-  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: calc(var(--bl) * 2) var(--gutter) 0; font-size: 20px; }
+  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: 20px; }
   .b101-toc.rail { position: fixed; left: var(--gutter); width: calc(100vw - var(--gutter) * 2); padding: 0; font-size: 13px; top: calc(var(--wv-top-h, 0px) + 12px); }
   .b101-toc.rail .toc-k { display: none; }
   .b101-toc.rail li:not(.on) { display: none; }
