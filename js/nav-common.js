@@ -6,7 +6,7 @@ export function setup(opts) {
   const { onPage, onOpen, onClose } = opts;
   const el = $('#ov'), hereEl = $('.nv-here');
   let ov = null;
-  const frame = initFrame({ allow: opts.allow, frame: $('.nv-page'), onPage: (w, path) => { renderHere(hereEl, w); if (onPage) onPage(w, path); },
+  const frame = initFrame({ frame: $('.nv-page'), onPage: (w, path) => { renderHere(hereEl, w); if (onPage) onPage(w, path); },
     onHome: () => { if (ov && !ov.isOpen) ov.open(); }, onAway: () => { if (ov && ov.isOpen) ov.close(); } });
   ov = overlay(el, {
     canDismiss: frame.hasPage,

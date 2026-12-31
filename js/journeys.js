@@ -1,9 +1,5 @@
 // Minutes are estimates for one stop. A visitor can take the same paths in any order.
 export const journeys = [
-  { title: 'Before the curtain', audience: 'First visit · No spoilers', steps: [
-    ['evening.html#before', 'Meet six characters', 'Read a hand, count the petals and choose whose eyes to follow.', 5],
-    ['evening.html#programme', 'Make a programme', 'Keep the date, stage and names for tonight.', 0],
-  ] },
   { title: 'What does a dress reveal?', audience: 'For the curious', steps: [
     ['gestures.html#dress', 'Two women meet', 'Follow the fabric from a royal hunt to a factory.', 3],
     ['versions.html#khan', 'Akram Khan', 'What becomes of the border between the two women?', 5],

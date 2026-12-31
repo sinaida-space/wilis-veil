@@ -20,7 +20,7 @@ test('each cover loads its registered depth and keeps the original available', a
   const failed = [];
   page.on('pageerror', e => failed.push(e.message));
   for (const [file, name] of Object.entries({
-    gestures:'vendanges', evening:'duet', premiere:'grave', perspectives:'willy', scorebook:'glade',
+    gestures:'vendanges', premiere:'grave', perspectives:'willy', scorebook:'glade',
   })) {
     await page.goto(file + '.html');
     if (file === 'scorebook') await page.locator('[data-do=open]').click();

@@ -9,7 +9,7 @@
     "The site ships estimated depth maps. The model weights stay off the site.",
     "Original photographs and AI-generated artworks created by Sinaida Krivchenko are explicitly marked and separated from historical archive items."
   ],
-  "assetCount": 108,
+  "assetCount": 95,
   "assets": [
     {
       "file": "assets/gramophone-arm.webp",
@@ -1272,162 +1272,6 @@
       "sourceSha256": "f136674b536b482af90f0c66efe43311560a56923beaf6fceaa7554d922cacd0",
       "sha256": "e62429e408ce9d73f0ee2bcc899ff32d0d661947002b847e115748188ff516e9",
       "modelRevision": "f4fc453d7d217cbe30ddcad3eb311d1ad9a11c4c"
-    },
-    {
-      "file": "assets/cards/evening.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/before.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/listen.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/here.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/dark.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/interval.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/after.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/shape.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/night.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/still.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/reply.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/five.webp",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "WebP preview of one card from the PDF.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
-    },
-    {
-      "file": "assets/cards/evening-cards.pdf",
-      "source": "Set in type for Wili’s Veil",
-      "author": "Sinaida Krivchenko, made with AI assistance",
-      "rightsStatus": "Original project asset",
-      "archiveConfidence": "original-project",
-      "territory": "Worldwide",
-      "attribution": "Wili’s Veil, twelve cards for one evening",
-      "derivativeProcessing": "Printable PDF, A4 landscape.",
-      "euLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1. The body question on After follows Matthew Reason’s “Where in your body?” and credits him.",
-      "usLegalBasis": "Original text and layout. Set in Inter under the SIL Open Font License 1.1."
     }
   ],
   "thirdPartyQuotations": {
@@ -1444,7 +1288,7 @@
   "confidenceSummary": {
     "confirmed-pd-eu-us": 71,
     "archive-rights-statement": 1,
-    "original-project": 14,
+    "original-project": 1,
     "confirmed-cc0": 15,
     "original-author": 4,
     "original-ai-generated": 3

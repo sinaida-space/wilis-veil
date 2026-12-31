@@ -7,7 +7,7 @@ import { editions } from '../js/editions.js';
 
 const site = 'https://wilis-veil.sinaida.eu/';
 const destination = 'downloads/giselle.html';
-const exhibitions = ['evening', 'gestures', 'lineage', 'wilis', 'premiere', 'scorebook', 'perspectives', 'table'];
+const exhibitions = ['gestures', 'lineage', 'wilis', 'premiere', 'scorebook', 'perspectives', 'table'];
 if (editions.length !== exhibitions.length || editions.some(e => !exhibitions.includes(e.slug))) {
   throw Error('Update the reading order for the exhibitions in tools/build-reader.mjs');
 }
@@ -79,14 +79,7 @@ add('text', original);
 for (const name of exhibitions) {
   const path = name + '.html';
   const source = exhibitionBody(path);
-  // A printed programme is a separate, personalised download. Include both short visits
-  // here and keep the interactive builder's URL for readers who want the fold-out.
-  const exhibition = name === 'evening'
-    ? '<h1>Your evening with Giselle</h1>' + source.slice(source.indexOf('<section class="ev-before"'), source.indexOf('<section id="programme"'))
-      .replace(/<a class="ev-link" href="#programme">.*?<\/a>/, '<a href="evening.html#programme">Print the cards online ↗</a>') +
-      source.slice(source.indexOf('<section class="ev-after"'))
-    : source;
-  const body = exhibition
+  const body = source
     .replace('<ol class="wl-forms">', '<h2>Seven formations</h2><ol class="wl-forms">')
     // Keep instructions for the movable plates and the baton next to their online tools.
     .replace('Choose a&nbsp;detail to&nbsp;move closer, then drag the&nbsp;plate.', `<a href="${site}wilis.html#costume">$&</a>`)

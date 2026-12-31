@@ -31,6 +31,6 @@ for (const { href, slug, t, description: dek } of editions) {
   const script = '<script type="module" src="js/print-covers.js"></script>';
   const enhanced = body.includes('data-relief=');
   publish(href, navigation((enhanced ? intro.replace('</head>', styles + '\n</head>') : intro) +
-    body + (slug === 'evening' ? tail.replace(/\s*<script type="module" src="js\/gramophone\.js"><\/script>/, '') : tail.replace('js/gramophone.js', 'js/' + slug + '.js'))
+    body + tail.replace('js/gramophone.js', 'js/' + slug + '.js')
       .replace('</body>', enhanced ? script + '\n</body>' : '</body>'), href));
 }

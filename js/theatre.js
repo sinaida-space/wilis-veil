@@ -536,10 +536,10 @@ function layout() {
   dpr = Math.min(devicePixelRatio || 1, isLightOptics() ? 1 : 2);
   if (getComputedStyle($('open')).display === 'none') {   // the grid: text left, print right
     box.x = d.right + gap; box.y = top; box.w = innerWidth - box.x - g; box.h = innerHeight - top - g - NAV;
-    txt.splice(0, 4, -1e5, -1e5, (d.right + gap / 2) * dpr, 1e5);
+    txt.splice(0, 4, -1e5, -1e5, (d.right + gap / 2) * dpr + 56, 1e5);   // the soft edge (56 device pixels) lies outside the words
   } else if (!$('details').classList.contains('open')) {   // stacked: the print under the compact text
     box.x = 0; box.y = d.bottom + g * 0.5; box.w = innerWidth; box.h = innerHeight - box.y - NAV;
-    txt.splice(0, 4, -1e5, (innerHeight - d.bottom) * dpr, 1e5, 1e5);
+    txt.splice(0, 4, -1e5, (innerHeight - d.bottom) * dpr - 56, 1e5, 1e5);
   } else {
     box.x = 0; box.y = top; box.w = innerWidth; box.h = innerHeight - top - NAV;
     txt.splice(0, 4, -1e5, -1e5, 1e5, 1e5);

@@ -4,7 +4,7 @@ import { createPageTransition } from './page-transition.js';
 
 const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }';
 
-export function initFrame({ frame, onPage, onHome, onAway, allow }) {
+export function initFrame({ frame, onPage, onHome, onAway }) {
   const rawStart = new URLSearchParams(location.search).get('p');
   const start = rawStart ? rawStart.replace(/\?[^#]*/, '') : null;
   const home = (h) => /^index\.html(#|$)/i.test(h);
@@ -42,7 +42,7 @@ export function initFrame({ frame, onPage, onHome, onAway, allow }) {
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
     if (home(href)) { if (onHome) onHome(); return; }
-    if (!ok(href) || (allow && !allow(href))) return false;
+    if (!ok(href)) return false;
     if (href === cur && !(history.state && history.state.home)) {
       // A bookmark may name the current URL after the reader has scrolled past it.
       const id = href.split('#')[1];

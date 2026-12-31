@@ -50,33 +50,16 @@ test('search a gesture, keep its address, read quietly and clear personal data',
   await expect(guide.locator('.mg-row')).toHaveCount(0);
 });
 
-test('a visit protects first-time readers and safely opens the rest of the guide', async ({ page }) => {
+test('a visit opens its stops and remembers them', async ({ page }) => {
   await shell(page);
   await page.locator('.gx-top .guide-open').click();
   const guide = dialog(page);
   await guide.locator('[data-route="0"]').click();
-  await expect(guide.locator('[data-safe]')).toHaveAttribute('aria-pressed','true');
-  await guide.locator('input').fill('murder');
-  await expect(guide.locator('.mg-note')).toContainText('No matches');
-  await guide.locator('[data-panel=visits]').click();
-  await guide.locator('[href="evening.html#before"]').click();
-  await frame(page).locator('#before a[href="#programme"]').click();
-  await expect(page).toHaveURL(/programme/);
-  const link = frame(page).locator('#before a[href="sources.html#src-pnb-giselle"]');
-  await link.click();
-  await guide.locator('[data-stay]').click();
-  await expect(page).toHaveURL(/evening.html/);
-  await link.click();
-  await guide.locator('[data-continue]').click();
-  await expect(page).toHaveURL(/sources.html/);
-  await expect(frame(page).locator('#src-pnb-giselle')).toBeInViewport();
-  await open(page);
-  await guide.locator('[data-route="1"]').click();
   await guide.locator('a[href="versions.html#khan"]').click();
   await expect(frame(page).locator('#khan')).toBeInViewport();
   await open(page);
   await expect(guide.locator('a[href="versions.html#khan"] i')).toHaveText('✓');
-  await expect(guide.locator('[data-route="1"]')).toHaveAttribute('aria-pressed','true');
+  await expect(guide.locator('[data-route="0"]')).toHaveAttribute('aria-pressed','true');
 });
 
 test('the guide works with keyboard and reader controls at quarter width', async ({ page }) => {
@@ -162,23 +145,8 @@ test('the first night, Wili formations and costume plates have keyboard controls
   await expect(page.locator('#costume')).toBeAttached();
 });
 
-test('the evening cards print from one file and every card is described', async ({page}) => {
-  await shell(page,'evening.html#programme');
-  const cards = frame(page).locator('.ev-set img');
-  await expect(cards).toHaveCount(12);
-  for (const card of await cards.all()) {
-    await card.scrollIntoViewIfNeeded();
-    await expect.poll(() => card.evaluate(i => i.complete && i.naturalWidth)).toBe(594);
-    expect((await card.getAttribute('alt')).length).toBeGreaterThan(30);
-  }
-  const file = await page.request.get('assets/cards/evening-cards.pdf');
-  expect(file.ok()).toBe(true);
-  expect((await file.body()).subarray(0, 5).toString()).toBe('%PDF-');
-  await expect(frame(page).locator('.ev-cards a[href="assets/cards/evening-cards.pdf"]')).toBeVisible();
-});
-
 test('scholarly filters preserve deep links', async ({page}) => {
-  await shell(page,'evening.html#programme');
+  await shell(page,'gestures.html');
   const f = frame(page);
   await open(page);
   await dialog(page).locator('[data-panel=places]').click();
@@ -236,7 +204,7 @@ for (const [width,height] of [[240,680],[1024,348],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await shell(page);
     await page.locator('.gx-top .guide-open').click();
-    await dialog(page).locator('[data-route="3"]').click();
+    await dialog(page).locator('[data-route="2"]').click();
     await page.evaluate(() => document.fonts.ready);
     await expect(dialog(page)).toHaveScreenshot('visit-' + width + '.png', { animations:'disabled', maxDiffPixelRatio:.014 });
   });

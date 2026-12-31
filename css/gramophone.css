@@ -7,7 +7,7 @@ html body.doc { overflow: visible; }   /* the body must not be its own scroll bo
 .gr-in > * { grid-column: 1 / -1; min-width: 0; }
 
 /* The title fills the line. --r1 and --r2 are its width in ems, on two lines and on one; js/gramophone.js measures them. */
-.doc .gr h1.gr-h1 { position: relative; z-index: 1; margin: 0; font-size: 15cqw; font-size: calc((100cqw - 2 * var(--gutter)) / var(--r1, 6.5)); line-height: 0.82; font-weight: 900; letter-spacing: -0.055em; color: var(--paper); white-space: nowrap; }
+.doc .gr h1.gr-h1 { position: relative; z-index: 1; margin: 0 0 0.16em; font-size: 15cqw; font-size: calc((100cqw - 2 * var(--gutter)) / var(--r1, 6.5)); line-height: 0.82; font-weight: 900; letter-spacing: -0.055em; color: var(--paper); white-space: nowrap; }
 .gr-h1 span { display: block; width: max-content; margin-left: -0.045em; }
 @container gr (min-width: 620px) {
   .doc .gr h1.gr-h1 { font-size: calc((100cqw - 2 * var(--gutter)) / var(--r2, 8.9)); }
