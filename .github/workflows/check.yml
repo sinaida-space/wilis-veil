@@ -25,6 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop, phone]
+        shard: [1, 2, 3]
     defaults:
       run:
         working-directory: tools/qa
@@ -35,10 +36,10 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test -- --project=${{ matrix.project }} --workers=2
+      - run: npm test -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3 --workers=1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: test-results-${{ matrix.project }}
+          name: test-results-${{ matrix.project }}-${{ matrix.shard }}
           path: tools/qa/test-results
           retention-days: 3
