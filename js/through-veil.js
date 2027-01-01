@@ -12,7 +12,10 @@ const srcLine = (src) => src.map((s) => `<a href="${esc(s.u)}" target="_blank" r
 
 // Four cells, read like a map: top left, top right, bottom left, bottom right. y = 1 is the top pole.
 const CELLS = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
-const cellName = (c, x, y) => `${y > 0 ? c.y.hi : c.y.lo} and ${x > 0 ? c.x.hi : c.x.lo}`.toLowerCase();
+const cellName = (c, x, y) => {
+  const across = x > 0 ? c.x.hi : c.x.lo;
+  return `${y > 0 ? c.y.hi : c.y.lo} and ${across[0].toLowerCase()}${across.slice(1)}`;
+};
 
 function chip(p, i, cid) {
   return `<li><a class="tv-chip${p.x === null || p.y === null ? ' tv-chip-h' : ''}" href="${href(p.v)}" data-note="${cid}-${i}">${esc(short(p.v))}${p.tag ? ` <span class="tv-tag">(${esc(p.tag)})</span>` : ''}</a></li>`;
@@ -95,13 +98,18 @@ function score() {
   }).join('') || '<p class="tv-empty">No version has more matches than conflicts in the sources gathered here.</p>';
 }
 
-document.getElementById('tv-chars').innerHTML = CHARACTERS.map(square).join('');
-document.getElementById('tv-pickers').innerHTML = picker();
-document.getElementById('tv-form').addEventListener('change', score);
-score();
-// Hovering or focusing a version lights it in every square, so one production can be followed across the cast.
-const main = document.getElementById('main');
-const mark = (e) => { const a = e.target.closest('.tv-chip'); const id = a?.getAttribute('href').slice(16);
-  main.querySelectorAll('.tv-chip').forEach((c) => c.classList.toggle('tv-lit', !!id && c.getAttribute('href').slice(16) === id)); };
-main.addEventListener('pointerover', mark); main.addEventListener('focusin', mark);
+export function veilDiagrams() {
+  return CHARACTERS.map(square).join('\n');
+}
+
+if (typeof document !== 'undefined') {
+  document.getElementById('tv-pickers').innerHTML = picker();
+  document.getElementById('tv-form').addEventListener('change', score);
+  score();
+  // Hovering or focusing a version lights it in every square, so one production can be followed across the cast.
+  const main = document.getElementById('main');
+  const mark = (e) => { const a = e.target.closest('.tv-chip'); const id = a?.getAttribute('href').slice(16);
+    main.querySelectorAll('.tv-chip').forEach((c) => c.classList.toggle('tv-lit', !!id && c.getAttribute('href').slice(16) === id)); };
+  main.addEventListener('pointerover', mark); main.addEventListener('focusin', mark);
+}
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

@@ -11,7 +11,7 @@ const small = matchMedia('(max-width: 700px)').matches;
 const BREATH = 7.2;     // seconds per breath
 const GUST = 2;         // seconds the wind takes to carry everything away
 const LEVELS = 16;      // alpha steps for batching
-const COLOURS = 8;      // colour steps from deep blue to icy white
+const COLOURS = 8;      // colour steps from silver to warm white
 
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const smooth = (v) => v * v * (3 - 2 * v);
@@ -72,9 +72,9 @@ async function init() {
   const GLOW = new Uint16Array(glowN);
   { const idx = [...Array(N).keys()].sort((a, b) => A0[b] - A0[a]); for (let i = 0; i < glowN; i++) GLOW[i] = idx[i * Math.floor(N * 0.12 / glowN) || i]; }
 
-  // The cool palette of the picture, from deep blue to icy white.
+  // The cool palette of the picture, from silver to warm white.
   const FILL = [];
-  for (let c = 0; c < COLOURS; c++) { const t = c / (COLOURS - 1); FILL.push(`rgb(${Math.round(64 + 172 * t)},${Math.round(96 + 146 * t)},${Math.round(196 + 59 * t)})`); }
+  for (let c = 0; c < COLOURS; c++) { const t = c / (COLOURS - 1); FILL.push(`rgb(${Math.round(132 + 116 * t)},${Math.round(150 + 97 * t)},${Math.round(182 + 60 * t)})`); }
   const sprite = document.createElement('canvas'); sprite.width = sprite.height = 64;
   { const g = sprite.getContext('2d');
     if (g) {
@@ -192,6 +192,46 @@ async function init() {
   addEventListener('scroll', check, { passive: true });
   document.addEventListener('visibilitychange', run);
   check(); run();
+}
+
+// Open any closed ancestor <details> when a hash or in-page link targets an id inside it.
+function openForHash(hash) {
+  if (!hash || hash.length < 2) return;
+  let id;
+  try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
+  const target = document.getElementById(id);
+  if (!target) return;
+  let opened = false;
+  for (let el = target; el; el = el.parentElement) {
+    if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
+  }
+  if (opened) requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+}
+addEventListener('hashchange', () => openForHash(location.hash));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  openForHash(a.getAttribute('href'));
+});
+if (location.hash) openForHash(location.hash);
+
+// Gentle Pair emphasis shift across the two Carlotta Grisi plates while the name holds steady.
+const g41 = document.getElementById('grisi-1841'), g42 = document.getElementById('grisi-1842');
+if (g41 && g42 && !reduce) {
+  const wide = matchMedia('(min-width: 781px)');
+  let rafPair = 0;
+  const syncPair = () => {
+    rafPair = 0;
+    if (!wide.matches) { g41.classList.remove('gz-quiet'); g42.classList.remove('gz-quiet'); return; }
+    const r = g41.getBoundingClientRect();
+    const p = clamp((innerHeight * 0.55 - r.top) / Math.max(1, r.height * 0.7));
+    const inView = r.top < innerHeight * 0.85 && r.bottom > innerHeight * 0.15;
+    g41.classList.toggle('gz-quiet', inView && p > 0.62);
+    g42.classList.toggle('gz-quiet', inView && p < 0.35);
+  };
+  addEventListener('scroll', () => { if (!rafPair) rafPair = requestAnimationFrame(syncPair); }, { passive: true });
+  wide.addEventListener('change', syncPair);
+  syncPair();
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837.

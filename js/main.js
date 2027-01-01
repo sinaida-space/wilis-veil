@@ -1,4 +1,5 @@
 // Wili's Veil: the theatre, then the village (Act I) and the forest (Act II) as plot scenes in points of light.
+import { nextOf } from './route.js';
 import { menuHistory, markMenu } from './menu-history.js';
 import './dither.js';
 import { initPeletier } from './peletier.js';
@@ -133,6 +134,13 @@ const pel = initPeletier({
     PG.visit(k);
     setRoomSound(k);
     if (k === 'archive' || k === 'foyer') loadStories();
+    if (k === 'rue' || k === 'pit') enhanceStageRoom(k);
+    if (k === 'hall') {
+      requestAnimationFrame(() => {
+        dispatchEvent(new Event('resize'));
+        requestAnimationFrame(checkHallTagCollisions);
+      });
+    }
     if (k === 'foyer' && !foyer.childElementCount) {
       import('./versions.js').then(m => m.initFoyer(foyer, from => openReader(from, 0)));
     }
@@ -142,6 +150,302 @@ const pel = initPeletier({
 applyMotion();
 PG.init();
 document.querySelector('.pel-book').addEventListener('click', (e) => openReader(e.currentTarget));
+
+// Ensure every room and overlay of the walk can reach the shared site footer.
+const footTpl = $('wv-foot-tpl');
+const footDialog = $('wv-foot-dialog');
+let footFrom = null;
+const mountFooter = (host) => {
+  if (!footTpl || !host || host.querySelector(':scope > .wv-foot')) return;
+  host.appendChild(footTpl.content.cloneNode(true));
+};
+const openFootDialog = (from) => {
+  if (!footDialog) return;
+  const body = footDialog.querySelector('.wv-foot-dlg-body');
+  if (body && !body.querySelector('.wv-foot')) mountFooter(body);
+  footFrom = from || document.activeElement;
+  if (!footDialog.open) footDialog.showModal();
+};
+if (footDialog) {
+  footDialog.querySelector('.wv-foot-dlg-close')?.addEventListener('click', () => footDialog.close());
+  footDialog.addEventListener('click', (e) => { if (e.target === footDialog) footDialog.close(); });
+  footDialog.addEventListener('close', () => { if (footFrom && footFrom.isConnected) footFrom.focus({ preventScroll: true }); });
+}
+document.querySelector('.pel-foot-btn')?.addEventListener('click', (e) => openFootDialog(e.currentTarget));
+const syncRoomFooters = () => {
+  document.querySelectorAll('#peletier .pel-room').forEach(mountFooter);
+  const storiesSheet = document.querySelector('#stories .vs-sheet');
+  if (storiesSheet) mountFooter(storiesSheet);
+  const readerSheet = document.querySelector('#reader .lc-sheet');
+  if (readerSheet) mountFooter(readerSheet);
+  const ltpHead = document.querySelector('#peletier .ltp-head');
+  if (ltpHead && !ltpHead.querySelector('.ltp-foot-btn')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ltp-foot-btn';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'wv-foot-dialog');
+    b.textContent = 'Site map';
+    b.addEventListener('click', () => openFootDialog(b));
+    ltpHead.insertBefore(b, ltpHead.querySelector('.ltp-count') || null);
+  }
+  syncRoomSlotsAndFolds();
+};
+
+// Keep one empty, hidden .room-next slot per designated room/reader as the last thing before closing controls.
+function ensureRoomNext(roomKey, parent, beforeEl) {
+  if (!parent) return;
+  let slot = document.querySelector(`.room-next[data-room="${roomKey}"]`);
+  if (!slot) {
+    slot = document.createElement('div');
+    slot.className = 'room-next';
+    slot.dataset.room = roomKey;
+    slot.hidden = true;
+  }
+  if (slot.parentElement !== parent || slot.nextElementSibling !== (beforeEl || null)) {
+    parent.insertBefore(slot, beforeEl || null);
+  }
+}
+
+// Open any closed ancestor <details> when a link or fragment targets an id inside it.
+function openAncestors(el) {
+  for (let p = el?.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+}
+function revealFragment() {
+  if (location.hash.length <= 1) return;
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = document.getElementById(id);
+  if (!el) return;
+  openAncestors(el);
+  requestAnimationFrame(() => el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }));
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1));
+  const el = id && document.getElementById(id);
+  if (el) openAncestors(el);
+});
+addEventListener('hashchange', revealFragment);
+
+// Vertical Stage flow and native <details class="more-in"> folding for Rue Le Peletier and Orchestra pit.
+let roomDataPromise = null;
+function loadRoomData() {
+  return roomDataPromise ??= Promise.all([
+    import('./sections.js').then((m) => m.SECTIONS || []),
+    import('./media.js').then((m) => m.MEDIA || m.default || {}).catch(() => ({})),
+  ]);
+}
+const STAGE_FOLDS = {
+  rue: [
+    { re: /Fran[cç]ois Debret/i, id: 'rue-debret' },
+    { re: /After the\s+ashes/i, id: 'rue-ashes' },
+  ],
+  pit: [
+    { re: /The\s+1841 sources/i, id: 'pit-sources' },
+  ],
+};
+const stageRoomObserved = new WeakSet();
+async function enhanceStageRoom(key) {
+  const panel = $(`pel-${key}`);
+  if (!panel) return;
+  const box = panel.querySelector('.pel-sp');
+  if (!box) return;
+  if (!stageRoomObserved.has(box)) {
+    stageRoomObserved.add(box);
+    new MutationObserver(() => {
+      if (!panel.hidden && !box.querySelector('.wv-room-flow')) enhanceStageRoom(key);
+    }).observe(box, { childList: true });
+  }
+  if (box.querySelector('.wv-room-flow')) return;
+  const [sections, media] = await loadRoomData();
+  const data = sections.find((s) => s.id === (key === 'rue' ? 'street' : key));
+  if (!data || box.querySelector('.wv-room-flow')) return;
+  const mediaList = Array.isArray(media[key]) ? media[key] : [];
+  const folds = STAGE_FOLDS[key] || [];
+  const flow = document.createElement('div');
+  flow.className = 'wv-room-flow';
+  data.spreads.forEach((sp, i) => {
+    const fold = folds.find((f) => sp.h && f.re.test(sp.h));
+    const m = mediaList.find((x) => x && x.src && ((sp.id != null && x.factId === sp.id) || x.index === i));
+    const bodyHost = document.createElement('div');
+    if (m) {
+      const fig = document.createElement('figure');
+      const im = new Image();
+      im.loading = 'lazy'; im.decoding = 'async'; im.alt = m.alt || ''; im.src = m.src;
+      const cap = document.createElement('figcaption');
+      cap.textContent = [m.caption, m.credit].filter(Boolean).join('. ');
+      fig.append(im, cap);
+      bodyHost.appendChild(fig);
+    }
+    const paras = Array.isArray(sp.body) ? sp.body : String(sp.body || '').split(/\n\s*\n/);
+    for (const para of paras) {
+      if (!para.trim()) continue;
+      const p = document.createElement('p');
+      p.textContent = para.trim();
+      bodyHost.appendChild(p);
+    }
+    if (sp.sources && sp.sources.length) {
+      const ul = document.createElement('ul');
+      ul.className = 'pel-srcs';
+      for (const so of sp.sources) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = so.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `${so.t} ↗`;
+        li.appendChild(a);
+        ul.appendChild(li);
+      }
+      bodyHost.appendChild(ul);
+    }
+    if (fold) {
+      const det = document.createElement('details');
+      det.className = 'more-in';
+      det.id = fold.id;
+      const sum = document.createElement('summary');
+      sum.textContent = sp.h;
+      bodyHost.className = 'more-in-body';
+      det.append(sum, bodyHost);
+      flow.appendChild(det);
+    } else {
+      const sec = document.createElement('section');
+      sec.className = 'wv-sec';
+      sec.id = `pel-${key}-${i}`;
+      if (sp.h) {
+        const h = document.createElement('h4');
+        h.textContent = sp.h;
+        sec.appendChild(h);
+      }
+      while (bodyHost.firstChild) sec.appendChild(bodyHost.firstChild);
+      flow.appendChild(sec);
+    }
+  });
+  box.replaceChildren(flow);
+  revealFragment();
+}
+
+// Backstage (.ltp): fold "Light from gas" and "The cost of the flame", replace bare arrow glyphs with words,
+// and keep native vertical wheel scrolling untrapped inside the timeline.
+const BACKSTAGE_FOLDS = [
+  { re: /^Light from\s+gas$/i, id: 'backstage-gas' },
+  { re: /^The\s+cost of\s+the\s+flame$/i, id: 'backstage-flame' },
+];
+function foldBackstageCol(col) {
+  if (!col) return;
+  for (const h of [...col.querySelectorAll(':scope > h5.ltp-h')]) {
+    const match = BACKSTAGE_FOLDS.find((f) => f.re.test(h.textContent.trim()));
+    if (!match) continue;
+    const det = document.createElement('details');
+    det.className = 'more-in';
+    det.id = match.id;
+    const sum = document.createElement('summary');
+    sum.textContent = h.textContent.trim();
+    const body = document.createElement('div');
+    body.className = 'more-in-body';
+    const items = [];
+    for (let sib = h.nextElementSibling; sib && sib.classList.contains('ltp-line'); sib = sib.nextElementSibling) {
+      items.push(sib);
+    }
+    h.replaceWith(det);
+    items.forEach((p) => body.appendChild(p));
+    det.append(sum, body);
+  }
+}
+function cleanLtpArrows(ltp) {
+  const prev = ltp.querySelector('.ltp-prev');
+  if (prev && prev.textContent.trim() === '←') prev.textContent = 'Previous';
+  const next = ltp.querySelector('.ltp-next');
+  if (next && next.textContent.trim() === '→') next.textContent = 'Next';
+}
+const wiredLtp = new WeakSet();
+const wiredStories = new WeakSet();
+
+// Prevent light.js from hijacking native vertical wheel scrolling inside Backstage.
+$('peletier')?.addEventListener('wheel', (e) => {
+  if (e.target.closest('.ltp')) e.stopPropagation();
+}, { capture: true, passive: true });
+
+// Hide projected hall labels when any two collide or overlap the hall text/room column, leaving the text list alone.
+function checkHallTagCollisions() {
+  const root = $('peletier');
+  if (!root || root.dataset.phase !== 'hall') return;
+  if (matchMedia('(pointer: coarse)').matches) { root.classList.add('tags-off'); return; }
+  root.classList.remove('tags-off');
+  const tags = [...root.querySelectorAll('.pel-tags .pel-tag.on')];
+  if (!tags.length) return;
+  const rects = tags.map((el) => el.getBoundingClientRect());
+  const block = root.querySelector('.pel-act')?.getBoundingClientRect();
+  let collide = false;
+  for (let i = 0; i < rects.length && !collide; i++) {
+    const a = rects[i];
+    if (block && block.width && a.left < block.right + 8 && a.right > block.left - 8 && a.top < block.bottom + 8 && a.bottom > block.top - 8) {
+      collide = true;
+      break;
+    }
+    for (let j = i + 1; j < rects.length; j++) {
+      const b = rects[j];
+      if (a.left < b.right + 6 && a.right > b.left - 6 && a.top < b.bottom + 6 && a.bottom > b.top - 6) {
+        collide = true;
+        break;
+      }
+    }
+  }
+  root.classList.toggle('tags-off', collide);
+}
+addEventListener('resize', () => requestAnimationFrame(checkHallTagCollisions));
+$('pel-canvas')?.addEventListener('pointerup', () => requestAnimationFrame(checkHallTagCollisions));
+
+function syncRoomSlotsAndFolds() {
+  const ruePanel = $('pel-rue');
+  if (ruePanel) {
+    ensureRoomNext('rue', ruePanel, ruePanel.querySelector('.pel-back'));
+    if (!ruePanel.hidden) enhanceStageRoom('rue');
+  }
+  const pitPanel = $('pel-pit');
+  if (pitPanel && !pitPanel.hidden) enhanceStageRoom('pit');
+
+  const ltp = document.querySelector('#peletier .ltp');
+  const bsPanel = $('pel-backstage');
+  if (ltp) {
+    ensureRoomNext('backstage', ltp, ltp.querySelector('.ltp-ruler'));
+    if (!wiredLtp.has(ltp)) {
+      wiredLtp.add(ltp);
+      const col = ltp.querySelector('.ltp-col');
+      const count = ltp.querySelector('.ltp-count');
+      if (col) {
+        foldBackstageCol(col);
+        new MutationObserver(() => foldBackstageCol(col)).observe(col, { childList: true });
+      }
+      if (count) {
+        cleanLtpArrows(ltp);
+        new MutationObserver(() => cleanLtpArrows(ltp)).observe(count, { childList: true, characterData: true, subtree: true });
+      }
+    }
+  } else if (bsPanel) {
+    ensureRoomNext('backstage', bsPanel, bsPanel.querySelector('.pel-back'));
+  }
+
+  const readerSheet = document.querySelector('#reader .lc-sheet');
+  if (readerSheet) {
+    ensureRoomNext('lifar', readerSheet, readerSheet.querySelector(':scope > .wv-foot'));
+  }
+
+  const storiesSheet = document.querySelector('#stories .vs-sheet');
+  if (storiesSheet) {
+    ensureRoomNext('essay-smith', storiesSheet, storiesSheet.querySelector(':scope > .wv-foot'));
+    const closeBtn = storiesSheet.querySelector('.vs-close');
+    if (closeBtn && !wiredStories.has(closeBtn)) {
+      wiredStories.add(closeBtn);
+      const stripArrow = () => {
+        if (closeBtn.textContent.startsWith('← ')) closeBtn.textContent = closeBtn.textContent.slice(2);
+      };
+      stripArrow();
+      new MutationObserver(stripArrow).observe(closeBtn, { childList: true, characterData: true, subtree: true });
+    }
+  }
+}
+
+syncRoomFooters();
+const footObserver = new MutationObserver(syncRoomFooters);
+footObserver.observe($('peletier'), { childList: true, attributes: true, attributeFilter: ['data-phase'] });
+footObserver.observe(document.body, { childList: true });
 
 // ---------- The frame: wordmark, sound toggle, menu ----------
 const menu = $('menu'), menuBtn = $('menu-open');
@@ -290,6 +594,7 @@ const ROUTES = {
 };
 // D3: the menu is reachable from every page (the frame sits above the paper pages); a route closes what is open on top.
 function closeOverlays() {
+  if (footDialog && footDialog.open) footDialog.close();
   hideReader();
   document.querySelectorAll('.vs, .pg, .lightbox, .gl-card').forEach((el) => { if (!el.hidden) el.hidden = true; });
 }
@@ -310,8 +615,22 @@ addEventListener('hashchange', () => {
   ROUTES[k]();
 });
 menuBtn.addEventListener('click', openMenu);
-// Journey pass: route buttons on the paper pages (the programme's way back to the theatre).
-document.addEventListener('click', (e) => { const b = e.target.closest('.pg [data-go]'); if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); } });
+// Journey pass: route buttons on the paper pages (the programme's way back to the theatre), and walk links inside footers.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.pg [data-go]');
+  if (b && ROUTES[b.dataset.go]) { closeOverlays(); ROUTES[b.dataset.go](b); return; }
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('.wv-foot a[href^="walk.html#"]');
+  if (!a) return;
+  const h = a.getAttribute('href').slice('walk.html#'.length);
+  const k = /^essay-[\w-]+$/.test(h) ? 'essay' : Object.hasOwn(ROUTES, h) ? h : null;
+  if (!k) return;
+  e.preventDefault();
+  closeOverlays();
+  history.replaceState(null, '', '#' + h);
+  dispatchEvent(new Event('wv-address'));
+  ROUTES[k]();
+});
 menuHistory(menu, openMenu, () => closeMenu());
 menu.addEventListener('click', (e) => {
   if (e.target.closest('.mn-close')) { closeMenu(); return; }
@@ -638,6 +957,25 @@ else if (restore?.e) walkTo(progTarget);
 else if (route) {
   if (route === 'yours') pel.open('hall');
   ROUTES[route]();
-} else if (location.hash) pel.open('hall');
+} else if (location.hash) {
+  const fragRoom = location.hash.match(/^#(rue|pit|foyer|archive|backstage|hall)-/)?.[1];
+  pel.open(fragRoom || 'hall');
+  requestAnimationFrame(revealFragment);
+}
 
 /*! Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837 (La Comédie de la mort, 1838). Public domain. */
+
+// The walk's part of the evening's route (js/route.js): each room and reader ends with one onward link.
+const ROOM_AT = { hall: 'hall', backstage: 'backstage', rue: 'rue', archive: 'archive', lifar: 'lifar', 'essay-smith': 'essay-smith' };
+function fillRooms() {
+  for (const slot of document.querySelectorAll('.room-next[data-room]:empty')) {
+    const next = nextOf('walk.html#' + ROOM_AT[slot.dataset.room]);
+    if (!next) continue;
+    const nav = document.createElement('nav'), a = document.createElement('a');
+    nav.setAttribute('aria-label', 'Continue');
+    a.href = next.href; a.textContent = 'Next: ' + next.name.replace(/ (\S+)$/, '\u00a0$1');
+    nav.append(a); slot.append(nav); slot.hidden = false;
+  }
+}
+new MutationObserver(fillRooms).observe(document.body, { childList: true, subtree: true });
+fillRooms();

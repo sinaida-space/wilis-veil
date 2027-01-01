@@ -42,7 +42,7 @@ export function overlaps(scope = document.body, pad = 2) {
   // Bars pinned over the page with a near-opaque ground (the sticky header) cover what scrolls beneath them.
   const covers = [...document.querySelectorAll('body *')].filter((e) => {
     const c = styleOf(e);
-    if (!/^(fixed|sticky)$/.test(c.position)) return false;
+    if (!/^(fixed|sticky)$/.test(c.position) && !e.hasAttribute('data-covers')) return false;   // or a closing band that rises over a fixed stage
     const m = c.backgroundColor.match(/rgba?\(([^)]+)\)/), a = m ? (m[1].split(',')[3] === undefined ? 1 : +m[1].split(',')[3]) : 0;
     return a >= 0.85 && seen(e);
   }).map((e) => ({ e, r: e.getBoundingClientRect() }));
@@ -85,7 +85,15 @@ export function overlaps(scope = document.body, pad = 2) {
     // each side of the line, and only that may meet the next line. A line's thickness is its short side, so turned
     // titles are measured the same way. Use the original dimensions for this calculation:
     // e.g. the last 20 pixels of a vertical line disappearing behind a header still have the same leading.
-    const a = p.b, b = q.b, spill = (o) => Math.max(0, o.thickness - (o.lh || 1e9)) / 2;
+    // Poster headlines are set by cap height, so their line boxes meet while the letters do not. Between two lines of
+    // one such heading, only the band from the ascender to the baseline is compared (Inter: .2 and .24 em trimmed).
+    const h = p.el.closest('h1, h2'), poster = h && h === q.el.closest('h1, h2') && p.el.closest('.line') && q.el.closest('.line');
+    const ink = (o) => {
+      if (!poster || styleOf(o.el).writingMode !== 'horizontal-tb') return o.b;
+      const f = parseFloat(styleOf(o.el).fontSize), top = o.b.top + .2 * f, bottom = o.b.bottom - .24 * f;
+      return { left: o.b.left, right: o.b.right, top, bottom };
+    };
+    const a = ink(p), b = ink(q), spill = (o) => Math.max(0, o.thickness - (o.lh || 1e9)) / 2;
     const v = pad + spill(p) + spill(q);
     if (a.left < b.right - v && b.left < a.right - v && a.top < b.bottom - v && b.top < a.bottom - v) out.push(`“${p.text}” × “${q.text}”`);
   }

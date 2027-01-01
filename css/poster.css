@@ -2,7 +2,7 @@
    steps whose rows of notes turn sideways with the scroll. Shared by Ballet 101 and From the other side. */
 .b101-i { break-inside: avoid; margin: 0 0 18px; }
 .doc .b101-i p { margin: 0 0 4px; }
-.doc .b101-i .b101-src { font-size: 13px; line-height: 19px; color: var(--silver); }
+.doc .b101-i .b101-src { font-size: 14px; line-height: 24px; color: var(--silver); }
 .b101-src a { color: var(--silver); overflow-wrap: anywhere; }
 /* ev:start */
 /* Ballet 101 as an evening (comment 89). A Swiss poster in four fields: the title runs up the left edge, the contents sit
@@ -12,31 +12,30 @@
 body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(--T) * 0.8); --cols: 0;
   --L: 0px; --cw: min(27rem, 29vw); --rail: 13.5rem; --Lc: calc(var(--L) + var(--rail) + var(--gutter) * 2); }
 .ev-main { position: relative; height: 64svh; margin: 0; padding: 0; }
-.doc .b101-title { transition: opacity 0.6s var(--ease-stage); }
+.doc .b101-title { transition: opacity 0.25s var(--ease-stage); }
 @media (min-width: 861px) {
   body.doc:has(.ev) { --cols: 1; --L: calc(var(--col) * var(--cols) + var(--gutter) * 1.6); }
   .doc .b101-title { position: fixed; top: 0; bottom: 0; z-index: 5; pointer-events: none; }
 }
-.b101-title.off { opacity: 0; }
+.b101-title.off { opacity: 0; transition-duration: 0.08s; }
 
 /* The contents: a poster column at first, then, as the evening starts, it slides left into a rail and marks the step
    on stage. --t (0 to 1) is that slide, set by js/b101.js. */
 .b101-toc { --t: 0; position: fixed; z-index: 5; top: calc(var(--bl) * 10 + env(safe-area-inset-top));
   left: calc(var(--L) + (1 - var(--t)) * (50vw - var(--L))); width: calc(var(--rail) + (1 - var(--t)) * (min(34rem, 46vw) - var(--rail)));
-  font-size: calc(13px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 13px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage), visibility 0s; }
+  font-size: calc(14px + (1 - var(--t)) * (clamp(20px, min(2.5vw, 3.5svh), 34px) - 14px)); line-height: 1.18; transition: opacity 0.6s var(--ease-stage), visibility 0s; }
+.b101-toc.rail { line-height: 24px; }
 .b101-toc.off { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, visibility 0s 0.2s; }   /* it leaves quickly, so nothing scrolls through it */
 .doc .toc-k { margin: 0 0 0.7em; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--silver); max-width: none; opacity: calc(1 - var(--t) * 1.6); }
 .doc .b101-toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
 .doc .b101-toc li { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
 .b101-toc a { display: grid; grid-template-columns: 2.1em 1fr; align-items: baseline; padding: calc(0.12em + var(--t) * 2px) 0; color: var(--grey); text-decoration: none; font-weight: 700; letter-spacing: -0.02em; transform-origin: left center; transition: color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
-.doc .b101-toc ol + .toc-k { margin-top: calc(var(--bl) * 3); }
-.b101-toc .toc-k a { display: inline-block; }   /* a line of its own under the list, without the number column */
+.b101-toc .toc-k a { display: inline; }   /* a line of its own, without the column kept for a number */
 .b101-toc .toc-n { font-size: max(11px, 0.5em); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .b101-toc:not(.rail) a { color: var(--paper); }
-.b101-toc ol:hover a { opacity: 0.36; }
-.b101-toc ol:hover a:hover, .b101-toc a:focus-visible { opacity: 1; color: #fff; transform: translateX(4px) scale(1.03); transition-delay: 0.02s; }
+.b101-toc a:hover, .b101-toc a:focus-visible { color: #fff; transform: translateX(4px) scale(1.03); transition-delay: 0.02s; }
 .b101-toc a:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .b101-toc a, .b101-toc ol:hover a:hover { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .b101-toc a, .b101-toc a:hover { transition: none; transform: none; } }
 .b101-toc li.on a { color: var(--paper); }
 .b101-toc li.on .toc-n::before { content: "■ "; font-size: 0.8em; }
 .b101-toc li.on .toc-n { margin-left: -1.2em; }
@@ -44,15 +43,14 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
   .b101-toc:has(li:nth-child(12)) {
     left: calc(var(--L) + (1 - var(--t)) * (32vw - var(--L)));
     width: calc(var(--rail) + (1 - var(--t)) * (min(56rem, 62vw) - var(--rail)));
-    font-size: calc(13px + (1 - var(--t)) * (clamp(16px, min(1.8vw, 2.5svh), 24px) - 13px));
+    font-size: calc(14px + (1 - var(--t)) * (clamp(16px, min(1.8vw, 2.5svh), 24px) - 14px));
   }
-  .b101-toc:has(li:nth-child(12)):not(.rail) ol { columns: 2; column-gap: clamp(20px, 3vw, 44px); }
+  .b101-toc:has(li:nth-child(12)):not(.rail) ol { columns: 2; column-gap: clamp(24px, 3vw, 48px); }
   .b101-toc:has(li:nth-child(12)):not(.rail) li { break-inside: avoid; }
 }
 
 .ev { position: relative; }
 .pel.ev-pel { position: sticky; inset: auto; top: 0; height: 100vh; height: 100svh; width: 100%; z-index: 0; background: #000; display: block; }
-.pel.ev-pel:not([hidden]) { animation: none; transition-duration: 0.35s; }   /* js/b101.js sets its opacity */
 .pel.ev-pel[hidden] { display: block; visibility: hidden; }
 .ev-pel canvas { pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--fy, 45svh) - 7svh), transparent var(--fy, 45svh)), linear-gradient(to right, transparent calc(var(--fx, 30vw) - 3vw), #000 var(--fx, 30vw));
@@ -65,17 +63,17 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 /* A step: the head and its row stick in the band under the hall while the row turns sideways. --x (0 or 1) sets the
    slight checkerboard; the row is clipped at the block's own left edge and ends there. */
 .ev-step, .ev-coda { margin: 0; max-width: none; }
-.ev-pin { position: sticky; top: 0; display: flex; flex-direction: column; gap: calc(var(--bl) * 2.5); box-sizing: border-box; padding-bottom: calc(var(--bl) * 3); }
-.ev-step .ev-pin { padding-left: calc(var(--Lc) + var(--x, 0) * min(7vw, 7rem)); }
+.ev-pin { position: sticky; top: 0; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; padding-bottom: 24px; }
+.ev-step .ev-pin { padding-left: calc(var(--Lc) + var(--x, 0) * 48px); }
 .ev-head { width: min(38rem, 100% - var(--gutter)); }
 .doc .ev-head h2 { margin: 0 0 10px; font-size: clamp(30px, 3.4vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
 .doc .ev-lead { margin: 0 0 6px; font-size: 19px; line-height: 28px; color: var(--night-text); max-width: none; }
 .ev-track { overflow: hidden; margin-right: 0; }
-.ev-row { display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
-.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(var(--paper-rgb), 0.3); }
-.doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 25px; margin: 0 0 10px; max-width: none; color: var(--night-text); }
-.doc .b101-src { font-size: 13px; line-height: 18px; color: var(--silver); }
-.doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 13px; line-height: 18px; color: var(--silver); margin: 0; }
+.ev-row { display: flex; align-items: flex-start; gap: 48px; width: max-content; will-change: transform; }
+.ev-row .b101-i { flex: 0 0 var(--cw); margin: 0; padding: 0 0 0 24px; border-left: 1px solid rgba(var(--paper-rgb), 0.3); }
+.doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 24px; margin: 0 0 12px; max-width: none; color: var(--night-text); }
+.doc .b101-src { font-size: 14px; line-height: 24px; color: var(--silver); }
+.doc .ev-row .b101-i p.b101-src, .doc .ev-r p.b101-src, .doc .ev-head p.b101-src { font-size: 14px; line-height: 24px; color: var(--silver); margin: 0; }
 
 /* The rivers: on black, past the hall, pinned and turned sideways the same way. */
 .ev-coda { position: relative; z-index: 4; background: #000; }
@@ -84,39 +82,75 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .doc .ev-sub { margin: 0; font-size: 19px; line-height: 28px; color: var(--night-text); max-width: 40ch; }
 .ev-cpin .ev-river { margin: 0; }
 .ev-ctrack { overflow: hidden; }
-.ev-river { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: calc(var(--bl) * 4); width: max-content; will-change: transform; }
+.ev-river { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: 48px; width: max-content; will-change: transform; }
 .doc .ev-river { max-width: none; }
 .doc .ev-r { flex: 0 0 var(--cw); margin: 0; padding: 0; max-width: none; }
 .doc .ev-r .ev-y { margin: 0 0 4px; font-size: clamp(38px, 4.4vw, 64px); line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: var(--paper); font-variant-numeric: tabular-nums; }
 .doc .ev-r h3 { margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--silver); }
 .ev-fig { margin: 0 0 10px; }
 .ev-fig img { display: block; width: 100%; height: 150px; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.85); }
-.doc .ev-fig figcaption { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .ev-fig figcaption { margin-top: 6px; font-size: 14px; line-height: 24px; color: var(--silver); }
 @media (max-height: 800px) { .ev-fig img { height: 110px; } .doc .ev-r .ev-y { font-size: 40px; } }
 
 /* Text gathers out of points: a dot screen whose dots grow with --a until the text is whole. */
 .dot-in { opacity: var(--a, 1); -webkit-mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); mask-image: radial-gradient(circle, #000 calc(var(--a, 1) * 2.2px), transparent calc(var(--a, 1) * 2.2px + 0.6px)); -webkit-mask-size: 3px 3px; mask-size: 3px 3px; }
 .dot-in.whole { -webkit-mask-image: none; mask-image: none; }
 
-/* Phones and portrait screens: the title sits across the top, the contents fold into one line under the header, the
-   hall takes the top of the screen and the text the bottom. */
+/* Phones and portrait screens: the title sits across the top, the contents fold into one line under the header, and
+   every step stacks its notes one under another at full width with a 24 px margin. */
 @media (max-width: 860px), (orientation: portrait) {
-  body.doc:has(.ev) { --cols: 0; --L: 0px; --cw: min(22rem, 100vw - var(--gutter) * 2); }
-  .ev-main { height: auto; min-height: 64svh; padding-bottom: calc(var(--bl) * 4); }
-  .doc .b101-title { position: static; top: auto; bottom: auto; inset: auto; z-index: auto; pointer-events: auto; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); line-height: 0.92; }
-  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: calc(var(--bl) * 3) var(--gutter) 0; font-size: 20px; }
-  .b101-toc.rail { position: fixed; left: var(--gutter); width: calc(100vw - var(--gutter) * 2); padding: 0; font-size: 13px; top: calc(var(--wv-top-h, 0px) + 12px); }
+  body.doc:has(.ev) { --cols: 0; --L: 0px; --gutter: 24px; --cw: auto; }
+  html body.doc:has(.ev) > .ev-main { position: relative; z-index: 3; height: auto; min-height: 0; padding-bottom: 48px; }
+  .doc .b101-title { position: static; top: auto; bottom: auto; inset: auto; z-index: auto; pointer-events: auto; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: 24px var(--gutter) 0; font-size: clamp(40px, 11vw, 72px); line-height: 0.92; }
+  .b101-toc { position: static; top: auto; left: auto; width: auto; padding: 24px var(--gutter) 0; font-size: 20px; line-height: 24px; }
+  .b101-toc.rail { position: fixed; left: var(--gutter); width: calc(100vw - var(--gutter) * 2); padding: 0; font-size: 14px; line-height: 24px; top: calc(var(--wv-top-h, 0px) + 12px); }
   .b101-toc.rail .toc-k { display: none; }
   .b101-toc.rail li:not(.on) { display: none; }
   .b101-toc.rail li.on .toc-n { margin-left: 0; }
   .b101-toc.rail .toc-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ev-step .ev-pin, .ev-cpin { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .b101-toc.rail::before { content: ""; position: absolute; z-index: -1; inset: -12px calc(-1 * var(--gutter)) -8px; background: #000; }
+  .ev .ev-step, .ev .ev-coda { height: auto !important; margin-bottom: 0; }
+  .ev .ev-pin, .ev .ev-step .ev-pin, .ev .ev-cpin { position: static; top: auto; display: flex; flex-direction: column; gap: 24px; padding: 48px var(--gutter) 24px; background: #000; }
+  html .ev .ev-steps > #intro .ev-pin { padding-top: 24px; }
+  .ev .ev-head { width: auto; max-width: none; }
   .doc .ev-lead { font-size: 16px; line-height: 24px; }
+  .ev .ev-track, .ev .ev-ctrack { overflow: visible; margin-right: 0; }
+  .ev .ev-row, .ev .ev-river { display: flex; flex-direction: column; align-items: stretch; gap: 24px; width: auto; padding-right: 0; transform: none !important; will-change: auto; }
+  .ev .ev-row .b101-i, .doc .ev .ev-r { flex: none; width: auto; max-width: none; margin: 0; padding: 0; border-left: 0; }
+  :where(.ev) .ev-fig img { height: auto; }
   .doc .ev-head h2 { font-size: 28px; }
-  .ev-row .b101-i { padding-left: 10px; }
-  .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 15px; line-height: 23px; }
+  .doc .ev-row .b101-i p, .doc .ev-r p { font-size: 16px; line-height: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .dot-in { -webkit-mask-image: none; mask-image: none; } .b101-toc a { transition: none; } }
+/* Reduced motion on wide landscape screens: static stacked reading on the 12-column grid, heading in columns 1-5,
+   items in columns 6-12, no transform and no pin. The theatre canvas stays as a still for the closing house. */
+@media (prefers-reduced-motion: reduce) and (min-width: 861px) and (orientation: landscape) {
+  body.doc:has(.ev) { --cols: 0; --L: 0px; --cw: auto; }
+  html body.doc:has(.ev) > .ev-main { position: relative; z-index: 3; height: auto; min-height: 0;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start;
+    padding: 48px var(--edge); }
+  .doc:has(.ev) .b101-title, .doc:has(.ev) .ev-h1 { position: static; inset: auto; z-index: auto; width: auto; pointer-events: auto;
+    grid-column: 1 / 6; writing-mode: horizontal-tb; transform: none; white-space: normal; padding: 0;
+    font-size: clamp(44px, 5vw, 84px); line-height: 0.92; opacity: 1; }
+  .doc:has(.ev) .b101-toc, .doc:has(.ev) .b101-toc.rail, .doc:has(.ev) .b101-toc.off, .doc:has(.ev) .b101-toc:has(li:nth-child(12)) {
+    --t: 0; position: static; inset: auto; width: auto; grid-column: 6 / 13;
+    font-size: 16px; line-height: 24px; opacity: 1; visibility: visible; pointer-events: auto; }
+  .doc:has(.ev) .b101-toc:has(li:nth-child(12)) ol { columns: 2; column-gap: 24px; }
+  .doc:has(.ev) .b101-toc .toc-k { opacity: 1; }
+  .doc:has(.ev) .b101-toc a { color: var(--paper); padding: 4px 0; }
+  .ev .ev-step, .ev .ev-coda { height: auto !important; margin-bottom: 0; }
+  .ev .ev-pin, .ev .ev-step .ev-pin, .ev .ev-cpin { position: static; top: auto;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 24px; align-items: start;
+    padding: 48px var(--edge); background: #000; }
+  html .ev .ev-steps > #intro .ev-pin { padding-top: 48px; }
+  .ev .ev-head { grid-column: 1 / 6; grid-row: 1; width: auto; max-width: none; }
+  .ev .ev-cpin > h2 { grid-column: 1 / 6; grid-row: 1; max-width: none; }
+  .ev .ev-cpin > .ev-sub { grid-column: 1 / 6; grid-row: 2; max-width: none; }
+  .ev .ev-track, .ev .ev-ctrack, .ev .gz-fig, .ev .bbp { grid-column: 6 / 13; grid-row: 1 / span 3; overflow: visible; margin-right: 0; width: 100%; }
+  .ev .ev-row, .ev .ev-river { display: flex; flex-direction: column; align-items: stretch; gap: 24px; width: auto; padding-right: 0; transform: none !important; will-change: auto; }
+  .ev .ev-row .b101-i, .doc .ev .ev-r { flex: none; width: auto; max-width: none; margin: 0; padding: 0; border-left: 0; }
+  :where(.ev) .ev-fig img { height: auto; }
+}
 
 /* The house at the end of the evening: the hall stands whole above, its rooms named on callouts as on the contents
    page. A name or the building itself lights a room; a click opens what this guide said about it and where to go
@@ -127,29 +161,29 @@ body.doc:has(.ev) { overflow: visible; --T: min(14.5svh, 11vw); --col: calc(var(
 .ev-house.live.turning { cursor: grabbing; }
 .ev-house-in { cursor: auto; }
 /* The edge between the last river and the house: black fading to the cloud while it gathers, gone once it stands. */
-.hz-veil { position: absolute; left: 0; right: 0; top: -12vh; height: 60vh; height: 60svh; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, #000, transparent); }
+.hz-veil { position: absolute; left: 0; right: 0; top: -40vh; height: 100vh; height: 100svh; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent, #000 42%, transparent); }
 .ev-house-in { position: relative; z-index: 1; padding: calc(var(--bl) * 4) var(--gutter) calc(var(--bl) * 6); background: linear-gradient(to bottom, transparent, #000 calc(var(--bl) * 4)); }
-.doc .ev-house h2 { margin: 0 0 8px; font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0; color: var(--silver); max-width: none; }
+.doc .ev-house h2 { margin: 0 0 8px; font-size: 14px; line-height: 24px; font-weight: 400; letter-spacing: 0; color: var(--silver); max-width: none; }
 .doc .ev-house .hz-hint { font-size: 17px; line-height: 24px; }
 .hz-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: opacity 0.4s; }
 .hz-tags svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hz-tags line { stroke: rgba(237, 244, 251, 0.55); stroke-width: 1; }
 .hz-tags circle { fill: #edf4fb; }
-.hz-t { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer; font: inherit; font-size: 13px; line-height: 1; font-weight: 600;
-  padding: 7px 10px 6px; color: #edf4fb; background: rgba(10, 10, 11, 0.78); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(237, 244, 251, 0.6), 0 0 12px rgba(0, 0, 0, 0.5);
+.hz-t { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; cursor: pointer; font: inherit; font-size: 14px; line-height: 24px; font-weight: 600;
+  padding: 2px 10px; color: #edf4fb; background: rgba(10, 10, 11, 0.78); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(237, 244, 251, 0.6), 0 0 12px rgba(0, 0, 0, 0.5);
   transition: background 0.2s, color 0.2s; }
 .hz-t:hover, .hz-t.hot, .hz-t[aria-expanded="true"] { background: #edf4fb; color: #0b0b0b; }
 .hz-t:focus-visible { outline: 1px solid var(--paper); outline-offset: 3px; }
-.hz-p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px calc(var(--bl) * 4); max-width: 64rem; margin-top: calc(var(--bl) * 3); }
+.hz-p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; max-width: 64rem; margin-top: 24px; }
 .hz-p[hidden] { display: none; }
 .doc .hz-p .hz-h { grid-column: 1 / -1; margin: 0; font-size: clamp(28px, 3vw, 44px); line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--paper); }
-.doc .hz-p .hz-k { margin: 0 0 6px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .hz-p .hz-k { margin: 0 0 6px; font-size: 14px; line-height: 24px; color: var(--silver); }
 .doc .hz-p ul { list-style: none; margin: 0; padding: 0; }
 .doc .hz-p li { margin: 0 0 6px; font-size: 17px; line-height: 24px; }
 .doc .hz-p a { color: var(--paper); }
 @media (max-width: 860px), (orientation: portrait) {
   .hz-p { grid-template-columns: 1fr; gap: 8px; }
-  .hz-t { font-size: 12px; padding: 6px 8px 5px; }
+  .hz-t { font-size: 14px; line-height: 24px; padding: 0 8px; }
 }
 /* The names come in one after another once the house has gathered: the dot, then its leader, then the name. */
 .hz-tags .hz-t, .hz-tags line, .hz-tags circle { opacity: 0; }
@@ -181,7 +215,7 @@ body.doc:has(.ev-h1) { --cols: 0; }
 .ev-flat .bbp-w { font-size: clamp(32px, 4vw, 64px); }   /* the grid sits beside the rail, so its words come down a step */
 /* A subhead at the top of a note (From the other side: the two acts of the cut dances). */
 .doc .ev-row .b101-i h3 { margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 700; color: var(--silver); }
-.doc .ev-head .updated { margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--silver); }
+.doc .ev-head .updated { margin: 0 0 12px; font-size: 14px; line-height: 24px; color: var(--silver); }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) */
 
@@ -197,10 +231,10 @@ body.doc:has(.ev-h1) { --cols: 0; }
 /* Auditorium theatre cards inside the shared poster-scroll engine */
 .ev.turning { cursor: grabbing; user-select: none; }
 .pel.ev-pel.off { opacity: 0 !important; transition: opacity 0.4s var(--ease-stage); }
-.doc .aud-plan { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; line-height: 18px; color: var(--silver); }
+.doc .aud-plan { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; line-height: 24px; color: var(--silver); }
 .doc .aud-plan svg { flex: none; color: var(--paper); }
-.doc .aud-notes { list-style: none; margin: 10px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--tint-auditorium, #859cb4); max-width: none; }
-.doc .aud-notes li { margin: 0 0 6px; font-size: 14px; line-height: 21px; color: var(--paper); }
+.doc .aud-notes { list-style: none; margin: 10px 0 0; padding: 0 0 0 24px; border-left: 2px solid var(--tint-auditorium, #859cb4); max-width: none; }
+.doc .aud-notes li { margin: 0 0 6px; font-size: 14px; line-height: 24px; color: var(--paper); }
 .doc .aud-notes li:last-child { margin-bottom: 0; }
 .doc .aud-notes b { color: var(--paper); font-weight: 600; }
 
@@ -212,3 +246,287 @@ body.doc:has(.ev-h1) { --cols: 0; }
   .doc .ev-head h2 { font-size: min(28px, 8.5vw); }
   .b101-toc a { grid-template-columns: 1.3em minmax(0, 1fr); overflow-wrap: anywhere; }
 }
+
+/* Ballet 101. The theatre takes its own rows, including while a book is open. */
+body.doc.ballet-tour {
+  --pitch: calc((100% - 2 * var(--edge) + 24px) / 12);
+  --field-left: calc(var(--edge) + 4 * var(--pitch));
+  --copy-left: var(--field-left);
+  --copy-right: calc(var(--edge) + 2 * var(--pitch));
+  --bar: var(--wv-top-h, 52px);
+  --strip: 0px;
+  --air: 48px;
+  --record: 96px;
+  --section: 192px;
+  --field: 56svh;
+  --line: calc(var(--field) + var(--strip) + 24px);
+  --step: 120svh;
+  background: #000;
+}
+html body.doc.ballet-tour > .ev-main {
+  display: block; z-index: auto; height: auto; min-height: calc(64svh - var(--bar));
+  padding: 72px 0 var(--section); margin: 0;
+}
+body.doc.ballet-tour #tour-contents {
+  position: static; z-index: auto; width: auto; margin: 0 calc(var(--edge) + var(--pitch)) 0 calc(var(--edge) + 3 * var(--pitch));
+  padding: 0; font-size: clamp(18px, min(1.8vw, 2.5svh), 24px); line-height: 24px;
+  scroll-margin-top: var(--bar);
+}
+.ballet-tour .ev-main .b101-title { z-index: 6; }
+.ballet-tour #tour-contents .toc-k { margin: 0 0 calc(var(--air) - 12px); font-size: inherit; }
+.ballet-tour #tour-contents ol {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto);
+  grid-auto-flow: column; column-gap: 24px; columns: auto;
+}
+.ballet-tour #tour-contents a {
+  display: flex; align-items: center; padding: 0; min-height: 48px; line-height: 24px;
+  transform: none; transition: color .15s; overflow-wrap: anywhere;
+}
+.ballet-tour #tour-contents .toc-n { display: none; }
+/* Keep the original list's space while its links move into the reading margin. */
+.ballet-tour #tour-contents ol.docked {
+  display: block; position: fixed; z-index: 19; top: calc(var(--bar) + 12px);
+  left: calc(var(--edge) + var(--pitch)); width: calc(3 * var(--pitch) - 24px);
+  font-size: 14px; max-height: calc(100dvh - var(--bar) - 24px);
+}
+.ballet-tour #tour-contents ol.departed { visibility: hidden; }
+.ballet-tour #tour-contents ol + .toc-k { transition: opacity .2s; }
+@media (min-width: 861px) and (orientation: landscape) { .ballet-tour #tour-contents ol.docked + .toc-k:not(:focus-within) { opacity: 0; } }   /* the travelling names pass over this link */
+.ballet-tour #tour-contents .docked a {
+  min-height: 0; height: clamp(24px, (100dvh - var(--bar) - 24px) / var(--count), 36px);
+  white-space: nowrap; color: var(--silver); font-weight: 450;
+}
+.ballet-tour #tour-contents .docked a:is(:hover, :focus-visible, [aria-current]) {
+  color: white; font-weight: 800;
+}
+.ballet-tour #tour-contents .docked a:focus-visible { outline-offset: -2px; }
+@media (min-width: 861px) and (orientation: landscape) {
+  .ballet-tour #tour-contents .docked li {
+    transform-origin: left center;
+    transform: translate(var(--dx), var(--dy)) scale(var(--scale));
+  }
+  .ballet-tour #tour-contents .docked.folding a { color: var(--paper); font-weight: 700; }
+}
+@media (min-width: 861px) and (orientation: landscape) and (max-height: 559px) {
+  .ballet-tour #tour-contents ol.docked { overflow-y: auto; scrollbar-width: none; }
+}
+@media (max-width: 860px), (orientation: portrait) {
+  .ballet-tour #tour-contents ol.docked {
+    display: flex; top: var(--bar); left: var(--edge); width: calc(100% - var(--edge));
+    gap: 24px; background: #000; overflow-x: auto; scrollbar-width: none;
+    mask-image: linear-gradient(to right, black calc(100% - 48px), transparent);
+    font-size: 16px;
+  }
+  .ballet-tour #tour-contents .docked li { flex: none; }
+  .ballet-tour #tour-contents .docked li:last-child { min-width: 100%; }
+  .ballet-tour #tour-contents .docked a { height: 44px; width: max-content; }
+  .ballet-tour #tour-contents .docked .toc-t { display: grid; }
+  .ballet-tour #tour-contents .docked .toc-t::after {
+    content: attr(data-label); visibility: hidden; font-weight: 800; height: 0;
+  }
+}
+.ballet-tour .ev .ev-pel {
+  height: calc(var(--field) + var(--strip)); z-index: 5; background: #000; pointer-events: auto;
+  touch-action: pan-y pinch-zoom; overflow-anchor: none;
+}
+/* Whatever scrolls up to the theatre melts into its floor. */
+.ballet-tour .ev .ev-pel::after { content: ""; position: absolute; inset: 100% 0 auto; height: 32px; background: linear-gradient(#000, transparent); pointer-events: none; }
+.ballet-tour .ev-pel canvas {
+  inset: calc(var(--bar) + var(--strip)) var(--edge) 0 var(--field-left);
+  width: calc(100% - var(--field-left) - var(--edge)); height: calc(100% - var(--bar) - var(--strip));
+  mask-image: none; -webkit-mask-image: none;   /* the shader fades the field itself */
+}
+.ballet-tour .ev:has(.ev-pel:is([hidden], .nogl)) { --field: var(--bar); --line: calc(var(--bar) + var(--strip) + 24px); }
+.ballet-tour .ev .ev-steps { margin: 24px 0 0; padding: 0; }
+.ballet-tour .ev :is(.ev-step, .ev-coda, .ev-house) {
+  position: relative; display: block; min-height: var(--step); margin: 0; padding: 0 0 max(var(--section), var(--release, 0px));
+  scroll-margin-top: var(--line); background: transparent; overflow-anchor: none;
+}
+.ballet-tour :is(#b101-seat, #b101-notation) { --step: 136svh; }
+body.ballet-tour .ev .ev-pin {
+  display: block; position: sticky; top: var(--line);
+  padding: 0; margin: 0 var(--copy-right) 0 var(--copy-left);
+  background: transparent; overflow-wrap: anywhere;
+}
+.ballet-tour .ev .ev-pin:is(.unpin, :has(details[open])) { position: static; padding-top: var(--held, 0px); }
+.ballet-tour .ev .ev-head { width: auto; }
+.ballet-tour .ev .ev-head h2 {
+  margin: 0 0 var(--air); max-width: none; font-size: clamp(48px, 5vw, 72px); line-height: 1;
+  font-weight: 800; letter-spacing: -0.045em; color: var(--paper); text-wrap: balance;
+}
+.ballet-tour .ev .ev-head .ev-lead { margin: 0; font-size: 20px; line-height: 24px; text-wrap: pretty; }
+.ballet-tour .ev .ev-head .b101-src { margin: 12px 0 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
+.ballet-tour .ev :is(.ev-head .b101-src a, .hz-p a, summary, .room-choice) {
+  display: inline-block; padding-block: 12px; min-height: 48px; min-width: 44px; line-height: 24px;
+}
+.ballet-tour .ev :is(summary, .room-choice) {
+  background: none; border: 0; list-style: none; text-align: left; padding-inline: 0;
+  color: var(--paper); font-family: inherit; font-size: 18px; font-weight: 600; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.ballet-tour summary::-webkit-details-marker { display: none; }
+.ballet-tour .ev :is(summary:hover, .room-choice:hover, .room-choice[aria-expanded=true]) { color: white; font-weight: 800; }
+.ballet-tour .ev :is([id], summary, button, a) { scroll-margin-top: var(--line); }
+.ballet-tour .ev .ev-head + :is(details, .room-list, .pit-cues, .aud-venues) {
+  margin-top: calc(var(--air) - 12px);
+}
+.ballet-tour .ev .ev-head:has(.b101-src) + :is(details, .room-list, .pit-cues) {
+  margin-top: calc(var(--air) - 24px);
+}
+.ballet-tour .ev .b101-original { padding-top: 72px; }
+.ballet-tour .ev .b101-original:has(> h2:first-child) { padding-top: calc(3 * var(--air)); }
+.ballet-tour .ev .b101-original > .b101-src + .ev-track { padding-top: var(--air) !important; }
+.ballet-tour .ev .b101-original :is(.ev-track, .ev-row, .ev-ctrack, .ev-river, .dot-in) {
+  display: block; position: static; width: auto; height: auto; overflow: visible;
+  transform: none; will-change: auto; mask: none; margin: 0; padding: 0;
+}
+body.doc.ballet-tour .ev .b101-original :is(.ev-r, .b101-i, figure) {
+  border: 0; margin: 0 0 var(--record); padding: 0;
+}
+.ballet-tour .ev .ev-fig figcaption { margin-top: 24px; }
+.ballet-tour .ev .ev-fig img { height: auto; }
+.ballet-tour .ev .b101-original :is(h2,h3,.ev-y) {
+  margin: 0 0 24px; font-size: 24px; line-height: 24px; letter-spacing: -0.025em; color: var(--paper);
+}
+.ballet-tour .ev .b101-original h2 { margin-bottom: var(--air); }
+.ballet-tour .ev .b101-original :is(.ev-y, .pit-k) + h3 { margin-top: 72px; }
+body.doc.ballet-tour .ev .b101-original :where(p,li):not(.ev-y,.ev-r,.b101-src,.hz-k) { font-size: 18px; line-height: 24px; margin: 0 0 24px; text-wrap: pretty; }
+body.doc.ballet-tour .ev .b101-original :is(p.b101-src, .hz-k) { margin: 24px 0 0; font-size: 14px; line-height: 24px; color: var(--silver); }
+.ballet-tour .ev .hz-p { margin-top: var(--record); gap: 24px; }
+.ballet-tour .ev .hz-p .hz-h { margin: 0; }
+body.doc.ballet-tour .ev .hz-p ul li { margin: 0; }
+.ballet-tour .room-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
+@media (max-width: 860px), (orientation: portrait) {
+  body.doc.ballet-tour {
+    --field-left: var(--edge); --copy-left: var(--edge); --copy-right: var(--edge); --field: 46svh; --record: 72px; --section: 144px;
+  }
+  body.doc.ballet-tour.guided { --strip: 44px; }
+  body.doc.ballet-tour .wv-top { position: sticky; }
+  html body.doc.ballet-tour > .ev-main { min-height: 0; padding-top: 48px; }
+  body.doc.ballet-tour .b101-title { position: static; writing-mode: horizontal-tb; transform: none;
+    padding: 0 var(--edge); margin: 0 0 48px; font-size: clamp(40px,11vw,72px); }
+  body.doc.ballet-tour #tour-contents { margin: 0 var(--edge); font-size: clamp(18px, 2.6vw, 22px); }
+}
+@media (orientation: portrait) and (min-width: 960px) {
+  body.doc.ballet-tour { --copy-left: calc(var(--edge) + 1 * var(--pitch)); --copy-right: var(--copy-left); }
+}
+@media (max-width: 600px) {
+  body.doc.ballet-tour { --edge: max(24px, var(--gutter)); --field: 40svh; --air: 36px; --section: 120px; }
+  .ballet-tour .ev .ev-head h2 { font-size: 40px; line-height: 40px; }
+  .ballet-tour .ev .ev-head .ev-lead { font-size: 18px; }
+  .ballet-tour #tour-contents ol { display: block; }
+}
+@media (max-width: 359px) {
+  .ballet-tour .room-list { display: block; }
+}
+@media (max-height: 639px) {
+  .ballet-tour .ev { --line: calc(var(--bar) + var(--strip) + 24px); --field: max(220px, 55svh); }
+  body.ballet-tour .ev :is(.ev-pel, .ev-pin) { position: relative; top: auto; }
+
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ballet-tour :is(.b101-title, .b101-toc a, .ev-pel) { transition: none; animation: none; }
+}
+
+/* The orchestra pit and the auditorium: the same stage, a short contents list, their own instruments. */
+html body.doc.ballet-tour[data-tour] > .ev-main {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 24px; row-gap: 48px; padding: 72px var(--edge) 0;
+}
+html body.doc.ballet-tour[data-tour] .ev-h1 {
+  position: static; grid-column: 1 / 7; grid-row: 1; width: auto; margin: 0; padding: 0; text-wrap: balance;
+}
+body.doc.ballet-tour[data-tour] #tour-contents { grid-column: 7 / 13; grid-row: 1; margin: 0; padding: 0; }
+.ballet-tour[data-tour] #tour-contents ol:not(.docked) { display: block; }
+.ballet-tour[data-tour] #tour-contents a { text-align: left; }
+.ballet-tour[data-tour] #tour-contents ol + .toc-k { margin: calc(var(--air) - 24px) 0 0; }
+.ballet-tour[data-tour] #tour-contents .toc-k a { display: inline-flex; text-decoration: underline; text-underline-offset: 4px; }
+html .ballet-tour[data-tour] .aud-mist { grid-column: 1 / -1; grid-row: 2; min-height: 240px; margin-inline: calc(-1 * var(--edge)); }
+
+.ballet-tour .ev .pit-cues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
+.ballet-tour .ev .pit-cues:has(> :nth-child(3)) { grid-template-columns: 1fr; }
+.ballet-tour .ev :is(.pit-cue, .pit-go) {
+  display: flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  color: var(--paper); font: 600 18px/24px var(--font); text-decoration: underline; text-underline-offset: 4px;
+}
+.ballet-tour .ev :is(.pit-cue:hover, .pit-go:hover, .pit-cue[aria-pressed=true]) { color: white; font-weight: 800; }
+.ballet-tour .ev .pit-cue[aria-pressed=true]::after { content: "Playing"; margin-left: 12px; font-size: 14px; font-weight: 450; color: var(--silver); }
+
+.ballet-tour .ev .aud-venues { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.ballet-tour .ev .aud-venue { margin: 0; padding: 0; }
+.ballet-tour .ev .aud-venue:has(details[open]) { grid-column: 1 / -1; }
+.ballet-tour .ev .aud-v { margin: 0; padding: 0; border: 0; }
+.ballet-tour .ev .aud-v-sum { display: block; }
+.ballet-tour .ev .aud-venue .aud-v-sum { font-size: 24px; line-height: 28px; letter-spacing: -0.025em; }
+.ballet-tour .ev .aud-v-body > .ev-y { font-size: 20px; }
+.ballet-tour .ev .aud-v-sum::before { content: none; }
+.ballet-tour .ev .aud-v-city { font-weight: 450; }
+.ballet-tour .ev .aud-notes { border: 0; margin: var(--record) 0 0; padding: 0; list-style: none; }
+.ballet-tour .ev .aud-stage {
+  position: absolute; inset: calc(var(--bar) + var(--strip) + 12px) var(--edge) 0 var(--field-left); padding-bottom: 24px; margin: 0; background: #000; opacity: 0; pointer-events: none;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0; transition: opacity 0.6s ease;
+}
+.ballet-tour .ev .aud-stage[hidden] { display: none; }
+.ballet-tour .ev .aud-showing .aud-stage { opacity: 1; pointer-events: auto; }
+.ballet-tour .ev .aud-stage-img { min-height: 0; }
+.ballet-tour .ev .aud-stage img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.ballet-tour .ev .aud-stage.beside { grid-template: minmax(0, 1fr) / auto minmax(0, 336px); gap: 24px; justify-content: start; }
+.ballet-tour .ev .aud-stage.beside img { width: auto; max-width: 100%; }
+@media (min-width: 1180px) {
+  .ballet-tour .ev .aud-stage.beside { column-gap: calc(var(--pitch) + 24px); }
+}
+.ballet-tour .ev .aud-stage.beside .aud-stage-cap { padding: 0; align-self: end; }
+.ballet-tour .ev .aud-stage-cap { margin: 0; max-width: 100%; padding-top: 24px; overflow-wrap: anywhere; font-size: 14px; line-height: 24px; color: var(--silver); }
+
+@media (max-width: 860px), (orientation: portrait) {
+  html body.doc.ballet-tour[data-tour] > .ev-main { grid-template-rows: auto auto minmax(0, 1fr); padding-top: 48px; }
+  html body.doc.ballet-tour[data-tour] :is(.ev-h1, #tour-contents) { grid-column: 1 / -1; }
+  html body.doc.ballet-tour[data-tour] #tour-contents { grid-row: 2; }
+  html .ballet-tour[data-tour] .aud-mist { grid-row: 3; }
+}
+@media (max-width: 600px) {
+  .ballet-tour .ev :is(.pit-cues, .aud-venues) { grid-template-columns: minmax(0, 1fr); }
+  html body.doc.ballet-tour[data-tour] > .ev-main { padding-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .ballet-tour .ev .aud-stage { transition: none; } }
+/* The steps arrive from their script: keep their place, so the footer never jumps through the first screen. */
+.ballet-tour .ev .ev-steps:empty { min-height: 400svh; }
+
+/* Ballet 101 in flight (js/b101.js): the theatre has the whole height of the screen, columns 5 to 12. Each step stands in
+   its own field, high, low, left or right, and the house takes the side left free. */
+.ballet-tour.flight { --field: 100svh; --line: calc(var(--bar) + var(--strip) + 24px); --step: 170svh; --col: calc((100vw - 2 * var(--edge) + 24px) / 12); --half: calc(4 * var(--col) - 24px); }
+.ballet-tour.flight .ev { --line: calc(var(--bar) + var(--strip) + 24px); overflow-x: clip; }
+.ballet-tour.flight .ev .ev-pel { height: 100svh; z-index: 0; }
+.ballet-tour.flight .ev .ev-pel::after { content: none; }
+.ballet-tour.flight .ev-pel canvas { transition: opacity .4s; }
+.ballet-tour.flight .ev-pel.dim canvas { opacity: .12; }
+.ballet-tour.flight .ev .ev-steps { position: relative; z-index: 1; margin-top: -60svh; }
+.ballet-tour.flight .ev :is(.ev-steps, .ev-step, .ev-coda, .ev-house) { pointer-events: none; }
+.ballet-tour.flight .ev :is(.ev-step, .ev-coda, .ev-house) { z-index: 1; padding: 0; }
+body.ballet-tour.flight .ev .ev-pin {
+  display: grid; align-content: end; min-height: calc(100svh - var(--line)); padding-bottom: 72px;
+  transform-origin: 25% 70%; will-change: transform, opacity;
+}
+body.ballet-tour.flight .ev .ev-pin > * { max-width: calc(7 * var(--col) - 24px); pointer-events: auto; min-width: 0; }
+.ballet-tour.flight .ev .ev-pin[data-fly=off] > * { pointer-events: none; }
+body.ballet-tour.flight .ev [data-at=high] .ev-pin { align-content: start; padding-top: 48px; transform-origin: 25% 25%; }
+body.ballet-tour.flight .ev :is([data-at=left], [data-at=right]) .ev-pin { align-content: center; }
+.ballet-tour.flight .ev :is([data-at=left], [data-at=right]) .ev-head h2 { font-size: clamp(40px, 3.9vw, 60px); }   /* four columns hold the longest word */
+.ballet-tour.flight .ev .ev-head h2 { overflow-wrap: normal; }
+body.ballet-tour.flight .ev :is([data-at=left], [data-at=right]) .ev-pin:not(:has(details[open])) > * { max-width: var(--half); }
+body.ballet-tour.flight .ev [data-at=right] .ev-pin:not(:has(details[open])) { margin-left: calc(var(--edge) + 8 * var(--col)); margin-right: var(--edge); }
+.ballet-tour.flight .ev .ev-pin:not(:has(details[open])) > * { position: relative; }
+/* No grain crosses the words: they carry a pool of dark with them. */
+.ballet-tour.flight .ev .ev-pin:not(:has(details[open])) > *::before {
+  content: ""; position: absolute; z-index: -1; inset: -24px; background: #000; filter: blur(28px); opacity: .9;
+}
+.ballet-tour.flight .ev .ev-head > :not(h2), .ballet-tour.flight .ev .ev-head ~ * { translate: var(--lx, 0) var(--ly, 0); }
+@media (max-width: 860px), (orientation: portrait) {
+  body.ballet-tour.flight .ev [data-at] .ev-pin.ev-pin.ev-pin:not(#x) > * { max-width: none; }
+  .ballet-tour.flight .ev [data-at][data-at] .ev-head h2 { font-size: clamp(40px, 7vw, 64px); }
+  body.ballet-tour.flight .ev [data-at] .ev-pin.ev-pin.ev-pin { margin-inline: var(--edge); align-content: end; padding-bottom: 96px; }
+  body.ballet-tour.flight .ev :is([data-at=high], [data-at=right]) .ev-pin.ev-pin.ev-pin { align-content: start; padding-top: 24px; }
+}
+
+/* On a phone the archive picture gets the upper half of the screen, and its credit stays under it. */
+@media (max-width: 860px) and (orientation: portrait) { body.doc.ballet-tour:has(.aud-stage) { --field: 54svh; } .ballet-tour .ev .aud-stage-cap { padding-top: 12px; line-height: 20px; } }

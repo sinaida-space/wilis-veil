@@ -1,17 +1,22 @@
-<header class="mt-heading">
-  <h1 class="print">Manuscript table</h1>
-  <p>Look closely at two impressions of the same Grisi engraving, then read the sources that disagree about what happens onstage.</p>
-  <nav aria-label="On this page">
+<header class="mt-heading wv-plate">
+  <h1 data-poster="800" class="print">The manuscript table</h1>
+  <p class="pl-t">Look closely at two impressions of the same Grisi engraving, then read the sources that disagree about what happens onstage.</p>
+  <nav class="pl-n" aria-label="On this page">
     <a href="#light-table">Light table</a>
     <a href="#excerpts">Excerpts</a>
     <a href="#evidence">Critical apparatus</a>
     <a href="#scholars">Scholars</a>
-    <a href="sources.html#depth-portrait">Prints in depth ↗</a>
+    <a href="sources.html#depth-portrait">Prints in depth</a>
   </nav>
 </header>
 
 <section class="mt-section" id="light-table" aria-labelledby="light-table-title" data-mt>
   <h2 id="light-table-title">Light table</h2>
+  <div class="mt-mode" data-mt-mode hidden>
+    <button type="button" data-mt-view="pair" aria-pressed="true">Two impressions side by side</button>
+    <button type="button" data-mt-view="single" aria-pressed="false">Single sheet and&nbsp;overlay</button>
+  </div>
+  <div class="mt-pair" data-mt-pair hidden></div>
   <div class="mt-desk">
     <figure class="mt-view">
       <div class="mt-stage" data-mt-stage>
@@ -61,7 +66,7 @@
         </div>
       </div>
 
-      <p class="mt-hint" id="mt-instructions">Drag an enlarged print to pan. With the loupe on, point or tap to inspect details. Focus the print and use the arrow keys to pan or move the loupe. Escape closes the loupe.</p>
+      <p class="mt-hint" id="mt-instructions">Drag an enlarged print to pan. With the loupe on, point or tap to inspect details. Focus the print and use the arrow keys to pan or move the loupe. Escape closes the loupe or resets zoom.</p>
 
       <div class="mt-compare" data-mt-compare>
         <button type="button" data-mt-toggle aria-pressed="false" aria-controls="mt-registration">Overlay the other impression</button>
@@ -88,6 +93,7 @@
     </div>
   </div>
   <p class="mt-light-note">Lighting modes change the display of the scans. Each catalogue entry links to the local image at its available resolution.</p>
+  <nav class="wv-related" aria-label="Related"><a href="giselles.html#grisi-1842">Carlotta Grisi in&nbsp;London, 1842 (a&nbsp;related portrayal)</a></nav>
 
   <h3 class="mt-catalogue-title">Print catalogue</h3>
   <div class="mt-catalogue">
@@ -194,31 +200,33 @@
 
   <article class="mt-dispute" id="evidence-death">
     <h3>What kills Giselle?</h3>
-    <ul class="mt-testimony">
-      <li><span class="mt-type">Published libretto</span>In Act I, scene XII, Berthe takes the blade away. Giselle dances again and dies after the shock and exertion. <a href="sources.html#src-gautier-1882">Charpentier text, 1882</a></li>
-      <li><span class="mt-type">Co-author’s account</span>In the letter published a week after the premiere, Gautier describes Albrecht turning the blade aside too late. It reaches her heart. <a href="#excerpt-blade">Gautier’s letter, p. 137</a></li>
-      <li><span class="mt-type">Notation</span>In Fullington’s reading of the Stepanov record, the blade never wounds Giselle. <a href="sources.html#src-macaulay-qa">Macaulay, question 51</a></li>
-      <li><span class="mt-type">Performers</span>Vazem recalled a death from grief in 1878. Karsavina told Moira Shearer the blade killed Giselle. Markova insisted on heartbreak. <a href="sources.html#src-macaulay-qa">Macaulay, questions 51 and 53</a></li>
+    <ul class="mt-testimony mt-split">
+      <li class="mt-a"><span class="mt-type">Published libretto</span><strong class="mt-claim">Exhaustion</strong> In Act I, scene XII, Berthe takes the blade away. Giselle dances again and dies after the shock and exertion. <a href="sources.html#src-gautier-1882">Charpentier text, 1882</a> The&nbsp;piano score of&nbsp;1841 gives the&nbsp;same action to&nbsp;Albert. <a href="sources.html#src-score-1841">Cornette’s reduction, p.&nbsp;52</a></li>
+      <li class="mt-b"><span class="mt-type">Co-author’s account</span><strong class="mt-claim">The blade</strong> In the letter published a week after the premiere, Gautier describes Albrecht turning the blade aside too late. It reaches her heart. <a href="#excerpt-blade">Gautier’s letter, p. 137</a></li>
+      <li class="mt-a"><span class="mt-type">Notation</span><strong class="mt-claim">No wound</strong> In&nbsp;Fullington’s reading of&nbsp;the&nbsp;Stepanov record, a&nbsp;notation of&nbsp;the&nbsp;steps made in&nbsp;St&nbsp;Petersburg around 1900, the blade never wounds Giselle. <a href="sources.html#src-macaulay-qa">Macaulay, question 51</a></li>
+      <li class="mt-a"><span class="mt-type">Performers</span><strong class="mt-claim">Grief</strong> Vazem recalled a death from grief in 1878. Markova insisted on heartbreak. <a href="sources.html#src-macaulay-qa">Macaulay, questions 51 and 53</a></li>
+      <li class="mt-b"><span class="mt-type">A performer</span><strong class="mt-claim">The blade</strong> Karsavina told Moira Shearer the blade killed Giselle. <a href="sources.html#src-macaulay-qa">Macaulay, questions 51 and 53</a></li>
     </ul>
     <p class="mt-judgment"><strong>Editorial reading.</strong> The written sources establish the disagreement. The performer accounts trace the choices made in later productions. The premiere’s exact gesture remains uncertain.</p>
   </article>
 
   <article class="mt-dispute" id="evidence-ending">
     <h3>Does Albrecht survive the dawn?</h3>
-    <ul class="mt-testimony">
-      <li><span class="mt-type">Published libretto</span>In Act II, scene XIII, Albrecht reaches for Bathilde after Giselle disappears. He staggers and is caught. <a href="#excerpt-bathilde">Charpentier text, 1882</a></li>
-      <li><span class="mt-type">Manuscript and notation</span>The Titus rehearsal score has Wilfrid guide Albrecht toward Bathilde. Fullington reads a different outcome in the Stepanov finale. Albrecht falls dead and the men find him. <a href="sources.html#src-macaulay-qa">Macaulay, questions 96–97, including Titus pp. 154–156</a></li>
-      <li><span class="mt-type">Reconstruction</span>Ratmansky’s 2019 Bolshoi production ends with the nobles finding a surviving Albrecht, following the earlier shape of the finale. <a href="sources.html#src-harss-2019">Harss on the Bolshoi premiere</a></li>
+    <ul class="mt-testimony mt-split">
+      <li class="mt-a"><span class="mt-type">Published libretto</span><strong class="mt-claim">He lives</strong> In Act II, scene XIII, Albrecht reaches for Bathilde after Giselle disappears. He staggers and is caught. <a href="#excerpt-bathilde">Charpentier text, 1882</a></li>
+      <li class="mt-a"><span class="mt-type">Manuscript</span><strong class="mt-claim">He lives</strong> The&nbsp;Titus rehearsal score, a&nbsp;small score with notes on&nbsp;the&nbsp;action, has Wilfrid guide Albrecht toward Bathilde. <a href="sources.html#src-macaulay-qa">Macaulay, questions 96–97, including Titus pp. 154–156</a></li>
+      <li class="mt-b"><span class="mt-type">Notation</span><strong class="mt-claim">He dies</strong> Fullington reads a different outcome in the Stepanov finale. Albrecht falls dead and the men find him. <a href="sources.html#src-macaulay-qa">Macaulay, questions 96–97, including Titus pp. 154–156</a></li>
+      <li class="mt-a"><span class="mt-type">Reconstruction</span><strong class="mt-claim">He lives</strong> Ratmansky’s 2019 Bolshoi production ends with the nobles finding a surviving Albrecht, following the earlier shape of the finale. <a href="sources.html#src-harss-2019">Harss on the Bolshoi premiere</a></li>
     </ul>
     <p class="mt-judgment"><strong>Editorial reading.</strong> Both outcomes are documented. The death belongs to a later Russian witness. The printed French ending leaves Albrecht with the living.</p>
   </article>
 
   <article class="mt-dispute" id="evidence-bathilde">
     <h3>What does Bathilde’s return resolve?</h3>
-    <ul class="mt-testimony">
-      <li><span class="mt-type">Published libretto</span>Bathilde kneels and offers her hand. Giselle gestures for Albert to give Bathilde his love and fidelity. <a href="sources.html#src-gautier-1882">Act II, scene XIII</a></li>
-      <li><span class="mt-type">Manuscript</span>In Smith’s account of the Justamant staging, Giselle urges Albert to go to the woman he must marry before Bathilde comes forward. He reaches for her at the end. <a href="sources.html#src-macaulay-qa">Macaulay, question 96</a></li>
-      <li><span class="mt-type">Performer and stager</span>Lifar records cutting the return of Bathilde and the hunters in his Paris staging to sustain the supernatural atmosphere of Act II. <a href="sources.html#src-lifar-1942">Lifar’s 1942 account</a></li>
+    <ul class="mt-testimony mt-split">
+      <li class="mt-a"><span class="mt-type">Published libretto</span><strong class="mt-claim">She returns</strong> Bathilde kneels and offers her hand. Giselle gestures for Albert to give Bathilde his love and fidelity. <a href="sources.html#src-gautier-1882">Act II, scene XIII</a></li>
+      <li class="mt-a"><span class="mt-type">Manuscript</span><strong class="mt-claim">She returns</strong> In Smith’s account of&nbsp;the&nbsp;staging that Henri Justamant wrote down in&nbsp;Paris, Giselle urges Albert to go to the woman he must marry before Bathilde comes forward. He reaches for her at the end. <a href="sources.html#src-macaulay-qa">Macaulay, question 96</a></li>
+      <li class="mt-b"><span class="mt-type">Performer and stager</span><strong class="mt-claim">She is cut</strong> Lifar records cutting the return of Bathilde and the hunters in his Paris staging to sustain the supernatural atmosphere of Act II. <a href="sources.html#src-lifar-1942">Lifar’s 1942 account</a></li>
     </ul>
     <p class="mt-judgment"><strong>Editorial reading.</strong> The return directs Albrecht toward a life after Giselle. The cut gives the farewell the last word. Even in the libretto, an outstretched hand is as far as the action goes.</p>
   </article>
@@ -260,3 +268,4 @@
     </article>
   </div>
 </section>
+<nav class="wv-next" aria-label="Next"><a href="sources.html">Sources</a></nav>

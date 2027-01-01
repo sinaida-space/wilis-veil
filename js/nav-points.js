@@ -1,3 +1,4 @@
+import { developer } from './film.js';
 // The theatre plan. One WebGL2 pass draws a cloud of points that samples a
 // picture and its depth map in the vertex shader, so changing the picture costs two texture uploads and no rebuild.
 // Without WebGL2 createPoints returns null and the caller shows the picture as an <img>.
@@ -148,6 +149,7 @@ export function createPoints(canvas, opts = {}) {
     gl.bindVertexArray(null);
   }
   gl.blendFunc(gl.ONE, gl.ONE);
+  const film = developer(gl);
 
   // Textures, cached by URL. A blank one stands in until the first picture is in.
   const cache = new Map();
@@ -234,6 +236,7 @@ export function createPoints(canvas, opts = {}) {
     // The trail stays on all the time the points are on screen, so a figure keeps one steady brightness: it does not
     // flare while it moves and then drop when it stops.
     const showing = !document.hidden && (opts.active ? opts.active() : true);
+    film?.restore();
     if (trail && (animating || showing || settle-- > 0) && !reduced()) {
       gl.useProgram(fadeProg); gl.bindVertexArray(fadeVao);
       gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(uFade, trail); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -259,6 +262,7 @@ export function createPoints(canvas, opts = {}) {
     gl.uniform1f(U.uMix, mix); gl.uniform1f(U.uTime, reduced() ? 0 : time);
     gl.uniformMatrix4fv(U.uM, false, matrix());
     gl.bindVertexArray(vao); gl.drawArrays(gl.POINTS, 0, count);
+    film?.apply({ gas: opts.gas ?? 0.3, time: reduced() ? 0 : time, dpr, glow: 1.1, smear: 0.8 });
     stats.frames++;
     const live = showing && !reduced();
     if (live && !light) window.WV_SYS?.sampleFrame?.(now);

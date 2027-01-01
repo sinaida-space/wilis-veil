@@ -1,12 +1,11 @@
-/* The first visit is a playbill. The forest and the title share the left half. */
+/* The first visit on home is a playbill; on a direct link it is a quiet bottom notice. */
 .gate {
   --gate-title-size: clamp(26px, 2.7vw, 44px);
-  --gate-body-size: clamp(16px, 1.3vw, 20px);
   --gate-note-size: clamp(14px, 1.05vw, 16px);
   position: fixed;
   inset: 0;
   z-index: 100;
-  font: 400 var(--gate-note-size)/1.4 var(--font);
+  font: 400 var(--gate-note-size)/1.5 var(--font);
   color: var(--paper);
   background: var(--ink);
   overflow: hidden auto;
@@ -22,9 +21,9 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: 1fr auto 1fr;
-  column-gap: var(--grid-gap);
+  column-gap: var(--grid-gap, 24px);
   row-gap: clamp(24px, 5svh, 64px);
-  padding: calc(40px + env(safe-area-inset-top)) clamp(24px, 3vw, 48px) calc(24px + env(safe-area-inset-bottom));
+  padding: calc(40px + env(safe-area-inset-top)) calc(max(24px, var(--edge, var(--gutter, 24px))) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(max(24px, var(--edge, var(--gutter, 24px))) + env(safe-area-inset-left));
   pointer-events: none;
 }
 .gate-plate {
@@ -61,61 +60,57 @@
   pointer-events: auto;
 }
 .gate .gate-welcome { grid-row: 1; align-self: center; }
-.gate .gate-line, .gate .seg b {
+.gate .gate-line {
+  margin: 0;
+  max-width: 26ch;
   font-size: var(--gate-title-size);
   line-height: 1.08;
   font-weight: 700;
   letter-spacing: -0.035em;
-}
-.gate .gate-line { max-width: 26ch; text-wrap: balance; }
-.gate .gate-about {
-  max-width: 53ch;
-  margin: 1em 0 0;
-  font-size: var(--gate-body-size);
-  line-height: 1.45;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
-.gate .choice { grid-row: 2; border: 0; margin: 0; padding: 0; }
-.gate .choice legend { padding: 0; margin: 0 0 8px; color: var(--silver); }
-.gate .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+.gate .choice { grid-row: 2; margin: 0; padding: 0; }
+.gate .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .gate .seg button {
   appearance: none;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  padding: clamp(16px, 1.6vw, 28px);
+  min-height: 48px;
+  padding: 14px 20px;
   border: 0;
   border-radius: 0;
-  text-align: left;
-  font: inherit;
+  text-align: center;
+  font: 700 clamp(16px, 1.35vw, 20px)/24px var(--font);
+  letter-spacing: -0.02em;
   color: var(--ink);
   background: var(--paper);
   cursor: pointer;
   transition: background-color 160ms ease;
 }
-.gate .seg b { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; }
-.gate .seg svg { width: 1.15em; height: 1em; stroke: currentColor; stroke-width: 2; }
-.gate .seg span { max-width: 30ch; text-wrap: pretty; }
-.gate .seg button:is(:hover, :focus-visible) { background: var(--silver); }
-.gate .seg button:active { background: var(--tint-act2); }
+.gate .seg button { gap: 12px; }
+.gate .seg button[value="off"] { color: var(--paper); background: none; font-weight: 500; }
+.gate .seg button[value="on"]:is(:hover, :focus-visible) { background: var(--silver); }
+.gate .seg button[value="off"]:hover { text-decoration: underline; text-underline-offset: 4px; }
+.gate .seg button[value="on"]:active { background: var(--tint-act2); }
 .gate :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.gate .seg button:focus-visible { outline-offset: -6px; }
+.gate .seg button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.gate .gate-hint { margin: 12px 0 0; color: var(--silver); font-size: var(--gate-note-size); line-height: 24px; }
 .gate a { color: var(--paper); text-decoration: underline; text-underline-offset: 0.2em; }
 .gate a:hover { text-decoration-thickness: 2px; }
-.gate .gate-skip { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
 .gate .gate-foot {
   grid-row: 3;
   align-self: end;
   display: grid;
   gap: 8px;
-  border-top: 1px solid rgba(var(--paper-rgb), 0.3);
   padding-top: 16px;
   color: var(--silver);
   text-wrap: pretty;
 }
-.gate .gate-foot p, .gate .gate-line { margin: 0; }
+.gate .gate-foot p { margin: 0; }
+
 @media (min-width: 781px) and (max-height: 700px) {
   .gate .gate-in { padding-top: calc(20px + env(safe-area-inset-top)); row-gap: 20px; }
   .gate .gate-title { align-self: start; }
@@ -125,13 +120,12 @@
 @media (max-width: 780px), (orientation: portrait) and (max-width: 900px) {
   .gate {
     --gate-title-size: clamp(20px, 5.7vw, 28px);
-    --gate-body-size: 16px;
     --gate-note-size: 14px;
   }
   .gate .gate-in {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
-    padding: calc(20px + env(safe-area-inset-top)) clamp(14px, 5vw, 32px) calc(24px + env(safe-area-inset-bottom));
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    padding: calc(20px + env(safe-area-inset-top)) calc(max(24px, var(--gutter, 24px)) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(max(24px, var(--gutter, 24px)) + env(safe-area-inset-left));
     row-gap: 16px;
   }
   .gate .gate-title {
@@ -146,13 +140,12 @@
   .gate .gate-line { grid-area: 2 / 1; }
   .gate-plate { grid-area: 3 / 1; min-height: min(49vw, 24svh); }
   .gate .choice { grid-area: 4 / 1; }
-  .gate .seg button { padding: 12px; gap: 10px; }
-  .gate .gate-about { grid-area: 5 / 1; margin: 0; }
-  .gate .gate-foot { grid-area: 6 / 1; }
+  .gate .seg button { min-height: 48px; padding: 10px 12px; font-size: 15px; line-height: 20px; }
+  .gate .gate-foot { grid-area: 5 / 1; }
 }
 @media (max-width: 350px) {
   .gate .gate-in { row-gap: 12px; }
-  .gate .seg button { padding: 10px; }
+  .gate .seg button { min-height: 48px; padding: 8px 10px; font-size: 14px; line-height: 18px; }
 }
 @media (max-width: 310px) {
   .gate .seg { grid-template-columns: 1fr; }
@@ -168,4 +161,132 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gate .seg button { transition: none; }
+}
+
+/* ---------- Direct-link docked bottom notice ---------- */
+.gate-notice {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--nv-player-h, 0px);
+  z-index: 9;
+  box-sizing: border-box;
+  /* The opposite ground to the page, so the question is seen at once. */
+  --ng: var(--paper); --nt: var(--ink);
+  background: var(--ng);
+  color: var(--nt);
+  font: 400 16px/24px var(--font);
+  padding: 24px calc(max(24px, var(--edge, var(--gutter, 24px))) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(max(24px, var(--edge, var(--gutter, 24px))) + env(safe-area-inset-left));
+}
+.gate-notice, .gate-notice * { box-sizing: border-box; }
+.gate-notice .gn-in {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap, 24px);
+  align-items: center;
+}
+.gate-notice .gn-copy { grid-column: 1 / 7; margin: 0; max-width: none; font: 400 16px/24px var(--font); color: inherit; }
+.gate-notice .gn-copy b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.gate-notice .gn-copy a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.gate-notice .gn-copy a:hover { text-decoration-thickness: 2px; }
+.gate-notice :focus-visible { outline: 2px solid var(--nt); outline-offset: 3px; }
+.gate-notice .gn-acts { grid-column: 7 / 13; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.gate-notice .gn-btn {
+  appearance: none; display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-width: 0; min-height: 72px; margin: 0; padding: 12px; border: 0; border-radius: 0;
+  font: 500 18px/24px var(--font); color: var(--nt); background: none; cursor: pointer;
+}
+.gate-notice .gn-on { font-weight: 800; color: var(--ng); background: var(--nt); }
+.gate-notice .gn-on:hover { background: color-mix(in srgb, var(--nt) 84%, var(--ng)); }
+.gate-notice .gn-off:hover { text-decoration: underline; text-underline-offset: 4px; }
+.snd-i { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 820px) {
+  .gate-notice {
+    padding: 24px calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  }
+  .gate-notice .gn-in {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .gate-notice .gn-copy { grid-column: 1 / -1; }
+  .gate-notice .gn-acts {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+  }
+  .gate-notice .gn-btn {
+    min-height: 48px;
+    padding: 6px;
+    gap: 6px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .gate-notice .gn-acts { gap: 12px; }
+  .gate-notice .gn-copy b { font-size: 20px; }
+  .snd-i { width: 24px; height: 24px; }
+}
+
+.nv-paper .gate-notice { --ink: #f1f7fd; --paper: #101820; }
+
+/* Reserve space at the bottom while the notice is open so last lines and footers are never covered. */
+html.wv-notice-open {
+  scroll-padding-bottom: var(--gate-notice-h, 0px);
+}
+html.wv-notice-open body:not(:has(> .nv-page)) {
+  padding-bottom: var(--gate-notice-h, 0px);
+}
+html.wv-notice-open .nv-page {
+  bottom: calc(var(--nv-player-h, 0px) + var(--gate-notice-h, 0px));
+  height: calc(100vh - var(--nv-bar-h, calc(52px + env(safe-area-inset-top, 0px))) - var(--nv-player-h, 0px) - var(--gate-notice-h, 0px));
+  height: calc(100dvh - var(--nv-bar-h, calc(52px + env(safe-area-inset-top, 0px))) - var(--nv-player-h, 0px) - var(--gate-notice-h, 0px));
+}
+@media (max-width: 640px) {
+  html.wv-notice-open .nv-page {
+    height: calc(100vh - var(--nv-bar-h, calc(48px + env(safe-area-inset-top, 0px))) - var(--nv-player-h, 0px) - var(--gate-notice-h, 0px));
+    height: calc(100dvh - var(--nv-bar-h, calc(48px + env(safe-area-inset-top, 0px))) - var(--nv-player-h, 0px) - var(--gate-notice-h, 0px));
+  }
+}
+
+/* Page transitions for index.html when veil-overture.css is not loaded. */
+.nv-ov {
+  transition: opacity 560ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)) !important;
+}
+.wv-breath {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  background: #000000;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+.wv-breath::after {
+  content: "";
+  position: absolute;
+  top: var(--nv-bar-h, 48px);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--tr-tint, var(--paper, #e3edf7));
+  opacity: 0.55;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 520ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1));
+}
+.wv-breath.in { opacity: 0.96; }
+.wv-breath.in::after { transform: scaleX(0.75); }
+.wv-breath.out { opacity: 0; transition: opacity 640ms var(--ease-stage, cubic-bezier(0.2, 0.7, 0.2, 1)); }
+.wv-breath.out::after { transform: scaleX(1); }
+iframe.nv-page.wv-tr-light { transition: opacity 260ms ease; }
+iframe.nv-page.wv-tr-light.wv-out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .wv-breath { display: none !important; }
+  .nv-ov { transition: none !important; }
+  iframe.nv-page.wv-tr-light { transition: none !important; opacity: 1 !important; }
+}
+
+@media print {
+  .gate, .gate-notice { display: none !important; }
+  html.wv-notice-open body:not(:has(> .nv-page)) { padding-bottom: 0 !important; }
 }

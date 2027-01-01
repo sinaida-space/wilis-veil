@@ -46,11 +46,74 @@ function reveal(hash) {
   return target;
 }
 
+// Show a glossary term in the notes column beside its paragraph on desktop, or inline immediately below it on smaller screens,
+// preserving all language and direction attributes from the glossary entry.
+function showTermNote(link) {
+  const id = link.hash.slice(1);
+  const dt = document.getElementById(id);
+  const row = dt && glossary.contains(dt) ? dt.closest('dl > div') : null;
+  const p = link.closest('p');
+  const essay = link.closest('.pv-essay');
+  if (!row || !p || !essay) return false;
+
+  const existing = p.nextElementSibling?.classList.contains('pv-term-note') ? p.nextElementSibling : null;
+  const same = existing && existing.dataset.term === id;
+  for (const old of essay.querySelectorAll('.pv-term-note')) old.remove();
+  if (same) return true;
+
+  const note = document.createElement('aside');
+  note.className = 'pv-term-note';
+  note.setAttribute('role', 'note');
+  note.dataset.term = id;
+
+  const head = document.createElement('p');
+  head.className = 'pv-term-head';
+  if (dt.hasAttribute('lang')) head.setAttribute('lang', dt.getAttribute('lang'));
+  if (dt.hasAttribute('dir')) head.setAttribute('dir', dt.getAttribute('dir'));
+  const dtLink = dt.querySelector('a');
+  for (const child of (dtLink || dt).childNodes) head.append(child.cloneNode(true));
+  note.append(head);
+
+  const dds = [...row.querySelectorAll(':scope > dd')];
+  dds.forEach((dd, i) => {
+    const out = document.createElement('p');
+    out.className = i === 0 ? 'pv-term-lang' : 'pv-term-def';
+    if (dd.hasAttribute('lang')) out.setAttribute('lang', dd.getAttribute('lang'));
+    if (dd.hasAttribute('dir')) out.setAttribute('dir', dd.getAttribute('dir'));
+    for (const child of dd.childNodes) out.append(child.cloneNode(true));
+    note.append(out);
+  });
+
+  const actions = document.createElement('p');
+  actions.className = 'pv-term-actions';
+  const jump = document.createElement('a');
+  jump.href = '#' + id;
+  jump.dataset.glossaryJump = '';
+  jump.textContent = 'See in glossary';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Close';
+  close.addEventListener('click', () => {
+    note.remove();
+    link.focus({ preventScroll: true });
+  });
+  actions.append(jump, close);
+  note.append(actions);
+
+  p.after(note);
+  return true;
+}
+
 glossary.closest('main').addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
-  if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    reveal(link.hash);
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (link.hash.startsWith('#term-') && link.closest('.pv-essay') && !link.hasAttribute('data-glossary-jump')) {
+    if (showTermNote(link)) {
+      event.preventDefault();
+      return;
+    }
   }
+  reveal(link.hash);
 });
 window.addEventListener('hashchange', () => {
   const target = reveal(location.hash);

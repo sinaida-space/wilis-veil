@@ -8,46 +8,65 @@ const OPERA = {
   credit: 'Duclaux, model of the façade on rue Le Peletier. Musée Carnavalet, CC0',
 };
 
+// The whole evening in order: the house, the ballet, what it became and who studied it, then the art of watching and
+// the visitor's own diary as the last page. Privacy and the text version stay in the menu and the footer.
+export const ROUTE = [
+  'index.html', 'ballet-101.html', 'walk.html#rue', 'walk.html#hall', 'auditorium.html', 'premiere.html',
+  'walk.html#backstage', 'pit.html', 'gramophone.html', 'scorebook.html', 'theatre.html#scene-1', 'theatre.html#scene-8',
+  'gestures.html', 'wilis.html', 'giselles.html', 'through-the-veil.html', 'versions.html', 'lineage.html', 'another.html',
+  'walk.html#archive', 'walk.html#lifar', 'walk.html#essay-smith', 'table.html', 'perspectives.html',
+  'sources.html#reading-by-topic', 'on-watching-research.html', 'on-watching.html', 'on-watching-diary.html',
+];
+
 export const CHAPTERS = [
   // Six top-level chapters of the guide, ordered from introductory to scholarly; each chapter takes its room's colour.
   { id: 'basics', title: 'Ballet 101', line: 'How a&nbsp;ballet is&nbsp;built', tint: 'foyer',
     items: [
       { t: 'Ballet 101', s: 'One evening, in&nbsp;twenty&nbsp;steps', href: 'ballet-101.html' },
+      { t: 'On watching', s: 'The&nbsp;art of&nbsp;experiencing&nbsp;art', href: 'on-watching.html' },
+      { t: 'The research', s: 'What studies say about&nbsp;watching', href: 'on-watching-research.html' },
+      { t: 'Afterimage', s: 'A&nbsp;diary for&nbsp;your&nbsp;evening', href: 'on-watching-diary.html' },
+    ] },
+  { id: 'premiere', title: 'Explore the theatre', line: 'Salle Le&nbsp;Peletier, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
+    items: [
+      { t: 'Salle Le Peletier', s: 'Home of&nbsp;the Paris&nbsp;Opéra', href: 'walk.html#hall' },
+      { t: 'The auditorium', s: 'The&nbsp;first evening and&nbsp;world stages', href: 'auditorium.html' },
+      { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
+      { t: 'Rue Le Peletier', s: 'The&nbsp;lost opera&nbsp;house', href: 'walk.html#rue' },
+    ] },
+  { id: 'music', title: 'The score', line: 'Adolphe Adam’s&nbsp;music', tint: 'pit',
+    items: [
+      { t: 'Orchestra pit', s: 'How the&nbsp;music tells the&nbsp;story', href: 'pit.html' },
+      { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
     ] },
   { id: 'scenes', title: 'Scenes', line: 'The&nbsp;village, then the&nbsp;forest', tint: 'act1',
     items: [
       { t: 'Act I', s: 'The&nbsp;village', href: 'theatre.html#scene-1' },
       { t: 'Act II', s: 'The&nbsp;forest', href: 'theatre.html#scene-8' },
     ] },
-  { id: 'music', title: 'The Score', line: 'Adolphe Adam’s&nbsp;music', tint: 'pit',
-    items: [
-      { t: 'Orchestra pit', s: 'How the&nbsp;music tells the&nbsp;story', href: 'pit.html' },
-      { t: 'The gramophone', s: 'Adam’s themes, synthesised&nbsp;live', href: 'gramophone.html' },
-    ] },
-  { id: 'premiere', title: '1841 Premiere', line: 'Salle Le&nbsp;Peletier, 28&nbsp;June&nbsp;1841', tint: 'auditorium',
-    items: [
-      { t: 'Salle Le Peletier', s: 'Home of&nbsp;the Paris&nbsp;Opéra', href: 'walk.html#hall' },
-      { t: 'Auditorium & Atlas', s: 'The&nbsp;first evening and&nbsp;world stages', href: 'auditorium.html' },
-      { t: 'Stage machinery', s: 'Traps, flies and&nbsp;gaslight', href: 'walk.html#backstage' },
-      { t: 'Rue Le Peletier', s: 'The&nbsp;lost opera&nbsp;house', href: 'walk.html#rue' },
-    ] },
-  { id: 'versions', title: 'Versions & Cast', line: 'From 1841 to&nbsp;today', tint: 'act2',
+  { id: 'versions', title: 'Versions & cast', line: 'From 1841 to&nbsp;today', tint: 'act2',
     items: [
       { t: 'Versions', s: 'From 1841 to Khan and Inger', href: 'versions.html' },
-      { t: 'Through the Veil', s: 'Six characters across&nbsp;versions', href: 'through-the-veil.html' },
+      { t: 'Through the veil', s: 'Six characters across&nbsp;versions', href: 'through-the-veil.html' },
       { t: 'The Giselles', s: 'Dancers and interviews', href: 'giselles.html' },
     ] },
-  { id: 'readings', title: 'Research & Archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
+  { id: 'readings', title: 'Research & archive', line: 'Books, essays and&nbsp;sources', tint: 'archive',
     items: [
       { t: 'Reading guide', s: 'Find books and papers', href: 'sources.html#reading-by-topic' },
       { t: 'From the other side', s: 'Who tells the&nbsp;story', href: 'another.html' },
-      { t: 'Essays & Primary sources', s: 'Letters, reviews and&nbsp;hypotheses', href: 'walk.html#archive' },
-      { t: 'Lifar’s 1942 book', s: 'Serge Lifar’s claims and&nbsp;the&nbsp;sources', href: 'walk.html#lifar' },
+      { t: 'Archive', s: 'Essays, letters and&nbsp;reviews', href: 'walk.html#archive' },
+      { t: 'Serge Lifar and Giselle', s: 'His 1942 book and&nbsp;the&nbsp;sources', href: 'walk.html#lifar' },
       { t: 'Marian Smith', s: 'A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris', href: 'walk.html#essay-smith' },
     ] },
 ];
 
 for (const item of editions) CHAPTERS.find(c => c.id === item.chapter).items.push(item);
+// Inside a chapter the pages stand in the order in which the evening visits them.
+const turn = (it) => (ROUTE.indexOf(it.href) + 1) || 99;
+for (const c of CHAPTERS) c.items.sort((a, b) => turn(a) - turn(b));
+
+// Every page of a chapter, with the ones the menu leaves out: the guide and the search list them all.
+export const chapterPages = c => [...c.items, ...editions.filter(e => e.chapter === c.id && !c.items.includes(e))];
 
 export const UTIL = [
   { t: 'Sources', href: 'sources.html' },
@@ -81,6 +100,6 @@ export function whereIs(path) {
   exact: for (const c of CHAPTERS) for (const it of c.items) {
     if (it.href === href) { ch = c; item = it; break exact; }
   }
-  return { ch, item, label: UTIL.find((u) => u.href === f)?.t || (f === '404.html' ? 'Page not found' : null) };
+  return { ch, item, label: UTIL.find((u) => u.href === f)?.t || editions.find((e) => e.href === f)?.t || (f === '404.html' ? 'Page not found' : null) };
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.

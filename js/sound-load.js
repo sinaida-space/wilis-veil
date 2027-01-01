@@ -22,6 +22,66 @@ export const GRAMOPHONE_TRACKS = [
 export const getSound = () => (typeof Sound !== 'undefined' ? Sound : null);
 export const getLab = () => (typeof Lab !== 'undefined' ? Lab : null);
 
+function audioHost() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.location.origin === location.origin) {
+      return window.parent;
+    }
+  } catch (e) { /* cross-origin parent */ }
+  return window;
+}
+
+// Where a page's sound goes: its own output, which the index closes when the page leaves (js/nav-g.js).
+export function pageOut(ctx) {
+  const host = audioHost();
+  return host !== window && host.__wvPageOut ? host.__wvPageOut(ctx, window) : ctx.destination;
+}
+
+export function getAudioContext() {
+  const host = audioHost();
+  const ctx = host.__wvAudioCtx;
+  return ctx && ctx.state !== 'closed' ? ctx : null;
+}
+
+// Create and resume one shared AudioContext synchronously inside a user click, before any lazy script loads.
+export function unlockAudio() {
+  const host = audioHost();
+  let ctx = host.__wvAudioCtx;
+  if (ctx && ctx.state === 'closed') ctx = host.__wvAudioCtx = null;
+  if (!ctx) {
+    const AC = host.AudioContext || host.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC({ latencyHint: 'playback' });
+    } catch (e) {
+      try { ctx = new AC(); } catch (e2) { return null; }
+    }
+    host.__wvAudioCtx = ctx;
+  }
+  try {
+    if (ctx.state !== 'running') {   // suspended, or interrupted by a call on an iPhone
+      const p = ctx.resume();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    if (!ctx.__wvUnlocked) {
+      ctx.__wvUnlocked = true;
+      const b = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    }
+  } catch (e) { /* resume unavailable */ }
+  return ctx;
+}
+
+// An iPhone on silent plays nothing from a page until the page says that sound is its purpose. Said only when the
+// visitor turns the sound on by hand, never by the quiet start, so a silenced phone stays silent until asked.
+export function soundChosen() {
+  try { const s = audioHost().navigator.audioSession; if (s) s.type = 'playback'; } catch (e) { /* not on this browser */ }
+  return unlockAudio();
+}
+
 let soundP = null;
 let labP = null;
 

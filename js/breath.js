@@ -85,7 +85,7 @@ export function breathe(cv, { src, depth, mode = 'ink', place = contain, density
     addEventListener('wv:covered', sync);
     motion.addEventListener('change', sync);
     new ResizeObserver(sync).observe(cv);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(cv);
+    new IntersectionObserver((entries) => { visible = entries.at(-1).isIntersecting; sync(); }).observe(cv);
   }).catch(() => { /* the page reads fine without the picture */ });
 }
 // Je suis le spectre d'une rose que tu portais hier au bal.

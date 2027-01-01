@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The walk · Wili’s Veil</title>
+<title>Salle Le Peletier · Wili’s Veil</title>
 <meta name="description" content="Explore the Salle Le Peletier of 28 June 1841 in 3D: stage machinery, gaslight, archives and primary sources of Giselle.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://wilis-veil.sinaida.eu/walk.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sinaida.eu">
-<meta property="og:title" content="The walk · Wili’s Veil">
+<meta property="og:title" content="Salle Le Peletier · Wili’s Veil">
 <meta property="og:description" content="Explore the Salle Le Peletier of 28 June 1841 in 3D: stage machinery, gaslight, archives and primary sources of Giselle.">
 <meta property="og:url" content="https://wilis-veil.sinaida.eu/walk.html">
 <meta property="og:image" content="https://wilis-veil.sinaida.eu/assets/og.jpg">
@@ -27,27 +27,555 @@
 <link rel="preload" href="fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/main.css">
 <style>
-  .pel:not([data-phase="hall"]) .pel-links { display: none; }
-  .pel .pel-links {
-    position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
-    display: flex; gap: 8px; max-width: calc(100% - 24px);
+  /* Walk rooms and readers: wholly dark on the site's 12-column invisible grid (--grid-gap: 24px, --edge >= 24px, 24px baseline).
+     Stage composition for Hall, Rue Le Peletier, Stage machinery, Pit and Foyer; Book on paper for Archive, Lifar and Marian Smith. */
+  :root { --walk-edge: max(24px, var(--edge)); --walk-top: calc(64px + env(safe-area-inset-top)); }
+
+  /* Keep the header bar light ink on dark across all walk rooms and readers without touching #menu. */
+  body:has(.pel:not([hidden])) .shell,
+  body:has(.pel.risen:not([hidden]):not(.up)) .shell-brand,
+  body:has(#pel-archive.pel-arch:not([hidden])) .shell,
+  body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden])) .shell {
+    color: var(--paper);
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9);
+    background: transparent;
+    border-bottom: 0;
+    padding-left: calc(var(--walk-edge) + env(safe-area-inset-left));
+    padding-right: calc(var(--walk-edge) + env(safe-area-inset-right));
   }
-  .pel .pel-links > * {
-    box-sizing: border-box; padding: 12px 10px; min-height: 44px; background: var(--pp); color: var(--pi);
-    font: 600 14px/20px var(--font); text-decoration: none; border: 0; cursor: pointer;
+  body:has(#pel-archive.pel-arch:not([hidden]), .lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden]), .ltp:not([hidden])) .shell {
+    background: var(--ink);
+    text-shadow: none;
   }
-  .pel .pel-links select { width: 118px; min-width: 90px; }
-  @media (max-width: 320px) {
-    .pel .pel-links select { width: 94px; }
-    .pel-contents span { display: none; }
+  body:has(.pel:not([hidden])) .shell-lily .lily,
+  body:has(#pel-archive.pel-arch:not([hidden])) .shell-lily .lily,
+  body:has(.lc:not([hidden]), .vs:not([hidden]), .pg:not([hidden])) .shell-lily .lily { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7)); }
+
+  /* Shared native disclosure (.more-in) and integrator onward slot (.room-next) */
+  .more-in { display: block; margin: 16px 0; }
+  .more-in > summary {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0;
+    font-size: 18px; line-height: 24px; font-weight: 600; color: var(--paper);
+    cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+    list-style: none;
   }
-  .pel .pel-contents:hover { text-decoration: underline; }
-  .pel .pel-contents:focus-visible { outline-color: var(--pp); }
+  .more-in > summary::-webkit-details-marker { display: none; }
+  .more-in > summary:hover { color: #fff; text-decoration-thickness: 2px; }
+  .more-in > summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .more-in-body { display: grid; gap: 16px; padding-top: 12px; }
+  .more-in-body p { margin: 0; font-size: 18px; line-height: 26px; color: var(--paper); max-width: 64ch; }
+  .room-next[hidden] { display: none !important; }
+  .room-next:not([hidden]) { margin-top: 24px; }
+  .room-next a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 10px 0;
+    font-size: 20px; line-height: 28px; font-weight: 600; color: var(--paper);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .room-next a:hover { color: #fff; text-decoration-thickness: 2px; }
+  .room-next a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
+  /* ---------- Salle Le Peletier (#peletier, Hall) ---------- */
+  #peletier.pel { --g: var(--walk-edge); background: var(--ink); color: var(--paper); }
+  #peletier.pel :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  #peletier .pel-veil { background: var(--ink); }
+  #peletier.pel:not([data-phase="hall"]) .pel-page { opacity: 0; visibility: hidden; pointer-events: none; }
+  #peletier.pel[data-phase="hall"] .pel-page {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: var(--grid-gap); row-gap: 16px; align-content: start;
+    padding: var(--walk-top) calc(var(--walk-edge) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left));
+    color: var(--paper); pointer-events: none;
+  }
+  #peletier.pel[data-phase="hall"] .pel-title {
+    grid-column: 1 / 6; grid-row: 1; position: relative; z-index: 1;
+    margin: 0; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; font-weight: 800; letter-spacing: -0.04em;
+    color: var(--paper); opacity: 1; visibility: visible; white-space: normal;
+  }
+  #peletier.pel[data-phase="hall"] .pel-text {
+    grid-column: 1 / 6; grid-row: 2; position: relative; z-index: 1;
+    margin: 0; font-size: 18px; line-height: 24px; color: var(--paper); opacity: 1; visibility: visible;
+  }
+  #peletier.pel[data-phase="hall"] .pel-text p { margin: 0 0 12px; max-width: 44ch; font-size: 18px; line-height: 24px; color: var(--paper); }
+  #peletier.pel[data-phase="hall"] .pel-text .pel-kicker { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--silver); }
+  #peletier.pel[data-phase="hall"] .pel-text .pel-src { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #peletier.pel[data-phase="hall"] .pel-text a { color: var(--paper); text-underline-offset: 3px; }
+  #peletier.pel[data-phase="hall"] .pel-plan { grid-column: 6 / 13; grid-row: 1 / 4; margin: 0; pointer-events: none; }
+  #peletier.pel[data-phase="hall"] .pel-act.pel-act {
+    grid-column: 1 / 6; grid-row: 3; align-self: stretch;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 24px;
+    margin: 0; padding: 0; background: transparent; border: 0;
+    min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--grey) transparent;
+    pointer-events: auto;
+  }
+  #peletier.pel .pel-rooms { background: transparent; }
+  #peletier.pel .pel-rooms ul { list-style: none; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  #peletier.pel .pel-rooms li { border: 0; }
+  #peletier.pel .pel-rooms button, #peletier.pel .pel-rooms a {
+    display: flex; align-items: center; width: 100%; min-height: 48px; padding: 12px 0;
+    font-size: 18px; line-height: 24px; font-weight: 500; color: var(--silver); text-decoration: none;
+    box-shadow: none; transition: color 0.2s ease;
+  }
+  #peletier.pel .pel-rooms button:hover, #peletier.pel .pel-rooms a:hover,
+  #peletier.pel .pel-rooms button:focus-visible, #peletier.pel .pel-rooms a:focus-visible,
+  #peletier.pel .pel-rooms button[aria-current] { color: var(--paper); padding-left: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
+  #peletier.pel .pel-rooms button[aria-current] { font-weight: 700; }
+  #peletier.pel .pel-rooms button[aria-current]::before { content: none; }
+  #peletier.pel[data-phase="hall"] .pel-enter {
+    display: inline-flex; align-items: center; align-self: flex-start; margin: 8px 0 0; min-height: 44px; padding: 10px 0;
+    font-size: 18px !important; line-height: 24px; font-weight: 600 !important; color: var(--paper);
+    border: 0 !important; text-decoration: underline; text-underline-offset: 4px; opacity: 1; visibility: visible;
+  }
+  #peletier.pel .pel-links {
+    position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+    max-width: none; margin-top: auto; padding-top: 8px;
+  }
+  #peletier.pel .pel-links > * {
+    box-sizing: border-box; padding: 10px 0; min-height: 44px; background: transparent; color: var(--silver);
+    font: 500 14px/20px var(--font); text-decoration: underline; text-underline-offset: 4px; border: 0; cursor: pointer;
+  }
+  #peletier.pel .pel-links > *:hover { color: var(--paper); }
+  #peletier.quiet-focus .pel-contents:focus-visible { outline: none; }
+  #peletier.pel .pel-tag.lead { background: rgba(6, 8, 12, 0.84); color: var(--paper); font-size: 14px; line-height: 20px; padding: 6px 10px; }
+  #peletier.pel .pel-tag.lead.room.on:hover, #peletier.pel .pel-tag.lead.room.hot { background: var(--paper); color: var(--ink); }
+  #peletier.pel.tags-off .pel-tags { opacity: 0; pointer-events: none; visibility: hidden; }
+  @media (pointer: coarse) { #peletier.pel .pel-tags { display: none; } }
+
+  /* Portrait & narrow screens for Hall: 3D model above, text and room list below, >= 24px margins */
+  @media (max-width: 959px), (orientation: portrait) and (max-width: 1199px) {
+    :root { --walk-top: calc(56px + env(safe-area-inset-top)); }
+    /* Both the draggable canvas and the room links belong to this scrollport. */
+    #peletier.pel[data-phase="hall"] { overflow-y: auto; }
+    #peletier.pel[data-phase="hall"] .pel-page {
+      position: relative; inset: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 38svh auto auto auto;
+      row-gap: 24px;
+    }
+    #peletier.pel[data-phase="hall"] .pel-plan { grid-column: 1; grid-row: 1; }
+    #peletier.pel[data-phase="hall"] .pel-title { grid-column: 1; grid-row: 2; font-size: 28px; line-height: 32px; }
+    #peletier.pel[data-phase="hall"] .pel-text { grid-column: 1; grid-row: 3; }
+    #peletier.pel[data-phase="hall"] .pel-act.pel-act {
+      position: static; grid-column: 1; grid-row: 4; max-height: none; overflow: visible;
+    }
+  }
+  @media (max-width: 520px) {
+    #peletier.pel .pel-rooms ul { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Stage rooms: Rue Le Peletier, Pit, Foyer ---------- */
+  #peletier .pel-room:not(.pel-arch) {
+    position: absolute; z-index: 3;
+    top: var(--walk-top); right: calc(var(--walk-edge) + env(safe-area-inset-right)); bottom: 0; left: auto;
+    width: calc(5 * ((100vw - 2 * var(--walk-edge) + 24px) / 12));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: rgba(0, 0, 0, 0.92); color: var(--paper);
+    border: 0; padding: 24px 0 calc(48px + env(safe-area-inset-bottom)) 24px;
+  }
+  #peletier .pel-room:not(.pel-arch) > h3:not(.pel-word) { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--silver); }
+  #peletier .pel-room:not(.pel-arch) .pel-word { margin: 8px 0 24px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; color: var(--paper); }
+  #peletier .pel-room .pel-sec-nav,
+  #peletier .pel-room .pel-toc,
+  #peletier .pel-room .pel-fig { display: none !important; }
+  #pel-rue .pel-nextroom, #pel-backstage .pel-nextroom { display: none; }
+  #peletier .pel-room .wv-room-flow { display: grid; gap: 48px; }
+  #peletier .wv-room-flow .more-in { margin: 0; }
+  #peletier .wv-room-flow .more-in-body,
+  #peletier .pel-room .wv-sec { display: grid; gap: 24px; }
+  #peletier .pel-room .wv-sec h4 { margin: 0; font-size: 22px; line-height: 24px; font-weight: 700; color: var(--paper); border: 0; padding: 0; }
+  #peletier .pel-room .wv-sec p,
+  #peletier .pel-room .pel-sp p { margin: 0; font-size: 18px; line-height: 24px; color: var(--paper); max-width: 60ch; hyphens: none; text-wrap: pretty; }
+  #peletier .pel-room .wv-room-flow figure { margin: 0; display: grid; gap: 0; }
+  #peletier .pel-room .wv-room-flow figure img { display: block; width: 100%; height: auto; max-height: 52vh; object-fit: contain; background: #0b0e12; filter: grayscale(1) contrast(1.04); }
+  #peletier .pel-room .wv-room-flow figure figcaption { margin: 0; padding: 12px 0 0; border: 0; font-size: 14px; line-height: 24px; color: var(--silver); }
+  #peletier .pel-room .pel-srcs { list-style: none; margin: 0; padding: 0; border: 0; display: grid; gap: 4px; font-size: 14px; line-height: 20px; }
+  #peletier .pel-room .pel-srcs li { border: 0; }
+  #peletier .pel-room .pel-srcs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; color: var(--silver); text-decoration: underline; text-underline-offset: 3px; }
+  #peletier .pel-room .pel-srcs a:hover { color: var(--paper); }
+  #peletier .pel-room .pel-back {
+    display: inline-flex; align-items: center; margin-top: 24px; min-height: 44px; padding: 10px 0;
+    font-size: 16px !important; line-height: 24px; font-weight: 600 !important; color: var(--paper);
+    border: 0 !important; text-decoration: underline; text-underline-offset: 4px;
+  }
+  #peletier .pel-room .pel-nextroom { color: var(--paper); font-size: 18px; line-height: 24px; min-height: 44px; margin-top: 16px; }
+  #peletier .pel-room .pel-motifs { margin: 32px 0 0; padding: 0; border: 0; }
+  #peletier .pel-room .pel-motifs-h { margin: 0 0 12px; font-size: 20px; line-height: 28px; font-weight: 700; color: var(--paper); }
+  #peletier .pel-room .pel-gnote { margin: 0 0 16px; font-size: 18px; line-height: 26px; color: var(--silver); }
+  #peletier .pel-room .pel-themes { display: grid; gap: 8px; }
+  #peletier .pel-room .pel-motifs .pel-themes button {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 14px !important;
+    font-size: 16px; line-height: 22px; font-weight: 600; color: var(--paper);
+    border: 0 !important; background: rgba(var(--paper-rgb), 0.08);
+  }
+  #peletier .pel-room .pel-motifs .pel-themes button:hover { background: rgba(var(--paper-rgb), 0.16); }
+  #peletier .pel-room .pel-motifs .pel-themes button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+  #peletier .pel-room .pel-snd-on { color: var(--paper); box-shadow: none; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 10px 0; }
+  #peletier #pel-foyer .pel-sub { margin: 32px 0 12px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--paper); }
+  #peletier #pel-foyer .vs-list { border: 0; font-size: 18px; line-height: 24px; }
+  #peletier #pel-foyer .vs-list li { border: 0; }
+  #peletier #pel-foyer .vs-list button { color: var(--paper); }
+  #peletier #pel-foyer .vs-list button span { color: var(--silver); font-size: 14px; }
+  #peletier #pel-foyer .pel-plates { grid-template-columns: 1fr; gap: 24px; }
+  #peletier #pel-foyer .pel-plates img { background: #0b0e12; }
+  #peletier #pel-foyer .pel-plates figcaption { border: 0; padding: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--silver); }
+  .pel-ask { background: #0c0f14; color: var(--paper); }
+  .pel-ask-go { color: var(--ink); background: var(--paper); box-shadow: none; min-height: 44px; display: inline-flex; align-items: center; padding: 10px 18px; }
+  .pel-ask-no { color: var(--silver); min-height: 44px; }
+
+  @media (max-width: 959px), (orientation: portrait) and (max-width: 1199px) {
+    #peletier .pel-room:not(.pel-arch) {
+      top: 40svh; left: 0; right: 0; bottom: 0; width: auto;
+      background: var(--ink);
+      padding: 24px calc(var(--walk-edge) + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left));
+    }
+  }
+
+  /* ---------- Stage machinery (.ltp) on dark 12-column Stage grid ---------- */
+  #peletier .ltp {
+    background: var(--ink); color: var(--paper);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    column-gap: var(--grid-gap); row-gap: 16px;
+    padding: var(--walk-top) calc(var(--walk-edge) + env(safe-area-inset-right)) 0 calc(var(--walk-edge) + env(safe-area-inset-left));
+    overflow-y: auto; container-type: inline-size;
+  }
+  #peletier .ltp-head { border: 0; padding: 0 0 12px; font-size: 14px; line-height: 20px; align-items: center; }
+  #peletier .ltp-back { grid-column: 1 / 4; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  #peletier .ltp-title { grid-column: 4 / 9; font-size: 16px; line-height: 22px; font-weight: 600; }
+  #peletier .ltp-foot-btn { grid-column: 9 / 10; justify-self: end; font-size: 14px; line-height: 20px; min-height: 44px; border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 10px 0; }
+  #peletier .ltp-count { grid-column: 10 / 13; font-size: 14px; gap: 16px; }
+  #peletier .ltp-count button { min-width: 44px; min-height: 44px; font-size: 14px; font-weight: 600; padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; }
+  #peletier .ltp-count button:disabled { opacity: 0.35; text-decoration: none; }
+  #peletier .ltp-lead { grid-column: 1 / 8; grid-row: 2; padding-top: 8px; }
+  #peletier .ltp-year { font-size: clamp(40px, 5.5vw, 80px); line-height: 0.92; letter-spacing: -0.05em; }
+  #peletier .ltp-kind { margin: 12px 0 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+  #peletier .ltp-name { margin: 8px 0 4px; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; font-weight: 700; }
+  #peletier .ltp-who { font-size: 16px; line-height: 24px; color: var(--silver); }
+  #peletier .ltp-mid { grid-column: 1 / 8; grid-row: 3; padding-top: 8px; justify-content: flex-start; }
+  #peletier .ltp-fig img { max-height: 46vh; min-height: 0; }
+  @media (min-width: 960px) and (orientation: landscape) {
+    #peletier .ltp-figs { height: auto; align-items: start; }
+    #peletier .ltp-figs.n2 { grid-template: auto / repeat(7, minmax(0, 1fr)); column-gap: 24px; }
+    #peletier .ltp-figs.n2 > figure:first-child { grid-column: 1 / 5; }
+    #peletier .ltp-figs.n2 > figure:nth-child(2) { grid-column: 5 / 8; }
+    #peletier .ltp-fig { justify-content: flex-start; }
+    #peletier .ltp-fig img, #peletier .ltp-figs.n2 .ltp-fig img { max-height: min(28cqh, 100cqh - 560px); min-height: 120px; margin: 0; object-position: left top; }
+  }
+  #peletier .ltp-fig figcaption { font-size: 14px; line-height: 24px; color: var(--silver); }
+  #peletier .ltp-quote p { font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+  #peletier .ltp-col { grid-column: 8 / 13; grid-row: 2 / 4; padding-top: 8px; font-size: 18px; line-height: 24px; overflow-y: auto; }
+  #peletier .ltp-col > * { margin: 0 0 24px; }
+  #peletier .ltp-col p { font-size: 18px; line-height: 24px; color: var(--paper); max-width: 60ch; }
+  #peletier .ltp-h { font-size: 20px; line-height: 24px; font-weight: 700; color: var(--paper); }
+  #peletier .ltp-src { border: 0; padding: 8px 0 0; display: grid; gap: 4px; font-size: 14px; line-height: 20px; }
+  #peletier .ltp-src a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: var(--silver); }
+  #peletier .ltp-src a:hover { color: var(--paper); }
+  #peletier .ltp > .room-next { grid-column: 8 / 13; grid-row: 4; margin: 0; }
+  #peletier .ltp-ruler { grid-column: 1 / 13; grid-row: 5; padding: 12px 0 calc(24px + env(safe-area-inset-bottom)); }
+  #peletier .ltp-eras { grid-column: 1 / 13; flex-wrap: wrap; gap: 8px 24px; }
+  #peletier .ltp-track { grid-column: 1 / 13; }
+  #peletier .ltp-lede { display: none; }
+  @media (max-width: 959px), (orientation: portrait) and (max-width: 1199px) {
+    #peletier .ltp:not([hidden]) {
+      position: fixed; inset: var(--walk-top) 0 0; z-index: 30;
+      display: flex; flex-direction: column; gap: 16px;
+      padding: 16px calc(var(--walk-edge) + env(safe-area-inset-right)) 140px calc(var(--walk-edge) + env(safe-area-inset-left));
+      overflow-y: auto;
+    }
+    #peletier .ltp > * { flex: none; }
+    #peletier .ltp-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+    #peletier .ltp-title { display: block; flex-basis: 100%; order: 3; font-size: 20px; line-height: 24px; }
+    #peletier .ltp-col { overflow: visible; padding-bottom: 16px; }
+    #peletier .ltp-ruler { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); border: 0; padding: 8px calc(var(--walk-edge) + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left)); }
+    #peletier .ltp-eras { flex-wrap: nowrap; overflow-x: auto; gap: 16px; }
+  }
+
+  /* ---------- Archive (#pel-archive) — Book on paper ---------- */
+  #pel-archive.pel-arch {
+    --g: var(--walk-edge);
+    background: var(--ink); color: var(--paper);
+    grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 32px;
+    padding: var(--walk-top) calc(var(--walk-edge) + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left));
+  }
+  #pel-archive.pel-arch .arch-head { grid-column: 1 / 13; border: 0; padding: 0; font-size: 14px; line-height: 20px; color: var(--silver); }
+  #pel-archive.pel-arch .arch-head .pel-back { min-height: 44px; padding: 10px 0; color: var(--paper); }
+  #pel-archive.pel-arch .arch-title { grid-column: 4 / 10; margin: 0; font-size: clamp(32px, 4vw, 48px) !important; line-height: 1.08 !important; font-weight: 700; letter-spacing: -0.03em; color: var(--paper); }
+  #pel-archive.pel-arch .arch-lib { grid-column: 1 / 4; grid-row: 3; align-self: start; }
+  @media (min-width: 1200px) { #pel-archive.pel-arch .arch-lib { position: sticky; top: calc(var(--walk-top) + 16px); } }
+  #pel-archive.pel-arch .arch-main { grid-column: 4 / 10; grid-row: 3; min-width: 0; }
+  #pel-archive.pel-arch .arch-h { margin: 0 0 12px; padding: 0; border: 0; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--silver); }
+  #pel-archive.pel-arch .arch-main .arch-list + .arch-h { margin-top: 48px; }
+  #pel-archive.pel-arch .arch-note { margin: 0; font-size: 18px; line-height: 26px; color: var(--silver); max-width: 60ch; }
+  #pel-archive.pel-arch .arch-lib ul { list-style: none; margin: 0; padding: 0; }
+  #pel-archive.pel-arch .arch-lib li { border: 0; }
+  #pel-archive.pel-arch .arch-lib button, #pel-archive.pel-arch .arch-lib a {
+    display: block; width: 100%; min-height: 48px; padding: 12px 0;
+    font-size: 18px !important; line-height: 24px; font-weight: 600 !important; color: var(--paper);
+    transition: color 0.2s ease;
+  }
+  #pel-archive.pel-arch .arch-lib button:hover, #pel-archive.pel-arch .arch-lib a:hover { padding-left: 0; color: var(--paper); text-decoration: underline; text-underline-offset: 4px; }
+  #pel-archive.pel-arch .arch-sub { display: block; font-size: 14px; line-height: 24px; font-weight: 450; color: var(--silver); }
+  #pel-archive.pel-arch .vs-list { border: 0; margin: 0 0 24px; }
+  #pel-archive.pel-arch .vs-list li { border: 0; }
+  #pel-archive.pel-arch .arch-list button { align-items: baseline; padding: 12px 0; min-height: 48px; color: var(--paper); gap: 0 24px; }
+  #pel-archive.pel-arch .arch-list button:hover { padding-left: 0; }
+  #pel-archive.pel-arch .arch-list button b { font-size: 20px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; color: var(--paper); }
+  #pel-archive.pel-arch .arch-list button span { font-size: 14px; line-height: 24px; color: var(--silver); text-align: right; max-width: 45%; }
+  @media (min-width: 1200px) {
+    #pel-archive.pel-arch .arch-list button { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    #pel-archive.pel-arch .arch-list button b { grid-column: 1 / 5; }
+    #pel-archive.pel-arch .arch-list button span { grid-column: 5 / 7; max-width: none; text-align: left; }
+  }
+  #pel-archive.pel-arch .arch-plates { grid-column: 4 / 13; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }
+  #pel-archive.pel-arch .arch-plates img { background: none; }
+  #pel-archive.pel-arch .arch-plates figcaption { border: 0; padding: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--silver); }
+  #pel-archive.pel-arch .arch-plates a { color: var(--paper); }
+  #pel-archive.pel-arch > .room-next { grid-column: 4 / 10; margin-top: 16px; }
+  #pel-archive.pel-arch .arch-end { grid-column: 4 / 10; }
+  #pel-archive.pel-arch .arch-end .pel-back { display: inline-flex; align-items: center; margin: 0; min-height: 44px; padding: 10px 0; font-size: 16px !important; font-weight: 600 !important; color: var(--paper); border: 0 !important; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 1199px) {
+    #pel-archive.pel-arch .arch-title, #pel-archive.pel-arch .arch-main, #pel-archive.pel-arch > .room-next, #pel-archive.pel-arch .arch-end { grid-column: 4 / 13; }
+  }
+  @media (max-width: 959px) {
+    #pel-archive.pel-arch .arch-title, #pel-archive.pel-arch .arch-lib, #pel-archive.pel-arch .arch-main, #pel-archive.pel-arch .arch-plates, #pel-archive.pel-arch > .room-next, #pel-archive.pel-arch .arch-end { grid-column: 1 / 13; grid-row: auto; }
+    #pel-archive.pel-arch .arch-list button { flex-direction: column; }
+    #pel-archive.pel-arch .arch-list button span { text-align: left; max-width: none; }
+    #pel-archive.pel-arch .arch-plates { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Lifar's 1942 book (#reader / .lc) — Book on paper, claim aligned with its citation ---------- */
+  #reader.lc { --g: var(--walk-edge); background: var(--ink); color: var(--paper); padding-top: var(--walk-top); }
+  #reader.lc :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  #reader .lc-sheet {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 32px; align-content: start;
+    padding: 0 calc(var(--walk-edge) + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left));
+  }
+  #reader .lc-head { grid-column: 1 / 13; border: 0; padding: 0; font-size: 14px; line-height: 20px; color: var(--silver); align-items: center; }
+  #reader .lc-pos { color: var(--silver); }
+  #reader .lc-close { border: 0 !important; color: var(--paper); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 10px 0 !important; }
+  #reader .lc-spread { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 24px; align-items: start; }
+  #reader .lc-spread > * { grid-column: 4 / 10; }
+  #reader .lc-k { grid-column: 1 / 4; grid-row: 1; font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lc-claim, #reader .lc-title {
+    grid-column: 4 / 10 !important; grid-row: 1; margin: 0 !important;
+    font-size: clamp(28px, 3.6vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; color: var(--paper);
+  }
+  #reader .lc-by { grid-column: 1 / 4; grid-row: 2; margin: 0 !important; font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lc-lede { grid-column: 4 / 10 !important; font-size: 20px; line-height: 24px; font-weight: 500; color: var(--paper); max-width: 52ch; }
+  #reader .lc-fig { grid-column: 4 / 10 !important; margin: 0; max-width: none; }
+  #reader .lc-fig img { background: none; }
+  #reader .lc-fig figcaption { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lc-facts { grid-column: 4 / 10 !important; grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  #reader .lc-facts div { border: 0; padding: 0; }
+  #reader .lc-facts dt { font-size: 20px; line-height: 24px; font-weight: 700; color: var(--paper); margin-bottom: 0; }
+  #reader .lc-facts dd { font-size: 18px; line-height: 24px; color: var(--paper); max-width: 62ch; }
+  #reader .lc-cols { grid-column: 4 / 10 !important; grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  #reader .lc-cols section { border: 0; padding: 0; }
+  #reader .lc-cols h3 { font-size: 20px; line-height: 24px; font-weight: 700; color: var(--paper); margin: 0; }
+  #reader .lc-cols p { font-size: 18px; line-height: 24px; color: var(--paper); max-width: 62ch; }
+  #reader .lc-foot { grid-column: 10 / 13 !important; align-self: start; }
+  #reader .is-context .lc-foot { grid-row: 2 / span 3; }
+  #reader .is-claim .lc-foot { grid-row: 2 / span 3; }
+  #reader .lc-foot h3 { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--silver); margin: 0 0 12px; }
+  #reader .lc-src { flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lc-src a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: var(--silver); overflow-wrap: anywhere; }
+  #reader .lc-src a:hover { color: var(--paper); }
+  #reader .lc-poster { grid-column: 4 / 13 !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  #reader .lp-cell { border: 0; padding: 0; }
+  #reader .lp-cell:first-child { grid-column: auto; grid-row: auto; }
+  #reader .lp-cell img { background: none; }
+  #reader .lp-cell .lp-claim { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lp-cell h3 { font-size: 18px; line-height: 26px; font-weight: 600; color: var(--paper); }
+  #reader .lp-cell small { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #reader .lc-end-go { grid-column: 4 / 10 !important; }
+  #reader .lc-end-go button { border: 0 !important; text-decoration: underline; text-underline-offset: 4px; color: var(--paper); }
+  #reader .lc-sheet > .room-next { grid-column: 4 / 10; }
+  #reader .lc-nav { grid-column: 4 / 10; border: 0; padding: 16px 0 0; font-size: 16px; }
+  #reader .lc-nav button { color: var(--paper); }
+  #reader .lc-nav button[disabled] { color: var(--grey); opacity: 0.45; }
+  #reader .lc-dots { display: none; }
+  @media (max-width: 1199px) {
+    #reader .lc-spread > *, #reader .lc-k, #reader .lc-by, #reader .lc-claim, #reader .lc-title, #reader .lc-lede,
+    #reader .lc-fig, #reader .lc-facts, #reader .lc-cols, #reader .lc-foot, #reader .lc-poster, #reader .lc-end-go,
+    #reader .lc-sheet > .room-next, #reader .lc-nav { grid-column: 2 / 12 !important; grid-row: auto !important; }
+  }
+  @media (max-width: 820px) {
+    #reader .lc-spread > *, #reader .lc-k, #reader .lc-by, #reader .lc-claim, #reader .lc-title, #reader .lc-lede,
+    #reader .lc-fig, #reader .lc-facts, #reader .lc-cols, #reader .lc-foot, #reader .lc-poster, #reader .lc-end-go,
+    #reader .lc-sheet > .room-next, #reader .lc-nav { grid-column: 1 / 13 !important; }
+    #reader .lc-poster { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Marian Smith & Essays (#stories / .vs.vs-story) — Book on paper, notes beside paragraphs ---------- */
+  #stories.vs {
+    --g: var(--walk-edge);
+    background: var(--ink) !important; color: var(--paper);
+    padding: var(--walk-top) 0 0 !important;
+  }
+  #stories.vs :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  #stories .vs-sheet {
+    background: var(--ink) !important; color: var(--paper); max-width: none; box-shadow: none;
+    grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 32px;
+    padding: 0 calc(var(--walk-edge) + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left)) !important;
+  }
+  #stories .vs-head { grid-column: 1 / 13; border: 0; padding: 0; font-size: 14px; line-height: 20px; color: var(--silver); align-items: center; }
+  #stories .vs-pos { color: var(--silver); }
+  #stories .vs-close { border: 0 !important; color: var(--paper); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; padding: 10px 0 !important; }
+  #stories .vs-toc { grid-column: 1 / 4; font-size: 14px; line-height: 20px; align-self: start; }
+  @media (min-width: 1200px) { #stories .vs-toc { position: sticky; top: calc(var(--walk-top) + 16px); } }
+  #stories .vs-toc ol, #stories .vs-toc li { border: 0; }
+  #stories .vs-toc button { display: block; color: var(--silver); padding: 12px 0; min-height: 44px; }
+  #stories .vs-toc button > * { display: block; text-align: left; }
+  #stories .vs-toc button span { color: var(--grey); font-size: 14px; }
+  #stories .vs-toc button:hover, #stories .vs-toc button[aria-current] { color: var(--paper); padding-left: 0; }
+  #stories .vs-toc button[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  #stories .vs-toc button[aria-current]::before { content: none; }
+  #stories .vs-panel {
+    grid-column: 4 / 13; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+    column-gap: var(--grid-gap); row-gap: 24px; align-content: start;
+  }
+  #stories .vs-panel > * { grid-column: 1 / 7; margin: 0; }
+  #stories .vs-k { font-size: 14px; line-height: 24px; margin: 0; color: var(--silver); }
+  #stories .vs-panel h2 { margin: 0; font-size: clamp(28px, 3.6vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; color: var(--paper); }
+  #stories .hy-tag { font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--silver); }
+  #stories .hy-h { border: 0; padding: 0; font-size: 20px; line-height: 28px; color: var(--paper); }
+  #stories .st-lede { font-size: 20px; line-height: 24px; font-weight: 500; color: var(--paper); max-width: 54ch; }
+  #stories .st-prose { grid-column: 1 / 10 !important; max-width: none; display: grid; grid-template-columns: subgrid; row-gap: 24px; }
+  #stories .st-b { grid-column: 1 / 10; display: grid; grid-template-columns: subgrid; align-items: start; margin: 0; row-gap: 24px; }
+  #stories .st-b > p:first-child { grid-column: 1 / 7; font-size: 18px; line-height: 24px; color: var(--paper); max-width: 64ch; }
+  #stories .st-q { grid-column: 1 / 7; margin: 0; padding-left: 24px; border: 0; }
+  #stories .st-q p { font-size: 18px; line-height: 24px; margin: 0; color: var(--paper); }
+  #stories .st-q footer { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #stories .st-m { grid-column: 7 / 10; grid-row: 1; margin: 0; padding: 0; border: 0; font-size: 14px; line-height: 24px; gap: 0; color: var(--silver); }
+  #stories .st-m b { color: var(--paper); font-weight: 600; }
+  #stories .st-m a { display: inline-flex; align-items: center; min-height: 48px; color: var(--silver); overflow-wrap: anywhere; }
+  #stories .st-m a:hover { color: var(--paper); }
+  #stories .st-fig { grid-column: 1 / 10 !important; max-width: 640px; }
+  #stories .st-fig figcaption { font-size: 14px; line-height: 20px; color: var(--silver); }
+  #stories .hy-q li { font-size: 18px; line-height: 26px; color: var(--paper); }
+  #stories .hy-q li::before { color: var(--silver); }
+  #stories .st-foot { grid-column: 1 / 7 !important; }
+  #stories .st-foot h3 { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--silver); margin: 0 0 12px; }
+  #stories .st-foot .lc-src { flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; }
+  #stories .st-foot .lc-src a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: var(--silver); overflow-wrap: anywhere; }
+  #stories .st-foot .lc-src a:hover { color: var(--paper); }
+  #stories .vs-sheet > .room-next { grid-column: 4 / 10; }
+  #stories .vs-nav { grid-column: 4 / 10; border: 0; padding: 16px 0 0; font-size: 16px; }
+  #stories .vs-nav button { color: var(--paper); }
+  @media (max-width: 959px) {
+    #stories .vs-sheet { grid-template-columns: minmax(0, 1fr); }
+    #stories .vs-head, #stories .vs-toc, #stories .vs-panel, #stories .vs-sheet > .room-next, #stories .vs-nav { grid-column: 1; }
+    #stories .vs-toc { order: 4; }
+    #stories .vs-panel { grid-template-columns: minmax(0, 1fr); }
+    #stories .vs-panel > *, #stories .st-prose, #stories .st-b, #stories .st-b > p:first-child, #stories .st-q, #stories .st-m, #stories .st-fig, #stories .st-foot { grid-column: 1 !important; grid-row: auto !important; }
+    #stories .st-prose, #stories .st-b { display: grid; grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- Programme (#programme / .pg) — wholly dark ---------- */
+  #programme.pg { --g: var(--walk-edge); background: var(--ink); color: var(--paper); }
+  #programme.pg :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  #programme .pg-head, #programme .pg-count, #programme .pg-sec h3, #programme .pg-plates h3, #programme .pg-slot h3,
+  #programme .pg-sec li, #programme .pg-plates li, #programme .pg-actions, #programme .pg-slot, #programme .pg-pair > div,
+  #programme .pg-ans, #programme .pg-ans li { border-color: rgba(var(--paper-rgb), 0.16); }
+  #programme .pg-note, #programme .pg-go .pg-how, #programme .pg-plates li, #programme .pg-n, #programme .pg-answers h4, #programme .pg-ans span, #programme .pg-ans small, #programme .pg-none { color: var(--silver); }
+  #programme .pg-plates li.on { color: var(--paper); }
+
+  /* Shared site footer inside walk rooms, story/reader sheets, and the hall/backstage footer dialog (wholly dark). */
+  .pel-room .wv-foot, .vs .wv-foot, .lc .wv-foot, .pg .wv-foot {
+    grid-column: 1 / -1; margin-top: 48px; padding: 32px 0 0; border-top: 1px solid rgba(var(--paper-rgb), 0.18);
+    color: var(--silver); font-size: 14px; line-height: 22px;
+  }
+  .pel-room .wv-foot-grid, .vs .wv-foot-grid, .lc .wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 24px; max-width: none; }
+  .pel-room .wv-foot-grid > div:first-child, .vs .wv-foot-grid > div:first-child, .lc .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+  .pel-room .wv-foot-grid > nav, .vs .wv-foot-grid > nav, .lc .wv-foot-grid > nav { grid-column: 4 / 10; min-width: 0; }
+  .pel-room .wv-foot-grid > nav > ul, .vs .wv-foot-grid > nav > ul, .lc .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
+  .pel-room .wv-foot-grid > nav > ul > li, .vs .wv-foot-grid > nav > ul > li, .lc .wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; break-inside: avoid; }
+  .pel-room .wv-foot-grid > div:last-child, .vs .wv-foot-grid > div:last-child, .lc .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+  .pel-room:not(.pel-arch) .wv-foot-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pel-room:not(.pel-arch) .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .pel-room:not(.pel-arch) .wv-foot-grid > nav > ul { columns: 2; }
+  @media (min-width: 673px) {
+    .pel-arch .wv-foot-grid > nav > ul > li:nth-child(3), .pel-arch .wv-foot-grid > nav > ul > li:nth-child(6),
+    .vs .wv-foot-grid > nav > ul > li:nth-child(3), .vs .wv-foot-grid > nav > ul > li:nth-child(6),
+    .lc .wv-foot-grid > nav > ul > li:nth-child(3), .lc .wv-foot-grid > nav > ul > li:nth-child(6),
+    .wv-foot-dlg .wv-foot-grid > nav > ul > li:nth-child(3), .wv-foot-dlg .wv-foot-grid > nav > ul > li:nth-child(6) { break-before: column; }
+  }
+  @media (max-width: 1023px) {
+    .pel-arch .wv-foot-grid > div:first-child, .vs .wv-foot-grid > div:first-child, .lc .wv-foot-grid > div:first-child, .wv-foot-dlg .wv-foot-grid > div:first-child { grid-column: 1 / 7; }
+    .pel-arch .wv-foot-grid > div:last-child, .vs .wv-foot-grid > div:last-child, .lc .wv-foot-grid > div:last-child, .wv-foot-dlg .wv-foot-grid > div:last-child { grid-column: 7 / 13; }
+    .pel-arch .wv-foot-grid > nav, .vs .wv-foot-grid > nav, .lc .wv-foot-grid > nav, .wv-foot-dlg .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (max-width: 672px) {
+    .pel-arch .wv-foot-grid, .vs .wv-foot-grid, .lc .wv-foot-grid, .wv-foot-dlg .wv-foot-grid { grid-template-columns: minmax(0, 1fr); }
+    .pel-arch .wv-foot-grid > *, .vs .wv-foot-grid > *, .lc .wv-foot-grid > *, .wv-foot-dlg .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+    .pel-arch .wv-foot-grid > nav > ul, .vs .wv-foot-grid > nav > ul, .lc .wv-foot-grid > nav > ul, .wv-foot-dlg .wv-foot-grid > nav > ul { columns: 2; }
+  }
+  @media (max-width: 359px) {
+    .pel-room .wv-foot-grid > nav > ul, .vs .wv-foot-grid > nav > ul, .lc .wv-foot-grid > nav > ul, .wv-foot-dlg .wv-foot-grid > nav > ul { columns: 1; }
+  }
+  .pel-room .wv-foot h2, .vs .wv-foot h2, .lc .wv-foot h2, .pg .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; color: var(--paper); }
+  .pel-room .wv-foot p, .pel-room .wv-foot li, .vs .wv-foot p, .vs .wv-foot li, .lc .wv-foot p, .lc .wv-foot li { margin: 0; font-size: 14px; line-height: 22px; max-width: 36ch; }
+  .pel-room .wv-foot ul, .vs .wv-foot ul, .lc .wv-foot ul { list-style: none; margin: 0; padding: 0; }
+  .pel-room .wv-foot a, .vs .wv-foot a, .lc .wv-foot a, .pg .wv-foot a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(var(--paper-rgb), 0.35); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; }
+  .pel-room .wv-foot a:hover, .vs .wv-foot a:hover, .lc .wv-foot a:hover, .pg .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+  .pel-room .wv-foot .wv-map-h, .vs .wv-foot .wv-map-h, .lc .wv-foot .wv-map-h { color: var(--paper); }
+  .pel-room .wv-foot a.wv-brand, .vs .wv-foot a.wv-brand, .lc .wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 0 0 20px; font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; }
+  .pel-room .wv-foot .wv-brand span, .vs .wv-foot .wv-brand span, .lc .wv-foot .wv-brand span { font-size: 32px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+  .pel-room .wv-foot .lily, .vs .wv-foot .lily, .lc .wv-foot .lily { width: 22px; height: 28px; margin: 0; flex: none; }
+  .pel-room .wv-foot .lily .o, .vs .wv-foot .lily .o, .lc .wv-foot .lily .o { stroke-width: 2; }
+  .pel-room .wv-foot .lily .h, .vs .wv-foot .lily .h, .lc .wv-foot .lily .h { stroke-width: 1; }
+  .pel-room .wv-foot .lily .a, .vs .wv-foot .lily .a, .lc .wv-foot .lily .a { fill: currentColor; stroke: none; }
+  .pel-room .wv-foot .wv-ver, .vs .wv-foot .wv-ver, .lc .wv-foot .wv-ver { margin-top: 10px; font-size: 14px; line-height: 20px; color: var(--grey); }
+  .pel-room .wv-legal, .vs .wv-legal, .lc .wv-legal { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(var(--paper-rgb), 0.14); font-size: 14px; line-height: 20px; color: var(--grey); }
+  .pel-room .wv-legal p, .vs .wv-legal p, .lc .wv-legal p { max-width: 78ch; font-size: 14px; line-height: 20px; }
+  .wv-foot-dlg { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, 0.86); color: var(--paper); overflow-y: auto; }
+  .wv-foot-dlg::backdrop { background: rgba(0, 0, 0, 0.72); }
+  .wv-foot-dlg-in { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; background: var(--ink); }
+  .wv-foot-dlg-bar { display: flex; justify-content: space-between; align-items: center; padding: calc(16px + env(safe-area-inset-top)) calc(var(--walk-edge) + env(safe-area-inset-right)) 16px calc(var(--walk-edge) + env(safe-area-inset-left)); font-size: 14px; font-weight: 600; color: var(--paper); }
+  .wv-foot-dlg-close { font: inherit; min-height: 44px; padding: 8px 0; color: var(--paper); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .wv-foot-dlg-close:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .wv-foot-dlg .wv-foot { margin-top: 0; padding: 40px calc(var(--walk-edge) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(var(--walk-edge) + env(safe-area-inset-left)); border-top: 1px solid rgba(var(--paper-rgb), 0.18); color: var(--silver); font-size: 14px; line-height: 22px; }
+  .wv-foot-dlg .wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; }
+  .wv-foot-dlg .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
+  .wv-foot-dlg .wv-foot-grid > nav { grid-column: 4 / 10; min-width: 0; }
+  .wv-foot-dlg .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
+  .wv-foot-dlg .wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; break-inside: avoid; }
+  .wv-foot-dlg .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
+  .wv-foot-dlg .wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; color: var(--paper); }
+  .wv-foot-dlg .wv-foot p, .wv-foot-dlg .wv-foot li { margin: 0; font-size: 14px; line-height: 22px; color: inherit; max-width: 36ch; }
+  .wv-foot-dlg .wv-foot ul { list-style: none; margin: 0; padding: 0; }
+  .wv-foot-dlg .wv-foot a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(var(--paper-rgb), 0.35); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; }
+  .wv-foot-dlg .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+  .wv-foot-dlg .wv-foot a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  .wv-foot-dlg .wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 0 0 28px; font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; }
+  .wv-foot-dlg .wv-foot .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+  .wv-foot-dlg .wv-foot .lily { width: 24px; height: 30px; margin: 0; flex: none; }
+  .wv-foot-dlg .wv-foot .lily .o { stroke-width: 2; }
+  .wv-foot-dlg .wv-foot .lily .h { stroke-width: 1; }
+  .wv-foot-dlg .wv-foot .lily .a { fill: currentColor; stroke: none; }
+  .wv-foot-dlg .wv-foot .wv-ver { margin-top: 10px; color: var(--grey); font-size: 14px; line-height: 20px; }
+  .wv-foot-dlg .wv-legal { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(var(--paper-rgb), 0.12); color: var(--grey); font-size: 14px; line-height: 20px; }
+  .wv-foot-dlg .wv-legal p { max-width: 78ch; font-size: 14px; line-height: 20px; }
 </style>
 <script src="js/syscheck.js"></script>
 <script src="js/gate.js"></script>
 </head>
 <body>
+<noscript>
+  <style>
+    .walk-text { position: fixed; inset: 0; z-index: 20; padding: var(--walk-top) var(--walk-edge) 24px; background: var(--ink); overflow-y: auto; }
+    .walk-text a { display: flex; align-items: center; min-height: 48px; color: var(--paper); font-size: 18px; line-height: 24px; }
+  </style>
+  <nav class="walk-text" aria-label="Text version">
+    <a href="text.html#theatre">Salle Le&nbsp;Peletier</a>
+    <a href="text.html#room-street">Rue Le&nbsp;Peletier</a>
+    <a href="text.html#light">Backstage · Machinery</a>
+    <a href="text.html#primary">Archive · Sources</a>
+    <a href="text.html#lifar">Lifar’s claims</a>
+    <a href="text.html#smith">Marian Smith</a>
+    <a href="text.html">Text version</a>
+    <a href="index.html">Back to&nbsp;contents</a>
+  </nav>
+</noscript>
 <p class="skips"><a class="skip" href="#peletier">Skip to the content</a></p>
 <!-- "Printed in": a hint of grain inside the strokes and a faint halation. Static, kept light for reading. -->
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
@@ -106,25 +634,26 @@
 <!-- The Salle Le Peletier: the contents as the theatre where Giselle premiered. Plan page, then the building. -->
 <main id="peletier" class="pel" aria-labelledby="pel-title" data-phase="plan" tabindex="-1" hidden>
   <canvas id="pel-canvas" aria-hidden="true"></canvas>
-  <nav class="pel-links" aria-label="Theatre shortcuts">
-    <a class="pel-contents" href="index.html">← <span>Back to </span>contents</a>
-    <select class="pel-directory" aria-label="Go to a room"><option value="">Rooms</option></select>
-  </nav>
   <div class="pel-tags"></div>
   <div class="pel-page">
-    <h2 id="pel-title" class="pel-title"><span>Le</span> <span>Peletier</span></h2>
+    <h2 id="pel-title" class="pel-title"><span>Salle</span> <span>Le&nbsp;Peletier</span></h2>
     <div class="pel-text">
       <p class="pel-kicker">Paris Opéra, rue Le&nbsp;Peletier, 1821 to&nbsp;1873</p>
       <p class="pel-facts">Giselle premiered here on&nbsp;28&nbsp;June 1841. The&nbsp;hall burned in&nbsp;October 1873.</p>
-      <p class="pel-facts">Auditorium 22.7&nbsp;m across, five tiers. Stage 27.9&nbsp;×&nbsp;31.8&nbsp;m, 13&nbsp;planes of&nbsp;scenery.</p>
-      <p class="pel-src">A&nbsp;new drawing after François Debret’s plan of&nbsp;1821.</p>
+      <details class="more-in" id="hall-about">
+        <summary>About the&nbsp;plan</summary>
+        <div class="more-in-body">
+          <p class="pel-facts">Auditorium 22.7&nbsp;m across, five tiers. Stage 27.9&nbsp;×&nbsp;31.8&nbsp;m, 13&nbsp;planes of&nbsp;scenery.</p>
+          <p class="pel-src">Source: a&nbsp;new drawing after François Debret’s plan of&nbsp;1821, with details from <a href="sources.html#src-donnet-1840">Alexis Donnet’s book on&nbsp;the&nbsp;theatres of&nbsp;Paris</a>.</p>
+        </div>
+      </details>
     </div>
     <div class="pel-plan" aria-hidden="true"></div>
     <div class="pel-act">
       <nav class="pel-rooms" aria-label="Rooms">
         <ul>
           <li><button type="button" data-room="act1">Stage · The&nbsp;story</button></li>
-          <li><a href="theatre.html">Through the&nbsp;veil · Every star holds a&nbsp;note</a></li>
+          <li><a href="theatre.html">Scenes · Every star holds a&nbsp;note</a></li>
           <li><a href="another.html">From the&nbsp;other side</a></li>
           <li><a href="versions.html">Versions · The&nbsp;1841 story and&nbsp;every turn it&nbsp;takes</a></li>
           <li><a href="ballet-101.html">Ballet&nbsp;101 · How a&nbsp;ballet is&nbsp;built</a></li>
@@ -135,7 +664,12 @@
           <li><button type="button" data-room="rue">Rue Le&nbsp;Peletier · The&nbsp;lost theatre</button></li>
         </ul>
       </nav>
-      <button id="pel-enter" class="pel-enter" type="button">Begin with Act&nbsp;I <span aria-hidden="true">→</span></button><!-- one way in, the walk at scene 1 -->
+      <button id="pel-enter" class="pel-enter" type="button">Begin with Act&nbsp;I</button>
+      <div class="room-next" data-room="hall" hidden></div>
+      <nav class="pel-links" aria-label="Theatre shortcuts">
+        <a class="pel-contents" href="index.html"><span>Back to&nbsp;</span>contents</a>
+        <button type="button" class="pel-foot-btn" aria-haspopup="dialog" aria-controls="wv-foot-dialog">Site map</button>
+      </nav>
     </div>
   </div>
   <section id="pel-foyer" class="pel-room" aria-labelledby="pel-foyer-h" hidden>
@@ -144,10 +678,15 @@
     <ol class="vs-list" aria-label="Versions"></ol>
     <h4 class="pel-sub">The&nbsp;Giselles</h4>
     <ol class="vs-list" id="gs-list" aria-label="The Giselles"></ol>
-    <div class="pel-plates">
-      <figure><img data-src="archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp" alt="Young dancers in a rehearsal room, some stretching or resting, an older man leaning on a long cane at the centre." width="1111" height="1200"><figcaption>Edgar Degas, The&nbsp;Dance Class, 1874. The Metropolitan Museum of&nbsp;Art.</figcaption></figure>
-      <figure><img data-src="archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp" alt="Dancers and gentlemen in evening dress in a chandeliered foyer." width="1600" height="1199"><figcaption>Robert Staines after Eugène Lami, Foyer des&nbsp;acteurs à&nbsp;l’Opéra, 1845. New York Public Library.</figcaption></figure>
-    </div>
+    <details class="more-in" id="foyer-pictures">
+      <summary>Rehearsal pictures</summary>
+      <div class="more-in-body">
+        <div class="pel-plates">
+          <figure><img data-src="archive/clean/1874-degas-the-dance-class-met-1987.47.1.webp" alt="Young dancers in a rehearsal room, some stretching or resting, an older man leaning on a long cane at the centre." width="1111" height="1200"><figcaption>Edgar Degas, The&nbsp;Dance Class, 1874. The Metropolitan Museum of&nbsp;Art.</figcaption></figure>
+          <figure><img data-src="archive/peletier/1845-lami-staines-foyer-des-acteurs-nypl.webp" alt="Dancers and gentlemen in evening dress in a chandeliered foyer." width="1600" height="1199"><figcaption>Robert Staines after Eugène Lami, Foyer des&nbsp;acteurs à&nbsp;l’Opéra, 1845. New York Public Library.</figcaption></figure>
+        </div>
+      </div>
+    </details>
     <button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button>
   </section>
   <section id="pel-archive" class="pel-room pel-arch" aria-labelledby="pel-archive-h" hidden>
@@ -166,7 +705,12 @@
       <h4 class="arch-h">Essays</h4>
       <ol class="vs-list arch-list" id="bs-list" aria-label="Essays"></ol>
       <h4 class="arch-h">Hypotheses</h4>
-      <p class="arch-note">New conclusions drawn from&nbsp;the&nbsp;sources, each with its evidence and&nbsp;open&nbsp;questions.</p>
+      <details class="more-in" id="archive-about">
+        <summary>About the&nbsp;essays</summary>
+        <div class="more-in-body">
+          <p class="arch-note">New conclusions drawn from&nbsp;the&nbsp;sources, each with its evidence and&nbsp;open&nbsp;questions.</p>
+        </div>
+      </details>
       <ol class="vs-list arch-list" id="hy-list" aria-label="Hypotheses"></ol>
     </div>
     <div class="pel-plates arch-plates">
@@ -174,6 +718,8 @@
       <figure><img data-src="archive/peletier/1865-marville-passage-opera-PH418.webp" alt="A long covered passage with a glass roof and a hanging lamp." width="1041" height="1600"><figcaption>Charles Marville, Passage de&nbsp;l’Opéra, rue Le&nbsp;Peletier, 1865 to&nbsp;1868. Musée Carnavalet.</figcaption></figure>
       <figure><img data-src="archive/peletier/1875-leymonnerye-ruines-opera.webp" alt="Pencil drawing of the ruined arcade on rue Le Peletier, its arches boarded up." width="1483" height="1600"><figcaption>Léon Leymonnerye, ruins of&nbsp;the&nbsp;Opéra, March 1875. Musée Carnavalet.</figcaption></figure>
     </div>
+    <div class="room-next" data-room="archive" hidden></div>
+    <div class="arch-end"><button type="button" class="pel-back">Back to&nbsp;the&nbsp;hall</button></div>
   </section>
   <div class="pel-veil" aria-hidden="true"></div>
 </main>
@@ -187,6 +733,23 @@
       <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
         <li><a class="mn-a" href="ballet-101.html">Ballet 101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
+        <li><a class="mn-a" href="on-watching-research.html">The research <span class="mn-sub">· What studies say about&nbsp;watching</span></a></li>
+        <li><a class="mn-a" href="on-watching.html">On watching <span class="mn-sub">· The&nbsp;art of&nbsp;experiencing&nbsp;art</span></a></li>
+        <li><a class="mn-a" href="on-watching-diary.html">Afterimage <span class="mn-sub">· A&nbsp;diary for&nbsp;your&nbsp;evening</span></a></li>
+      </ul>
+      <h3 class="mn-h">Explore the&nbsp;theatre</h3>
+      <ul>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">The auditorium <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+      </ul>
+      <h3 class="mn-h">The&nbsp;score</h3>
+      <ul>
+        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
       </ul>
       <h3 class="mn-h">Scenes</h3>
       <ul>
@@ -195,36 +758,22 @@
         <li><a class="mn-a" href="gestures.html">One gesture, two centuries <span class="mn-sub">· Read the mime</span></a></li>
         <li><a class="mn-a" href="wilis.html">Anatomy of a Wili <span class="mn-sub">· The corps, costume and dawn</span></a></li>
       </ul>
-      <h3 class="mn-h">The&nbsp;Score</h3>
+      <h3 class="mn-h">Versions &amp;&nbsp;cast</h3>
       <ul>
-        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
-      </ul>
-      <h3 class="mn-h">1841&nbsp;Premiere</h3>
-      <ul>
-        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
-        <li><a class="mn-a" href="auditorium.html">Auditorium &amp; Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
-        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
-        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
-        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
-      </ul>
-      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
-      <ul>
-        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
-        <li><a class="mn-a" href="through-the-veil.html">Through the Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
         <li><a class="mn-a" href="giselles.html">The Giselles <span class="mn-sub">· Dancers and interviews</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
         <li><a class="mn-a" href="lineage.html">A family tree <span class="mn-sub">· Who taught whom</span></a></li>
       </ul>
-      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
+      <h3 class="mn-h">Research &amp;&nbsp;archive</h3>
       <ul>
-        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
         <li><a class="mn-a" href="another.html">From the other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="walk.html#archive">Essays &amp; Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
-        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942 book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Essays, letters and&nbsp;reviews</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Serge Lifar and Giselle <span class="mn-sub">· His 1942 book and&nbsp;the&nbsp;sources</span></a></li>
         <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
-        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
         <li><a class="mn-a" href="table.html">The manuscript table <span class="mn-sub">· Evidence and disagreements</span></a></li>
+        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
+        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -244,7 +793,7 @@
       <p class="mn-hint" data-hint></p>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -270,6 +819,12 @@
      all files, ES module imports included, revalidate together within ten minutes; stamps on some URLs only mixed versions. -->
 <script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/main.js"></script>
+<dialog id="wv-foot-dialog" class="wv-foot-dlg" aria-label="Site footer">
+  <div class="wv-foot-dlg-in">
+    <header class="wv-foot-dlg-bar"><span>Wili’s Veil</span><button type="button" class="wv-foot-dlg-close">Close</button></header>
+    <div class="wv-foot-dlg-body"></div>
+  </div>
+</dialog>
 <template id="wv-foot-tpl">
 <footer class="wv-foot">
   <div class="wv-foot-grid">
@@ -277,9 +832,9 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>27.01.01.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">The Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">1841 Premiere</span><ul><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">Auditorium &amp; Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="premiere.html">A night in 1841</a></li></ul></li><li><span class="wv-map-h">Versions &amp; Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html">Through the Veil</a></li><li><a href="giselles.html">The Giselles</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; Archive</span><ul><li><a href="sources.html#reading-by-topic">Reading guide</a></li><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Essays &amp; Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="table.html">The manuscript table</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li><li><a href="on-watching-research.html">The research</a></li><li><a href="on-watching.html">On watching</a></li><li><a href="on-watching-diary.html">Afterimage</a></li></ul></li><li><span class="wv-map-h">Explore the theatre</span><ul><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">The auditorium</a></li><li><a href="premiere.html">A night in 1841</a></li><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">The score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">Versions &amp; cast</span><ul><li><a href="giselles.html">The Giselles</a></li><li><a href="through-the-veil.html">Through the veil</a></li><li><a href="versions.html">Versions</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; archive</span><ul><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Archive</a></li><li><a href="walk.html#lifar">Serge Lifar and Giselle</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="table.html">The manuscript table</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="sources.html#reading-by-topic">Reading guide</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>

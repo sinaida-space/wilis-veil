@@ -109,7 +109,8 @@ addEventListener('hashchange', () => {
   const id = fromHash();
   if (id) { layer = 'map'; detail = true; choose(id); }
 });
-const observer = new IntersectionObserver(([entry]) => {
+const observer = new IntersectionObserver((entries) => {
+  const entry = entries.at(-1);   // a batch can hold several states; the last one is current
   if (!entry.isIntersecting) return;
   observer.disconnect();
   projection = relief(host, { passive: true, change: ok => {

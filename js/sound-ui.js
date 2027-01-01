@@ -1,7 +1,16 @@
 // The sound control of the top bar on every page, as on the home page (js/nav-g.js): a speaker that turns the sound
 // off and on, and a volume line beside it, as on a phone. The level is shared by every page ('wv-nav-vol').
 // The page wires it to its own sound engine through onToggle (the speaker) and onVolume (the line, 0..1).
+import { soundChosen } from './sound-load.js';
+
 const SPK = '<path class="spk" d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z"/>';
+
+function getGate() {
+  try {
+    if (window.parent && window.parent !== window && window.parent.WVGate) return window.parent.WVGate;
+  } catch (e) { /* frame access unavailable */ }
+  return window.WVGate || null;
+}
 
 export function readVolume() {
   try {
@@ -26,9 +35,22 @@ export function soundControl({ on = false, onToggle, onVolume }) {
     btn.classList.toggle('off', !audible);
     line.value = String(Math.round(vol * 100)); line.style.setProperty('--v', `${vol * 100}%`);
   }
-  btn.addEventListener('click', () => onToggle && onToggle());
+  btn.addEventListener('click', () => {
+    const nextOn = !isOn;
+    if (nextOn) soundChosen();
+    const g = getGate();
+    if (g && typeof g.pending === 'function' && g.pending() && typeof g.answer === 'function') {
+      g.answer(nextOn ? 'on' : 'off');
+    }
+    if (onToggle) onToggle();
+  });
   line.addEventListener('input', () => {
     vol = line.value / 100;
+    if (vol > 0) soundChosen();
+    const g = getGate();
+    if (g && typeof g.pending === 'function' && g.pending() && typeof g.answer === 'function') {
+      g.answer(vol > 0 ? 'on' : 'off');
+    }
     try { localStorage.setItem('wv-nav-vol', String(vol)); } catch (e) { /* storage unavailable */ }
     if (onVolume) onVolume(vol);
     show();
@@ -40,7 +62,8 @@ export function soundControl({ on = false, onToggle, onVolume }) {
     if (typeof d.muted === 'boolean') isOn = !d.muted;
     show(isOn);
   });
-  return { el, btn, show, volume: () => vol };
+  return { el, btn, show, volume: () => vol,
+    setVolume(v) { vol = v; try { localStorage.setItem('wv-nav-vol', String(v)); } catch (e) { /* storage unavailable */ } show(); } };
 }
 
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

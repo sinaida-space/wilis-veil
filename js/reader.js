@@ -14,7 +14,7 @@ const links = (list) => `<ul class="lc-src">${list.map((w) => `<li><a href="${es
 const TOTAL = CLAIMS.length + 2;   // the context, seven claims, the facts poster
 const END = TOTAL - 1;
 // Strings for the facts poster.
-const D3 = { said: 'Lifar', endK: 'Seven claims, checked', endH: 'What the sources show', hall: 'Back to the hall', next: 'Next room: Auditorium', again: 'Claim 1 again' };
+const D3 = { said: 'Lifar', endK: 'Seven claims, checked', endH: 'What the sources show', hall: 'Back to the hall', again: 'Claim 1 again' };
 const record = (on) => { try { if (typeof Sound !== 'undefined' && Sound.record) Sound.record(on); } catch (e) { /* no sound */ } };
 let NAV = null, MEDIA = null;
 export function setReaderNav(fn) { NAV = fn; }
@@ -42,7 +42,7 @@ function build() {
   document.body.append(root);
   root.querySelector('.lc-close').addEventListener('click', close);
   root.querySelector('.lc-prev').addEventListener('click', () => show(idx - 1, true));
-  root.querySelector('.lc-next').addEventListener('click', () => { if (idx === END) { hideReader(); if (NAV) NAV('auditorium'); } else show(idx + 1, true); });
+  root.querySelector('.lc-next').addEventListener('click', () => show(idx + 1, true));
   root.addEventListener('click', (e) => {
     const g = e.target.closest('[data-goto]'); if (!g) return;
     const k = g.dataset.goto;
@@ -70,7 +70,7 @@ function build() {
 
 function contextHTML() {
   const c = CONTEXT;
-  return `<p class="lc-k">${t(c.kicker)}</p><h2 id="lc-h" class="lc-claim lc-title" tabindex="-1">${t(c.title)}</h2>
+  return `<h2 id="lc-h" class="lc-claim lc-title" tabindex="-1">${t(c.title)}</h2>
     <p class="lc-lede">${t(c.lede)}</p>
     <dl class="lc-facts">${c.facts.map(([y, s]) => `<div><dt>${t(y)}</dt><dd>${t(s)}</dd></div>`).join('')}</dl>
     <div class="lc-foot"><h3>${UI.sources}</h3>${links(c.sources)}</div>`;
@@ -90,7 +90,7 @@ function endHTML() {
   }).join('');
   return `<p class="lc-k">${t(D3.endK)}</p><h2 id="lc-h" class="lc-claim lc-title" tabindex="-1">${t(D3.endH)}</h2>
     <ol class="lc-poster">${cells}</ol>
-    <div class="lc-end-go"><button type="button" data-goto="hall">${t(D3.hall)}</button><button type="button" data-goto="auditorium">${t(D3.next)}</button><button type="button" data-goto="first">${t(D3.again)}</button></div>`;
+    <div class="lc-end-go"><button type="button" data-goto="hall">${t(D3.hall)}</button><button type="button" data-goto="first">${t(D3.again)}</button></div>`;
 }
 
 function show(i, focus) {
@@ -106,7 +106,7 @@ function show(i, focus) {
   root.querySelector('.lc-pos').textContent = claim ? `${idx} / ${CLAIMS.length}` : '';
   root.querySelectorAll('.lc-dots li').forEach((d, k) => d.classList.toggle('on', k === idx));
   root.querySelector('.lc-prev').disabled = idx === 0;
-  const nx = root.querySelector('.lc-next'); nx.disabled = false; nx.textContent = idx === END ? D3.next : UI.next;
+  const nx = root.querySelector('.lc-next'); nx.disabled = idx === END; nx.textContent = 'Next claim';
   root.scrollTop = 0;
   if (focus) root.querySelector('#lc-h').focus({ preventScroll: true });
 }

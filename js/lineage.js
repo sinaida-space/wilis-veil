@@ -1,6 +1,6 @@
 // The articles carry the evidence and name every incoming connection.
 // The five views only set the running order and horizontal positions.
-const branches = {
+export const branches = {
   stages: [
     ['paris-1841', 52], ['london-1842', 12], ['titus-1842', 86],
     ['elssler-1843', 12], ['perrot-1850', 40], ['petipa-1884', 72], ['sergeev-1903', 42],
@@ -23,7 +23,7 @@ const branches = {
   ],
 };
 
-const root = document.querySelector('.ed-lineage');
+const root = typeof document !== 'undefined' && document.querySelector('.ed-lineage');
 if (root) mount(root);
 
 function mount(page) {
@@ -32,14 +32,11 @@ function mount(page) {
   const track = page.querySelector('.ln-track');
   const notes = page.querySelector('.ln-notes');
   const cards = new Map([...notes.querySelectorAll('article')].map(card => [card.id, card]));
-  const compact = matchMedia('(max-width: 800px)');
+  const compact = matchMedia('(max-width: 959px)');
   const svgNS = 'http://www.w3.org/2000/svg';
   const lines = document.createElementNS(svgNS, 'svg');
   lines.setAttribute('aria-hidden', 'true');
-  const related = document.createElement('nav');
-  related.className = 'ln-related';
-  related.setAttribute('aria-label', 'Connected records');
-  notes.append(related);
+  const related = notes.querySelector('.ln-related');
   const status = document.createElement('span');
   status.className = 'ln-status';
   status.setAttribute('role', 'status');
@@ -78,6 +75,10 @@ function mount(page) {
     branch = name;
     for (const control of controls) {
       control.setAttribute('aria-pressed', String(control.dataset.branch === name));
+      if (control.dataset.branch === name) {
+        const bar = control.parentElement;
+        bar.scrollLeft += control.getBoundingClientRect().left + control.offsetWidth / 2 - bar.getBoundingClientRect().left - bar.clientWidth / 2;
+      }
     }
     // Keep the full set of articles in document order for print and search.
     track.after(notes);
@@ -108,6 +109,18 @@ function mount(page) {
       buttons.set(id, button);
       track.append(button);
     }
+    // The end of a part leads on, so nobody has to climb back to the top.
+    const follower = controls[controls.findIndex(c => c.dataset.branch === name) + 1];
+    if (follower) {
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'ln-next';
+      const hint = document.createElement('small');
+      hint.textContent = 'Next part';
+      next.append(hint, follower.textContent + ' →');
+      next.addEventListener('click', () => { follower.click(); follower.focus({ preventScroll: true }); });
+      track.append(next);
+    }
     lines.replaceChildren();
     paths = edges.filter(e => buttons.has(e.from) && buttons.has(e.to)).map(edge => {
       const path = document.createElementNS(svgNS, 'path');
@@ -122,6 +135,7 @@ function mount(page) {
       if (compact.matches) button.setAttribute('aria-expanded', String(id === current));
       else button.removeAttribute('aria-expanded');
     }
+    notes.append(related);
     if (compact.matches && current) buttons.get(current).after(notes);
     else track.after(notes);
     draw();
@@ -170,24 +184,30 @@ function mount(page) {
       if (!id) return;
       const row = buttons.get(id);
       const box = row.getBoundingClientRect();
-      if (box.top < 60 || box.bottom > innerHeight - (compact.matches ? 192 : 0) || (!compact.matches && notes.getBoundingClientRect().top < 0)) {
-        (compact.matches ? row : track).scrollIntoView({ block: 'start' });
+      const top = parseFloat(getComputedStyle(row).scrollMarginTop);   // below the site bar and the row of parts
+      if (box.top < top - 24 || box.bottom > innerHeight - (compact.matches ? 192 : 0) || (!compact.matches && notes.getBoundingClientRect().top < 0)) {
+        // On a wide screen the record travels with the list, so the chosen name only has to stay in view.
+        row.scrollIntoView({ block: compact.matches ? 'start' : 'nearest' });
+        if (!compact.matches) {   // near the end of the list, step back until the record's title shows, with the name still in view
+          const step = Math.min(top - notes.getBoundingClientRect().top, innerHeight - row.getBoundingClientRect().bottom - 16);
+          if (step > 0) scrollBy(0, -step);
+        }
       }
     }
   }
 
-  function follow() {
+  function follow(event) {
     const id = location.hash.slice(1);
     const matches = Object.keys(branches).filter(name => branches[name].some(([key]) => key === id));
     const name = Object.hasOwn(branches, id) ? id : matches.includes(history.state?.lineage) ? history.state.lineage : matches[0] || 'stages';
-    select(name, matches.length ? id : compact.matches ? null : branches[name][0][0], false);
-    if (matches.length) (compact.matches ? buttons.get(id) : track).scrollIntoView({ block: 'start' });
+    select(name, matches.length ? id : branches[name][0][0], false);
+    if (event && matches.length) (compact.matches ? buttons.get(id) : track).scrollIntoView({ block: 'start' });
   }
 
   for (const control of controls) {
     const name = control.dataset.branch;
     control.addEventListener('click', () => {
-      if (branch !== name) select(name, compact.matches ? null : branches[name][0][0]);
+      if (branch !== name) select(name, branches[name][0][0]);
     });
   }
   compact.addEventListener('change', () => {
@@ -195,7 +215,7 @@ function mount(page) {
     else position();
   });
   addEventListener('hashchange', follow);
-  tools.hidden = track.hidden = false;
+  page.classList.remove('ln-initial');
   follow();
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(track);
   else addEventListener('resize', draw);

@@ -20,7 +20,12 @@ jobs:
   smoke:
     if: github.repository != 'sinaida-space/studio'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, phone]
+        shard: [1, 2, 3, 4, 5, 6]
     defaults:
       run:
         working-directory: tools/qa
@@ -31,10 +36,10 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/6 --workers=1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: test-results
+          name: test-results-${{ matrix.project }}-${{ matrix.shard }}
           path: tools/qa/test-results
           retention-days: 3

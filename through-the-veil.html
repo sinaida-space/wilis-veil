@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Through the Veil · Wili’s Veil</title>
+<title>Through the veil · Wili’s Veil</title>
 <meta name="description" content="Each character of the ballet Giselle on two axes, with every version placed only where a source says where it stands.">
 <meta name="author" content="Sinaida Krivchenko">
 <link rel="author" href="https://sinaida.eu">
@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://wilis-veil.sinaida.eu/through-the-veil.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="sinaida.eu">
-<meta property="og:title" content="Through the Veil · Wili’s Veil">
+<meta property="og:title" content="Through the veil · Wili’s Veil">
 <meta property="og:description" content="Each character of the ballet Giselle on two axes, with every version placed only where a source says where it stands.">
 <meta property="og:url" content="https://wilis-veil.sinaida.eu/through-the-veil.html">
 <meta property="og:image" content="https://wilis-veil.sinaida.eu/assets/og.jpg">
@@ -26,85 +26,101 @@
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="css/main.css">
 <style>
-.tv { padding: calc(var(--bl) * 4) calc(var(--gutter) + 6vw) calc(var(--bl) * 10); }
-.tv-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-bottom: calc(var(--bl) * 8); }
-.tv-hero h1 { grid-column: 1 / -1; margin: calc(var(--bl) * 4) 0 calc(var(--bl) * 3); font-size: clamp(56px, 9vw, 168px); line-height: 0.88; font-weight: 900; letter-spacing: -0.05em; }
-.doc .tv-hero p { grid-column: 1 / 7; margin: 0 0 calc(var(--bl) * 2); max-width: 44ch; font-size: 18px; line-height: 27px; }
-.doc .tv-hero p.tv-how { grid-column: 7 / 12; color: var(--silver); font-size: 15px; line-height: 22px; }
-.tv-chars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--bl) * 10) 48px; }
-.tv-char { min-width: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 12px; }
-.tv-ch h2 { margin: 0 0 6px; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
-.doc .tv-ch p { margin: 0 0 calc(var(--bl) * 3); max-width: 46ch; font-size: 16px; line-height: 24px; color: var(--night-text); }
+.tv { padding: 48px var(--edge) var(--air-section); }
+.tv-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 24px; padding-bottom: var(--air-section); }
+.tv-hero h1 { grid-column: 1 / -1; margin: 24px 0 calc(var(--air-title) - 24px); font-size: clamp(48px, 8vw, 96px); line-height: 1; font-weight: 900; letter-spacing: -0.05em; }
+.doc .tv-hero p { grid-column: 1 / 7; margin: 0; max-width: 44ch; font-size: 24px; line-height: 32px; font-weight: 500; }
+.doc .tv-hero p.tv-how { grid-column: 7 / 13; color: var(--silver); font-size: 14px; line-height: 24px; font-weight: 400; }
+.tv-chars { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--air-section) var(--grid-gap); }
+.tv-char { min-width: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 24px; }
+.tv-ch h2 { margin: 0 0 var(--air-step); font-size: clamp(48px, 5vw, 72px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
+.doc .tv-ch p { margin: 0 0 24px; max-width: 46ch; font-size: 18px; line-height: 24px; color: var(--night-text); }
 .tv-plot { position: relative; }
 .tv-ax-yh { display: block; text-align: center; margin-bottom: 6px; }
-.tv-ax, .tv-axb { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--moon-label); letter-spacing: 0.02em; }
 .tv-ax-yh::before { content: "↑ "; }
+.tv-ax, .tv-axb { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--moon-label); letter-spacing: 0.02em; }
 .tv-axb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 6px; }
-.tv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(140px, auto) auto minmax(140px, auto); border: 1px solid rgba(var(--paper-rgb), 0.35); }
+.tv-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: minmax(112px, auto) auto minmax(112px, auto); border: 1px solid rgba(var(--paper-rgb), 0.35); }
 .tv-vl, .tv-hl { pointer-events: none; background: rgba(var(--paper-rgb), 0.35); }
 .tv-vl { grid-area: 1 / 2 / 4 / 3; position: relative; justify-self: center; width: 1px; }
 .tv-hl { grid-area: 2 / 1 / 3 / 4; position: relative; align-self: center; height: 1px; }
-.tv-cell { padding: 10px 12px 12px; min-width: 0; }
-.tv-cn { display: block; margin-bottom: 8px; font-size: 12px; line-height: 16px; color: var(--grey); }
+.tv-cell { padding: 12px; min-width: 0; }
+.tv-cn { display: block; margin-bottom: 8px; font-size: 16px; line-height: 24px; color: var(--grey); }
 .tv-on { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 6px; }
 .tv-on-h { justify-content: center; }
-.tv-cell ul, .tv-on ul { list-style: none; margin: 0; padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.tv-cell ul, .tv-on ul { list-style: none; margin: 0; padding: 0; max-width: none; display: flex; flex-wrap: wrap; gap: 12px; }
 .tv-on .tv-cn { display: none; }
 .tv-on-v ul { flex-direction: column; align-items: center; }
-.doc .tv-cell li, .doc .tv-on li { margin: 0; font-size: 14px; line-height: 20px; }
-.tv-chip { display: inline-block; padding: 4px 9px 5px; border: 1px solid rgba(var(--paper-rgb), 0.5); border-radius: 999px; background: #000; color: var(--paper); text-decoration: none; max-width: 100%; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.doc .tv-cell li, .doc .tv-on li { margin: 0; font-size: 18px; line-height: 24px; }
+.tv-chip { display: inline-block; min-height: 44px; padding: 9px; border: 1px solid rgba(var(--paper-rgb), 0.5); border-radius: 999px; background: #000; color: var(--paper); text-decoration: none; max-width: 100%; transition: background 0.2s, color 0.2s, border-color 0.2s; }
 .tv-chip:hover, .tv-chip:focus-visible, .tv-chip.tv-lit { background: var(--paper); color: #000; border-color: var(--paper); }
 .tv-chip-h { border-style: dashed; }
-.doc .tv-key { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: var(--grey); }
-.tv-why { margin-top: calc(var(--bl) * 2); }
-.tv-why summary { cursor: pointer; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.doc .tv-why ol { margin: calc(var(--bl) * 2) 0 0 1.2em; max-width: 60ch; }
-.doc .tv-why li { margin: 0 0 10px; font-size: 15px; line-height: 23px; color: var(--night-text); }
+.doc .tv-key { margin: 24px 0 0; font-size: 14px; line-height: 24px; color: var(--grey); }
+.tv-why { margin-top: 36px; }
+.tv-why summary { display: inline-block; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc .tv-why ol { margin: 24px 0 0 1.2em; max-width: 60ch; }
+.doc .tv-why li { margin: 0 0 12px; font-size: 18px; line-height: 24px; color: var(--night-text); }
 .tv-why li b { color: var(--paper); }
-.doc .tv-src, .doc .tv-off { display: block; font-size: 13px; line-height: 19px; color: var(--silver); overflow-wrap: anywhere; }
+.doc .tv-src, .doc .tv-off { display: block; font-size: 14px; line-height: 24px; color: var(--silver); overflow-wrap: anywhere; }
 .tv-src a { color: inherit; text-underline-offset: 3px; }
-.tv-cast { margin-top: calc(var(--bl) * 16); border-top: 2px solid var(--paper); padding-top: 12px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
-.tv-cast > header { grid-column: 1 / 5; }
-.tv-cast h2 { margin: 0 0 12px; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.03em; }
-.doc .tv-cast > header p { max-width: 36ch; font-size: 16px; line-height: 24px; color: var(--night-text); }
+.tv-cast { margin-top: var(--air-section); border-top: 2px solid var(--paper); padding-top: 24px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.tv-cast > header { grid-column: 1 / 5; align-self: start; position: sticky; top: 88px; }
+.tv-cast h2 { margin: 0 0 var(--air-step); font-size: clamp(48px, 5vw, 72px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; }
+.doc .tv-cast > header p { max-width: 36ch; font-size: 18px; line-height: 24px; color: var(--night-text); }
 #tv-form { grid-column: 5 / 9; margin: 0; min-width: 0; }
 .tv-jump { display: none; }
-.tv-pick { margin: 0 0 calc(var(--bl) * 2); padding: 0; border: 0; }
-.tv-pick legend { padding: 0; margin-bottom: 6px; font-size: 18px; line-height: 24px; font-weight: 800; }
-.tv-pick label { display: block; min-height: 28px; font-size: 15px; line-height: 22px; color: var(--night-text); cursor: pointer; }
+.tv-pick { margin: 0 0 var(--air-step); padding: 0; border: 0; }
+.tv-pick legend { padding: 0; margin-bottom: 24px; font-size: 18px; line-height: 24px; font-weight: 800; }
+.tv-pick label { display: flex; align-items: center; min-height: 44px; font-size: 16px; line-height: 24px; color: var(--night-text); cursor: pointer; }
 .tv-pick input { accent-color: var(--paper); margin: 0 8px 0 0; }
 .tv-out { grid-column: 9 / 13; align-self: start; position: sticky; top: 88px; min-width: 0; }
-.doc .tv-out h3 { margin: 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 800; color: var(--paper); }
-.doc .tv-out h4 { margin: 14px 0 6px; font-size: 15px; line-height: 22px; color: var(--moon-label); }
-.tv-res { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 10px; }
-.doc .tv-res li { margin: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 8px; }
+.tv-out:has(.tv-empty) { position: static; }
+.doc .tv-out h3 { margin: 0 0 24px; font-size: 18px; line-height: 24px; font-weight: 800; color: var(--paper); }
+.doc .tv-out h4 { margin: 72px 0 24px; font-size: 16px; line-height: 24px; color: var(--moon-label); }
+.tv-res { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 12px; }
+.doc .tv-res li { margin: 0; border-top: 1px solid rgba(var(--paper-rgb), 0.35); padding-top: 12px; }
 .tv-res a { color: var(--paper); text-decoration: none; }
-.tv-res b { font-size: 19px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.tv-ry { margin-right: 4px; font-size: 18px; font-weight: 700; color: var(--moon-label); }
-.doc .tv-res p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--silver); }
-.tv-res summary { padding: 4px 0; font-size: 14px; line-height: 20px; color: var(--moon-label); cursor: pointer; }
+.tv-res b { font-size: 20px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tv-ry { margin-right: 4px; font-size: 18px; font-weight: 700; color: var(--moon-label); font-variant-numeric: tabular-nums; }
+.doc .tv-res p { margin: 8px 0 0; font-size: 14px; line-height: 24px; color: var(--silver); }
+.tv-res summary { display: inline-block; min-height: 44px; padding: 10px 0; font-size: 14px; line-height: 24px; color: var(--moon-label); cursor: pointer; }
 .tv-res strong { color: var(--paper); }
-.doc .tv-empty { font-size: 15px; line-height: 22px; color: var(--silver); max-width: 32ch; }
-@media (max-width: 1000px) { .tv-chars { grid-template-columns: minmax(0, 1fr); } .tv-cast > header { grid-column: 1 / -1; } #tv-form { grid-column: 1 / 7; } .tv-out { grid-column: 7 / 13; } }
+.doc .tv-empty { font-size: 16px; line-height: 24px; color: var(--silver); max-width: 32ch; }
+@media (min-width: 1100px) {
+  .tv-chars { grid-template-columns: minmax(0, 1fr); }
+  .tv-char { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--grid-gap); row-gap: 24px; align-items: start; }
+  .tv-ch { grid-column: 1 / 5; grid-row: 1; }
+  .doc .tv-ch p { margin-bottom: 0; }
+  .doc .tv-key { grid-column: 1 / 5; grid-row: 2; margin: 0; }
+  .tv-why { grid-column: 1 / 5; grid-row: 3; margin: 0; }
+  .tv-plot { grid-column: 5 / 13; grid-row: 1 / 4; }
+}
+@media (max-width: 1000px) { .tv-cast > header { position: static; } .tv-cast > header { grid-column: 1 / -1; } #tv-form { grid-column: 1 / 7; } .tv-out { grid-column: 7 / 13; } }
 @media (max-width: 700px) {
   .tv { padding-left: var(--gutter); padding-right: var(--gutter); }
-  .tv-hero, .tv-cast { grid-template-columns: minmax(0, 1fr); }
-  .tv-hero > *, .tv-cast > *, #tv-form, .tv-out { grid-column: 1 !important; }
-  .tv-out { position: static; margin-top: calc(var(--bl) * 3); }
-  .tv-jump { display: block; position: sticky; top: var(--wv-top-h); z-index: 1; padding: 12px 0; border-bottom: 1px solid var(--grey); background: #000; color: var(--paper); }
-  .tv-pick input { scroll-margin-top: calc(var(--wv-top-h) + 60px); }
-  #tv-out { scroll-margin-top: 120px; }
-  .tv-grid { grid-template-rows: minmax(120px, auto) minmax(120px, auto); }
+  .tv-cast { grid-template-columns: minmax(0, 1fr); }
+  .tv-cast > *, #tv-form, .tv-out { grid-column: 1 !important; }
+  .tv-ch h2, .tv-cast h2 { font-size: 40px; line-height: 40px; }
+  .tv-out, .tv-cast > header { position: static; }
+  .tv-out { margin-top: 24px; }
+  .tv-jump { display: block; position: static; min-height: 48px; padding-block: 12px; line-height: 24px; border-bottom: 0; color: var(--paper); }
+  .tv-pick input, #tv-out { scroll-margin-top: calc(var(--wv-top-h, 52px) + 12px); }
   .tv-cell { padding: 8px; }
-  .doc .tv-cell li { font-size: 13px; }
+  .doc .tv-cell li { font-size: 14px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .tv { overflow-wrap: anywhere; }
-  .tv-hero h1 { font-size: 18vw; }
-  .tv-ch h2 { font-size: min(40px, 12vw); }
-  .tv-grid { display: block; }
-  .tv-plot :is(.tv-vl, .tv-hl, .tv-ax, .tv-axb), .tv-cell:has(ul:empty) { display: none; }
-  .tv-cell, .tv-on { display: block; padding: 10px 0; border-top: 1px solid var(--grey); }
+  .tv-hero h1 { font-size: clamp(36px, 14vw, 48px); }
+  .tv-ch h2 { font-size: 40px; line-height: 40px; }
+  .tv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(144px, auto)); }
+  .tv-plot :is(.tv-vl, .tv-hl) { display: none; }
+  .tv-axb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .tv-axb span:nth-child(2) { grid-area: 1 / 1 / 2 / -1; text-align: center; }
+  .tv-axb span:last-child { text-align: right; }
+  .tv-cell { grid-area: auto !important; }
+  .tv-cell:nth-child(even) { border-left: 1px solid var(--grey); }
+  .tv-cell:nth-child(n + 5), .tv-on { border-top: 1px solid var(--grey); }
+  .tv-on { grid-area: auto / 1 / auto / -1 !important; display: block; padding: 12px 8px; }
   .tv-on .tv-cn { display: block; }
   .tv-on-v ul { flex-direction: row; }
   .tv-plot li { min-width: 0; }
@@ -112,7 +128,7 @@
 }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
-<meta name="wv-ambient" content="eras">
+<meta name="wv-ambient" content="library">
 <script src="js/gate.js"></script>
 </head>
 <body class="doc">
@@ -141,6 +157,23 @@
       <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
         <li><a class="mn-a" href="ballet-101.html">Ballet 101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
+        <li><a class="mn-a" href="on-watching-research.html">The research <span class="mn-sub">· What studies say about&nbsp;watching</span></a></li>
+        <li><a class="mn-a" href="on-watching.html">On watching <span class="mn-sub">· The&nbsp;art of&nbsp;experiencing&nbsp;art</span></a></li>
+        <li><a class="mn-a" href="on-watching-diary.html">Afterimage <span class="mn-sub">· A&nbsp;diary for&nbsp;your&nbsp;evening</span></a></li>
+      </ul>
+      <h3 class="mn-h">Explore the&nbsp;theatre</h3>
+      <ul>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">The auditorium <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+      </ul>
+      <h3 class="mn-h">The&nbsp;score</h3>
+      <ul>
+        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
       </ul>
       <h3 class="mn-h">Scenes</h3>
       <ul>
@@ -149,36 +182,22 @@
         <li><a class="mn-a" href="gestures.html">One gesture, two centuries <span class="mn-sub">· Read the mime</span></a></li>
         <li><a class="mn-a" href="wilis.html">Anatomy of a Wili <span class="mn-sub">· The corps, costume and dawn</span></a></li>
       </ul>
-      <h3 class="mn-h">The&nbsp;Score</h3>
+      <h3 class="mn-h">Versions &amp;&nbsp;cast</h3>
       <ul>
-        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
-      </ul>
-      <h3 class="mn-h">1841&nbsp;Premiere</h3>
-      <ul>
-        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
-        <li><a class="mn-a" href="auditorium.html">Auditorium &amp; Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
-        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
-        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
-        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
-      </ul>
-      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
-      <ul>
-        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
-        <li><a class="mn-a" href="through-the-veil.html">Through the Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
         <li><a class="mn-a" href="giselles.html">The Giselles <span class="mn-sub">· Dancers and interviews</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
         <li><a class="mn-a" href="lineage.html">A family tree <span class="mn-sub">· Who taught whom</span></a></li>
       </ul>
-      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
+      <h3 class="mn-h">Research &amp;&nbsp;archive</h3>
       <ul>
-        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
         <li><a class="mn-a" href="another.html">From the other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="walk.html#archive">Essays &amp; Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
-        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942 book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Essays, letters and&nbsp;reviews</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Serge Lifar and Giselle <span class="mn-sub">· His 1942 book and&nbsp;the&nbsp;sources</span></a></li>
         <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
-        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
         <li><a class="mn-a" href="table.html">The manuscript table <span class="mn-sub">· Evidence and disagreements</span></a></li>
+        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
+        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -192,38 +211,106 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
   </div>
 </div>
 <main id="main" class="tv">
-  <section class="tv-hero" aria-labelledby="tv-h">
-    <h1 id="tv-h">Through the&nbsp;Veil</h1>
-    <p>Every staging of&nbsp;Giselle bends the&nbsp;same story through its own lens. Here each character stands on&nbsp;two axes, and each version sits where a&nbsp;source puts&nbsp;it. Pick a&nbsp;version to&nbsp;open its&nbsp;page.</p>
-    <p class="tv-how">These squares are a&nbsp;reading of&nbsp;the&nbsp;sources this guide has gathered so&nbsp;far, and&nbsp;nothing more. A&nbsp;place on&nbsp;a&nbsp;square shows how one review, company or&nbsp;historian sees a&nbsp;character in&nbsp;one version; another source may see it&nbsp;differently. Each character holds more sides than two axes can show, and&nbsp;new sources may move a&nbsp;version or&nbsp;add one. The&nbsp;reasons and&nbsp;sources open under each&nbsp;square.</p>
+  <section class="tv-hero wv-plate" aria-labelledby="tv-h">
+    <h1 data-poster="800" id="tv-h">Through the&nbsp;veil</h1>
+    <p class="pl-t">Every staging of&nbsp;Giselle bends the&nbsp;same story through its own lens. Here each character stands on&nbsp;two axes, and each version sits where a&nbsp;source puts&nbsp;it. Pick a&nbsp;version to&nbsp;open its&nbsp;page.</p>
+    <p class="tv-how pl-n">These squares are a&nbsp;reading of&nbsp;the&nbsp;sources this guide has gathered so&nbsp;far, and&nbsp;nothing more. A&nbsp;place on&nbsp;a&nbsp;square shows how one review, company or&nbsp;historian sees a&nbsp;character in&nbsp;one version; another source may see it&nbsp;differently. Each character holds more sides than two axes can show, and&nbsp;new sources may move a&nbsp;version or&nbsp;add one. The&nbsp;reasons and&nbsp;sources open under each&nbsp;square.</p>
   </section>
-  <div class="tv-chars" id="tv-chars"></div>
+  <div class="tv-chars" id="tv-chars"><!-- diagrams -->
+<section class="tv-char" id="giselle" aria-labelledby="tv-h-giselle">
+    <header class="tv-ch"><h2 class="print" id="tv-h-giselle">Giselle</h2><p>The village girl who dies in Act I and stands between Albrecht and the Wilis in Act II. Alastair Macaulay saw a meek, penitential Giselle in Kirov performances of the 1980s; no version on this site is placed on that side by a source.</p></header>
+    <div class="tv-plot" role="group" aria-label="Giselle: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Forgives and saves him</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Forgives and saves him and meek</span><ul></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Forgives and saves him and willful</span><ul><li><a class="tv-chip" href="versions.html#v-coralli" data-note="giselle-0">Coralli and Perrot, 1841 <span class="tv-tag">(libretto &amp; Justamant’s notation)</span></a></li><li><a class="tv-chip" href="versions.html#v-ratmansky" data-note="giselle-1">Ratmansky, 2019</a></li><li><a class="tv-chip" href="versions.html#v-khan" data-note="giselle-2">Khan, 2016</a></li></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">Withholds forgiveness and meek</span><ul></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">Withholds forgiveness and willful</span><ul></ul></div><div class="tv-on tv-on-v" style="grid-area:3/2"><span class="tv-cn">Withholds forgiveness</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-masilo" data-note="giselle-3">Masilo, 2017</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Meek</span><span>↓ Withholds forgiveness</span><span>Willful →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-giselle-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> (libretto &amp; Justamant’s notation) In Macaulay’s Q&amp;A, Marian Smith reads Henri Justamant’s undated notation (usually placed in the 1860s) as showing a strong young woman who stands up to everyone, “willful, in fact”; the 1841 libretto has her hold back Myrtha’s arm and shield Albrecht until dawn. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a>; <a href="https://petipasociety.com/giselle" target="_blank" rel="noopener">Petipa Society, Giselle&nbsp;↗</a></span></li><li id="tv-n-giselle-1"><a href="versions.html#v-ratmansky"><b>Ratmansky, 2019</b></a> The Dancetabs review finds her not sickly, and rather mischievous. Mainiece writes that she saves and forgives the man who killed her. <span class="tv-src"><a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" target="_blank" rel="noopener">Dancetabs, Bolshoi Giselle review, 2019&nbsp;↗</a>; <a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" target="_blank" rel="noopener">Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, archived abstract in Russian&nbsp;↗</a></span></li><li id="tv-n-giselle-2"><a href="versions.html#v-khan"><b>Khan, 2016</b></a> Liber writes that her defiant nature saves Albrecht. In the company synopsis, Giselle defies Myrtha, forgives Albrecht and lets him go. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728" target="_blank" rel="noopener">Liber, V. (2016), Akram Khan’s Giselle, British Theatre Guide&nbsp;↗</a>; <a href="https://www.akramkhancompany.net/article/giselle-synopsis/" target="_blank" rel="noopener">Akram Khan Company, Giselle synopsis&nbsp;↗</a></span></li><li id="tv-n-giselle-3"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber writes that her Giselle has no forgiveness in her heart. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Petipa, 1884 · Ballets Russes, 1910 · Lifar, 1932 · Alonso, 1963 · Wright, 1985 · Ek, 1982 · Creole Giselle, 1984 · Dawson, 2008 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+<section class="tv-char" id="albrecht" aria-labelledby="tv-h-albrecht">
+    <header class="tv-ch"><h2 class="print" id="tv-h-albrecht">Albrecht</h2><p>The nobleman who courts Giselle in disguise. The sources split on why he lies, and on whether the ballet lets him walk away.</p></header>
+    <div class="tv-plot" role="group" aria-label="Albrecht: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Pays a price</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Pays a price and deceiver</span><ul></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Pays a price and sincere</span><ul><li><a class="tv-chip" href="versions.html#v-lifar" data-note="albrecht-2">Lifar, 1932</a></li></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">Returns to his world and deceiver</span><ul></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">Returns to his world and sincere</span><ul></ul></div><div class="tv-on tv-on-v" style="grid-area:1/2"><span class="tv-cn">Pays a price</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-petipa" data-note="albrecht-1">Petipa, 1884</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-khan" data-note="albrecht-6">Khan, 2016</a></li></ul></div><div class="tv-on tv-on-v" style="grid-area:3/2"><span class="tv-cn">Returns to his world</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-coralli" data-note="albrecht-0">Coralli and Perrot, 1841</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-ratmansky" data-note="albrecht-8">Ratmansky, 2019</a></li></ul></div><div class="tv-on tv-on-h" style="grid-area:2/1"><span class="tv-cn">Deceiver</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-alonso" data-note="albrecht-3">Alonso, 1963</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-ek" data-note="albrecht-4">Ek, 1982</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-dth" data-note="albrecht-5">Creole Giselle, 1984</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-masilo" data-note="albrecht-7">Masilo, 2017</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Deceiver</span><span>↓ Returns to his world</span><span>Sincere →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-albrecht-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> As summarised in Macaulay’s Q&amp;A, in the 1841 libretto he lives and reaches out a hand to Bathilde, while early scores have Giselle’s last gesture send him to marry her. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-albrecht-1"><a href="versions.html#v-petipa"><b>Petipa, 1884</b></a> As reported in Macaulay’s Q&amp;A and the Petipa Society chronology, in the Stepanov notation of 1899 Albrecht dies, found by his squire. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a>; <a href="https://petipasociety.com/giselle" target="_blank" rel="noopener">Petipa Society, Giselle&nbsp;↗</a></span></li><li id="tv-n-albrecht-2"><a href="versions.html#v-lifar"><b>Lifar, 1932</b></a> In Lifar’s own account (quoted by the Fondation Serge Lifar), he wanted to give Albrecht an ideal, with his death for love as its symbol. <span class="tv-src"><a href="https://www.sergelifar.org/en/biography/the-french-period/" target="_blank" rel="noopener">Fondation Serge Lifar, the French period&nbsp;↗</a></span></li><li id="tv-n-albrecht-3"><a href="versions.html#v-alonso"><b>Alonso, 1963</b></a> Tomé records a Cuban rehearsal backstory in which the duke fixes on Giselle as a target for seduction, quoting a production account of Albrecht as “lies and deceit”. <span class="tv-src"><a href="https://scholarworks.smith.edu/dance_books/1/" target="_blank" rel="noopener">Tomé, L. (2025), Alicia Alonso’s Giselle, Smith ScholarWorks&nbsp;↗</a></span></li><li id="tv-n-albrecht-4"><a href="versions.html#v-ek"><b>Ek, 1982</b></a> INA describes a man of the town who seduces a country girl for amusement, until the sincerity of her feelings touches him. <span class="tv-src"><a href="https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html" target="_blank" rel="noopener">INA, Giselle de Mats Ek à l’Opéra de Paris, in French&nbsp;↗</a></span></li><li id="tv-n-albrecht-5"><a href="versions.html#v-dth"><b>Creole Giselle, 1984</b></a> Parry calls him a practised philanderer in Act I, truly repentant in Act II. <span class="tv-src"><a href="https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/" target="_blank" rel="noopener">Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs&nbsp;↗</a></span></li><li id="tv-n-albrecht-6"><a href="versions.html#v-khan"><b>Khan, 2016</b></a> The company synopsis leaves him alone by the Wall, an outcast from his own community. <span class="tv-src"><a href="https://www.akramkhancompany.net/article/giselle-synopsis/" target="_blank" rel="noopener">Akram Khan Company, Giselle synopsis&nbsp;↗</a></span></li><li id="tv-n-albrecht-7"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber calls him a cheat whose duplicity shows in his false smile. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li><li id="tv-n-albrecht-8"><a href="versions.html#v-ratmansky"><b>Ratmansky, 2019</b></a> Mainiece and Dancetabs describe Giselle urging him to marry, and the nobles arriving with Bathilde. <span class="tv-src"><a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" target="_blank" rel="noopener">Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, archived abstract in Russian&nbsp;↗</a>; <a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" target="_blank" rel="noopener">Dancetabs, Bolshoi Giselle review, 2019&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Ballets Russes, 1910 · Wright, 1985 · Dawson, 2008 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+<section class="tv-char" id="hilarion" aria-labelledby="tv-h-hilarion">
+    <header class="tv-ch"><h2 class="print" id="tv-h-hilarion">Hilarion</h2><p>The gamekeeper who loves Giselle and exposes Albrecht. Scholars such as Smith and Fullington contrast later villainous traditions with warmer readings in the early documents.</p></header>
+    <div class="tv-plot" role="group" aria-label="Hilarion: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Serves the powerful</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Serves the powerful and villain</span><ul><li><a class="tv-chip" href="versions.html#v-khan" data-note="hilarion-2">Khan, 2016</a></li></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Serves the powerful and sympathetic</span><ul></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">Of the village and villain</span><ul></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">Of the village and sympathetic</span><ul><li><a class="tv-chip" href="versions.html#v-coralli" data-note="hilarion-0">Coralli and Perrot, 1841</a></li><li><a class="tv-chip" href="versions.html#v-alonso" data-note="hilarion-1">Alonso, 1963</a></li></ul></div><div class="tv-on tv-on-h" style="grid-area:2/1"><span class="tv-cn">Villain</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-masilo" data-note="hilarion-3">Masilo, 2017</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Villain</span><span>↓ Of the village</span><span>Sympathetic →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-hilarion-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> In Macaulay’s Q&amp;A, Smith finds him somewhat sympathetic, confused and heartbroken in the manuscripts, while Fullington reads him as an upstanding citizen and community leader. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-hilarion-1"><a href="versions.html#v-alonso"><b>Alonso, 1963</b></a> Tomé records the 1963 film making him human, a man of flesh and bone, close to the exploited classes. <span class="tv-src"><a href="https://scholarworks.smith.edu/dance_books/1/" target="_blank" rel="noopener">Tomé, L. (2025), Alicia Alonso’s Giselle, Smith ScholarWorks&nbsp;↗</a></span></li><li id="tv-n-hilarion-2"><a href="versions.html#v-khan"><b>Khan, 2016</b></a> The company calls him a shape-changing fixer who trades with the Landlords; Liber calls him their go-between. <span class="tv-src"><a href="https://www.akramkhancompany.net/article/giselle-synopsis/" target="_blank" rel="noopener">Akram Khan Company, Giselle synopsis&nbsp;↗</a>; <a href="https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728" target="_blank" rel="noopener">Liber, V. (2016), Akram Khan’s Giselle, British Theatre Guide&nbsp;↗</a></span></li><li id="tv-n-hilarion-3"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber counts both Hilarion and Albrecht among Giselle’s betrayers. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Petipa, 1884 · Ballets Russes, 1910 · Lifar, 1932 · Wright, 1985 · Ek, 1982 · Creole Giselle, 1984 · Dawson, 2008 · Ratmansky, 2019 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+<section class="tv-char" id="bathilde" aria-labelledby="tv-h-bathilde">
+    <header class="tv-ch"><h2 class="print" id="tv-h-bathilde">Bathilde</h2><p>Albrecht’s fiancée, who meets Giselle in Act I. Scholars reading the 1841 libretto and early scores find more warmth in her than in many later stagings.</p></header>
+    <div class="tv-plot" role="group" aria-label="Bathilde: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Back for him at dawn</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Back for him at dawn and haughty or hostile</span><ul></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Back for him at dawn and kind to Giselle</span><ul><li><a class="tv-chip" href="versions.html#v-coralli" data-note="bathilde-0">Coralli and Perrot, 1841</a></li><li><a class="tv-chip" href="versions.html#v-ratmansky" data-note="bathilde-2">Ratmansky, 2019</a></li></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">Gone after Act I and haughty or hostile</span><ul></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">Gone after Act I and kind to Giselle</span><ul></ul></div><div class="tv-on tv-on-h" style="grid-area:2/1"><span class="tv-cn">Haughty or hostile</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-dth" data-note="bathilde-3">Creole Giselle, 1984</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-masilo" data-note="bathilde-4">Masilo, 2017</a></li></ul></div><div class="tv-on tv-on-h" style="grid-area:2/3"><span class="tv-cn">Kind to Giselle</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-petipa" data-note="bathilde-1">Petipa, 1884</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Haughty or hostile</span><span>↓ Gone after Act I</span><span>Kind to Giselle →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-bathilde-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> As noted in Macaulay’s Q&amp;A and the Petipa Society account, the libretto calls her “good and generous” and has her weep at Giselle’s death, while the 1842 score brings her back at dawn to take Albrecht back. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a>; <a href="https://petipasociety.com/giselle" target="_blank" rel="noopener">Petipa Society, Giselle&nbsp;↗</a></span></li><li id="tv-n-bathilde-1"><a href="versions.html#v-petipa"><b>Petipa, 1884</b></a> In Macaulay’s Q&amp;A, Fullington notes she is called “Duchess” in the Stepanov notation, friendly and kind. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-bathilde-2"><a href="versions.html#v-ratmansky"><b>Ratmansky, 2019</b></a> The choreographer told Kuznetsova that his Bathilde stays and weeps when Giselle dies; Mainiece describes the nobles returning with her at the end. <span class="tv-src"><a href="https://www.kommersant.ru/doc/4149723" target="_blank" rel="noopener">Kuznetsova, T. (2019), interview with the choreographer, Kommersant Weekend, in Russian&nbsp;↗</a>; <a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" target="_blank" rel="noopener">Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, archived abstract in Russian&nbsp;↗</a></span></li><li id="tv-n-bathilde-3"><a href="versions.html#v-dth"><b>Creole Giselle, 1984</b></a> Parry writes that Bathilde and her retinue behave as though they are superior beings. <span class="tv-src"><a href="https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/" target="_blank" rel="noopener">Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs&nbsp;↗</a></span></li><li id="tv-n-bathilde-4"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber writes that she smashes Giselle in the face. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Ballets Russes, 1910 · Lifar, 1932 · Alonso, 1963 · Wright, 1985 · Ek, 1982 · Dawson, 2008 · Khan, 2016 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+<section class="tv-char" id="myrtha" aria-labelledby="tv-h-myrtha">
+    <header class="tv-ch"><h2 class="print" id="tv-h-myrtha">Myrtha</h2><p>The Queen of the Wilis. Across the contemporary reworkings gathered here, grounding the Wilis in a specific social setting often gives Myrtha a role in this world.</p></header>
+    <div class="tv-plot" role="group" aria-label="Myrtha: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Many-sided, once a victim</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Many-sided, once a victim and queen of the dead</span><ul><li><a class="tv-chip" href="versions.html#v-coralli" data-note="myrtha-0">Coralli and Perrot, 1841</a></li></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Many-sided, once a victim and a role in this world</span><ul></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">Imperious, unbending and queen of the dead</span><ul><li><a class="tv-chip" href="versions.html#v-khan" data-note="myrtha-4">Khan, 2016</a></li></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">Imperious, unbending and a role in this world</span><ul><li><a class="tv-chip" href="versions.html#v-masilo" data-note="myrtha-5">Masilo, 2017</a></li></ul></div><div class="tv-on tv-on-v" style="grid-area:3/2"><span class="tv-cn">Imperious, unbending</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-alonso" data-note="myrtha-1">Alonso, 1963</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-dth" data-note="myrtha-3">Creole Giselle, 1984</a></li><li><a class="tv-chip tv-chip-h" href="versions.html#v-ratmansky" data-note="myrtha-6">Ratmansky, 2019</a></li></ul></div><div class="tv-on tv-on-h" style="grid-area:2/3"><span class="tv-cn">A role in this world</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-ek" data-note="myrtha-2">Ek, 1982</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Queen of the dead</span><span>↓ Imperious, unbending</span><span>A role in this world →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-myrtha-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> In Macaulay’s Q&amp;A, Smith describes her as a multifaceted figure close to nature, and Fullington urges playing her duality alongside her dread. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-myrtha-1"><a href="versions.html#v-alonso"><b>Alonso, 1963</b></a> Tomé records harder steps to enhance the role, and her power and imperiousness. <span class="tv-src"><a href="https://scholarworks.smith.edu/dance_books/1/" target="_blank" rel="noopener">Tomé, L. (2025), Alicia Alonso’s Giselle, Smith ScholarWorks&nbsp;↗</a></span></li><li id="tv-n-myrtha-2"><a href="versions.html#v-ek"><b>Ek, 1982</b></a> INA’s archive note records that the chief nurse of the institution stands for Myrtha. <span class="tv-src"><a href="https://fresques.ina.fr/en-scenes/fiche-media/Scenes00704/giselle-de-mats-ek-a-l-opera-de-paris.html" target="_blank" rel="noopener">INA, Giselle de Mats Ek à l’Opéra de Paris, in French&nbsp;↗</a>; <a href="https://www.csmonitor.com/1982/1118/111803.html" target="_blank" rel="noopener">Goldner, N. (1982), Messing up a classic, The Christian Science Monitor&nbsp;↗</a></span></li><li id="tv-n-myrtha-3"><a href="versions.html#v-dth"><b>Creole Giselle, 1984</b></a> Parry describes Myrta as imperious, strong and solid. <span class="tv-src"><a href="https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/" target="_blank" rel="noopener">Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs&nbsp;↗</a></span></li><li id="tv-n-myrtha-4"><a href="versions.html#v-khan"><b>Khan, 2016</b></a> The company synopsis makes her queen of the ghosts of factory workers seeking revenge; Liber writes that she reigns over the Wilis. <span class="tv-src"><a href="https://www.akramkhancompany.net/article/giselle-synopsis/" target="_blank" rel="noopener">Akram Khan Company, Giselle synopsis&nbsp;↗</a>; <a href="https://www.britishtheatreguide.info/reviews/akram-khan-s-gi-sadlers-well-13728" target="_blank" rel="noopener">Liber, V. (2016), Akram Khan’s Giselle, British Theatre Guide&nbsp;↗</a></span></li><li id="tv-n-myrtha-5"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber describes her as a sangoma, a traditional healer, and ends the ballet with justice and Myrtha satisfied. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li><li id="tv-n-myrtha-6"><a href="versions.html#v-ratmansky"><b>Ratmansky, 2019</b></a> Mainiece reports the choreographer reminding the cast that the Wilis are terrible pagan beings, bound to earth by hatred. <span class="tv-src"><a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" target="_blank" rel="noopener">Mainiece, V. (2020), Moscow Giselles, Vestnik of the Vaganova Academy, archived abstract in Russian&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Petipa, 1884 · Ballets Russes, 1910 · Lifar, 1932 · Wright, 1985 · Dawson, 2008 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+<section class="tv-char" id="berthe" aria-labelledby="tv-h-berthe">
+    <header class="tv-ch"><h2 class="print" id="tv-h-berthe">Berthe</h2><p>Giselle’s mother, who warns her about the Wilis in Act I. Whether she tells that legend at all is a choice each staging makes.</p></header>
+    <div class="tv-plot" role="group" aria-label="Berthe: versions placed by&nbsp;the&nbsp;sources">
+      <span class="tv-ax tv-ax-yh">Tells the Wili legend</span>
+      <div class="tv-grid"><i class="tv-vl" aria-hidden="true"></i><i class="tv-hl" aria-hidden="true"></i><div class="tv-cell" style="grid-area:1/1"><span class="tv-cn">Tells the Wili legend and protects her</span><ul><li><a class="tv-chip" href="versions.html#v-coralli" data-note="berthe-0">Coralli and Perrot, 1841</a></li></ul></div><div class="tv-cell" style="grid-area:1/3"><span class="tv-cn">Tells the Wili legend and part of the harm</span><ul></ul></div><div class="tv-cell" style="grid-area:3/1"><span class="tv-cn">No Wili legend and protects her</span><ul></ul></div><div class="tv-cell" style="grid-area:3/3"><span class="tv-cn">No Wili legend and part of the harm</span><ul></ul></div><div class="tv-on tv-on-v" style="grid-area:1/2"><span class="tv-cn">Tells the Wili legend</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-wright" data-note="berthe-1">Wright, 1985</a></li></ul></div><div class="tv-on tv-on-v" style="grid-area:3/2"><span class="tv-cn">No Wili legend</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-dth" data-note="berthe-2">Creole Giselle, 1984</a></li></ul></div><div class="tv-on tv-on-h" style="grid-area:2/3"><span class="tv-cn">Part of the harm</span><ul><li><a class="tv-chip tv-chip-h" href="versions.html#v-masilo" data-note="berthe-3">Masilo, 2017</a></li></ul></div></div>
+      <div class="tv-axb"><span>← Protects her</span><span>↓ No Wili legend</span><span>Part of the harm →</span></div>
+    </div>
+    <p class="tv-key">A solid outline means the sources cover both axes. A dashed outline means they cover only one.</p>
+    <details class="tv-why"><summary>Why each version stands where it&nbsp;does</summary><ol><li id="tv-n-berthe-0"><a href="versions.html#v-coralli"><b>Coralli and Perrot, 1841</b></a> As discussed in Macaulay’s Q&amp;A, in the libretto she mimes the dead who rise to dance and holds Giselle at her death, and Smith highlights her protective attitude. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-berthe-1"><a href="versions.html#v-wright"><b>Wright, 1985</b></a> Macaulay records the full mime back at the Royal Ballet from 1960, and kept in this production. <span class="tv-src"><a href="https://www.alastairmacaulay.com/all-essays/giselle-questions-answers" target="_blank" rel="noopener">Macaulay et al. (2020), Giselle: Ninety-Seven Questions, with Hundreds of Answers&nbsp;↗</a></span></li><li id="tv-n-berthe-2"><a href="versions.html#v-dth"><b>Creole Giselle, 1984</b></a> Parry writes that the mime sequences stay, apart from Berthe’s warning. <span class="tv-src"><a href="https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/" target="_blank" rel="noopener">Parry, J. (2020), Dance Theatre of Harlem, Creole Giselle, Dancetabs&nbsp;↗</a></span></li><li id="tv-n-berthe-3"><a href="versions.html#v-masilo"><b>Masilo, 2017</b></a> Liber writes that she strips and beats her daughter, “so no support there”. <span class="tv-src"><a href="https://www.britishtheatreguide.info/reviews/dada-masilo-s-g-dance-consortiu-18243" target="_blank" rel="noopener">Liber, V. (2019), Dada Masilo’s Giselle, British Theatre Guide&nbsp;↗</a></span></li></ol>
+    <p class="tv-off">No&nbsp;source places: Petipa, 1884 · Ballets Russes, 1910 · Lifar, 1932 · Alonso, 1963 · Ek, 1982 · Dawson, 2008 · Khan, 2016 · Ratmansky, 2019 · Eifman, 1997 · Skeaping, 1953 · Pacific Northwest Ballet, 2011 · Patrice Bart and Eugène Polyakov, 1991. Silence in&nbsp;our sources is&nbsp;no&nbsp;proof either way.</p></details>
+  </section>
+  <!-- end diagrams --></div>
   <section class="tv-cast" aria-labelledby="tv-cast-h">
     <header><h2 class="print" id="tv-cast-h">Cast your Giselle</h2>
       <p>Each character you choose adds two axes to the comparison. A match earns one point. A conflict costs one. An axis our sources leave open scores zero.</p>
       <p>See up to three versions with positive scores, plus any ties. Open the comparison under each version to see where the sources agree with your choices, disagree or say nothing.</p>
     </header>
-    <form id="tv-form"><a class="tv-jump" href="#tv-out">Go to the results ↓</a><div id="tv-pickers"></div></form>
+    <form id="tv-form"><a class="tv-jump" href="#tv-out">Go to the results</a><div id="tv-pickers"></div></form>
     <div class="tv-out"><h3 id="tv-out-h">Closest versions</h3><div id="tv-out" tabindex="-1" role="region" aria-labelledby="tv-out-h" aria-live="polite"></div></div>
   </section>
 </main>
 
+<nav class="wv-next" aria-label="Continue"><a class="wv-prev" href="giselles.html"><span>Previous: The&nbsp;Giselles</span></a><a class="wv-on" href="versions.html"><b>Next: Versions</b><span>From 1841 to Khan and&nbsp;Inger</span></a></nav>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>27.01.01.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
     </div>
-    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">The Score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">1841 Premiere</span><ul><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">Auditorium &amp; Atlas</a></li><li><a href="walk.html#backstage">Stage machinery</a></li><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="premiere.html">A night in 1841</a></li></ul></li><li><span class="wv-map-h">Versions &amp; Cast</span><ul><li><a href="versions.html">Versions</a></li><li><a href="through-the-veil.html" aria-current="page">Through the Veil</a></li><li><a href="giselles.html">The Giselles</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; Archive</span><ul><li><a href="sources.html#reading-by-topic">Reading guide</a></li><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Essays &amp; Primary sources</a></li><li><a href="walk.html#lifar">Lifar’s 1942 book</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="table.html">The manuscript table</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
+    <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li><li><a href="on-watching-research.html">The research</a></li><li><a href="on-watching.html">On watching</a></li><li><a href="on-watching-diary.html">Afterimage</a></li></ul></li><li><span class="wv-map-h">Explore the theatre</span><ul><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">The auditorium</a></li><li><a href="premiere.html">A night in 1841</a></li><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">The score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">Versions &amp; cast</span><ul><li><a href="giselles.html">The Giselles</a></li><li><a href="through-the-veil.html" aria-current="page">Through the veil</a></li><li><a href="versions.html">Versions</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; archive</span><ul><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Archive</a></li><li><a href="walk.html#lifar">Serge Lifar and Giselle</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="table.html">The manuscript table</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="sources.html#reading-by-topic">Reading guide</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
     <div><h2>Contact</h2>
       <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
       <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
@@ -239,7 +326,7 @@
 <script type="module" src="js/ambient.js"></script>
 <script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/through-veil.js"></script>
-<script type="module" src="js/house-end.js"></script>
+<script type="module" src="js/title.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

@@ -1,3 +1,4 @@
+import { developer, stirrer } from './film.js';
 // A field of ink particles. The vertex shader reads ink and distance at the
 // very same position on the plate. Moving the eye changes the projection,
 // never the source image. A single draw, no per-particle buffer or CPU loop.
@@ -5,7 +6,7 @@ const vertex = `#version 300 es
 uniform sampler2D paper, relief;
 uniform vec2 grid, eye, levels, rangeZ, scale, isolate;
 uniform vec4 crop;
-uniform float stepSize, edge, lod;
+uniform float stepSize, edge, lod, time, stir;
 out float ink;
 float jitter(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
@@ -30,6 +31,11 @@ void main() {
   ink = pow(amount,.99) * mask * (.86 + z*.16);
   // Orthographic yaw then pitch. Depth is in units of the shorter side.
   vec3 point = vec3(q * scale, z * .68);
+  // One breath in seven seconds, the near parts first; after a scroll the loose grains swim and return.
+  float own = jitter(cell + 19.);
+  point *= 1. + .012 * sin(time * .8976 + z * 1.6);
+  point.xy += stir * own * own * .05 * vec2(sin(point.y * 5.1 + time * .9 + z * 3.), cos(point.x * 4.3 - time * .7 + z * 2.));
+  ink *= 1. + .16 * sin(time * .5712 - length(q) * 2.2);
   float side = point.x * cos(eye.x) + point.z * sin(eye.x);
   float forward = point.z * cos(eye.x) - point.x * sin(eye.x);
   vec2 pos = vec2(side, point.y * cos(eye.y) + forward * sin(eye.y));
@@ -62,9 +68,10 @@ function makePass(gl) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const u = {};
-  for (const key of 'paper relief grid eye levels rangeZ scale isolate crop stepSize edge lod tint'.split(' ')) {
+  for (const key of 'paper relief grid eye levels rangeZ scale isolate crop stepSize edge lod tint time stir'.split(' ')) {
     u[key] = gl.getUniformLocation(program, key);
   }
+  const film = developer(gl);
   const textures = [gl.createTexture(), gl.createTexture()];
   gl.uniform1i(u.relief, 1);
   function upload(image, i) {
@@ -78,7 +85,7 @@ function makePass(gl) {
   }
   return {
     upload,
-    render(w, h, light, sheet, options, x, y) {
+    render(w, h, light, sheet, options, x, y, time, stir, dpr) {
       const [iw, ih] = sheet;
       const aspect = iw/ih;
       const [cx, cy, width] = options.detail || [.5, .5, 1];
@@ -99,8 +106,10 @@ function makePass(gl) {
       gl.uniform1f(u.lod, Math.max(0, Math.log2(iw * width / cols) - .42));
       gl.uniform1f(u.stepSize, step * 1.12);
       gl.uniform3fv(u.tint, options.tint || [1,.966,.9]);
+      gl.uniform1f(u.time, time); gl.uniform1f(u.stir, stir);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.POINTS, 0, cols * rows);
+      film?.apply({ gas: options.gas ?? .7, time, dpr, glow: .8, edge: 1, smear: light ? 0 : 1 });
     },
   };
 }
@@ -129,19 +138,25 @@ export function relief(host, { passive = false, change = () => {} } = {}) {
     host.classList.toggle('has-relief', ok);
     change(ok);
   }
-  function draw() {
+  const stir = stirrer();
+  let odd = false;
+  function draw(now) {
     frame = 0;
     if (!visible || !sheet || !pass || !options || document.hidden) return;
     const dpr = Math.min(devicePixelRatio, light() ? 1 : 2);
     const w = Math.round(host.clientWidth * dpr), h = Math.round(host.clientHeight * dpr);
     if (!w || !h) return;
+    // The breath is slow: every other frame is enough at rest.
+    const s = stir(now);
+    odd = !odd;
+    if (live && odd && !s && !motion.matches && !dragging && Math.abs(x-aimX) + Math.abs(y-aimY) < .001 && canvas.width === w && canvas.height === h) return kick();
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ease = motion.matches || dragging ? 1 : .16;
     x += (aimX-x)*ease;
     y += (aimY-y)*ease;
-    pass.render(w, h, light(), sheet, options, x, y);
+    pass.render(w, h, light(), sheet, options, x, y, motion.matches ? 0 : now / 1000 % 3600, motion.matches ? 0 : s, dpr);
     ready(true);
-    if (Math.abs(x-aimX) + Math.abs(y-aimY) > .001) kick();
+    if (!motion.matches || Math.abs(x-aimX) + Math.abs(y-aimY) > .001) kick();
   }
   function kick() { if (!frame && visible && options && !document.hidden) frame = requestAnimationFrame(draw); }
   function look(yaw, pitch = 0) { aimX = yaw; aimY = pitch; kick(); }
@@ -188,8 +203,8 @@ export function relief(host, { passive = false, change = () => {} } = {}) {
     if (!options) return;
     load();
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries.at(-1).isIntersecting;   // a batch can hold several states; the last one is current
     if (visible) load();
   });
   observer.observe(host);

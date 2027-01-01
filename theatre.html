@@ -25,140 +25,282 @@
 <meta name="theme-color" content="#000000">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/chrome.css">
+<link rel="stylesheet" href="css/night.css">
 <style>
-/* The theatre on a twelve-column grid (Müller-Brockmann): four columns of text with thin rules on the left,
-   eight for the print at full height. The canvas fills the screen; js/theatre.js centres the stage on the eight
-   columns and dims any point that drifts over the text field, so the words are never covered. */
-canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-canvas#c:active { cursor: grabbing; }
-#still { position: fixed; object-fit: contain; }
+/* Acts I & II on the site's 12-column invisible grid: Stage composition with native vertical scroll.
+   Native scroll drives the depth of the print in .th-stage, releases the print, then reveals the
+   folded scene notes (#notes-section) and the closing band (#stage-end). Wholly dark throughout. */
+html, body { height: auto; min-height: 100%; background: var(--ink); color: var(--paper); }
+html { overflow-x: clip; overflow-y: auto; }
+html body { overflow: visible; }   /* the body must not be a scroll box of its own, or the stage would not stay */
 body { transition: opacity 0.6s var(--ease-stage); }
-html:not(.ready) body { opacity: 0; }   /* the page shows once the first set is ready, so nothing jumps */
-.pt { position: fixed; inset: 0; pointer-events: none;
-  --cw: calc((100vw - var(--gutter) * 2 - var(--grid-gap) * (var(--grid-cols) - 1)) / var(--grid-cols)); }   /* one grid column */
-:root { --stage-top: calc(64px + env(safe-area-inset-top)); --stage-nav: 56px; }
-:root:has(#after-scene:not([hidden])) { --stage-nav: 100px; }
-:root.in-shell { --stage-top: var(--gutter); }
-.tc {
-  position: absolute; left: var(--gutter); top: var(--stage-top); bottom: var(--gutter);
-  width: calc(var(--cw) * 4 + var(--grid-gap) * 3);
-  display: flex; flex-direction: column; pointer-events: auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--grey) transparent;
-  overscroll-behavior: contain;
+html:not(.ready) body { opacity: 0; }
+:root { --stage-top: calc(72px + env(safe-area-inset-top)); --th-edge: max(24px, var(--edge)); }
+:root.in-shell { --stage-top: 24px; }
+
+/* Band 1: The sticky stage runway. Native scroll through 0..1 drives print depth; then the stage releases upward. */
+.th-stage { position: relative; min-height: 190svh; }
+.th-sticky { position: sticky; top: 0; height: calc(100svh - var(--bar-h)); overflow: hidden; }
+canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab;
+  /* The print dissolves before the words: under the title, right of column eight, and above the credit. */
+  --fade: linear-gradient(90deg, #000 56%, transparent 66%), linear-gradient(transparent var(--title-end, 300px), #000 calc(var(--title-end, 300px) + 72px), #000 calc(var(--print-end, 700px) - 56px), transparent calc(var(--print-end, 700px) + 8px));
+  -webkit-mask-image: var(--fade); mask-image: var(--fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
+canvas#c:active { cursor: grabbing; }
+#still { position: absolute; object-fit: contain; pointer-events: none; }
+.marks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+/* Stage 12-column grid overlay inside .th-sticky: print in cols 1–7, scene copy & controls in cols 8–12. */
+.th-grid {
+  position: relative; z-index: 3; height: 100%;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: var(--grid-gap); row-gap: 24px;
+  padding: var(--stage-top) calc(var(--th-edge) + env(safe-area-inset-right)) 24px calc(var(--th-edge) + env(safe-area-inset-left));
+  pointer-events: none;
 }
-.tc > * { flex-shrink: 0; }
-.tc-rule { position: fixed; top: var(--stage-top); bottom: var(--gutter); width: 1px; background: rgba(var(--paper-rgb), 0.28);
-  left: calc(var(--gutter) + var(--cw) * 4 + var(--grid-gap) * 3.5); }
-.tc-act { font-size: clamp(56px, 6.4vw, 112px); line-height: 0.82; font-weight: 900; letter-spacing: -0.05em; color: var(--paper); }
-.tc-sc { margin-top: calc(var(--bl) * 2); padding-bottom: calc(var(--bl) * 1.5); border-bottom: 1px solid rgba(var(--paper-rgb), 0.28);
-  font-size: var(--small); line-height: 18px; color: var(--silver); display: flex; justify-content: space-between; gap: 12px; }
-.tc-title { margin-top: calc(var(--bl) * 2); font-size: 32px; line-height: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--paper); text-wrap: balance; }
-.tc-story { margin-top: var(--bl); font-size: 17px; line-height: 25px; text-wrap: pretty; }
-.tc-extra { margin-top: calc(2 * var(--bl)); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
-.tc-extra a { text-underline-offset: 3px; padding: 6px 0; }
-.tc-note { margin-top: calc(var(--bl) * 2); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(var(--paper-rgb), 0.28); }
-.tc-note h2 { font-size: 15px; line-height: 20px; font-weight: 700; color: var(--paper); }
-.tc-note h2 small { display: block; font-size: var(--small); font-weight: 500; color: var(--grey); }
-.tc-note p { margin-top: var(--bl); font-size: 16px; line-height: 24px; color: var(--night-text); text-wrap: pretty; max-width: 60ch; }
-.cl-video { position: relative; margin-top: var(--bl); aspect-ratio: 16 / 9; background: var(--paper); color: var(--ink); }
-.cl-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.cl-notice { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 16px; }
-.tc-note .cl-notice p { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); max-width: 34em; }
-.cl-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.cl-acts a { color: var(--ink); text-underline-offset: 3px; }
-.cl-play { min-height: 44px; padding: 10px 26px; font: inherit; font-weight: 800; color: var(--paper); background: var(--ink); border: 0; cursor: pointer; }
-.cl-notice :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.tc-note .cl-chan { margin-top: 6px; font-size: var(--small); line-height: 18px; color: var(--grey); }
-@media (max-width: 560px) { .cl-video { aspect-ratio: auto; min-height: 190px; } .cl-video:has(iframe) { aspect-ratio: 16 / 9; min-height: 0; } .cl-notice { padding: 12px; gap: 8px; } }
-.tc-refs { margin-top: var(--bl); list-style: none; padding: 0; font-size: var(--small); line-height: 18px; }
-.tc-refs a { color: var(--silver); text-underline-offset: 3px; }
-.tc-note .tc-also a { color: var(--paper); text-underline-offset: 3px; }
-.tc-more { margin-top: calc(var(--bl) * 2); border-top: 1px solid rgba(var(--paper-rgb), 0.28); list-style: none; padding: 0; }
-.tc-more button { display: block; width: 100%; min-height: 36px; padding: 8px 0; text-align: left; font: inherit; font-size: 14px; line-height: 20px;
-  color: var(--grey); background: none; border: 0; border-bottom: 1px solid rgba(var(--paper-rgb), 0.14); cursor: pointer; }
-.tc-more button:hover, .tc-more button[aria-current="true"] { color: var(--paper); }
-.tc-more button[aria-current="true"]::before { content: ''; display: inline-block; width: 6px; height: 6px; background: currentColor; margin: 0 8px 2px 0; }
-.tc-more button:focus-visible, .tc-open:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-.tc-foot { margin-top: auto; padding-top: calc(var(--bl) * 3); }
-.pt-credit { margin-top: var(--bl); font-size: var(--small); line-height: 18px; color: var(--grey); max-width: 40ch; }
-.tc-open { display: none; }
-.marks { position: fixed; inset: 0; pointer-events: none; }
-/* A mark: a small star where a note belongs: a bright core with a soft bloom and four fine rays, twinkling slowly,
-   each on its own beat (--tw, set by js/theatre.js), so the print reads like a sky with a few stars in it. A fact
-   not opened yet is a white star; once opened (.seen) it turns gold in Act I and a blue shimmer in Act II.
-   The open note's star burns brightest. 44 px hit area. */
+.th-canvas-slot { grid-column: 1 / 9; grid-row: 2; min-height: 0; pointer-events: none; }
+.th-caption-slot { grid-column: 1 / 8; grid-row: 3; align-self: end; pointer-events: auto; }
+.th-copy {
+  grid-column: 9 / 13; grid-row: 2 / 4; align-self: end;
+  display: flex; flex-direction: column; gap: 0;
+  pointer-events: auto;
+}
+.th-copy:focus { outline: none; }
+.tc-act { font-size: 24px; line-height: 24px; font-weight: 600; letter-spacing: -0.04em; color: var(--paper); }
+.tc-act.dd-door { cursor: pointer; }
+.tc-sc { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; font-size: 14px; line-height: 24px; font-weight: 450; color: var(--silver); }
+.tc-title { --title-cap: .33; grid-column: 1 / 13; grid-row: 1; margin: 0; font-size: 120px; font-weight: 800; color: #f3f7fc; }
+body.night .tc-title { --title-ghost: 200 218 240; }
+.tc-story { margin-top: var(--air-step); font-size: 20px; line-height: 28px; font-weight: 500; color: var(--paper); text-wrap: pretty; max-width: 34ch; }
+
+/* One bar for all eleven scenes, in the last row of the window: back, the place in the ballet, on.
+   The way on is lit like the stage: a guide light in Act I, the veil in Act II (js/next-light.js).
+   The bar stays through the film, the print and the notes, and goes when the large link at the end comes in. */
+:root { --bar-h: calc(88px + env(safe-area-inset-bottom)); --bar-up: var(--gate-notice-h, 0px); }
+.th-nav { position: fixed; z-index: 5; left: 0; right: 0; bottom: var(--bar-up); height: var(--bar-h); background: var(--ink);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: center;
+  padding: 0 calc(var(--th-edge) + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(var(--th-edge) + env(safe-area-inset-left));
+  transition: opacity 0.4s var(--ease-stage), visibility 0s; }
+.th-nav::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; background: linear-gradient(transparent, var(--ink)); pointer-events: none; }
+.th-past .th-nav { opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease-stage), visibility 0s 0.4s; }
+.th-nav button, .th-pick { justify-self: start; min-height: 48px; padding: 12px 0; font: inherit; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; text-align: left; color: var(--silver);
+  background: none; border: 0; cursor: pointer; }
+.th-nav #prev { grid-column: 1 / 3; }
+.th-pick { grid-column: 3 / 5; white-space: nowrap; }
+.th-nav #next { position: relative; grid-column: 5 / 13; justify-self: stretch; align-self: stretch; padding: 0; color: #f3f6fa;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: center; }
+.nx-w { grid-column: 1; justify-self: start; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.03em; }
+.nx-w .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nx-t { grid-column: 2 / 9; justify-self: start; font-size: clamp(30px, 3.3vw, 60px); line-height: 1.05; font-weight: 680; letter-spacing: -0.05em; padding-bottom: 0.08em;
+  background: linear-gradient(90deg, #fff 30%, #c3ccd7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.nx-light { position: absolute; left: 0; top: -24px; width: calc(100% + var(--th-edge)); height: calc(100% + 24px); pointer-events: none; }
+.th-nav #next:is(:hover, :focus-visible) .nx-t { background: linear-gradient(90deg, #fff, #fff); -webkit-background-clip: text; background-clip: text; }
+@media (forced-colors: active) { .nx-t { background: none; -webkit-text-fill-color: currentColor; } }
+.nb .nb-stage { height: calc(100svh - var(--bar-h)); }
+.tc-lights { margin-top: 24px; font-size: 18px; line-height: 28px; font-weight: 450; color: var(--paper); max-width: 34ch; text-wrap: pretty; }
+.tc-back { align-self: start; min-height: 48px; padding: 12px 0; border: 0; background: none; font: inherit; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--paper); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.tc-back:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.th-nav #prev:hover, .th-pick:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.th-pick { position: relative; }
+.th-pick select { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; opacity: 0; cursor: pointer; }
+.th-pick:focus-within, .th-nav :focus-visible, .th-after a:focus-visible, .th-notes-jump:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.th-after:not([hidden]) { margin-top: var(--air-step); }
+.th-after:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.th-notes-jump { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; padding-block: 10px; }
+.th-after a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0;
+  font-size: 16px; line-height: 24px; font-weight: 500; color: var(--silver);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.th-after a:hover, .th-notes-jump:hover { color: var(--paper); }
+.pt-credit { font-size: 14px; line-height: 24px; color: var(--silver); max-width: 56ch; text-wrap: pretty; }
+.th-caption-slot .pt-credit { max-width: none; }
+.pt-credit + .pt-credit { color: var(--grey); }
+
+/* Note markers: tender stars on the print. Unseen: bright pure white; seen: soft warm ivory (Act I) or cool silver (Act II). 44 px hit area. */
 .mk { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
   --st: 255, 255, 255; --core: 255, 255, 255; opacity: 0; visibility: hidden; transition: opacity 0.6s var(--ease-stage), visibility 0s 0.6s; mix-blend-mode: screen; }
-.mk.seen { --st: 255, 196, 64; --core: 255, 232, 150; }
-body.night .mk.seen { --st: 90, 150, 255; --core: 200, 225, 255; }
-body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s ease-in-out infinite alternate; animation-delay: var(--tw, 0s), var(--tw, 0s); }
+.mk.seen { --st: 240, 224, 196; --core: 255, 246, 232; }
+body.night .mk.seen { --st: 196, 214, 236; --core: 238, 245, 255; }
 .mk.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.6s var(--ease-stage); }
-.mk i { position: absolute; inset: 0; background: radial-gradient(circle, rgba(var(--st), 0.28), rgba(var(--st), 0.08) 34%, transparent 62%); animation: mk-tw 3.4s ease-in-out infinite; animation-delay: var(--tw, 0s); transition: scale 0.3s ease; }
+.mk i { position: absolute; inset: 0; background: radial-gradient(circle, rgba(var(--st), 0.24), rgba(var(--st), 0.07) 34%, transparent 62%); animation: mk-tw 4.2s ease-in-out infinite; animation-delay: var(--tw, 0s); transition: scale 0.3s ease; }
 .mk i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
-  background: rgb(var(--core)); box-shadow: 0 0 4px 1px rgba(var(--st), 0.95), 0 0 12px 4px rgba(var(--st), 0.45), 0 0 26px 8px rgba(var(--st), 0.18); }
-.mk i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
-  background: linear-gradient(90deg, transparent, rgba(var(--st), 0.35) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.35) 70%, transparent) center / 100% 2px no-repeat,
-              linear-gradient(0deg, transparent, rgba(var(--st), 0.35) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.35) 70%, transparent) center / 2px 100% no-repeat;
-  filter: drop-shadow(0 0 2px rgba(var(--st), 0.9)); }
-@keyframes mk-tw { 0%, 100% { opacity: 0.75; transform: scale(0.88) rotate(0deg); } 50% { opacity: 1; transform: scale(1.08) rotate(12deg); } }
-@keyframes mk-sh { from { filter: hue-rotate(0deg) brightness(1); } to { filter: hue-rotate(-28deg) brightness(1.4); } }
-.mk:hover i, .mk.hl i, .mk:focus-visible i { scale: 1.45; }
-.mk[aria-current="true"] i::before { box-shadow: 0 0 5px 2px rgba(var(--st), 1), 0 0 16px 6px rgba(var(--st), 0.6), 0 0 40px 14px rgba(var(--st), 0.25); }
-.mk[aria-current="true"] i::after { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
-.mk:focus-visible { outline: 1px solid rgba(var(--st), 0.8); outline-offset: -6px; border-radius: 50%; }
-@media (prefers-reduced-motion: reduce) { .mk i, body.night .mk.seen i { animation: none; } }
+  background: rgb(var(--core)); box-shadow: 0 0 4px 1px rgba(var(--st), 0.9), 0 0 12px 4px rgba(var(--st), 0.38), 0 0 24px 8px rgba(var(--st), 0.14); }
+.mk i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  background: linear-gradient(90deg, transparent, rgba(var(--st), 0.32) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.32) 70%, transparent) center / 100% 1.5px no-repeat,
+              linear-gradient(0deg, transparent, rgba(var(--st), 0.32) 30%, rgb(255, 255, 255) 50%, rgba(var(--st), 0.32) 70%, transparent) center / 1.5px 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgba(var(--st), 0.75)); }
+@keyframes mk-tw { 0%, 100% { opacity: 0.78; transform: scale(0.9) rotate(0deg); } 50% { opacity: 1; transform: scale(1.06) rotate(8deg); } }
+.mk:hover i, .mk.hl i, .mk:focus-visible i { scale: 1.4; }
+.mk[aria-current="true"] i::before { box-shadow: 0 0 5px 2px rgba(var(--st), 1), 0 0 16px 6px rgba(var(--st), 0.52), 0 0 36px 12px rgba(var(--st), 0.2); }
+.mk[aria-current="true"] i::after { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+/* A light under the hand says what it is about. */
+.mk span { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: max-content; max-width: 280px; padding: 36px 40px; font: 600 16px/20px var(--font); text-align: left; color: var(--paper); background: radial-gradient(closest-side, rgb(0 0 0 / 90%), rgb(0 0 0 / 80%) 50%, rgb(0 0 0 / 40%) 78%, transparent); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.mk.left span { left: auto; right: 8px; text-align: right; }
+.mk i { z-index: 1; }
+.mk:is(:hover, .hl, :focus-visible) { z-index: 2; }
+.mk:is(:hover, .hl, :focus-visible) span { opacity: 1; }
+.mk:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; border-radius: 50%; }
+
+/* Band 2: Notes in natural document flow after the print releases. Book measure on dark ground. */
+.th-notes {
+  position: relative; z-index: 4; background: var(--ink);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 24px;
+  padding: var(--air-section) calc(var(--th-edge) + env(safe-area-inset-right)) 48px calc(var(--th-edge) + env(safe-area-inset-left));
+}
+.th-notes-in { grid-column: 4 / 10; display: flex; flex-direction: column; gap: var(--air-step); min-width: 0; }
+.more-in { display: block; }
+.more-in > summary {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0;
+  font-size: 20px; line-height: 28px; font-weight: 600; color: var(--paper);
+  cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  list-style: none;
+}
+.more-in > summary::-webkit-details-marker { display: none; }
+.more-in > summary:hover { color: #fff; text-decoration-thickness: 2px; }
+.more-in > summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.more-in-body { display: flex; flex-direction: column; gap: calc(3 * var(--air-step)); padding-top: var(--air-step); }
+.tc-note { scroll-margin-top: calc(var(--stage-top) + 16px); }
+.tc-note:focus { outline: none; }
+.tc-note h2 { margin-bottom: var(--air-step); font-size: 24px; line-height: 32px; font-weight: 700; color: var(--paper); }
+.tc-note h2 small { display: block; margin-top: 24px; font-size: 14px; line-height: 20px; font-weight: 450; color: var(--silver); }
+.tc-note p { margin-top: 24px; font-size: 18px; line-height: 26px; color: var(--night-text); text-wrap: pretty; max-width: 64ch; }
+.tc-refs { margin-top: 24px; list-style: none; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 20px; }
+.tc-refs a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; color: var(--silver); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.tc-refs a:hover { color: var(--paper); }
+.tc-note .tc-also a { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); text-underline-offset: 4px; }
+.tc-more { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.tc-more button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0;
+  text-align: left; font: inherit; font-size: 16px; line-height: 24px; font-weight: 500;
+  color: var(--silver); background: none; border: 0; cursor: pointer;
+}
+.tc-more button:hover, .tc-more button[aria-current="true"] { color: var(--paper); }
+.tc-more button[aria-current="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.tc-more button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.tc-extra { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 16px; line-height: 24px; }
+.tc-extra a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; color: var(--silver); text-underline-offset: 4px; }
+.tc-extra a:hover { color: var(--paper); }
+.th-credit-mobile { display: none; }
+
+/* Dark click-to-load video notice on dark page */
+.cl-video { position: relative; margin-top: 24px; aspect-ratio: 16 / 9; background: #0c0f14; color: var(--paper); }
+.cl-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cl-notice { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 24px; }
+.tc-note .cl-notice p { margin: 0; font-size: 16px; line-height: 24px; color: var(--paper); max-width: 40ch; }
+.cl-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.cl-acts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--silver); text-underline-offset: 4px; font-size: 14px; }
+.cl-acts a:hover { color: var(--paper); }
+.cl-play { min-height: 44px; padding: 10px 24px; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--paper); border: 0; cursor: pointer; }
+.cl-play:hover { background: #fff; }
+.cl-notice :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.tc-note .cl-chan { margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--silver); }
+
 .load[hidden] { display: none; }
-.load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--grey); font-size: var(--small); pointer-events: none; }
-/* Narrow panes and portrait phones stack the print below the introduction. Read notes opens the full text over the print. */
-@media (max-width: 620px), (orientation: portrait) and (max-width: 820px) {
-  .tc { right: var(--gutter); width: auto; bottom: auto; max-height: calc(100svh - var(--stage-top) - var(--stage-nav)); }
-  /* Let the print shrink first, then scroll the introduction above the scene controls. */
-  .tc:not(.open) { max-height: calc(100svh - var(--stage-top) - var(--stage-nav) - clamp(24px, 100svh - 300px, 72px)); }
-  .tc-rule { display: none; }
-  .tc-act { font-size: 44px; }
-  .tc-title { font-size: 24px; line-height: 27px; margin-top: var(--bl); }
-  .tc-story { font-size: 15px; line-height: 21px; }
-  .tc:not(.open) :is(.tc-note,.tc-more,.tc-foot,.tc-extra) { display: none; }
-  .tc-note p { font-size: 15px; line-height: 22px; }
-  .tc-open { display: inline-block; min-height: 44px; padding: 10px 0; font: inherit; font-size: 14px; color: var(--paper); background: none; border: 0;
-    text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .tc.open { left: 0; right: 0; bottom: var(--stage-nav); padding: 0 var(--gutter) var(--gutter); background: var(--ink); }
-  body:has(.tc.open) .th-nav { background: var(--ink); }
-  .tc.open .tc-open { position: sticky; top: 0; z-index: 1; background: var(--ink); }
-  .tc-more button { min-height: 44px; }
-  .tc-refs a { display: block; padding: 5px 0; }
-  .tc-sc { margin-top: var(--bl); padding-bottom: var(--bl); }
-  @media (max-height: 480px) {
-    .tc-act { font-size: 30px; }
-    .tc-sc { margin-top: 6px; padding-bottom: 4px; }
-    .tc-title { font-size: 20px; line-height: 23px; margin-top: 6px; }
-    .tc-story { margin-top: 4px; line-height: 20px; }
-  }
+.load { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; color: var(--silver); font-size: 14px; pointer-events: none; }
+
+/* Band 3: Closing band (#stage-end) */
+.th-end { position: relative; z-index: 4; background: var(--ink); padding-top: 24px; }
+.th-end:focus { outline: none; }
+.th-down .shell { background: var(--ink); text-shadow: none; }
+
+/* Tablet landscape (960–1199px): Stage 6 / 6 split on the 12-column grid */
+@media (max-width: 1179px) and (min-width: 960px) and (orientation: landscape) {
+  .th-copy { grid-column: 9 / 13; }
+  .th-notes-in { grid-column: 3 / 11; }
 }
-</style>
-<style>
-/* Previous and Next stand under the print, centred on the stage box (placed by js/theatre.js). */
-.th-nav { position: fixed; z-index: 12; height: var(--stage-nav); display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 0 clamp(10px, 3vw, 36px); pointer-events: none; }
-.th-after:not([hidden]) { flex-basis: 100%; display: flex; justify-content: center; gap: 16px; font-size: 14px; line-height: 18px; }
-.th-after a { display: flex; align-items: center; min-height: 44px; text-align: center; text-underline-offset: 3px; pointer-events: auto; }
-.th-pick { position: relative; display: grid; align-items: center; min-height: 44px; pointer-events: auto; color: var(--paper); font-size: 15px; font-weight: 600; }
-.th-pick select { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; opacity: 0; cursor: pointer; }
-.th-pick:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
-.th-pick:hover { color: white; }
-.th-nav button { pointer-events: auto; min-height: 44px; padding: 13px 0; color: var(--paper); font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; cursor: pointer; text-shadow: 0 0 6px #000, 0 0 2px #000; }
-.th-nav button:hover { color: #fff; }
-.th-nav :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (max-width: 260px) {
-  .th-nav, .th-after:not([hidden]) { column-gap: 6px; }
-  .th-nav button, .th-pick { font-size: 14px; }
+
+/* Tablet portrait (e.g. 1024x1366, 820x1180) and narrow screens: print full-width above, copy below */
+@media (max-width: 959px), (orientation: portrait) and (max-width: 1199px) {
+  .th-stage { min-height: auto; }
+  .th-sticky { position: relative; height: auto; min-height: 100svh; overflow: visible; }
+  .th-grid { grid-template-rows: auto minmax(260px, 40svh) auto auto; align-content: start; }
+  .th-canvas-slot { grid-column: 1 / 13; grid-row: 2; }
+  canvas#c { --fade: linear-gradient(transparent var(--title-end, 300px), #000 calc(var(--title-end, 300px) + 48px), #000 calc(var(--print-end, 700px) - 48px), transparent var(--print-end, 700px)), linear-gradient(#000, #000); }
+  .th-copy { grid-column: 1 / 13; grid-row: 4; align-self: start; }
+  .th-caption-slot { display: none; }
+  .th-credit-mobile { display: block; grid-column: 1 / 13; grid-row: 3; margin-bottom: calc(var(--air-group) - 24px); pointer-events: auto; }
+  .th-notes-in { grid-column: 2 / 12; }
 }
+
+/* The bar on narrow windows: back and the place on the first line, the way on under it, and in Act II the veil under that. */
+@media (max-width: 820px) {
+  :root { --bar-h: calc(128px + env(safe-area-inset-bottom)); }
+  .th-nav { grid-template: 44px minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 24px; }
+  .th-nav button, .th-pick { min-height: 44px; padding: 10px 0; font-size: 15px; line-height: 24px; }
+  .th-nav #prev { grid-area: 1 / 1; } .th-pick { grid-area: 1 / 2; justify-self: end; }
+  .th-nav #next { grid-area: 2 / 1 / 3 / 3; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; align-content: start; }
+  .th-nav #next[data-light="light"] { column-gap: 52px; align-items: center; padding-bottom: 12px; }
+  .nx-w { font-size: 16px; line-height: 32px; } .nx-t { grid-column: 2; font-size: clamp(22px, 7vw, 40px); line-height: 1.05; text-wrap: balance; }
+  .th-nav #next[data-light="light"] .nx-t, .th-nav #next.nx-long .nx-t { font-size: clamp(19px, 5.7vw, 36px); }
+  .nx-light { --under: 1; left: calc(-1 * var(--th-edge)); width: calc(100% + 2 * var(--th-edge)); }
+}
+@media (max-height: 540px) and (min-width: 640px) {
+  :root { --bar-h: calc(56px + env(safe-area-inset-bottom)); }
+  .th-nav { grid-template: minmax(0, 1fr) / repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .th-nav #prev { grid-area: 1 / 1 / 2 / 3; } .th-pick { grid-area: 1 / 3 / 2 / 6; justify-self: start; }
+  .th-nav #next, .th-nav #next[data-light="light"] { grid-area: 1 / 6 / 2 / 13; grid-template-columns: auto minmax(0, 1fr); column-gap: 48px; align-items: center; padding: 0; }
+  .nx-t, .th-nav #next[data-light="light"] .nx-t, .th-nav #next.nx-long .nx-t { font-size: 24px; } .nx-light { --under: 0; left: 0; width: calc(100% + var(--th-edge)); }
+}
+
+/* Low wide windows: a lower bar, and the act is named there alone. */
+@media (min-width: 960px) and (max-height: 720px) {
+  :root { --bar-h: calc(64px + env(safe-area-inset-bottom)); }
+  .th-copy > div:first-child { display: flex; align-items: baseline; gap: 24px; }
+  .tc-act { font-size: 16px; }
+  .tc-sc { margin-top: 0; } .tc-story, .tc-lights { margin-top: 16px; }
+  .tc-story { font-size: 18px; line-height: 24px; } .tc-lights { font-size: 16px; line-height: 24px; }
+}
+
+/* 820px and phones (390x844): full 12-column span, >= 24px side margins */
+@media (max-width: 820px) {
+  :root { --stage-top: calc(56px + env(safe-area-inset-top)); }
+  .th-grid { grid-template-rows: auto minmax(200px, 32svh) auto auto; }
+  .th-copy { grid-column: 1 / 13; }
+  .th-notes-in { grid-column: 1 / 13; }
+
+  .th-after:not([hidden]) { gap: 0 20px; }
+  .cl-video { aspect-ratio: auto; min-height: 196px; }
+  .cl-video:has(iframe) { aspect-ratio: 16 / 9; min-height: 0; }
+  .cl-notice { padding: 16px; gap: 12px; }
+}
+
+@media (max-width: 820px), (max-height: 540px) and (max-width: 959px) {
+  .tc-act { font-size: 18px; }
+}
+
+/* Very short viewports or high zoom: release sticky so content never clips */
+@media (max-height: 540px) {
+  .th-stage { min-height: auto; }
+  .th-sticky { position: relative; height: auto; min-height: 100svh; overflow: visible; }
+  .th-canvas-slot { min-height: 280px; }
+}
+/* A phone on its side: print and words side by side, or the scene's text starts below the screen. */
+@media (max-height: 540px) and (min-width: 640px) and (orientation: landscape) {
+  .th-grid { grid-template-rows: auto auto auto; }
+  .th-credit-mobile { grid-column: 1 / 7; }
+  .th-canvas-slot { grid-column: 1 / 7; min-height: 0; height: 60svh; }
+  .th-copy { grid-column: 7 / 13; grid-row: 2 / 4; }
+  canvas#c { --fade: linear-gradient(90deg, #000 38%, transparent 48%), linear-gradient(transparent var(--title-end, 200px), #000 calc(var(--title-end, 200px) + 32px)); }
+}
+
+/* Reduced motion: no sticky scroll runway, no animations */
+.th-stage.flow { min-height: auto; }
+.th-stage.flow .th-sticky { position: relative; height: auto; overflow: visible; }
+.th-stage.flow .th-grid { height: auto; min-height: 100svh; }
+@media (prefers-reduced-motion: reduce) {
+  .th-stage { min-height: auto; }
+  .th-sticky { position: relative; height: auto; min-height: 100svh; }
+  .th-grid { min-height: 100svh; height: auto; }
+  .mk i { animation: none; }
+}
+
 @media print {
   html, body { height: auto; overflow: visible; background: #fff; color: #000; }
   html:not(.ready) body { opacity: 1; }
-  canvas#c, #still, #th-nav, .shell, .mn, .skips, #gate, .wings, .tc-rule, #marks, #load, .tc-open, .tc-more, .tc-extra, #hint, .cl-video { display: none !important; }
-  .pt, .tc, .tc:not(.open), .tc.open { position: static; inset: auto; width: auto; height: auto; max-height: none; padding: 0; overflow: visible; display: block; pointer-events: auto; background: transparent; }
-  .tc:not(.open) :is(.tc-note, .tc-foot) { display: block; }
-  .pt, .pt * { background-color: transparent; color: #000 !important; filter: none; text-shadow: none; }
-  .tc-sc, .tc-note { border-color: rgba(0, 0, 0, 0.28); }
+  canvas#c, #still, #th-nav, .shell, .mn, .skips, #gate, .wings, #marks, #load, .tc-more, .tc-back, .tc-lights, .tc-extra, #hint, .cl-video, .th-notes-jump { display: none !important; }
+  .th-stage, .th-sticky, .th-grid, .th-notes { position: static; height: auto; min-height: 0; display: block; padding: 0; background: transparent; color: #000 !important; }
+  .th-stage *, .th-notes * { color: #000 !important; background: transparent !important; text-shadow: none !important; }
   .tc-note p, .pt-credit { max-width: none; }
 }
 </style>
@@ -166,21 +308,10 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
 <script src="js/gate.js"></script>
 </head>
 <body>
-<p class="skips"><a class="skip" href="#details">Skip to the content</a></p>
-<canvas id="c" aria-label="Through the veil: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
-<img id="still" alt="" hidden>
-<noscript><style>html:not(.ready) body { opacity: 1; } .pt, #load, #c, #th-nav { display: none; }</style>
-  <p style="margin: 6rem 2rem"><a href="text.html#act1">Read the scenes and their notes in the text edition</a></p>
+<p class="skips"><a class="skip" href="#details">Skip to&nbsp;the&nbsp;content</a></p>
+<noscript><style>html:not(.ready) body { opacity: 1; } .th-stage, #load { display: none; }</style>
+  <p style="margin: 6rem 2rem"><a href="text.html#act1">Read the&nbsp;scenes and&nbsp;their notes in&nbsp;the&nbsp;text edition</a></p>
 </noscript>
-<nav class="th-nav" id="th-nav" aria-label="Scenes">
-  <button type="button" id="prev" aria-label="Previous scene">← Previous</button>
-  <label class="th-pick"><span aria-hidden="true">Scenes ▾</span><select id="choose" aria-label="Choose a scene"></select></label>
-  <button type="button" id="next" aria-label="Next scene">Next →</button>
-  <div class="th-after" id="after-scene" hidden>
-    <a href="walk.html#essay-atlas">Compare endings</a>
-    <a href="through-the-veil.html">Explore characters</a>
-  </div>
-</nav>
 <header class="shell">
   <div class="shell-brand"><button type="button" class="shell-lily" data-egg aria-label="Play Pairs, a Giselle memory game" title="Play Pairs, a Giselle memory game"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg></button><a class="shell-mark" href="./" aria-label="Wili’s Veil: back to the start">Wili’s&#8202;Veil</a></div>
   <div class="shell-r">
@@ -195,6 +326,23 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
       <h3 class="mn-h">Ballet&nbsp;101</h3>
       <ul>
         <li><a class="mn-a" href="ballet-101.html">Ballet 101 <span class="mn-sub">· One evening, in&nbsp;twenty&nbsp;steps</span></a></li>
+        <li><a class="mn-a" href="on-watching-research.html">The research <span class="mn-sub">· What studies say about&nbsp;watching</span></a></li>
+        <li><a class="mn-a" href="on-watching.html">On watching <span class="mn-sub">· The&nbsp;art of&nbsp;experiencing&nbsp;art</span></a></li>
+        <li><a class="mn-a" href="on-watching-diary.html">Afterimage <span class="mn-sub">· A&nbsp;diary for&nbsp;your&nbsp;evening</span></a></li>
+      </ul>
+      <h3 class="mn-h">Explore the&nbsp;theatre</h3>
+      <ul>
+        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
+        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
+        <li><a class="mn-a" href="auditorium.html">The auditorium <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
+        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
+        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
+      </ul>
+      <h3 class="mn-h">The&nbsp;score</h3>
+      <ul>
+        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
+        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
+        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
       </ul>
       <h3 class="mn-h">Scenes</h3>
       <ul>
@@ -203,36 +351,22 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
         <li><a class="mn-a" href="gestures.html">One gesture, two centuries <span class="mn-sub">· Read the mime</span></a></li>
         <li><a class="mn-a" href="wilis.html">Anatomy of a Wili <span class="mn-sub">· The corps, costume and dawn</span></a></li>
       </ul>
-      <h3 class="mn-h">The&nbsp;Score</h3>
+      <h3 class="mn-h">Versions &amp;&nbsp;cast</h3>
       <ul>
-        <li><a class="mn-a" href="pit.html">Orchestra pit <span class="mn-sub">· How the&nbsp;music tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="gramophone.html">The gramophone <span class="mn-sub">· Adam’s themes, synthesised&nbsp;live</span></a></li>
-        <li><a class="mn-a" href="scorebook.html">The record sleeve <span class="mn-sub">· At the conductor’s desk</span></a></li>
-      </ul>
-      <h3 class="mn-h">1841&nbsp;Premiere</h3>
-      <ul>
-        <li><a class="mn-a" href="walk.html#hall">Salle Le Peletier <span class="mn-sub">· Home of&nbsp;the Paris&nbsp;Opéra</span></a></li>
-        <li><a class="mn-a" href="auditorium.html">Auditorium &amp; Atlas <span class="mn-sub">· The&nbsp;first evening and&nbsp;world stages</span></a></li>
-        <li><a class="mn-a" href="walk.html#backstage">Stage machinery <span class="mn-sub">· Traps, flies and&nbsp;gaslight</span></a></li>
-        <li><a class="mn-a" href="walk.html#rue">Rue Le Peletier <span class="mn-sub">· The&nbsp;lost opera&nbsp;house</span></a></li>
-        <li><a class="mn-a" href="premiere.html">A night in 1841 <span class="mn-sub">· Inside the theatre</span></a></li>
-      </ul>
-      <h3 class="mn-h">Versions &amp;&nbsp;Cast</h3>
-      <ul>
-        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
-        <li><a class="mn-a" href="through-the-veil.html">Through the Veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
         <li><a class="mn-a" href="giselles.html">The Giselles <span class="mn-sub">· Dancers and interviews</span></a></li>
+        <li><a class="mn-a" href="through-the-veil.html">Through the veil <span class="mn-sub">· Six characters across&nbsp;versions</span></a></li>
+        <li><a class="mn-a" href="versions.html">Versions <span class="mn-sub">· From 1841 to Khan and Inger</span></a></li>
         <li><a class="mn-a" href="lineage.html">A family tree <span class="mn-sub">· Who taught whom</span></a></li>
       </ul>
-      <h3 class="mn-h">Research &amp;&nbsp;Archive</h3>
+      <h3 class="mn-h">Research &amp;&nbsp;archive</h3>
       <ul>
-        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
         <li><a class="mn-a" href="another.html">From the other side <span class="mn-sub">· Who tells the&nbsp;story</span></a></li>
-        <li><a class="mn-a" href="walk.html#archive">Essays &amp; Primary sources <span class="mn-sub">· Letters, reviews and&nbsp;hypotheses</span></a></li>
-        <li><a class="mn-a" href="walk.html#lifar">Lifar’s 1942 book <span class="mn-sub">· Serge Lifar’s claims and&nbsp;the&nbsp;sources</span></a></li>
+        <li><a class="mn-a" href="walk.html#archive">Archive <span class="mn-sub">· Essays, letters and&nbsp;reviews</span></a></li>
+        <li><a class="mn-a" href="walk.html#lifar">Serge Lifar and Giselle <span class="mn-sub">· His 1942 book and&nbsp;the&nbsp;sources</span></a></li>
         <li><a class="mn-a" href="walk.html#essay-smith">Marian Smith <span class="mn-sub">· A&nbsp;musicologist on&nbsp;Giselle’s&nbsp;Paris</span></a></li>
-        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
         <li><a class="mn-a" href="table.html">The manuscript table <span class="mn-sub">· Evidence and disagreements</span></a></li>
+        <li><a class="mn-a" href="perspectives.html">Ways of seeing <span class="mn-sub">· Ten readings and a glossary</span></a></li>
+        <li><a class="mn-a" href="sources.html#reading-by-topic">Reading guide <span class="mn-sub">· Find books and papers</span></a></li>
       </ul>
     </nav>
     <div class="mn-side">
@@ -246,33 +380,111 @@ body.night .mk.seen i { animation: mk-tw 3.4s ease-in-out infinite, mk-sh 1.7s e
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
   </div>
 </div>
 <main class="pt">
-  <div class="tc-rule" aria-hidden="true"></div>
-  <div class="marks" id="marks" role="group" aria-label="Notes on the print"></div>
-  <section class="tc" id="details" tabindex="-1">
-    <p class="tc-act" id="act">Act I</p>
-    <p class="tc-sc"><span id="scene"></span><span id="count">1 of 11</span></p>
-    <h1 class="tc-title" id="title" aria-live="polite">Dawn on the hill</h1>
-    <p class="tc-story" id="story"></p>
-    <button type="button" class="tc-open" id="open" aria-controls="note more" aria-expanded="false">Read notes</button>
-    <article class="tc-note" id="note" tabindex="-1"></article>
-    <ul class="tc-more" id="more" aria-label="More notes in this scene"></ul>
-    <p class="tc-extra"><a id="text-note" href="text.html#layers-h">Read as text</a><a id="further" href="sources.html#reading-by-topic">Further reading</a><a href="gestures.html">Read the mime</a><a href="wilis.html">Anatomy of a Wili</a><a id="in-studio" href="giselles.html#rehearsal" hidden>Dancers in rehearsal</a></p>
-    <div class="tc-foot">
-      <p class="pt-credit" id="credit"></p>
-      <p class="pt-credit" id="hint">Drag to turn round the print, scroll over it to walk in.</p>
+  <section class="nb" id="night-act2" data-night="act2" aria-label="Before the&nbsp;second act" hidden>
+    <div class="nb-stage"><canvas aria-hidden="true"></canvas>
+      <div class="nb-cue"><h2>Midnight</h2><p>In&nbsp;1841 the&nbsp;second act opened with gamekeepers near Giselle’s&nbsp;grave.</p></div>
+      <div class="nb-cue"><h2>The wisps</h2><p>Will-o’-the-wisps came out of&nbsp;the&nbsp;dark, and the&nbsp;men leapt&nbsp;away.</p></div>
+      <button class="nb-skip" type="button">Skip to&nbsp;the&nbsp;print</button></div>
+  </section>
+  <p class="nb-credit" id="night-act2-credit" hidden><span>At&nbsp;the&nbsp;cross in&nbsp;the&nbsp;forest, vignette, <i>Les Beautés de&nbsp;l’Opéra</i>, 1845, University of&nbsp;Toronto, Internet Archive. Public domain. The&nbsp;wisps are in&nbsp;the&nbsp;early sources. Their flight here is&nbsp;our&nbsp;invention.</span></p>
+  <section class="nb" id="night-signal" data-night="signal" aria-label="Before Myrtha’s scene" hidden>
+    <div class="nb-stage"><canvas aria-hidden="true"></canvas>
+      <div class="nb-cue"><h2>Myrtha</h2><p>She waits with her wings&nbsp;closed.</p></div>
+      <div class="nb-cue"><h2>The signal</h2><p>In&nbsp;the&nbsp;libretto her wings are sheer as&nbsp;gauze. When they open, the&nbsp;dance&nbsp;begins.</p></div>
+      <button class="nb-skip" type="button">Skip to&nbsp;the&nbsp;print</button></div>
+  </section>
+  <p class="nb-credit" id="night-signal-credit" hidden><span>The&nbsp;veil is&nbsp;our drawing of&nbsp;the&nbsp;wings in&nbsp;<a href="sources.html#src-gautier-1882">the&nbsp;libretto</a>.</span></p>
+  <section class="nb" id="night-dawn" data-night="dawn" aria-label="Before the&nbsp;last scene" hidden>
+    <div class="nb-stage"><canvas aria-hidden="true"></canvas>
+      <div class="nb-cue"><h2>Giselle</h2><p>Carlotta Grisi above Giselle’s grave, in&nbsp;a&nbsp;print of&nbsp;about&nbsp;1845.</p></div>
+      <div class="nb-cue"><h2>Dawn</h2><p>The&nbsp;lights go back into the&nbsp;ground.</p></div>
+      <button class="nb-skip" type="button">Skip to&nbsp;the&nbsp;print</button></div>
+  </section>
+  <p class="nb-credit" id="night-dawn-credit" hidden><span><i>M’elle Carlotta Grisi dans Giselle</i>, Album de&nbsp;l’Opéra, Challamel, c.&nbsp;1845. <a href="sources.html#img-aud-grisi">New&nbsp;York Public Library</a>, public domain. The&nbsp;lights are our&nbsp;invention.</span></p>
+  <section class="th-stage" id="stage" aria-labelledby="title">
+    <div class="th-sticky" id="stage-sticky">
+      <canvas id="c" aria-label="Through the veil: the prints of Giselle cut into wings, borders and a backcloth, made of points of light."></canvas>
+      <img id="still" alt="" hidden>
+      <div class="marks" id="marks" role="group" aria-label="Notes on the print"></div>
+      <div class="th-grid">
+        <h1 class="tc-title" id="title" aria-live="polite">Dawn on&nbsp;the&nbsp;hill</h1>
+        <div class="th-canvas-slot" id="canvas-slot" aria-hidden="true"></div>
+        <div class="th-credit-mobile">
+          <p class="pt-credit" id="credit-mobile"></p>
+        </div>
+        <div class="th-caption-slot">
+          <p class="pt-credit" id="credit"></p>
+          <p class="pt-credit" id="hint">Drag sideways to&nbsp;turn the&nbsp;print. Scroll down to&nbsp;walk&nbsp;in.</p>
+        </div>
+        <section class="th-copy" id="details" tabindex="-1">
+          <div>
+            <p class="tc-act" id="act">Act&nbsp;I</p>
+            <p class="tc-sc"><span id="scene"></span></p>
+          </div>
+          <p class="tc-story" id="story"></p>
+          <p class="tc-lights"><span id="lights"></span> <a class="th-notes-jump" id="notes-jump" href="#notes-disclosure">All&nbsp;notes</a></p>
+          <div class="th-after" id="after-scene" hidden>
+            <a href="walk.html#essay-atlas">Compare endings</a>
+            <a href="through-the-veil.html">Explore characters</a>
+            <a href="versions.html">Versions</a>
+          </div>
+        </section>
+      </div>
     </div>
   </section>
+  <section class="th-notes" id="notes-section" aria-label="Scene notes">
+    <div class="th-notes-in">
+      <details class="more-in" id="notes-disclosure">
+        <summary id="open">Read notes</summary>
+        <div class="more-in-body">
+          <ul class="tc-more" id="more" aria-label="More notes in this scene"></ul>
+          <article class="tc-note" id="note" tabindex="-1"></article>
+          <button class="tc-back" type="button" id="back">Back to&nbsp;the&nbsp;print</button>
+        </div>
+      </details>
+      <p class="tc-extra"><a id="text-note" href="text.html#layers-h">Read as&nbsp;text</a><a id="further" href="sources.html#reading-by-topic">Further reading</a><a href="gestures.html">Read the&nbsp;mime</a><a href="wilis.html">Anatomy of&nbsp;a&nbsp;Wili</a><a id="in-studio" href="giselles.html#rehearsal" hidden>Dancers in&nbsp;rehearsal</a></p>
+    </div>
+  </section>
+  <nav class="th-nav" id="th-nav" aria-label="Scenes">
+    <button type="button" id="prev">Previous</button>
+    <label class="th-pick"><span id="place" aria-hidden="true"></span><select id="choose" aria-label="Choose a scene"></select></label>
+    <button type="button" id="next">Next</button>
+  </nav>
 </main>
+<div class="th-end" id="stage-end" data-covers tabindex="-1">
+<nav class="wv-next" aria-label="Continue"><a class="wv-prev" href="scorebook.html"><span>Previous: The record&nbsp;sleeve</span></a><a class="wv-on" href="gestures.html"><b>Next: One gesture, two&nbsp;centuries</b><span>Read the&nbsp;mime</span></a></nav>
+<footer class="wv-foot">
+    <div class="wv-foot-grid">
+      <div>
+        <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
+        <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
+        <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
+        <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
+      </div>
+      <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul><li><span class="wv-map-h">Ballet 101</span><ul><li><a href="ballet-101.html">Ballet 101</a></li><li><a href="on-watching-research.html">The research</a></li><li><a href="on-watching.html">On watching</a></li><li><a href="on-watching-diary.html">Afterimage</a></li></ul></li><li><span class="wv-map-h">Explore the theatre</span><ul><li><a href="walk.html#rue">Rue Le Peletier</a></li><li><a href="walk.html#hall">Salle Le Peletier</a></li><li><a href="auditorium.html">The auditorium</a></li><li><a href="premiere.html">A night in 1841</a></li><li><a href="walk.html#backstage">Stage machinery</a></li></ul></li><li><span class="wv-map-h">The score</span><ul><li><a href="pit.html">Orchestra pit</a></li><li><a href="gramophone.html">The gramophone</a></li><li><a href="scorebook.html">The record sleeve</a></li></ul></li><li><span class="wv-map-h">Scenes</span><ul><li><a href="theatre.html#scene-1">Act I</a></li><li><a href="theatre.html#scene-8">Act II</a></li><li><a href="gestures.html">One gesture, two centuries</a></li><li><a href="wilis.html">Anatomy of a Wili</a></li></ul></li><li><span class="wv-map-h">Versions &amp; cast</span><ul><li><a href="giselles.html">The Giselles</a></li><li><a href="through-the-veil.html">Through the veil</a></li><li><a href="versions.html">Versions</a></li><li><a href="lineage.html">A family tree</a></li></ul></li><li><span class="wv-map-h">Research &amp; archive</span><ul><li><a href="another.html">From the other side</a></li><li><a href="walk.html#archive">Archive</a></li><li><a href="walk.html#lifar">Serge Lifar and Giselle</a></li><li><a href="walk.html#essay-smith">Marian Smith</a></li><li><a href="table.html">The manuscript table</a></li><li><a href="perspectives.html">Ways of seeing</a></li><li><a href="sources.html#reading-by-topic">Reading guide</a></li></ul></li><li><span class="wv-map-h">Read</span><ul><li><a href="sources.html">Sources</a></li><li><a href="text.html">Text version</a></li><li><a href="privacy.html">Privacy</a></li></ul></li></ul></nav>
+      <div><h2>Contact</h2>
+        <p>Comments or&nbsp;corrections on&nbsp;the&nbsp;content?</p>
+        <p><a href="https://sinaida.eu/#contact" target="_blank" rel="noopener">Write on&nbsp;sinaida.eu&nbsp;↗</a></p>
+        <p><a href="https://github.com/sinaida-space/wilis-veil/issues" target="_blank" rel="noopener">Open an&nbsp;issue on&nbsp;GitHub&nbsp;↗</a></p>
+        <p class="wv-ver">No&nbsp;first-party cookies, no&nbsp;tracking.</p>
+      </div>
+    </div>
+    <div class="wv-legal">
+      <p>© 2026 Sinaida Krivchenko. Texts, research, illustrations and&nbsp;design: all rights reserved. The source code is&nbsp;released under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Archive pictures keep their own licences, listed on&nbsp;the&nbsp;<a href="sources.html">sources page</a>.</p>
+    </div>
+  </footer>
+</div>
 <p class="load" id="load">Setting the stage…</p>
 <script type="module" src="js/ambient.js"></script>
 <script type="module" src="js/theatre.js"></script>
+<script type="module" src="js/night.js"></script>
 <script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/wings.js"></script>
 </body>

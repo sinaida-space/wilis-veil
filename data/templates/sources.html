@@ -26,75 +26,88 @@
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="css/main.css">
 <style>
-.doc .lic { display: block; margin-top: 4px; font-size: 14px; line-height: 22px; color: var(--silver); }
+.doc .lic { display: block; margin-top: 24px; text-indent: 0; font-size: 14px; line-height: 24px; color: var(--silver); }
 .doc .lic b { font-weight: 700; color: var(--night-text); }
-.doc h3 { font-size: 18px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
-.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
+.doc .sources-main h3 { font-size: 24px; line-height: 32px; font-weight: 700; margin: var(--air-group) 0 24px; }
+.doc ul, .doc ol { margin: 0 0 24px 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 24px; color: var(--night-text); margin-bottom: 24px; }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
-.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
-.doc p.note { color: var(--silver); font-size: 16px; }
-.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
-.src-guide-note { margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 3); padding: calc(var(--bl) * 2); border: 1px solid rgba(var(--paper-rgb), 0.24); max-width: 62ch; background: rgba(255, 255, 255, 0.025); }
-.src-guide-note p { font-size: 16px; line-height: 24px; margin: 0 0 calc(var(--bl) * 1.25); }
+.doc code { font-family: var(--font); font-weight: 500; font-size: inherit; color: inherit; overflow-wrap: anywhere; }
+.doc p.note { color: var(--silver); font-size: 14px; line-height: 24px; }
+.doc ul.src:not(.reading-topics) { list-style: none; margin: 0 0 24px; padding: 0; max-width: none; }
+.doc ul.src:not(.reading-topics) li { font-size: 18px; line-height: 24px; padding-left: 24px; text-indent: -24px; margin-bottom: 0; overflow-wrap: anywhere; }
+.sources-main ul.src:not(.reading-topics) li + li,
+.sources-main p:is([id^="img-"], [id^="src-"]) + p:is([id^="img-"], [id^="src-"]) { margin-top: var(--air-group); }
+.doc-main p[id^="img-"], .doc-main p[id^="src-"] { max-width: none; padding-left: 24px; text-indent: -24px; overflow-wrap: anywhere; }
+@media (min-width: 701px) and (max-width: 1199px) {
+  .sources-main {
+    margin-left: 0;
+    max-width: none;
+    width: calc((100% - 2 * var(--gutter) + 24px) * .75 - 24px + 2 * var(--gutter));
+  }
+}
+.doc-main a { overflow-wrap: anywhere; }
+.src-guide-note { margin: 24px 0 48px; padding: 24px 0; border-block: 1px solid rgba(var(--paper-rgb), 0.24); max-width: 62ch; }
+.src-guide-note p { font-size: 18px; line-height: 24px; margin: 0 0 24px; }
 .src-guide-note p:last-child { margin-bottom: 0; }
-.src-legend { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: calc(var(--bl) * 1.5) 0 0; padding: 0; list-style: none; }
-.src-legend li { margin: 0; font-size: 13px; line-height: 20px; color: var(--silver); }
-.src-tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; margin-right: 6px; border: 1px solid rgba(var(--paper-rgb), 0.35); color: var(--night-text); vertical-align: 1px; }
-.src-tag--primary { border-color: rgba(206, 220, 234, 0.65); color: #e3edf7; }
-.src-tag--scholarly { border-color: rgba(154, 186, 219, 0.6); color: #b9d5f2; }
-.src-tag--institutional { border-color: rgba(169, 201, 173, 0.55); color: #c4e2c8; }
-.src-tag--review { border-color: rgba(173, 182, 204, 0.55); color: #ced9ea; }
-.src-tag--interpretation { border-color: rgba(196, 176, 214, 0.55); color: #d9c7ea; }
-.src-tag--partial { border-color: rgba(139, 157, 177, 0.65); color: #b6c4d2; }
-.doc-main [id] { scroll-margin-block-start: calc(var(--wv-top-h, 52px) + 16px); }
-.doc-main li:target { box-shadow: -2px 0 var(--tint-act1); padding-left: 12px; list-style: none; }
+.src-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.src-legend li { margin: 0; font-size: 14px; line-height: 24px; color: var(--silver); }
+.src-tag { display: inline; font-size: 14px; line-height: 24px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0; margin-right: 8px; border: 0; background: none; color: var(--silver); vertical-align: baseline; }
+.doc-main [id] { scroll-margin-block-start: calc(var(--wv-top-h, 52px) + 24px); }
+.doc-main li:target { box-shadow: -2px 0 var(--tint-act1); }
+.doc-main ul:not(.src) li:target { padding-left: 12px; list-style: none; }
 .doc-main :is(select, input) { font: inherit; color: var(--paper); background: var(--ink); width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--grey); }
-#section-picker { margin: 0 0 24px; }
-#section-picker label, .reading-filter label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+#section-picker { margin: var(--air-step) 0; }
+#section-picker label, .reading-filter label { display: block; font-size: 14px; line-height: 24px; font-weight: 700; margin-bottom: 8px; }
+.reading-filter { margin-top: var(--air-step); }
 .reading-filter .reading-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr); gap: 12px; }
 .reading-filter label { min-width: 0; }
 .reading-filter :is(input, select) { margin-top: 6px; font-size: 16px; font-weight: 400; }
 .reading-filter div { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
 .reading-filter button { min-height: 44px; }
-.doc-main .reading-ref, .doc-main li:target .reading-topics-link { display: inline-block; font-size: 14px; padding-block: 4px; color: var(--silver); text-underline-offset: 3px; }
+.doc-main .reading-ref, .doc-main li:target .reading-topics-link { display: inline-block; font-size: 14px; line-height: 24px; padding-block: 4px; color: var(--silver); text-underline-offset: 3px; }
 .reading-topics-link { display: none; margin-inline-start: 8px; }
-.reading-tools, #reading-exports, .reading-subset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
-.doc-main :is(.reading-tools, #reading-exports, .reading-subset) { color: var(--silver); font-size: 15px; line-height: 1.5; }
-.reading-tools { border-block: 1px solid var(--grey); margin-top: 8px; padding-block: 4px; }
+.reading-tools, #reading-exports, .reading-subset { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.doc-main :is(.reading-tools, #reading-exports, .reading-subset) { color: var(--silver); font-size: 14px; line-height: 24px; }
+.reading-tools { border-block: 1px solid var(--grey); margin-top: var(--air-step); padding-block: 4px; text-indent: 0; }
 .reading-tools button, #reading-exports a, .reading-subset button { min-height: 44px; display: inline-flex; align-items: center; }
 .reading-tools button, .reading-subset button { background: none; border: 0; color: var(--paper); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
-.reading-tools button:is(:hover, :focus-visible), .reading-subset button:is(:hover, :focus-visible) { color: #c3d6ed; }
+.reading-tools button:is(:hover, :focus-visible), .reading-subset button:is(:hover, :focus-visible) { color: var(--accent); }
 .reading-tools :is(.reading-more, .reading-manual) { flex: 1 0 100%; min-width: 0; }
 .reading-more a { display: block; padding-block: 6px; }
 .reading-tools button:disabled, .reading-subset button:disabled { cursor: progress; }
-#reading-exports { margin: 0 0 12px; }
+#reading-exports { margin: 0 0 24px; }
 .reading-manual { display: block; width: 100%; padding: 8px; background: var(--ink); color: var(--paper); font: inherit; font-size: 16px; }
 @media (max-width: 560px) { .reading-filter .reading-fields { grid-template-columns: 1fr; gap: 4px; } }
 @media print { .reading-ref, .reading-tools, .reading-topics-link, #reading-exports, .reading-subset { display: none !important; } }
 .reading-filter button { background: none; border: 0; color: var(--paper); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.reading-filter output { display: block; margin: 8px 0; color: var(--silver); font-size: 14px; }
-.doc .reading-topics { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 24px; }
+.reading-filter output { display: block; margin: 8px 0; color: var(--silver); font-size: 14px; line-height: 24px; }
+.doc .reading-topics { margin: 0 0 24px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0 24px; }
 .doc .reading-topics li { margin: 0; border-top: 1px solid var(--grey); }
 .reading-topics a { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--paper); }
-.evidence { margin-block: 36px; scroll-margin-top: calc(var(--wv-top-h) + 32px); }
+.evidence { margin-block: var(--air-group); scroll-margin-top: calc(var(--wv-top-h) + 24px); }
 .evidence details { border-top: 1px solid var(--grey); }
 .evidence details:last-child { border-bottom: 1px solid var(--grey); }
-.evidence summary { min-height: 48px; padding-block: 14px; cursor: pointer; font-weight: 640; }
-.evidence summary:is(:hover, :focus-visible), .evidence details[open] summary { color: #c3d6ed; }
-.evidence p { font-size: 17px; line-height: 1.55; }
-.reading-topics small { color: var(--silver); }
-.doc-main .return-topics { display: inline-block; font-size: 14px; padding: 12px 0; text-underline-offset: 3px; }
+.evidence p + details { margin-top: var(--air-step); }
+.evidence summary { min-height: 48px; padding-block: 12px; cursor: pointer; font-size: 20px; line-height: 24px; font-weight: 700; }
+.evidence summary:is(:hover, :focus-visible), .evidence details[open] summary { color: var(--accent); }
+.evidence p { font-size: 18px; line-height: 24px; }
+.reading-topics small { color: var(--silver); font-size: 14px; line-height: 24px; }
+.doc-main .return-topics { display: inline-block; min-height: 44px; font-size: 14px; line-height: 24px; padding: 10px 0; text-underline-offset: 3px; }
+.doc-main .wv-related { display: flex; flex-wrap: wrap; gap: 0 24px; margin: var(--air-step) 0 24px; }
+.doc-main .wv-related a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; font-size: 16px; line-height: 24px; color: var(--accent, #173f70); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc-main .wv-related a:hover, .doc-main .wv-related a:focus-visible { color: #000; text-decoration-thickness: 2px; }
 .doc-main [hidden] { display: none; }
+@media (max-width: 700px) { .doc .doc-main p:not(.note):not(.updated), .doc .doc-main li, .doc ul.src:not(.reading-topics) li, .evidence p { font-size: 18px; line-height: 24px; } .doc .doc-main .src-legend li { font-size: 14px; line-height: 24px; } }
 @media (min-width: 1200px) { #section-picker { display: none; } }
-@media print { .reading-filter, .return-topics, #section-picker { display: none !important; } }
+@media print { .reading-filter, .return-topics, #section-picker, .wv-related { display: none !important; } }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
 <link rel="stylesheet" href="css/relief.css">
-<meta name="wv-ambient" content="silence">
+<meta name="wv-ambient" content="library">
 <script src="js/gate.js"></script>
 </head>
-<body class="doc">
+<body class="doc has-rail">
 <p class="skips"><a class="skip" href="#main">Skip to the content</a></p>
 <svg class="fx" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="print" x="-4%" y="-10%" width="108%" height="120%" color-interpolation-filters="sRGB">
@@ -128,15 +141,15 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html" aria-current="page">Sources</a></p>
     </footer>
   </div>
 </div>
-<main id="main" class="doc-main">
+<main id="main" class="doc-main sources-main">
 
-  <h1 class="print">Sources</h1>
+  <h1 data-poster="800" class="print">Sources</h1>
   <p class="updated">Latest revision 24&nbsp;December&nbsp;2026</p>
   <p>Looking for a way into <i>Giselle</i>? <a href="#reading-by-topic">Browse the reading guide</a> by subject, or start with <a href="#src-gautier-1882">the printed libretto</a>.</p>
   <p class="note">For sources in context, follow the <a href="versions.html#khan">Akram Khan study</a>, <a href="versions.html#retellings">seven retellings</a> or <a href="giselles.html#rehearsal">dancer interviews</a>. Links throughout those studies lead to the documents.</p>
@@ -164,6 +177,7 @@
     <li>© 2026 Sinaida Krivchenko for the original writing, photographs and design. Quoted passages and third-party material retain their own rights.</li>
     <li>The <a href="rights-register.json">image register</a> records the sources, credits and grounds for using the images and depth maps in the archive and assets folders. For a print you want to reuse, check the collection record linked below. A public-domain mark, a CC0 dedication and an archive’s statement about a particular photograph have different meanings.</li>
     <li>Marigold and Depth Anything V2 Small estimated depth from historical images. The point projections are interpretations made for this guide. The cover preview and the figure on The Giselles use images Sinaida Krivchenko created with Midjourney.</li>
+    <li><a href="on-watching.html">On&nbsp;watching</a> draws its figures in points from pictures already credited here: <i>Pas des vendanges</i>, Carlotta Grisi as Giselle, and the village and the clearing from <i>Les beautés de l’Opéra</i>, the clearing cropped to a detail. The veiled figure in its last two scenes comes from the cover picture of this site, which Sinaida Krivchenko created with Midjourney. Their depth maps were made on a local computer with <a href="#src-marigold">Marigold depth v1-0</a>. The sheet of music has none. The pencil in its sound is her own recording.</li>
     <li>Short quotations from scholarship, criticism, interviews and reporting accompany discussion of the sources. A citation identifies the work. It gives no general permission to reproduce it. Consult the original publication before reusing a passage.</li>
     <li>For a correction or removal request, send the page address and the item in question to <code>sinaida.studio [at] gmail.com</code> (replace <code>[at]</code> with <code>@</code>).</li>
   </ul>
@@ -202,6 +216,9 @@
     <li id="src-mainiece-2020"><span class="src-tag src-tag--scholarly">Scholarly</span>Mainiece, V. (2020). Moskovskie “Zhizeli” [Moscow Giselles]. <em>Vestnik Akademii Russkogo baleta im. A.&nbsp;Ya.&nbsp;Vaganovoi</em>, (3), 148–159. CC&nbsp;BY&nbsp;4.0. Supports: the&nbsp;Bolshoi stagings of&nbsp;1944, 1987, 1997 and&nbsp;2019; the&nbsp;lost flights, glides and&nbsp;grave traps; Ratmansky’s Wilis, the&nbsp;crossed arms, the&nbsp;fugue and&nbsp;the&nbsp;dropped weak heart; the&nbsp;white wedding dress after Queen Victoria; Giselle as&nbsp;a&nbsp;bacchante at&nbsp;the&nbsp;harvest. <a href="https://web.archive.org/web/20200928114958/https://vaganov.elpub.ru/jour/article/view/1415" rel="noopener">Archived journal abstract and references ↗</a>. The capture lacks the article PDF. We checked staging details against a <a href="https://forum.balletfriends.ru/viewtopic.php?p=535155#535155" rel="noopener">reader’s transcription on Balletfriends ↗</a>.</li>
     <li id="src-juric-2023"><span class="src-tag src-tag--partial">Partial / Abstract</span>Jurić, D. (2023). Where does the&nbsp;vila live? Returning to&nbsp;a&nbsp;simple question. <em>Folklore</em>, <em>134</em>(1), 48–72. Abstract read. Supports: the&nbsp;history of&nbsp;scholarship on&nbsp;the&nbsp;South Slavic vila, and&nbsp;the&nbsp;separation of&nbsp;evidence from older conjecture. <a href="https://doi.org/10.1080/0015587X.2022.2093966" rel="noopener">doi.org/10.1080/0015587X.2022.2093966 ↗</a></li>
     <li id="src-coffman-2024"><span class="src-tag src-tag--partial">Partial / Abstract</span>Coffman, C.&nbsp;K. (2024). Literary sources for&nbsp;Puccini’s <em>Le&nbsp;Villi</em>: Translating Alphonse Karr’s “Les&nbsp;Willis”. <em>Opera Journal</em>, <em>57</em>(1), 1–25. Abstract read (Music Index). Supports: Karr’s tale as&nbsp;the&nbsp;source of&nbsp;<em>Le&nbsp;Villi</em> (1884), the&nbsp;first full English translation, and&nbsp;the&nbsp;line from Heine through <em>Giselle</em> to&nbsp;Puccini. <a href="https://www.ebsco.com/articles/history/52de28e2-dffa-5ea3-90d1-f5591129458e/literary-sources-for-puccini-s-le-villi-translating-alphonse-karr-s-les-willis/" rel="noopener">ebsco.com ↗</a></li>
+    <li id="src-stepanov-1892"><span class="src-tag src-tag--primary">Primary</span>Stepanov, V.&nbsp;I. [W.&nbsp;J.&nbsp;Stépanow]. (1892). <em>Alphabet des mouvements du&nbsp;corps humain: Essai d’enregistrement des mouvements du&nbsp;corps humain au&nbsp;moyen des signes musicaux</em>. Imprimerie M.&nbsp;Zouckermann. Boston Public Library copy, Internet Archive. Retrieved 31 December 2026. Supports: the&nbsp;nine lines, the&nbsp;places of&nbsp;the&nbsp;leg and arm notes, the&nbsp;oblong note, and the&nbsp;commission of&nbsp;24 February 1891 with Petipa and Ivanov (pp.&nbsp;65–66). <a href="https://archive.org/details/alphabetdesmouve00step" rel="noopener">archive.org ↗</a></li>
+    <li id="src-harvard-giselle"><span class="src-tag src-tag--primary">Primary</span><em>Giselle</em>: Stepanov dance notation score, autograph manuscript. ([1903?]). Nikolai Sergeev dance notations and music scores for ballets, MS&nbsp;Thr&nbsp;245&nbsp;(2), Houghton Library, Harvard University. 116&nbsp;images. Retrieved 31 December 2026. Supports: the&nbsp;ground plans, bars and written words of&nbsp;Act&nbsp;II, images 75–77 and 81. The&nbsp;readings of&nbsp;the&nbsp;handwriting are ours. <a href="https://viewer.lib.harvard.edu/viewer/URN-3:FHCL.HOUGH:104378366" rel="noopener">viewer.lib.harvard.edu ↗</a><span class="lic"><b>Rights:</b> public domain by&nbsp;our assessment. Harvard Library <a href="https://library.harvard.edu/policy-access-digital-reproductions-works-public-domain" rel="noopener">asserts no&nbsp;copyright over its scans of&nbsp;public domain works&nbsp;↗</a>.</span><span class="lic"><b>Used on:</b> <a href="wilis.html#notation">Anatomy of&nbsp;a&nbsp;Wili</a>.</span></li>
+    <li id="src-ferraresso-2023"><span class="src-tag src-tag--scholarly">Scholarly</span>Ferraresso, M. (2023). Note che trascrivono il&nbsp;gesto: La&nbsp;notazione Stepanov per&nbsp;il&nbsp;balletto. <em>Danza e&nbsp;ricerca, 15</em>, 7–36. Retrieved 31 December 2026. Supports: how to&nbsp;read stems, note heads, degrees and ground-plan signs in&nbsp;Stepanov notation. <a href="https://doi.org/10.6092/issn.2036-1599/18749" rel="noopener">doi.org ↗</a></li>
     <li id="src-houghton-sergeev"><span class="src-tag src-tag--institutional">Institutional</span>Houghton Library. (n.d.). How to&nbsp;notate dance? Notations and&nbsp;scores for&nbsp;the&nbsp;Mariinskii Theatre production of&nbsp;“Giselle” [Nikolai Sergeev, 1903; Harvard Theatre Collection, MS&nbsp;Thr&nbsp;245&nbsp;(4)]. In <em>Take Note</em>. Harvard Library. Retrieved 23 November 2026. Supports: Stepanov’s notation of&nbsp;1892, the&nbsp;Mariinsky recordings under Sergeev, the&nbsp;1903 sheet for&nbsp;Vaganova and&nbsp;Obukhov, Sergeev’s restagings in&nbsp;the&nbsp;West from 1921 to&nbsp;1951. <a href="https://takenote.library.harvard.edu/16-how-notate-dance" rel="noopener">takenote.library.harvard.edu ↗</a></li>
     <li id="src-nasa-moon"><span class="src-tag src-tag--institutional">Institutional</span>NASA Science. (n.d.). Moon phases. Retrieved 23 November 2026. Supports: a&nbsp;full moon rises around sunset and&nbsp;sets around sunrise. <a href="https://science.nasa.gov/moon/moon-phases/" rel="noopener">science.nasa.gov ↗</a></li>
     <li id="src-wainwright-2004"><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S.&nbsp;P., &amp;&nbsp;Williams, C. (2004). <em>Giselle</em>, madness &amp;&nbsp;death. <em>Medical Humanities</em>, <em>30</em>(2), 79–81. Abstract, selected passages on pp.&nbsp;79–80 and note consulted. The authors discuss hysteria and suicide, Charcot’s lectures and the Jockey Club. The comments by Felicia McCarren are quoted through their article. <a href="https://mh.bmj.com/content/medhum/30/2/79.full.pdf#page=2" rel="noopener">Page 80&nbsp;↗</a> <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">doi.org/10.1136/jmh.2003.000149&nbsp;↗</a></li>
@@ -302,6 +319,11 @@
   <h2 class="print">Reviews and&nbsp;criticism <span class="src-tag src-tag--review">Review</span></h2>
   <ul class="src">
     <li id="src-fjord-pob">Fjord Review. (n.d.). <em>An eternal Giselle</em>. Retrieved 25 November 2026. Supports: the&nbsp;Paris Opera Ballet staging by&nbsp;Patrice Bart and&nbsp;Eugène Polyakov, first danced in&nbsp;1991, and&nbsp;the&nbsp;replica of&nbsp;Benois’s 1924 designs since 1998. <a href="https://fjordreview.com/blogs/all/paris-opera-ballet-giselle" rel="noopener">fjordreview.com&nbsp;↗</a></li>
+    <li id="src-percival-2001">Percival, J. (2001, August&nbsp;3). New blood for&nbsp;an&nbsp;old ballet. <em>The&nbsp;Independent</em>. Retrieved 31&nbsp;December 2026. Supports: Sylvie Guillem on&nbsp;her own staging. <a href="https://www.independent.co.uk/arts-entertainment/theatre-dance/features/new-blood-for-an-old-ballet-9196138.html" rel="noopener">independent.co.uk ↗</a></li>
+    <li id="src-ek-words">English National Ballet. (2022, October&nbsp;27). <em>Mats Ek: in&nbsp;his own words</em>. Retrieved 31&nbsp;December 2026. Supports: Ek on&nbsp;the&nbsp;heroines of&nbsp;Romantic ballet. <a href="https://www.ballet.org.uk/blog/mats-ek-words/" rel="noopener">ballet.org.uk ↗</a></li>
+    <li id="src-parkes-2019">Parkes, D. (2019, October&nbsp;24). Interview with choreographer and&nbsp;dancer Dada Masilo. <em>Quays Life</em>. Retrieved 31&nbsp;December 2026. Supports: Masilo on&nbsp;the&nbsp;characters and&nbsp;the&nbsp;Wilis. <a href="https://quayslife.com/people/dada-masilo-interview/" rel="noopener">quayslife.com ↗</a></li>
+    <li id="src-leitner-2017">Leitner, R. (2017, October&nbsp;10). Giselle revisited, Vienna State Ballet [Review]. <em>Attitude</em>. Retrieved 31&nbsp;December 2026. Supports: the&nbsp;death of&nbsp;Giselle in&nbsp;Marcia Haydée’s version, as&nbsp;the&nbsp;reviewer reports it. <a href="https://www.attitude-devant.com/blog/2017/10/10/0d4z43k5pv5vlt0mwkdtge1bwfqrmz" rel="noopener">attitude-devant.com ↗</a></li>
+    <li id="src-wnyc-dolin">WNYC. (n.d.). <em>Alicia Markova and&nbsp;Anton Dolin on&nbsp;Giselle</em> [Radio programme, archive summary]. Retrieved 31&nbsp;December 2026. Supports: Dolin on&nbsp;permissible changes and&nbsp;on&nbsp;Lifar’s production. I&nbsp;read the&nbsp;summary only. <a href="https://www.wnyc.org/story/alicia-markova-and-anton-dolan-giselle/" rel="noopener">wnyc.org ↗</a></li>
     <li id="src-parry-2020">Parry, J. (2020, June 18). Dance Theatre of&nbsp;Harlem: Creole Giselle, streamed archive recording of&nbsp;1987 performance. <em>DanceTabs</em>. <a href="https://dancetabs.com/2020/06/dance-theatre-of-harlem-creole-giselle-streamed-archive-recording-of-1987-performance/" rel="noopener">dancetabs.com ↗</a></li>
     <li>Brandt, A. (2020, June 3). What to&nbsp;watch: Dance Theatre of&nbsp;Harlem streams its historic “Creole Giselle” on&nbsp;June&nbsp;6. <em>Pointe</em>. <a href="https://pointemagazine.com/dance-theatre-of-harlem-creole-giselle/" rel="noopener">pointemagazine.com ↗</a></li>
     <li>Harss, M. (2019, November 24). Bolshoi Ballet: Giselle, Ratmansky premiere, Moscow [Review]. <em>DanceTabs</em>. <a href="https://dancetabs.com/2019/11/bolshoi-ballet-giselle-ratmansky-premiere-moscow/" rel="noopener">dancetabs.com ↗</a><span class="lic"><b>Licence:</b> All rights reserved. Quoted briefly, with credit.</span><span class="lic"><b>Used on:</b> <a href="walk.html#backstage/2019-alexei-ratmansky-bolshoi-theatre">Backstage, 2019</a>.</span></li>
@@ -478,7 +500,7 @@
     <li><span class="src-tag src-tag--partial">Partial / Abstract</span>Wainwright, S. P., &amp; Williams, C. (2004). Giselle, madness &amp; death. <em>Medical Humanities, 30</em>(2), 79–81. Selected passages consulted (see&nbsp;<a href="#src-wainwright-2004">above</a>). <a href="https://doi.org/10.1136/jmh.2003.000149" rel="noopener">https://doi.org/10.1136/jmh.2003.000149 ↗</a></li>
   </ul>
 
-  <h2 class="print" id="reading-by-topic">Reading by&nbsp;topic</h2>
+  <h2 class="print" id="reading-by-topic">Reading guide</h2>
   <p>These 131 readings follow the ballet from the Paris stage to other countries and other media. Each suggests something to look or listen for. Open a permalink to copy a citation, save it to Zotero or find more by the same author.</p>
   <p class="note"><span class="src-tag src-tag--partial">Partial / Abstract</span>Suggestions draw on publication records, abstracts and selected passages. The references elsewhere on this page document the guide’s claims.</p>
   <search class="reading-filter" hidden>
@@ -507,6 +529,7 @@
     <li><a href="#reading-screen">Camera and screen</a></li>
     <li><a href="#reading-watch">Watching the dancers</a></li>
   </ul>
+  <nav class="wv-related" aria-label="Related"><a href="premiere.html#pr-bill">On&nbsp;the&nbsp;bill in&nbsp;A&nbsp;night in&nbsp;1841</a></nav>
 
   <div id="evidence" class="evidence">
     <h3>How do we know what changed?</h3>
@@ -584,7 +607,7 @@
   </ul>
 
   <h3 id="reading-screen">Camera and screen</h3>
-  <p class="note">A camera chooses where to look. A game can let the spectator choose what happens next. <a href="through-the-veil.html">Through the Veil&nbsp;→</a></p>
+  <p class="note">A camera chooses where to look. A game can let the spectator choose what happens next. <a href="through-the-veil.html">Through the veil&nbsp;→</a></p>
   <ul class="src">
 
   </ul>
@@ -595,6 +618,7 @@
 
   </ul>
 
+<!-- guide ends -->
   <h2 class="print">Portraits and&nbsp;theatre pictures</h2>
   <ul class="src">
     <li>Neurdein Frères. (c. 1880–1900). <em>Le&nbsp;Grand Escalier de&nbsp;l’Opéra</em> [Photograph]. Musée Carnavalet, Paris Musées. CC0. <a href="https://www.parismuseescollections.paris.fr/fr/musee-carnavalet/oeuvres/le-grand-escalier-de-l-opera-9eme-arrondissement-paris" rel="noopener">parismuseescollections.paris.fr ↗</a></li>
@@ -669,13 +693,16 @@
   <p id="src-beautes-1845-scan">Gautier, T., Janin, J., &amp;&nbsp;Chasles, P. (1845). <i>Les beautés de&nbsp;l’Opéra, ou&nbsp;chefs-d’œuvre lyriques</i>. Paris: Soulié. Scan: University of&nbsp;Toronto, Internet Archive (lesbeautsdelop00gaut). Public domain (authors died 70+&nbsp;years ago; faithful&nbsp;scan of&nbsp;the&nbsp;University of&nbsp;Toronto copy); the&nbsp;Internet Archive record states no&nbsp;rights. The&nbsp;pictures of&nbsp;the&nbsp;walk are&nbsp;vignettes of&nbsp;its Giselle chapter: in&nbsp;Act&nbsp;I the&nbsp;village, the&nbsp;harvest, the&nbsp;hunt and&nbsp;Giselle’s fall; in&nbsp;Act&nbsp;II the&nbsp;Wilis under the&nbsp;trees, the&nbsp;cross in&nbsp;the&nbsp;forest and&nbsp;Giselle in&nbsp;the&nbsp;clearing. <a href="https://archive.org/details/lesbeautsdelop00gaut" rel="noopener">archive.org&nbsp;↗</a></p>
   <p><b>Pairs</b></p>
   <p id="src-valse-1841">Coindre, V. (lithographer). (1840–49, questionable). <i>Pas des&nbsp;vendanges</i>, 1841 sheet-music illustration of&nbsp;Grisi and&nbsp;Petipa in&nbsp;Giselle. The&nbsp;New&nbsp;York Public Library Digital Collections, image 5243494. Public domain (published 1840s; faithful&nbsp;scan). <a href="https://digitalcollections.nypl.org/items/85bdeeb0-b3b5-0132-d7b2-58d385a7b928" rel="noopener">digitalcollections.nypl.org&nbsp;↗</a>. The&nbsp;male dancer is&nbsp;cut from the&nbsp;print and&nbsp;drawn as&nbsp;particles in&nbsp;the&nbsp;game.</p>
-  <h2 class="print">Music</h2>
-  <p>Melodic motifs transcribed from&nbsp;the piano reduction of&nbsp;Adolphe Adam, Giselle ou&nbsp;Les&nbsp;Wilis (Paris, 1841), arranged by&nbsp;Cornette, Paris: J.&nbsp;Meissonnier, 1841. Public domain. The score pages shown in&nbsp;the&nbsp;Pit come from&nbsp;the&nbsp;copy of&nbsp;this edition in&nbsp;the&nbsp;Sibley Music Library, Eastman School of&nbsp;Music, University of&nbsp;Rochester: public domain (published 1841; faithful&nbsp;scan); the&nbsp;library marks it “No&nbsp;Copyright, United States”. <a href="https://hdl.handle.net/1802/26101" rel="noopener">hdl.handle.net ↗</a></p>
+  <h2 class="print" id="music">Music</h2>
+  <p id="src-score-1841">Adam, A. (1841). <i>Giselle, ou&nbsp;les Wilis</i>, piano reduction by&nbsp;V.&nbsp;Cornette. Paris: J.&nbsp;Meissonnier, plate J.M.&nbsp;1311. Public domain (composer died in&nbsp;1856, arranger in&nbsp;1868). The&nbsp;melodies you hear were transcribed from this score, and the&nbsp;page numbers on&nbsp;the&nbsp;site follow this edition.</p>
+  <p>To&nbsp;read or&nbsp;download the&nbsp;first edition: <a href="https://imslp.org/wiki/Special:ReverseLookup/706471" rel="noopener">IMSLP, no.&nbsp;706471&nbsp;↗</a>, 124&nbsp;pages.</p>
+  <p id="src-score-sibley">The&nbsp;score pages shown in&nbsp;the&nbsp;Pit come from the&nbsp;copy in&nbsp;the&nbsp;Sibley Music Library, Eastman School of&nbsp;Music, University of&nbsp;Rochester. It&nbsp;is&nbsp;a&nbsp;later printing by&nbsp;H.&nbsp;Le&nbsp;Boulch, plate H.L.B.&nbsp;1311. The&nbsp;library marks it “No&nbsp;Copyright, United States”. <a href="https://hdl.handle.net/1802/26101" rel="noopener">Library record and PDF, 10&nbsp;MB&nbsp;↗</a></p>
 
   <h2 class="print" id="kinds">What the&nbsp;images are</h2>
   <p>Historical documents are shown as&nbsp;they are, with the&nbsp;archive that holds them. The&nbsp;prints on&nbsp;the&nbsp;stage are drawn in&nbsp;points by&nbsp;code: a&nbsp;depth model estimated how far each part of&nbsp;a&nbsp;print lies, once, before publishing, and&nbsp;the&nbsp;browser places the&nbsp;points by&nbsp;that estimate. The&nbsp;theatre plan in&nbsp;the walk is&nbsp;a&nbsp;new drawing after François Debret’s 1821&nbsp;plans. For&nbsp;prints of&nbsp;the&nbsp;1840s whose makers’ death dates are&nbsp;not on&nbsp;record, I&nbsp;rely on&nbsp;the&nbsp;date of&nbsp;publication: a&nbsp;maker would have had to&nbsp;live past 1955 for&nbsp;the&nbsp;print to&nbsp;be&nbsp;protected.</p>
 
   <h2 class="print" id="ballet-101">Ballet&nbsp;101</h2>
+  <nav class="wv-related" aria-label="Related"><a href="ballet-101.html#b101-house">The&nbsp;whole house in&nbsp;Ballet&nbsp;101</a></nav>
   <ul class="src">
     <li id="src-bayreuth-history">Bayreuther Festspiele. (n.d.). <em>History</em>. Retrieved 27&nbsp;November 2026. Supports: Wagner’s auditorium without boxes. <a href="https://www.bayreuther-festspiele.de/en/festival/history/" rel="noopener">bayreuther-festspiele.de&nbsp;↗</a></li>
     <li id="src-cmbv-ballet-de-cour">Centre de&nbsp;musique baroque de&nbsp;Versailles. (n.d.). <em>Ballet de&nbsp;cour: An&nbsp;emblematic show of&nbsp;the&nbsp;first French 17th century</em>. Retrieved 25&nbsp;November 2026. Supports: ballet at&nbsp;the&nbsp;court of&nbsp;Louis XIV; acts, entrées and&nbsp;tableaux. <a href="https://cmbv.fr/en/node/5021" rel="noopener">cmbv.fr&nbsp;↗</a></li>
@@ -741,17 +768,20 @@
   <p>Scenes cuts each print into five flats at&nbsp;different depths, like the&nbsp;wings, borders and&nbsp;backcloth of&nbsp;a&nbsp;toy&nbsp;theatre. Drag to&nbsp;turn round it, scroll to&nbsp;walk in.</p>
   <p>The&nbsp;sound is&nbsp;made live in&nbsp;the&nbsp;browser with the&nbsp;Web&nbsp;Audio API, with no&nbsp;recordings and&nbsp;no&nbsp;streaming, and&nbsp;its&nbsp;scripts load only when sound is&nbsp;turned on. Nothing on&nbsp;the&nbsp;site is&nbsp;tracked. The&nbsp;code is&nbsp;under the&nbsp;Apache License 2.0.</p>
   <p>The&nbsp;concept, art direction, research, source selection and&nbsp;editing are by&nbsp;Sinaida Krivchenko; the&nbsp;site and&nbsp;its&nbsp;code were assembled with agentic coding&nbsp;tools.</p>
+  <h2 class="print" id="grid">Layout</h2>
+  <p id="src-mueller-brockmann">Müller-Brockmann, J. (1981). <i>Grid systems in&nbsp;graphic design: Raster systeme für die visuelle Gestaltung</i>. Niggli. ISBN&nbsp;978-3-7212-0145-1. The&nbsp;grids of&nbsp;this site follow the&nbsp;book. <a href="https://books.google.com/books?vid=ISBN9783721201451" rel="noopener">Google Books&nbsp;↗</a> · <a href="https://niggli.ch/en/products/rastersysteme-fur-die-visuelle-gestaltung" rel="noopener">Buy from the&nbsp;publisher, Niggli&nbsp;↗</a></p>
   <h2 class="print">Typefaces</h2>
   <p>For titles and names in Cyrillic, Hebrew, Japanese, Korean and Chinese, the site and offline reader include small selections of Noto Sans. See the <a href="fonts/NOTICES.txt">font credits</a> and <a href="fonts/OFL-inter.txt">SIL Open Font License</a>.</p>
   <p>Inter, designed by&nbsp;Rasmus Andersson, sets the&nbsp;guide. <a href="fonts/OFL-geist-pixel.txt">Geist Pixel</a>, from the&nbsp;Geist typeface family by&nbsp;Vercel, sets the&nbsp;Pairs game. Both are&nbsp;released under the&nbsp;SIL&nbsp;Open Font License&nbsp;1.1 and&nbsp;stored with the&nbsp;pages as&nbsp;WOFF2 files, each with its&nbsp;licence. <a href="https://rsms.me/inter/" rel="noopener">rsms.me/inter&nbsp;↗</a> <a href="https://github.com/vercel/geist-font" rel="noopener">github.com/vercel/geist-font&nbsp;↗</a></p>
 </main>
+<nav class="wv-next" aria-label="Next"><a href="#reading-by-topic">Reading guide</a></nav>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>27.01.01.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>
@@ -770,6 +800,7 @@
 <script type="module" src="js/depth-desk.js"></script>
 <script type="module" src="js/readings.js"></script>
 <script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/title.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

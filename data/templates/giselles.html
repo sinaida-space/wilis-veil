@@ -25,13 +25,6 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="css/main.css">
-<style>
-.doc p.note { color: var(--silver); font-size: 16px; }
-/* Pictures here are portraits and prints: the box takes the picture's own proportions so the dots cover the picture and nothing else. */
-.doc .ev-fig img { width: auto; max-width: 100%; height: clamp(190px, 36svh, 340px); object-fit: contain; }
-.doc .ev-fig figcaption a { color: inherit; text-underline-offset: 3px; }
-@media (max-height: 800px) { .doc .ev-fig img { height: clamp(150px, 30svh, 240px); } }
-</style>
 <link rel="stylesheet" href="css/poster.css">
 <link rel="stylesheet" href="css/giselles.css">
 <link rel="stylesheet" href="css/chrome.css">
@@ -73,49 +66,50 @@
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
   </div>
 </div>
-<main id="main" class="ev-main">
-  <h1 class="ev-h1 print">The Giselles</h1>
-  <nav class="b101-toc" aria-label="Contents of the page">
+<main id="main" class="ev-main wv-plate gz-plate">
+  <h1 data-poster="800" class="ev-h1 print">The Giselles</h1>
+  <nav class="b101-toc pl-n" aria-label="Contents of the page">
     <ol>
-      <li><a href="#grisi-1841"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Paris 1841</span></a></li>
-      <li><a href="#grisi-1842"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">London 1842</span></a></li>
-      <li><a href="#pavlova-1903"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">St&nbsp;Petersburg 1903</span></a></li>
-      <li><a href="#karsavina-1910"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Paris 1910</span></a></li>
-      <li><a href="#rehearsal"><span class="toc-n" aria-hidden="true"></span><span class="toc-t">Interviews</span></a></li>
+      <li><a href="#grisi-1841"><span class="toc-t">Paris 1841</span></a></li>
+      <li><a href="#grisi-1842"><span class="toc-t">London 1842</span></a></li>
+      <li><a href="#pavlova-1903"><span class="toc-t">St&nbsp;Petersburg 1903</span></a></li>
+      <li><a href="#karsavina-1910"><span class="toc-t">Paris 1910</span></a></li>
+      <li><a href="#rehearsal"><span class="toc-t">Interviews</span></a></li>
     </ol>
   </nav>
 </main>
 <section class="ev" aria-label="The Giselles">
   <ol class="ev-steps">
     <li class="ev-step" id="intro"><div class="ev-pin">
-      <div class="ev-head dot-in"><p class="ev-lead">Selected dancers who shaped the&nbsp;history of&nbsp;Giselle. <a href="#rehearsal">Read interviews with today’s dancers →</a> · <a href="lineage.html">Who taught whom? →</a></p></div>
+      <div class="ev-head"><p class="ev-lead">Selected dancers who shaped the&nbsp;history of&nbsp;Giselle.</p><p class="gz-links"><a href="#rehearsal">Read interviews with today’s dancers</a> <a href="lineage.html">Who taught whom?</a></p></div>
       <div class="gz-fig" aria-hidden="true"></div>
     </div></li>
+    <li class="gz-steady" aria-hidden="true"><p>Carlotta Grisi</p></li>
     <li class="ev-step" id="grisi-1841"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>Carlotta Grisi, 1841</h2><p class="ev-lead">28&nbsp;June 1841 · Paris Opéra (Salle Le&nbsp;Peletier), Paris</p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Grisi created the&nbsp;title role, with Lucien Petipa as&nbsp;Albrecht, in&nbsp;the&nbsp;ballet officially credited to&nbsp;Jean Coralli, with Giselle’s own dances widely attributed by&nbsp;later historians to&nbsp;Jules Perrot.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div><div class="b101-i dot-in"><figure class="ev-fig"><img src="archive/clean/1841-grisi-petipa-pas-des-vendanges-nypl-5243494.webp" width="941" height="1200" alt="A lithograph of a woman in a long light skirt and a man in a dark jacket dancing together, above the printed title of a pas des vendanges from Giselle." loading="lazy" decoding="async"><figcaption>Carlotta Grisi and&nbsp;Petipa in&nbsp;the&nbsp;pas des&nbsp;vendanges from <i>Giselle</i>: the&nbsp;title page of&nbsp;a&nbsp;music edition, lithograph by&nbsp;Victor Coindre, published in&nbsp;Paris by&nbsp;J.&nbsp;Messonnier, 1840 to&nbsp;1849 (date questionable). <a href="sources.html#src-nypl-giselles-vendanges">Credit: The&nbsp;New&nbsp;York Public Library, image 5243494. Public domain (published 1840s; faithful&nbsp;scan)</a></figcaption></figure></div>
-    </div></div>
+      <div class="ev-head"><h2><span class="gz-who">Carlotta Grisi, </span><span class="gz-when">1841</span></h2><p class="ev-lead">28&nbsp;June 1841 · Paris Opéra (Salle Le&nbsp;Peletier), Paris</p></div>
+      <figure class="ev-fig"><div class="gz-frame"><img src="archive/clean/1841-grisi-petipa-pas-des-vendanges-nypl-5243494.webp" width="941" height="1200" alt="A lithograph of a woman in a long light skirt and a man in a dark jacket dancing together, above the printed title of a pas des vendanges from Giselle." loading="lazy" decoding="async"></div><figcaption>Carlotta Grisi and&nbsp;Petipa in&nbsp;the&nbsp;pas des&nbsp;vendanges from <i>Giselle</i>: the&nbsp;title page of&nbsp;a&nbsp;music edition, lithograph by&nbsp;Victor Coindre, published in&nbsp;Paris by&nbsp;J.&nbsp;Messonnier, 1840 to&nbsp;1849 (date questionable). <a href="sources.html#src-nypl-giselles-vendanges">Credit: The&nbsp;New&nbsp;York Public Library, image 5243494. Public domain (published 1840s; faithful&nbsp;scan)</a></figcaption></figure>
+      <details class="more-in"><summary>About this performance</summary><div class="more-body"><p>Grisi created the&nbsp;title role, with Lucien Petipa as&nbsp;Albrecht, in&nbsp;the&nbsp;ballet officially credited to&nbsp;Jean Coralli, with Giselle’s own dances widely attributed by&nbsp;later historians to&nbsp;Jules Perrot.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div></details>
     </div></li>
     <li class="ev-step" id="grisi-1842"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>Carlotta Grisi, 1842</h2><p class="ev-lead">12&nbsp;March 1842 · Her Majesty’s Theatre, London</p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Grisi danced the&nbsp;first London Giselle, in&nbsp;a&nbsp;production staged by&nbsp;the&nbsp;ballet master Deshayes with Perrot. Macaulay et&nbsp;al. add that Perrot danced Albrecht.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div><div class="b101-i dot-in"><figure class="ev-fig"><img src="archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp" width="854" height="1200" alt="An engraved full-length portrait of Carlotta Grisi in the costume of Giselle, standing in a three-quarter pose with a wreath in her hair." loading="lazy" decoding="async"><figcaption>Carlotta Grisi as&nbsp;Giselle, drawn by&nbsp;Alfred Edward Chalon, engraved by&nbsp;John Henry Robinson, published by&nbsp;Soulié, Paris, 1844 to&nbsp;1845 (date questionable). <a href="sources.html#src-nypl-giselles-chalon">Credit: The&nbsp;New&nbsp;York Public Library, image 5243493. Public domain (published 1840s; faithful&nbsp;scan)</a></figcaption></figure></div>
-    </div></div>
+      <div class="ev-head"><h2><span class="gz-who">Carlotta Grisi, </span><span class="gz-when">1842</span></h2><p class="ev-lead">12&nbsp;March 1842 · Her Majesty’s Theatre, London</p></div>
+      <figure class="ev-fig"><div class="gz-frame"><img src="archive/clean/1844-grisi-la-giselle-nypl-b12149132.webp" width="854" height="1200" alt="An engraved full-length portrait of Carlotta Grisi in the costume of Giselle, standing in a three-quarter pose with a wreath in her hair." loading="lazy" decoding="async"></div><figcaption>Carlotta Grisi as&nbsp;Giselle, drawn by&nbsp;Alfred Edward Chalon, engraved by&nbsp;John Henry Robinson, published by&nbsp;Soulié, Paris, 1844 to&nbsp;1845 (date questionable). <a href="sources.html#src-nypl-giselles-chalon">Credit: The&nbsp;New&nbsp;York Public Library, image 5243493. Public domain (published 1840s; faithful&nbsp;scan)</a></figcaption></figure>
+      <details class="more-in"><summary>About this performance</summary><div class="more-body"><p>Grisi danced the&nbsp;first London Giselle, in&nbsp;a&nbsp;production staged by&nbsp;the&nbsp;ballet master Deshayes with Perrot. Macaulay et&nbsp;al. add that Perrot danced Albrecht.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div></details>
     </div></li>
     <li class="ev-step" id="pavlova-1903"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>Anna Pavlova, 1903</h2><p class="ev-lead">13&nbsp;May 1903 (30&nbsp;April, Old Style) · Mariinsky Theatre, St&nbsp;Petersburg</p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Pavlova made her debut as&nbsp;Giselle in&nbsp;Marius Petipa’s last revival; the&nbsp;Marius Petipa Society records that Petipa coached her himself.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div><div class="b101-i dot-in"><figure class="ev-fig"><img src="archive/clean/1916-pavlova-orfeo-genthe-nypl-58209592.webp" width="904" height="1200" alt="A dark, blurred photograph of a dancer in a light costume, one leg raised and one arm stretched out." loading="lazy" decoding="async"><figcaption>Anna Pavlova, probably in&nbsp;<i>Orfeo</i>, photographed by&nbsp;Arnold Genthe about 1916. A later picture of&nbsp;the dancer, not&nbsp;from <i>Giselle</i>. <a href="sources.html#src-nypl-giselles-pavlova">Credit: The&nbsp;New&nbsp;York Public Library, image 58209592. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026)</a></figcaption></figure></div>
-    </div></div>
+      <div class="ev-head"><h2>Anna Pavlova, 1903</h2><p class="ev-lead">13&nbsp;May 1903 (30&nbsp;April, Old Style) · Mariinsky Theatre, St&nbsp;Petersburg</p></div>
+      <figure class="ev-fig"><div class="gz-frame"><img src="archive/clean/1916-pavlova-orfeo-genthe-nypl-58209592.webp" width="904" height="1200" alt="A dark, blurred photograph of a dancer in a light costume, one leg raised and one arm stretched out." loading="lazy" decoding="async"></div><figcaption>Anna Pavlova, probably in&nbsp;<i>Orfeo</i>, photographed by&nbsp;Arnold Genthe about 1916. A later picture of&nbsp;the dancer, not&nbsp;from <i>Giselle</i>. <a href="sources.html#src-nypl-giselles-pavlova">Credit: The&nbsp;New&nbsp;York Public Library, image 58209592. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026)</a></figcaption></figure>
+      <details class="more-in"><summary>About this performance</summary><div class="more-body"><p>Pavlova made her debut as&nbsp;Giselle in&nbsp;Marius Petipa’s last revival; the&nbsp;Marius Petipa Society records that Petipa coached her himself.</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div></details>
     </div></li>
     <li class="ev-step" id="karsavina-1910"><div class="ev-pin">
-      <div class="ev-head dot-in"><h2>Tamara Karsavina, 1910</h2><p class="ev-lead">17&nbsp;June 1910 (Marius Petipa Society) or 18&nbsp;June 1910 (Macaulay et&nbsp;al.) · Théâtre National de&nbsp;l’Opéra, Paris</p></div>
-      <div class="ev-track"><div class="ev-row"><div class="b101-i dot-in"><p>Karsavina danced Giselle with Vaslav Nijinsky as&nbsp;Albrecht in&nbsp;Diaghilev’s Ballets Russes production, with choreographic revisions by&nbsp;Mikhail Fokine (attributed to&nbsp;him in&nbsp;Macaulay et&nbsp;al.).</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div><div class="b101-i dot-in"><figure class="ev-fig"><img src="archive/clean/1911-karsavina-firebird-underwood-nypl-1821156.webp" width="650" height="760" alt="A sepia portrait of a dancer in a feathered headdress and a spotted costume, her face turned to the side and one hand raised to her neck." loading="lazy" decoding="async"><figcaption>Tamara Karsavina in&nbsp;<i>The Firebird</i>, photographed by&nbsp;Underwood &amp; Underwood about 1911. A&nbsp;picture of&nbsp;the&nbsp;dancer, not&nbsp;from <i>Giselle</i>. <a href="sources.html#src-nypl-giselles-firebird">Credit: The&nbsp;New&nbsp;York Public Library, image 1821156. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026)</a></figcaption></figure></div>
-    </div></div>
+      <div class="ev-head"><h2>Tamara Karsavina, 1910</h2><p class="ev-lead">17&nbsp;June 1910 (Marius Petipa Society) or 18&nbsp;June 1910 (Macaulay et&nbsp;al.) · Théâtre National de&nbsp;l’Opéra, Paris</p></div>
+      <figure class="ev-fig"><div class="gz-frame"><img src="archive/clean/1911-karsavina-firebird-underwood-nypl-1821156.webp" width="650" height="760" alt="A sepia portrait of a dancer in a feathered headdress and a spotted costume, her face turned to the side and one hand raised to her neck." loading="lazy" decoding="async"></div><figcaption>Tamara Karsavina in&nbsp;<i>The Firebird</i>, photographed by&nbsp;Underwood &amp; Underwood about 1911. A&nbsp;picture of&nbsp;the&nbsp;dancer, not&nbsp;from <i>Giselle</i>. <a href="sources.html#src-nypl-giselles-firebird">Credit: The&nbsp;New&nbsp;York Public Library, image 1821156. NYPL believes it is&nbsp;in&nbsp;the&nbsp;public domain (record checked 1&nbsp;December 2026)</a></figcaption></figure>
+      <details class="more-in"><summary>About this performance</summary><div class="more-body"><p>Karsavina danced Giselle with Vaslav Nijinsky as&nbsp;Albrecht in&nbsp;Diaghilev’s Ballets Russes production, with choreographic revisions by&nbsp;Mikhail Fokine (attributed to&nbsp;him in&nbsp;Macaulay et&nbsp;al.).</p><p class="b101-src">Sources: <a href="sources.html#src-petipa-giselle">Marius Petipa Society, <em>Giselle</em></a>; <a href="sources.html#src-macaulay-qa">Macaulay et&nbsp;al., 2020</a>.</p></div></details>
     </div></li>
   </ol>
 </section>
@@ -129,7 +123,7 @@
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>27.01.01.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>
@@ -144,11 +138,10 @@
   </div>
 </footer>
 <script type="module" src="js/wings.js"></script>
-<script type="module" src="js/house-end.js"></script>
-<script type="module" src="js/b101.js"></script>
 <script type="module" src="js/eggs.js"></script>
 <script type="module" src="js/giselle-figure.js"></script>
 <script type="module" src="js/study-reader.js"></script>
+<script type="module" src="js/title.js"></script>
 </body>
 </html>
 <!-- Je suis le spectre d'une rose que tu portais hier au bal. (Gautier) -->

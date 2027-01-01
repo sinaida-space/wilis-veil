@@ -1,8 +1,4 @@
-// Variant G, figures: the chapter index on the 12-column night grid. At rest the right side holds the plan of the
-// Salle Le Peletier, drawn and named as on the site's plan page, while the orchestra tunes. A chapter in focus (or a
-// room on the plan) lights its rooms, and the chapter's figure rises out of them in faint points like a genie from a
-// lamp, cut from a print in the chapter's colour; when nothing is in focus it sinks
-// back. The plan lies in an isometric view throughout. Movement leaves a faint trail, after Hofmann's Giselle poster.
+// The index pairs a room on the isometric plan with a print in its own field.
 import { createGuide } from './site-search.js';
 import { CHAPTERS, FIGURES, tintRGB } from './nav-map.js';
 import { createPoints } from './nav-points.js';
@@ -14,7 +10,7 @@ import { createVeil } from './nav-veil.js';
 import { createSfx } from './nav-sfx.js';
 import { menuHistory } from './menu-history.js';
 import { createShellAudio } from './nav-player.js';
-import { loadSound, getSound } from './sound-load.js';
+import { loadSound, getSound, unlockAudio, soundChosen, getAudioContext } from './sound-load.js';
 
 const el = $('#ov'), list = $('.gx-list'), fig = $('.gx-fig'), cv = $('.fg-cv'), nameEl = $('.gx-name'), srcEl = $('.gx-src');
 const sndBtn = $('.gx-sound');
@@ -30,9 +26,6 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 const SCALE = 0.96, PLAN_CAP = ['Salle Le&nbsp;Peletier<span>The Paris Opéra from 1821 to&nbsp;1873, a&nbsp;new drawing after François Debret’s&nbsp;plan</span>', ''];
 // How a print on the stage is made, said beside its credit wherever it shows in points.
 const POINTS = 'Points of&nbsp;light, with depth estimated from the&nbsp;original image.';
-// Where a figure appears: above the model, in the free space at the top right of the picture box.
-// The plan and the chapter list share the lower part of the drawing.
-const figureAt = () => innerWidth < 768 ? [.5, .47, .81] : [.19, .246, Math.min(.445, cv.clientWidth / cv.clientHeight * .357)];
 let here = null, cur = null, shown = null, capTimer = 0, restTimer = 0, goTimer = 0, plan = null, veil = null;
 
 function paint() {
@@ -58,21 +51,14 @@ function cut(f) {
   })());
 }
 
-// The plan's place: the same contain fit as the points, so the drawing and its points lie on each other.
 function placePlan() {
   if (!plan) return;
-  // the names begin under the introduction, with air between (only where they share its column)
-  // and under the tallest chapter title, which stands in the introduction's place while a chapter is open
-  const intro = $('.gx-skip') || $('.gx-intro'), fr = cv.getBoundingClientRect(), ir = intro && intro.offsetParent ? intro.getBoundingClientRect() : null;
-  // (the title stands at the head of the column, where the introduction begins, at 1.45 times its resting size)
-  const main = $('.gx-main'), t = $('.gx-t');
-  const tb = main && t ? main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop) + parseFloat(getComputedStyle(t).fontSize) * 1.45 + 48 : 0;
-  plan.layout(cv.clientWidth, cv.clientHeight, innerWidth >= 768 ? Math.max(ir ? ir.bottom + 56 : 0, tb) - fr.top : 0);
+  plan.layout(fig.clientWidth, fig.clientHeight);
   if (veil && !veil.done()) veil.resample();
 }
 // A turned phone or a resized window lays the drawing out again (once per frame at most).
 let placing = 0;
-new ResizeObserver(() => { cancelAnimationFrame(placing); placing = requestAnimationFrame(placePlan); }).observe(cv);
+new ResizeObserver(() => { cancelAnimationFrame(placing); placing = requestAnimationFrame(placePlan); }).observe(fig);
 function caption(html, src, tint) {
   el.classList.add('cap-out'); clearTimeout(capTimer);
   capTimer = setTimeout(() => { el.style.setProperty('--t', tint ? `var(--tint-${tint})` : 'var(--paper)'); nameEl.innerHTML = html; srcEl.innerHTML = src; el.classList.remove('cap-out'); }, pts ? 600 : 0);
@@ -102,16 +88,15 @@ function setActive(id, open = true) {
   const f = FIGURES[id];
   if (!f) return;   // a page outside the six rooms (Readings, Sources) has no figure
   caption(`${f.name}<span>${c.title}</span>`, `${esc(f.credit)}. ${POINTS}`, c.tint);
-  // The chapter's rooms light up, then the figure rises out of them.
+  // Light the room before revealing its print.
   clearTimeout(goTimer);
-  // the pages under a name open on a click (js/nav-plan.js), never on hover: nothing slides from under the hand
   if (plan && pts) plan.flash(id, c.tint);
   goTimer = setTimeout(() => {
     if (shown !== id) return;
     el.classList.add('figure');
     sfx.rustle(0.8);
     if (pts) cut(f).then(() => {
-      if (shown === id) return pts.show({ ...f, col: tintRGB(c.tint), at: figureAt }, { from: plan ? plan.anchor(id) : null });
+      if (shown === id) return pts.show({ ...f, col: tintRGB(c.tint), at: [.5, .5, .84] }, { from: [.5, .9] });
     }).catch(() => { if (shown === id) rest(); });
     else $('.ci-img').src = f.src;
   }, plan && pts ? 300 : 0);
@@ -207,10 +192,9 @@ for (const sheet of [menu, el]) sheet.addEventListener('keydown', (e) => {
   }
 });
 
-// ---------- Sound: unified shell master audio, 3D corridor behind the wall, and persistent Gramophone player ----------
+// ---------- Sound: the hall before the curtain, one output for the open page, and the persistent Gramophone player ----------
 const volEl = $('.gx-vol');
 const pSnd = document.querySelector('.nv-sound'), pVol = document.querySelector('.nv-vol'), pageFrame = document.querySelector('.nv-page');
-const SILENT_PAGES = /^(walk|theatre|gramophone|text|privacy|wilis|scorebook)\.html$/i;
 let ovRef = null, frameRef = null, soundStarted = false, soundLoading = false;
 
 // visibility:hidden on a frame leaves its animation callbacks running.
@@ -233,18 +217,29 @@ function currentPageName() {
   return s.split('#')[0].split('?')[0].split('/').pop();
 }
 
-function pageIsQuiet() {
-  if (ovRef && ovRef.isOpen) return false;
-  const p = currentPageName();
-  if (SILENT_PAGES.test(p)) return true;
-  try {
-    const m = pageFrame.contentDocument && pageFrame.contentDocument.querySelector('meta[name="wv-ambient"]');
-    if (m && m.content === 'silence' && p !== 'giselles.html' && p !== 'sources.html') return true;
-  } catch (e) { /* unavailable */ }
-  return false;
+// One rule for the whole site: the hall (talk, steps, the orchestra tuning) is heard only while the index is open.
+// A page brings its own sound or none; nothing of the hall goes with it.
+const inHall = () => !!ovRef && ovRef.isOpen;
+
+// The open page plays through this output. It closes when the page leaves, whatever the page itself still does.
+let pageBus = null;
+function closePageOut() {
+  const bus = pageBus; pageBus = null;
+  if (!bus) return;
+  bus.gain.setTargetAtTime(0, bus.context.currentTime, 0.12);
+  setTimeout(() => bus.disconnect(), 800);
 }
+window.__wvPageOut = (ctx, win) => {
+  if (!pageBus || pageBus.win !== win) {
+    closePageOut();
+    pageBus = ctx.createGain(); pageBus.win = win; pageBus.connect(ctx.destination);
+    win.addEventListener('pagehide', closePageOut, { once: true });
+  }
+  return pageBus;
+};
 
 function soundNeedsWake() {
+  if (!inHall()) return false;
   const Snd = getSound();
   if (!Snd) return !soundLoading;
   if (!soundStarted) return true;
@@ -274,40 +269,20 @@ function placeSound() {
   const muted = shellAudio.getMuted(), vol = shellAudio.getSiteVolume(), home = !ovRef || ovRef.isOpen;
   if (shellAudio.setOverlayOpen) shellAudio.setOverlayOpen(home);
   dispatchMaster(vol, muted, home);
-  if (muted) {
+  if (muted || !inHall()) {
     stopHall();
-    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
-    return;
-  }
-  if (home) {
-    ensureShellSound();
-    if (typeof Sound !== 'undefined' && soundStarted) {
-      Sound.setScene('plan');
-      Sound.wall(false);
-      Sound.volume(vol);
-      Sound.mute(false);
-    }
-    hallVolume(vol);
-    startHall();
-    return;
-  }
-  stopHall();
-  if (currentPageName() === 'privacy.html') {
-    if (shellAudio.player.isPlaying()) shellAudio.player.pause();
-    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
-    return;
-  }
-  if (shellAudio.player.isPlaying() || pageIsQuiet()) {
-    if (soundStarted && typeof Sound !== 'undefined') { Sound.mute(true); Sound.wall(false); }
+    if (soundStarted && typeof Sound !== 'undefined') Sound.mute(true);
+    if (!home && currentPageName() === 'privacy.html' && shellAudio.player.isPlaying()) shellAudio.player.pause();
     return;
   }
   ensureShellSound();
   if (typeof Sound !== 'undefined' && soundStarted) {
     Sound.setScene('plan');
+    Sound.volume(vol);
     Sound.mute(false);
-    Sound.wall(true);
-    Sound.volume(vol * 0.35);
   }
+  hallVolume(vol);
+  startHall();
 }
 
 function showSoundUI() {
@@ -355,17 +330,27 @@ shellAudio = createShellAudio({
 });
 
 if (deckBtn) deckBtn.addEventListener('click', () => {
+  soundChosen();
   const st = shellAudio.player.getState();
   if (!st.active) shellAudio.player.drop(0);
   else shellAudio.player.toggle();
 });
 
 for (const b of [sndBtn, pSnd]) {
-  if (b) b.addEventListener('click', () => shellAudio.setMuted(!shellAudio.getMuted()));
+  if (b) b.addEventListener('click', () => {
+    const turningOn = shellAudio.getMuted();
+    if (turningOn) soundChosen();
+    // A phone has no volume line here: turned on by hand, the sound leaves the quiet start behind.
+    if (turningOn && shellAudio.getSiteVolume() < 0.35 && !(pVol?.getClientRects().length || volEl?.getClientRects().length)) shellAudio.setSiteVolume(0.35);
+    if (window.WVGate && window.WVGate.pending()) window.WVGate.answer(turningOn ? 'on' : 'off');
+    shellAudio.setMuted(!turningOn);
+  });
 }
 for (const s of [volEl, pVol]) {
   if (s) s.addEventListener('input', () => {
     const v = s.value / 100;
+    if (v > 0) soundChosen();
+    if (window.WVGate && window.WVGate.pending()) window.WVGate.answer(v > 0 ? 'on' : 'off');
     shellAudio.setSiteVolume(v);
     if (v > 0 && shellAudio.getMuted()) shellAudio.setMuted(false);
   });
@@ -373,11 +358,13 @@ for (const s of [volEl, pVol]) {
 showSoundUI();
 
 ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, () => {
-  if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
+  if (!shellAudio.getMuted() && soundNeedsWake()) { unlockAudio(); placeSound(); }
 }, { passive: true }));
 
-// The entry screen (js/gate.js): its Enter is the tap that lets the orchestra start tuning.
+// The entry screen or direct-link notice (js/gate.js): turning sound on lets the orchestra start tuning.
 addEventListener('wv-enter', (e) => {
+  if (e.detail && e.detail.sound === 'on') (e.detail.vol <= 0.1 ? unlockAudio : soundChosen)();
+  if (typeof e.detail.vol === 'number') shellAudio.setSiteVolume(e.detail.vol);
   shellAudio.setMuted(e.detail.sound !== 'on');
 });
 
@@ -387,9 +374,17 @@ addEventListener('storage', (e) => {
 });
 
 const guide = createGuide({ pageFrame, go: h => frame.go(h), onPlan: () => ov.isOpen, menu });
+let firstPage = null;
 const { ov, frame } = setup({
   onClose: () => { syncCover(); placeSound(); },
-  onPage: (w, path) => { here = w; paint(); guide.visit(w, path); },
+  onPage: (w, path) => {
+    const file = (path || '').match(/^[^#?]+\.html/)?.[0];   // the empty frame loads too, before any page
+    if (!firstPage && file) firstPage = file;
+    else if (firstPage && file && file !== firstPage && window.WVGate && window.WVGate.pending()) {
+      window.WVGate.answer(shellAudio.getMuted() ? 'off' : 'on');
+    }
+    here = w; paint(); guide.visit(w, path);
+  },
   // the chapter prints load once the plan and its names are up, not alongside them
   onOpen: () => {
     syncCover(); placeSound();
@@ -399,6 +394,18 @@ const { ov, frame } = setup({
   },
 });
 ovRef = ov; frameRef = frame; placeSound();
+// The pages answer the hand as the index does: a string under every link or button, tulle when a note opens or folds.
+// Rooms where the visitor plays music keep their silence.
+function pageSounds(d, path) {
+  if (/(gramophone|pit|scorebook)\.html$/.test(path)) return;
+  const quiet = () => shellAudio.player?.isPlaying?.();
+  d.addEventListener('pointerover', (e) => {
+    const a = e.pointerType === 'mouse' && e.target.closest?.('a[href], button, summary');
+    if (!a || quiet() || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    sfx.pluck([...(a.parentElement?.parentElement?.querySelectorAll('a[href], button, summary') || [])].indexOf(a), 0.5);
+  }, { passive: true });
+  d.addEventListener('toggle', (e) => { if (e.target.matches?.('details') && !quiet()) sfx.rustle(e.target.open ? 0.9 : 0.5, 1.2); }, true);
+}
 // Print the open chapter through its own window; leave home, menu and dialogs to the browser default.
 function printChapter(e) {
   if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.shiftKey) return;
@@ -412,33 +419,30 @@ function printChapter(e) {
 }
 document.addEventListener('keydown', printChapter);
 pageFrame.addEventListener('load', () => {
-  try { pageFrame.contentDocument?.addEventListener('keydown', printChapter); }
+  try {
+    pageFrame.contentDocument?.addEventListener('keydown', printChapter);
+    // a first click or key on the page itself, before the notice is answered
+    const d = pageFrame.contentDocument;
+    if (d) pageSounds(d, pageFrame.contentWindow.location.pathname);
+    for (const ev of ['click', 'keydown']) pageFrame.contentDocument?.addEventListener(ev, (e) => window.WVGate?.touched?.(e), true);
+  }
   catch (e) { /* frame unavailable */ }
 });
 pageFrame.addEventListener('load', () => {
   syncCover();
   forwardTierToFrame(window.WV_SYS?.getTier() || root.dataset.tier || 'full');
-  placeSound();   // the page just opened may keep to its own quiet
+  placeSound();
 });
-// The page's scroll walks the corridor: any scroller in the page that holds most of its length.
 pageFrame.addEventListener('load', () => {
   let d = null; try { d = pageFrame.contentDocument; } catch (e) { return; }
   if (!d) return;
-  let raf = 0;
   ['pointerdown', 'keydown'].forEach((ev) => d.addEventListener(ev, () => {
-    if (!shellAudio.getMuted() && soundNeedsWake()) placeSound();
+    if (!shellAudio.getMuted() && getAudioContext()?.state !== 'running') unlockAudio();
   }, { passive: true }));
-  d.addEventListener('scroll', (e) => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const t = e.target === d ? d.scrollingElement : e.target;
-      const max = t ? t.scrollHeight - t.clientHeight : 0;
-      if (!t || max <= 0 || (t !== d.scrollingElement && t.scrollHeight < t.clientHeight * 1.5)) return;
-      if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(t.scrollTop / max);
-    });
-  }, { capture: true, passive: true });
-  if (typeof Sound !== 'undefined' && Sound.wallPos) Sound.wallPos(0);
+  d.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (window.WVGate && typeof window.WVGate.onEscape === 'function') window.WVGate.onEscape(e, d);
+  });
 });
 showSoundUI();
 // A room on the plan lights itself and its chapter's other rooms, and names the chapter in the list; the plan stays.
@@ -448,7 +452,7 @@ function roomOn(ch) { clearTimeout(hoverTimer); clearTimeout(restTimer); hoverTi
 // A shared chapter link can stay in the frame for the whole visit without opening the plan.
 async function startPlan() {
   planStarted = true;
-  pts = createPoints(cv, { depth: 0.85, gain: .32, size: .93, scale: SCALE, points: 308, pointsLight: 197, yaw: 0.22, dur: 1350, trail: .33, active: () => ov.isOpen });
+  pts = createPoints(cv, { depth: 0.85, gain: .5, size: .93, scale: SCALE, points: 308, pointsLight: 197, yaw: 0.22, dur: 1350, trail: .33, active: () => ov.isOpen });
   if (!pts) { cv.hidden = true; $('.ci-img').hidden = false; }
   plan = await createPlan(fig, { onRoom: roomOn, subs: Object.fromEntries(CHAPTERS.map((c) => [c.id, c.items])) });
   el.classList.add('plan-menu'); placePlan();

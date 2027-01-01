@@ -49,10 +49,10 @@ test('the hall opens the illustrated rooms and the complete Auditorium atlas', a
   await page.goto('walk.html#rue');
   await expect(page.locator('#pel-rue .pel-sp')).toContainText('temporary house');
   await page.locator('#pel-rue .pel-back').click();
-  await page.locator('.pel-directory').selectOption('pit');
+  await page.locator('.pel-rooms [data-room=pit]').click();
   await expect(page.locator('#pel-pit .pel-sp')).toContainText('Adolphe Adam');
   await page.locator('#pel-pit .pel-back').click();
-  await page.locator('.pel-directory').selectOption('auditorium');
+  await page.locator('.pel-rooms [data-room=auditorium]').click();
   await expect(page).toHaveURL(/auditorium\.html$/);
   await expect(page.locator('#aud-hall')).toContainText('A hall built for looking');
   const count = await page.evaluate(async () => (await import('./js/atlas.js')).THEATRES.length);
@@ -78,7 +78,7 @@ test('a version card opens, steps and closes', async ({ page }) => {
 });
 
 test('theatre steps through scenes and keeps the scene on reload', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(process.env.CI ? 180_000 : 60_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await expect(page.locator('html')).toHaveClass(/\bready\b/);
@@ -89,6 +89,29 @@ test('theatre steps through scenes and keeps the scene on reload', async ({ page
   await expect(page).toHaveURL(/#scene-2$/);
   await page.locator('#prev').click();
   await expect(page).toHaveURL(/#scene-1$/);
+  expect(problems).toEqual([]);
+});
+
+test('every scene shows the way on from its first frame to its end', async ({ page }) => {
+  test.setTimeout(process.env.CI ? 240_000 : 90_000);
+  const problems = watch(page);
+  await page.goto('theatre.html#scene-7');
+  await expect(page.locator('html')).toHaveClass(/\bready\b/);
+  for (const [next, hash] of [['Act II. The grave', 8], ['Myrtha and the Wilis', 9], ['Albrecht’s entrance', 10], ['Dawn and the ending', 11]]) {
+    await expect(page.locator('#next')).toBeInViewport();
+    await expect(page.locator('#next')).toHaveText('Next: ' + next);
+    await page.locator('#next').click();
+    await expect(page).toHaveURL(new RegExp('#scene-' + hash + '$'));
+    await expect(page.locator('#place')).toContainText(`scene ${hash} of 11`);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
+  await page.locator('.wv-next').scrollIntoViewIfNeeded();
+  await expect(page.locator('.wv-on')).toContainText('One gesture, two centuries');
+  await expect(page.locator('#th-nav')).toBeHidden();
+  await page.locator('.wv-prev').click();
+  await expect(page).toHaveURL(/#scene-10$/);
+  await page.goBack();
+  await expect(page.locator('#place')).toContainText('scene 11 of 11');
   expect(problems).toEqual([]);
 });
 
@@ -330,7 +353,7 @@ test('a passage stays readable in a narrow pane and after resizing', async ({pag
   await page.goto('versions.html#khan-price');
   const controls = page.locator('article[aria-labelledby=khan] .study-controls');
   await expect(controls.locator('.study-picker')).toBeVisible();
-  const select = controls.getByRole('combobox', { name: /Passages in Akram Khan/ });
+  const select = controls.locator('select');   // hidden beside the contents on a wide page
   await select.selectOption('#khan-savar');
   await expect(page.locator('#khan-savar')).toBeInViewport();
   await expect(controls).toBeInViewport();
@@ -339,7 +362,7 @@ test('a passage stays readable in a narrow pane and after resizing', async ({pag
   await expect(controls.locator('.study-picker')).toBeHidden();
   await expect(select).toHaveValue('#khan-savar');
   await expect(page.locator('#khan-savar')).toBeInViewport();
-  await controls.locator('button').last().click();
+  await page.locator('.study-toc a[href="#khan-dress"]').click();
   await expect(page.locator('#khan-dress')).toBeInViewport();
   await page.setViewportSize({ width: 296, height: 680 });
   await expect(controls.locator('.study-picker')).toBeVisible();
@@ -347,24 +370,21 @@ test('a passage stays readable in a narrow pane and after resizing', async ({pag
   await expect(page.locator('#khan-dress')).toBeInViewport();
 });
 
-test('the study track follows scroll, direct links and reduced motion', async ({ page }) => {
+test('a long study reads downwards and its contents follow', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('versions.html#khan-hilarion');
   const strip = page.locator('.study-track').first();
-  await expect(strip).toHaveClass(/sweep/);
   const passage = page.locator('#khan-hilarion');
   await expect(passage).toBeInViewport();
-  const x = await passage.evaluate(el => el.getBoundingClientRect().left);
+  const at = () => passage.evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top]; });
+  const [x, y] = await at();
   await page.evaluate(() => scrollBy(0, 100));
-  await expect.poll(() => passage.evaluate(el => el.getBoundingClientRect().left)).toBeLessThan(x - 80);
-  await strip.locator('.study-controls button').last().click();
+  await expect.poll(async () => (await at())[1]).toBeLessThan(y - 80);
+  expect(Math.abs((await at())[0] - x)).toBeLessThanOrEqual(1);
+  await strip.locator('.study-toc a[href="#khan-touch"]').click();
   await expect(page.locator('#khan-touch')).toBeInViewport();
   await expect(page).toHaveURL(/#khan-touch$/);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(strip).not.toHaveClass(/sweep/);
-  await page.goto('versions.html#khan-stitches');
-  await expect(page.locator('#khan-stitches')).toBeInViewport();
+  await expect(strip.locator('.study-toc a[href="#khan-touch"]')).toHaveAttribute('aria-current', 'location');
 });
 
 test('through-the-veil, giselles and gramophone render and respond cleanly', async ({ page }) => {
@@ -398,7 +418,7 @@ const VIEWPORTS = [[320, 568], [375, 667], [390, 844], [768, 1024], [844, 390], 
 for (const [w, h] of VIEWPORTS) {
   test(`zero overflow and clean layout at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'viewports are set explicitly here');
-    test.setTimeout(180_000);
+    test.setTimeout(process.env.CI ? 540_000 : 180_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));
     const problems = watch(page);
@@ -421,7 +441,7 @@ const SIZES = [[375, 667], [1280, 600], [1440, 900]];
 for (const [w, h] of SIZES) {
   test(`no text overlaps across scroll at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
-    test.setTimeout(300_000);
+    test.setTimeout(process.env.CI ? 1_800_000 : 300_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));   // the veil has its own test
     const found = [];
@@ -431,7 +451,7 @@ for (const [w, h] of SIZES) {
       const H = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(H, 12000); y += Math.round(h * 0.8)) {
         await page.evaluate((v) => scrollTo(0, v), y);
-        await page.waitForTimeout(120);
+        await page.waitForTimeout(file.startsWith('scorebook') ? 900 : 120);   // the sleeve takes 0.7 s to turn over
         found.push(...(await page.evaluate(overlaps)).map((o) => `${file} @${y}: ${o}`));
       }
     }

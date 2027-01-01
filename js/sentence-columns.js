@@ -86,4 +86,25 @@ export function sentenceColumns(blocks) {
   later();
 }
 
+// On From the other side (another.html), balance the two-column spreads in Beyond ballet and open any closed
+// disclosure targeted by a URL hash.
+if (typeof document !== 'undefined' && document.body && document.body.classList.contains('rd-page')) {
+  const blocks = [...document.querySelectorAll('.bbp-text')];
+  if (blocks.length) sentenceColumns(blocks);
+
+  const openTarget = () => {
+    const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    let opened = false;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      if (p.tagName === 'DETAILS' && !p.open) { p.open = true; opened = true; }
+    }
+    if (opened) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  };
+  openTarget();
+  addEventListener('hashchange', openTarget);
+}
+
 // Je suis le spectre d'une rose que tu portais hier au bal. (Gautier)

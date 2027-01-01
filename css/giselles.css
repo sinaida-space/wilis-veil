@@ -1,20 +1,370 @@
-/* The Giselles: the intro sits closer under the title and the contents, and below it a figure in points
-   (js/giselle-figure.js) that the wind blows away once the reader starts to scroll. The contents slide into their rail as
-   the page scrolls (js/b101.js, timed by where the steps start): the head is just tall enough that the title has left
-   before the contents cross it, and the intro sits just low enough that the contents are in the rail before it arrives. */
-body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 14 + 2.6 * clamp(44px, 6.2vw, 104px)); }
-/* The intro scrolls as it is (no pin). */
-#intro .ev-pin { position: static; padding-top: calc(var(--bl) * 9); }
-/* The figure's box is reserved before the canvas mounts and stays, empty, after the gust: nothing below it moves.
-   On a wide screen it takes the intro column and the free field to its right, capped so it fits a short window. */
-.gz-fig { position: relative; flex: none; width: min(100% - var(--gutter), 72svh * 1456 / 816); aspect-ratio: 1456 / 816; pointer-events: none; }
-.gz-fig canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-@media (max-width: 860px), (orientation: portrait) {
-  /* The contents start under the title here: the intro clears the title and the four lines of the contents. */
-  body.doc:has(.gz-fig), body.doc:has(.gz-fig) .ev { overflow-x: clip; }
-  body.doc:has(.gz-fig) .ev-main { height: calc(var(--bl) * 12); }
-  #intro .ev-pin { padding-top: calc(clamp(40px, 11vw, 72px) * 0.92 + var(--bl) * 18); }
-  .gz-fig { width: min(100%, calc(100% + var(--L, 0px))); margin-left: calc(-1 * var(--L, 0px)); }
+/* The Giselles: wholly dark Pair compositions on the 12-column grid (24px gutter, 24px baseline, --edge margins).
+   Carlotta Grisi stays steady above her 1841 Paris and 1842 London plates aligned on one lower edge; Pavlova and
+   Karsavina follow as a second pair. Longer notes fold into native disclosures; portraits and credits stay visible. */
+body.doc:has(.gz-fig) {
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Opening header on the 12-column grid; neutralises shared poster.css rail pinning for this page only. */
+html body.doc:has(.gz-fig) > .ev-main {
+  height: auto !important;
+  min-height: 0 !important;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: 24px;
+  align-items: end;
+  padding: 72px var(--edge) 48px;
+}
+body.doc:has(.gz-fig) .ev-h1 {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  padding: 0 !important;
+  grid-column: 1 / 8;
+  font-size: clamp(48px, 7.5vw, 120px);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  font-weight: 900;
+}
+body.doc:has(.gz-fig) .b101-toc,
+body.doc:has(.gz-fig) .b101-toc.rail,
+body.doc:has(.gz-fig) .b101-toc.off {
+  --t: 0 !important;
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  padding: 0 !important;
+  grid-column: 8 / 13;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  font-size: 18px;
+  line-height: 24px;
+}
+body.doc:has(.gz-fig) .b101-toc.rail::before { content: none; }
+body.doc:has(.gz-fig) .b101-toc.rail li:not(.on) { display: list-item; }
+body.doc:has(.gz-fig) .b101-toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+body.doc:has(.gz-fig) .b101-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--silver);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transform: none !important;
+}
+body.doc:has(.gz-fig) .b101-toc a:is(:hover, :focus-visible),
+body.doc:has(.gz-fig) .b101-toc li.on a {
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+body.doc:has(.gz-fig) .b101-toc .toc-n { display: none; }
+body.doc:has(.gz-fig) .b101-toc.rail .toc-t { white-space: normal; overflow: visible; }
+
+/* The gallery on the 12-column grid. */
+body.doc:has(.gz-fig) .ev {
+  padding: 0 var(--edge) 96px;
+}
+body.doc:has(.gz-fig) .ev-steps {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: var(--air-section);
+  margin: 0 !important;
+  padding: 0;
+}
+body.doc:has(.gz-fig) .ev-step {
+  height: auto !important;
+  margin-bottom: 0 !important;
+  scroll-margin-top: calc(var(--wv-top-h, 52px) + 72px);
+}
+body.doc:has(.gz-fig) .ev-pin {
+  position: static !important;
+  top: auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--air-step);
+  padding: 0 !important;
+  background: none;
+}
+
+/* Intro: lead and links beside the breathing particle figure. */
+body.doc:has(.gz-fig) #intro { grid-column: 1 / -1; }
+body.doc:has(.gz-fig) #intro .ev-pin {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: 24px;
+  align-items: end;
+}
+body.doc:has(.gz-fig) #intro .ev-head {
+  grid-column: 1 / 6;
+  width: auto;
+  max-width: none;
+  padding-bottom: 24px;
+}
+body.doc:has(.gz-fig) #intro .ev-lead {
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 32px;
+  font-weight: 500;
+  color: var(--paper);
+  margin: 0 0 var(--air-step);
+}
+.gz-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin: 0;
+}
+.gz-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--moon-text);
+  text-underline-offset: 4px;
+}
+.gz-links a:is(:hover, :focus-visible) { color: #fff; }
+
+.gz-fig {
+  grid-column: 6 / 13;
+  position: relative;
+  width: 100%;
+  max-height: 62svh;
+  aspect-ratio: 1456 / 816;
+  pointer-events: none;
+}
+.gz-fig canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* One name above the Carlotta Grisi pair on desktop. */
+.gz-steady {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 24px 0 calc(var(--air-step) - var(--air-section));
+  padding: 12px 0 16px;
+  pointer-events: none;
+}
+.doc .gz-steady p {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--paper);
+  max-width: none;
+}
+
+/* Pair layout: 1841 / 1842 Grisi (cols 1-6 and 7-12), then Pavlova / Karsavina (cols 1-6 and 7-12). */
+body.doc:has(.gz-fig) #grisi-1841,
+body.doc:has(.gz-fig) #pavlova-1903 { grid-column: 1 / 7; }
+body.doc:has(.gz-fig) #grisi-1842,
+body.doc:has(.gz-fig) #karsavina-1910 { grid-column: 7 / 13; }
+
+body.doc:has(.gz-fig) .ev-head { width: auto; max-width: none; }
+body.doc:has(.gz-fig) #grisi-1841 .ev-head,
+body.doc:has(.gz-fig) #grisi-1842 .ev-head { min-height: 96px; }
+body.doc:has(.gz-fig) #pavlova-1903 .ev-head,
+body.doc:has(.gz-fig) #karsavina-1910 .ev-head { min-height: 120px; }
+
+body.doc:has(.gz-fig) .ev-head h2 {
+  margin: 0 0 24px;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--paper);
+}
+body.doc:has(.gz-fig) #grisi-1841 .gz-who,
+body.doc:has(.gz-fig) #grisi-1842 .gz-who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body.doc:has(.gz-fig) #grisi-1841 h2,
+body.doc:has(.gz-fig) #grisi-1842 h2 {
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 36px;
+  color: var(--silver);
+}
+body.doc:has(.gz-fig) .ev-step:not(#intro) .ev-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 450;
+  color: var(--silver);
+  max-width: 44ch;
+}
+
+/* Portraits aligned on one shared lower edge within each Pair row. */
+body.doc:has(.gz-fig) .ev-fig {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 24px;
+}
+.gz-frame {
+  grid-column: 1 / 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  height: clamp(320px, 50svh, 480px);
+}
+body.doc:has(.gz-fig) .ev-fig img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: none;
+}
+body.doc:has(.gz-fig) .ev-fig figcaption {
+  margin: 0;
+  grid-column: 1 / 4;
+  max-width: none;
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--silver);
+  text-wrap: pretty;
+}
+body.doc:has(.gz-fig) .ev-fig figcaption a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Subtle emphasis shift on the Grisi pair while scrolling (both stay fully legible). */
+body.doc:has(.gz-fig) #grisi-1841,
+body.doc:has(.gz-fig) #grisi-1842 {
+  transition: opacity 0.45s var(--ease-stage);
+}
+body.doc:has(.gz-fig) .gz-quiet { opacity: 0.86; }
+
+/* Native folded disclosures: quiet, typographic, no decorative box or lines. */
+body.doc:has(.gz-fig) .more-in {
+  margin: 0;
+}
+body.doc:has(.gz-fig) .more-in summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--moon-text);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--paper-rgb), 0.38);
+  text-underline-offset: 4px;
+}
+body.doc:has(.gz-fig) .more-in summary::-webkit-details-marker { display: none; }
+body.doc:has(.gz-fig) .more-in summary:is(:hover, :focus-visible),
+body.doc:has(.gz-fig) .more-in[open] summary {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+body.doc:has(.gz-fig) .more-body {
+  padding-top: 12px;
+  display: grid;
+  gap: 16px;
+  max-width: 56ch;
+}
+body.doc:has(.gz-fig) .more-body p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--night-text);
+}
+body.doc:has(.gz-fig) .more-body p.b101-src {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--silver);
+}
+
+/* Tablet portrait (1024x1366, 820x1180): keep Pair side by side above 800px, generous spacing. */
+@media (max-width: 1120px) {
+  body.doc:has(.gz-fig) .ev-fig { grid-template-columns: minmax(0, 1fr); }
+  .gz-frame, body.doc:has(.gz-fig) .ev-fig figcaption { grid-column: 1; }
+  body.doc:has(.gz-fig) .ev-fig figcaption { max-width: 56ch; }
+  html body.doc:has(.gz-fig) > .ev-main { padding-block: 48px 32px; }
+  body.doc:has(.gz-fig) .ev-h1 { grid-column: 1 / -1; }
+  body.doc:has(.gz-fig) .b101-toc,
+  body.doc:has(.gz-fig) .b101-toc.rail,
+  body.doc:has(.gz-fig) .b101-toc.off { grid-column: 1 / -1; }
+  body.doc:has(.gz-fig) #intro .ev-head { grid-column: 1 / -1; padding-bottom: 0; }
+  .gz-fig { grid-column: 1 / -1; max-height: 46svh; }
+  .gz-frame { height: clamp(260px, 38svh, 420px); }
+}
+
+/* Phones and narrow screens: stack vertically, keep Carlotta Grisi name with each plate, >= 24px margins. */
+@media (max-width: 780px) {
+  body.doc:has(.gz-fig) { --gutter: 24px; }
+  html body.doc:has(.gz-fig) > .ev-main { padding: 32px var(--gutter) 24px; }
+  body.doc:has(.gz-fig) .ev { padding: 0 var(--gutter) 72px; }
+  .gz-steady { display: none; }
+  body.doc:has(.gz-fig) #grisi-1841,
+  body.doc:has(.gz-fig) #grisi-1842,
+  body.doc:has(.gz-fig) #pavlova-1903,
+  body.doc:has(.gz-fig) #karsavina-1910 {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+  body.doc:has(.gz-fig) #grisi-1841 .ev-head,
+  body.doc:has(.gz-fig) #grisi-1842 .ev-head,
+  body.doc:has(.gz-fig) #pavlova-1903 .ev-head,
+  body.doc:has(.gz-fig) #karsavina-1910 .ev-head { min-height: 0; }
+  body.doc:has(.gz-fig) #grisi-1841 .gz-who,
+  body.doc:has(.gz-fig) #grisi-1842 .gz-who {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  body.doc:has(.gz-fig) #grisi-1841 h2,
+  body.doc:has(.gz-fig) #grisi-1842 h2 {
+    font-size: 28px;
+    line-height: 32px;
+    color: var(--paper);
+  }
+  .gz-frame { height: auto; }
+  body.doc:has(.gz-fig) .ev-fig img { max-height: 68svh; }
+  body.doc:has(.gz-fig) .more-body p { font-size: 18px; line-height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.doc:has(.gz-fig) #grisi-1841,
+  body.doc:has(.gz-fig) #grisi-1842 { transition: none; opacity: 1; }
+  .gz-steady { position: static; background: none; }
 }
 
 /* Je suis le spectre d'une rose que tu portais hier au bal. Théophile Gautier, "Le Spectre de la rose", 1837. */
+
+/* Tablet: the engraving and its credit share the first five of the pair's six columns. */
+@media (min-width: 781px) and (max-width: 1120px) {
+  body.doc:has(.gz-fig) .ev-fig { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; }
+  .gz-frame, body.doc:has(.gz-fig) .ev-fig figcaption { grid-column: 1 / 6; max-width: none; }
+}

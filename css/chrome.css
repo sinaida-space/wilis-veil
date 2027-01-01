@@ -1,36 +1,40 @@
+@import url("next.css");
 /* Header and footer of the reading pages (text, sources, privacy). One look on all three. */
-:root { --wv-top-h: calc(52px + env(safe-area-inset-top, 0px)); }
+:root { --small: 14px; --gutter: clamp(24px, 6.4vw, 36px); --wv-top-h: calc(52px + env(safe-area-inset-top, 0px)); }
 html.in-shell { --wv-top-h: 0px; }
-.wv-top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; min-height: 52px; padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left)); background: rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.wv-top .wv-home { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 8px 0; }
-.wv-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; max-width: none; }
-.wv-top li { margin: 0; font-size: 14px; line-height: 20px; }
-.wv-top a { color: var(--silver); text-decoration: none; display: inline-block; padding: 10px 0; transition: color 0.2s; }
+.wv-top { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; min-height: 52px; padding: env(safe-area-inset-top) calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left)); background: var(--ink); }
+/* The bar is the colour of its page and melts into it: no strip, no line. */
+.wv-top::after { content: ""; position: absolute; inset: 100% 0 auto; height: 24px; background: linear-gradient(var(--ink), transparent); pointer-events: none; }
+.wv-top .wv-home { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; min-height: 44px; padding: 10px 0; }
+.wv-top ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; max-width: none; }
+.wv-top li { margin: 0; font-size: 14px; line-height: 24px; }
+.wv-top a { color: var(--silver); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; transition: color 0.2s; }
 .wv-top a:hover, .wv-top a:focus-visible { color: var(--paper); }
 .wv-top a[aria-current="page"] { color: var(--paper); box-shadow: inset 0 -1px 0 var(--paper); }
-.wv-top a:focus-visible, .wv-foot a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.wv-top a:focus-visible, .wv-foot a:focus-visible, .wv-lily:focus-visible, .wv-next a:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 
-.wv-foot { margin-top: 128px; padding: 40px calc(var(--gutter) + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(var(--gutter) + env(safe-area-inset-left)); border-top: 1px solid rgba(var(--paper-rgb), 0.18); color: var(--silver); font-size: 14px; line-height: 22px; }
-.wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 24px; max-width: none; }
+.wv-foot { margin-top: 96px; padding: 48px calc(var(--gutter) + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(var(--gutter) + env(safe-area-inset-left)); border-top: 1px solid rgba(var(--paper-rgb), 0.18); color: var(--silver); font-size: 14px; line-height: 24px; }
+.wv-foot-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px 24px; max-width: none; }
 /* Three parts on the twelve columns: the name (1 to 3), the site map in three even columns (4 to 9), contact (10 to 12).
    Between tablet and laptop the map takes its own row; on a phone everything stacks and the map keeps two columns. */
 .wv-foot-grid > div:first-child { grid-column: 1 / 4; }
 .wv-foot-grid > nav { grid-column: 4 / 10; min-width: 0; overflow: hidden; }
 .wv-foot-grid > nav > ul { display: block; columns: 3; column-gap: 24px; }
-.wv-foot-grid > nav > ul > li { padding-bottom: 14px; margin-top: 0 !important; }
+.wv-foot-grid > nav > ul > li { padding-bottom: 24px; margin-top: 0 !important; }
 
 .wv-foot-grid > div:last-child { grid-column: 10 / 13; }
 @media (max-width: 1023px) { .wv-foot-grid > div:first-child { grid-column: 1 / 7; } .wv-foot-grid > div:last-child { grid-column: 7 / 13; } .wv-foot-grid > nav { grid-column: 1 / -1; grid-row: 2; } }
 @media (max-width: 672px) { .wv-foot-grid { grid-template-columns: minmax(0, 1fr); } .wv-foot-grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; } .wv-foot-grid > nav > ul { columns: 2; } }
 @media (max-width: 359px) { .wv-foot-grid > nav > ul { columns: 1; } }
-.wv-foot h2 { margin: 0 0 10px; font-size: 14px; line-height: 22px; font-weight: 700; letter-spacing: 0; color: var(--paper); }
-.wv-foot p, .wv-foot li { margin: 0; font-size: 14px; line-height: 22px; color: inherit; max-width: 36ch; }
+.wv-foot h2 { margin: 0 0 12px; font-size: 14px; line-height: 24px; font-weight: 700; letter-spacing: 0; color: var(--paper); }
+.wv-foot p, .wv-foot li { margin: 0; font-size: 14px; line-height: 24px; color: inherit; max-width: 36ch; }
 .wv-foot ul { list-style: none; margin: 0; padding: 0; }
-.wv-foot a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(var(--paper-rgb), 0.35); text-underline-offset: 3px; display: inline-block; padding: 3px 0; }
+.wv-foot a { color: var(--silver); text-decoration: underline; text-decoration-color: rgba(var(--paper-rgb), 0.35); text-underline-offset: 3px; display: inline-block; padding: 10px 0; line-height: 24px; }
+.wv-foot .wv-map a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; line-height: 24px; }
 .wv-foot a:hover { color: var(--paper); text-decoration-color: var(--paper); }
 .wv-foot .wv-brand { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--paper); text-decoration: none; padding: 0 0 6px; }
 /* The footer lily opens a playlist: drawn larger, with room round it, so it reads as something to press. */
-.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; padding: 0 0 28px; }
+.wv-foot a.wv-brand { display: inline-flex; align-items: baseline; gap: 14px; min-height: 48px; padding: 0 0 24px; }
 /* The name stands as tall as the lily: at 37 px its letters rise about 27 px, the height of the drawn lily. The lily has no
    baseline, so it sits on the name's baseline by its bottom edge, and the tops meet. */
 .wv-foot .wv-brand span { font-size: 37px; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
@@ -38,15 +42,16 @@ html.in-shell { --wv-top-h: 0px; }
 .wv-foot .wv-brand .lily:hover { transform: rotate(-6deg); }
 /* Drawn large, the lily needs a heavier line to stand beside the bold name. */
 .wv-foot .wv-brand .lily .o { stroke-width: 2; } .wv-foot .wv-brand .lily .h { stroke-width: 1; }
-.wv-foot .wv-ver { margin-top: 10px; color: var(--grey); font-size: 12px; }
-.wv-legal { max-width: none; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(var(--paper-rgb), 0.12); color: var(--grey); font-size: 12px; line-height: 18px; }
-.wv-legal p { max-width: 78ch; font-size: 12px; line-height: 18px; }
+.wv-foot .wv-ver { margin-top: 24px; color: var(--grey); font-size: 14px; line-height: 24px; }
+.wv-legal { max-width: none; margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(var(--paper-rgb), 0.12); color: var(--grey); font-size: 14px; line-height: 24px; }
+.wv-legal p { max-width: 78ch; font-size: 14px; line-height: 24px; }
 @media print { .wv-top { display: none; } .wv-foot { color: #000; } }
-@media (max-width: 600px) { .wv-top { position: static; } .wv-top ul { gap: 0 16px; } }
+@media (max-width: 600px) { .wv-top { position: static; } .wv-top ul { gap: 0 24px; } }
 /* D3: the lily beside the wordmark */
 .wv-home, .wv-brand { display: inline-flex; align-items: center; gap: 6px; }
 .lily { width: 18px; height: 23px; flex: none; }
 .lily .o { stroke-width: 1.15; } .lily .h { stroke-width: 0.6; } .lily .a { fill: currentColor; stroke: none; }
+
 
 /* Skip link: hidden until focused (every document page). */
 .skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
@@ -64,8 +69,18 @@ html.in-shell { --wv-top-h: 0px; }
 .doc .mn a { color: var(--pi); text-decoration: none; }
 .doc .mn h2.mn-title { margin: 0 0 0 -0.05em; font-size: clamp(56px, 12vw, 200px); line-height: 0.8; font-weight: 800; letter-spacing: -0.055em; color: var(--pi); }
 .doc .mn-side h3 { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--pi); }
-.doc .mn-nav h3.mn-h { margin: 0; padding: 8px 0 6px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--pi); }
-.doc .mn-nav ul + h3.mn-h { margin-top: 28px; }
+.mn .mn-side h3 { margin: 0; padding: 8px 0 0; font-size: 20px; line-height: 24px; font-weight: 800; letter-spacing: -0.02em; }
+@media (max-width: 767px) { .mn { --g: 24px; } }
+/* A group's name is larger than the pages in it. Wide: the name holds three columns, its pages the six beside it. */
+.mn .mn-nav h3.mn-h { margin: 0; padding: 0 0 12px; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; color: var(--pi); text-wrap: balance; }
+.mn .mn-nav ul + h3.mn-h { margin-top: 48px; }
+.mn .mn-nav li :is(a, button) { padding: 10px 0; font-size: 20px; line-height: 28px; letter-spacing: -0.015em; }
+@media (min-width: 960px) {
+  .mn .mn-nav { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; align-content: start; }
+  .mn .mn-nav h3.mn-h, .mn .mn-nav ul + h3.mn-h { grid-column: 1 / 4; margin: 0; padding: 8px 0 0; }
+  .mn .mn-nav ul { grid-column: 4 / -1; }
+  .mn .mn-nav li :is(a, button) { font-size: 24px; line-height: 32px; }
+}
 .mn-a, .mn-links a, .mn-links .mn-btn { transform-origin: left center; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s, color 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s; }
 .mn-nav:hover .mn-a:hover, .mn-a:focus-visible { opacity: 1; transform: translateX(4px) scale(1.02); transition-delay: 0.02s; }
 .mn-links:hover a:hover, .mn-links a:focus-visible, .mn-links:hover .mn-btn:hover, .mn-links .mn-btn:focus-visible { opacity: 1; transform: translateX(3px); transition-delay: 0.02s; }
@@ -76,12 +91,12 @@ html.in-shell { --wv-top-h: 0px; }
 /* One top bar on every page: the lily (it opens a small game) and the wordmark home on the left, Search and Menu on
    the right as two plain words. The contents page (.nv-bar) and the stage pages (.shell) use the same sizes. */
 .wv-brand-row { display: flex; align-items: center; gap: 6px; }
-.wv-lily { display: inline-flex; padding: 0; color: var(--paper); background: none; border: 0; cursor: pointer; }
+.wv-lily { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 0; color: var(--paper); background: none; border: 0; cursor: pointer; }
 .wv-lily .lily { transition: transform 0.4s ease; }
 .wv-lily:hover .lily, .wv-lily:focus-visible .lily { transform: rotate(-6deg); }
 .wv-top .wv-home { font-size: 17px; font-weight: 800; }
 .wv-r { display: flex; gap: 24px; }
-.wv-btn, .wv-top .wv-menu-btn { font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--paper); background: none; border: 0; border-radius: 0; padding: 12px 0; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
+.wv-btn, .wv-top .wv-menu-btn { font: inherit; font-size: 14px; line-height: 24px; font-weight: 500; color: var(--paper); background: none; border: 0; border-radius: 0; min-height: 44px; padding: 10px 0; cursor: pointer; white-space: nowrap; transition: color 0.2s; }
 .wv-btn:hover, .wv-top .wv-menu-btn:hover, .wv-top .wv-menu-btn[aria-expanded="true"] { color: var(--silver); }
 .wv-btn kbd { display: none; }
 .wv-btn:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }

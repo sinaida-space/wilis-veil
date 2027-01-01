@@ -20,7 +20,7 @@ const buttons = Object.fromEntries(all('[data-do]').map((b) => [b.dataset.do, b]
 const titles = all('.sb-sidelist a').map((a) => ({ k: a.dataset.theme, t: a.textContent, act: a.closest('.sb-sidelist') }));
 const lists = all('.sb-sidelist');
 const sides = lists.map((l) => titles.filter((t) => t.act === l));
-const state = { view: 'front', side: 1, busy: false };
+const state = { view: 'front', side: 1, busy: false, manual: false };
 
 const SAY = {
   front: 'Front. Fifteen rings for fifteen themes, clockwise through both acts. The label shows through the hole.',
@@ -65,8 +65,10 @@ function pose() {
   buttons.side.textContent = `Turn to side ${state.side === 1 ? 'two' : 'one'}`;
   resting();
 }
-function view(next) {
+function view(next, { auto = false } = {}) {
   if (state.busy) return;
+  if (!auto) state.manual = true;
+  if (state.view === next) return;
   state.view = next; mark(-1);
   if (next !== 'open') state.side = 1;
   pose();
@@ -74,6 +76,7 @@ function view(next) {
 // The record has to leave the pocket before it can be turned.
 async function turnRecord() {
   if (state.busy || state.view !== 'open') return;
+  state.manual = true;
   state.busy = true; mark(-1);
   const tall = stage.classList.contains('is-tall'), S = object.offsetWidth, k = Math.min(1, stage.clientWidth / (S * 3.08));
   set(object, tall ? { '--py': '103%' } : { '--px': '104%', '--k': k.toFixed(4), '--sx': (S * k * -0.02).toFixed(1) + 'px' });
@@ -128,6 +131,7 @@ function release() {
   const turned = Math.abs(d) > object.offsetWidth * 0.24;
   if (!turned) { pose(); return; }
   // Let the paper finish in the direction it was going, then set the angle back to its plain value unseen.
+  state.manual = true;
   state.view = state.view === 'back' ? 'front' : 'back';
   const end = from + (d < 0 ? -180 : 180);
   set(object, { '--turn': end + 'deg' });
@@ -243,7 +247,26 @@ book.addEventListener('click', (e) => {                    // the paper itself: 
 });
 let wide = spread();
 new ResizeObserver(() => { if (spread() !== wide) { wide = spread(); leafTo(page); } }).observe(root);
+const bookletFold = part('bookletFold');
+if (bookletFold) bookletFold.addEventListener('toggle', () => { if (bookletFold.open) leafTo(page); });
 leafTo(0);
+
+// At the act boundary (scrolling past the top of the sleeve), show the reverse track list unless the user chose a side manually.
+const sleeveSec = root.querySelector('#sleeve');
+if (sleeveSec) {
+  let sRaf = 0;
+  const syncSleeveScroll = () => {
+    sRaf = 0;
+    if (state.manual || state.busy || calm.matches || state.view === 'open') return;
+    const r = sleeveSec.getBoundingClientRect();
+    const pastBoundary = r.top < -Math.min(180, innerHeight * 0.22);
+    const back = root.querySelector('.sb-back');
+    if (back && back.offsetHeight > back.parentElement.offsetHeight + 24) return;   // a longer back would push the page about under the reader: it turns by hand
+    if (pastBoundary && state.view === 'front') view('back', { auto: true });
+    else if (!pastBoundary && state.view === 'back') view('front', { auto: true });
+  };
+  addEventListener('scroll', () => { if (!sRaf) sRaf = requestAnimationFrame(syncSleeveScroll); }, { passive: true });
+}
 
 /* ---- the desk ---- */
 const work = part('work'), sheet = part('sheet'), map = part('map'), field = part('field'), baton = part('baton'), run = part('run'), status = part('status');
@@ -296,6 +319,8 @@ function open(id, { go = false, focus = false, quiet = false } = {}) {
       const on = new Set(lit.flatMap((a) => [Number(a.dataset.a), Number(a.dataset.b)]));
       nums.forEach((li, i) => li.classList.toggle('is-in', on.has(i + 1)));
       chips.find((c) => c.dataset.thread === key).setAttribute('aria-current', 'true');
+      const threadsFold = part('threadsFold');
+      if (threadsFold && !threadsFold.open) threadsFold.open = true;
     }
     baton.setAttribute('aria-valuetext', `Stop ${stop}, ${names[stop - 1]}, Act ${stop < 8 ? 'I' : 'II'}`);
   }
@@ -306,10 +331,28 @@ function open(id, { go = false, focus = false, quiet = false } = {}) {
   return true;
 }
 
+// Open any closed ancestor <details> when a hash or in-page link targets an id inside it.
+const openAncestors = (target) => {
+  let opened = false;
+  for (let el = target; el; el = el.parentElement) {
+    if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
+  }
+  return opened;
+};
+
 root.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const id = a.getAttribute('href').slice(1);
+  if (id === 'booklet' && bookletFold && !bookletFold.open) { bookletFold.open = true; leafTo(page); }
+  const target = document.getElementById(id);
+  if (target && !cards.has(id)) {
+    const opened = openAncestors(target);
+    const pg = target.closest('.sb-page');
+    if (pg) { const idx = pages.indexOf(pg); if (idx >= 0) leafTo(idx); }
+    if (opened) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }));
+    return;
+  }
   if (!cards.has(id)) return;
   e.preventDefault();
   const fromSheet = sheet.contains(a), fromCard = !!a.closest('.sb-card');
@@ -372,11 +415,19 @@ const mayRun = () => { run.hidden = calm.matches; if (calm.matches) halt(); };
 mayRun(); calm.addEventListener('change', mayRun);
 document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); });
 
-// An address opens its card, on arrival and afterwards. #sleeve, #booklet and #desk stay ordinary anchors.
+// An address opens its card or ancestor disclosure, on arrival and afterwards.
 const arrive = (first) => {
-  const id = decodeURIComponent(location.hash.slice(1));
+  let id = '';
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
   if (cards.has(id)) { open(id, { go: true, quiet: true }); return; }
-  if (first && id) document.getElementById(id)?.scrollIntoView({ block: 'start' });   // the page has just changed its height
+  if (!id) return;
+  if (id === 'booklet' && bookletFold && !bookletFold.open) { bookletFold.open = true; leafTo(page); }
+  const target = document.getElementById(id);
+  if (!target) return;
+  const opened = openAncestors(target);
+  const pg = target.closest('.sb-page');
+  if (pg) { const idx = pages.indexOf(pg); if (idx >= 0) leafTo(idx); }
+  if (first || opened) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
 };
 open('stop-1', { quiet: true });
 pose();

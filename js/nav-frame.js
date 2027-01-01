@@ -1,24 +1,97 @@
 // The chapter page keeps its own links and history inside the shared site frame.
 import { whereIs } from './nav-map.js';
+import { breadcrumbFor } from './menu-history.js';
 import { createPageTransition } from './page-transition.js';
 
-const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }';
+const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open { display: none !important; }' +
+  ' [data-wv-focus]:focus:not(:focus-visible), [data-wv-focus="pointer"]:focus, [data-wv-focus="pointer"]:focus-visible { outline: none !important; }';
 
 export function initFrame({ frame, onPage, onHome, onAway }) {
   const rawStart = new URLSearchParams(location.search).get('p');
   const start = rawStart ? rawStart.replace(/\?[^#]*/, '') : null;
   const home = (h) => /^index\.html(#|$)/i.test(h);
   const ok = (h) => !home(h) && /^[a-z0-9-]+\.html(#[\w/-]*)?$/i.test(h || '');
+  const where = (p) => breadcrumbFor(p, whereIs(p));
   const canon = document.querySelector('link[rel="canonical"]');
   const syncCanonical = (p) => { if (canon) canon.href = new URL(p ? p.split('#')[0] : './', location.href).href; };
   const url = (p) => { const u = new URL(location.href); if (p) u.searchParams.set('p', p); else u.searchParams.delete('p'); return u; };
   const pageTr = createPageTransition(frame);
+  const homeTitle = document.title;
+  let pageTitle = '';
+  let inputModality = 'pointer';
+  let pendingFocus = false;
+  let pendingHash = '';
+  const trackModality = (target) => {
+    target.addEventListener('keydown', () => { inputModality = 'keyboard'; }, true);
+    target.addEventListener('pointerdown', () => { inputModality = 'pointer'; }, true);
+  };
+  trackModality(window);
+  const isHomeOpen = () => {
+    const ov = document.getElementById('ov');
+    return !!(ov && !ov.hidden && ov.classList.contains('on'));
+  };
+  const isBlocked = () => {
+    if (document.documentElement.classList.contains('wv-gating')) return true;
+    const gate = document.getElementById('gate');
+    if (gate && !gate.hidden && !gate.classList.contains('gone')) return true;
+    const menu = document.getElementById('menu');
+    if (menu && !menu.hidden) return true;
+    const guide = document.getElementById('my-guide');
+    if (guide && guide.open) return true;
+    if (isHomeOpen()) return true;
+    if (document.querySelector('dialog[open], [aria-modal="true"]:not(#ov):not([hidden])')) return true;
+    return false;
+  };
+  const syncTitle = (isHome = false) => {
+    document.title = isHome ? homeTitle : (pageTitle || homeTitle);
+  };
+  function focusPage(hash) {
+    if (isBlocked()) return;
+    let d, w;
+    try { d = frame.contentDocument; w = frame.contentWindow; } catch (e) { return; }
+    if (!d || !w) return;
+    const visible = (el) => {
+      if (!el || el.hidden || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+      const cs = w.getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    };
+    const raw = hash || (w.location.hash ? w.location.hash.slice(1) : '');
+    let target = null;
+    if (raw) {
+      let id = raw;
+      try { id = decodeURIComponent(raw); } catch (e) { /* malformed fragment */ }
+      const byId = d.getElementById(id);
+      if (visible(byId)) target = byId;
+    }
+    if (!target) {
+      for (const sel of ['main h1', '[role="main"] h1', 'h1', 'main', '[role="main"]']) {
+        const hit = [...d.querySelectorAll(sel)].find(visible);
+        if (hit) { target = hit; break; }
+      }
+    }
+    if (!target) target = d.body;
+    if (!target) return;
+    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.dataset.wvFocus = inputModality;
+    target.addEventListener('blur', () => { delete target.dataset.wvFocus; }, { once: true });
+    target.focus({ preventScroll: true });
+  }
   // The browser's back and forward: every page opened from the index or a link is one step in the history; the index
   // itself is a step too. The frame is moved with location.replace, so it adds no steps of its own.
   function show(href, { animate = false } = {}) {
     const previous = frame.dataset.src || frame.getAttribute('src') || '';
     if (previous.split('#')[0] === href.split('#')[0] && href.includes('#') && frame.contentWindow) {
-      try { frame.contentWindow.location.replace(href); report(href); return; } catch (e) { /* not loaded yet */ }
+      try {
+        frame.contentWindow.location.replace(href);
+        report(href);
+        syncTitle(false);
+        if (pendingFocus) {
+          const h = pendingHash || href.split('#')[1] || '';
+          pendingFocus = false; pendingHash = '';
+          requestAnimationFrame(() => focusPage(h));
+        }
+        return;
+      } catch (e) { /* not loaded yet */ }
     }
     const doSwap = () => {
       cur = href;   // Back can arrive while the new document is still loading
@@ -32,7 +105,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
       frame.setAttribute('src', href);
     };
     if (animate && previous) {
-      const dest = whereIs(href);
+      const dest = where(href);
       const tintVar = dest && dest.ch ? `var(--tint-${dest.ch.tint})` : 'var(--paper)';
       pageTr.run(tintVar, doSwap);
     } else {
@@ -41,7 +114,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
   }
   function go(href) {
     if (/^https?:/.test(href)) { open(href, '_blank', 'noopener'); return; }
-    if (home(href)) { if (onHome) onHome(); return; }
+    if (home(href)) { pendingFocus = false; pendingHash = ''; syncTitle(true); if (onHome) onHome(); return; }
     if (!ok(href)) return false;
     if (href === cur && !(history.state && history.state.home)) {
       // A bookmark may name the current URL after the reader has scrolled past it.
@@ -49,8 +122,12 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
       if (id) frame.contentDocument?.getElementById(id)?.scrollIntoView();
       else frame.contentWindow?.scrollTo(0, 0);
       if (onAway) onAway();
+      syncTitle(false);
+      requestAnimationFrame(() => focusPage(id || ''));
       return;
     }
+    pendingFocus = true;
+    pendingHash = href.split('#')[1] || '';
     history.pushState({ p: href }, '', url(href));
     syncCanonical(href);
     show(href, { animate: true });
@@ -61,13 +138,33 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
     cur = path;
     history.replaceState({ p: path }, '', url(path));
     syncCanonical(path);
-    if (onPage) onPage(whereIs(path), path);
+    if (onPage) onPage(where(path), path);
   }
   addEventListener('popstate', (e) => {
     pageTr.cancel();
+    const wasHome = isHomeOpen();
     const p = e.state && e.state.p;
     syncCanonical(ok(p) ? p : null);
-    if (p && ok(p)) { if (p !== cur) show(p); if (onAway) onAway(); } else if (onHome) onHome();   // back from the menu to the same page: it stays as it is
+    if (p && ok(p)) {
+      const same = p === cur;
+      if (!same) {
+        pendingFocus = true;
+        pendingHash = p.split('#')[1] || '';
+        show(p);
+      }
+      if (onAway) onAway();
+      if (same) {
+        syncTitle(false);
+        if (wasHome) {
+          const h = p.split('#')[1] || '';
+          requestAnimationFrame(() => focusPage(h));
+        }
+      }
+    } else {
+      pendingFocus = false; pendingHash = '';
+      syncTitle(true);
+      if (onHome) onHome();
+    }
   });
   frame.addEventListener('load', () => {
     pageTr.onFrameLoaded();
@@ -76,10 +173,14 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
       const d = frame.contentDocument, w = frame.contentWindow, l = w.location;
       path = l.pathname.replace(/^.*\//, '') + l.hash;
       d.documentElement.classList.add('in-shell');
+      const ground = w.getComputedStyle(d.body).backgroundColor.match(/[\d.]+/g);   // the bar takes the page's own colour
+      document.documentElement.classList.toggle('nv-paper', !!ground && ground[3] !== '0' && +ground[0] > 128);
       const st = d.createElement('style'); st.textContent = HIDE; d.head.appendChild(st);
+      trackModality(d);
       if (window.WVVeilFX && typeof window.WVVeilFX.attachDocument === 'function') window.WVVeilFX.attachDocument(d, w);
-      frame.setAttribute('title', d.title || 'Wili’s Veil page');
-      frame.setAttribute('aria-label', d.title || 'Page');
+      pageTitle = d.title || '';
+      frame.setAttribute('title', pageTitle || 'Wili’s Veil page');
+      frame.setAttribute('aria-label', pageTitle || 'Page');
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
       w.addEventListener('wv-address', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });   // a window over the page moved the address (js/more.js)
       // A link inside the page to another page of the guide is a step in the history too.
@@ -102,26 +203,36 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
         e.preventDefault(); go(h);
       });
     } catch (e) { /* a page from elsewhere: leave it as it is */ }
+    const onHomeNow = !!(history.state && history.state.home) || isHomeOpen();
+    syncTitle(onHomeNow);
     if (history.state && history.state.home) {
       cur = path;
-      if (onPage) onPage(whereIs(path), path);
+      if (onPage) onPage(where(path), path);
     } else if (path && !(history.state && history.state.p === path)) {
       report(path);
     } else {
       cur = path;
-      if (onPage) onPage(whereIs(path), path);
+      if (onPage) onPage(where(path), path);
+    }
+    if (pendingFocus) {
+      const h = pendingHash || (path && path.includes('#') ? path.split('#')[1] : '');
+      pendingFocus = false; pendingHash = '';
+      requestAnimationFrame(() => focusPage(h));
     }
   });
   if (ok(start)) { history.replaceState({ p: start }, '', url(start)); syncCanonical(start); frame.dataset.src = start; frame.setAttribute('src', start); }
   else { history.replaceState({ home: 1 }, '', url(null)); syncCanonical(null); }
   return { go, hasPage: () => !!(frame.dataset.src || frame.getAttribute('src')), home: () => {
     pageTr.cancel();
+    pendingFocus = false; pendingHash = '';
     syncCanonical(null);
+    syncTitle(true);
     if (!history.state?.home) history.pushState({ home: 1, overPage: true }, '', url(null));
   },
     // Only an index opened over a page has a previous entry we can safely return to.
     stay: () => {
       if (!history.state?.home || !cur) return;
+      syncTitle(false);
       if (history.state.overPage) history.back();
       else report(cur);
     } };

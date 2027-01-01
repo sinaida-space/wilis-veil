@@ -2,6 +2,7 @@
 export function menuTarget(path) {
   const [file, fragment = ''] = path.split('#');
   const hash = fragment.split('/')[0];
+  if (file === 'on-watching-research.html') return 'on-watching.html';
   if (file === 'sources.html' && hash.startsWith('reading-')) return 'sources.html#reading-by-topic';
   if (file === 'theatre.html') {
     const scene = Number(hash.match(/^scene-(\d+)$/)?.[1]);
@@ -17,6 +18,19 @@ export function menuTarget(path) {
     return 'theatre.html#scene-1';
   }
   return file;
+}
+
+// Pages omitted from the site menu still keep their own breadcrumb under their chapter.
+const BREADCRUMB_TITLE = {
+  'on-watching-research.html': 'The research',
+};
+
+export function breadcrumbFor(path, where) {
+  if (!path || !where || !where.ch) return where;
+  const file = path.split('#')[0].replace(/^.*\//, '');
+  const title = BREADCRUMB_TITLE[file];
+  if (!title) return where;
+  return { ...where, item: { ...where.item, t: title, href: file }, label: title };
 }
 
 // Mark the active link inside the menu using pathname + hash (or ?p= on index.html).

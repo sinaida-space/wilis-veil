@@ -76,19 +76,11 @@ test('a scene note has a shareable address and a text equivalent', async ({ page
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-8/' + id);
   await page.goBack();
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-8');
-  if (await stage.locator('#open').isVisible()) {
-    await expect(stage.locator('#open')).toHaveAttribute('aria-expanded', 'false');
-    await expect(stage.locator('#note')).toBeHidden();
-    await expect(stage.locator('#marks')).toHaveJSProperty('inert', false);
-  }
+  await expect(stage.locator('#note')).toBeHidden();
   await page.goForward();
   await expect.poll(() => shown(page)).toBe('theatre.html#scene-8/' + id);
   await expect(stage.locator('#note')).toBeVisible();
-  if (await stage.locator('#open').isVisible()) {
-    await expect(stage.locator('#marks')).toHaveJSProperty('inert', true);
-    await stage.locator('#open').click();
-    await expect(stage.locator('#marks')).toHaveJSProperty('inert', false);
-  }
+  await expect(stage.locator('#notes-disclosure')).toHaveJSProperty('open', true);
   await page.reload();
   await expect(stage.locator('#note')).toBeVisible();
   await expect(stage.locator('#note')).toHaveAttribute('data-id', id);
@@ -170,7 +162,7 @@ test('the room list works even when a label is outside the projected hall', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('walk.html#hall');
   const f = inFrame(page);
-  await f.locator('.pel-directory').selectOption('archive');
+  await f.locator('.pel-rooms [data-room=archive]').click();
   await expect.poll(() => shown(page)).toBe('walk.html#archive');
   await f.locator('#pel-archive [data-st="smith"]').click();
   await expect.poll(() => shown(page)).toBe('walk.html#essay-smith');
@@ -192,6 +184,7 @@ test('the final scene has an accessible route into the comparison of endings', a
   await page.setViewportSize({ width: 280, height: 560 });
   await page.goto('theatre.html#scene-11');
   const endings = inFrame(page).getByRole('link', { name: 'Compare endings' });
+  await endings.scrollIntoViewIfNeeded();
   await expect(endings).toBeInViewport();
   await endings.click();
   await expect.poll(() => shown(page)).toBe('walk.html#essay-atlas');
@@ -295,11 +288,11 @@ test('the breadcrumb names the chapter and item across key routes', async ({ pag
   const cases = [
     ['theatre.html#scene-1', 'Scenes', 'Act I'],
     ['theatre.html#scene-9', 'Scenes', 'Act II'],
-    ['walk.html#essay-gautier-letter', 'Research & Archive', 'Essays & Primary sources'],
-    ['through-the-veil.html', 'Versions & Cast', 'Through the Veil'],
-    ['pit.html', 'The Score', 'Orchestra pit'],
-    ['another.html', 'Research & Archive', 'From the other side'],
-    ['walk.html#rue', '1841 Premiere', 'Rue Le Peletier'],
+    ['walk.html#essay-gautier-letter', 'Research & archive', 'Archive'],
+    ['through-the-veil.html', 'Versions & cast', 'Through the veil'],
+    ['pit.html', 'The score', 'Orchestra pit'],
+    ['another.html', 'Research & archive', 'From the other side'],
+    ['walk.html#rue', 'Explore the theatre', 'Rue Le Peletier'],
   ];
   for (const [route, chapter, item] of cases) {
     await page.goto(route);
@@ -423,21 +416,21 @@ test('with storage throwing, one entry choice lasts while moving between chapter
     Object.defineProperty(window, 'sessionStorage', { get: blocked, configurable: true });
   });
   await page.goto('ballet-101.html');
-  await expect(page.locator('#gate')).toBeVisible();
-  await page.locator('#gate #sound-off').click();
-  await expect(page.locator('#gate')).toHaveCount(0);
+  await expect(page.locator('#gate-notice')).toBeVisible();
+  await page.locator('#gate-notice button[value="off"]').click();
+  await expect(page.locator('#gate-notice')).toHaveCount(0);
   await expect.poll(() => framePath(page)).toBe('ballet-101.html');
-  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  await expect(inFrame(page).locator('#gate-notice')).toHaveCount(0);
   await page.locator('.nv-bar .nv-menu').click();
   await page.locator('#menu a[href="another.html"]').click();
   await expect.poll(() => framePath(page)).toBe('another.html');
-  await expect(page.locator('#gate')).toHaveCount(0);
-  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  await expect(page.locator('#gate-notice')).toHaveCount(0);
+  await expect(inFrame(page).locator('#gate-notice')).toHaveCount(0);
   await page.locator('.nv-bar .nv-menu').click();
   await page.locator('#menu a[href="sources.html"]').first().click();
   await expect.poll(() => framePath(page)).toBe('sources.html');
-  await expect(page.locator('#gate')).toHaveCount(0);
-  await expect(inFrame(page).locator('#gate')).toHaveCount(0);
+  await expect(page.locator('#gate-notice')).toHaveCount(0);
+  await expect(inFrame(page).locator('#gate-notice')).toHaveCount(0);
   expect(problems).toEqual([]);
   await context.close();
 });
