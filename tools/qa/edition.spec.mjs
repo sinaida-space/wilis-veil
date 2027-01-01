@@ -204,7 +204,7 @@ for (const [width,height] of [[240,680],[1024,348],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await shell(page);
     await page.locator('.gx-top .guide-open').click();
-    await dialog(page).locator('[data-route="2"]').click();
+    await dialog(page).locator('[data-route="1"]').click();
     await page.evaluate(() => document.fonts.ready);
     await expect(dialog(page)).toHaveScreenshot('visit-' + width + '.png', { animations:'disabled', maxDiffPixelRatio:.014 });
   });
