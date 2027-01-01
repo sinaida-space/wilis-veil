@@ -12,7 +12,7 @@
 }
 @media (max-width: 860px) {
   :root {
-    --L: clamp(18px, min(100vw / 17, var(--vh) / 29.5), 38px);
+    --L: clamp(18px, min(100vw / 17, var(--vh) / 31), 38px);
     --field: calc(2 * var(--L)); --ml: 24px; --mr: 24px; --gutter: 16px; --cols: 4; --top: calc(3 * var(--L));
     --big: calc(2 * var(--L)); --big-n: 1;
     --a-fs: max(17px, calc(5 * var(--L) / 6)); --a-lh: calc(1.25 * var(--L));
@@ -24,7 +24,7 @@
 @supports (width: round(down, 1.5px, 1px)) {
   :root { --L: round(down, clamp(16px, min(100vw / 60, var(--vh) / 37.5), 44px), 1px); }
   @media (max-width: 860px) {
-    :root { --L: round(down, clamp(18px, min(100vw / 17, var(--vh) / 29.5), 38px), 1px); }
+    :root { --L: round(down, clamp(18px, min(100vw / 17, var(--vh) / 31), 38px), 1px); }
   }
 }
 *, *::before, *::after { box-sizing: border-box; }

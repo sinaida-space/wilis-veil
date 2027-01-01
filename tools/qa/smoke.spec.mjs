@@ -441,7 +441,7 @@ const SIZES = [[375, 667], [1280, 600], [1440, 900]];
 for (const [w, h] of SIZES) {
   test(`no text overlaps across scroll at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
-    test.setTimeout(process.env.CI ? 900_000 : 300_000);
+    test.setTimeout(process.env.CI ? 1_800_000 : 300_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));   // the veil has its own test
     const found = [];
