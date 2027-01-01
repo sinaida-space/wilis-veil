@@ -35,9 +35,22 @@ const Lab = (() => {
     return (crushCurveBuf = c);
   }
 
+  function audioHost() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.origin === location.origin) {
+        return window.parent;
+      }
+    } catch (e) { /* cross-origin parent */ }
+    return window;
+  }
+
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return; }
+    const host = audioHost();
+    const shared = host.__wvAudioCtx && host.__wvAudioCtx.state !== 'closed' ? host.__wvAudioCtx : null;
+    ctx = shared || new (window.AudioContext || window.webkitAudioContext)();
+    if (!shared) host.__wvAudioCtx = ctx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = 0.004; lim.release.value = 0.2;
     master = ctx.createGain(); master.gain.value = 0.9;
@@ -51,7 +64,7 @@ const Lab = (() => {
     spPan.positionX.value = 0; spPan.positionY.value = 0; spPan.positionZ.value = -3.2;
     master.connect(spDirect).connect(user);
     master.connect(spWet).connect(spPan).connect(user);
-    user.connect(lim).connect(ctx.destination);
+    user.connect(lim).connect(host !== window && host.__wvPageOut ? host.__wvPageOut(ctx, window) : ctx.destination);   // see wayOut in js/sound.js
     an = ctx.createAnalyser(); an.fftSize = 2048; lim.connect(an);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -944,7 +957,11 @@ const Lab = (() => {
     spPan.positionY.setTargetAtTime(Math.sin(pitch * 1.6) * r * 0.65, t, tc);
     spPan.positionZ.setTargetAtTime(-Math.cos(az) * r, t, tc);
   }
-  function suspend(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); }
+  function suspend(on) {
+    if (!ctx) return;
+    if (on) { if (audioHost().document.hidden) ctx.suspend().catch(() => {}); }
+    else ctx.resume().catch(() => {});
+  }
   return { ARR, VARI, ATMOS, arrange, atmos, stopAll, init, level, volume, setUser, setSpatial, suspend, setCondition, setNeedle, setClicks, getVinylState };
 })();
 

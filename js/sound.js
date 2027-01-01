@@ -1355,39 +1355,30 @@ const Sound = (() => {
     if (ready) cueQueue();
   }
 
-  // ---- Behind the wall: the corridor round the boxes ----
-  // While a page is read in the index's frame, the hall is heard from the corridor that runs round the tiers outside
-  // the boxes: through the wall (low-passed, quiet), from a direction that turns round the listener as the page scrolls
-  // (HRTF, so it is heard round the head in headphones), a little brighter each time a box door is passed.
-  // Two paths from the limiter, crossfaded: straight out, or through the wall.
-  const WALL = { level: 0.45, lp: 520, door: 650, doors: 9, dist: 3 };
-  let wallOn = false, wallAt = 0, wDirect = null, wLp = null, wPan = null, wGain = null;
-  function buildWall() {
-    wDirect = ctx.createGain(); wLp = ctx.createBiquadFilter(); wGain = ctx.createGain();
-    wLp.type = 'lowpass'; wLp.frequency.value = WALL.lp; wLp.Q.value = 0.6;
-    wPan = ctx.createPanner(); wPan.panningModel = 'HRTF'; wPan.distanceModel = 'linear'; wPan.rolloffFactor = 0;   // level comes from wGain
-    wDirect.gain.value = wallOn ? 0 : 1; wGain.gain.value = wallOn ? WALL.level : 0;
-    limiter.connect(wDirect); wDirect.connect(ctx.destination);
-    limiter.connect(wLp); wLp.connect(wPan); wPan.connect(wGain); wGain.connect(ctx.destination);
-    placeWall(0.01);
+  // ---- The way out ----
+  // A page in the index's frame plays through the output the index gives it (js/nav-g.js), and the index closes that
+  // output when the page leaves. So no page can be heard after it, and the hall is heard only in the hall.
+  function wayOut() {
+    const host = audioHost();
+    return host !== window && host.__wvPageOut ? host.__wvPageOut(ctx, window) : ctx.destination;
   }
-  function placeWall(tc) {
-    const a = wallAt * Math.PI * 2, t = ctx.currentTime;                 // front at the top of the page, then right, behind, left
-    const x = Math.sin(a) * WALL.dist, z = -Math.cos(a) * WALL.dist;
-    if (wPan.positionX) { wPan.positionX.setTargetAtTime(x, t, tc); wPan.positionZ.setTargetAtTime(z, t, tc); wPan.positionY.value = 0.4; }
-    else wPan.setPosition(x, 0.4, z);
-    const door = Math.pow(Math.max(0, Math.cos(wallAt * Math.PI * 2 * WALL.doors)), 8);   // a box door opening onto the hall
-    wLp.frequency.setTargetAtTime(WALL.lp + WALL.door * door, t, tc * 2);
-  }
-  function wall(on) {
-    wallOn = !!on;
-    if (!ctx || !wDirect) return;
-    const t = ctx.currentTime;
-    wDirect.gain.setTargetAtTime(wallOn ? 0 : 1, t, 0.6); wGain.gain.setTargetAtTime(wallOn ? WALL.level : 0, t, 0.6);
-  }
-  function wallPos(f) { wallAt = Math.min(1, Math.max(0, +f || 0)); if (ctx && wPan) placeWall(0.25); }
 
   // ---- Public ----
+  function audioHost() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.origin === location.origin) {
+        return window.parent;
+      }
+    } catch (e) { /* cross-origin parent */ }
+    return window;
+  }
+  function isGloballyMuted() {
+    try {
+      const sh = window.WVShellAudio || (window.parent && window.parent !== window && window.parent.WVShellAudio);
+      if (sh && typeof sh.getMuted === 'function') return sh.getMuted();
+    } catch (e) { /* frame access unavailable */ }
+    return muted;
+  }
   function init() {
     if (ctx) { resumeIfAllowed(); return true; }
     let want = null;
@@ -1397,11 +1388,23 @@ const Sound = (() => {
       const sh = window.WVShellAudio || (window.parent && window.parent !== window && window.parent.WVShellAudio);
       shellAllows = !!(sh && typeof sh.getMuted === 'function' && !sh.getMuted());
     } catch (e) { /* frame access unavailable */ }
-    if (want !== 'on' && !shellAllows) return false;
+    let gateAllows = false;
+    try {
+      const g = window.WVGate || (window.parent && window.parent !== window && window.parent.WVGate);
+      gateAllows = !!(g && typeof g.remembered === 'function' && g.remembered().sound === 'on');
+    } catch (e) { /* frame access unavailable */ }
+    if (want !== 'on' && !shellAllows && !gateAllows) return false;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {
-      ctx = new AC({ latencyHint: 'playback' });
+      const host = audioHost();
+      const shared = host.__wvAudioCtx && host.__wvAudioCtx.state !== 'closed' ? host.__wvAudioCtx : null;
+      ctx = shared || new AC({ latencyHint: 'playback' });
+      if (!shared) host.__wvAudioCtx = ctx;
+      if (ctx.state === 'suspended') {
+        const p = ctx.resume();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
       noiseBuf = { pink: makeNoise(7, 'pink'), brown: makeNoise(7, 'brown') };
       master = ctx.createGain(); master.gain.value = 0;
       limiter = ctx.createDynamicsCompressor(); limiter.threshold.value = -20; limiter.knee.value = 24; limiter.ratio.value = 4; limiter.attack.value = 0.05; limiter.release.value = 0.6;
@@ -1409,7 +1412,7 @@ const Sound = (() => {
       dry = ctx.createGain(); wetIn = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = 0.9;
       reverb = ctx.createConvolver(); reverb.buffer = makeImpulse(6.5, 2.4);
       dry.connect(master); wetIn.connect(reverb); reverb.connect(wet); wet.connect(master);
-      master.connect(limiter); limiter.connect(analyser); buildWall();
+      master.connect(limiter); limiter.connect(analyser); limiter.connect(wayOut());
       bed.in = ctx.createGain(); bed.lp = ctx.createBiquadFilter(); bed.out = ctx.createGain(); bed.dry = ctx.createGain(); bed.wet = ctx.createGain();
       bed.lp.type = 'lowpass'; bed.lp.Q.value = 0.5; bed.out.gain.value = 0; bed.in.connect(bed.lp); bed.lp.connect(bed.out);
       bed.out.connect(bed.dry); bed.dry.connect(dry); bed.out.connect(bed.wet); bed.wet.connect(wetIn);
@@ -1417,20 +1420,22 @@ const Sound = (() => {
       applyMix(1.5); cueCommit(); bedOn = true; bedStep();
       master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL * vol, ctx.currentTime, 0.4);   // in within a second, no long wait
       document.addEventListener('visibilitychange', onVisibility);
-      if (document.hidden) onVisibility();
+      if (audioHost().document.hidden) onVisibility();
       return true;
     } catch (e) { console.warn('Sound unavailable', e); ctx = null; ready = false; return false; }
   }
   function resumeIfAllowed() {
     if (!ctx || muted || hidden) return;
-    ctx.resume().then(() => master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.8)).catch(() => {});
+    // The browser may keep this promise until a tap much later, on another page: by then the answer can be no.
+    ctx.resume().then(() => { if (!muted && !hidden) master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.8); }).catch(() => {});
   }
   function suspendSoon() {
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
-    setTimeout(() => { if ((muted || hidden) && ctx.state === 'running') ctx.suspend(); }, 900);
+    // Keep the shared AudioContext running when Sound is only paused for the Gramophone or a quiet page.
+    setTimeout(() => { if ((hidden || (muted && isGloballyMuted())) && ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); }, 900);
   }
   function onVisibility() {
-    hidden = document.hidden;
+    hidden = audioHost().document.hidden;   // a page that leaves its frame also reports hidden: only the whole tab counts
     if (!ctx) return;
     if (hidden) suspendSoon(); else resumeIfAllowed();
   }
@@ -1452,7 +1457,7 @@ const Sound = (() => {
   }
 
   return {
-    init, wall, wallPos, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
+    init, setScene, setSceneCue, setProgress, mute, swell, playMotif, stopMotif, record, orchestra, focus, groups: GROUPS, playing: () => !!M.E,
     useMotifs: (b) => { useMotifs = !!b; },
     volume(v) { vol = Math.min(1, Math.max(0, +v || 0)); if (ctx && ready && !muted && !hidden) master.gain.setTargetAtTime(MASTER_LEVEL * vol, ctx.currentTime, 0.15); },
     MOTIFS,
@@ -1463,7 +1468,7 @@ const Sound = (() => {
       let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i];
       return 10 * Math.log10(s / d.length + 1e-12);
     },
-    debug: () => ({ state: ctx && ctx.state, scene, wall: { on: wallOn, at: +wallAt.toFixed(3), direct: wDirect && +wDirect.gain.value.toFixed(3), through: wGain && +wGain.gain.value.toFixed(3), lp: wLp && Math.round(wLp.frequency.value), x: wPan && wPan.positionX && +wPan.positionX.value.toFixed(2), z: wPan && wPan.positionZ && +wPan.positionZ.value.toFixed(2) }, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, foley, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
+    debug: () => ({ state: ctx && ctx.state, scene, bed: { on: bedOn, playing: !!B.E }, orchestra: { on: orchOn, focus: focusKey, playing: !!M.E }, motifs: { on: useMotifs, chance: MOTIF_CHANCE, playable: Object.keys(MOTIFS).filter((k) => MOTIFS[k].notes), recent: motifLog.slice() }, progress, muted, transient: active, foley, cue: { want: cueWant, cur: cueCur ? cueCur.i : -1, slots: cueSlots.map((S) => ({ i: S.i, dying: S.dying, gain: +S.out.gain.value.toFixed(3), sources: S.srcs.length })) }, layers: Object.fromEntries(Object.entries(layers).map(([k, L]) => [k, { on: L.on, sources: L.srcs.length, weight: +L.weight.toFixed(3) }])) }),
   };
 })();
 

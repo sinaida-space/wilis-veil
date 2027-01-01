@@ -13,6 +13,7 @@
 // One stage: all eleven sets stand in the same place. A scene change dissolves one set into dust while the next
 // unfolds out of it, its depth gathered into pop-up paper layers (see popup and buildShell).
 // Light: the same volume as one displaced mesh (torn at depth steps), with the same haze, light and glow particles.
+import { FILM } from './film.js';
 import { add, camera, clamp, lerp, norm, project, rng, smoothstep, sub } from './math.js';
 import { loadPrint } from './scene-depth.js';
 import { PAINTINGS, STOPS } from './stage.js';
@@ -613,8 +614,9 @@ void main() {
 const CF = `#version 300 es
 precision highp float;
 uniform sampler2D uPts, uFogT; uniform vec2 uRes, uPtsSize, uFogSize; uniform float uFd;
-uniform vec3 uTint, uBg; uniform float uExp, uGrain, uVig, uFade, uCon, uSky, uNight, uCloud;
+uniform vec3 uTint, uBg; uniform float uExp, uTime, uDpr, uVig, uFade, uCon, uSky, uNight, uCloud;
 out vec4 o;
+${FILM}
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -645,8 +647,12 @@ void main() {
   vec3 c = mix(uBg, g * 1.25, 1.0 - exp(-pts.a * 40.0)) * f.a + f.rgb;
   c = 1.0 - exp(-c * uExp);
   c *= 1.0 - uVig * smoothstep(0.4, 1.1, length((uv - 0.5) * vec2(1.0, 0.8)) * 1.6);
-  float gr = hash(floor(gl_FragCoord.xy)) - 0.5;
-  o = vec4(clamp(c * (1.0 + 2.0 * gr * uGrain) * uFade, 0.0, 1.0), 1.0);
+  // The palette of On watching: shadows fall to moonlight or gaslight, the brightest grains stay white.
+  float y = dot(c, vec3(0.3, 0.55, 0.15)), gas = clamp(0.5 + 1.1 * (uTint.r - uTint.b), 0.0, 1.0);
+  vec3 lamp = mix(vec3(0.62, 0.86, 1.22), vec3(1.20, 0.90, 0.60), gas);
+  c = mix(c, y * mix(lamp, vec3(1.0), 0.75 * smoothstep(0.35, 0.9, y)), 0.72);
+  c += 0.05 * mix(COOL, WARM, gas) * smoothstep(0.0, 0.25, y) * (1.0 - y);
+  o = vec4(filmGrain(c * uFade, gl_FragCoord.xy / uDpr, uTime), 1.0);
 }`;
 
 // Birds over the village by day (comment 66e): a small flock drawn as ink strokes, two thin wings each, flapping and
@@ -1004,7 +1010,7 @@ export function createActs(engine, { tier, onCredit }) {
     gl.uniform1i(C.uPts, 0); gl.uniform1i(C.uFogT, 1);
     gl.uniform2f(C.uRes, w, h); gl.uniform2f(C.uPtsSize, TW, TH); gl.uniform2f(C.uFogSize, Math.ceil(TW / fd), Math.ceil(TH / fd)); gl.uniform1f(C.uFd, fd);
     gl.uniform3fv(C.uTint, L.tint); gl.uniform3fv(C.uBg, L.bg); gl.uniform1f(C.uCon, L.con); gl.uniform1f(C.uSky, L.sky);
-    gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uGrain, 0.03); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade); gl.uniform1f(C.uNight, form[1]); gl.uniform1f(C.uCloud, st.calm ? 0 : st.t);
+    gl.uniform1f(C.uExp, L.exp); gl.uniform1f(C.uTime, st.calm ? 0 : st.t); gl.uniform1f(C.uDpr, w / Math.max(1, gl.canvas.clientWidth)); gl.uniform1f(C.uVig, w < h ? 0.3 : 0.45); gl.uniform1f(C.uFade, st.fade); gl.uniform1f(C.uNight, form[1]); gl.uniform1f(C.uCloud, st.calm ? 0 : st.t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
     // 3b. Birds over the village by day, ink on the sky, gone by dusk and in the forest.

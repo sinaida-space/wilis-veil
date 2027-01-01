@@ -50,9 +50,9 @@ const css = `
 .dd-stage:focus { outline: none; } .dd-stage:focus-visible canvas { outline: 1px solid #55689c; }
 .dd-stage { position: relative; display: grid; place-items: center; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .dd canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; max-height: 100%; }
-.dd-hud { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 18px; color: #eef2ff; text-shadow: 2px 2px 0 #04060f; pointer-events: none; }
+.dd-hud { position: absolute; left: 0; right: 0; top: 10px; text-align: center; font-size: 18px; color: #eef2ff; text-shadow: 0 0 20px #04060f; pointer-events: none; }
 .dd-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;
-  font-size: 15px; line-height: 1.6; color: #eef2ff; text-shadow: 2px 2px 0 #04060f; }
+  font-size: 15px; line-height: 1.6; color: #eef2ff; text-shadow: 0 0 20px #04060f; }
 .dd-msg b { display: block; font-size: 22px; font-weight: 400; margin-bottom: 6px; }
 .dd-foot { margin: 0; font-family: var(--font, system-ui, sans-serif); font-size: 12px; line-height: 17px; color: #8f9cc4; max-width: 70em; }
 .dd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

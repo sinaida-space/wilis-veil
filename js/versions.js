@@ -158,11 +158,19 @@ export const UI = { title: 'Versions', heads: ['The choreographer', 'Why this se
 import { PRISMS, brief } from './prisms.js';
 import { CONTEXTS, linkCites } from './contexts.js';
 import { LIGHT } from './light.js';
+import { DEBATES } from './debates.js';
+import { CHARACTERS } from './through-veil-data.js';
 function addFigure(heading, id) {
   import('./media.js').then(({ MEDIA }) => {
     const m = MEDIA.versions.find((x) => x.factId === id);
     if (!m || !heading.isConnected) return;
-    heading.insertAdjacentHTML('afterend', `<figure class="lc-fig vs-fig"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><figcaption>${t([m.caption, m.credit].filter(Boolean).join('. '))}</figcaption></figure>`);
+    // The print and the account stand in two neighbouring fields and start from one line; the links close the print's field.
+    const panel = heading.parentElement, grid = panel.querySelector('.vs-grid'), plate = document.createElement('div');
+    plate.className = 'vs-plate';
+    plate.innerHTML = `<div class="vs-side">${`<figure class="lc-fig vs-fig"><img src="${esc(m.src)}" alt="${esc(m.alt || '')}" loading="lazy" decoding="async"><figcaption>${t([m.caption, m.credit].filter(Boolean).join('. '))}</figcaption></figure>`}</div>`;
+    grid.before(plate);
+    plate.firstChild.append(panel.querySelector('.wv-related'));
+    plate.append(grid);
   }).catch(() => { /* the account is complete without the optional picture */ });
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -198,8 +206,8 @@ function build() {
     const index = document.createElement('button');
     index.type = 'button'; index.className = 'vs-index'; index.textContent = 'Index';
     index.onclick = () => root.querySelector('.vs-toc button').focus();
-    root.querySelector('.vs-close').before(index, root.querySelector('.vs-nav'));
-    root.querySelector('.vs-sheet').append(root.querySelector('.vs-toc'));
+    root.querySelector('.vs-close').before(index);
+    root.querySelector('.vs-sheet').append(root.querySelector('.vs-toc'), root.querySelector('.vs-nav'));
   }
   root.querySelector('.vs-close').addEventListener('click', close);
   root.querySelector('.vs-prev').addEventListener('click', () => step(-1));
@@ -276,22 +284,39 @@ function ctxHTML(id) {
   const c = CONTEXTS[id];
   return c ? `<div class="vs-ctx"><h3>${UI.ctx}</h3>${c.parts.map((q) => `<section><h4>${t(q.h)}</h4>${q.p.map((x) => `<p>${linkCites(t(x), c.sources)}</p>`).join('')}</section>`).join('')}</div>` : '';
 }
+// The makers' argument, one plain block in the manner of the others (js/debates.js).
+function debateHTML(id) {
+  const d = DEBATES[id];
+  if (!d) return '';
+  const name = (a) => (a.id && a.id !== id ? `<button type="button" class="vs-go" data-go="${a.id}">${t(a.who)}</button>` : `<b>${t(a.who)}</b>`);
+  return `<div class="vs-ctx vs-debate"><h3>${t('Makers compared')}</h3><section><h4>${t(d.q)}</h4>
+    ${d.a.map((a) => `<p>${name(a)}, ${t(a.where)}. ${t(a.t)} <a href="${esc(a.s.u)}" target="_blank" rel="noopener">${t(a.s.t)}${NB}↗</a></p>`).join('')}
+    ${d.end ? `<p>${t(d.end)}</p>` : ''}${d.more ? `<p><a href="${esc(d.more.u)}">${t(d.more.t)}</a></p>` : ''}</section></div>`;
+}
+function relatedCharactersHTML(id) {
+  const chars = CHARACTERS.filter((c) => c.places.some((p) => p.v === id));
+  const links = chars.length
+    ? chars.map((c) => `<a href="through-the-veil.html#${esc(c.id)}">${t(`${c.name} through the veil`)}</a>`).join('')
+    : `<a href="through-the-veil.html">${t('Through the veil')}</a>`;
+  return `<nav class="wv-related" aria-label="Related">${links}</nav>`;
+}
 function show(i) {
   theme = -1;
   idx = (i + TIMELINE.length) % TIMELINE.length;
   const v = TIMELINE[idx], H = UI.heads;
   const p = root.querySelector('.vs-panel');
   p.innerHTML = `<p class="vs-k">${t(`${v.place} · ${v.year}`)}</p>${v.status ? `<p class="vs-k">${t(v.status)}</p>` : ''}<h2 id="vs-h" tabindex="-1">${esc(v.name)}</h2>
-    ${studyLinks[v.id] ? `<p><a class="vs-claims" href="${onTimeline() ? '' : 'versions.html'}#${studyLinks[v.id][0]}">${studyLinks[v.id][1]} →</a></p>` : ''}
+    ${studyLinks[v.id] ? `<p><a class="vs-claims" href="${onTimeline() ? '' : 'versions.html'}#${studyLinks[v.id][0]}">${studyLinks[v.id][1]}</a></p>` : ''}
+    ${relatedCharactersHTML(v.id)}
     <div class="vs-grid">
       <section><h3>${H[0]}</h3><p>${t(v.maker)}</p></section>
       <section><h3>${H[1]}</h3><p>${t(v.why)}</p></section>
       <section><h3>${H[2]}</h3><p>${t(v.symbols)}</p></section>
       <section><h3>${H[3]}</h3><p>${t(v.design)}</p></section>
     </div>
-    ${ctxHTML(v.id)}
+    ${debateHTML(v.id)}${ctxHTML(v.id)}
     ${v.trailer || v.page ? `<div class="vs-media"><h3>${UI.trailer}</h3>${videoHTML(v)}</div>` : ''}
-    <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${[...v.sources, ...((CONTEXTS[v.id] && CONTEXTS[v.id].sources) || [])].filter((w, k, a) => a.findIndex((x) => x.u === w.u) === k).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
+    <div class="vs-foot"><h3>${H[4]}</h3><ul class="lc-src">${[...v.sources, ...(DEBATES[v.id]?.a || []).map((a) => a.s), ...((CONTEXTS[v.id] && CONTEXTS[v.id].sources) || [])].filter((w, k, a) => a.findIndex((x) => x.u === w.u) === k).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul>
     ${v.lifar ? (onClaims ? `<button type="button" class="vs-claims">${t(UI.claims)}${NB}→</button>`
       : `<a href="walk.html#lifar" class="vs-claims">${t(UI.claims)}${NB}→</a>`) : ''}</div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
@@ -305,9 +330,8 @@ function finish(hash) {
   root.hidden = false;
   const items = theme < 0 ? TIMELINE : PRISMS, i = theme < 0 ? idx : theme;
   const prev = root.querySelector('.vs-prev'), next = root.querySelector('.vs-next');
-  next.textContent = i === items.length - 1 ? 'Start over' : UI.next;
-  prev.setAttribute('aria-label', `${UI.prev} · ${items[(i + items.length - 1) % items.length].name}`);
-  next.setAttribute('aria-label', `${next.textContent} · ${items[(i + 1) % items.length].name}`);
+  prev.setAttribute('aria-label', `${UI.prev}: ${items[(i + items.length - 1) % items.length].name}`);
+  next.innerHTML = `${i === items.length - 1 ? 'Start over' : UI.next}: <b>${t(items[(i + 1) % items.length].name)}</b>`;
   root.querySelector('.vs-pos').textContent = `${i + 1} / ${items.length}`;
   root.scrollTop = 0;
   root.querySelector('#vs-h').focus({ preventScroll: true });

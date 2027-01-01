@@ -80,7 +80,7 @@ for (const name of exhibitions) {
   const path = name + '.html';
   const source = exhibitionBody(path);
   const body = source
-    .replace('<ol class="wl-forms">', '<h2>Seven formations</h2><ol class="wl-forms">')
+    .replace('<ol class="wl-forms">', '<h2>Eight ground plans</h2><ol class="wl-forms">')
     // Keep instructions for the movable plates and the baton next to their online tools.
     .replace('Choose a&nbsp;detail to&nbsp;move closer, then drag the&nbsp;plate.', `<a href="${site}wilis.html#costume">$&</a>`)
     .replace('Lighting modes', `<a href="${site}table.html#light-table">Lighting modes</a>`)

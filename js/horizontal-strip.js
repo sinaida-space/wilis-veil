@@ -16,7 +16,7 @@ export function horizontalStrip(track, arrows) {
     if (direction < 0) cards.reverse();
     for (const card of cards) {
       const left = card.getBoundingClientRect().left - edge;
-      if (left * direction > 2) return track.scrollBy({ left });
+      if (left * direction > 2) return track.rideBy?.(left) || track.scrollBy({ left });
     }
   }
   previous.addEventListener('click', () => step(-1));

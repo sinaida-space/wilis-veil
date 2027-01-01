@@ -47,7 +47,7 @@ for (const file of AXE_PAGES) {
 test('first-visit gate passes axe and accepts a keyboard choice', async ({ browser }, info) => {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto('ballet-101.html', { waitUntil: 'load' });
+  await page.goto('index.html', { waitUntil: 'load' });
   await expect(page.locator('#gate')).toBeVisible();
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -58,10 +58,10 @@ test('first-visit gate passes axe and accepts a keyboard choice', async ({ brows
     `entry gate (${info.project.name}) severe axe violations`
   ).toEqual([]);
   const gate = page.locator('#gate');
-  const silence = gate.getByRole('button', { name: /^Silence/ });
+  const silence = gate.getByRole('button', { name: /^Enter without/ });
   if (info.project.name === 'desktop') {
     await page.setViewportSize({ width: 568, height: 320 });
-    await expect(gate.getByRole('button', { name: /^Sound/ })).toBeInViewport({ ratio: 1 });
+    await expect(gate.getByRole('button', { name: /^Enter with\s+sound/ })).toBeInViewport({ ratio: 1 });
     await expect(silence).toBeInViewport({ ratio: 1 });
   }
   await page.keyboard.press('Tab');
@@ -90,7 +90,7 @@ test('index.html exposes accessible <main>, <h1>, iframe title and text-version 
   const h1 = page.locator('h1.gx-word');
   await expect(h1).toBeAttached();
   expect(await h1.getAttribute('aria-hidden')).not.toBe('true');
-  await expect(page.locator('.gx-skip a[href="text.html"]')).toBeVisible();
+  await expect(page.locator('.wv-foot a[href="text.html"]')).toBeAttached();
   const frameTitle = await page.locator('iframe.nv-page').getAttribute('title');
   expect(frameTitle && frameTitle.trim().length).toBeGreaterThan(0);
 });

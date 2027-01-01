@@ -42,7 +42,7 @@ export function overlaps(scope = document.body, pad = 2) {
   // Bars pinned over the page with a near-opaque ground (the sticky header) cover what scrolls beneath them.
   const covers = [...document.querySelectorAll('body *')].filter((e) => {
     const c = styleOf(e);
-    if (!/^(fixed|sticky)$/.test(c.position)) return false;
+    if (!/^(fixed|sticky)$/.test(c.position) && !e.hasAttribute('data-covers')) return false;   // or a closing band that rises over a fixed stage
     const m = c.backgroundColor.match(/rgba?\(([^)]+)\)/), a = m ? (m[1].split(',')[3] === undefined ? 1 : +m[1].split(',')[3]) : 0;
     return a >= 0.85 && seen(e);
   }).map((e) => ({ e, r: e.getBoundingClientRect() }));

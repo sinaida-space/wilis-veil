@@ -10,9 +10,9 @@ Open it here: [wilis-veil.sinaida.eu](https://wilis-veil.sinaida.eu/)
 
 ## Visits and research
 
-Open **My guide** from the plan or a chapter. Press `/` or `Ctrl/⌘ K` to search. Choose 15, 30 or 60 minutes, revisit a saved passage, copy a citation or switch to quiet reading. **First ballet?** opens [Ballet 101](ballet-101.html). A visitor can take the illustrated edition to the theatre offline.
+Open **My guide** from the plan or a chapter. Press `/` or `Ctrl/⌘ K` to search. Choose 15, 30 or 60 minutes, revisit a saved passage, copy a citation or switch to quiet reading. A visitor can take the illustrated edition to the theatre offline.
 
-The six chapters lead to seven new exhibitions. The [gestures](data/exhibitions/gestures.html), [Wilis](data/exhibitions/wilis.html), [record sleeve](data/exhibitions/scorebook.html), [first night](data/exhibitions/premiere.html) and [family tree](data/exhibitions/lineage.html) carry the story into [ten essays and a multilingual glossary](data/exhibitions/perspectives.html) and a [table of prints and disputed evidence](data/exhibitions/table.html).
+The six chapters lead to seven exhibitions. The [gestures](data/exhibitions/gestures.html), [Wilis](data/exhibitions/wilis.html), [record sleeve](data/exhibitions/scorebook.html), [first night](data/exhibitions/premiere.html) and [family tree](data/exhibitions/lineage.html) carry the story into [ten essays and a multilingual glossary](data/exhibitions/perspectives.html) and a [table of prints and disputed evidence](data/exhibitions/table.html).
 
 ## How it is made
 

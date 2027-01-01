@@ -90,31 +90,27 @@ test('the scorebook can turn over, unfold and trace a theme in silence', async (
   expect(await page.evaluate(() => performance.getEntriesByType('resource').some(r => /\/sound(?:-lab)?\.js$/.test(r.name)))).toBe(false);
 });
 
-test('horizontal exhibits keep keyboard focus and the previous arrow returns to the start', async ({page}) => {
+test('the exhibits on gestures and the first night read vertically', async ({page}) => {
   for (const [file, id] of [['gestures', 'ge-track'], ['premiere', 'pr-run']]) {
     await page.goto(file + '.html#' + id);
     const track = page.locator('#' + id);
-    const previous = page.locator('button[aria-controls="' + id + '"]').first();
-    await expect(previous).toBeDisabled();
-    await track.press('ArrowRight');
-    await expect(previous).toBeEnabled();
-    await previous.click();
-    await expect(previous).toBeDisabled();
-    await expect(previous).toBeFocused();
-    expect(await track.evaluate(el => el.scrollLeft)).toBeLessThanOrEqual(1);
+    await expect(track).toBeInViewport();
+    expect(await track.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   }
 });
 
 test('the manuscript overlay, gesture disclosures and branch addresses are reversible', async ({page}) => {
   await page.goto('table.html#light-table');
+  await page.locator('[data-mt-view=single]').click();
   const overlay = page.locator('[data-mt-toggle]');
   await overlay.click();
   await expect(page.locator('#mt-registration')).toBeVisible();
   await overlay.click();
   await expect(page.locator('#mt-registration')).not.toBeVisible();
   await page.goto('gestures.html');
-  await page.locator('[data-depth="2"]').click();
-  await expect(page.locator('.ge-study details[open]')).toHaveCount(14);
+  await page.locator('[data-depth="1"]').click();
+  await expect(page.locator('.ge-study details[open]')).toHaveCount(7);
   await page.locator('[data-depth="0"]').click();
   await expect(page.locator('.ge-study details[open]')).toHaveCount(0);
   await page.goto('lineage.html#khan-2016');
@@ -130,23 +126,31 @@ test('the first night, Wili formations and costume plates have keyboard controls
   await lift.press('Home');
   await expect(lift).toHaveValue('0');
   await expect(page.locator('.pr-trap')).not.toHaveAttribute('transform', previous);
-  await page.locator('#pr-depth').press('Home');
-  await expect(page.locator('#pr-depth')).toHaveValue('0');
+  await expect(page.locator('#lithograph img')).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('wilis.html');
-  await expect(page.locator('.wl-form')).toHaveCount(7);
+  await page.locator('.wl-form').first().scrollIntoViewIfNeeded();   // the plans load as they come near
+  await expect(page.locator('.wl-form .wl-plan').first()).toBeVisible();   // reduced motion: plans and words, no flight
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('wilis.html');
+  await expect(page.locator('.wl.wl-on')).toBeAttached();
+  await expect(page.locator('.wl-form')).toHaveCount(8);
+  await page.locator('.wl-form a').first().focus();   // the Tab key flies to the first plan, and its controls wake
+  await expect(page.locator('.wl-form').first()).toHaveAttribute('data-seen', '1');
+  await expect(page.locator('.wl-desk')).not.toHaveAttribute('inert', '');
   const position = page.locator('.wl-range');
   const initial = await position.getAttribute('aria-valuetext');
   await position.press('End');
   await expect(position).not.toHaveAttribute('aria-valuetext', initial);
-  await page.locator('[data-view=gallery]').press('Enter');
-  await expect(page.locator('[data-view=gallery]')).toHaveAttribute('aria-pressed','true');
+  await page.locator('.wl-plans button').first().press('Enter');
+  await expect(page.locator('.wl-plans button').first()).toHaveAttribute('aria-current','step');
   await page.locator('[data-light=gas]').press('Enter');
   await expect(page.locator('[data-light=gas]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#costume')).toBeAttached();
 });
 
 test('scholarly filters preserve deep links', async ({page}) => {
-  await shell(page,'gestures.html');
+  await shell(page,'premiere.html');
   const f = frame(page);
   await open(page);
   await dialog(page).locator('[data-panel=places]').click();
@@ -204,8 +208,20 @@ for (const [width,height] of [[240,680],[1024,348],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await shell(page);
     await page.locator('.gx-top .guide-open').click();
-    await dialog(page).locator('[data-route="1"]').click();
+    await dialog(page).locator('[data-route="2"]').click();
     await page.evaluate(() => document.fonts.ready);
     await expect(dialog(page)).toHaveScreenshot('visit-' + width + '.png', { animations:'disabled', maxDiffPixelRatio:.014 });
   });
 }
+
+test('the diary stores nothing and saves a PDF', async ({ page }) => {
+  await page.addInitScript(() => { navigator.canShare = () => false; });
+  await page.goto('on-watching-diary.html');
+  const box = page.locator('[id="before.feel"]');
+  await box.fill('Quiet');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.pdf').click()]);
+  expect(file.suggestedFilename()).toMatch(/\.pdf$/);
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('Quiet');
+  await page.reload();
+  await expect(box).toHaveValue('');
+});

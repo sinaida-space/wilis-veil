@@ -61,8 +61,8 @@ export const LIGHT = {
         { act: 0, t: 'The great danger of the footlights, Moynet writes, is fire, above all for the light costumes of the ballet.', s: [SRC.moynet] },
       ],
       figs: [
-        { src: 'assets/light/herse.webp', w: 900, h: 565, alt: 'Engraving of a gas batten: a long metal hood with a row of gas jets, hung on chains.', cap: 'A herse: a sheet-iron hood over a row of gas jets, hung on chains above the stage. Moynet, 1888, fig. 23.' },
-        { src: 'assets/light/gazier.webp', w: 900, h: 754, alt: 'Engraving of a wall of gas taps under painted labels, with a chair at the left.', cap: 'The gasman’s post: taps for the footlights, the side lights, the house and the battens. Moynet, 1888, fig. 24.' },
+        { src: 'assets/light/herse.webp', w: 900, h: 565, alt: 'Engraving of a gas batten: a long metal hood with a row of gas jets, hung on chains.', cap: 'A herse: a sheet-iron hood over a row of gas jets, hung on chains above the stage. Moynet, 1888, fig. 23, University of Toronto copy.' },
+        { src: 'assets/light/gazier.webp', w: 900, h: 754, alt: 'Engraving of a wall of gas taps under painted labels, with a chair at the left.', cap: 'The gasman’s post: taps for the footlights, the side lights, the house and the battens. Moynet, 1888, fig. 24, University of Toronto copy.' },
       ] },
     { quote: { t: '“La lueur bleue d’une lune très-vive”', by: 'Gautier, libretto of Giselle, Act II' }, year: '1841', level: 0.45, name: 'Paris Opéra', who: 'Gas light and a blue moon',
       lines: [

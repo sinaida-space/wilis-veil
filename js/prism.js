@@ -1,15 +1,13 @@
 // Versions: key moments of the 1841 story in its two acts (js/spine.js), then every version on a line of time that
 // the vertical scroll carries sideways. There is no score: each card lists only the changes the sources this guide
 // holds record (js/deviation.js), with their dates where the sources give them.
-import { TIMELINE as LIST, openVersion, openPrism, followVersions, studyLinks } from './versions.js';
+import { TIMELINE as LIST, openVersion, openPrism, followVersions } from './versions.js';
 import { PRISMS } from './prisms.js';
-import { BEATS } from './spine.js';
-import { changesOf } from './deviation.js';
+import { BEATS, TURNS } from './spine.js';
 
 const NB = '\u00a0';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const nb = (s) => esc(s).replace(/(^|[\s(“])([A-Za-z’]{1,3}) /g, `$1$2${NB}`).replace(/ (\S+)$/, `${NB}$1`);
-const yearOf = (v) => parseInt(String(v.year).match(/\d{4}/), 10) || 9999;
 const cite = (src) => src.map((s) => (s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t))).join('; ');
 
 // ---------- the 1841 story, in key moments ----------
@@ -23,20 +21,84 @@ document.getElementById('sp-src').innerHTML = `Sources · ${cite(sources)}`;
 // ---------- every version on a line of time, with the changes on record ----------
 // The big year is where the version starts; when it spans years, the card gives the whole span.
 const row = document.getElementById('tl-row');
-// No note when the sources record no change: silence is never a claim that nothing changed.
-const note = (v, i, ch) => (i === 0 ? 'The original' : v.status || (ch.length ? 'Changes on record' : ''));
-row.innerHTML = LIST.map((v, i) => {
-  const ch = changesOf(v.id), span = String(yearOf(v)) !== v.year ? ` · ${v.year}` : '';
-  return `<li class="tl-col${v.status ? ' tl-soon' : ''}" data-i="${i}">
-    <p class="tl-y">${yearOf(v)}</p>
-    <div class="tl-card"><h3><button type="button" aria-haspopup="dialog" data-i="${i}">${esc(v.name)}</button></h3><p class="tl-p">${nb(v.place + span)}</p>
-    ${v.key ? `<p class="tl-k">${nb(v.key)}</p>` : ''}
-    ${studyLinks[v.id] ? `<p class="tl-study"><a href="#${studyLinks[v.id][0]}">${studyLinks[v.id][1]} →</a></p>` : ''}
-    ${note(v, i, ch) ? `<p class="tl-n">${nb(note(v, i, ch))}</p>` : ''}
-    ${ch.length ? `<ul>${ch.map((c) => `<li><b>${esc(c.name)}.</b> ${c.restored ? '<i>Restored.</i> ' : ''}${nb(c.text)}</li>`).join('')}</ul>` : ''}</div>
-  </li>`;
-}).join('');
+// Without scripts the same headings lead to the full text edition.
+for (const link of row.querySelectorAll('.tl-card h3 a')) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.i = link.closest('.tl-col').dataset.i;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.textContent = link.textContent;
+  link.replaceWith(button);
+}
 row.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openVersion(LIST[+b.dataset.i].id, b); });
+
+// ---------- compare two versions side by side (Pair) ----------
+const pairHost = document.getElementById('cr-pair');
+if (pairHost) {
+  const byId = new Map(LIST.map((v) => [v.id, v]));
+  let idA = byId.has('coralli') ? 'coralli' : LIST[0].id;
+  let idB = byId.has('khan') ? 'khan' : (LIST[1] || LIST[0]).id;
+
+  const opts = LIST.map((v) => `<option value="${esc(v.id)}">${esc(v.year)} · ${esc(v.name)}</option>`).join('');
+  pairHost.innerHTML = `<div class="cr-pair-picks">
+    <div class="cr-pair-pick">
+      <label for="cr-pair-a">First staging</label>
+      <select id="cr-pair-a">${opts}</select>
+      <button type="button" class="cr-pair-open" data-side="a" aria-haspopup="dialog"></button>
+    </div>
+    <div class="cr-pair-pick">
+      <label for="cr-pair-b">Second staging</label>
+      <select id="cr-pair-b">${opts}</select>
+      <button type="button" class="cr-pair-open" data-side="b" aria-haspopup="dialog"></button>
+    </div>
+  </div>
+  <ol class="cr-pair-rows" aria-label="Moment by moment comparison"></ol>`;
+
+  const selA = pairHost.querySelector('#cr-pair-a');
+  const selB = pairHost.querySelector('#cr-pair-b');
+  const openA = pairHost.querySelector('[data-side="a"]');
+  const openB = pairHost.querySelector('[data-side="b"]');
+  const rows = pairHost.querySelector('.cr-pair-rows');
+  selA.value = idA;
+  selB.value = idB;
+
+  const cellHTML = (b, v) => {
+    const label = `<p class="cr-pair-who">${esc(v.year)} · ${esc(v.name)}</p>`;
+    if (v.id === 'coralli') {
+      return `${label}<p class="cr-pair-body">${nb(b.text)}</p><p class="cr-pair-src">${cite(b.src)}</p>`;
+    }
+    const hits = TURNS.filter((t) => t.beat === b.key && t.v === v.id);
+    if (!hits.length) {
+      return `${label}<p class="cr-pair-empty">${nb('No change recorded in our sources.')}</p>`;
+    }
+    const srcs = [...new Map(hits.flatMap((t) => t.src).map((s) => [s.t, s])).values()];
+    const body = hits.map((t) => `<p class="cr-pair-body">${t.restored ? '<i>Restored.</i> ' : ''}${nb(t.text)}</p>`).join('');
+    return `${label}${body}${srcs.length ? `<p class="cr-pair-src">${cite(srcs)}</p>` : ''}`;
+  };
+
+  const renderPair = () => {
+    const vA = byId.get(idA) || LIST[0];
+    const vB = byId.get(idB) || LIST[1] || LIST[0];
+    openA.textContent = `Open ${vA.name}`;
+    openA.dataset.version = vA.id;
+    openB.textContent = `Open ${vB.name}`;
+    openB.dataset.version = vB.id;
+    rows.innerHTML = BEATS.map((b) => `<li class="cr-pair-row">
+      <h3 class="cr-pair-moment">${nb(b.title)}</h3>
+      <div class="cr-pair-col">${cellHTML(b, vA)}</div>
+      <div class="cr-pair-col">${cellHTML(b, vB)}</div>
+    </li>`).join('');
+  };
+
+  selA.addEventListener('change', () => { idA = selA.value; renderPair(); });
+  selB.addEventListener('change', () => { idB = selB.value; renderPair(); });
+  pairHost.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cr-pair-open[data-version]');
+    if (btn) openVersion(btn.dataset.version, btn);
+  });
+  renderPair();
+  pairHost.hidden = false;
+}
 
 // ---------- one theme, every version side by side ----------
 const lenses = document.getElementById('cr-lenses');
@@ -55,7 +117,7 @@ if (lenses) {
 
 
 // ---------- the line of time ----------
-const compact = matchMedia('(max-width: 760px), (max-height: 620px), (prefers-reduced-motion: reduce)');
+const compact = matchMedia('(max-width: 959px), (max-height: 620px), (prefers-reduced-motion: reduce)');
 document.getElementById('lw').classList.add('lw-on');
 const track = document.getElementById('tl-track'), view = track.querySelector('.tl-view');
 const cols = [...row.querySelectorAll('.tl-col')];
@@ -73,20 +135,22 @@ function slide() {
   const t = Math.max(0, Math.min(travel, 64 - track.getBoundingClientRect().top));
   row.style.transform = `translate3d(${-Math.round(t)}px, 0, 0)`;
 }
-// Columns stand apart by the years between them, never closer than a card's width.
+// Four three-column spans, measured against the resolved page gutter.
 function place() {
   if (compact.matches) {
     track.style.height = row.style.width = row.style.transform = '';
     for (const c of cols) c.style.left = c.style.width = '';
     return;
   }
-  const W = document.documentElement.clientWidth, colW = 300, pad = Math.max(24, W * 0.06);
-  let x = pad;
+  const W = document.documentElement.clientWidth;
+  const pad = parseFloat(getComputedStyle(track).paddingLeft);
+  const pitch = (W - 2 * pad + 24) / 12;
+  const colW = 3 * pitch - 24;
   cols.forEach((c, i) => {
-    if (i) x += colW + 24 + Math.min(40, yearOf(LIST[i]) - yearOf(LIST[i - 1])) * 3;
+    const x = pad + i * 3 * pitch;
     c.style.left = `${x}px`; c.style.width = `${colW}px`;
   });
-  row.style.width = `${x + colW + pad}px`;
+  row.style.width = `${2 * pad + cols.length * 3 * pitch - 24}px`;
   measure(); slide();
 }
 addEventListener('scroll', slide, { passive: true });

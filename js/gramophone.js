@@ -6,7 +6,8 @@
 // Reduced motion: the record stays still and the arm jumps.
 
 import { armReady, drawTonearm } from './tonearm.js';
-import { LABEL, CUT, dice, printVinyl, reflectVinyl, metal } from './vinyl.js';
+import { LABEL, CUT, dice, ring, printVinyl, reflectVinyl, metal } from './vinyl.js';
+import { mountAir } from './air.js';
 import { soundControl, readVolume } from './sound-ui.js';
 import { GRAMOPHONE_TRACKS, getLab, loadSound } from './sound-load.js';
 import { phrase, beatAt, miniScore, fullScore } from './gramophone-score.js';
@@ -159,7 +160,7 @@ const tracks = player.tracks;
 if (shellAudio?.player) document.querySelector('.gr-dock-note').hidden = false;
 
 const ACT = { act1: 'Act\u00a0I', act2: 'Act\u00a0II' };
-list.innerHTML = tracks.map((t, i) => `<li data-in="${t.act}">${i && tracks[i - 1].act === t.act ? '' : `<span class="gr-act" aria-hidden="true">${ACT[t.act]}</span>`}<button type="button" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span>${miniScore(t.k)}</button></li>`).join('');
+list.innerHTML = tracks.map((t, i) => `<li data-in="${t.act}">${i && tracks[i - 1].act === t.act ? '' : `<span class="gr-act" aria-hidden="true">${ACT[t.act]}</span>`}<button type="button" id="theme-${t.k}" data-i="${i}" aria-pressed="false"><span class="gr-no" aria-hidden="true"></span><span class="gr-t">${t.title}</span><span class="gr-sub">${t.sub}</span>${miniScore(t.k)}</button></li>`).join('');
 
 // ---- the record ----
 // Every band is a theme. Point to one to see the phrase around its groove.
@@ -174,6 +175,9 @@ const paper = (a) => `rgba(227, 237, 247,${a})`;
 const PLATTER = 1.028, SIDE_GAP = 0.007; // Smooth ring between Act I and Act II.
 const act2 = tracks.findIndex((t) => t.act === 'act2'), RING = (CUT[1] - CUT[0] - SIDE_GAP) / tracks.length;
 const band = (i) => { const o = CUT[1] - i * RING - (act2 > 0 && i >= act2 ? SIDE_GAP : 0); return [o, o - RING]; };
+const chosenIndex = () => Math.max(0, player.getState().index);
+const groove = (i) => band(i)[0] - RING * 0.15;
+mountAir(document.querySelector('.gr-rec .air'), 'vinyl');
 let W = 0, R = 0, cx = 0, cy = 0, px = 0, py = 0, armL = 0, u = 1;   // u: one line of the drawing, in canvas pixels
 let face = null, disc = null, sheen = null, worn = '';
 let ang = 0, spinVel = 0, armR = 0, lift = 1, lamp = 0, lampTo = 0, last = 0, raf = 0;
@@ -316,7 +320,22 @@ function frame(t) {
   if (hover >= 0 && hover !== st.index) lightRing(c, hover, -1, false);
   c.restore();
   if (sheen) { c.save(); c.globalCompositeOperation = 'lighter'; c.translate(cx, cy); c.rotate(lamp); c.drawImage(sheen, -o, -o); c.restore(); }
-  c.save(); c.translate(cx, cy); metal(c, R, PLATTER); c.restore();
+  c.save(); c.translate(cx, cy); metal(c, R, PLATTER);
+  const chosen = Math.max(0, st.index), gr = groove(chosen);
+  c.shadowColor = '#e6ecff';
+  c.shadowBlur = W * 0.012;
+  ring(c, R * gr, 'rgba(239,231,220,.25)', W * 0.007);
+  ring(c, R * gr, 'rgba(246,249,255,.9)', Math.max(1.6, W * 0.0014));
+  if (!playing) {
+    const [gx, gy] = needleAt(gr);
+    const a = Math.atan2(gy - cy, gx - cx);
+    c.beginPath();
+    c.arc(0, 0, R * gr, a - 0.12, a + 0.12);
+    c.lineWidth = W * 0.005;
+    c.strokeStyle = '#fff6e8';
+    c.stroke();
+  }
+  c.restore();
   const [nx, ny] = needleAt(armR);
   arm = drawTonearm(c, { W, R, px, py, nx, ny, lift, lit: playing && lift < .2 });
   const moving = (playing && !still) || spinVel > 0.02 || Math.abs(armR - want) > 0.0015 || Math.abs(lift - down) > 0.02 || Math.abs(lamp - lampTo) > 0.01;
@@ -365,16 +384,28 @@ function pick(e) {
   const r = Math.hypot(x - cx, y - cy) / R;
   if (r <= LABEL) return 'print';
   if (onArm(x, y, (e.pointerType === 'touch' ? 22 : 14) * W / box.width)) return 'arm';
-  if (r < CUT[0] || r > CUT[1]) return -1;
-  return tracks.findIndex((_, i) => {
-    const [outer, inner] = band(i);
-    return inner <= r && r <= outer;
-  });
+  const chosen = chosenIndex();
+  const [co, ci] = band(chosen);
+  const nearGroove = Math.abs(r - groove(chosen)) * R <= 22 * W / box.width;
+  if ((ci <= r && r <= co) || (e.pointerType === 'touch' && nearGroove)) return 'groove';
+  if (r >= CUT[0] && r <= CUT[1]) {
+    const i = tracks.findIndex((_, idx) => {
+      const [outer, inner] = band(idx);
+      return inner <= r && r <= outer;
+    });
+    if (i !== -1) return i;
+  }
+  if (nearGroove) return 'groove';
+  return -1;
 }
 function preview(hit) {
   const i = typeof hit === 'number' ? hit : -1;
-  const text = hit === 'print' ? 'Grisi in flight · View the print ↗'
-    : i < 0 ? '' : String(i + 1).padStart(2, '0') + ' · ' + tracks[i].title;
+  let text = '';
+  if (hit === 'print') text = 'Grisi in flight · View the print ↗';
+  else if (hit === 'groove') {
+    const st = player.getState(), idx = Math.max(0, st.index);
+    text = `${String(idx + 1).padStart(2, '0')} · ${tracks[idx].title} · ${st.playing ? 'Lift the needle' : 'Drop the needle'}`;
+  } else if (i >= 0) text = String(i + 1).padStart(2, '0') + ' · ' + tracks[i].title;
   if (text !== readout.textContent) readout.textContent = text;
   if (i !== hover) { hover = i; kick(); }
 }
@@ -402,14 +433,23 @@ cv.addEventListener('pointerleave', () => {
 });
 cv.addEventListener('click', (e) => {
   const hit = pick(e);
-  if (hit === 'arm') player.toggle();
+  if (hit === 'arm' || hit === 'groove') player.toggle();
   else if (hit === 'print') reveal();
-  else if (hit !== -1) {
-    const theme = list.querySelector('[data-i="' + hit + '"]');
-    theme.focus({ preventScroll: true });
-    theme.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }
+  else if (hit !== -1) focusTheme(list.querySelector('[data-i="' + hit + '"]'));
 });
+function focusTheme(theme) {
+  theme.focus({ preventScroll: true });
+  theme.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+// The shell forwards the fragment to the frame. Let native anchor scrolling finish first.
+function followTheme() {
+  const theme = document.getElementById(location.hash.slice(1));
+  if (theme && list.contains(theme) && theme.matches('button[data-i]')) focusTheme(theme);
+}
+addEventListener('load', () => requestAnimationFrame(followTheme), { once: true });
+addEventListener('hashchange', followTheme);
+
 // Pointing at a theme in the list, by hand or by keyboard, shows its ring on the record.
 const point = (e) => { const b = e.target.closest && e.target.closest('[data-i]'), i = b ? +b.dataset.i : -1; if (i !== hover) { hover = i; kick(); } };
 const unpoint = () => { if (hover >= 0) { hover = -1; kick(); } };

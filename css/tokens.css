@@ -42,6 +42,7 @@
   --g: 40px;       /* page margin of the magazine grid */
   --grid-cols: 12;
   --grid-gap: 24px;
+  --edge: max(var(--gutter), (100% - 90rem) / 2);   /* every page starts on the logo's margin */
 }
 
 /* Motion: one stage curve for every set, sheet and fade (fast start, long settle, like a flat flown in). */
@@ -56,3 +57,6 @@
   --moon-label: #9fb0c8;   /* uppercase labels */
   --moon-text: #dfe6f0;    /* links and names in moon blue */
 }
+
+/* A heading or a passage that receives focus after a jump is not a control: no frame round it. */
+:is(h1, h2, h3, p, article, section, div)[tabindex="-1"]:focus { outline: none !important; }

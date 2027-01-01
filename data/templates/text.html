@@ -30,64 +30,84 @@
 /* On a page this long a late typeface swap can move a bookmark by several screens. */
 @font-face { font-family: "Inter Text"; src: url("fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: optional; }
 :root { --font: "Inter Text", system-ui, sans-serif; }
-.doc h3 { font-size: 22px; line-height: 29px; font-weight: 700; margin: calc(var(--bl) * 3) 0 calc(var(--bl) * 1); }
-.doc ul, .doc ol { margin: 0 0 calc(var(--bl) * 2) 1.25em; max-width: 62ch; }
-.doc li { font-size: 18px; line-height: 29px; color: var(--night-text); margin-bottom: calc(var(--bl) * 1); }
+.doc .txt-chapters h3 { font-size: 24px; line-height: 32px; font-weight: 700; margin: var(--air-group) 0 24px; }
+.doc ul, .doc ol { margin: 24px 0 24px 1.25em; max-width: 62ch; }
+.doc li { font-size: 18px; line-height: 24px; color: var(--night-text); margin-bottom: 0; }
 .doc li a, .doc dd a { text-underline-offset: 3px; }
-.doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; color: #fff; }
-.doc p.note { color: var(--silver); font-size: 16px; }
-.doc ul.src li { font-size: 16px; line-height: 25px; overflow-wrap: anywhere; }
+.doc code { font-family: var(--font); font-weight: 500; font-size: inherit; color: inherit; }
+.doc p.note { color: var(--silver); font-size: 14px; line-height: 24px; }
+.doc ul.src { list-style: none; margin: 24px 0; padding: 0; max-width: 62ch; }
+.doc ul.src li { font-size: 14px; line-height: 24px; padding-left: 24px; text-indent: -24px; margin-bottom: 0; overflow-wrap: anywhere; }
 
-/* Text version: wider measure for reading, skip links, contents, print */
-.doc-main.txt { max-width: 46rem; overflow-wrap: anywhere; padding-top: calc(var(--bl) * 6); }
-.doc .txt-ref { color: var(--silver); font-size: 15px; }
-.doc h2.sec { font-size: 28px; line-height: 34px; margin-top: calc(var(--bl) * 9); padding-top: calc(var(--bl) * 1.5); border-top: 1px solid rgba(var(--paper-rgb), 0.4); }
-.doc h4 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--silver); margin: calc(var(--bl) * 2.5) 0 calc(var(--bl) * 0.5); }
-.doc h5 { font-size: 18px; line-height: 29px; font-weight: 700; color: var(--paper); margin: calc(var(--bl) * 2) 0 calc(var(--bl) * 0.5); }
+/* Text version: book layout on the 12-column grid, contents in 1-3, reading in 5-10. */
+.doc-main.txt { max-width: none; margin: 0; padding: 72px var(--edge) 96px; overflow-wrap: anywhere; }
+.doc .txt-ref { color: var(--silver); font-size: 14px; line-height: 24px; }
+.doc h2.sec { font-size: 48px; line-height: 48px; font-weight: 800; letter-spacing: -0.03em; margin: calc(var(--air-section) - 24px) 0 var(--air-step); padding-top: 24px; border-top: 1px solid rgba(var(--paper-rgb), 0.4); }
+.doc h4 { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--silver); margin: 72px 0 24px; }
+.doc h5 { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--paper); margin: 72px 0 24px; }
 /* Allow space for the site bar and, on narrow screens, the return link. */
 html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset) + 56px); }
 @media (max-width: 600px) { html { --txt-offset: 0px; } }
 .txt-chapters [id]:target { box-shadow: -9px 0 var(--ink), -11px 0 var(--paper); }
-.doc-main.txt h1 { margin-bottom: calc(var(--bl) * 4); }
-.doc .lede-t { font-size: 20px; line-height: 31px; margin-bottom: calc(var(--bl) * 3); }
-.doc .txt-jumps { display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 15px; line-height: 22px; }
-.txt-jumps a { padding-block: 11px; }
-.txt-exhibitions summary { cursor: pointer; font-size: 16px; padding: 10px 0; }
-.doc .kicker { font-size: inherit; line-height: inherit; color: var(--silver); margin: 0 0 calc(var(--bl) * 0.5); font-weight: 600; }
-.doc blockquote { margin: 0 0 calc(var(--bl) * 2); padding-left: 16px; border-left: 2px solid var(--silver); max-width: 62ch; }
-.doc blockquote p { margin-bottom: calc(var(--bl) * 1); }
-.doc dl { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
-.doc dt { font-weight: 700; font-size: 16px; line-height: 25px; margin-top: calc(var(--bl) * 1.5); }
-.doc dd { margin: 0; font-size: 18px; line-height: 29px; color: var(--night-text); }
-.doc figure { margin: 0 0 calc(var(--bl) * 2); max-width: 62ch; }
+.doc-main.txt h1 { margin-bottom: var(--air-title); }
+.doc .lede-t { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0 0 24px; }
+.doc .txt-chapters p { margin: 0; }
+.doc .txt-chapters p + p { margin-top: 24px; }
+.doc .txt-chapters :is(h2, h3, h4, h5) + p { text-indent: 0; }
+.doc .txt-chapters p.lede-t { margin: 0 0 24px; text-indent: 0; }
+.doc .txt-chapters p.lede-t + p, .doc .txt-chapters p.kicker, .doc .txt-chapters p.kicker + p { text-indent: 0; }
+.doc .txt-chapters blockquote p { text-indent: 0; }
+.doc .txt-intro .lede-t { margin-bottom: var(--air-step); }
+.doc .txt-jumps { display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 14px; line-height: 24px; }
+.txt-jumps a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; }
+.txt-exhibitions summary { cursor: pointer; font-size: 18px; line-height: 24px; min-height: 44px; padding: 10px 0; }
+.doc .kicker { font-size: 14px; line-height: 24px; color: var(--silver); margin: 0; font-weight: 600; }
+.doc blockquote { margin: 24px 0; padding-left: 16px; border-left: 2px solid var(--silver); max-width: 62ch; }
+.doc blockquote p { margin-bottom: 0; }
+.doc dl { margin: 24px 0; max-width: 62ch; }
+.doc dt { font-weight: 700; font-size: 18px; line-height: 24px; margin-top: 24px; }
+.doc dd { margin: 0; font-size: 18px; line-height: 24px; color: var(--night-text); }
+.doc figure { margin: 24px 0 var(--air-group); max-width: 62ch; }
 .doc figure img { display: block; max-width: min(100%, 360px); height: auto; }
-.doc figcaption { font-size: 14px; line-height: 22px; color: var(--silver); margin-top: 6px; }
-.toc { margin: 32px 0; max-width: 62ch; }
-.doc .toc h2 { font-size: 18px; line-height: 29px; color: var(--silver); margin: 0 0 12px; }
+.doc figcaption { font-size: 14px; line-height: 24px; color: var(--silver); margin-top: 24px; }
+.toc { margin: var(--air-group) 0; max-width: 62ch; }
+.doc .toc h2 { font-size: 18px; line-height: 24px; color: var(--silver); margin: 0 0 24px; }
 .doc .toc ol { list-style: none; margin: 0; padding: 0; max-width: none; }
-.doc .toc li { margin: 0; font-size: 16px; line-height: 23px; }
+.doc .toc li { margin: 0; font-size: 16px; line-height: 24px; }
 .toc > ol > li { position: relative; border-top: 1px solid rgba(var(--paper-rgb), 0.22); }
-.toc a { display: block; padding: 10px 0; text-decoration: none; }
+.toc a { display: block; min-height: 44px; padding: 10px 0; text-decoration: none; }
 .toc a:hover, .toc a:focus-visible, .toc a[aria-current] { text-decoration: underline; }
 .toc a[aria-current] { font-weight: 700; }
 .toc a:has(+ details) { margin-right: 44px; }
-.toc summary { position: absolute; top: 0; right: 0; width: 43px; height: 43px; cursor: pointer; display: grid; place-items: center; }
+.toc summary { position: absolute; top: 0; right: 0; width: 44px; height: 44px; cursor: pointer; display: grid; place-items: center; }
 .toc summary::-webkit-details-marker { display: none; }
 .toc summary::before { content: '+'; font-size: 22px; }
 .toc details[open] summary::before { content: '−'; }
 .doc .toc ol ol { margin: 0 8px 12px 16px; }
-.toc ol ol a { color: var(--silver); font-size: 15px; padding: 7px 0; }
-.txt-return { display: flex; align-items: center; gap: 20px; position: sticky; z-index: 1; top: var(--txt-offset); background: var(--ink); font-size: 15px; }
-.txt-return a { white-space: nowrap; padding: 12px 0; text-underline-offset: 3px; }
+.toc ol ol a { color: var(--silver); font-size: 14px; line-height: 24px; min-height: 44px; padding: 10px 0; }
+.txt-return { display: flex; align-items: center; gap: 24px; position: sticky; z-index: 1; top: var(--txt-offset); background: var(--ink); font-size: 14px; line-height: 24px; }
+.txt-return a { white-space: nowrap; min-height: 44px; padding: 10px 0; text-underline-offset: 3px; }
 .txt-return span { color: var(--silver); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Keep the title first in reading order, with or without JavaScript. */
-@media screen and (min-width: 1100px) {
-  html { scroll-padding-top: calc(var(--txt-offset) + 16px); }
-  .doc-main.txt { max-width: calc(46rem + 324px); display: grid; grid-template-columns: 268px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+.doc-main.txt .wv-related { display: flex; flex-wrap: wrap; gap: 0 24px; margin: var(--air-step) 0 24px; }
+.doc-main.txt .wv-related a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 10px; font-size: 16px; line-height: 24px; color: var(--accent, #173f70); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.doc-main.txt .wv-related a:hover, .doc-main.txt .wv-related a:focus-visible { color: #000; text-decoration-thickness: 2px; }
+@media screen and (min-width: 960px) {
+  html { scroll-padding-top: calc(var(--txt-offset) + 24px); }
+  .doc-main.txt { max-width: none; margin: 0; padding: 72px var(--edge) 96px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gap); align-items: start; }
   #text { display: contents; }
-  .txt-intro, .txt-chapters { grid-column: 2; }
+  .txt-intro, .txt-chapters { grid-column: 4 / 12; min-width: 0; max-width: 65ch; }
   .txt-return { display: none; }
-  .toc { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: calc(var(--txt-offset) + 16px); max-height: calc(100vh - var(--txt-offset) - 32px); overflow-y: auto; margin: 0; padding: 5px; overscroll-behavior: contain; }
+  .toc { grid-column: 1 / 4; grid-row: 1 / span 2; position: sticky; top: calc(var(--txt-offset) + 24px); max-height: calc(100vh - var(--txt-offset) - 48px); overflow-y: auto; margin: 0; padding: 0; overscroll-behavior: contain; }
+}
+@media screen and (min-width: 1200px) {
+  .txt-intro, .txt-chapters { grid-column: 4 / 10; }
+}
+@media (max-width: 700px) {
+  .doc-main.txt { padding: 48px var(--gutter) 72px; }
+  .doc h2.sec { font-size: 32px; line-height: 36px; }
+  .doc .doc-main.txt p:not(.note):not(.quiet):not(.kicker):not(.txt-ref):not(.lede-t), .doc .doc-main.txt li, .doc .doc-main.txt dd { font-size: 18px; line-height: 24px; }
+  .doc .doc-main.txt ul.src li { font-size: 14px; line-height: 24px; }
 }
 .skip { position: absolute; left: var(--gutter); top: 0; z-index: 20; transform: translateY(-120%); background: var(--paper); color: var(--ink); padding: 10px 14px; font-size: 16px; line-height: 24px; font-weight: 600; text-decoration: none; }
 .skip:focus { transform: none; }
@@ -95,11 +115,11 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
 .doc .skips { margin: 0; }
 .doc a:focus-visible, .toc summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
 .skip:focus-visible { outline-color: var(--ink); outline-offset: -4px; }
-.doc .quiet { color: var(--silver); font-size: 15px; line-height: 24px; }
+.doc .quiet { color: var(--silver); font-size: 14px; line-height: 24px; }
 @media print {
   /* main.css hides everything except the interactive programme when printing. */
   body.doc > #main.txt { display: block !important; }
-  .toc, .txt-return, .txt-exhibitions, .doc .txt-jumps { display: none; }
+  .toc, .txt-return, .txt-exhibitions, .doc .txt-jumps, .wv-related { display: none; }
   html:has(body.doc), body.doc { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
   #main, #main * { color: #000 !important; filter: none; box-shadow: none; }
   .doc-main, .doc-main.txt { max-width: none; margin: 0; padding: 0; }
@@ -108,7 +128,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
   .txt-chapters section + section { break-before: page; }
   .doc h2, .doc h3, .doc h4, .doc h5 { break-after: avoid; }
   .doc figure, .doc blockquote { break-inside: avoid; }
-  .doc ul.src a::after { content: " (" attr(href) ")"; word-break: break-all; font-size: 12px; }
+  .doc ul.src a::after { content: " (" attr(href) ")"; word-break: break-all; font-size: 14px; }
 }
 </style>
 <link rel="stylesheet" href="css/chrome.css">
@@ -149,7 +169,7 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
       </ul>
     </div>
     <footer class="mn-foot">
-      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.01</span></p>
+      <p>Wili’s Veil · Version <span data-wv-version>27.01.01.02</span></p>
       <p>© 2026 Sinaida Krivchenko</p>
       <p>Code under the&nbsp;<a href="LICENSE">Apache License&nbsp;2.0</a>. Pictures keep their own licences: <a href="sources.html">Sources</a></p>
     </footer>
@@ -157,23 +177,25 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
 </div>
 <main class="doc-main txt" id="main">
   <div class="txt-intro">
-    <h1 class="print">Text version</h1>
+    <h1 data-poster="800" class="print">Text version</h1>
     <p class="lede-t">Read <i>Giselle</i> scene by scene, visit the theatre of 1841 and see how later dancers changed the ballet.</p>
-    <p class="txt-jumps"><a href="downloads/giselle.html" download>Download the illustrated edition for offline reading or print ↓</a></p>
+    <p class="txt-jumps"><a href="downloads/giselle.html" download>Download the illustrated edition for offline reading or print</a></p>
     <details class="txt-exhibitions"><summary>Read the seven exhibitions</summary>
       <p class="txt-jumps"><a href="gestures.html">One gesture, two centuries</a><a href="wilis.html">Anatomy of a Wili</a><a href="scorebook.html">The record sleeve</a><a href="premiere.html">A night in 1841</a><a href="lineage.html">A family tree</a><a href="perspectives.html">Ways of seeing</a><a href="table.html">The manuscript table</a></p>
     </details>
     <p class="txt-jumps"><a href="#ballet-101">Ballet&nbsp;101</a><a href="#act1">Act&nbsp;I</a><a href="#act2">Act&nbsp;II</a><a href="#versions">Versions</a><a href="sources.html">Sources</a></p>
+    <nav class="wv-related" aria-label="Related"><a href="theatre.html#scene-1">Act&nbsp;I on&nbsp;stage</a><a href="theatre.html#scene-8">Act&nbsp;II on&nbsp;stage</a></nav>
   </div>
   <div id="text"><!-- built by tools/build-text.mjs --><!-- end of built text --></div>
 </main>
+<nav class="wv-next" aria-label="Next"><a href="sources.html">Sources</a></nav>
 <footer class="wv-foot">
   <div class="wv-foot-grid">
     <div>
       <a class="wv-brand" href="index.html"><svg class="lily" viewBox="0 0 32 40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M16 39.5C16 31 15.6 24.5 16 18.5"/><path class="o" d="M16 18.5C14.5 13.5 14.7 8 16 2.8C17.3 8 17.5 13.5 16 18.5Z"/><path class="o" d="M16 18.5C12.8 16.8 9.6 12.8 7.7 7.6Q6.9 5.7 5.1 6.3Q7.3 6.7 8.6 7.4C11 10.4 13.6 14.2 16 18.5Z"/><path class="o" d="M16 18.5C19.2 16.8 22.4 12.8 24.3 7.6Q25.1 5.7 26.9 6.3Q24.7 6.7 23.4 7.4C21 10.4 18.4 14.2 16 18.5Z"/><path class="h" d="M16 16.4V6.2M15.1 16.9C13.1 14.3 11.1 11.3 9.4 8.5M16.9 16.9C18.9 14.3 20.9 11.3 22.6 8.5M13.6 15.6L12.4 15.5M12.4 14L11.2 13.9M11.3 12.4L10.1 12.3M18.4 15.6L19.6 15.5M19.6 14L20.8 13.9M20.7 12.4L21.9 12.3"/><path class="h" d="M16 15.2L12.9 9.6M16 15.2L19.1 9.6"/><path class="o" d="M16 27.5C18.8 25.6 21.2 23 22.6 19.6"/><path class="o" d="M22.6 19.6C21.6 17 22.1 13.8 24 11.6C25.2 14 25 17.4 22.6 19.6Z"/><path class="h" d="M22.9 18.4C22.8 16.2 23.2 14.4 23.9 13"/><path class="o" d="M16 33C12.4 32.2 9.4 29.6 8.4 26C11.8 26.8 14.4 29.4 16 33Z"/><path class="h" d="M15 31.6C12.9 30.2 10.9 28.4 9.6 26.6"/><path class="o" d="M16 37C19.2 36.2 21.8 34 22.8 31C19.8 31.6 17.4 34 16 37Z"/><path class="h" d="M17 35.8C18.8 34.6 20.6 33.2 21.8 31.6"/><circle class="a" cx="12.8" cy="9.4" r="0.75"/><circle class="a" cx="19.2" cy="9.4" r="0.75"/></g></svg><span>Wili’s Veil</span></a>
       <p>Wili’s Veil is an&nbsp;independent art project, free for&nbsp;anyone to&nbsp;explore: an&nbsp;interactive guide to&nbsp;Giselle drawn from published&nbsp;sources.</p>
       <p>Created by&nbsp;<a href="https://sinaida.eu" rel="noopener">Sinaida Krivchenko&nbsp;↗</a></p>
-      <p class="wv-ver">Version <span data-wv-version>27.01.01.01</span></p>
+      <p class="wv-ver">Version <span data-wv-version>27.01.01.02</span></p>
     </div>
     <nav class="wv-map" aria-label="Site map"><h2>Site map</h2><ul></ul></nav>
     <div><h2>Contact</h2>
@@ -191,5 +213,6 @@ html { --txt-offset: var(--wv-top-h); scroll-padding-top: calc(var(--txt-offset)
 <script type="module" src="js/wings.js"></script>
 <script type="module" src="js/ambient.js"></script>
 <script type="module" src="js/eggs.js"></script>
+<script type="module" src="js/title.js"></script>
 </body>
 </html>

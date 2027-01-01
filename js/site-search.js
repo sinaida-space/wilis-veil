@@ -1,6 +1,6 @@
 // My guide belongs to the shell. Only internal paths and public labels may be remembered.
 // Nothing typed into the search field or the walk is read here.
-import { CHAPTERS } from './nav-map.js';
+import { CHAPTERS, chapterPages } from './nav-map.js';
 import { editions } from './editions.js';
 import { menuTarget } from './menu-history.js';
 import { journeys } from './journeys.js';
@@ -116,7 +116,6 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
   document.addEventListener('keydown', shortcut);
   pageFrame.addEventListener('load', () => pageFrame.contentDocument?.addEventListener('keydown', shortcut));
   openers.forEach(b => b.addEventListener('click', () => open()));
-  document.querySelector('[data-exhibitions]').addEventListener('click', () => open('exhibitions'));
   box.addEventListener('close', () => { ++request; field.value = ''; output.replaceChildren(); results = []; });
   window.addEventListener('popstate', () => { if (box.open) box.close(); });
 
@@ -145,7 +144,7 @@ export function createGuide({ pageFrame, go, onPlan, menu }) {
     if (exhibitions) return filter + '<h3>Exhibitions</h3>' +
       editions.map(it => link(it.href,it.t,it.description,seen(it.href) ? '✓' : '↗')).join('');
     return filter + '<p class="mg-note">A hollow circle marks a place you haven’t visited yet.</p>' +
-      CHAPTERS.map(c => '<h4>' + esc(c.title) + '</h4>' + c.items.map(it => link(it.href,it.t,noTags(it.s),seen(it.href) ? '✓' : '○')).join('')).join('');
+      CHAPTERS.map(c => '<h4>' + esc(c.title) + '</h4>' + chapterPages(c).map(it => link(it.href,it.t,noTags(it.s),seen(it.href) ? '✓' : '○')).join('')).join('');
   }
   function saved() {
     return '<h3>Saved passages</h3>' + (state.saved.map(item =>

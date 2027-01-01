@@ -401,12 +401,15 @@ function show(i, focus) {
   root.querySelector('.st-head').textContent = SETS[set].head.replace(/ /g, ' ');
   root.querySelector('.vs-toc ol').innerHTML = L.map((x, k) => `<li><button type="button" data-i="${k}"${k === idx ? ' aria-current="true"' : ''}>${t(x.name)} <span>${t(x.sub)}</span></button></li>`).join('');
   const img = d.img ? `<figure class="st-fig"><img src="archive/${esc(d.img.f)}" alt="${esc(d.img.alt)}" loading="lazy"><figcaption>${t(d.img.cap)}</figcaption></figure>` : '';
-  p.innerHTML = `<p class="vs-k">${t(d.kicker)}</p><h2 id="st-h" tabindex="-1">${t(d.name)}</h2>
+  p.innerHTML = `<h2 id="st-h" tabindex="-1">${t(d.name)}</h2><p class="vs-k">${t(d.kicker)}</p>
     ${d.hyp ? `<p class="hy-tag">${UI.hypothesis}</p>` : ''}${d.lede ? `<p class="st-lede">${t(d.lede)}</p>` : ''}${d.hyp ? `<h3 class="hy-h">${UI.evidence}</h3>` : ''}<div class="st-prose">${d.p.map(block).join('')}</div>${img}
     ${d.q ? `<div class="hy-q"><h3 class="hy-h">${UI.open}</h3><ul>${d.q.map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>` : ''}
     <div class="vs-foot st-foot"><h3>${UI.sources}</h3><ul class="lc-src">${srcList(d.s).map((w) => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${t(w.t)}${NB}↗</a></li>`).join('')}</ul></div>`;
   p.classList.remove('lc-enter'); void p.offsetWidth; p.classList.add('lc-enter');
   root.querySelector('.vs-pos').textContent = `${idx + 1} / ${L.length}`;
+  // The pager turns essays inside the window and names them; the page's own way on stands under it.
+  root.querySelector('.vs-prev').innerHTML = `Previous essay: ${t(L[(idx - 1 + L.length) % L.length].name)}`;
+  root.querySelector('.vs-next').innerHTML = `Next essay: ${t(L[(idx + 1) % L.length].name)}`;
   if (set !== 'giselles' && location.hash !== `#essay-${d.id}`) {
     history.replaceState(history.state, '', `#essay-${d.id}`);
     told();

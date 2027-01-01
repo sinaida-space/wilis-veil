@@ -1,0 +1,154 @@
+@font-face { font-family: Inter; src: url(../fonts/Inter-var.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+* { box-sizing: border-box; margin: 0 }
+html { overscroll-behavior-x: none; scrollbar-color: #4a5866 #000; background: #000; color: #e3edf7; color-scheme: dark; --edge: 56px; --notes: #b6c4d2; --rule: #8796a6; --gap: 24px; -webkit-text-size-adjust: 100% }
+body { font: 400 17px/24px Inter, Arial, sans-serif; letter-spacing: -.014em; -webkit-font-smoothing: antialiased; min-height: 100svh; overflow-x: clip }
+[hidden] { display: none !important }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 32px; padding: 14px var(--edge) 0; position: sticky; top: 0; z-index: 3; background: #000 }
+header nav { display: flex; gap: 24px }
+a, button, .load { color: inherit; font: 500 16px/24px Inter, sans-serif; letter-spacing: -.02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; background: none; border: 0; padding: 10px 0; cursor: pointer }
+header button { text-decoration: none; color: var(--notes) }
+header button[aria-current] { color: #fff; font-weight: 760 }
+a:hover, button:hover, .load:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 2px }
+:focus-visible, .load:focus-within { outline: 2px solid currentColor; outline-offset: 4px }
+h1 { font-weight: 835; font-size: clamp(44px, min(8.2vw, 15svh), 150px); line-height: .94; letter-spacing: -.043em; text-wrap: balance }
+input, textarea, select { color: #fff; font: inherit; letter-spacing: inherit; background: none; border: 0; border-radius: 0; padding: 0; width: 100% }
+
+/* The evening: panels of one folded sheet, laid out in a row. One unit is a millimetre of the A6 panel. */
+#write { --h: clamp(480px, 100svh - 86px, 1000px); --u: calc(var(--h) / 148.5) }
+.tabs { display: none }
+/* One scroll for everything. On a wide screen (.side) the sheet stands in a window and going down carries it sideways;
+   elsewhere the parts simply follow one another. */
+.strip { padding: 8px var(--edge) 20px }
+.strip { position: relative; z-index: 1 }
+.pass { height: 0; margin-top: 72px }
+.sky { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none }
+@media (prefers-reduced-motion: no-preference) { .pass { height: 150svh; margin: 0 } }
+.side .window { position: sticky; top: 58px; overflow: clip }
+.panel { position: relative; flex: none; width: calc(var(--u) * 90); height: calc(var(--u) * 135.5) }
+.panel > * { position: absolute; left: calc(var(--u) * (var(--x) - 7.5)); top: calc(var(--u) * (var(--y) - 7.5)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--hh)) }
+.panel h2 { inset: 0 auto auto 0; width: auto; height: auto; margin: calc(var(--u) * -3.2) 0 0 calc(var(--u) * -1); font-size: calc(var(--u) * 22.3); line-height: 1; letter-spacing: -.043em; font-weight: 835; white-space: nowrap }
+.cell { border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; line-height: 18px; color: var(--notes) }
+.cell input { font-size: clamp(16px, calc(var(--u) * 3.6), 22px); line-height: 1.35; font-weight: 650; padding-bottom: 3px }
+.cell input[type=date] { font-size: 14px; letter-spacing: -.03em }
+.cell input[type=date]::-webkit-calendar-picker-indicator { margin: 0; padding: 0; width: 12px }
+.panel .note { display: flex; align-items: flex-end; color: var(--notes); font-size: 15px; line-height: 19px; padding-bottom: 5px }
+.field { border: 1px solid var(--rule); padding: calc(var(--u) * 2.6); display: flex; flex-direction: column; cursor: text; transition: border-color .5s }
+.field.again { border-width: 3px }
+.field:focus-within, .field:hover { border-color: #fff }
+.field label { font-size: clamp(16px, calc(var(--u) * 3.35), 22px); line-height: 1.18; letter-spacing: -.02em; font-weight: 680; cursor: text; text-wrap: balance }
+.field.big label { font-size: clamp(18px, calc(var(--u) * 4.05), 27px) }
+.field small { font-size: clamp(14px, calc(var(--u) * 2.75), 18px); line-height: 1.25; color: var(--notes); text-wrap: pretty }
+.field textarea { flex: 1; min-height: 0; margin: 6px 0; resize: none; overflow: hidden; line-height: .98; padding-bottom: .14em; letter-spacing: -.043em; font-weight: 835; outline: 0; caret-color: #fff; overflow-wrap: anywhere; scrollbar-width: thin }
+.field textarea.calm { line-height: 1.25; letter-spacing: -.015em; font-weight: 450 }
+.field textarea.over:focus { overflow-y: auto; scrollbar-width: none }
+.field textarea.born { animation: born .9s cubic-bezier(.22,1,.36,1) }
+@keyframes born { from { font-weight: 100 } to { font-weight: 835 } }
+.gone textarea, .gone input { opacity: 0; filter: blur(14px); font-weight: 100; transform: translateY(-24px); transition: opacity 1.3s ease-in, filter 1.4s ease-in, font-weight 1s, transform 1.5s ease-in }
+.panel.further { width: calc(var(--u) * 137) }
+.panel.further .field { cursor: text }
+.foot { position: relative; z-index: 1; padding: 0 var(--edge) 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 var(--gap); color: var(--notes) }
+.foot a { font: inherit; padding: 0 }
+.foot > p { grid-column: span 2; max-width: 54ch; text-wrap: pretty }
+.acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3px; color: #e3edf7 }
+.foot .acts { justify-content: flex-end; max-width: none }
+
+#last .row.pair div { padding-right: 24px }
+#last { padding: 144px var(--edge) 96px } #last h2 { font-size: clamp(44px, 8vw, 128px); line-height: .92; font-weight: 835; letter-spacing: -.045em; margin: 0 0 0 -.04em }
+#change, #paper { padding: 40px var(--edge) 72px }
+.beside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-top: 32px; color: var(--notes) }
+select { width: auto; max-width: 100%; border-bottom: 1px solid var(--rule); padding: 8px 0; font-size: 20px; line-height: 28px }
+option { background: #000; color: #fff }
+.rows { margin-top: 48px }
+.row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px var(--gap); border-top: 1px solid var(--rule); padding: 14px 0 56px }
+.row :is(h2, h3) { grid-column: 1 / -1; font-size: 20px; line-height: 26px; font-weight: 680; letter-spacing: -.02em }
+.row div { grid-column: span 4; min-width: 0 }
+.row.pair div { grid-column: span 6 }
+.row small { color: var(--notes); font-size: 15px; display: block }
+.row p { height: clamp(90px, 17vw, 260px); margin-top: 10px; font-weight: 835; line-height: .98; padding-bottom: .14em; letter-spacing: -.043em; overflow-wrap: anywhere; overflow: hidden }
+.row p.calm { font-weight: 450; line-height: 1.25; letter-spacing: -.015em; height: auto }
+.none { max-width: 48ch; color: var(--notes); text-wrap: pretty }
+
+#paper:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px var(--gap); align-items: center }
+#paper h1 { font-size: clamp(44px, 5.6vw, 104px); margin-bottom: 32px }
+.fold { grid-column: 1 / span 2; height: min(82svh, 56vw); perspective: 1800px; display: grid; place-items: center }
+.sheet3d { --q: min(28svh, 19.5vw); position: relative; width: calc(var(--q) * 2); height: calc(var(--q) * 2.8286); transform-style: preserve-3d }
+.wing { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d }
+.left { left: 0; transform-origin: 100% 50% } .right { left: 50% }
+.q { position: absolute; left: 0; width: 100%; height: 50%; transform-style: preserve-3d }
+.tl, .tr { top: 0; transform-origin: 50% 100% } .bl, .br { top: 50% }
+.q i { position: absolute; inset: 0; background: #f4f7fa; color: #000; overflow: hidden; backface-visibility: hidden }
+.q i + i { transform: rotateY(180deg); background: #dfe6ec }
+.q svg { display: block; width: 100%; height: 100% }
+.how { grid-column: 3 / span 2; max-width: 46ch }
+.how ol { padding-left: 1.2em; font-size: 24px; line-height: 34px; letter-spacing: -.025em; font-weight: 600 }
+.how li { color: var(--notes); transition: color .6s } .how li.on { color: #fff }
+.how p { margin-top: 20px; text-wrap: pretty } .small { color: var(--notes); font-size: 15px; line-height: 22px }
+.actions { display: flex; gap: 3px; flex-direction: column; margin-top: 32px }
+/* filled doors, as on the site's Mode screen */
+.actions button, .acts button, .load { padding: 16px 20px; background: #e3edf7; color: #000; font-size: 20px; line-height: 24px; font-weight: 750; text-align: left; text-decoration: none; letter-spacing: -.03em; transition: background-color .16s }
+:is(.actions, .acts) button:is(:hover, :focus-visible), .load:is(:hover, :focus-within) { background: #b9c6d3; color: #000; text-decoration: none }
+:is(.actions, .acts) button:focus-visible, .load:focus-within { outline: 2px solid #000; outline-offset: -6px }
+.replay { margin-top: 12px }
+
+#change .acts { margin-top: 48px }
+.print { display: none }
+
+/* The sheet on a wide screen: every rest is a whole spread. --n parts stand side by side, all on the same lines:
+   the name, the line under it, two rows of boxes. The space between parts is wider than between boxes. */
+.side .window { height: calc(100svh - 58px); display: flex; flex-direction: column }
+.side .strip { flex: 1; min-height: 0; display: flex; width: max-content; padding: 20px var(--edge) 0; will-change: transform }
+.side .panel, .side .panel.further { --col: 4; width: var(--pw); height: 100%; margin: 0 0 0 64px; display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); grid-template-rows: auto 48px minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px }
+.side .pass { display: none }
+.side .panel.first { margin-left: calc(100vw + 2 * var(--edge)) } .side .panel:first-child { margin-left: 0 }
+.side .panel.further { --col: 3; width: var(--fw) }
+.side .panel > * { position: relative; left: auto; top: auto; width: auto; height: auto; min-width: 0; min-height: 0; grid-column: var(--gc, auto); grid-row: var(--gr, auto) }
+.side .panel h2 { grid-column: 1 / -1; grid-row: 1; margin: 0 0 -8px -.035em; font-size: min(calc(var(--pw) * .24), 15.5svh); line-height: .9 }
+.side .cell input { height: 30px; line-height: 30px; padding: 0 0 4px; font-size: 18px } .side .cell input[type=date] { font-size: 16px }
+.side .panel .note { padding-bottom: 8px; line-height: 20px }
+.side .field { padding: 16px } .side .field.again { padding: 14px }
+.side .field label, .side .field.big label { font-size: clamp(18px, 2.3svh, 24px); line-height: 1.2 }
+.side .field small { font-size: 15px; line-height: 20px; text-wrap: balance }
+.side .foot { padding: 24px var(--edge) 28px; align-items: center; grid-template-columns: minmax(0, 1fr) auto; font-size: 15px; line-height: 20px }
+.side .foot > p { grid-column: auto; max-width: 78ch } .side .foot .acts { margin: 0; flex-wrap: nowrap }
+.side .acts button { padding: 12px 18px; font-size: 18px; white-space: nowrap }
+.side.one .foot { grid-template-columns: 1fr; gap: 14px; padding-top: 20px } .side.one .foot .acts { justify-content: flex-start }
+.side.one .panel.further { --col: 2; grid-template-rows: auto 48px repeat(3, minmax(0, 1fr)) }
+
+@media (min-width: 760px) and (max-width: 1100px) { .sheet3d { --q: 15.5vw } .foot > p { grid-column: 1 / -1 } .foot .acts { justify-content: flex-start; margin-top: 16px } }
+@media (max-width: 759px) {
+  html { --edge: 24px; --gap: 16px }
+  header { padding-top: 10px; position: static } header nav { width: 100%; justify-content: space-between; gap: 8px }
+  .tabs { display: flex; justify-content: space-between; position: sticky; top: 0; z-index: 2; background: #000; padding: 4px 24px; }
+  .tabs button { text-decoration: none; color: var(--notes); min-height: 44px; font-size: 16px } .tabs button[aria-current] { color: #fff; font-weight: 760 }
+  #write { --u: calc((100vw - 48px) / 90) }
+  .strip { padding: 8px 24px 24px }
+  .panel, .panel.further { width: auto; height: auto; scroll-margin-top: 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+  .panel > *, .panel.further > * { position: relative; left: auto; top: auto; width: auto; height: auto; grid-column: 1 / -1 }
+  .panel h2 { margin: 0 0 4px -3px }
+  .cell { min-height: 58px } .panel .cell.slim { grid-column: span 1 }
+  .cell input, .cell input[type=date] { font-size: 18px }
+  .panel .field { height: 42vw; min-height: 178px; padding: 12px } .panel .field.big { height: 74vw; min-height: 270px }
+  .field label { font-size: 18px } .field.big label { font-size: 22px } .field small { font-size: 15px }
+  .foot > p { grid-column: 1 / -1 } .foot .acts { justify-content: flex-start; margin-top: 16px }
+  .acts { flex-direction: column } .acts button, .acts .load { width: 100% }
+  #paper:not([hidden]) { gap: 24px var(--gap) } .fold, .how { grid-column: 1 / -1 } .fold { height: 118vw } .sheet3d { --q: 38vw }
+  .how ol { font-size: 20px; line-height: 30px }
+  .row div, .row.pair div { grid-column: 1 / -1 } .row p { height: 34vw }
+}
+@media (prefers-reduced-motion: reduce) { .field textarea.born { animation: none } .how li { color: #fff } .replay { display: none } }
+
+@media print { #night-closing { display: none } }
+@media print {
+  @page { size: A4; margin: 0 }
+  :root { color-scheme: light }
+  html, body { background: #fff; color: #000; min-height: 0 }
+  body > :not(.print), .wv-foot { display: none !important }
+  /* Safari keeps about 23 mm at the foot for its own header and footer and moves the rest to a second page.
+     The drawing is 84.5 % and stays centred on the paper, so both folds still fall on the middle. */
+  .print { display: block; width: 210mm; height: 271mm; overflow: hidden; break-inside: avoid }
+  .print svg { display: block; width: 177.45mm; height: 250.97mm; margin: 23.02mm 0 0 16.28mm }
+}
+
+/* the link #print opens the view at the top of the page */
+#print { scroll-margin-top: 8rem; }

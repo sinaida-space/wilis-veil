@@ -1,8 +1,6 @@
-// A night in 1841. All three exhibits start out as readable, stationary pages.
-import { horizontalStrip } from './horizontal-strip.js';
-
+// A night in 1841. All exhibits remain readable without script.
 const root = document.querySelector('.ed-premiere');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 function readout(range, description) {
   const percent = range.value + '%';
@@ -14,8 +12,9 @@ function readout(range, description) {
 // inspected independently of the three compositional presets.
 function machinery() {
   const stage = root.querySelector('.pr-theatre');
+  if (!stage) return;
   const desk = stage.querySelector('.pr-desk');
-  const find = name => stage.querySelector(name);
+  const find = (name) => stage.querySelector(name);
   const gas = find('#pr-gas');
   const fly = find('#pr-fly');
   const lift = find('#pr-lift');
@@ -29,7 +28,7 @@ function machinery() {
     const crossing = fly.valueAsNumber / 100;
     const below = 1 - lift.valueAsNumber / 100;
     stage.style.setProperty('--pr-gas', light);
-    stage.style.setProperty('--pr-level', .1 + .9 * light);
+    stage.style.setProperty('--pr-level', 0.1 + 0.9 * light);
     const top = 260 - Math.sin(Math.PI * crossing) * 78;
     find('.pr-flight').setAttribute('transform', 'translate(' + (716 - crossing * 672) + ' 0)');
     find('.pr-air').setAttribute('transform', 'translate(-84 ' + top + ') scale(.165)');
@@ -59,136 +58,47 @@ function machinery() {
       render();
     });
   }
-  find('.pr-still').hidden = true;
   desk.hidden = false;
   change(find('input:checked').value);
 }
 
-// Print only once, then move the four transparent impressions in CSS. The
-// Marigold map stores inverse depth, with the brightest marks nearest us.
-function impressions(source, map) {
-  const width = Math.min(960, Math.max(640, Math.round(innerWidth * 1.4)));
-  const height = Math.round(width * source.naturalHeight / source.naturalWidth);
-  function plate() {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    return canvas.getContext('2d');
+// Open any closed ancestor <details> when a hash or in-page link targets an id inside it.
+function openForHash(hash) {
+  if (!hash || hash.length < 2) return;
+  let id;
+  try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
+  const target = document.getElementById(id);
+  if (!target) return;
+  let opened = false;
+  for (let el = target; el; el = el.parentElement) {
+    if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
   }
-  const master = plate();
-  function sample(image) {
-    master.drawImage(image, 0, 0, width, height);
-    return master.getImageData(0, 0, width, height).data;
-  }
-  const tone = sample(source);
-  const depth = sample(map);
-  const sheets = Array.from({ length: 4 }, plate);
-  const prints = sheets.map(context => context.createImageData(width, height));
-  const ink = getComputedStyle(root).getPropertyValue('--paper').trim();
-  const paperRGB = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16));
-
-  // A staggered screen gives the lithographer’s fine shading a tooth on black.
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * 4;
-      const d = depth[i];
-      const out = prints[d < 54 ? 0 : d < 114 ? 1 : d < 168 ? 2 : 3].data;
-      const light = tone[i] * .3 + tone[i + 1] * .6 + tone[i + 2] * .1;
-      const dot = (x + (y % 4 < 2 ? 0 : 1)) % 3 === 0 && y % 2 === 0;
-      const value = (light - 42) * 1.7 * (dot ? .35 : 1);
-      out[i] = paperRGB[0];
-      out[i + 1] = paperRGB[1];
-      out[i + 2] = paperRGB[2];
-      out[i + 3] = value;
-    }
-  }
-  return sheets.map((sheet, i) => {
-    sheet.putImageData(prints[i], 0, 0);
-    return sheet.canvas;
-  });
-}
-
-async function lithograph() {
-  const frame = root.querySelector('.pr-art');
-  const source = frame.querySelector('img');
-  const depth = new Image();
-  depth.src = 'assets/acts/act-waltz-1844-depth-hq.webp';
-  source.loading = 'eager';
-  await Promise.all([source.decode(), depth.decode()]);
-  const layers = impressions(source, depth);
-  const controls = root.querySelector('.pr-spread');
-  const spread = controls.querySelector('input');
-  const split = controls.querySelector('.pr-split');
-  const colour = controls.querySelector('.pr-original');
-  frame.querySelector('.pr-planes').append(...layers);
-
-  function showOriginal(on) {
-    frame.classList.toggle('is-colour', on);
-    colour.setAttribute('aria-pressed', String(on));
-  }
-  function draw(animate = false) {
-    const amount = spread.valueAsNumber / 100;
-    frame.classList.toggle('is-opening', animate);
-    showOriginal(false);
-    layers.forEach((sheet, i) => {
-      const z = (i - 1.5) / 1.5;
-      const scale = 1 - amount * (.31 - z * .085);
-      sheet.style.setProperty('--pr-z', z * amount);
-      sheet.style.transform =
-        'translate(' + (amount * z * 34) + '%, ' + (amount * z * 8) + '%) ' +
-        'skewY(' + (-12 * amount) + 'deg) scale(' + (scale * (1 - .34 * amount)) + ', ' + scale + ')';
-      sheet.style.outline = '1px solid rgb(227 237 247 / ' + (amount * .65) + ')';
-    });
-    readout(spread, !amount ? 'Flat print' : amount === 1 ? 'Fully open' : spread.value + '% open');
-    split.textContent = amount > .5 ? 'Close layers' : 'Open fully';
-  }
-  spread.addEventListener('input', () => draw());
-  split.addEventListener('click', () => {
-    spread.value = spread.valueAsNumber > 50 ? 0 : 100;
-    draw(true);
-  });
-  colour.addEventListener('click', () => showOriginal(!frame.classList.contains('is-colour')));
-
-  let drag;
-  frame.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    frame.setPointerCapture(event.pointerId);
-    drag = { start: event.clientX, original: spread.valueAsNumber, id: event.pointerId };
-  });
-  frame.addEventListener('pointermove', event => {
-    if (!drag && event.pointerType === 'mouse' && !reduced.matches) {
-      const bounds = frame.getBoundingClientRect();
-      frame.style.setProperty('--pr-look-x', (event.clientX - bounds.left - bounds.width / 2) * .045 + 'px');
-      frame.style.setProperty('--pr-look-y', (event.clientY - bounds.top - bounds.height / 2) * .045 + 'px');
-    }
-    if (!drag || drag.id !== event.pointerId) return;
-    spread.value = drag.original + (event.clientX - drag.start) * 160 / frame.clientWidth;
-    draw();
-  });
-  frame.addEventListener('pointerleave', () => {
-    frame.style.removeProperty('--pr-look-x');
-    frame.style.removeProperty('--pr-look-y');
-  });
-  frame.addEventListener('lostpointercapture', () => { drag = null; });
-  frame.classList.add('is-ready');
-  controls.hidden = false;
-  draw();
+  if (opened) requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }));
 }
 
 if (root) {
-  horizontalStrip(root.querySelector('.pr-run'), root.querySelector('.pr-arrows'));
   machinery();
-  const start = () => lithograph().catch(() => {
-    // Keep the credited source image when canvas or the depth map is unavailable.
-    root.querySelector('.pr-art').classList.remove('is-ready');
-    root.querySelector('.pr-spread').hidden = true;
+
+  // Subtle arrival cue for Giselle after Rossini's Moïse passes in vertical flow.
+  const giselleItems = [...root.querySelectorAll('[data-bill="giselle"]')];
+  if (giselleItems.length && !reduce.matches && 'IntersectionObserver' in window) {
+    for (const item of giselleItems) item.classList.add('is-waiting');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.remove('is-waiting');
+          io.unobserve(e.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.1 });
+    for (const item of giselleItems) io.observe(item);
+  }
+
+  addEventListener('hashchange', () => openForHash(location.hash));
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    openForHash(a.getAttribute('href'));
   });
-  if ('IntersectionObserver' in window) {
-    const whenNear = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      whenNear.disconnect();
-      start();
-    }, { rootMargin: '640px' });
-    whenNear.observe(root.querySelector('#lithograph'));
-  } else start();
+  if (location.hash) openForHash(location.hash);
 }

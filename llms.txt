@@ -11,10 +11,10 @@ The site is a static web page with a WebGL2 scene and sound synthesised in the b
 - [Guide](index.html): the contents, rooms of the 1841 theatre.
 - [Salle Le Peletier](walk.html): walk through the 1841 theatre, stage machinery, gaslight and primary sources.
 - [Scenes](theatre.html): every scene of Giselle as a print in depth, in two acts.
-- [Auditorium & Atlas](auditorium.html): the 1841 auditorium and historic and modern stages where Giselle played.
+- [The auditorium](auditorium.html): the 1841 auditorium and historic and modern stages where Giselle played.
 - [Orchestra pit](pit.html): Adolphe Adam’s score, motifs and musical dramaturgy.
 - [Versions](versions.html): the 1841 plot, timeline, Akram Khan, Johan Inger, critical perspectives and seven retellings.
-- [Through the Veil](through-the-veil.html): six characters across versions on two axes, placed by sources.
+- [Through the veil](through-the-veil.html): six characters across versions on two axes, placed by sources.
 - [The Giselles](giselles.html): selected dancers and published interviews on mime, partnering and rehearsal.
 - [Ballet 101](ballet-101.html): how a classical ballet is put together, part by part, with Giselle as the example.
 - [From the other side](another.html): what the oldest sources of the ballet show, the argument about its story, and stagings that answer back.
@@ -26,6 +26,9 @@ The site is a static web page with a WebGL2 scene and sound synthesised in the b
 - [A family tree](lineage.html) — Trace Giselle from Paris to later revivals and reinterpretations through dancers, teachers and written records.
 - [Ways of seeing](perspectives.html) — Read ten essays on Giselle, follow their references and explore a multilingual glossary of the ballet.
 - [The manuscript table](table.html) — Examine prints at close range and weigh conflicting readings of Giselle against the evidence cited by scholars.
+- [On watching](on-watching.html): why does a dance move us? What audiences have answered since 1871, and a page for your own evening.
+- [On watching, the research](on-watching-research.html): the studies behind On watching, who took part, what they were asked and what the results cannot show.
+- [Afterimage](on-watching-diary.html): questions for before a performance, the interval and afterwards. Nothing is stored.
 - [Text version](text.html): the guide's content as plain text.
 - [Sources](sources.html): reading guide by subject and language, archival references and image credits.
 - [Privacy](privacy.html): what the site stores in the browser.

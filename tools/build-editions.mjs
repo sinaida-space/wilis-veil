@@ -30,7 +30,10 @@ for (const { href, slug, t, description: dek } of editions) {
   const styles = '<link rel="stylesheet" href="css/relief.css">';
   const script = '<script type="module" src="js/print-covers.js"></script>';
   const enhanced = body.includes('data-relief=');
-  publish(href, navigation((enhanced ? intro.replace('</head>', styles + '\n</head>') : intro) +
+  const night = body.includes('data-night=');
+  const added = (night ? '<script type="module" src="js/night.js"></script>\n' : '') + (body.includes('data-poster') ? '<script type="module" src="js/title.js"></script>\n' : '') + (body.includes('data-ride') ? '<script type="module" src="js/ride.js"></script>\n' : '') + (enhanced ? script + '\n' : '');
+  const sheets = (enhanced ? styles + '\n' : '') + (night ? '<link rel="stylesheet" href="css/night.css">\n' : '');
+  publish(href, navigation(intro.replace('</head>', sheets + '</head>') +
     body + tail.replace('js/gramophone.js', 'js/' + slug + '.js')
-      .replace('</body>', enhanced ? script + '\n</body>' : '</body>'), href));
+      .replace('</body>', added + '</body>'), href));
 }

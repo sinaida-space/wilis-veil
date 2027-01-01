@@ -3,7 +3,7 @@
 export const LABEL = 0.372, CUT = [0.417, 0.967];  // Fractions of the record radius.
 export const dice = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const TAU = Math.PI * 2;
-const ring = (g, r, color, w = 1) => {
+export const ring = (g, r, color, w = 1) => {
   g.beginPath();
   g.arc(0, 0, r, 0, TAU);
   if (w) {

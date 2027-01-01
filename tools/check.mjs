@@ -186,7 +186,7 @@ check('checked cards name a source', [
 check('no change scores', [...pages, ...scripts].flatMap((f) => (/Changes \$?\{?\w*\}? of|Changes \d+ of/.test(read(f)) ? [f] : [])));
 
 // Every page with #menu shares the exact same link hrefs and labels, covering all six chapters.
-const EXPECTED_CHAPTERS = ['basics', 'scenes', 'music', 'premiere', 'versions', 'readings'];
+const EXPECTED_CHAPTERS = ['basics', 'premiere', 'music', 'scenes', 'versions', 'readings'];
 const stripHtml = (s) => norm(String(s).replace(/<[^>]+>/g, ' '));
 check('menu parity across pages', (() => {
   const problems = [];
@@ -329,9 +329,10 @@ check('version stamps and sitemap lastmod match version.json', (() => {
   return problems;
 })());
 
-// Machine-readable rights register covers every tracked asset in archive/ and assets/.
+// Machine-readable rights register covers every tracked asset in archive/ and assets/,
+// and every picture and recording in on-watching/.
 check('rights-register.json covers all tracked assets', (() => {
-  const files = tracked('archive/', 'assets/');
+  const files = [...tracked('archive/', 'assets/'), ...tracked('on-watching/').filter(f => /\.(webp|jpe?g|png|avif|m4a|mp3|ogg|mp4|webm)$/.test(f))];
   const required = ['file', 'source', 'author', 'rightsStatus', 'euLegalBasis', 'usLegalBasis', 'territory', 'attribution', 'derivativeProcessing'];
   const problems = [];
   if (assets.size !== reg.assetCount || reg.assets.length !== assets.size || files.length !== assets.size) {

@@ -1,7 +1,7 @@
 // A passage index, loaded only when somebody searches or chooses quiet reading.
 // Use the same records as the text edition; never index the repeated menus or visitors' notes.
 import { exhibitionBody, publish, read } from './site.mjs';
-import { CHAPTERS } from '../js/nav-map.js';
+import { CHAPTERS, chapterPages } from '../js/nav-map.js';
 import { plates } from '../js/plates.js';
 import { editions } from '../js/editions.js';
 import { SECTIONS } from '../js/sections.js';
@@ -28,7 +28,7 @@ function add(href, title, where, html) {
   }
   rows.set(href, { href, t: strip(title).replace(/\s+/g,' '), w: strip(where), x });
 }
-for (const c of CHAPTERS) for (const page of c.items) add(page.href, page.t, c.title, page.description || page.s);
+for (const c of CHAPTERS) for (const page of chapterPages(c)) add(page.href, page.t, c.title, page.description || page.s);
 for (const s of SECTIONS) {
   const link = { auditorium:'auditorium.html#aud-hall', street:'walk.html#rue', backstage:'walk.html#backstage', pit:'pit.html' }[s.id];
   for (const p of s.spreads) add(link, p.h, s.title, p.h + '\n' + p.body);
@@ -44,7 +44,7 @@ for (const item of [...BEHIND, ...PRIMARY]) {
 }
 for (const v of VERSIONS) add('versions.html#v-' + v.id, v.name + ', ' + v.year, 'Versions · ' + v.place,
   [v.key, v.maker, v.why, v.symbols, v.design].filter(Boolean).join('\n'));
-for (const c of CHARACTERS) add('through-the-veil.html#' + c.id, c.name, 'Through the Veil',
+for (const c of CHARACTERS) add('through-the-veil.html#' + c.id, c.name, 'Through the veil',
   [c.note, c.x.lo, c.x.hi, c.y.lo, c.y.hi, ...c.places.map(p => p.why)].join('\n'));
 
 function passages(source, file, label, pattern) {

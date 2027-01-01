@@ -1,0 +1,62 @@
+/* Night bands (js/night.js): the veil and the wisps. One stage, 12 by 8 fields; 4 by 8 on upright screens.
+   The letters are drawn on the same fields by js/night-letters.js; the words here stay for readers, search and plain screens. */
+.nb { position: relative; height: 420svh; background: #000; color: #f1ede6; }
+.nb[data-night="signal"] { height: 300svh; }
+.nb[data-night="closing"] { height: 190svh; }
+.nb[data-night="veil"] { height: 620svh; }
+.nb[hidden] { display: none; }
+.nb-stage { --nb-edge: clamp(24px, 2.77778vw, 40px); position: sticky; top: 0; height: 100svh; overflow: hidden; touch-action: pan-y pinch-zoom; }
+[data-night="closing"] .nb-stage { height: 72svh; }
+.nb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nb-cue { position: absolute; inset: 0; display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(12, minmax(0, 1fr)); padding: var(--nb-edge); pointer-events: none; }
+.nb-cue + .nb-cue { opacity: 0; visibility: hidden; }
+.nb-cue :is(h1, h2) { margin: 0; grid-area: 4 / 1 / 6 / 13; font: 560 min(8.6vw, 16svh, 148px)/1 var(--font, Inter, sans-serif); letter-spacing: -0.05em; color: inherit; }
+.nb-lit .nb-cue :is(h1, h2) { color: transparent; }
+.nb-cue p { margin: 0; align-self: start; max-width: 26ch; padding-right: 10px; font: 450 18px/24px var(--font, Inter, sans-serif); letter-spacing: -0.01em; color: #f6f3ee; text-wrap: pretty; }
+.nb-skip { position: absolute; z-index: 2; right: var(--nb-edge); bottom: calc(24px + env(safe-area-inset-bottom)); min-height: 48px; padding: 12px 0; border: 0; background: none; font: 600 18px/24px var(--font, Inter, sans-serif); color: #f1ede6; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+/* Small words over an engraving stand on a soft dark ground without an edge. */
+:is([data-night="act2"], [data-night="dawn"]) :is(.nb-cue p, .nb-skip)::before { content: ""; position: absolute; z-index: -1; inset: -40px -56px; background: radial-gradient(closest-side, rgb(0 0 0 / 82%), rgb(0 0 0 / 66%) 45%, rgb(0 0 0 / 24%) 75%, transparent); pointer-events: none; }
+:is([data-night="act2"], [data-night="dawn"]) .nb-cue p { position: relative; z-index: 0; }
+.nb-skip:hover { text-decoration-thickness: 2px; }
+.nb-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.nb-credit { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; padding: 24px max(24px, var(--edge, 24px)) 96px; background: #000; color: #b6c4d2; font-size: 14px; line-height: 24px; }
+.nb-credit[hidden] { display: none; }
+.nb-credit > span { grid-column: 9 / 13; text-wrap: pretty; }
+
+[data-night="act2"] .nb-cue:nth-of-type(1) p { grid-area: 7 / 4 / 9 / 8; }
+[data-night="act2"] .nb-cue:nth-of-type(2) p { grid-area: 6 / 3 / 9 / 6; }
+[data-night="dawn"] .nb-cue:nth-of-type(1) p { grid-area: 6 / 4 / 9 / 7; }
+[data-night="dawn"] .nb-cue:nth-of-type(2) p { grid-area: 4 / 2 / 7 / 5; }
+[data-night="veil"] .nb-cue:nth-of-type(1) p { grid-area: 7 / 9 / 9 / 13; }
+:is([data-night="veil"], [data-night="signal"]) .nb-cue:nth-of-type(2) p { grid-area: 7 / 10 / 9 / 13; padding-top: 24px; }
+[data-night="veil"] .nb-cue:nth-of-type(3) p { grid-area: 7 / 1 / 9 / 4; }
+[data-night="veil"] .nb-cue:nth-of-type(4) p { grid-area: 4 / 10 / 7 / 13; }
+[data-night="signal"] .nb-cue:nth-of-type(1) p { grid-area: 7 / 9 / 9 / 13; }
+
+@media (orientation: portrait) {
+  .nb-stage { --nb-edge: 24px; }
+  .nb-cue { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nb-cue :is(h1, h2) { grid-area: 5 / 1 / 7 / 5; font-size: min(17vw, 10svh); }
+  .nb-cue p { font-size: clamp(16px, 4.2vw, 20px); }
+  :is([data-night="veil"], [data-night="signal"]) .nb-cue:nth-of-type(n) p { grid-area: 1 / 2 / 3 / 5; padding-top: 48px; }
+  [data-night="act2"] .nb-cue:nth-of-type(n) p { grid-area: 8 / 2 / 9 / 5; align-self: end; }
+  [data-night="dawn"] .nb-cue:nth-of-type(n) p { grid-area: 7 / 2 / 9 / 5; margin-top: 40px; }
+  .nb-skip { right: auto; left: 24px; top: calc(56px + env(safe-area-inset-top)); bottom: auto; }
+  :is([data-night="veil"], [data-night="signal"]) .nb-skip { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .nb-credit > span { grid-column: 4 / 13; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .nb-cue p { font-size: 14px; line-height: 20px; max-width: 30ch; }
+}
+
+/* No picture, no scripts or reduced motion: the words stand one after another. */
+.nb-plain, .nb-still { height: auto; }
+:is(.nb-plain, .nb-still) .nb-stage { position: relative; height: auto; overflow: visible; padding-bottom: 96px; }
+.nb-plain canvas { display: none; }
+.nb-still .nb-stage canvas { position: relative; height: 72svh; }
+:is(.nb-plain, .nb-still) .nb-cue { position: static; display: block; opacity: 1 !important; visibility: visible !important; padding-block: 48px 0; }
+:is(.nb-plain, .nb-still) .nb-cue :is(h1, h2) { font-size: clamp(40px, 6vw, 88px); }
+:is(.nb-plain, .nb-still) .nb-cue p { max-width: 34ch; margin-top: 24px; padding: 0; }
+:is(.nb-plain, .nb-still) .nb-skip { display: none; }
+:is(.nb-plain, .nb-still)[data-night] .nb-cue p::before { display: none; }
+@media print { .nb { height: auto; } .nb canvas, .nb-skip { display: none; } .nb-stage { position: static; height: auto; } .nb-cue { position: static; display: block; opacity: 1 !important; visibility: visible !important; } .nb-cue :is(h1, h2, p) { color: #000 !important; text-shadow: none; } }

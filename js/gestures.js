@@ -1,7 +1,6 @@
-// The text, links and both readings of each gesture remain available without script.
-import { horizontalStrip } from './horizontal-strip.js';
-
+// One gesture, two centuries. All text, credits and folded evidence remain available without script.
 const page = document.querySelector('.ed-gestures');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (page) {
   const view = page.querySelector('.ge-print');
@@ -12,28 +11,53 @@ if (page) {
       for (const choice of views) choice.setAttribute('aria-pressed', String(choice === button));
     });
   }
-  page.querySelector('.ge-plate .ge-switch').hidden = false;
+  const plateSwitch = page.querySelector('.ge-plate .ge-switch');
+  if (plateSwitch) plateSwitch.hidden = false;
 
-  // A reader may still open just one note. A mixed set clears the preset.
-  const groups = [...page.querySelectorAll('.ge-study')].map(section => section.querySelectorAll('details'));
-  const presets = page.querySelectorAll('[data-depth]');
+  // Reading depth control for the seven gesture evidence disclosures.
+  const notes = [...page.querySelectorAll('.ge-study details.more-in')];
+  const presets = [...page.querySelectorAll('[data-depth]')];
   const syncDepth = () => {
+    const allOpen = notes.length > 0 && notes.every((d) => d.open);
+    const allClosed = notes.every((d) => !d.open);
     for (const preset of presets) {
       const depth = Number(preset.dataset.depth);
-      const matches = groups.every(notes => [...notes].every((note, i) => note.open === (i < depth)));
-      preset.setAttribute('aria-pressed', String(matches));
+      preset.setAttribute('aria-pressed', String(depth === 0 ? allClosed : allOpen));
     }
   };
   for (const preset of presets) {
     preset.addEventListener('click', () => {
-      const depth = Number(preset.dataset.depth);
-      for (const notes of groups) notes.forEach((note, i) => { note.open = i < depth; });
+      const open = Number(preset.dataset.depth) > 0;
+      for (const note of notes) note.open = open;
       syncDepth();
     });
   }
-  for (const notes of groups) notes.forEach(note => note.addEventListener('toggle', syncDepth));
+  for (const note of notes) note.addEventListener('toggle', syncDepth);
   syncDepth();
-  page.querySelector('.ge-level').hidden = false;
+  const level = page.querySelector('.ge-level');
+  if (level) level.hidden = false;
 
-  horizontalStrip(page.querySelector('.ge-track'), page.querySelector('.ge-arrows'));
+  // Open any closed ancestor <details> when a link or hash targets an id inside it.
+  const openForHash = (hash) => {
+    if (!hash || hash.length < 2) return;
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    let opened = false;
+    for (let el = target; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
+    }
+    if (opened) {
+      syncDepth();
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }));
+    }
+  };
+  addEventListener('hashchange', () => openForHash(location.hash));
+  page.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    openForHash(a.getAttribute('href'));
+  });
+  if (location.hash) openForHash(location.hash);
 }

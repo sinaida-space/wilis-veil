@@ -20,12 +20,12 @@ export function createSfx({ level }) {
     return ac;
   }
   // A plucked string: a bright attack that darkens as it dies away.
-  function pluck(i) {
+  function pluck(i, soft = 1) {
     const a = ctx(); if (!a) return;
     const now = a.currentTime; if (now - last < 0.06) return; last = now;
     const f = NOTES[((i % NOTES.length) + NOTES.length) % NOTES.length], out = a.createGain(), lp = a.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 8, now); lp.frequency.exponentialRampToValueAtTime(f * 1.5, now + 0.3);
-    out.gain.setValueAtTime(0.0001, now); out.gain.exponentialRampToValueAtTime(0.22 * level(), now + 0.004); out.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    out.gain.setValueAtTime(0.0001, now); out.gain.exponentialRampToValueAtTime(0.22 * soft * level(), now + 0.004); out.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
     for (const [mul, g] of [[1, 1], [2, 0.35], [3, 0.12]]) {
       const o = a.createOscillator(), og = a.createGain(); o.type = 'triangle'; o.frequency.value = f * mul; og.gain.value = g;
       o.connect(og).connect(lp); o.start(now); o.stop(now + 0.5);
