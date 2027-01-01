@@ -78,7 +78,7 @@ test('a version card opens, steps and closes', async ({ page }) => {
 });
 
 test('theatre steps through scenes and keeps the scene on reload', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(process.env.CI ? 180_000 : 60_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-1');
   await expect(page.locator('html')).toHaveClass(/\bready\b/);
@@ -93,7 +93,7 @@ test('theatre steps through scenes and keeps the scene on reload', async ({ page
 });
 
 test('every scene shows the way on from its first frame to its end', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(process.env.CI ? 240_000 : 90_000);
   const problems = watch(page);
   await page.goto('theatre.html#scene-7');
   await expect(page.locator('html')).toHaveClass(/\bready\b/);

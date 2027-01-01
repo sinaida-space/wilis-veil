@@ -38,7 +38,7 @@ if (page) {
   if (level) level.hidden = false;
 
   // Open any closed ancestor <details> when a link or hash targets an id inside it.
-  const openForHash = (hash) => {
+  const openForHash = (hash, arriving = false) => {
     if (!hash || hash.length < 2) return;
     let id;
     try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
@@ -48,7 +48,8 @@ if (page) {
     for (let el = target; el; el = el.parentElement) {
       if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
     }
-    if (opened) {
+    // On arrival the browser may have opened the disclosure itself and scrolled before the page settled.
+    if (opened || (arriving && target.closest('details'))) {
       syncDepth();
       requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }));
     }
@@ -59,5 +60,5 @@ if (page) {
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     openForHash(a.getAttribute('href'));
   });
-  if (location.hash) openForHash(location.hash);
+  if (location.hash) document.fonts.ready.then(() => openForHash(location.hash, true));
 }

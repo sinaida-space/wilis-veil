@@ -5,7 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   // CI runners render WebGL in software, so a page takes longer to answer there.
-  timeout: process.env.CI ? 90_000 : 45_000,
+  timeout: process.env.CI ? 150_000 : 45_000,
+  expect: { timeout: process.env.CI ? 30_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: process.env.WV_SITE || 'http://127.0.0.1:8790/', trace: 'retain-on-failure' },
