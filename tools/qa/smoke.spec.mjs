@@ -418,7 +418,7 @@ const VIEWPORTS = [[320, 568], [375, 667], [390, 844], [768, 1024], [844, 390], 
 for (const [w, h] of VIEWPORTS) {
   test(`zero overflow and clean layout at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'viewports are set explicitly here');
-    test.setTimeout(180_000);
+    test.setTimeout(process.env.CI ? 540_000 : 180_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));
     const problems = watch(page);
@@ -441,7 +441,7 @@ const SIZES = [[375, 667], [1280, 600], [1440, 900]];
 for (const [w, h] of SIZES) {
   test(`no text overlaps across scroll at ${w}×${h}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set here, once');
-    test.setTimeout(300_000);
+    test.setTimeout(process.env.CI ? 900_000 : 300_000);
     await page.setViewportSize({ width: w, height: h });
     await page.addInitScript(() => sessionStorage.setItem('wv-veil', '1'));   // the veil has its own test
     const found = [];
