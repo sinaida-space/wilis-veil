@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "project": "Wili’s Veil",
-  "updated": "2026-12-26",
+  "updated": "2026-12-31",
   "canonicalUrl": "https://wilis-veil.sinaida.eu/rights-register.json",
   "notes": [
     "Source and rights information for the files in archive/ and assets/. The assessments apply to the specific copies used here.",
@@ -9,7 +9,7 @@
     "The site ships estimated depth maps. The model weights stay off the site.",
     "Original photographs and AI-generated artworks created by Sinaida Krivchenko are explicitly marked and separated from historical archive items."
   ],
-  "assetCount": 95,
+  "assetCount": 94,
   "assets": [
     {
       "file": "assets/gramophone-arm.webp",
@@ -947,19 +947,6 @@
       "usLegalBasis": "Public domain in the US (published before 1931, 17 U.S.C. §§ 302–304)."
     },
     {
-      "file": "assets/media/lif-1946.webp",
-      "source": "Nationaal Archief, Anefo / AFP (901-9631)",
-      "sourceUrl": "https://www.nationaalarchief.nl/onderzoeken/fotocollectie/a8a3444e-d0b4-102d-bcf8-003048976d84",
-      "author": "Agence France Presse (26 November 1946)",
-      "rightsStatus": "Rights-free (Rechtenvrij, as stated on Nationaal Archief record)",
-      "territory": "Netherlands / Nationaal Archief record statement",
-      "attribution": "AFP / Anefo, Eerste optreden ballet Serge Lifar, 1946. Nationaal Archief.",
-      "archiveConfidence": "archive-rights-statement",
-      "derivativeProcessing": "resized-webp",
-      "euLegalBasis": "Nationaal Archief record explicitly marks this 1946 Anefo/AFP press photograph Rights-free (Rechtenvrij).",
-      "usLegalBasis": "The project relies on the archive’s Rechtenvrij label. The record gives no separate US determination."
-    },
-    {
       "file": "assets/media/lif-grisi-darmstadt.webp",
       "source": "Universitäts- und Landesbibliothek Darmstadt (his-Port-G-0111-01)",
       "sourceUrl": "https://tudigit.ulb.tu-darmstadt.de/show/his-Port-G-0111-01",
@@ -1287,7 +1274,6 @@
   },
   "confidenceSummary": {
     "confirmed-pd-eu-us": 71,
-    "archive-rights-statement": 1,
     "original-project": 1,
     "confirmed-cc0": 15,
     "original-author": 4,
