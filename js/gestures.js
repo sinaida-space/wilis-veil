@@ -38,20 +38,23 @@ if (page) {
   if (level) level.hidden = false;
 
   // Open any closed ancestor <details> when a link or hash targets an id inside it.
-  const openForHash = (hash, arriving = false) => {
-    if (!hash || hash.length < 2) return;
-    let id;
-    try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
-    const target = document.getElementById(id);
-    if (!target) return;
+  const findTarget = (hash) => {
+    if (!hash || hash.length < 2) return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return null; }
+  };
+  const openAncestors = (target) => {
     let opened = false;
     for (let el = target; el; el = el.parentElement) {
       if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
     }
-    // On arrival the browser may have opened the disclosure itself and scrolled before the page settled.
-    if (opened || (arriving && target.closest('details'))) {
-      syncDepth();
-      requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }));
+    if (opened || target.closest('details')) syncDepth();
+    return opened;
+  };
+  const openForHash = (hash) => {
+    const target = findTarget(hash);
+    if (!target) return;
+    if (openAncestors(target)) {
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth', block: 'start' }));
     }
   };
   addEventListener('hashchange', () => openForHash(location.hash));
@@ -60,5 +63,69 @@ if (page) {
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     openForHash(a.getAttribute('href'));
   });
-  if (location.hash) document.fonts.ready.then(() => openForHash(location.hash, true));
+  // Keep any initial hash target in view while images, fonts and controls finish settling, until the reader scrolls.
+  const initialTarget = findTarget(location.hash);
+  if (initialTarget) {
+    openAncestors(initialTarget);
+    const scroller = document.scrollingElement || document.documentElement;
+    let active = true;
+    let aligning = false;
+    let raf = 0;
+    let ro = null;
+    let lastY = scroller.scrollTop;
+    let lastHeight = scroller.scrollHeight;
+    let alignedTop = initialTarget.getBoundingClientRect().top;
+    const onKey = (e) => {
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) stop();
+    };
+    const onScroll = () => {
+      if (!aligning && Math.abs(scroller.scrollTop - lastY) > 2 && scroller.scrollHeight === lastHeight) stop();
+    };
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      removeEventListener('wheel', stop, true);
+      removeEventListener('touchmove', stop, true);
+      removeEventListener('pointerdown', stop, true);
+      removeEventListener('keydown', onKey, true);
+      removeEventListener('scroll', onScroll, true);
+      removeEventListener('hashchange', stop);
+    };
+    const align = () => {
+      if (!active) return;
+      aligning = true;
+      initialTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+      lastY = scroller.scrollTop;
+      lastHeight = scroller.scrollHeight;
+      alignedTop = initialTarget.getBoundingClientRect().top;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { aligning = false; });
+    };
+    addEventListener('wheel', stop, { passive: true, capture: true });
+    addEventListener('touchmove', stop, { passive: true, capture: true });
+    addEventListener('pointerdown', stop, { passive: true, capture: true });
+    addEventListener('keydown', onKey, true);
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
+    addEventListener('hashchange', stop, { once: true });
+    align();
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(() => {
+        if (!active) return;
+        if (Math.abs(initialTarget.getBoundingClientRect().top - alignedTop) > 2) {
+          align();
+        } else {
+          lastY = scroller.scrollTop;
+          lastHeight = scroller.scrollHeight;
+        }
+      });
+      ro.observe(page);
+      if (document.body && document.body !== page) ro.observe(document.body);
+    }
+    const loaded = new Promise((done) => (document.readyState === 'complete' ? done() : addEventListener('load', done, { once: true })));
+    Promise.all([loaded, document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => {
+      if (active) requestAnimationFrame(align);
+    });
+  }
 }
