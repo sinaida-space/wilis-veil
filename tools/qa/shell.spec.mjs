@@ -390,6 +390,131 @@ test('a cold load of versions.html#v-ek opens the Mats Ek sheet', async ({ page 
   expect(problems).toEqual([]);
 });
 
+test('a comparison pair works in the shell, copies its direct address and returns from a sheet', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('versions.html#pair/coralli/inger');
+  await expect.poll(() => shown(page)).toBe('versions.html#pair/coralli/inger');
+  const f = inFrame(page);
+  await expect(f.locator('#cr-pair-a')).toHaveValue('coralli');
+  await expect(f.locator('#cr-pair-b')).toHaveValue('inger');
+  await expect(f.locator('#cr-pair')).toBeInViewport();
+  await expect.poll(async () => {
+    const selTop = await f.locator('#cr-pair-a').evaluate((el) => el.getBoundingClientRect().top);
+    return page.evaluate((top) => {
+      const bar = document.querySelector('.nv-bar')?.getBoundingClientRect();
+      const iframe = document.querySelector('iframe.nv-page')?.getBoundingClientRect();
+      if (!bar || !iframe) return false;
+      const absTop = iframe.top + top;
+      return top >= 0 && absTop >= bar.bottom && absTop < window.innerHeight / 2;
+    }, selTop);
+  }).toBe(true);
+  await expect(f.locator('#lw-h')).not.toBeFocused();
+
+  await f.locator('#cr-pair-a').selectOption('ek');
+  await expect.poll(() => shown(page)).toBe('versions.html#pair/ek/inger');
+
+  await f.locator('#cr-pair').evaluate(() => {
+    window._copied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text) => { window._copied = text; } },
+      configurable: true,
+    });
+  });
+  await f.locator('#cr-pair [data-copy]').click();
+  await expect(f.locator('#cr-pair [data-copy]')).toHaveText('Link copied');
+  const copied = await f.locator('#cr-pair').evaluate(() => window._copied);
+  expect(copied).toMatch(/\/versions\.html#pair\/ek\/inger$/);
+  expect(copied).not.toContain('index.html?p=');
+
+  await f.locator('#cr-pair [data-side="b"]').click();
+  await expect(f.locator('#versions')).toBeVisible();
+  await expect.poll(() => shown(page)).toBe('versions.html#v-inger');
+  await f.locator('#versions .vs-close').click();
+  await expect(f.locator('#versions')).toBeHidden();
+  await expect.poll(() => shown(page)).toBe('versions.html#pair/ek/inger');
+
+  await f.locator('#cr-pair [data-side="b"]').click();
+  await expect(f.locator('#versions')).toBeVisible();
+  await page.goBack();
+  await expect(f.locator('#versions')).toBeHidden();
+  await expect.poll(() => shown(page)).toBe('versions.html#pair/ek/inger');
+  expect(problems).toEqual([]);
+});
+
+test('an encoded malformed comparison hash opens Versions in the shell, never home', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const target of [
+    'versions.html#pair/%63oralli/inger',
+    'index.html?p=' + encodeURIComponent('versions.html#pair/%63oralli/inger'),
+  ]) {
+    await page.goto(target);
+    await expect.poll(() => shown(page)).toBe('versions.html');
+    await expect.poll(() => framePath(page)).toBe('versions.html');
+    await expect(page.locator('#ov')).toBeHidden();
+    const f = inFrame(page);
+    await expect(f.locator('h1').first()).toContainText('Versions');
+    await expect(f.locator('#cr-pair-a')).toHaveValue('coralli');
+    await expect(f.locator('#cr-pair-b')).toHaveValue('khan');
+  }
+  expect(problems).toEqual([]);
+});
+
+// Opens the diary from Versions by the menu, writes a word, and answers the browser's question with `answer.stay`.
+async function diaryWithWords(page, answer) {
+  await page.goto('versions.html');
+  await expect.poll(() => framePath(page)).toBe('versions.html');
+  await page.locator('.nv-bar .nv-menu').click();
+  await page.locator('#menu a[href="on-watching-diary.html"]').click();
+  await expect.poll(() => framePath(page)).toBe('on-watching-diary.html');
+  await expect(page.locator('.wv-breath.in')).toHaveCount(0);
+  const word = inFrame(page).locator('[id="before.feel"]');
+  await word.click();
+  await word.fill('Still here');
+  page.on('dialog', async (d) => { answer.asked++; if (answer.stay) await d.dismiss(); else await d.accept(); });
+  return word;
+}
+async function stillInDiary(page, word) {
+  await page.waitForTimeout(1500);   // the diary answers a cancelled departure after a second
+  expect(shown(page)).toBe('on-watching-diary.html');
+  expect(await framePath(page)).toBe('on-watching-diary.html');
+  await expect(page.locator('.nv-here')).toContainText('Afterimage');
+  await expect(word).toHaveValue('Still here');
+  await expect(page.locator('.wv-breath.in')).toHaveCount(0);
+  await expect(page.locator('iframe.nv-page.wv-out')).toHaveCount(0);
+}
+
+test('Back out of a diary with words asks once, and Stay keeps them', async ({ page }) => {
+  const problems = watch(page), answer = { stay: true, asked: 0 };
+  const word = await diaryWithWords(page, answer);
+  await page.evaluate(() => { history.back(); });
+  await expect.poll(() => answer.asked).toBe(1);
+  await stillInDiary(page, word);
+  expect(answer.asked).toBe(1);
+  expect(problems).toEqual([]);
+});
+
+test('Leave on Back out of a diary with words opens the page before it', async ({ page }) => {
+  const answer = { stay: false, asked: 0 };
+  await diaryWithWords(page, answer);
+  await page.evaluate(() => { history.back(); });
+  await expect.poll(() => framePath(page)).toBe('versions.html');
+  await expect.poll(() => shown(page)).toBe('versions.html');
+  expect(answer.asked).toBe(1);
+});
+
+test('a chapter chosen over a diary with words asks once, and Stay restores the address', async ({ page }) => {
+  const problems = watch(page), answer = { stay: true, asked: 0 };
+  const word = await diaryWithWords(page, answer);
+  await page.locator('.nv-bar .nv-menu').click();
+  await page.locator('#menu a.mn-a[href="table.html"]').click();
+  await expect.poll(() => answer.asked).toBe(1);
+  await stillInDiary(page, word);
+  expect(answer.asked).toBe(1);
+  expect(problems).toEqual([]);
+});
+
 test('/ opens My guide from a chapter with focus inside the frame', async ({ page }) => {
   const problems = watch(page);
   await page.goto('ballet-101.html');

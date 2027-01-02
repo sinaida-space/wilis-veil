@@ -8,6 +8,7 @@ import { SECTIONS } from '../js/sections.js';
 import { LAYERS } from '../js/layers.js';
 import { TITLES, LINES } from '../js/scenes.js';
 import { CHARACTERS } from '../js/through-veil-data.js';
+import { fold } from '../js/search-text.js';
 import './build-text.mjs'; // Provides the DOM stand-ins used by the production timeline.
 const { VERSIONS } = await import('../js/versions.js');
 const { BEHIND, PRIMARY } = await import('../js/more.js');
@@ -86,6 +87,37 @@ for (const r of JSON.parse(read('data/library.json'))) {
 for (const m of sources.matchAll(/<h2\b[^>]*\sid="([\w-]+)"[^>]*>([\s\S]*?)<\/h2>/g)) add('sources.html#' + m[1], m[2], 'Sources', m[2]);
 passages(read('text.html').split('<!-- built by tools/build-text.mjs -->')[1].split('<!-- end of built text -->')[0],
   'text.html', 'Text edition', /<h[23]\b[^>]*\sid="([\w-]+)"/g);
+const body = row => {
+  const title = fold(row.t);
+  let text = fold(row.x);
+  if (title && text.startsWith(title + ' ')) text = text.slice(title.length + 1);
+  else if (title && text === title) text = '';
+  return text;
+};
+const shingles = text => {
+  const words = text.split(' '), set = new Set();
+  for (let i = 0; i <= words.length - 4; i++) set.add(words.slice(i, i + 4).join(' '));
+  return set;
+};
+const others = [...rows.values()].filter(row => !row.href.startsWith('text.html'))
+  .map(row => ({ href: row.href, sh: shingles(body(row)) }))
+  .filter(item => item.sh.size >= 10);
+for (const row of rows.values()) {
+  if (!row.href.startsWith('text.html')) continue;
+  const sh = shingles(body(row));
+  if (sh.size < 10) continue;
+  let best = null, bestScore = 0;
+  for (const other of others) {
+    let common = 0;
+    for (const s of sh) if (other.sh.has(s)) common++;
+    const inOther = common / sh.size;
+    if (inOther < 0.8) continue;
+    const inText = common / other.sh.size;
+    const score = inOther * 2 + inText + common / (sh.size + other.sh.size - common);
+    if (score > bestScore) { bestScore = score; best = other.href; }
+  }
+  if (best) row.same = best;
+}
 const result = '[\n' + [...rows.values()].map(row => JSON.stringify(row)).join(',\n') + '\n]\n';
 publish('js/search-index.json', result);
 console.log(rows.size + ' searchable destinations');

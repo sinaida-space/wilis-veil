@@ -77,6 +77,108 @@ test('a version card opens, steps and closes', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('a comparison pair restores directly, ignores malformed hashes, copies its address and returns from a sheet', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('versions.html#pair/coralli/inger');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#cr-pair-a')).toHaveValue('coralli');
+  await expect(page.locator('#cr-pair-b')).toHaveValue('inger');
+  await expect(page.locator('#cr-pair')).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => {
+    const header = document.querySelector('.wv-top')?.getBoundingClientRect();
+    const sel = document.querySelector('#cr-pair-a')?.getBoundingClientRect();
+    return Boolean(header && sel && sel.top >= Math.max(0, header.bottom) && sel.top < window.innerHeight / 2);
+  })).toBe(true);
+  await expect(page.locator('#cr-pair [data-status="b"]')).toHaveText(/Announced: premiere on 25 June 2027/);
+  await expect(page.locator('#cr-pair [data-status="a"]')).toBeHidden();
+  await expect(page.locator('#cr-pair .cr-pair-empty').first()).toHaveText('Not announced yet.');
+
+  // Opening a version sheet from the comparison and closing by button or Back returns to the same pair.
+  await page.locator('#cr-pair [data-side="b"]').click();
+  await expect(page.locator('#versions')).toBeVisible();
+  await expect(page).toHaveURL(/versions\.html#v-inger$/);
+  await page.locator('#versions .vs-close').click();
+  await expect(page.locator('#versions')).toBeHidden();
+  await expect(page).toHaveURL(/versions\.html#pair\/coralli\/inger$/);
+  await page.locator('#cr-pair [data-side="b"]').click();
+  await expect(page.locator('#versions')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#versions')).toBeHidden();
+  await expect(page).toHaveURL(/versions\.html#pair\/coralli\/inger$/);
+
+  // Copy button copies direct address and resets when the pair changes; refused clipboard shows read-only input.
+  await page.evaluate(() => {
+    window._copied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text) => { window._copied = text; } },
+      configurable: true,
+    });
+  });
+  const copyBtn = page.locator('#cr-pair [data-copy]');
+  await copyBtn.click();
+  await expect(copyBtn).toHaveText('Link copied');
+  await expect(page.locator('#cr-pair [role="status"]')).toHaveText('Link copied');
+  expect(await page.evaluate(() => window._copied)).toMatch(/\/versions\.html#pair\/coralli\/inger$/);
+  expect(await page.evaluate(() => window._copied)).not.toContain('index.html?p=');
+
+  await page.locator('#cr-pair-a').selectOption('ek');
+  await expect(page).toHaveURL(/versions\.html#pair\/ek\/inger$/);
+  await expect(copyBtn).toHaveText('Copy link to this comparison');
+
+  // A delayed clipboard answer that settles after the pair changes does nothing.
+  await page.evaluate(() => {
+    window._pending = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => new Promise((res, rej) => window._pending.push({ res, rej })) },
+      configurable: true,
+    });
+  });
+  await copyBtn.click();
+  await page.locator('#cr-pair-b').selectOption('khan');
+  await expect(page).toHaveURL(/versions\.html#pair\/ek\/khan$/);
+  await page.evaluate(() => { window._pending[0].res(); });
+  await page.waitForTimeout(50);
+  await expect(copyBtn).toHaveText('Copy link to this comparison');
+  await expect(page.locator('#cr-pair [role="status"]')).toHaveText('');
+  await expect(page.locator('#cr-pair input[readonly]')).toHaveCount(0);
+
+  await copyBtn.click();
+  await page.locator('#cr-pair-b').selectOption('inger');
+  await expect(page).toHaveURL(/versions\.html#pair\/ek\/inger$/);
+  await page.evaluate(() => { window._pending[1].rej(new Error('denied')); });
+  await page.waitForTimeout(50);
+  await expect(copyBtn).toBeVisible();
+  await expect(copyBtn).toHaveText('Copy link to this comparison');
+  await expect(page.locator('#cr-pair input[readonly]')).toHaveCount(0);
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+      configurable: true,
+    });
+  });
+  await copyBtn.click();
+  const fallback = page.locator('#cr-pair input[readonly]');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveValue(/\/versions\.html#pair\/ek\/inger$/);
+
+  // Opening without a hash keeps the address until a select changes; malformed hashes are ignored.
+  await page.goto('versions.html');
+  await expect(page).toHaveURL(/versions\.html$/);
+  await page.locator('#cr-pair-b').selectOption('masilo');
+  await expect(page).toHaveURL(/versions\.html#pair\/coralli\/masilo$/);
+
+  for (const bad of ['#pair/coralli/unknown', '#pair/coralli', '#pair/%3Cimg%20src=x%3E/inger']) {
+    await page.goto('about:blank');   // a fresh visit, not a jump inside the open page
+    await page.goto('versions.html' + bad);
+    await expect(page.locator('#cr-pair-a')).toHaveValue('coralli');
+    await expect(page.locator('#cr-pair-b')).toHaveValue('khan');
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator('#cr-pair img')).toHaveCount(0);
+  }
+  expect(problems).toEqual([]);
+});
+
 test('theatre steps through scenes and keeps the scene on reload', async ({ page }) => {
   test.setTimeout(process.env.CI ? 180_000 : 60_000);
   const problems = watch(page);

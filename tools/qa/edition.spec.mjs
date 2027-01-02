@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { exhibitionPages } from '../site.mjs';
@@ -224,4 +225,169 @@ test('the diary stores nothing and saves a PDF', async ({ page }) => {
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('Quiet');
   await page.reload();
   await expect(box).toHaveValue('');
+});
+
+test('the diary saves and reopens on Write with every field intact, refuses bad files and stores nothing', async ({ page }) => {
+  await page.addInitScript(() => { navigator.canShare = () => false; });
+  await page.goto('on-watching-diary.html');
+  const write = page.locator('#write');
+  const beforeUnload = () => page.evaluate(() => {
+    const ev = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  });
+  expect(await beforeUnload()).toBe(false);
+
+  await write.getByLabel('Title', { exact: true }).fill('Giselle at Garnier');
+  await write.getByLabel('Date', { exact: true }).fill('2026-11-15');
+  await write.getByLabel('Place', { exact: true }).fill('Palais Garnier');
+  const notes = {
+    'before.feel': 'Restless and curious',
+    'before.drew': 'The moonlit second act',
+    'before.mind': 'Silver mist over reeds',
+    'interval.mood': 'Bright then brittle',
+    'interval.place': 'High balcony sightline',
+    'interval.close': 'Every breath carried up',
+    'after.feel': 'Still and wide awake',
+    'after.ten': 'The diagonal of arabesques',
+    'after.mind': 'Cold air outside the doors',
+    'later.feel': 'Unsettled by forgiveness',
+    'later.hint': 'A shadow on wet stone',
+    'later.mind': 'The same silence returning',
+    'further.about': 'Refusal and mercy',
+    'further.answers': 'Strings answering each lift',
+    'further.here': 'The quiet of the hall',
+    'further.admire': 'The stillness in Act II',
+    'further.artists': 'The turn of the head stayed',
+    'further.seek': 'A moment that holds its breath',
+  };
+  for (const [id, text] of Object.entries(notes)) await page.locator(`[id="${id}"]`).fill(text);
+  expect(await beforeUnload()).toBe(true);
+
+  const [pdfFile] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('.pdf').click(),
+  ]);
+  expect(pdfFile.suggestedFilename()).toMatch(/\.pdf$/);
+  expect(await beforeUnload()).toBe(true);
+
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    write.getByRole('button', { name: 'Save to continue later' }).click(),
+  ]);
+  expect(saved.suggestedFilename()).toMatch(/\.json$/);
+  const savedPath = await saved.path();
+  const savedData = JSON.parse(readFileSync(savedPath, 'utf8'));
+  await expect.poll(beforeUnload).toBe(false);
+
+  await page.reload();
+  await expect(write.getByLabel('Title', { exact: true })).toHaveValue('');
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await write.locator('.load input[type="file"]').setInputFiles(savedPath);
+  // The opened evening is on screen, not the buttons below it.
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(write).toBeVisible();
+  await expect(page.locator('#change')).toBeHidden();
+  await expect(write.getByLabel('Title', { exact: true })).toHaveValue('Giselle at Garnier');
+  await expect(write.getByLabel('Date', { exact: true })).toHaveValue('2026-11-15');
+  await expect(write.getByLabel('Place', { exact: true })).toHaveValue('Palais Garnier');
+  for (const [id, text] of Object.entries(notes)) await expect(page.locator(`[id="${id}"]`)).toHaveValue(text);
+
+  // Opening a newer copy with the same id while the open evening has other words keeps both untouched.
+  await write.getByLabel('Title', { exact: true }).fill('Live evening');
+  await page.locator('[id="before.feel"]').fill('Live unsaved edit');
+  expect(await beforeUnload()).toBe(true);
+  await write.locator('.load input[type="file"]').setInputFiles({
+    name: 'second.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      evenings: [{
+        id: savedData.evenings[0].id,
+        title: '<b>Second</b> evening',
+        date: '2026-12-01',
+        place: 'Sadler’s Wells',
+        notes: { 'before.feel': { text: '<img src=x>Calm', at: '2099-01-01T00:00:00.000Z' } },
+      }],
+    })),
+  });
+  await expect(write).toBeVisible();
+  await expect(write.getByLabel('Title', { exact: true })).toHaveValue('<b>Second</b> evening');
+  await expect(page.locator('[id="before.feel"]')).toHaveValue('<img src=x>Calm');
+  await expect(write.locator('img')).toHaveCount(0);
+  await page.locator('button[data-go="change"]').click();
+  await expect(page.locator('#change select option')).toHaveCount(2);
+  await expect(page.locator('#change select')).toContainText('Live evening');
+  const otherId = await page.locator('#change select option').nth(1).getAttribute('value');
+  await page.locator('#change select').selectOption(otherId);
+  await expect(page.locator('#change .rows')).toContainText('Live unsaved edit');
+  await expect(page.locator('#change .rows')).toContainText('<img src=x>Calm');
+  await page.locator('button[data-go="write"]').click();
+
+  // Bad files (not JSON, no valid evening, over 2 MB) are refused without changing the diary.
+  const alerts = [];
+  page.on('dialog', async (d) => { alerts.push(d.message()); await d.accept(); });
+  for (const bad of [
+    { name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{not valid json') },
+    { name: 'empty.json', mimeType: 'application/json', buffer: Buffer.from('{"evenings":[{"invalid":true}]}') },
+    { name: 'oversized.json', mimeType: 'application/json', buffer: Buffer.alloc(2 * 1024 * 1024 + 16, ' ') },
+  ]) {
+    await write.locator('.load input[type="file"]').setInputFiles(bad);
+  }
+  expect(alerts).toEqual([
+    'This file could not be read.',
+    'This file could not be read.',
+    'This file could not be read.',
+  ]);
+  await expect(write.getByLabel('Title', { exact: true })).toHaveValue('<b>Second</b> evening');
+  await expect(page.locator('[id="before.feel"]')).toHaveValue('<img src=x>Calm');
+
+  const stored = await page.evaluate(() => ({
+    local: Object.keys(localStorage),
+    session: Object.keys(sessionStorage),
+    dump: JSON.stringify({ ...localStorage, ...sessionStorage }),
+    cookies: document.cookie,
+  }));
+  expect(stored.local).toEqual(['wv-sound']);
+  expect(stored.session.sort()).toEqual(['wv-entered', 'wv-veil']);
+  expect(stored.dump).not.toContain('Giselle at Garnier');
+  expect(stored.dump).not.toContain('Live evening');
+  expect(stored.dump).not.toContain('Second');
+  expect(stored.cookies).toBe('');
+});
+
+test('search for Myrtha drops text.html duplicates when their page is in the results', async ({ page }) => {
+  await shell(page);
+  await page.keyboard.press('/');
+  const guide = dialog(page);
+  await guide.getByRole('searchbox').fill('Myrtha');
+  await expect(guide.locator('.mg-result').first()).toBeVisible();
+  await expect(guide.locator('.mg-result[href="versions.html#khan-rehearsal"]')).toBeVisible();
+  await expect(guide.locator('.mg-result[href="text.html#khan-rehearsal"]')).toHaveCount(0);
+
+  const check = await page.evaluate(async () => {
+    const { library, find } = await import('./js/nav-search.js');
+    const rows = await library();
+    const hits = find(rows, 'Myrtha');
+    const seen = new Set(hits.map((r) => r.href));
+    return {
+      total: hits.length,
+      keptInIndex: rows.some((r) => r.href === 'text.html#khan-rehearsal' && r.same === 'versions.html#khan-rehearsal'),
+      duplicates: hits.filter((r) => r.same && seen.has(r.same)).map((r) => r.href),
+      hasPrimary: seen.has('versions.html#khan-rehearsal') && seen.has('versions.html#rare-noh') && seen.has('versions.html#v-alonso'),
+      droppedCopies: ['text.html#khan-rehearsal', 'text.html#rare-noh', 'text.html#v-alonso'].every((h) => !seen.has(h)),
+      unmarkedUnique: ['text.html#v-ek', 'text.html#v-khan', 'text.html#v-dth', 'text.html#v-fokine'].every((h) => !rows.find((r) => r.href === h)?.same),
+      cullbergHasEk: find(rows, 'Cullberg').some((r) => r.href === 'text.html#v-ek'),
+    };
+  });
+  expect(check.keptInIndex).toBe(true);
+  expect(check.duplicates).toEqual([]);
+  expect(check.hasPrimary).toBe(true);
+  expect(check.droppedCopies).toBe(true);
+  expect(check.unmarkedUnique).toBe(true);
+  expect(check.cullbergHasEk).toBe(true);
+  expect(check.total).toBeLessThan(92);
+
+  await guide.getByRole('searchbox').fill('Cullberg');
+  await expect(guide.locator('.mg-result[href="text.html#v-ek"]')).toBeVisible();
 });

@@ -51,5 +51,8 @@ export function find(rows, input) {
     const excerpt = (start ? '…' : '') + row.x.slice(start, start + 149).trim().replace(/\s+/g,' ') + (row.x.length > start + 149 ? '…' : '');
     ranked.push({ ...row, score, excerpt, related });
   }
-  return ranked.sort((a,b) => b.score - a.score);
+  const shown = new Set(ranked.map(row => row.href));
+  return ranked
+    .filter(row => !(row.href.startsWith('text.html') && row.same && shown.has(row.same)))
+    .sort((a,b) => b.score - a.score);
 }

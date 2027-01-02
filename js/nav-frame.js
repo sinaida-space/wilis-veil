@@ -8,7 +8,7 @@ const HIDE = '.wv-top, header.shell, header.shell::before, .pt-walk, #menu-open 
 
 export function initFrame({ frame, onPage, onHome, onAway }) {
   const rawStart = new URLSearchParams(location.search).get('p');
-  const start = rawStart ? rawStart.replace(/\?[^#]*/, '') : null;
+  const start = rawStart ? rawStart.replace(/\?[^#]*/, '').replace(/^(versions\.html)#pair(?![\w/-]*$)[\s\S]*$/i, '$1') : null;
   const home = (h) => /^index\.html(#|$)/i.test(h);
   const ok = (h) => !home(h) && /^[a-z0-9-]+\.html(#[\w/-]*)?$/i.test(h || '');
   const where = (p) => breadcrumbFor(p, whereIs(p));
@@ -26,6 +26,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
     target.addEventListener('pointerdown', () => { inputModality = 'pointer'; }, true);
   };
   trackModality(window);
+  const unsaved = () => { try { return !!frame.contentWindow.wvUnsaved?.(); } catch (e) { return false; } };
   const isHomeOpen = () => {
     const ov = document.getElementById('ov');
     return !!(ov && !ov.hidden && ov.classList.contains('on'));
@@ -45,6 +46,18 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
   const syncTitle = (isHome = false) => {
     document.title = isHome ? homeTitle : (pageTitle || homeTitle);
   };
+  const anchorFor = (d, id) => {
+    const byId = d.getElementById(id);
+    if (byId) return byId;
+    if (/^pair\/[a-z0-9-]+\/[a-z0-9-]+$/i.test(id)) {
+      const [, a, b] = id.split('/');
+      const sel = d.getElementById('cr-pair-a');
+      if (sel && [...sel.options].some((o) => o.value === a) && [...sel.options].some((o) => o.value === b)) {
+        return d.getElementById('cr-pair');
+      }
+    }
+    return null;
+  };
   function focusPage(hash) {
     if (isBlocked()) return;
     let d, w;
@@ -60,7 +73,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
     if (raw) {
       let id = raw;
       try { id = decodeURIComponent(raw); } catch (e) { /* malformed fragment */ }
-      const byId = d.getElementById(id);
+      const byId = anchorFor(d, id);
       if (visible(byId)) target = byId;
     }
     if (!target) {
@@ -119,7 +132,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
     if (href === cur && !(history.state && history.state.home)) {
       // A bookmark may name the current URL after the reader has scrolled past it.
       const id = href.split('#')[1];
-      if (id) frame.contentDocument?.getElementById(id)?.scrollIntoView();
+      if (id && frame.contentDocument) anchorFor(frame.contentDocument, id)?.scrollIntoView();
       else frame.contentWindow?.scrollTo(0, 0);
       if (onAway) onAway();
       syncTitle(false);
@@ -136,6 +149,7 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
   let cur = null;   // the frame's current or in-flight destination
   function report(path) {
     cur = path;
+    frame.dataset.src = path;
     history.replaceState({ p: path }, '', url(path));
     syncCanonical(path);
     if (onPage) onPage(where(path), path);
@@ -150,7 +164,9 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
       if (!same) {
         pendingFocus = true;
         pendingHash = p.split('#')[1] || '';
-        show(p);
+        // The browser moves the frame on this step too. A page with unsaved words must be asked about once: a second
+        // request would go through without a question, even after Stay.
+        if (!unsaved()) show(p);
       }
       if (onAway) onAway();
       if (same) {
@@ -182,7 +198,13 @@ export function initFrame({ frame, onPage, onHome, onAway }) {
       frame.setAttribute('title', pageTitle || 'Wili’s Veil page');
       frame.setAttribute('aria-label', pageTitle || 'Page');
       w.addEventListener('hashchange', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });
-      w.addEventListener('wv-address', () => { const L = w.location; report(L.pathname.replace(/^.*\//, '') + L.hash); });   // a window over the page moved the address (js/more.js)
+      w.addEventListener('wv-address', () => {
+        pageTr.cancel();
+        pendingFocus = false; pendingHash = '';
+        const L = w.location;
+        report(L.pathname.replace(/^.*\//, '') + L.hash);
+        if (!isHomeOpen()) syncTitle(false);
+      });   // a window over the page moved the address (js/more.js) or cancelled a departure
       // A link inside the page to another page of the guide is a step in the history too.
       d.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
