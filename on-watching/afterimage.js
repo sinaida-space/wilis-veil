@@ -9,14 +9,22 @@ const phone = matchMedia('(max-width: 759px)'), calm = matchMedia('(prefers-redu
 
 const store = {evenings: []}   // the evenings of this visit, in memory only
 try { localStorage.removeItem('wv-diary') } catch {}   // drafts of this page used to keep a copy here
-const sound = e => e && typeof e.id === 'string' && typeof e.title === 'string' && typeof e.date === 'string'
+const sound = e => e && typeof e === 'object' && typeof e.id === 'string' && e.id && typeof e.title === 'string' && typeof e.date === 'string'
 const texts = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => v && typeof v.text === 'string' && typeof v.at === 'string').map(([k, v]) => [k, {text: v.text, at: v.at}]))
 // Evenings written on the first version of this page keep their words as they were.
-const tidy = e => ({id: e.id, title: e.title, date: e.date, place: String(e.place || ''), notes: texts(e.notes), ...(e.words ? {words: e.words} : e.first ? {first: e.first} : {})})
-const empty = () => ({id: Date.now().toString(36), title: '', date: today(), place: '', notes: {}})
-const filled = e => Object.keys(e.notes).length || e.title || e.place || e.words
-let now = empty()
+const tidy = e => ({id: e.id, title: e.title, date: e.date, place: typeof e.place === 'string' ? e.place : '', notes: texts(e.notes), ...(e.words ? {words: e.words} : {}), ...(e.first ? {first: e.first} : {})})
+let uid = 0
+const freshId = () => { let id = Date.now().toString(36); while (id === now?.id || store.evenings.some(e => e.id === id)) id = `${Date.now().toString(36)}-${++uid}`; return id }
+const sameVal = (a, b) => a === b || Boolean(a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => Object.hasOwn(b, k) && sameVal(a[k], b[k])))
+const sameEvening = (a, b) => a.title === b.title && a.date === b.date && a.place === b.place && sameVal(a.notes, b.notes) && sameVal(a.words, b.words) && sameVal(a.first, b.first)
+const empty = () => ({id: freshId(), title: '', date: today(), place: '', notes: {}})
+const filled = e => Object.keys(e.notes).length || e.title || e.place || e.words || e.first
+const hasWords = () => Boolean(filled(now) || store.evenings.some(filled))
+let now = null, edits = 0, savedAt = 0
+now = empty()
 const save = () => { if (!store.evenings.includes(now) && filled(now)) store.evenings.push(now); }
+const touch = () => { save(); edits++ }
+const unsaved = () => edits > savedAt && hasWords()
 
 // Words are set as large as their box allows; long answers become quiet text.
 function set(node, top) {
@@ -50,7 +58,7 @@ function fieldNode(pid, f, b) {
   t.oninput = () => {
     if (t.value.trim()) now.notes[key] = {text: t.value, at: new Date().toISOString()}; else delete now.notes[key]
     if (t.value.length === 1 && !calm.matches) { t.classList.remove('born'); void t.offsetWidth; t.classList.add('born') }
-    set(t); save()
+    set(t); touch()
   }
   d.onclick = ev => { if (ev.target === d || ev.target === s) t.focus() }
   d.append(l, t, s)
@@ -60,7 +68,7 @@ function cell(key, label, b, half) {
   const d = el('label', label, 'cell' + (half ? ' slim' : '')), i = el('input'); put(d, b)
   if (key === 'date') i.type = 'date'; else i.maxLength = 90
   i.value = now[key] || ''; i.autocomplete = 'off'
-  i.oninput = () => { now[key] = i.value; if (key === 'date' && !i.value) now.date = today(); save() }
+  i.oninput = () => { now[key] = i.value; if (key === 'date' && !i.value) now.date = today(); touch() }
   d.append(i); return d
 }
 function draw() {
@@ -243,8 +251,8 @@ $('.print-two').onclick = () => { const other = store.evenings.find(e => e.id ==
 
 // Copies to keep.
 async function give(file) {
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [file]})) { try { return await navigator.share({files: [file]}) } catch (e) { if (e.name === 'AbortError') return } }
-  const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3)
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file]}); return true } catch (e) { if (e.name === 'AbortError') return false } }
+  const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); return true
 }
 const file = ext => `${(now.title || 'On watching').replace(/[\\/:*?"<>|]/g, ' ').trim()} ${now.date}.${ext}`
 const plain = e => {
@@ -272,27 +280,49 @@ async function pdf(canvas) {
   return new Blob(parts, {type: 'application/pdf'})
 }
 $('.pdf').onclick = async () => { await document.fonts.ready; give(new File([await pdf(picture(poster(now)))], file('pdf'), {type: 'application/pdf'})) }
-$('.save-all').onclick = () => { save(); give(new File([JSON.stringify(store, null, 2)], `On watching ${today()}.json`, {type: 'application/json'})) }
+const saveAll = async () => { save(); const rev = edits; if (await give(new File([JSON.stringify(store, null, 2)], `On watching ${today()}.json`, {type: 'application/json'}))) savedAt = Math.max(savedAt, rev) }
+for (const b of $$('.save-all')) b.onclick = saveAll
 // The old words thin out and are gone; the evening itself can still be compared until the page closes.
 $('.fresh').onclick = async () => {
   save(); if (!calm.matches && filled(now)) { strip.classList.add('gone'); await new Promise(r => setTimeout(r, 1500)); strip.classList.remove('gone') }
   now = empty(); draw(); go('write')
 }
 // A page brought back by the Back button would still hold the words.
-addEventListener('pageshow', e => { if (e.persisted) { store.evenings.length = 0; now = empty(); $('.print').textContent = ''; draw(); route() } })
-$('.load input').onchange = async ev => {
+addEventListener('pageshow', e => { if (e.persisted) { store.evenings.length = 0; now = empty(); edits = savedAt = 0; $('.print').textContent = ''; draw(); route() } })
+let stayTimer = 0
+window.wvUnsaved = unsaved   // the site frame asks before it moves (js/nav-frame.js)
+addEventListener('beforeunload', e => {
+  if (!unsaved()) return
+  e.preventDefault(); e.returnValue = ''
+  clearTimeout(stayTimer)
+  stayTimer = setTimeout(() => dispatchEvent(new Event('wv-address')), 1000)
+})
+addEventListener('pagehide', () => clearTimeout(stayTimer))
+async function loadSaved(ev) {
+  const f = ev.target.files?.[0]
+  if (!f) return
+  const onWrite = Boolean(ev.target.closest('#write'))
   try {
-    const data = JSON.parse(await ev.target.files[0].text())
-    for (const e of data.evenings.filter(sound).map(tidy)) {
-      const i = store.evenings.findIndex(x => x.id === e.id)
-      if (i < 0) store.evenings.push(e)
-      else for (const [k, v] of Object.entries(e.notes)) { const own = store.evenings[i].notes; if (!own[k] || own[k].at < v.at) own[k] = v }
+    if (f.size > 2 * 1024 * 1024) throw 0
+    const data = JSON.parse(await f.text())
+    if (!Array.isArray(data?.evenings)) throw 0
+    const list = data.evenings.filter(sound).map(tidy)
+    if (!list.length) throw 0
+    if (!hasWords()) savedAt = edits
+    save()
+    let opened = null
+    for (const e of list) {
+      const own = store.evenings.find(x => x.id === e.id)
+      if (!own) { store.evenings.push(e); opened = e }
+      else if (sameEvening(own, e)) opened = own
+      else { e.id = freshId(); store.evenings.push(e); opened = e }
     }
-    if (!filled(now)) now = store.evenings.at(-1) || now
-    draw(); compare()
+    if (onWrite) { now = opened; draw(); go('write') }   // up to the evening just opened
+    else { if (!filled(now)) now = opened || now; draw(); compare() }
   } catch { alert('This file could not be read.') }
   ev.target.value = ''
 }
+for (const i of $$('.load input')) i.onchange = loadSaved
 let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (!$('#write').hidden) { resize(); last_() } else if (!$('#change').hidden) compare() }, 120) })
 const route = () => go(location.hash === '#print' ? 'paper' : 'write')
 document.fonts.load('835 20px Inter').then(() => { draw(); route(); addEventListener('hashchange', route) })

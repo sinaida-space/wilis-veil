@@ -24,7 +24,7 @@ const LINES = {
     music: { text: 'A score by Philip Miller, with a mix of voices.', src: src('masilo', 0) },
     dance: { text: 'Contemporary and African dance, mostly Tswana.', src: src('masilo', 0) },
   },
-  inger: { music: { text: 'A new score by Grégoire Hetzel, the Opéra credits.', src: src('inger', 0) } },
+  inger: { music: { text: 'A new score by Grégoire Hetzel, the Opéra credits.', src: src('inger', 1) } },
 };
 
 // Every change of a version on record, in the order of the elements: { name, text, src, restored }.

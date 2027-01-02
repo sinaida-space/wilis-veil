@@ -109,10 +109,10 @@ option { background: #000; color: #fff }
 .side .field { padding: 16px } .side .field.again { padding: 14px }
 .side .field label, .side .field.big label { font-size: clamp(18px, 2.3svh, 24px); line-height: 1.2 }
 .side .field small { font-size: 15px; line-height: 20px; text-wrap: balance }
-.side .foot { padding: 24px var(--edge) 28px; align-items: center; grid-template-columns: minmax(0, 1fr) auto; font-size: 15px; line-height: 20px }
-.side .foot > p { grid-column: auto; max-width: 78ch } .side .foot .acts { margin: 0; flex-wrap: nowrap }
-.side .acts button { padding: 12px 18px; font-size: 18px; white-space: nowrap }
-.side.one .foot { grid-template-columns: 1fr; gap: 14px; padding-top: 20px } .side.one .foot .acts { justify-content: flex-start }
+.side .foot { padding: 24px var(--edge) 28px; align-items: center; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 15px; line-height: 20px }
+.side .foot > p { grid-column: auto; max-width: 78ch } .side .foot .acts { grid-column: 2 / -1; max-width: none; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) }
+.side .acts button, .side .acts .load { padding: 12px 18px; font-size: 18px; white-space: nowrap }
+.side.one .foot { grid-template-columns: 1fr; gap: 14px; padding-top: 20px } .side.one .foot .acts { grid-column: auto }
 .side.one .panel.further { --col: 2; grid-template-rows: auto 48px repeat(3, minmax(0, 1fr)) }
 
 @media (min-width: 760px) and (max-width: 1100px) { .sheet3d { --q: 15.5vw } .foot > p { grid-column: 1 / -1 } .foot .acts { justify-content: flex-start; margin-top: 16px } }

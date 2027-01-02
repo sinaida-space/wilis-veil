@@ -59,6 +59,7 @@ export function createPageTransition(frame) {
     clearTimeout(safetyTimer);
 
     if (tier === 'reduced') {
+      exhaleNow();
       doSwap();
       return;
     }

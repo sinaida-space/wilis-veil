@@ -10,10 +10,10 @@ Every value below lives in `css/tokens.css`. `css/main.css` imports that file an
 
 | Ground | Use | Tokens |
 |---|---|---|
-| Night | the walk, the theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #cfccc5, `--silver` #a29f99, `--grey` #7d7a75 |
-| Magazine page | the gate, the plan, Versions, Sources, Privacy | `--pp` #f2f0ec paper, `--pi` #0b0b0b ink, `--pg` #57554f grey |
+| Night | the walk, the theatre, the rooms of the theatre in points | `--ink` #000, `--paper` #e3edf7, `--silver` #b6c4d2, `--grey` #94a5b6 |
+| Magazine page | the gate, the plan, Versions, Sources, Privacy | `--pp` #f1f7fd paper, `--pi` #0b0b0b ink, `--pg` #455466 grey |
 
-Light stays light on the night ground: prints are set in negative, their lines in cream on black, so the engravings read like the blurred dancer of the poster.
+Light stays light on the night ground: prints are set in negative, their lines in pale blue-white on black, so the engravings read like the blurred dancer of the poster.
 
 ## Type
 
@@ -38,12 +38,12 @@ One muted tint per place, used only as a thin rule or a 3 px edge, never b
 |---|---|---|
 | Act I | `--tint-act1` | #c9a46c warm amber |
 | Act II | `--tint-act2` | #8fa5c2 moon blue |
-| Foyer | `--tint-foyer` | #c3a0a4 rose |
-| Archive | `--tint-archive` | #a68e70 sepia |
-| Auditorium | `--tint-auditorium` | #b5736a red velvet |
+| Foyer | `--tint-foyer` | #b4b4cc violet grey |
+| Archive | `--tint-archive` | #99a9b5 slate |
+| Auditorium | `--tint-auditorium` | #859cb4 steel |
 | Rue Le Peletier | `--tint-rue` | #93a98b gas green |
 | Backstage | `--tint-backstage` | #a39dbb lavender |
-| Orchestra pit | `--tint-pit` | #a99a58 brass |
+| Orchestra pit | `--tint-pit` | #90b1b8 pale teal |
 
 ## Images
 
